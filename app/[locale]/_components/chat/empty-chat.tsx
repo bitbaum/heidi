@@ -56,7 +56,11 @@ export function EmptyChat({
   return (
     <div>
       {Heading ? (
-        <Heading className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{t.emptyTitle}</Heading>
+        <>
+          <Heading className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{t.emptyTitle}</Heading>
+          {/* What the examples are for, said once: the full chat says the same (`workspace.tsx`). */}
+          <p data-empty-lead className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.emptyLead}</p>
+        </>
       ) : (
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.placeholder}</p>
       )}

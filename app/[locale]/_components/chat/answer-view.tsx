@@ -53,7 +53,13 @@ export function AnswerView({
   latest = true,
   navT,
   scenesT,
+  share,
 }: {
+  /**
+   * Share, beside Copy on the dialect line (`SharePhrase`). The caller decides
+   * whether this answer may be shared; absent, nothing is drawn.
+   */
+  share?: React.ReactNode;
   /**
    * The names of the site's pages. Given, a question that is really asking
    * for a page («how can I practise this?») gets a link to it under the
@@ -160,6 +166,7 @@ export function AnswerView({
             <span className="flex min-w-0 items-start gap-3">
               <Speak text={a.dialect} t={voiceT} dialect />
               {a.dialectClean !== false && <Copy text={a.dialect} t={t} />}
+              {a.dialectClean !== false && share}
             </span>
           </div>
           {/* `lang` on the dialect line. This is the most-read surface in

@@ -71,5 +71,13 @@ describe("Heidi on chatkit's ChatApp", () => {
     assert.equal(failureSentence("unconfigured", t), "nc");
     assert.equal(failureSentence("unreachable", t), "un");
     assert.equal(failureSentence("failed", t), "f");
+    // A guest whose answers are used up is told about the free account, not the daily limit.
+    assert.equal(failureSentence("guest", { ...t, guest: { limit: "account" } }), "account");
+  });
+
+  test("a guest's last answer carries the flag the footer draws the sign-up prompt from", () => {
+    const answer = { mode: "answer", text: "Hoi", glosses: [], suggestions: [], model: "m" } as Answer;
+    assert.equal((toAnswer(answer, "q", true) as { guestDone?: true }).guestDone, true);
+    assert.equal((toAnswer(answer, "q") as { guestDone?: true }).guestDone, undefined);
   });
 });

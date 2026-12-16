@@ -331,6 +331,28 @@ export const de = {
       title: "Heidi",
     },
     emptyTitle: "Was möchtest du verstehen — oder sagen?",
+    emptyLead: "Füg eine Nachricht ein, die du bekommen hast, oder frag, wie man etwas sagt. Oder tipp auf ein Beispiel:",
+    /** A phrase answer as a public page (PRD §11, `lib/domain/share/phrase.ts`): the button, the preview, and the page's one action. */
+    share: {
+      button: "Teilen",
+      title: "Diesen Satz teilen",
+      lead: "Daraus wird eine öffentliche Seite mit Link. Darauf stehen nur der Satz und seine Bedeutung: nichts über dich oder dieses Gespräch.",
+      publish: "Veröffentlichen und teilen",
+      cancel: "Abbrechen",
+      copied: "Link kopiert",
+      failed: "Das hat nicht geklappt. Versuch es gleich nochmals.",
+      refused: "Diese Antwort kann keine öffentliche Seite werden.",
+      ask: "Stell Heidi deine Frage",
+      meaning: "Bedeutung",
+    },
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Gefällt dir das? Mach kostenlos weiter.",
+      body: "Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
+      signUp: "Kostenloses Konto erstellen",
+      signIn: "Ich habe schon ein Konto",
+      limit: "Du hast die Antworten ohne Konto aufgebraucht. Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
+    },
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -373,7 +395,7 @@ export const de = {
     shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
-    intentTalk: "Automatisch",
+    intentTalk: "Fragen",
     intentTranslateHint: "Heidi übersetzt genau, was du schreibst, und beantwortet es nicht.",
     intentTalkHint: "Heidi erkennt, ob du übersetzen, verstehen oder antworten möchtest. Sag jederzeit, was du brauchst.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -391,7 +413,7 @@ export const de = {
     unvouched: "Diese Wörter kennt der Kurs noch nicht, lieber nachfragen: {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst eher «{means}», gemeint ist «{meant}».",
-    weakFallback: "Alle besseren Modelle waren gerade ausgelastet; diese Antwort kommt von einem schwächeren Ersatzmodell. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
+    weakFallback: "Heidi war gerade sehr ausgelastet, darum ist diese Antwort weniger verlässlich. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
     meterSpent: "Das Kontingent deines Plans für das stärkere Modell ist bis {date} aufgebraucht. Bis dahin antwortet Heidi mit den kostenlosen Modellen. Heidi Max hat ein grösseres Kontingent, und mit deinem eigenen KI-Schlüssel zahlst du direkt beim Anbieter, innerhalb eines Limits, das du selbst setzt.",
     meterUnavailable: "Heidi konnte das Kontingent deines Plans gerade nicht prüfen; diese Antwort kommt deshalb von den kostenlosen Modellen.",
     meterOwnSpent: "Dein eigener Schlüssel hat das Limit, das du gesetzt hast ({cap} in 30 Tagen), bis {date} erreicht. Deshalb hat Heidi ihn für diese Antwort nicht benutzt. Das Limit änderst du in den Modell-Einstellungen.",
@@ -428,18 +450,18 @@ export const de = {
     },
     newChat: "Neues Gespräch",
     explanationsIn: "Erklärungen auf Deutsch",
-    notConfigured: "Das Sprachmodell ist auf dieser Installation noch nicht eingerichtet.",
+    notConfigured: "Heidi kann hier gerade keine Fragen beantworten. Versuch es später nochmals.",
     unreachable: "Heidi ist nicht erreichbar. Bitte Verbindung prüfen und nochmals versuchen.",
     stop: "Anhalten",
-    stopped: "Angehalten. Die halbe Antwort ist verworfen — sie war noch nicht auf {variety}-Formen geprüft.",
+    stopped: "Angehalten. Frag einfach nochmals, wann du willst.",
     failed: "Heidi konnte das gerade nicht beantworten. Bitte gleich nochmals versuchen.",
-    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da; mit einem Pass hast du dreimal so viele, und mit eigenem Schlüssel gibt es keine Tagesgrenze.",
+    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da. Mit einem Pass hast du dreimal so viele.",
     getPass: "Hol dir einen Pass",
     untranslated: "Übersetzung gerade nicht verfügbar. Versuch es nochmals.",
     translatedLead: "So sagt man es {varietyIn}.",
     cannotSeePicture:
-      "Heidi kann gerade keine Bilder lesen. Schick den Text, oder verbinde ein eigenes Modell, das Bilder liest.",
-    retry: "Nochmals",
+      "Heidi kann gerade keine Bilder lesen. Kopier den Text aus dem Bild und füg ihn hier ein.",
+    retry: "Nochmals versuchen",
     /** The thumbs under an answer and the sheet a thumb down opens (chatkit). */
     feedback: {
       good: "Gute Antwort",
@@ -476,7 +498,7 @@ export const de = {
       deleteAsk: "Dieses Gespräch löschen?",
       onThisDevice: "Dieses Gespräch liegt nur in diesem Browser.",
       keepIt: "Behalten",
-      signInToKeep: "Anmelden, um es zu behalten",
+      signInToKeep: "Mit einem kostenlosen Konto behalten",
       adoptTitle: "Dieses Gespräch behalten?",
       adoptBody: "Du hast geschrieben, bevor du dich angemeldet hast. Heidi kann das Gespräch in deinem Konto speichern — oder es hier im Browser lassen.",
       adoptKeep: "Ja, speichern",
@@ -941,6 +963,8 @@ export const de = {
       videoTranscripts: "der Text des Senders oder der automatischen Untertitel, einmal pro Video und für alle gleich; um die Fragen zu schreiben, geht er an einen Modellanbieter",
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
+      guestUsage: "Eine zufällige Kennung in einem Cookie, damit Heidi die kostenlosen Antworten ohne Konto zählen kann: wie viele dieser Browser bekommen hat, wann, und wie viel Modellarbeit sie gebraucht haben. Kein Text, keine Adresse, kein Konto; die Kennung wird nicht mit einem Konto verknüpft, das du später erstellst.",
+      sharedPhrases: "Nur wenn du bei einem Satz auf Teilen drückst und die Vorschau bestätigst: eine öffentliche Seite, die alle mit dem Link öffnen können, mit dem Satz, seiner Bedeutung, der Sprache der Bedeutung und der Sprache der Website. Nichts über dich, kein Name, kein Gespräch. Die Seite ist nicht mit deinem Konto verknüpft und bleibt darum stehen, wenn du dein Konto löschst; schreib uns, dann nehmen wir die Seite herunter.",
       pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
     place: { device: "Nur auf deinem Gerät", server: "Auf unserem Server", vendor: "Bei einem Anbieter" },
@@ -1016,6 +1040,8 @@ export const de = {
       videoAnswers: "Deine Antworten zu Videos",
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
+      guestUsage: "Chat ohne Konto: wie viele Antworten",
+      sharedPhrases: "Ein Satz, den du als Seite geteilt hast",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
       readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",

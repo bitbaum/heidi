@@ -745,6 +745,35 @@ which of the two it is in, next to the button, in the learner's language. See
   replaces the offered thread: the device keeps one, and someone who wants every
   conversation signs in. Dates are the reader's own format, not "3 days ago":
   `Intl.RelativeTimeFormat` has no usable data for Swiss German or Romansh.
+- **A guest gets two answers, then a free account keeps the conversation**
+  (2026-12-16, for sign-ups). Without an account the chat answers once, then
+  once more, and under that second answer one card offers a free account
+  (`guest-prompt.tsx`); the account is made on the sign-up page, which comes
+  back to `/chat?keep=1` and saves the browser conversation. A third question
+  is refused by `/api/chat` (429, `x-heidi-limit: guest`) and shows the same
+  card. The count is per browser, in `guest_usage`, keyed by a random id in
+  the `heidi_guest` cookie, with the calls and tokens each guest's answers
+  used (`lib/domain/chat/guest.ts`); an address backstop
+  (`guestPerAddress`, 40 a day) covers cleared cookies. A failed turn gives
+  its answer back. `HEIDI_GUEST_TURNS` changes the number; 0 turns it off.
+- **Share is on the phrase, and only on a phrase** (2026-12-16, PRD §11).
+  The row under every answer used to carry chatkit's Share, which shared any
+  answer, a received letter's explanation included; it is off
+  (`share: false`). Share now sits beside Copy on the sendable line, drawn only
+  when the answer is a phrase or an explanation (`shareableKind`,
+  `lib/domain/share/phrase.ts`): never `understand`, never the received,
+  reply, draft, review or role-play tasks, never a long or multi-line
+  question, refused (not stripped) when the phrase or meaning holds an
+  address, a link or a long number, or is rude. Behind `HEIDI_SHARE_PAGES=1`
+  it shows a preview and, on Publish, makes a public page `/<locale>/sag/<slug>`
+  (`shared_phrases`, no account column; one row per phrase key) with the
+  phrase, its meaning, Read aloud and one button, «Ask Heidi your own», and a
+  1200×630 card drawn by `ImageResponse` at `…/card?v=<hash>`, cached a day.
+  The server decides again from the answer and re-runs the variety gate on
+  the line. Pages are `noindex` and not in the sitemap until SH03's gate
+  exists; report and unpublish (SH07) are a `status` column, no screen yet.
+  With the flag off, Share hands the phone's share sheet (or the clipboard)
+  the phrase, its meaning and a link to Heidi, and stores nothing.
 - **Talking to Heidi has one name, one way in, and gets out of the way.** The
   header's button, the dashboard's button and the floating launcher all say the
   same words (`chat.dock.open`, «Ask Heidi») — there used to be a second,

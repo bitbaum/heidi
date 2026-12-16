@@ -1,6 +1,5 @@
 "use client";
 
-import { shareTarget } from "./share-target";
 import type { RefObject } from "react";
 import type { AnswerFeedback } from "@bitbaum/chatkit";
 import { AnswerActions } from "@bitbaum/chatkit/react";
@@ -10,6 +9,8 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { AnswerView } from "./answer-view";
 import { Failed, FromHeidi, Mine, Said } from "./bubble";
+import { GuestPrompt } from "./guest-prompt";
+import { SharePhrase } from "./share-phrase";
 import { Dot } from "./icons";
 import { useSpokenAnswers } from "./use-spoken-answers";
 import { useChatPrefs } from "./chat-prefs";
@@ -174,7 +175,10 @@ export function Transcript({
         if (m.authorId === HEIDI_ID) {
           return (
             <FromHeidi key={m.id}>
-              {m.error ? (
+              {m.error && locale && m.error === t.guest.limit ? (
+                // A guest's answers are used up (`chat/guest.ts`): the way on, not an error with Retry.
+                <GuestPrompt t={t.guest} locale={locale} />
+              ) : m.error ? (
                 <Failed error={m.error} t={t} onRetry={onRetry ? () => onRetry(m) : undefined} />
               ) : m.answer ? (
                 // The learner's line immediately before this reply, so a word
@@ -188,12 +192,15 @@ export function Transcript({
                     t={t}
                     voiceT={voiceT}
                     navT={navT}
-        scenesT={scenesT}
+                    scenesT={scenesT}
                     context={askedBefore(messages, i, me)}
                     onMove={onMove}
                     onReply={i === last ? replyable : undefined}
                     latest={i === last}
                     locale={locale}
+                    // Share only on a phrase or an explanation (`SharePhrase`); here
+                    // always to the person's own share sheet, never a public page.
+                    share={locale ? <SharePhrase answer={m.answer} asked={askedBefore(messages, i, me) ?? ""} locale={locale} t={t.share} pages={false} /> : undefined}
                   />
                   {/* The fleet's one row under an answer: Copy, Listen (the
                       explanation, in the reader's language — the dialect
@@ -204,7 +211,10 @@ export function Transcript({
                     text={m.answer.text}
                     messageId={m.id}
                     onFeedback={onFeedback}
-                    share={shareTarget(locale ?? "de")}
+                    // No Share here: it shared ANY answer, a received letter's
+                    // explanation included. Share is on the dialect line, and
+                    // only where the answer is a phrase (`SharePhrase`).
+                    share={false}
                     labels={{
                       copy: t.copy,
                       copied: t.copied,
@@ -221,6 +231,7 @@ export function Transcript({
                       feedbackThanks: t.feedback.thanks,
                     }}
                   />
+                  {m.guestDone && locale && <GuestPrompt t={t.guest} locale={locale} />}
                 </>
               ) : (
                 <p className="whitespace-pre-wrap text-base leading-relaxed text-fg-primary">{m.body}</p>
@@ -284,7 +295,10 @@ export function AnswerFooter({
   scenesT,
   onMove,
   locale,
+  sharePages = false,
 }: {
+  /** Share makes a public page after a preview (`HEIDI_SHARE_PAGES`); off, it goes to the share sheet only. */
+  sharePages?: boolean;
   answer: Answer;
   /** The learner's line this answers, for a kept word's sentence. */
   asked?: string;
@@ -310,6 +324,7 @@ export function AnswerFooter({
         onMove={onMove}
         locale={locale}
         explanation={false}
+        share={<SharePhrase answer={answer} asked={asked ?? ""} locale={locale} t={t.share} pages={sharePages} />}
       />
     </div>
   );

@@ -59,7 +59,7 @@ export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "untranslated" };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "untranslated" };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -124,6 +124,8 @@ function errorFor(res: Response): SendResult {
   // The day's free questions are used up: "try again in a moment" would be
   // false too. Told apart from the five-minute window by the route's header.
   if (status === 429 && res.headers.get("x-heidi-limit") === "daily") return { status: "error", kind: "limit" };
+  // A visitor without an account has had their answers (`chat/guest.ts`): the sign-up prompt, not an error.
+  if (status === 429 && res.headers.get("x-heidi-limit") === "guest") return { status: "error", kind: "guest" };
   // A translation came back in the wrong language twice (`translate-guard.ts`): not shown, not stored.
   if (status === 422) return { status: "error", kind: "untranslated" };
   return { status: "error", kind: status === 503 ? "unconfigured" : "failed" };
@@ -191,6 +193,8 @@ export function streamingDraftTransport(): Transport {
 
       if (!res.ok) return errorFor(res);
       if (!res.body) return { status: "error", kind: "failed" };
+      // This was a guest's last answer: the sign-up prompt goes under it.
+      const guestDone = res.headers.get("x-heidi-guest-left") === "0";
 
       let outcome: SendResult | null = null;
 
@@ -223,6 +227,7 @@ export function streamingDraftTransport(): Transport {
                   body: answer.text,
                   createdAt: new Date().toISOString(),
                   answer,
+                  ...(guestDone ? { guestDone: true as const } : {}),
                 },
               ],
             }
