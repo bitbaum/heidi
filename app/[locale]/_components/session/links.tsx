@@ -33,6 +33,8 @@ export function SessionLink({
   goal,
   className,
   onClick,
+  describedBy,
+  title,
   children,
 }: {
   locale: string;
@@ -43,6 +45,10 @@ export function SessionLink({
   goal?: Goal;
   className?: string;
   onClick?: () => void;
+  /** An element saying what the link starts (`aria-describedby`): «why this round». */
+  describedBy?: string;
+  /** The same, as a tooltip. */
+  title?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -57,6 +63,8 @@ export function SessionLink({
         onClick?.();
       }}
       className={className}
+      aria-describedby={describedBy}
+      title={title}
     >
       {children}
     </Link>

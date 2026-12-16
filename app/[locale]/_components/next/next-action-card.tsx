@@ -28,6 +28,7 @@ import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
 import type { SituationKit } from "../situations/situation-kit";
 import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
+import { startWhy } from "../practice/start-why";
 
 type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & { de: string; en: string } }>>;
 
@@ -45,6 +46,7 @@ export function NextActionCard({
   paths,
   scenes,
   t,
+  whyT,
   multi,
 }: {
   locale: Locale;
@@ -59,6 +61,8 @@ export function NextActionCard({
   paths: readonly LearningPath[];
   scenes: Scenes;
   t: Dictionary["learning"]["next"];
+  /** «Why this round» (`practice.why`), for the steps that start a round. */
+  whyT: Dictionary["practice"]["roundWhy"];
 }) {
   const knowledge = useKnowledge(kit, situations);
   const profile = useBrowserStore(profileStore);
@@ -134,6 +138,8 @@ export function NextActionCard({
   let why = "";
   let questions = sitting;
   let button: React.ReactNode = null;
+  /** For a step that starts a round on everything: what it will hold and why (`why.ts`). */
+  let round: string | null = null;
   switch (action.kind) {
     case "resume-run":
     case "resume-sitting": {
@@ -190,6 +196,7 @@ export function NextActionCard({
       capability = t.can.review;
       why = fill(t.why.review, { n: String(action.due) });
       questions = Math.min(action.due, sitting);
+      round = startWhy(whyT, locale, { kind: "all" }, null, null);
       button = (
         <SessionLink locale={locale} scope={{ kind: "all" }} className={SCENE_ACTION}>
           {t.go.review} <span aria-hidden="true">→</span>
@@ -201,6 +208,7 @@ export function NextActionCard({
       capability = t.can.round;
       why = t.why.round;
       questions = sitting;
+      round = startWhy(whyT, locale, { kind: "all" }, null, null);
       button = (
         <SessionLink locale={locale} scope={{ kind: "all" }} className={SCENE_ACTION}>
           {t.go.round} <span aria-hidden="true">→</span>
@@ -230,6 +238,11 @@ export function NextActionCard({
       <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-next-why>
         {why}
       </p>
+      {round && (
+        <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-round-why>
+          {round}
+        </p>
+      )}
       <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         {button}
         {/* No «Talk with Heidi» link here: «Frag Heidi» is in the bar at the

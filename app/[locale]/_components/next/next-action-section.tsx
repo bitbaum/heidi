@@ -31,6 +31,7 @@ export async function NextActionSection({ locale }: { locale: Locale }) {
       paths={paths}
       scenes={pathScenes(guided, dict.situations.scenes, data)}
       t={dict.learning.next}
+      whyT={dict.practice.roundWhy}
       multi={multi}
     />
   );

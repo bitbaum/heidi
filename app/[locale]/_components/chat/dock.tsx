@@ -12,6 +12,8 @@ import { useBrowserStore } from "@/lib/browser/store";
 import { pageOrFocus } from "@/lib/domain/practice/focus";
 import { quickScope } from "@/lib/domain/practice/sitting";
 import { focusStore } from "@/lib/browser/focus-store";
+import { startWhy } from "../practice/start-why";
+import { scopeName } from "../../practice/scope-name";
 import { SessionLink } from "../session/links";
 import { useDismiss } from "../shared/use-dismiss";
 import { DockPanel } from "./dock-panel";
@@ -80,6 +82,10 @@ export function ChatDock({
    */
   const [asked, setAsked] = useState<{ id: number; text: string } | null>(null);
   const panelId = useId();
+  const whyId = useId();
+  // What one tap practises, and «why this round» in one sentence (`why.ts`).
+  const practiseScope = pageOrFocus(quickScope(pathname, practisable), focus);
+  const why = startWhy(dict.practice.roundWhy, locale, practiseScope, focus, null, (scope) => scopeName(dict, scope));
   const wrap = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const pill = useRef<HTMLDivElement>(null);
@@ -192,9 +198,17 @@ export function ChatDock({
           page's own button is the guided next step; the bar is the learner's
           free choice, so it stays (owner, 2026-12-16: people often want to
           practise, not only ask). */}
+      {/* The bar has no room for a sentence on a phone: it is the button's
+          description and its tooltip, and the session screen says the counted
+          line above the first question. */}
+      <span id={whyId} className="sr-only" data-round-why>
+        {why}
+      </span>
       <SessionLink
         locale={locale}
-        scope={pageOrFocus(quickScope(pathname, practisable), focus)}
+        scope={practiseScope}
+        describedBy={whyId}
+        title={why}
         className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-border-strong px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
       >
         <PlayIcon />

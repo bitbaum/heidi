@@ -18,6 +18,7 @@ import { focusStore } from "@/lib/browser/focus-store";
 import { sessionStore } from "@/lib/browser/practice-stores";
 import { useMemoryView } from "../sync/sync-stores";
 import { SCENE_ACTION } from "../shared/scene";
+import { startWhy } from "../practice/start-why";
 
 /** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
 function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
@@ -103,8 +104,8 @@ export function StartCard({
           record is read, and its room is kept, so the line neither says
           "everything" to somebody who has chosen nor moves the page. */}
       {start.from !== "url" && (
-        <p className="mb-0 mt-3 min-h-5 text-sm text-fg-secondary">
-          {ready ? (start.from === "focus" ? t.startFocus : t.startAll) : ""}
+        <p className="mb-0 mt-3 min-h-5 text-sm text-fg-secondary" data-round-why>
+          {ready ? startWhy(t.roundWhy, locale, start.scope, focus, null) : ""}
         </p>
       )}
       {/* Why the first questions are ones already seen: they are due. */}
