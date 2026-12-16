@@ -54,7 +54,7 @@ test("Home and Practice name the same step: both render the one card, from the o
   for (const page of [home, practice]) assert.match(page, /<NextActionSection locale=\{locale\} \/>/);
   // The section passes no per-page input, and the card's choice is `nextAction` alone.
   const section = read("../../../app/[locale]/_components/next/next-action-section.tsx");
-  assert.match(section, /export function NextActionSection\(\{ locale \}: \{ locale: Locale \}\)/);
+  assert.match(section, /export (?:async )?function NextActionSection\(\{ locale \}: \{ locale: Locale \}\)/);
   const card = read("../../../app/[locale]/_components/next/next-action-card.tsx");
   assert.match(card, /nextAction\(\{ guided, plan: knowledge, due:/);
   // The guided path's own card reads the same computation, so it cannot drift from the next action.
