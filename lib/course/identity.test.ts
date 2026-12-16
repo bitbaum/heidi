@@ -64,16 +64,17 @@ describe("verdicts and recordings of another course", () => {
     db = new PGlite();
     const files = readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
     const at = files.indexOf("0060_course_lines.sql");
+    const contract = files.indexOf("0065_course_keys.sql");
     for (const f of files.slice(0, at)) await apply(readFileSync(new URL(f, DIR), "utf8"));
     // Written before the migration, by the code of the day: no course named.
     await db.exec(`insert into line_reviews (reader, scene, line, verdict, shown) values ('${READER}', 'handover', 0, 'ok', 'Zurich line')`);
-    for (const f of files.slice(at)) await apply(readFileSync(new URL(f, DIR), "utf8"));
+    for (const f of files.slice(at, contract)) await apply(readFileSync(new URL(f, DIR), "utf8"));
     // The previous release, still serving during the build: its upsert still finds its key.
     await db.exec(
       `insert into line_reviews (reader, scene, line, verdict, shown) values ('${READER}', 'handover', 0, 'ok', 'Zurich line')
        on conflict (reader, scene, line) do update set verdict = excluded.verdict`,
     );
-    await apply(readFileSync(new URL("next-release/line_course_key.sql", DIR), "utf8"));
+    for (const f of files.slice(contract)) await apply(readFileSync(new URL(f, DIR), "utf8"));
   });
   after(async () => db.close());
 
