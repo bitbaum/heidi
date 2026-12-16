@@ -1,11 +1,9 @@
 name: Deploy
 
-# SWITCHED OFF ON GITHUB, ON PURPOSE (2026-12-14): keys to the box stay off
-# GitHub, so this never runs here. The forge deploys heidi instead, and it
-# reads THIS FILE to know that it should: `selfhost_skip` in
-# bitbaum/forge-ops/targets.sh wants `selfhost-deploy.yml` and `app: heidi`
-# below. Deleting it stops every deploy. GitHub builds, the box swaps
-# (forge-ops prebuilt.conf: heidi on). The ship path: AGENTS.md.
+# Push to main → GitHub builds heidi and ships it to the box (loki's
+# selfhost-deploy.yml, with the deploy key in this repo's secrets), then smoke
+# checks every page. The only deploy path since 2026-12-15: the forge skips
+# heidi (forge-ops tiers.conf `github`). The ship path: AGENTS.md.
 #
 # THIS IS THE ONLY FILE IN THIS REPOSITORY THAT KNOWS ABOUT OUR INFRASTRUCTURE.
 # Delete it and this becomes an ordinary Next app the owner can host anywhere —
