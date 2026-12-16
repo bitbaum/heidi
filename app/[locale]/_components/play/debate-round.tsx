@@ -258,7 +258,7 @@ function Answered({ t, card, side, said, lang, onNext, onOther }: { t: Dictionar
         <Line line={card.keep} lang={lang} big />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={onNext} className={PRIMARY} data-debate-next>
+        <button type="button" onClick={onNext} className={`${PRIMARY} whitespace-nowrap`} data-debate-next>
           {t.next}
         </button>
         <button type="button" onClick={onOther} className={QUIET}>
