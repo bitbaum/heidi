@@ -33,7 +33,8 @@ describe("publishing a phrase page", () => {
     const res = await publishShare(req({ answer, asked: "How do you say good morning?", locale: "en" }), { store, env: ON });
     assert.equal(res.status, 201);
     assert.deepEqual(await res.json(), { slug: "s1", path: "/en/sag/s1" });
-    assert.deepEqual(Object.keys(store.rows[0]).sort(), ["createdAt", "locale", "meaning", "meaningLang", "phrase", "slug"]);
+    assert.deepEqual(Object.keys(store.rows[0]).sort(), ["course", "createdAt", "locale", "meaning", "meaningLang", "phrase", "slug"]);
+    assert.equal(store.rows[0]!.course, "gsw-zh", "the default course when the request names none");
   });
 
   test("an answer about a received message is refused", async () => {

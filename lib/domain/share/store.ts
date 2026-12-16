@@ -7,19 +7,20 @@ import { phraseKey, slugOf } from "./phrase.ts";
  * from, and when. NO account, no conversation, no address (SH06): deleting
  * an account has nothing here to delete, because nothing here is theirs.
  *
- * One row per phrase (SH03): the same phrase shared twice, however it was
- * typed, returns the page that already exists.
+ * One row per phrase and course (SH03): the same phrase shared twice, however
+ * it was typed, returns the page that already exists.
  */
-export type SharedPhrase = { slug: string; phrase: string; meaning: string; meaningLang: string; locale: string; createdAt: string };
+export type SharedPhrase = { slug: string; course: string; phrase: string; meaning: string; meaningLang: string; locale: string; createdAt: string };
 
 export type ShareStore = {
-  publish(input: { phrase: string; meaning: string; meaningLang: string; locale: string }): Promise<SharedPhrase>;
+  publish(input: { course: string; phrase: string; meaning: string; meaningLang: string; locale: string }): Promise<SharedPhrase>;
   get(slug: string): Promise<SharedPhrase | null>;
 };
 
 function row(r: Record<string, unknown>): SharedPhrase {
   return {
     slug: String(r.slug),
+    course: String(r.course),
     phrase: String(r.phrase),
     meaning: String(r.meaning),
     meaningLang: String(r.meaning_lang),
@@ -30,21 +31,21 @@ function row(r: Record<string, unknown>): SharedPhrase {
 
 export function postgresShareStore(run: Run): ShareStore {
   return {
-    async publish({ phrase, meaning, meaningLang, locale }) {
+    async publish({ course, phrase, meaning, meaningLang, locale }) {
       const key = phraseKey(phrase);
-      const [existing] = await run(`select * from shared_phrases where phrase_key = $1 and status = 'published'`, [key]);
+      const [existing] = await run(`select * from shared_phrases where course = $1 and phrase_key = $2 and status = 'published'`, [course, key]);
       if (existing) return row(existing);
       const base = slugOf(phrase);
       // A different phrase with the same letters ("Grüezi!" and "Grüezi?" are one key; "Grüezi" and "Gruezi" are not) takes the next free suffix.
       for (let n = 1; n < 50; n++) {
         const slug = n === 1 ? base : `${base}-${n}`;
         const [made] = await run(
-          `insert into shared_phrases (slug, phrase_key, phrase, meaning, meaning_lang, locale) values ($1, $2, $3, $4, $5, $6)
+          `insert into shared_phrases (slug, course, phrase_key, phrase, meaning, meaning_lang, locale) values ($1, $2, $3, $4, $5, $6, $7)
            on conflict do nothing returning *`,
-          [slug, key, phrase, meaning, meaningLang, locale],
+          [slug, course, key, phrase, meaning, meaningLang, locale],
         );
         if (made) return row(made);
-        const [raced] = await run(`select * from shared_phrases where phrase_key = $1 and status = 'published'`, [key]);
+        const [raced] = await run(`select * from shared_phrases where course = $1 and phrase_key = $2 and status = 'published'`, [course, key]);
         if (raced) return row(raced);
       }
       throw new Error("no free slug");

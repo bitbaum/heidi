@@ -5907,6 +5907,13 @@
           "primaryKey": true,
           "notNull": true
         },
+        "course": {
+          "name": "course",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'gsw-zh'"
+        },
         "phrase_key": {
           "name": "phrase_key",
           "type": "text",
@@ -5956,6 +5963,12 @@
         "shared_phrases_key_idx": {
           "name": "shared_phrases_key_idx",
           "columns": [
+            {
+              "expression": "course",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "phrase_key",
               "isExpression": false,

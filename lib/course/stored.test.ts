@@ -347,7 +347,9 @@ describe("every stored record type names its course", () => {
   const COURSE_TABLES = ["progress_devices", "certificates", "checks", "entitlements", "pass_codes", "play_challenges", "play_rooms", "stammtisch_tables", "organisations", "content_reviews",
     // A native speaker's verdict on a line and a recording of it: a scene id is a blueprint shared by every
     // course (`lib/course/readiness.ts`), so the line it names is only one course's with the course beside it.
-    "line_reviews", "line_recordings"];
+    "line_reviews", "line_recordings",
+    // A public phrase page is a phrase of one course (`domain/share/store.ts`).
+    "shared_phrases"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "group_challenges", "conversations", "conversation_messages",
@@ -355,6 +357,8 @@ describe("every stored record type names its course", () => {
     "feedback_stances", "feedback_comments", "feedback_suggestions", "feedback_support",
     "preferences", "mail_preferences", "channels", "channel_videos", "channel_follows",
     "push_subscriptions", "chat_feedback", "pay_checkouts",
+    // A signed-out visitor's answers used, whichever course they asked about (`domain/chat/guest.ts`).
+    "guest_usage",
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",
