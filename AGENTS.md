@@ -67,22 +67,20 @@ into this file.
 
 <!-- fleet:rules:end -->
 
-How a change goes live (verified 2026-12-14 from `bitbaum/forge-ops` on
-git.orangecat.ch: `tiers.conf`, `README.md`, `reconcile.sh`, `github-hook.py`).
-Since 2026-12-14 heidi is a `github`-tier repo: GitHub checks and merges, the
-forge deploys. Keys to the box stay off GitHub, so `.github/workflows/deploy.yml`
-is switched off on purpose; do not switch it back on.
+How a change goes live (verified 2026-12-16: the Deploy runs on GitHub, and
+`bitbaum/forge-ops` `targets.sh`, whose reconciler logs `skip heidi: GitHub
+deploys heidi (tiers.conf)`). Everything runs on GitHub: it checks, merges,
+builds and deploys. The forge does not deploy heidi.
 
 1. Open a non-draft pull request on GitHub. GitHub Actions runs `CI`: four
    unit shards and the `site` job (build, then the layout and overlay audits
-   side by side). Before the audits ran side by side it took 15 minutes;
-   `verify` is the one required check.
+   side by side), about 12 minutes. `verify` is the one required check.
 2. The forge's merge bridge applies the contributor gate and arms GitHub's
    auto-merge (squash). Green `verify` merges it on GitHub.
-3. The push to main reaches the forge's GitHub hook (`github-hook.py`), which
-   syncs the Gitea mirror and dispatches `deploy-reconciler.yml` with
-   `app=heidi`. The box builds and swaps the release (about 13 minutes;
-   `prebuilt.conf` has heidi on `shadow`, so it also compares GitHub's build).
+3. The push to main starts `.github/workflows/deploy.yml` within seconds:
+   loki's `selfhost-deploy.yml` builds on GitHub and ships to the box with
+   the deploy key in this repo's secrets (about 9 minutes for #523), then
+   `smoke` requests every page (under a minute).
 4. Live when https://fragheidi.ch/api/health reports the merged commit.
    Check it with the smoke script, which fails unless the served `commit`
    is the one you name (full or abbreviated, 7+ characters), then exercise
@@ -96,18 +94,8 @@ is switched off on purpose; do not switch it back on.
 `account / lifecycle` (passkey browser test) fails on every branch at the
 moment (ECONNRESET right after the recovery scenario) and is not required.
 
-If main is ahead of `/api/health` 20 minutes after a merge, the hook did not
-fire (on 2026-12-14 it missed #520, and no scheduled tick ran either). Look
-at the forge's Actions page for `bitbaum/forge-ops`, then dispatch the deploy
-for heidi alone:
-
-```
-curl -X POST -H "Content-Type: application/json" \
-  https://git.orangecat.ch/api/v1/repos/bitbaum/forge-ops/actions/workflows/deploy-reconciler.yml/dispatches \
-  -d '{"ref":"main","inputs":{"app":"heidi","report_only":"false","redeploy":"false"}}'
-```
-
-Its log says `BEHIND heidi`, then `=== heidi LIVE @ <sha> ===`.
+To redeploy without a new commit (after a box env change), run the Deploy
+workflow by hand: Actions → Deploy → Run workflow on `main`.
 
 # Layout: the mistake this repo keeps making
 
