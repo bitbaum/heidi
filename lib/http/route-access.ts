@@ -29,6 +29,7 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "chat/feedback": "session",
   "chat/review-export": "secret",
   "chat": "open",
+  "check/[domain]/listening": "session",
   "check/[domain]": "session",
   "check": "open",
   "coach": "session",
