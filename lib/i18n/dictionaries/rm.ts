@@ -5779,7 +5779,7 @@ export const rm: Dictionary = {
       why: {
         resume: "Ti has chalà qua a mesa via; i va vinavant al medem lieu.",
         understand: "La proxima lecziun da tia via. Ti has vulì chapir dapli l'emprim.",
-        respond: "La proxima lecziun da tia via. Ti has vulì respunder sez l'emprim.",
+        respond: "La proxima lecziun da tia via. Ti has vulì respunder l'emprim.",
         path: "La proxima lecziun averta da tia via.",
         review: "Da far oz: {n}.",
         round: "Oz n'è nagut da far. Ina runda tegna frestg quai che ti sas.",

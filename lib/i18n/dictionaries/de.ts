@@ -6024,8 +6024,8 @@ export const de = {
       },
       why: {
         resume: "Du hast hier mittendrin aufgehört; es geht an derselben Stelle weiter.",
-        understand: "Die nächste Lektion deines Lernwegs. Du wolltest zuerst mehr verstehen.",
-        respond: "Die nächste Lektion deines Lernwegs. Du wolltest zuerst selbst antworten.",
+        understand: "Als Nächstes auf deinem Lernweg. Dein Fokus: zuerst verstehen.",
+        respond: "Als Nächstes auf deinem Lernweg. Dein Fokus: zuerst selbst antworten.",
         path: "Die nächste offene Lektion deines Lernwegs.",
         review: "Heute fällig: {n}.",
         round: "Heute ist nichts fällig. Eine Runde hält frisch, was du kannst.",

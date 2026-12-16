@@ -49,7 +49,7 @@
 
   /* Tight display tracking: grotesque headlines set close, the Swiss habit. */
   --tracking-display: -0.025em;
-  --tracking-caps: 0.12em;
+  --tracking-caps: 0.04em; /* mono is already wide: 0.12em read as gaps on phones (owner, 16 Dec) */
   /**
    * The phone breakpoint this project actually needs.
    *

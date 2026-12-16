@@ -5762,8 +5762,8 @@ export const fr: Dictionary = {
       },
       why: {
         resume: "Tu t’es arrêté en cours de route ; tu reprends là où tu en étais.",
-        understand: "La prochaine leçon de ton parcours. Tu as choisi de mieux comprendre d’abord.",
-        respond: "La prochaine leçon de ton parcours. Tu as choisi de répondre toi-même d’abord.",
+        understand: "La suite de ton parcours. Ton objectif : d’abord comprendre.",
+        respond: "La suite de ton parcours. Ton objectif : d’abord répondre.",
         path: "La prochaine leçon ouverte de ton parcours.",
         review: "Dû aujourd’hui : {n}.",
         round: "Rien n’est dû aujourd’hui. Une série garde frais ce que tu sais.",

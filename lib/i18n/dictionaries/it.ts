@@ -5762,8 +5762,8 @@ export const it: Dictionary = {
       },
       why: {
         resume: "Ti sei fermato a metà; riprendi da dove avevi lasciato.",
-        understand: "La prossima lezione del tuo percorso. Hai scelto di capire di più prima.",
-        respond: "La prossima lezione del tuo percorso. Hai scelto di rispondere da solo prima.",
+        understand: "Il prossimo passo del tuo percorso. Il tuo obiettivo: prima capire.",
+        respond: "Il prossimo passo del tuo percorso. Il tuo obiettivo: prima rispondere.",
         path: "La prossima lezione aperta del tuo percorso.",
         review: "In scadenza oggi: {n}.",
         round: "Oggi non c’è nulla in scadenza. Un giro tiene fresco ciò che sai.",

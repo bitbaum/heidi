@@ -5764,8 +5764,8 @@ export const en: Dictionary = {
       },
       why: {
         resume: "You stopped here half way; it picks up where you left off.",
-        understand: "The next lesson on your path. You chose to understand more first.",
-        respond: "The next lesson on your path. You chose to reply yourself first.",
+        understand: "Next on your path. Your focus: understanding first.",
+        respond: "Next on your path. Your focus: replying first.",
         path: "The next open lesson on your path.",
         review: "Due today: {n}.",
         round: "Nothing is due today. A round keeps what you know fresh.",
