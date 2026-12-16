@@ -1,3 +1,4 @@
+import { CONVENTIONS, SWISS_WORDS } from "../../variety/packs/de-ch-conventions.ts";
 import { test, describe } from "node:test";
 import { LADDER_PACKS } from "../../lexicon/active.ts";
 import assert from "node:assert/strict";
@@ -303,6 +304,12 @@ describe("nothing is invented", () => {
           assert.ok(
             LADDER_PACKS.some((pack) => pack.ladders.some((l) => l.id === from.ladder && l.area === from.area)),
             `${item.id} cites a ladder no pack has`,
+          );
+          break;
+        case "convention":
+          assert.ok(
+            CONVENTIONS.some((c) => c.id === from.entry) || SWISS_WORDS.some((w) => `word:${w.swiss}` === from.entry),
+            `${item.id} cites no convention or Swiss word`,
           );
           break;
         default:

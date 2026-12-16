@@ -42,7 +42,8 @@ export const LESSON = {
   passAt: 0.8,
 } as const;
 
-export type LessonDraw = { warmup: PracticeItem[]; test: PracticeItem[] };
+/** `rest`: the pool's other questions, for a lesson that practises in place (no situation run). */
+export type LessonDraw = { warmup: PracticeItem[]; test: PracticeItem[]; rest: PracticeItem[] };
 
 /**
  * The questions of one sitting of a lesson: a warm-up and a test that share
@@ -69,7 +70,8 @@ export function drawLesson(pool: readonly PracticeItem[], random: Random, before
   const test = take(mixed, LESSON.test);
   const fresh = take(mixed, LESSON.warmup);
   const back = before.length > 0 ? take(permutation(before.length, random).map((i) => before[i]!), LESSON.review) : [];
-  return { warmup: [...back, ...fresh], test };
+  const rest = take(mixed, mixed.length);
+  return { warmup: [...back, ...fresh], test, rest };
 }
 
 /** Whether a test of `of` questions with `right` answered right is a pass. */

@@ -74,4 +74,5 @@ test("the four surfaces all call the one function", () => {
 // the pool (`askedAlone`): fewer questions, the same fixture answers a smaller share.
 // 2026-12-16: 19→20 when the questions a reader with no Zurich German solves
 // (the hub solver, German endings) left the pool: the same fixture, a larger share.
-const SNAPSHOT = { situationPage: 38, home: 16, vocabulary: 24, grammarPage: 20 };
+// 2026-12-16: home 16→15 when the «swiss» questions (how Switzerland writes) joined the bank: more questions, the same fixture.
+const SNAPSHOT = { situationPage: 38, home: 15, vocabulary: 24, grammarPage: 20 };

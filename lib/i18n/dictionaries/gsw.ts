@@ -2628,6 +2628,7 @@ export const gsw: Dictionary = {
       meaningFromGerman: "Wele Wort isch das {varietyIn}?",
       spot: "Wele Wort isch nöd {variety}?",
       register: "Was seit s Gliiche höflich, zum Bischpil bim Dokter?",
+      convention: "Wie schriibt mer s i de Schwiiz?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2638,6 +2639,8 @@ export const gsw: Dictionary = {
       "false-friend": "«{word}» gseht us wie es dütsches Wort, wo du kännsch — aber es heisst nöd «{trap}», sondern «{means}». Genau settigi Wörter verstaht mer falsch, ohni s z merke.",
       "word": "«{word}» heisst «{means}».",
       "word-close": "«{word}» isch «{means}», fascht wie im Hochdütsche: nur en Luut oder d Ändig isch anders. Wänn du s hochdütsche Wort drhinder ghörsch, verstaasch du sone Wörter im Gspröch.",
+      "convention-rule": "I de Schwiiz schriibt mer «{right}». {source}: «{quote}»",
+      "convention-word": "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Dütschland bruucht. Quelle: {source}.",
       "word-rule": "«{word}» isch «{means}» nach ere Luutregle: {rule}, wie bi {example}. Wer d Regle kännt, verstaht vill Wörter uf eimal.",
       "clock-half": "«halbi drüü» isch halb drüü: di halb Stund VOR de gnannte Stund, also 2:30 — nöd halbi nach drüü wie im Änglische. D Stund überchunt oft es -i: vieri, achti, zwölfi.",
       "clock-quarter": "Bi de Ziit heisst «ab» «nach»: Viertel ab drüü isch 3:15. «vor» bliibt «vor»: Viertel vor drüü isch 2:45.",
@@ -3282,6 +3285,21 @@ export const gsw: Dictionary = {
     passedMark: "Bestande",
     start: "Lektion afange",
     skipWarmup: "Überspringe",
+  },
+  writing: {
+    readLead: "Wie mer s da schriibt, wie s andersch staht, und d Quelle i ihrne eigete Wörter.",
+    title: "Schriibe wie i de Schwiiz",
+    lead: "Wie d Schwiiz Hochdütsch schriibt: ss statt Eszett, « », 14.30 Uhr und d Schwiizer Wörter. Was Brief, E-Mails und de schriftlich Teil vom fide-Test erwarted. Jedi Regle seit, woher si chunt.",
+    swiss: "I de Schwiiz",
+    other: "Andersch",
+    source: "Quelle",
+    open: "Zur Lektion",
+    lessons: {
+      "writing-forms": "ss, Zahle, Franke, Uhrziit, Datum und Brief",
+      "writing-transport": "Wörter uf de Strass und im Zug",
+      "writing-work": "Wörter bi de Arbet, uf em Amt und i de Schuel",
+      "writing-everyday": "Alltagswörter: Ässe, Wohne und Gsundheit",
+    },
   },
   teamReport: {
     eyebrow: "Teambricht",

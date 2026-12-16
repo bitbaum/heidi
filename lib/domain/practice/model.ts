@@ -121,6 +121,8 @@ function originsOf(item: PracticeItem): { axis: keyof LearnerModel; id: string }
       ];
     case "rule":
       return [{ axis: "words", id: source.rule }];
+    // Tracked by its skill alone, like a ladder: what is learnt is the convention, kept per entry by its id.
+    case "convention":
     case "ladder":
       // Tracked by its skill alone (`register`, added by `areasOf`): a concept
       // id such as «vomit» is not a Zurich word and must not reach the word

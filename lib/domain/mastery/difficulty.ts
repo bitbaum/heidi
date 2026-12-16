@@ -194,6 +194,7 @@ export function featuresOf(item: PracticeItem, way: Way): Features {
     case "transform":
     case "clock":
     case "register":
+    case "convention":
       return {
         ...base,
         support: item.optionsIn === "bridge" ? false : Boolean(item.german),

@@ -33,6 +33,7 @@ export function bridgeTextsOf(item: PracticeItem): string[] {
     // whose page has glosses meets it only once each is glossed (and a
     // German reader, with no glossary, always).
     case "register":
+    case "convention":
       return [...(item.optionsIn === "bridge" ? item.options : []), ...(item.german && item.optionsIn === "bridge" ? [item.german] : [])];
     default:
       return [];

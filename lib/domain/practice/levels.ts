@@ -107,6 +107,10 @@ export function distanceLevels(pack: VarietyPack, situations: readonly Situation
       }
       case "saved":
         return undefined;
+      // How Switzerland writes: a convention is one fact to learn (2); a Swiss
+      // word for a thing the learner already names in German is a word (2).
+      case "convention":
+        return 2;
     }
   };
 }

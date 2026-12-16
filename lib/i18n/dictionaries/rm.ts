@@ -2624,6 +2624,7 @@ export const rm: Dictionary = {
       meaningFromGerman: "Tge pled di quai {varietyIn}?",
       spot: "Tge pled n’è betg {variety}?",
       register: "Tge di il medem a moda curtaschaivla, a la tgirunza u al medi?",
+      convention: "Tgenina vegn scritta sin moda svizra?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2634,6 +2635,8 @@ export const rm: Dictionary = {
       "false-friend": "«{word}» para in pled tudestg che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
       "word": "«{word}» munta «{means}».",
       "word-close": "«{word}» è «{means}», quasi sco en tudestg: mo in tun u la terminaziun è different. Taidla il pled tudestg davostiers, lura chapeschas ti tals pleds en il discurs.",
+      "convention-rule": "En Svizra scriva ins «{right}». {source}: «{quote}»",
+      "convention-word": "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en la Germania. Funtauna: {source}.",
       "word-rule": "«{word}» è «{means}» tenor ina regla da tun: {rule}, sco en {example}. Tgi che enconuscha la regla, chapescha blers pleds a la giada.",
       "clock-half": "«halbi drüü» è «halb drei»: la mesa ura AVANT l'ura numnada, pia 2:30 — betg las trais e mesa. L'ura survegn savens in -i: vieri, achti, zwölfi.",
       "clock-quarter": "Tar l'ura munta «ab» «nach» (suenter): Viertel ab drüü è 3:15. «vor» resta «vor»: Viertel vor drüü è 2:45.",
@@ -3278,6 +3281,21 @@ export const rm: Dictionary = {
     passedMark: "Reussì",
     start: "Cumenzar la lecziun",
     skipWarmup: "Sursiglir",
+  },
+  writing: {
+    readLead: "Co ch’ins scriva quai qua, co ch’i stat autrò, e la funtauna cun ses agens pleds.",
+    title: "Scriver sin moda svizra",
+    lead: "Co che la Svizra scriva il tudestg standard: ss empè l’Eszett, « », 14.30 Uhr ed ils pleds svizzers. Quai che brevs, e-mails e la part en scrit dal test fide spetgan. Mintga regla numna sia funtauna.",
+    swiss: "En Svizra",
+    other: "Autrò",
+    source: "Funtauna",
+    open: "Avrir la lecziun",
+    lessons: {
+      "writing-forms": "ss, dumbers, francs, uras, datas e brevs",
+      "writing-transport": "Pleds sin via e en il tren",
+      "writing-work": "Pleds a la lavur, en l’administraziun ed en scola",
+      "writing-everyday": "Pleds dal mintgadi: mangiar, abitar e sanadad",
+    },
   },
   teamReport: {
     eyebrow: "Rapport dal team",

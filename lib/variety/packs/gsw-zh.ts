@@ -14,6 +14,7 @@ import { SAID_TOO } from "./said-too.ts";
  */
 
 import type { VarietyPack, VarietyRule } from "../pack.ts";
+import { DE_CH_WRITTEN } from "./de-ch-conventions.ts";
 import { GSW_DIALECT_REGISTER } from "./gsw-zh-register.ts";
 import { SDS_ATLAS } from "./gsw-atlas.ts";
 import { GSW_ZH_MEASURED } from "./gsw-zh-measured.ts";
@@ -89,6 +90,8 @@ const STANDARD_ONLY: readonly (readonly [string, string])[] = [
 ];
 
 export const ZURICH_GERMAN: VarietyPack = {
+  // The course's German side IS Swiss Standard German: how Switzerland writes it, for the writing lessons.
+  writtenConventions: DE_CH_WRITTEN,
   tag: "gsw-u-sd-chzh",
   name: "Zurich German",
   endonym: "Züridütsch",

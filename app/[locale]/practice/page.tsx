@@ -7,6 +7,8 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CATALOG, sittingPool } from "@/lib/domain/practice/pool";
 import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
+import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
+import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
 import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 import { SessionLink } from "../_components/session/links";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
@@ -261,6 +263,18 @@ export default async function PracticePage({
         {/* One thing on end: every verb form, every article, every sound
             rule (`Scope` kind `skill`). Offered here to anybody; the weak
             points below and Heidi's review offer the one this learner needs. */}
+      {scope.kind === "all" && flow === "practice" && writingPoolFor(WRITING_LESSONS[0]!.id).length > 0 && (
+          // The writing path (`lessons/writing.ts`): how Switzerland writes, lesson by lesson.
+          <section aria-labelledby="writing-heading" className="mb-8 border-t border-border-subtle pt-8" data-writing-entry>
+            <h2 id="writing-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+              {dict.writing.title}
+            </h2>
+            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{dict.writing.lead}</p>
+            <Link href={`${href(locale, "lessons")}/writing`} className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-page">
+              {dict.lesson.start}
+            </Link>
+          </section>
+        )}
         {scope.kind === "all" && flow === "practice" && (
           <section aria-labelledby="drills-heading" className="mb-8 border-t border-border-subtle pt-8">
             <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">

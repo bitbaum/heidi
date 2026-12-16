@@ -50,6 +50,13 @@ export type ItemOrigin =
    */
   | { kind: "ladder"; ladder: string; area: string }
   /**
+   * How Switzerland writes Standard German (`variety/packs/de-ch-conventions.ts`):
+   * a convention (`topic`: spelling, quotes, numbers, money, time, date,
+   * letters) or a Swiss word (`topic`: its field: transport, work, food…).
+   * Carries the entry's id.
+   */
+  | { kind: "convention"; entry: string; topic: string }
+  /**
    * A vocabulary entry in the pack.
    *
    * `group` rides along so a session can be SCOPED to one part of the
@@ -542,7 +549,7 @@ export type CardItem = {
  * wrong answers do not differ from the right one in MEANING (see
  * `templates/validate.ts`). Nuance is taught in the lesson, never tested.
  */
-export type QuestionKind = "reply" | "gist" | "transform" | "clock" | "meaning" | "register";
+export type QuestionKind = "reply" | "gist" | "transform" | "clock" | "meaning" | "register" | "convention";
 
 export type QuestionItem = {
   id: string;
@@ -716,6 +723,8 @@ export const LESSON_IDS = [
   "word",
   "word-close",
   "word-rule",
+  "convention-rule",
+  "convention-word",
   "clock-half",
   "clock-quarter",
   "price",

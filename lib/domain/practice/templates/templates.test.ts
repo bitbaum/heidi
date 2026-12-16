@@ -20,7 +20,8 @@ const { reply: REPLY, gist: GIST, transform: TRANSFORM, clock: CLOCK } = authore
 const LIBRARY: Library = { pack: VARIETY, situations: SITUATIONS };
 const SETS = { reply: REPLY, gist: GIST, transform: TRANSFORM, clock: CLOCK };
 
-const QUESTIONS = PACK_ITEMS.filter((item): item is QuestionItem => "lesson" in item);
+// The authored and templated questions; «convention» ones are generated from the conventions with two to four forms (`kinds/convention.ts`).
+const QUESTIONS = PACK_ITEMS.filter((item): item is QuestionItem => "lesson" in item && item.kind !== "convention");
 
 describe("the exercise templates", () => {
   test("hand-written questions belong to their pack: another pack is not handed them", () => {
@@ -154,7 +155,7 @@ describe("the lessons", () => {
     // no longer asked in practice (a giveaway from Zurich German, nothing
     // as German-looking from German); a sourced text that names it still asks
     // it in its sentence (`reading/shelf.ts`), and that verdict is «word-close».
-    const asked = [...QUESTIONS, ...SHELF_QUESTIONS];
+    const asked = [...QUESTIONS, ...SHELF_QUESTIONS, ...PACK_ITEMS.filter((item): item is QuestionItem => item.kind === "convention")];
     const used = new Set(asked.map((item) => item.lesson));
     for (const id of LESSON_IDS) assert.ok(used.has(id), `lesson "${id}" is translated seven times and asked by nothing`);
     for (const item of asked) assert.ok((LESSON_IDS as readonly string[]).includes(item.lesson), `${item.id}: lesson "${item.lesson}" does not exist`);
