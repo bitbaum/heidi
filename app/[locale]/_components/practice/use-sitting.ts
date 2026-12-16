@@ -9,7 +9,7 @@ import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { seeded } from "@/lib/domain/practice/random";
 import { restore, restoreMiss, type FreshReason, type Outcome, type SavedSession, type SittingPlan } from "@/lib/domain/practice/resume";
 import type { Scope } from "@/lib/domain/practice/scope";
-import { subjectOf, planSession } from "@/lib/domain/practice/session";
+import { subjectOf, planSession, restingRule } from "@/lib/domain/practice/session";
 import { sittingKey } from "@/lib/domain/practice/sitting";
 import { answeredBefore, firstCount, nudgeAfter, swapLevel, swappableAhead, withMissed } from "@/lib/domain/practice/sitting-run";
 import type { PracticeItem } from "@/lib/domain/practice/types";
@@ -147,7 +147,25 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       freshWhy,
       // Each word is asked the way its rung wants (`ladder.ts`): its card, choose the Zurich word, tiles, type.
       // A card run stays cards: the learner asked for them (`sessionSize`).
-      session: back?.session ?? seatedWith(planned.plan.items, mode === "card", readStatsView(), pool(), new Date()),
+      // …but never in a form that rests (answered and not due, shown lately, right today):
+      // the swap used to bring yesterday's question back (`restingRule`).
+      session:
+        back?.session ??
+        seatedWith(
+          planned.plan.items,
+          mode === "card",
+          readStatsView(),
+          pool(),
+          new Date(),
+          restingRule({
+            memory: readMemoryView(),
+            seen: readHistoryView(),
+            knownToday: knownToday(readStatsView(), new Date()),
+            now: new Date(),
+            size: Math.max(planned.plan.items.length, 1),
+            pool: [...pool().values()],
+          }),
+        ),
       at: back?.at ?? 0,
       outcomes: back?.outcomes ?? [],
       // Why each question is here: which were new, and what the scope has left (`Plan`).

@@ -123,6 +123,74 @@ export const STRETCH = 1;
  */
 export const RECENT_SITTINGS = 3;
 
+/**
+ * Whether a question rests NOW: its word answered in the last
+ * `SUBJECT_GAP_DAYS`, the question shown in the last few sittings, or its
+ * subject answered right today. The planner's own rule
+ * (`stateOf` below), for the steps that seat a question AFTER the plan — the
+ * ladder swaps a word's question for the form its rung wants (`ladder.ts`),
+ * and swapping in one that rests brought back yesterday's question: the
+ * owner, 2026-12-16, «you keep showing me the same exercises».
+ */
+export function restingRule({
+  memory,
+  seen,
+  knownToday,
+  now,
+  size,
+  pool = [],
+}: {
+  memory: Memory;
+  seen: readonly string[];
+  knownToday?: ReadonlySet<string>;
+  now: Date;
+  size: number;
+  /** The questions the sitting may seat: what tells a word's forms apart from other words. */
+  pool?: readonly PracticeItem[];
+}): (item: PracticeItem) => boolean {
+  const recent = new Set(seen.slice(-RECENT_SITTINGS * size));
+  const subjects = subjectsResting(memory, pool, now);
+  // WHEN a word comes back is the planner's (its own due date, the word's
+  // gap); this only says whether a FORM of it may take a seat now. So a form's
+  // own due date does not veto it: with that veto a word missed once on the
+  // tiles was never typed in forty days (`ladder.test.ts`).
+  return (item) => {
+    if (urgency(memory, item.id, now) === 0) return false;
+    if (knownToday?.has(subjectOf(item))) return true;
+    if (subjects.has(subjectOf(item))) return true;
+    return recent.has(item.id);
+  };
+}
+
+/**
+ * How long a word (or a line) stays away, in every form, after one of its
+ * questions was answered. Measured 2026-12-16 on one word through real
+ * sittings (`ladder.test.ts`): resting it until each form's own review was
+ * due climbed card (day 0), choose (day 4), tiles (day 18) and never reached
+ * typing in 60 days; not resting it at all asked the same word every day.
+ * Two days spaces the climb and still reaches typing in about a week.
+ */
+export const SUBJECT_GAP_DAYS = 2;
+
+/**
+ * The subjects (a word, a line) one of whose questions was answered less
+ * than `SUBJECT_GAP_DAYS` ago, unless one of them is due: a due form brings
+ * the subject back, a recent one keeps the rest of it away.
+ */
+export function subjectsResting(memory: Memory, items: readonly PracticeItem[], now: Date): Set<string> {
+  const resting = new Set<string>();
+  const due = new Set<string>();
+  const since = now.getTime() - SUBJECT_GAP_DAYS * 86_400_000;
+  for (const item of items) {
+    const card = memory[item.id];
+    if (!card) continue;
+    if (card.due <= now.getTime()) due.add(subjectOf(item));
+    else if (card.seen > since) resting.add(subjectOf(item));
+  }
+  for (const subject of due) resting.delete(subject);
+  return resting;
+}
+
 /** Why each question is in the sitting, and what the scope has left. */
 export type Plan = {
   items: PracticeItem[];
@@ -280,6 +348,15 @@ export function planSession({
   for (const item of [...items, ...outside]) {
     if (memory[item.id] !== undefined || seenAt.has(item.id)) touched.add(subjectOf(item));
   }
+  // Subjects with a form answered and not due yet: the WORD rests, not just
+  // that one question of it. Without this a word asked in five forms was new
+  // five times, and came back every day in another costume (`restingRule`).
+  const restingSubjects = subjectsResting(memory, [...items, ...outside], now);
+  // The word gap must not cost a sitting its new questions: when what is new
+  // without it would not fill the share, the gap is waived for this sitting.
+  // Measured 2026-12-16 (40 learners, 10 days on «Am Apéro»): without this
+  // one sitting in 400 had two new questions instead of three.
+  let spareSubjects = false;
 
   /**
    * Pressure first, then recency — and the order of those two is the whole of
@@ -340,6 +417,11 @@ export function planSession({
     if (when === 2) return "resting";
     // Answered right today, here or on another screen: not new again today.
     if (knownToday?.has(subjectOf(item))) return "resting";
+    // Never asked in this form, but another form of it was answered in the
+    // last two days: its day comes as a review, in the next form up
+    // (`reviewOf`, the ladder) — unless the scope would run short of new
+    // questions without it (`spareSubjects`).
+    if (when === 1 && restingSubjects.has(subjectOf(item)) && !spareSubjects) return "resting";
     return recent.has(item.id) ? "resting" : "new";
   };
 
@@ -422,10 +504,15 @@ export function planSession({
    * With no such sibling the question itself is asked, as before.
    */
   const dueNow = newOnly ? [] : others.filter((item) => stateOf(item) === "due").sort(rank);
-  const freshNow = others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "new");
+  let freshNow: PracticeItem[] = [];
   const standIn = new Map<string, PracticeItem>();
   const taken = new Set<string>();
-  {
+  // Twice at most: the second time with the word gap waived, when the first
+  // left fewer new questions than the share wants (`spareSubjects`).
+  for (let pass = 0; pass < 2; pass++) {
+    freshNow = others.filter((item) => !isOutside.has(item.id) && stateOf(item) === "new");
+    standIn.clear();
+    taken.clear();
     const bySubject = new Map<string, PracticeItem[]>();
     for (const item of freshNow) {
       const subject = subjectOf(item);
@@ -442,6 +529,9 @@ export function planSession({
       standIn.set(due.id, sibling);
       taken.add(sibling.id);
     }
+    const spare = freshNow.filter((item) => !taken.has(item.id) && levelCost(item, target) <= STRETCH).length;
+    if (spareSubjects || spare >= Math.round(size * NEW_SHARE)) break;
+    spareSubjects = true;
   }
   const reviews = bucketsOf(dueNow.map((item) => standIn.get(item.id) ?? item));
   const fresh = bucketsOf(freshNow.filter((item) => !taken.has(item.id)));
