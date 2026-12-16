@@ -209,7 +209,17 @@ export function measure(items: readonly PracticeItem[] = ASKED_ITEMS): Report {
   const add = (kind: string, q: Choice) => byKind.set(kind, [...(byKind.get(kind) ?? []), q]);
   for (const item of items) {
     const q = choiceOf(item);
-    if (q) add(item.kind === "meaning" && item.optionsIn === "target" ? "meaning, asked from German" : item.kind, q);
+    if (!q) continue;
+    const kind = item.kind === "meaning" && item.optionsIn === "target" ? "meaning, asked from German" : item.kind;
+    add(kind, q);
+    // Every other set of wrong options a showing may draw (`present.ts` `withWrongs`)
+    // is measured too: the standard holds for what is SHOWN, not for what is stored.
+    const alternatives = (item as { alternatives?: readonly (readonly string[])[] }).alternatives ?? [];
+    for (const wrongs of alternatives) {
+      const options = [...wrongs];
+      options.splice(q.answer, 0, q.options[q.answer]!);
+      add(kind, { ...q, options, answer: q.answer });
+    }
   }
 
   const coverage = { heard: 0, meantTwo: 0, meantOne: 0, backNear: 0, backFallback: 0, verifyFalseNear: 0, verifyFalseOther: 0, verifyTrue: 0 };

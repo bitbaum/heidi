@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { TEST_SIZE } from "@/lib/domain/practice/mode";
 import type { Outcome } from "@/lib/domain/practice/resume";
-import { drawTest, restoreTest } from "@/lib/domain/practice/test-run";
+import { drawTest, forATest, restoreTest } from "@/lib/domain/practice/test-run";
+import { seeded } from "@/lib/domain/practice/random";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { testStore } from "@/lib/browser/practice-stores";
+import { readHistoryView } from "../sync/sync-stores";
 import { commitAnswer } from "@/lib/browser/record-answer";
 
 export type Given = { item: PracticeItem; outcome: Outcome; chose?: string };
@@ -40,7 +42,8 @@ export function useTestRun(items: readonly PracticeItem[], sessionKey: string) {
 
   /** Draw the questions (`drawTest`: once, never redrawn) and start, with a clock or without. */
   const start = (minutes: number | null) => {
-    setRun(drawTest(items, TEST_SIZE));
+    // A new mix each time, what was just practised last (`forATest`).
+    setRun(drawTest(forATest(items, seeded(Date.now()), readHistoryView()), TEST_SIZE));
     setGiven([]);
     setOutOfTime(false);
     setNow(Date.now());

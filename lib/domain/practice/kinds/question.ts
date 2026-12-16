@@ -291,11 +291,18 @@ export function meaningItems(
     const allowed = trap ? [trap] : [];
     const fair = (wrong: readonly string[]) => failures({ prompt: target, ...place(id, means, wrong), word: target }, { filler: true, allowed, grammar }).length === 0;
     const givesAway = (wrong: readonly string[]) => !trap && wrong.every((gloss) => answerLooks - resembles(target, gloss) > GIVEAWAY_MARGIN);
-    const wrong = fair(chosen)
-      ? chosen
-      : (otherSets(trap ? [trap] : [], pool.map((p) => p.gloss).filter((g) => !g.includes(",") && !glossesOverlap(g, means) && g !== trap)).find(
-          (set) => fair(set) && !givesAway(set),
-        ) ?? chosen);
+    const sets = otherSets(trap ? [trap] : [], pool.map((p) => p.gloss).filter((g) => !g.includes(",") && !glossesOverlap(g, means) && g !== trap));
+    const wrong = fair(chosen) ? chosen : (sets.find((set) => fair(set) && !givesAway(set)) ?? chosen);
+    /**
+     * FRESH WRONG OPTIONS EACH TIME (owner, 2026-12-16: «you keep showing me
+     * the same exercises»). Up to `ALTERNATIVE_SETS` other sets from the same
+     * window, each fair and no giveaway on its own; the screen draws one per
+     * showing (`present.ts`). A set holding the declared confusion keeps it.
+     */
+    const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((g) => b.includes(g));
+    const alternatives = fair(wrong)
+      ? sets.filter((set) => !same(set, wrong) && fair(set) && !givesAway(set)).slice(0, ALTERNATIVE_SETS)
+      : [];
 
     items.push({
       id,
@@ -305,6 +312,7 @@ export function meaningItems(
       focus: target,
       ...(entry.article && !inSentence ? { focusArticle: entry.article } : {}),
       ...place(id, means, wrong),
+      ...(alternatives.length > 0 ? { alternatives } : {}),
       optionsIn: "bridge",
       ...lessonFor(entry, pack, trap),
       source: { kind: "word", word: entry.target, group: entry.group },
@@ -315,6 +323,9 @@ export function meaningItems(
 
 /** How many of a field's options, in their order, other sets are drawn from. */
 const OTHER_SET_WINDOW = 9;
+
+/** How many other fair sets of wrong options a meaning question keeps for later showings. */
+export const ALTERNATIVE_SETS = 4;
 
 /**
  * Every set of three wrong options that starts with `fixed` (the named
