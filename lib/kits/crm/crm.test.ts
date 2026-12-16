@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { guessColumns, headerRow } from "./columns.ts";
 import { planImport } from "./importing.ts";
 import { market, marketTotals } from "./market.ts";
-import { accountKey, emailOf, nameKey, phoneOf, websiteOf, type Account } from "./model.ts";
+import { accountKey, emailOf, nameKey, phoneLabel, phoneOf, websiteOf, type Account } from "./model.ts";
 
 const HEADER = ["Trägerschaft", "Standort", "Strasse", "PLZ", "Ort", "Telefon", "Betten-zahl", "Bezirk"];
 const ROWS = [
@@ -32,6 +32,9 @@ test("names, phones, addresses and sites become keys that find the same account 
   assert.equal(phoneOf("043 322 69 69"), "+41433226969");
   assert.equal(phoneOf("0041 44 714 27 25"), "+41447142725");
   assert.equal(phoneOf("+423 236 00 00"), "+4232360000");
+  assert.equal(phoneLabel("+41433226969"), "+41 43 322 69 69");
+  assert.equal(phoneLabel("+4232360000"), "+423 236 00 00");
+  assert.equal(phoneLabel("+4930123456"), "+4930123456");
   assert.equal(phoneOf("714 27 25"), null);
   assert.equal(emailOf(" Info@Heim.CH "), "info@heim.ch");
   assert.equal(emailOf("info at heim"), null);
@@ -72,7 +75,7 @@ test("the market: one unit per group, focus first, then size", () => {
     ["Senevita AG", 2, 200, 1],
     ["Pflegezentrum Sonnenberg", 1, 107, 0],
   ]);
-  assert.deepEqual(marketTotals(units), { units: 2, groups: 1, sites: 3, sizes: [{ unit: "beds", value: 307 }] });
+  assert.deepEqual(marketTotals(units), { units: 2, groups: 1, multi: 1, sites: 3, sizes: [{ unit: "beds", value: 307 }] });
   const parked = market(plan.accounts.map((a): Account => (a.key === "g:senevita" ? { ...a, status: "parked" } : a)));
   assert.equal(parked.at(-1)!.name, "Senevita AG");
 });

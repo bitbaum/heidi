@@ -2,24 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { FIELDS, type FieldId } from "@/lib/kits/crm/columns";
-
-export type ImportState = {
-  error: string | null;
-  file: string;
-  header: string[];
-  columns: (FieldId | null)[];
-  /** The rows under the header, sent back on import so the file is not uploaded twice. */
-  rows: string[][];
-  sample: string[][];
-  plan: { added: number; changed: number; same: number; skipped: number } | null;
-  segment: string;
-  kind: string;
-  source: string;
-  url: string;
-  imported: { added: number; changed: number } | null;
-};
-
-export const EMPTY: ImportState = { error: null, file: "", header: [], columns: [], rows: [], sample: [], plan: null, segment: "", kind: "", source: "", url: "", imported: null };
+import { EMPTY, type ImportState } from "../states";
 
 const MAX_ROWS = 5000;
 const MAX_COLUMNS = 40;

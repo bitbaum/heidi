@@ -1,6 +1,7 @@
 import { complete as kitComplete } from "@bitbaum/ai-kit";
 import { fill, MAX_TEXT, type Ask, type Field, type Filled } from "../../kits/forms/fill.ts";
 import { COST_PRESETS } from "../../kits/metrics/costs.ts";
+import { OUTCOME_MEANS, OUTCOMES } from "../growth/replies.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 
 /**
@@ -93,11 +94,24 @@ export const FORMS = {
     { name: "to", kind: "text", about: "who receives it (a person, office or address)" },
     { name: "missed", kind: "text", about: "what happens if it is late or missed (a fine, a default, interest), in the document's words" },
   ],
+  lead: [
+    { name: "organisation", kind: "text", verbatim: true, about: "the name of the organisation (company, care home, hospital, school, office) the text is from or about" },
+    { name: "town", kind: "text", verbatim: true, about: "the town or city where the organisation is" },
+    { name: "personName", kind: "text", verbatim: true, about: "the full name of the person to contact there, if one is named" },
+    { name: "personRole", kind: "text", verbatim: true, about: "that person's job title or function, as written" },
+  ],
   contact: [
     { name: "role", kind: "text", verbatim: true, about: "the person's job title or function, as written (for example Leitung Pflege, HR, Geschäftsführung)" },
     { name: "name", kind: "text", verbatim: true, about: "the person's full name" },
     { name: "email", kind: "text", verbatim: true, about: "the person's email address, or the organisation's if no personal one is given" },
     { name: "phone", kind: "text", verbatim: true, about: "the person's direct phone number, or the organisation's main number" },
+  ],
+  /** An answer to an outreach mail (`growth/replies.ts`): what it says, never who it is from. */
+  reply: [
+    { name: "outcome", kind: "choice", about: "what the reply says, as a whole", choices: OUTCOMES.map((o) => ({ value: o, means: OUTCOME_MEANS[o] })) },
+    { name: "until", kind: "date", about: "the day they ask to be contacted again, or the day they are back, only if the reply names it" },
+    { name: "person", kind: "text", verbatim: true, about: "the full name of another person they point to as responsible, if they name one" },
+    { name: "personEmail", kind: "text", verbatim: true, about: "that other person's email address, if given" },
   ],
 } satisfies Record<string, Field[]>;
 

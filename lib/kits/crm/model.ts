@@ -120,6 +120,19 @@ export function phoneOf(raw: string, country = "CH"): string | null {
   return null;
 }
 
+/**
+ * A stored number (+E.164) the way people read it: Swiss and Liechtenstein
+ * numbers in their usual groups ("+41 43 322 69 69", "+423 237 00 00");
+ * any other number as stored.
+ */
+export function phoneLabel(phone: string): string {
+  const ch = /^\+41(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(phone);
+  if (ch) return `+41 ${ch.slice(1).join(" ")}`;
+  const li = /^\+423(\d{3})(\d{2})(\d{2})$/.exec(phone);
+  if (li) return `+423 ${li.slice(1).join(" ")}`;
+  return phone;
+}
+
 const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,24}$/i;
 export const emailOf = (raw: string) => (EMAIL.test(raw.trim()) ? raw.trim().toLowerCase() : null);
 

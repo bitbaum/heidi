@@ -7,6 +7,8 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { BUTTON, Frame, PRIMARY } from "../frame";
 import { CopyText } from "../copy-text";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
+import { QuickAdd } from "./market/quick-add";
+import { ReplyIn } from "./reply-in";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -24,9 +26,10 @@ const MARKS = new Set(["replied", "meeting", "pilot", "customer", "snoozed", "cl
  * sequence and posts are `lib/config/growth.ts`; the strategy and its
  * sources are `docs/product/b2b-strategy.md` §9. Every mail is read, edited
  * and sent by a person, one at a time; every post is copied and posted by a
- * person. Nothing here runs on a timer or calls a model.
+ * person. Nothing here runs on a timer; a model is asked only when the
+ * owner presses a button (quick add, replies), and only a free one.
  */
-export default async function Growth({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ sent?: string; failed?: string }> }) {
+export default async function Growth({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ sent?: string; failed?: string; open?: string }> }) {
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
@@ -107,20 +110,29 @@ export default async function Growth({ params, searchParams }: { params: Promise
       {async (who) => {
         const { run } = await import("@/lib/db/run");
         const { heidiGrowthToday } = await import("@/lib/domain/operator/growth");
-        const { POSITIONING } = await import("@/lib/config/growth");
+        const { CRM_SEGMENTS, POSITIONING } = await import("@/lib/config/growth");
         const { CADENCE, results, STAGES } = await import("@/lib/domain/growth/pipeline");
         const { recentOrgRequests } = await import("@/lib/domain/orgs/request");
+        const { accountsIn } = await import("@/lib/domain/growth/accounts");
+        const { market } = await import("@/lib/kits/crm/market");
         const { operatorWords, wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const words = operatorWords(locale);
         const w = words.growth;
         const lang = wordsLocale(locale);
-        const today = await heidiGrowthToday(run, new Date(), who.name || "Heidi");
-        const requests = await recentOrgRequests(run).catch(() => []);
+        const crm = crmWords(lang);
+        const [today, requests, accounts] = await Promise.all([
+          heidiGrowthToday(run, new Date(), who.name || "Heidi"),
+          recentOrgRequests(run).catch(() => []),
+          accountsIn(run).catch(() => []),
+        ]);
+        const inMarket = market(accounts).length;
+        const segments = CRM_SEGMENTS.map((s) => ({ id: s.id, label: s.name[lang] }));
         const r = results(today.views.map((v) => v.state));
+        const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((100 * part) / whole)} %` : "");
         const byCampaign = [...requests.filter((q) => q.campaign).reduce((m, q) => m.set(q.campaign!, (m.get(q.campaign!) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
-        const h2 = "mb-3 mt-10 font-heading text-xl font-semibold text-fg-primary";
-        const small = "mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted";
-        const link = "min-h-11 text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
+        const field = "mt-1 block min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
+        const caption = "m-0 font-mono text-caption uppercase tracking-caps text-fg-muted";
+        const link = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
         const Mark = ({ subject, kind, label, extra }: { subject: string; kind: string; label: string; extra?: Record<string, string> }) => (
           <form action={mark}>
             <input type="hidden" name="subject" value={subject} />
@@ -129,153 +141,277 @@ export default async function Growth({ params, searchParams }: { params: Promise
             <button type="submit" className={link}>{label}</button>
           </form>
         );
+        const stepOf = (v: (typeof today.due)[number]) => (v.next.kind === "write" ? v.next.step : 0);
+        // The one just added (`?open=`, from quick add or the market) is the next thing to do.
+        const due = [...today.due].sort((a, b) => Number(b.prospect.id === query.open) - Number(a.prospect.id === query.open));
+        const [first, ...rest] = due;
+        const Write = ({ v }: { v: (typeof today.due)[number] }) => {
+          const p = v.prospect;
+          const step = stepOf(v);
+          return (
+            <>
+              <p className="mb-0 mt-0.5 text-sm text-fg-secondary">
+                {w.contact}: {p.contact.role}
+                {p.contact.name ? `, ${p.contact.name}` : ""}
+                {p.contact.name && p.contact.source ? <> (<a href={p.contact.source} className="underline" rel="noreferrer" target="_blank">{w.confirmName}</a>)</> : null}
+              </p>
+              {v.problems && v.problems.length > 0 && (
+                <p role="alert" className="mb-0 mt-2 text-sm text-danger">{w.problems} {v.problems.map((x) => w.problem[x]).join(", ")}</p>
+              )}
+              <form action={send} className="mt-4 grid gap-3">
+                <input type="hidden" name="id" value={p.id} />
+                <input type="hidden" name="step" value={String(step)} />
+                <label className="block min-w-0 text-sm text-fg-secondary">{w.address}
+                  <input name="to" type="email" required autoComplete="off" defaultValue={v.state.email ?? p.contact.email ?? ""} className={field} />
+                </label>
+                <label className="block min-w-0 text-sm text-fg-secondary">{w.subject}
+                  <input name="subject" defaultValue={v.draft?.subject ?? ""} className={field} />
+                </label>
+                <label className="block min-w-0 text-sm text-fg-secondary">{w.body}
+                  <textarea name="body" rows={12} defaultValue={v.draft?.body ?? ""} className="mt-1 block w-full min-w-0 resize-y rounded-control border border-border-strong bg-surface-page p-3 text-base leading-relaxed text-fg-primary" />
+                </label>
+                <button type="submit" className={`${PRIMARY} justify-self-start`}>{w.send}</button>
+              </form>
+              <div className="mt-2 flex flex-wrap gap-x-5">
+                <Mark subject={`prospect:${p.id}`} kind="sent" label={w.sentElsewhere} extra={{ step: String(step) }} />
+                <Mark subject={`prospect:${p.id}`} kind="snoozed" label={w.snooze} />
+                <Mark subject={`prospect:${p.id}`} kind="closed" label={w.close} />
+              </div>
+            </>
+          );
+        };
+        // The next post first (the one the Overview offers), then the rest unposted; what went out, folded.
+        const toPost = [...today.posts.filter((p) => !p.postedAt)].sort((a, b) => Number(b.post.id === today.nextPost?.id) - Number(a.post.id === today.nextPost?.id));
+        const posted = today.posts.filter((p) => p.postedAt);
+        const funnel = [
+          { key: "working", value: r.prospects, label: crm.status.working },
+          { key: "contacted", value: r.contacted, label: w.stages.contacted },
+          { key: "replied", value: r.replied, label: w.stages.replied, rate: pct(r.replied, r.contacted) },
+          { key: "meeting", value: r.meetings, label: w.stages.meeting, rate: pct(r.meetings, r.contacted) },
+          { key: "pilot", value: r.pilots, label: w.stages.pilot, rate: pct(r.pilots, r.meetings) },
+          { key: "customer", value: r.customers, label: w.stages.customer },
+        ];
         return (
           <div className="max-w-measure" data-growth>
-            {query.sent && <p role="status" className="mb-6 font-medium text-fg-primary" data-growth-sent>{w.justSent}</p>}
-            {query.failed && <p role="alert" className="mb-6 font-medium text-danger" data-growth-failed>{w.sendFailed}</p>}
+            {query.sent && <p role="status" className="mb-6 mt-0 font-medium text-fg-primary" data-growth-sent>✓ {w.justSent}</p>}
+            {query.failed && <p role="alert" className="mb-6 mt-0 font-medium text-danger" data-growth-failed>{w.sendFailed}</p>}
 
-            <p className="mb-0 mt-0">
-              <a href={`/${locale}/manage/growth/market`} className={link}>{crmWords(lang).link} →</a>
+            {/* At a glance, counts beside rates (`pipeline.ts`, `results`). */}
+            <dl className="m-0 grid grid-cols-3 gap-x-6 gap-y-5 sm:grid-cols-6" data-growth-results>
+              {funnel.map((f) => (
+                <div key={f.key} className="min-w-0">
+                  <dd className="m-0 font-heading text-3xl font-semibold leading-none tabular-nums text-fg-primary">{f.value}</dd>
+                  <dt className="mt-1 text-sm leading-snug text-fg-secondary">{f.label}</dt>
+                  {f.rate ? <p className="mb-0 text-caption text-fg-muted">{f.rate}</p> : null}
+                </div>
+              ))}
+            </dl>
+            <p className="mb-0 mt-4">
+              <a href={`${here}/market`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-link underline underline-offset-4" data-growth-market>
+                {crm.inMarket}: {inMarket} {crm.stats.units} →
+              </a>
             </p>
-            <h2 className={h2}>{w.today}</h2>
-            {today.due.length === 0 && <p className="text-fg-secondary">{w.noneToday}</p>}
-            <ul className="m-0 flex list-none flex-col gap-4 p-0">
-              {today.due.map((v) => {
-                const step = v.next.kind === "write" ? v.next.step : 0;
-                const p = v.prospect;
-                return (
-                  <li key={p.id} id={`p-${p.id}`} className="scroll-mt-anchor rounded-control border border-border-strong p-4" data-prospect={p.id}>
-                    <p className={small}>{w.grades[v.grade]} · {w.step(step + 1, CADENCE.length)}</p>
-                    <p className="mb-0 mt-1 font-heading text-lg font-semibold text-fg-primary">{p.organisation}</p>
-                    <p className="mb-0 text-sm text-fg-secondary">
-                      {w.contact}: {p.contact.role}
-                      {p.contact.name ? `, ${p.contact.name}` : ""}
-                      {p.contact.name && p.contact.source ? <> (<a href={p.contact.source} className="underline" rel="noreferrer" target="_blank">{w.confirmName}</a>)</> : null}
-                    </p>
-                    {v.problems && v.problems.length > 0 && (
-                      <p role="alert" className="mb-0 mt-2 text-sm text-danger">{w.problems} {v.problems.map((x) => w.problem[x]).join(", ")}</p>
-                    )}
-                    <form action={send} className="mt-3 flex flex-col gap-2">
-                      <input type="hidden" name="id" value={p.id} />
-                      <input type="hidden" name="step" value={String(step)} />
-                      <label className="text-sm text-fg-secondary">{w.address}
-                        <input name="to" type="email" required defaultValue={v.state.email ?? v.prospect.contact.email ?? ""} className="mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary" />
-                      </label>
-                      <label className="text-sm text-fg-secondary">{w.subject}
-                        <input name="subject" defaultValue={v.draft?.subject ?? ""} className="mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary" />
-                      </label>
-                      <label className="text-sm text-fg-secondary">{w.body}
-                        <textarea name="body" rows={12} defaultValue={v.draft?.body ?? ""} className="mt-1 block w-full rounded-control border border-border-strong bg-surface-page p-3 text-fg-primary" />
-                      </label>
-                      <button type="submit" className={`${PRIMARY} self-start`}>{w.send}</button>
-                    </form>
-                    <div className="mt-2 flex flex-wrap gap-x-4">
-                      <Mark subject={`prospect:${p.id}`} kind="sent" label={w.sentElsewhere} extra={{ step: String(step) }} />
-                      <Mark subject={`prospect:${p.id}`} kind="snoozed" label={w.snooze} />
-                      <Mark subject={`prospect:${p.id}`} kind="closed" label={w.close} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
 
-            <h2 className={h2}>{w.pipeline}</h2>
-            {STAGES.map((stage) => {
-              const inStage = today.views.filter((v) => v.state.stage === stage);
-              if (inStage.length === 0) return null;
-              return (
-                <section key={stage} className="mb-6" data-stage={stage}>
-                  <p className={small}>{w.stages[stage]} · {inStage.length}</p>
-                  <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
-                    {inStage.map((v) => (
-                      <li key={v.prospect.id} className="rounded-control border border-border-subtle p-3">
-                        <details>
-                          <summary className="cursor-pointer font-medium text-fg-primary">
-                            {v.prospect.organisation} <span className="text-sm font-normal text-fg-muted">· {w.grades[v.grade]}{v.next.kind === "wait" ? ` · ${w.dueOn(formatDate(v.next.due, lang))}` : ""}</span>
+            <section className="mt-10" aria-labelledby="growth-today">
+              <h2 id="growth-today" className="kicker">
+                {w.today}
+                {today.due.length ? ` · ${today.due.length}` : ""}
+              </h2>
+              {today.due.length === 0 && <p className="mb-0 mt-2 text-fg-secondary">{w.noneToday}</p>}
+              {first ? (
+                <article id={`p-${first.prospect.id}`} className="mt-3 scroll-mt-anchor rounded-control bg-surface-card p-4 shadow-lift sm:p-5" data-prospect={first.prospect.id}>
+                  <p className={caption}>{w.grades[first.grade]} · {w.step(stepOf(first) + 1, CADENCE.length)}</p>
+                  <h3 className="mb-0 mt-1 font-heading text-lg font-semibold text-fg-primary wrap-anywhere">{first.prospect.organisation}</h3>
+                  <Write v={first} />
+                </article>
+              ) : null}
+              {rest.length > 0 ? (
+                <>
+                  <h3 className="mb-0 mt-6 text-sm font-semibold text-fg-primary">
+                    {crm.then} <span className="font-normal text-fg-muted">· {rest.length}</span>
+                  </h3>
+                  <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                    {rest.map((v) => (
+                      <li key={v.prospect.id} id={`p-${v.prospect.id}`} className="min-w-0 scroll-mt-anchor" data-prospect={v.prospect.id}>
+                        <details className="group">
+                          <summary className="flex min-h-11 cursor-pointer list-none items-start gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                            <svg aria-hidden="true" viewBox="0 0 12 12" className="mt-1.5 size-3 shrink-0 text-fg-muted transition-transform group-open:rotate-90">
+                              <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-medium text-fg-primary wrap-anywhere">{v.prospect.organisation}</span>
+                              <span className="block text-sm text-fg-muted">{w.grades[v.grade]} · {w.step(stepOf(v) + 1, CADENCE.length)}</span>
+                            </span>
                           </summary>
-                          <p className="mb-0 mt-2 text-sm text-fg-primary"><strong>{w.why}:</strong> {v.prospect.why}</p>
-                          <p className="mb-0 mt-2 text-sm font-medium text-fg-primary">{w.signals}</p>
-                          {v.prospect.signals.length === 0 ? (
-                            <p className="mb-0 text-sm text-fg-secondary">{w.noSignals}</p>
-                          ) : (
-                            <ul className="m-0 pl-5 text-sm text-fg-secondary">
-                              {v.prospect.signals.map((s) => (
-                                <li key={s.url}><a href={s.url} className="underline" rel="noreferrer" target="_blank">{s.text}</a> ({formatDate(s.seen, lang)})</li>
-                              ))}
-                            </ul>
-                          )}
-                          {v.events.length > 0 && (
-                            <>
-                              <p className="mb-0 mt-2 text-sm font-medium text-fg-primary">{w.history}</p>
-                              <ul className="m-0 pl-5 text-sm text-fg-secondary">
-                                {v.events.filter((e) => e.kind !== "address").map((e, i) => (
-                                  <li key={i}>{formatDate(e.at, lang)} · {e.kind === "sent" ? w.step(Number(e.data?.step ?? 0) + 1, CADENCE.length) : (w.stages as Record<string, string>)[e.kind] ?? e.kind}</li>
-                                ))}
-                              </ul>
-                            </>
-                          )}
-                          <div className="mt-2 flex flex-wrap gap-x-4">
-                            {stage === "closed" ? (
-                              <Mark subject={`prospect:${v.prospect.id}`} kind="reopened" label={w.reopen} />
-                            ) : (
-                              <>
-                                <Mark subject={`prospect:${v.prospect.id}`} kind="replied" label={w.replied} />
-                                <Mark subject={`prospect:${v.prospect.id}`} kind="meeting" label={w.meeting} />
-                                <Mark subject={`prospect:${v.prospect.id}`} kind="pilot" label={w.pilot} />
-                                <Mark subject={`prospect:${v.prospect.id}`} kind="customer" label={w.customer} />
-                                <Mark subject={`prospect:${v.prospect.id}`} kind="closed" label={w.close} />
-                              </>
-                            )}
+                          <div className="pb-5 pl-6">
+                            <Write v={v} />
                           </div>
                         </details>
                       </li>
                     ))}
                   </ul>
-                </section>
-              );
-            })}
+                </>
+              ) : null}
+            </section>
 
-            <h2 id="posts" className={`${h2} scroll-mt-anchor`}>{w.posts}</h2>
-            <ul className="m-0 flex list-none flex-col gap-4 p-0">
-              {today.posts.map(({ post, postedAt }) => (
-                <li key={post.id} className={`rounded-control border p-4 ${postedAt ? "border-border-subtle" : "border-border-strong"}`} data-post={post.id}>
-                  <p className={small}>{post.channel} · {post.language}{postedAt ? ` · ${w.postedOn(formatDate(postedAt, lang))}` : ""}</p>
-                  <CopyText text={post.body} words={words.copy} />
-                  <p className="mb-0 mt-2 text-sm text-fg-secondary">{w.source}: {post.source}</p>
-                  {!postedAt && <Mark subject={`post:${post.id}`} kind="posted" label={w.posted} extra={{ channel: post.channel }} />}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10 grid gap-6">
+              <QuickAdd words={crm} segments={segments} locale={locale} primary={PRIMARY} button={BUTTON} lifted={today.due.length === 0} />
+              <ReplyIn words={crm} locale={locale} primary={PRIMARY} button={BUTTON} />
+            </div>
 
-            <h2 className={h2}>{w.positioning}</h2>
-            {POSITIONING.map((p) => (
-              <details key={p.segment} className="mb-3 rounded-control border border-border-subtle p-3">
-                <summary className="cursor-pointer font-medium text-fg-primary">{p.segment}</summary>
-                <dl className="m-0 mt-2 text-sm text-fg-primary">
-                  {([["audience", p.audience], ["pain", p.pain], ["promise", p.promise], ["offer", p.offer]] as const).map(([k, v]) => (
-                    <div key={k} className="mt-2"><dt className={small}>{k}</dt><dd className="m-0">{v}</dd></div>
-                  ))}
-                  <div className="mt-2"><dt className={small}>avoid</dt><dd className="m-0"><ul className="m-0 pl-5">{p.avoid.map((a) => <li key={a}>{a}</li>)}</ul></dd></div>
-                </dl>
-              </details>
-            ))}
+            <section className="mt-12" aria-labelledby="growth-pipeline">
+              <h2 id="growth-pipeline" className="kicker">{w.pipeline}</h2>
+              {STAGES.map((stage) => {
+                const inStage = today.views.filter((v) => v.state.stage === stage);
+                if (inStage.length === 0) return null;
+                return (
+                  <section key={stage} className="mt-5" data-stage={stage}>
+                    <h3 className="m-0 text-sm font-semibold text-fg-primary">
+                      {w.stages[stage]} <span className="font-normal text-fg-muted">· {inStage.length}</span>
+                    </h3>
+                    <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                      {inStage.map((v) => (
+                        <li key={v.prospect.id} className="min-w-0">
+                          <details className="group">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-start gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                              <svg aria-hidden="true" viewBox="0 0 12 12" className="mt-1.5 size-3 shrink-0 text-fg-muted transition-transform group-open:rotate-90">
+                                <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                              <span className="min-w-0 flex-1">
+                                <span className="block font-medium text-fg-primary wrap-anywhere">{v.prospect.organisation}</span>
+                                <span className="block text-sm text-fg-muted">
+                                  {w.grades[v.grade]}
+                                  {v.next.kind === "wait" ? ` · ${w.dueOn(formatDate(v.next.due, lang))}` : ""}
+                                </span>
+                              </span>
+                            </summary>
+                            <div className="pb-4 pl-6 text-sm">
+                              <p className="m-0 text-fg-primary"><strong>{w.why}:</strong> {v.prospect.why}</p>
+                              <p className="mb-0 mt-3 font-medium text-fg-primary">{w.signals}</p>
+                              {v.prospect.signals.length === 0 ? (
+                                <p className="m-0 text-fg-secondary">{w.noSignals}</p>
+                              ) : (
+                                <ul className="m-0 pl-5 text-fg-secondary">
+                                  {v.prospect.signals.map((sig) => (
+                                    <li key={sig.url}><a href={sig.url} className="underline" rel="noreferrer" target="_blank">{sig.text}</a> ({formatDate(sig.seen, lang)})</li>
+                                  ))}
+                                </ul>
+                              )}
+                              {v.events.length > 0 && (
+                                <>
+                                  <p className="mb-0 mt-3 font-medium text-fg-primary">{w.history}</p>
+                                  <ul className="m-0 pl-5 text-fg-secondary">
+                                    {v.events.filter((e) => e.kind !== "address").map((e, i) => (
+                                      <li key={i}>
+                                        {formatDate(e.at, lang)} · {e.kind === "sent" ? w.step(Number(e.data?.step ?? 0) + 1, CADENCE.length) : (w.stages as Record<string, string>)[e.kind] ?? e.kind}
+                                        {typeof e.data?.quote === "string" ? <span className="block italic">“{e.data.quote}”</span> : null}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </>
+                              )}
+                              <div className="mt-2 flex flex-wrap gap-x-5">
+                                {stage === "closed" ? (
+                                  <Mark subject={`prospect:${v.prospect.id}`} kind="reopened" label={w.reopen} />
+                                ) : (
+                                  <>
+                                    <Mark subject={`prospect:${v.prospect.id}`} kind="replied" label={w.replied} />
+                                    <Mark subject={`prospect:${v.prospect.id}`} kind="meeting" label={w.meeting} />
+                                    <Mark subject={`prospect:${v.prospect.id}`} kind="pilot" label={w.pilot} />
+                                    <Mark subject={`prospect:${v.prospect.id}`} kind="customer" label={w.customer} />
+                                    <Mark subject={`prospect:${v.prospect.id}`} kind="closed" label={w.close} />
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </details>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </section>
 
-            <h2 className={h2}>{w.results}</h2>
-            <p className="mb-2 text-fg-primary">{w.counts(r.prospects)} · {w.stages.contacted} {r.contacted} · {w.stages.replied} {r.replied} · {w.stages.meeting} {r.meetings} · {w.stages.pilot} {r.pilots} · {w.stages.customer} {r.customers}</p>
-            <ul className="m-0 pl-5 text-sm text-fg-secondary" data-growth-results>
-              <li>{w.rate.replied}: {r.rate(r.replied, r.contacted)}</li>
-              <li>{w.rate.meetings}: {r.rate(r.meetings, r.contacted)}</li>
-              <li>{w.rate.pilots}: {r.rate(r.pilots, r.meetings)}</li>
-            </ul>
-            <p className="mb-1 mt-4 text-sm font-medium text-fg-primary">{w.requests}</p>
-            {byCampaign.length === 0 ? (
-              <p className="text-sm text-fg-secondary">{w.noRequests}</p>
-            ) : (
-              <ul className="m-0 pl-5 text-sm text-fg-secondary">
-                {byCampaign.map(([c, n]) => <li key={c}><code>{c}</code>: {n}</li>)}
+            <section className="mt-12" aria-labelledby="posts">
+              <h2 id="posts" className="kicker scroll-mt-anchor">{w.posts}</h2>
+              <ul className="m-0 mt-3 flex list-none flex-col gap-4 p-0">
+                {toPost.slice(0, 2).map(({ post }) => (
+                  <li key={post.id} className="rounded-control bg-surface-card p-4 shadow-card sm:p-5" data-post={post.id}>
+                    <p className={caption}>{post.channel} · {post.language}</p>
+                    <CopyText text={post.body} words={words.copy} />
+                    <p className="mb-0 mt-2 text-sm text-fg-secondary">{w.source}: {post.source}</p>
+                    <Mark subject={`post:${post.id}`} kind="posted" label={w.posted} extra={{ channel: post.channel }} />
+                  </li>
+                ))}
               </ul>
-            )}
-            <p className="mt-8"><a href={`/${locale}/manage`} className={BUTTON}>{words.screens[""]}</a></p>
+              {[
+                { key: "then", label: crm.then, list: toPost.slice(2) },
+                { key: "posted", label: crm.posted, list: posted },
+              ].map((group) =>
+                group.list.length === 0 ? null : (
+                  <details key={group.key} className="group mt-4 border-y border-border-subtle" data-posts={group.key}>
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 text-sm font-semibold text-fg-primary [&::-webkit-details-marker]:hidden">
+                      <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0 text-fg-muted transition-transform group-open:rotate-90">
+                        <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      {group.label} <span className="font-normal text-fg-muted">· {group.list.length}</span>
+                    </summary>
+                    <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-t border-border-subtle p-0">
+                      {group.list.map(({ post, postedAt }) => (
+                        <li key={post.id} className="py-4 pl-6" data-post={post.id}>
+                          <p className={caption}>{post.channel} · {post.language}{postedAt ? ` · ${w.postedOn(formatDate(postedAt, lang))}` : ""}</p>
+                          <CopyText text={post.body} words={words.copy} />
+                          <p className="mb-0 mt-2 text-sm text-fg-secondary">{w.source}: {post.source}</p>
+                          {!postedAt && <Mark subject={`post:${post.id}`} kind="posted" label={w.posted} extra={{ channel: post.channel }} />}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ),
+              )}
+            </section>
+
+            <section className="mt-12" aria-labelledby="growth-positioning">
+              <h2 id="growth-positioning" className="kicker">{w.positioning}</h2>
+              <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                {POSITIONING.map((p) => (
+                  <li key={p.segment}>
+                    <details className="group">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2.5 font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
+                        <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0 text-fg-muted transition-transform group-open:rotate-90">
+                          <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {p.segment}
+                      </summary>
+                      <dl className="m-0 pb-4 pl-6 text-sm text-fg-primary">
+                        {([["audience", p.audience], ["pain", p.pain], ["promise", p.promise], ["offer", p.offer]] as const).map(([k, v]) => (
+                          <div key={k} className="mt-2 first:mt-0"><dt className={caption}>{k}</dt><dd className="m-0">{v}</dd></div>
+                        ))}
+                        <div className="mt-2"><dt className={caption}>avoid</dt><dd className="m-0"><ul className="m-0 pl-5">{p.avoid.map((a) => <li key={a}>{a}</li>)}</ul></dd></div>
+                      </dl>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="mt-12" aria-labelledby="growth-requests">
+              <h2 id="growth-requests" className="kicker">{w.requests}</h2>
+              {byCampaign.length === 0 ? (
+                <p className="mb-0 mt-2 text-sm text-fg-secondary">{w.noRequests}</p>
+              ) : (
+                <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0 text-sm">
+                  {byCampaign.map(([c, n]) => (
+                    <li key={c} className="flex min-w-0 items-baseline justify-between gap-4 py-2">
+                      <code className="min-w-0 wrap-anywhere">{c}</code>
+                      <span className="shrink-0 tabular-nums text-fg-primary">{n}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <p className="mb-0 mt-10"><a href={`/${locale}/manage`} className={BUTTON}>{words.screens[""]}</a></p>
           </div>
         );
       }}

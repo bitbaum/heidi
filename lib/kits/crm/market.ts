@@ -48,10 +48,14 @@ export function market(accounts: readonly Account[], focus: (site: Account) => b
     );
 }
 
-/** What the market holds, as counts the person can check against the list. */
+/**
+ * What the market holds, as counts the person can check against the list.
+ * `groups` counts units under an operator; `multi`, those with more than one
+ * site, where one conversation reaches several.
+ */
 export function marketTotals(units: readonly MarketUnit[]) {
   const sites = units.reduce((n, u) => n + u.sites.length, 0);
   const sizes = new Map<string, number>();
   for (const u of units) for (const s of u.sites) if (s.size) sizes.set(s.size.unit, (sizes.get(s.size.unit) ?? 0) + s.size.value);
-  return { units: units.length, groups: units.filter((u) => u.group).length, sites, sizes: [...sizes].map(([unit, value]) => ({ unit, value })) };
+  return { units: units.length, groups: units.filter((u) => u.group).length, multi: units.filter((u) => u.sites.length > 1).length, sites, sizes: [...sizes].map(([unit, value]) => ({ unit, value })) };
 }

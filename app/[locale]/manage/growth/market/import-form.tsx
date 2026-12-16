@@ -3,7 +3,8 @@
 import { useActionState, useState } from "react";
 import { FIELDS } from "@/lib/kits/crm/columns";
 import type { CrmWords } from "@/lib/i18n/dictionaries/crm";
-import { EMPTY, marketImport, type ImportState } from "./market-action";
+import { EMPTY, type ImportState } from "../states";
+import { marketImport } from "./market-action";
 
 const FIELD = "mt-1 block min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
 const LABEL = "block min-w-0 text-sm text-fg-secondary";

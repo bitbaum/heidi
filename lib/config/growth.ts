@@ -19,6 +19,7 @@ import { SITE_URL } from "./site.ts";
 import { fill, type MailDraft } from "../domain/growth/compose.ts";
 import { tracked } from "../domain/growth/links.ts";
 import type { Prospect } from "../domain/growth/pipeline.ts";
+import type { ReplyOutcome } from "../domain/growth/replies.ts";
 import type { Account } from "../kits/crm/model.ts";
 import type { Contact as CrmContact } from "../kits/crm/model.ts";
 import type { MarketUnit } from "../kits/crm/market.ts";
@@ -429,6 +430,28 @@ export function draftFor(prospect: Prospect, step: number, who: { from: string; 
   return { subject: template.subject[p.segment], body: fill(template.body, values) };
 }
 
+/**
+ * The answer to a reply (`domain/growth/replies.ts`), in the voice of the
+ * sequence above: short, Sie, Swiss spelling. What only the owner can know
+ * (a time, the answer to their question) stays in [brackets] for them to
+ * fill. No answer where none is owed: an unsubscribe is honoured by
+ * silence, an absence note needs none.
+ */
+export function replyDraft(outcome: ReplyOutcome, who: { from: string; name?: string; person?: string; until?: string }): string | null {
+  const greeting = who.name ? `Guten Tag ${who.name}` : "Guten Tag";
+  const when = who.until ? `am ${new Date(`${who.until}T12:00:00Z`).toLocaleDateString("de", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : "zu einem späteren Zeitpunkt";
+  const lines: Partial<Record<ReplyOutcome, string[]>> = {
+    meeting: ["Vielen Dank, sehr gerne. Ich bestätige unser Gespräch am [Tag und Uhrzeit]. [Ich rufe Sie an / Den Link schicke ich Ihnen vorher.]"],
+    interested: ["Vielen Dank für Ihre Antwort. Gerne zeige ich Ihnen Heidi in einem kurzen Gespräch, am Telefon oder per Video. Passt Ihnen [Tag und Uhrzeit] oder [Tag und Uhrzeit]?"],
+    question: ["Vielen Dank für Ihre Frage. [Ihre Antwort]", "", "Wenn es hilft, zeige ich Ihnen Heidi gerne in einem kurzen Gespräch, am Telefon oder per Video."],
+    later: [`Vielen Dank für Ihre Rückmeldung. Gerne melde ich mich ${when} wieder.`],
+    referral: [`Vielen Dank für den Hinweis. Ich wende mich an ${who.person ?? "[Name]"}.`],
+    no: ["Vielen Dank für Ihre klare Rückmeldung. Ich schreibe Ihnen dazu nicht mehr."],
+  };
+  const body = lines[outcome];
+  return body ? [greeting, "", ...body, "", "Freundliche Grüsse", who.from].join("\n") : null;
+}
+
 /* ------------------------------------------------------------------------ */
 /* POSTS                                                                     */
 /* ------------------------------------------------------------------------ */
@@ -537,6 +560,11 @@ export const CRM_SEGMENTS: readonly { id: string; name: { de: string; en: string
 
 /** Where Heidi starts: the city of Zurich, where the course's dialect is spoken. */
 export const crmFocus = (site: Account) => site.place.town?.trim() === "Zürich";
+/** How the market names the sites `crmFocus` accepts ("3 in Zürich city"). */
+export const crmFocusLabel = { de: "in der Stadt Zürich", en: "in Zürich city" } as const;
+
+/** The outreach id of a market unit: the anchor `/manage/growth#p-<id>` points to. */
+export const prospectIdOf = (unitKey: string) => `crm.${unitKey.replace(/[^a-z0-9:._-]/g, ".")}`.slice(0, 120);
 
 const sizeDe = (unit: string) => ({ beds: "Betten", staff: "Mitarbeitende", places: "Plätze" })[unit] ?? unit;
 
@@ -560,7 +588,7 @@ export function prospectFromUnit(unit: MarketUnit, contacts: readonly CrmContact
   const hook = `${fact} ${positioningOf(first?.segment ?? "care").pain}`;
   const source = person?.provenance[0]?.url;
   return {
-    id: `crm.${unit.key.replace(/[^a-z0-9:._-]/g, ".")}`.slice(0, 120),
+    id: prospectIdOf(unit.key),
     organisation: unit.name,
     segment: (first ?? unit.group)?.segment ?? "care",
     region: town ?? "ZH",

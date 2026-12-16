@@ -8,7 +8,9 @@ import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import { FillFromText } from "../../fill-from-text";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
+import { phoneLabel } from "@/lib/kits/crm/model";
 import { ImportForm } from "./import-form";
+import { QuickAdd } from "./quick-add";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -82,158 +84,252 @@ export default async function Market({ params, searchParams }: { params: Promise
         const { run } = await import("@/lib/db/run");
         const { accountsIn, contactsByAccount } = await import("@/lib/domain/growth/accounts");
         const { market, marketTotals } = await import("@/lib/kits/crm/market");
-        const { CRM_SEGMENTS, crmFocus } = await import("@/lib/config/growth");
+        const { CRM_SEGMENTS, crmFocus, crmFocusLabel, prospectIdOf } = await import("@/lib/config/growth");
         const segments = CRM_SEGMENTS.map((s) => ({ id: s.id, label: s.name[lang] }));
         const segment = segments.some((s) => s.id === query.segment) ? query.segment : undefined;
-        const [accounts, people] = await Promise.all([accountsIn(run, undefined, segment).catch(() => []), contactsByAccount(run).catch(() => new Map())]);
+        const [everything, people] = await Promise.all([accountsIn(run).catch(() => []), contactsByAccount(run).catch(() => new Map())]);
+        // The filter offers only the groups that hold something, with how much.
+        const held = segments.map((s) => ({ ...s, count: market(everything.filter((a) => a.segment === s.id)).length })).filter((s) => s.count > 0 || s.id === segment);
+        const accounts = segment ? everything.filter((a) => a.segment === segment) : everything;
         const units = market(accounts, crmFocus);
         const totals = marketTotals(units);
         const shown = query.all ? units : units.slice(0, SHOWN);
+        const base = `/${locale}/manage/growth`;
         // Swiss grouping (18’713) in German, a comma in English.
         const n = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === "de" ? "’" : ",");
-        const h2 = "mb-3 mt-10 font-heading text-xl font-semibold text-fg-primary";
-        const small = "m-0 font-mono text-caption uppercase tracking-caps text-fg-muted";
-        const Status = ({ k, to, label }: { k: string; to: string; label: string }) => (
+        const unit = (u: string) => w.units[u] ?? u;
+        const Status = ({ k, to, label, primary }: { k: string; to: string; label: string; primary?: boolean }) => (
           <form action={status}>
             <input type="hidden" name="key" value={k} />
             <input type="hidden" name="status" value={to} />
-            <button className={BUTTON}>{label}</button>
+            <button className={primary ? PRIMARY : BUTTON}>{label}</button>
           </form>
         );
+        const chip = (on: boolean) =>
+          `inline-flex min-h-11 items-center whitespace-nowrap rounded-control border px-4 text-sm font-medium ${on ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-border-strong"}`;
         return (
           <div className="max-w-measure" data-market>
             <p className="m-0">
-              <Link href={`/${locale}/manage/growth`} prefetch={false} className="text-sm text-link underline underline-offset-4">
-                ← {lang === "de" ? "Wachstum" : "Growth"}
+              <Link href={base} prefetch={false} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4">
+                ← {w.back}
               </Link>
             </p>
-            <h2 className="mb-2 mt-4 font-heading text-2xl font-semibold text-fg-primary">{w.title}</h2>
+            <h2 className="mb-2 mt-2 font-heading text-2xl font-semibold text-fg-primary">{w.title}</h2>
             <p className="m-0 leading-relaxed text-fg-secondary">{w.lead}</p>
 
-            <h3 className={h2}>{w.importTitle}</h3>
-            <p className="mb-4 mt-0 text-sm text-fg-secondary">{w.importLead}</p>
-            <ImportForm words={w} segments={segments} primary={PRIMARY} button={BUTTON} />
+            <div className="mt-6">
+              <QuickAdd words={w} segments={segments} locale={locale} primary={PRIMARY} button={BUTTON} />
+            </div>
 
-            <h3 className={h2}>{w.title}</h3>
-            {segments.length > 1 && accounts.length + (segment ? 1 : 0) > 0 ? (
-              <p className="mb-3 mt-0 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                <Link href={`/${locale}/manage/growth/market`} prefetch={false} className={segment ? "text-link underline" : "font-medium text-fg-primary"}>
-                  {lang === "de" ? "Alle" : "All"}
-                </Link>
-                {segments.map((s) => (
-                  <Link key={s.id} href={`/${locale}/manage/growth/market?segment=${s.id}`} prefetch={false} className={segment === s.id ? "font-medium text-fg-primary" : "text-link underline"}>
-                    {s.label}
-                  </Link>
-                ))}
-              </p>
-            ) : null}
-            {units.length === 0 ? (
-              <p className="text-fg-secondary">{w.empty}</p>
-            ) : (
-              <p className="mb-4 mt-0 text-fg-primary" data-market-totals>
-                {w.totals.replace("{units}", n(totals.units)).replace("{groups}", n(totals.groups)).replace("{sites}", n(totals.sites))}
-                {totals.sizes.map((s) => ` · ${n(s.value)} ${s.unit}`).join("")}
-              </p>
-            )}
-            <ul className="m-0 grid list-none gap-3 p-0">
-              {shown.map((u) => {
-                const unitPeople = [u.key, ...u.sites.map((s) => s.key)].flatMap((k) => people.get(k) ?? []);
-                return (
-                  <li key={u.key} className={`min-w-0 rounded-control border p-3 ${u.status === "working" ? "border-fg-primary" : "border-border-subtle"}`} data-unit={u.key}>
-                    <details>
-                      <summary className="cursor-pointer">
-                        <span className="font-medium text-fg-primary">{u.name}</span>
-                        <span className="block text-sm text-fg-secondary">
-                          {w.status[u.status]} · {w.sites.replace("{n}", String(u.sites.length))}
-                          {u.size ? ` · ${n(u.size.value)} ${u.size.unit}` : ""}
-                          {u.inFocus ? ` · ${u.inFocus} ${w.focus}` : ""}
-                          {unitPeople.length ? ` · ${unitPeople.length} ${w.people}` : ""}
-                        </span>
-                      </summary>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {u.status !== "working" ? <Status k={u.key} to="working" label={w.work} /> : null}
-                        {u.status !== "parked" ? <Status k={u.key} to="parked" label={w.park} /> : null}
-                        {u.status !== "listed" ? <Status k={u.key} to="listed" label={w.relist} /> : null}
-                      </div>
+            {/* A whole list is the rarer, bigger step: one line until it is wanted. */}
+            <details className="group mt-6 border-y border-border-subtle" data-import>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
+                {w.importMore}
+                <span aria-hidden="true" className="text-lg leading-none text-fg-muted transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <div className="pb-6 pt-1">
+                <p className="mb-4 mt-0 text-sm leading-relaxed text-fg-secondary">{w.importLead}</p>
+                <ImportForm words={w} segments={segments} primary={PRIMARY} button={BUTTON} />
+              </div>
+            </details>
 
-                      <p className={`${small} mt-4`}>{w.people}</p>
-                      {unitPeople.length === 0 ? (
-                        <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.noPeople}</p>
-                      ) : (
-                        <ul className="m-0 mt-1 grid list-none gap-1 p-0 text-sm">
-                          {unitPeople.map((c) => (
-                            <li key={c.id} className="min-w-0 break-words">
-                              <span className="font-medium text-fg-primary">{c.name ?? c.role}</span>
-                              {c.name && c.role ? <span className="text-fg-secondary">, {c.role}</span> : null}
-                              {c.email ? <span className="block text-fg-primary">{c.email}</span> : null}
-                              {c.phone ? (
-                                <a href={`tel:${c.phone}`} className="block text-link underline underline-offset-4">
-                                  {c.phone}
-                                </a>
-                              ) : null}
-                              {c.provenance[0]?.url ? (
-                                <a href={c.provenance[0].url} rel="noreferrer" target="_blank" className="text-xs text-fg-secondary underline">
-                                  {w.from}: {c.provenance[0].source}
-                                </a>
-                              ) : null}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      <details className="mt-2">
-                        <summary className="cursor-pointer text-sm text-link underline underline-offset-4">+ {w.addPerson}</summary>
-                        <form action={person} className="mt-2 grid gap-3">
-                          <input type="hidden" name="key" value={u.key} />
-                          <FillFromText form="contact" words={fillWords(locale)} />
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            {(["role", "name", "email", "phone"] as const).map((f) => (
-                              <label key={f} className="block min-w-0 text-sm text-fg-secondary">
-                                {w[f]}
-                                <input name={f} type={f === "email" ? "email" : f === "phone" ? "tel" : "text"} maxLength={120} autoComplete="off" className={FIELD} />
-                              </label>
-                            ))}
+            <section className="mt-10" aria-labelledby="market-list">
+              <h2 id="market-list" className="kicker">
+                {w.title}
+              </h2>
+              {units.length > 0 ? (
+                <dl className="m-0 mt-3 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3" data-market-totals>
+                  <div className="min-w-0">
+                    <dd className="m-0 font-heading text-3xl font-semibold leading-none text-fg-primary">{n(totals.units)}</dd>
+                    <dt className="mt-1 text-sm leading-snug text-fg-secondary">{w.stats.units}</dt>
+                    {totals.multi > 0 ? <p className="mb-0 text-caption text-fg-muted">{w.stats.groups.replace("{n}", n(totals.multi))}</p> : null}
+                  </div>
+                  <div className="min-w-0">
+                    <dd className="m-0 font-heading text-3xl font-semibold leading-none text-fg-primary">{n(totals.sites)}</dd>
+                    <dt className="mt-1 text-sm leading-snug text-fg-secondary">{w.stats.sites}</dt>
+                  </div>
+                  {totals.sizes.map((s) => (
+                    <div key={s.unit} className="min-w-0">
+                      <dd className="m-0 font-heading text-3xl font-semibold leading-none text-fg-primary">{n(s.value)}</dd>
+                      <dt className="mt-1 text-sm leading-snug capitalize text-fg-secondary">{unit(s.unit)}</dt>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+
+              {held.length > 1 || segment ? (
+                <nav aria-label={w.segment} className="-mx-5 mt-6 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+                  <ul className="m-0 flex w-max list-none gap-2 p-0">
+                    <li>
+                      <Link href={`${base}/market`} prefetch={false} aria-current={segment ? undefined : "page"} className={chip(!segment)}>
+                        {w.all}
+                      </Link>
+                    </li>
+                    {held.map((s) => (
+                      <li key={s.id}>
+                        <Link href={`${base}/market?segment=${s.id}`} prefetch={false} aria-current={segment === s.id ? "page" : undefined} className={chip(segment === s.id)}>
+                          {s.label}
+                          <span className={`ml-2 tabular-nums ${segment === s.id ? "opacity-70" : "text-fg-muted"}`}>{n(s.count)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ) : null}
+
+              {units.length === 0 ? <p className="mb-0 mt-4 text-fg-secondary">{w.empty}</p> : null}
+              <ul className="m-0 mt-4 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                {shown.map((u) => {
+                  const unitPeople = [u.key, ...u.sites.map((s) => s.key)].flatMap((k) => people.get(k) ?? []);
+                  const where = u.sites.length === 1 ? u.sites[0]!.place.town : u.sites.length > 1 ? w.sites.replace("{n}", n(u.sites.length)) : "";
+                  const meta = [
+                    where,
+                    u.size ? `${n(u.size.value)} ${unit(u.size.unit)}` : "",
+                    u.inFocus && u.sites.length > 1 ? `${u.inFocus} ${crmFocusLabel[lang]}` : "",
+                    unitPeople.length === 1 ? w.onePerson : unitPeople.length > 1 ? `${unitPeople.length} ${w.people}` : "",
+                  ].filter(Boolean);
+                  return (
+                    <li key={u.key} className="min-w-0" data-unit={u.key}>
+                      <details className="group">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-start gap-3 py-3 [&::-webkit-details-marker]:hidden">
+                          <svg aria-hidden="true" viewBox="0 0 12 12" className="mt-1.5 size-3 shrink-0 text-fg-muted transition-transform group-open:rotate-90">
+                            <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span className="min-w-0 flex-1">
+                            <span className="block wrap-anywhere font-medium text-fg-primary">{u.name}</span>
+                            {meta.length ? <span className="block text-sm text-fg-secondary">{meta.join(" · ")}</span> : null}
+                          </span>
+                          {u.status !== "listed" ? (
+                            <span className={`mt-0.5 shrink-0 rounded-control px-2 py-0.5 text-caption font-medium ring-1 ${u.status === "working" ? "text-link ring-link" : "text-fg-muted ring-border-subtle"}`}>
+                              {w.status[u.status]}
+                            </span>
+                          ) : null}
+                        </summary>
+                        <div className="grid gap-6 pb-6 pl-6 pt-1">
+                          <div className="flex flex-wrap gap-2">
+                            {u.status === "working" ? (
+                              <Link href={`${base}?open=${encodeURIComponent(prospectIdOf(u.key))}#p-${prospectIdOf(u.key)}`} prefetch={false} className={PRIMARY}>
+                                {w.quick.write} →
+                              </Link>
+                            ) : (
+                              <Status k={u.key} to="working" label={w.work} primary />
+                            )}
+                            {u.status !== "parked" ? <Status k={u.key} to="parked" label={w.park} /> : null}
+                            {u.status !== "listed" ? <Status k={u.key} to="listed" label={w.relist} /> : null}
                           </div>
-                          <label className="block min-w-0 text-sm text-fg-secondary">
-                            {w.sourceUrl}
-                            <input name="source" type="url" inputMode="url" placeholder="https://" className={FIELD} />
-                          </label>
-                          <button className={`${PRIMARY} justify-self-start`}>{w.add}</button>
-                        </form>
-                      </details>
 
-                      <p className={`${small} mt-4`}>{w.sites.replace("{n}", String(u.sites.length))}</p>
-                      <ul className="m-0 mt-1 grid list-none gap-2 p-0 text-sm">
-                        {u.sites.map((s) => (
-                          <li key={s.key} className="min-w-0 break-words">
-                            <span className="font-medium text-fg-primary">{s.name}</span>
-                            {s.size ? <span className="text-fg-secondary"> · {n(s.size.value)} {s.size.unit}</span> : null}
-                            <span className="block text-fg-secondary">{[s.place.street, [s.place.postcode, s.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
-                            {s.phone ? (
-                              <a href={`tel:${s.phone}`} className="text-link underline underline-offset-4">
-                                {w.call} {s.phone}
-                              </a>
-                            ) : null}
-                            {s.provenance[0] ? (
-                              <span className="block text-xs text-fg-muted">
-                                {w.from}: {s.provenance[0].url ? <a href={s.provenance[0].url} rel="noreferrer" target="_blank" className="underline">{s.provenance[0].source}</a> : s.provenance[0].source}
-                                {s.provenance[0].row ? `, ${lang === "de" ? "Zeile" : "row"} ${s.provenance[0].row}` : ""} · {s.provenance[0].seen}
-                              </span>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  </li>
-                );
-              })}
-            </ul>
-            {!query.all && units.length > SHOWN ? (
-              <p className="mt-4">
-                <Link href={`/${locale}/manage/growth/market?all=1${segment ? `&segment=${segment}` : ""}`} prefetch={false} className={BUTTON}>
-                  {w.more.replace("{n}", n(units.length))}
-                </Link>
-              </p>
-            ) : null}
+                          <div>
+                            <p className="kicker m-0">{w.people}</p>
+                            {unitPeople.length === 0 ? (
+                              <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.noPeople}</p>
+                            ) : (
+                              <ul className="m-0 mt-2 grid list-none gap-3 p-0 text-sm">
+                                {unitPeople.map((c) => (
+                                  <li key={c.id} className="min-w-0 wrap-anywhere">
+                                    <span className="font-medium text-fg-primary">{c.name ?? c.role}</span>
+                                    {c.name && c.role ? <span className="text-fg-secondary">, {c.role}</span> : null}
+                                    {c.email ? (
+                                      <a href={`mailto:${c.email}`} className="block text-link underline underline-offset-4">
+                                        {c.email}
+                                      </a>
+                                    ) : null}
+                                    {c.phone ? (
+                                      <a href={`tel:${c.phone}`} className="block text-link underline underline-offset-4">
+                                        {phoneLabel(c.phone)}
+                                      </a>
+                                    ) : null}
+                                    {c.provenance[0] ? (
+                                      <span className="block text-caption text-fg-muted">
+                                        {w.from}:{" "}
+                                        {c.provenance[0].url ? (
+                                          <a href={c.provenance[0].url} rel="noreferrer" target="_blank" className="underline">
+                                            {c.provenance[0].source}
+                                          </a>
+                                        ) : (
+                                          c.provenance[0].source
+                                        )}
+                                        {c.provenance[0].quote ? ` · “${c.provenance[0].quote}”` : ""}
+                                      </span>
+                                    ) : null}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            <details className="mt-3">
+                              <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4">+ {w.addPerson}</summary>
+                              <form action={person} className="mt-2 grid gap-3">
+                                <input type="hidden" name="key" value={u.key} />
+                                <FillFromText form="contact" words={fillWords(locale)} />
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                  {(["role", "name", "email", "phone"] as const).map((f) => (
+                                    <label key={f} className="block min-w-0 text-sm text-fg-secondary">
+                                      {w[f]}
+                                      <input name={f} type={f === "email" ? "email" : f === "phone" ? "tel" : "text"} maxLength={120} autoComplete="off" className={FIELD} />
+                                    </label>
+                                  ))}
+                                </div>
+                                <label className="block min-w-0 text-sm text-fg-secondary">
+                                  {w.sourceUrl}
+                                  <input name="source" type="url" inputMode="url" placeholder="https://" className={FIELD} />
+                                </label>
+                                <button className={`${PRIMARY} justify-self-start`}>{w.add}</button>
+                              </form>
+                            </details>
+                          </div>
+
+                          {u.sites.length > 0 ? (
+                            <div>
+                              <p className="kicker m-0">{w.sites.replace("{n}", n(u.sites.length))}</p>
+                              <ul className="m-0 mt-2 grid list-none gap-3 p-0 text-sm">
+                                {u.sites.map((s) => (
+                                  <li key={s.key} className="min-w-0 wrap-anywhere">
+                                    <span className="font-medium text-fg-primary">{s.name}</span>
+                                    {s.size ? <span className="text-fg-secondary"> · {n(s.size.value)} {unit(s.size.unit)}</span> : null}
+                                    <span className="block text-fg-secondary">{[s.place.street, [s.place.postcode, s.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
+                                    {s.phone ? (
+                                      <a href={`tel:${s.phone}`} className="text-link underline underline-offset-4">
+                                        {w.call} {phoneLabel(s.phone)}
+                                      </a>
+                                    ) : null}
+                                    {s.website ? (
+                                      <a href={s.website} rel="noreferrer" target="_blank" className="block text-link underline underline-offset-4">
+                                        {s.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                                      </a>
+                                    ) : null}
+                                    {s.provenance[0] ? (
+                                      <span className="block text-caption text-fg-muted">
+                                        {w.from}:{" "}
+                                        {s.provenance[0].url ? (
+                                          <a href={s.provenance[0].url} rel="noreferrer" target="_blank" className="underline">
+                                            {s.provenance[0].source}
+                                          </a>
+                                        ) : (
+                                          s.provenance[0].source
+                                        )}
+                                        {s.provenance[0].row ? `, ${w.row} ${s.provenance[0].row}` : ""} · {s.provenance[0].seen}
+                                      </span>
+                                    ) : null}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null}
+                        </div>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
+              {!query.all && units.length > SHOWN ? (
+                <p className="mb-0 mt-4">
+                  <Link href={`${base}/market?all=1${segment ? `&segment=${segment}` : ""}`} prefetch={false} className={BUTTON}>
+                    {w.more.replace("{n}", n(units.length))}
+                  </Link>
+                </p>
+              ) : null}
+            </section>
           </div>
         );
       }}
