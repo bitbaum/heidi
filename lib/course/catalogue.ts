@@ -50,7 +50,15 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     status: "building",
     open: ["Which CEFR levels the first release covers"],
   },
-  { id: "fr-ch", pack: "fr-CH", entry: "zero", name: "Swiss French", region: "Romandie", status: "planned", open: ["Which care employers in Romandie to ask first"] },
+  {
+    id: "fr-ch",
+    pack: "fr-CH",
+    entry: "zero",
+    name: "Swiss French",
+    region: "Romandie",
+    status: "building",
+    open: ["Which care employers in Romandie to ask first", "Who from Romandie reads the lines first (no line is native-reviewed yet)"],
+  },
   { id: "it-ch", pack: "it-CH", entry: "zero", name: "Swiss Italian", region: "Ticino and Italian-speaking Graubünden", status: "planned", open: ["Standard Italian only, or Ticinese dialect lines too"] },
   {
     id: "rm",

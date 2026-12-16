@@ -168,6 +168,22 @@ export const FORMS_BASELINE: Record<string, number> = {
   // The navigation group `use`: an English identifier that happens to be
   // spelled like a word the pack teaches.
   "i18n/routes.ts": 4,
+  // Since the Swiss French course ships (2026-12-16), French is a taught
+  // language AND one of the site's seven interface languages. These rows are
+  // the second, or not French at all: interface French the engine already
+  // carried for French-speaking readers (a mail field's words in six
+  // languages, a reply prompt, the stop words of a French message); German
+  // «hier» (here); and English identifiers spelled like a French word
+  // («payer» a database column, «service» a reserved handle and a metrics
+  // stream).
+  "domain/chat/email.ts": 1,
+  "domain/chat/everyday.ts": 1,
+  "domain/prepare/prepare.ts": 5,
+  "domain/check/listening.ts": 1,
+  "db/schema.ts": 1,
+  "domain/exchange/handle.ts": 1,
+  "kits/metrics/catalog.ts": 3,
+  "kits/metrics/types.ts": 1,
 };
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;

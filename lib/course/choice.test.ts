@@ -55,7 +55,7 @@ describe("the switch", () => {
     assert.deepEqual(selectableCourses(true), COURSES);
     assert.equal(resolveCourse("de-ch", true), STANDARD);
     assert.equal(resolveCourse(" de-ch ", true), STANDARD);
-    for (const stored of ["fr-ch", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
+    for (const stored of ["it-ch", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
     assert.equal(courseOfRequest(new Request("https://x", { headers: { [COURSE_HEADER]: STANDARD.id } }), true), STANDARD);
     assert.equal(courseCookieOf("a=1; heidi-course=de-ch; b=2"), "de-ch");
     assert.equal(courseCookieOf(null), null);
@@ -112,7 +112,7 @@ describe("the paired path", () => {
 
   test("a stored choice is read back checked, and changing the first course drops a pair that became it", () => {
     assert.equal(decodeChoice("{"), null);
-    assert.equal(decodeChoice(JSON.stringify({ primary: "fr-ch", paired: null, at: "x" })), null);
+    assert.equal(decodeChoice(JSON.stringify({ primary: "it-ch", paired: null, at: "x" })), null);
     const odd = decodeChoice(JSON.stringify({ primary: "gsw-zh", paired: { course: "gsw-zh", on: true }, at: "x" }));
     assert.equal(odd?.paired, null);
     const switched = withPrimary(withPaired(initialChoice(DEFAULT_COURSE.id, T0), true, T0), STANDARD.id, T0);

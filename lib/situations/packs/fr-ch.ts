@@ -1,17 +1,40 @@
-import type { SituationPack } from "../pack.ts";
-import { FR_CH_EVERYDAY } from "./fr-ch-everyday.ts";
-import { FR_CH_RELOCATION } from "./fr-ch-relocation.ts";
-import { FR_CH_WORK } from "./fr-ch-work.ts";
-import { FR_CH_SCHOOL } from "./fr-ch-school.ts";
+import type { Situation, SituationPack } from "../pack.ts";
+import { FR_CH_TAG } from "../../variety/packs/fr-ch.ts";
+import { FR_CH_EVERYDAY_SCENES } from "./fr-ch-everyday.ts";
+import { FR_CH_RELOCATION_SCENES } from "./fr-ch-relocation.ts";
+import { FR_CH_WORK_SCENES } from "./fr-ch-work.ts";
+import { FR_CH_SCHOOL_SCENES } from "./fr-ch-school.ts";
 
 /**
- * The Swiss French situation packs, in the order the index shows them:
- * everyday life first (it applies to everybody), then the first weeks,
- * work, and school.
+ * The Swiss French situation packs.
  *
- * Domain and scene ids are the Zurich course's where the moment is the same
- * (`bakery`, `municipality`, `team-meeting` …), so the seven dictionaries'
- * titles for those moments already exist; what they say about the moment
- * was written for Zurich and is the engine's to choose per course.
+ * The scenes are WRITTEN by theme (everyday and health, the commune and
+ * housing, work, school: one file each) and SERVED by domain. A scene id
+ * names a moment, not a language (`course/readiness.ts`): `bakery`,
+ * `municipality`, `team-meeting` are the same moments the Zurich course
+ * has, so they sit in the same domain as there, the seven dictionaries'
+ * titles for them already exist, and the readiness count compares like with
+ * like. Moving a scene to another theme file changes nothing a learner sees.
  */
-export const FR_CH_SITUATIONS: readonly SituationPack[] = [FR_CH_EVERYDAY, FR_CH_RELOCATION, FR_CH_WORK, FR_CH_SCHOOL];
+const DOMAIN_OF: Readonly<Record<string, string>> = {
+  "apartment-viewing": "relocation",
+  "health-insurance": "relocation",
+  "team-meeting": "employers",
+  "coffee-break": "employers",
+};
+
+/** In the order the index shows them: everyday life first, it applies to everybody. */
+const DOMAINS = ["everyday", "relocation", "employers"] as const;
+
+const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES];
+
+export function domainOf(sceneId: string): string {
+  return DOMAIN_OF[sceneId] ?? "everyday";
+}
+
+export const FR_CH_SITUATIONS: readonly SituationPack[] = DOMAINS.map((id) => ({
+  id,
+  variety: FR_CH_TAG,
+  provenance: { nativeReviewed: false },
+  situations: ALL_SCENES.filter((s) => domainOf(s.id) === id),
+}));

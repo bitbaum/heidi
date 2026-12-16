@@ -101,6 +101,35 @@ export const COURSES: readonly Course[] = [
       },
     },
   },
+  {
+    // Swiss French from zero. Building, not offered (`status`); see `lib/variety/packs/fr-ch.ts`.
+    id: "fr-ch",
+    pack: "fr-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss French", in: "in Swiss French" },
+      de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch" },
+      gsw: { name: "Schwiizer Französisch", in: "uf Schwiizer Französisch" },
+      fr: { name: "français de Suisse romande", in: "en français de Suisse romande" },
+      it: {
+        name: "francese svizzero",
+        in: "in francese svizzero",
+        forms: { theVariety: "il francese svizzero", ofTheVariety: "del francese svizzero" },
+      },
+      rm: { name: "franzos svizzer", in: "en franzos svizzer" },
+      ru: {
+        name: "швейцарский французский",
+        in: "на швейцарском французском",
+        forms: {
+          varietyGen: "швейцарского французского",
+          varietyDat: "швейцарскому французскому",
+          varietyPrep: "швейцарском французском",
+          varietyIns: "швейцарским французским",
+        },
+      },
+    },
+  },
 ];
 
 /**

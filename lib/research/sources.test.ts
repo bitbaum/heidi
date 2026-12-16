@@ -6,7 +6,9 @@ import { techSources } from "./language-tech.ts";
 import { paperSources } from "../config/paper.ts";
 import { ESSAYS } from "../essays/registry.ts";
 import { areasOf, sourcesFor } from "../variety/family.ts";
-import { VARIETY } from "../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../variety/active.ts";
+import { ALL_SITUATION_PACKS } from "../situations/active.ts";
+import { phrasesOf } from "../situations/pack.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
 import { conventionSources } from "../situations/conventions.ts";
@@ -126,6 +128,10 @@ test("no source is defined but never cited", () => {
   // used, not orphaned.
   for (const area of areasOf(VARIETY)) for (const id of sourcesFor(VARIETY, area)) used.add(id);
   for (const id of VARIETY.vocabularySources ?? []) used.add(id);
+  // Every course's words and situation lines cite their sources too, not only
+  // the course this build serves (a course still `building` is one of them).
+  for (const pack of SHIPPED_PACKS) for (const id of pack.vocabularySources ?? []) used.add(id);
+  for (const pack of ALL_SITUATION_PACKS) for (const phrase of phrasesOf(pack)) used.add(phrase.source);
   // The kin of a word cites the dictionary of the language it is a word of.
   for (const by of Object.values(VARIETY.kin?.words ?? {})) for (const k of Object.values(by)) used.add(k.source);
   // The technology page vouches for every figure it prints the same way, and
