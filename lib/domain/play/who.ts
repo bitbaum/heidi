@@ -28,3 +28,18 @@ export async function currentName(): Promise<string | null> {
     return null;
   }
 }
+
+/**
+ * The actor id of a signed-in person, or null. Used to remember who made a
+ * challenge, so their own browsers can be told when somebody plays it.
+ */
+export async function signedInActor(request: Request): Promise<string | null> {
+  if (!SESSION_COOKIE.test(request.headers.get("cookie") ?? "") || !dbConfigured()) return null;
+  try {
+    const { auth, authEnabled } = await import("../../auth/index.ts");
+    if (!authEnabled) return null;
+    return (await auth())?.actorId ?? null;
+  } catch {
+    return null;
+  }
+}

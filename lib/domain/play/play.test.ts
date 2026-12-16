@@ -8,7 +8,8 @@ import { answerOf, blind, CHALLENGE_SIZE, chosenIndex, drawQuestions, isPlayable
 import { EVERYTHING, parseSubject, playablePool, playItem, scopeOf, subjectKey } from "./subject.ts";
 import { markableInTest } from "../practice/mode.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
-import { decodePlayDevice, withNickname, withRoom } from "./device.ts";
+import { decodePlayDevice, freshPlayers, madeChallenges, MADE_MAX, withMade, withNickname, withRoom, withSeen } from "./device.ts";
+import { rivalFor, standing } from "./loop.ts";
 
 describe("nicknames", () => {
   test("are trimmed, one space between words, and cut to the cap by characters", () => {
@@ -219,5 +220,65 @@ describe("what this browser keeps", () => {
     const next = withRoom(device, "333333", { token: S }, ROOM_IDLE_MS + 10);
     assert.deepEqual(Object.keys(next.rooms).sort(), ["222222", "333333"]);
     assert.equal(withNickname(next, "Bo").nickname, "Bo");
+  });
+
+  test("the challenges this browser made: kept with their secret and what was seen, dropped after thirty days", () => {
+    const A = "aaaaaaaaaaaa";
+    const B = "bbbbbbbbbbbb";
+    const made = withMade(withMade(null, A, { subject: "all", secret: S }, 0), B, { subject: "scene:apero" }, 10);
+    assert.deepEqual(madeChallenges(made, 20).map((m) => m.id), [B, A], "newest first");
+    const back = decodePlayDevice(JSON.stringify(made))!;
+    assert.deepEqual(back.made, made.made, "the store reads what it writes");
+
+    const seen = withSeen(back, A, 3)!;
+    assert.equal(seen.made![A]!.seen, 3);
+    assert.equal(freshPlayers(seen.made![A]!, 5), 2, "two new since the maker last looked");
+    assert.equal(freshPlayers(seen.made![A]!, 2), 0);
+    assert.equal(withSeen(seen, A, 1), seen, "seen never goes back");
+    assert.equal(withSeen(seen, "cccccccccccc", 4), seen, "a challenge not made here is not tracked");
+
+    // Thirty days on, the first is gone from the list and from the next write.
+    assert.deepEqual(madeChallenges(seen, CHALLENGE_MS + 5).map((m) => m.id), [B]);
+    assert.deepEqual(Object.keys(withMade(seen, "dddddddddddd", { subject: "all" }, CHALLENGE_MS + 5).made!).sort(), [B, "dddddddddddd"]);
+
+    // Malformed entries are dropped, not trusted.
+    const raw = JSON.stringify({ rooms: {}, made: { [A]: { subject: "all", seen: -2, at: 1, secret: "short" }, bad: { subject: "all", at: 1 }, [B]: { subject: "<x>", at: 1 } } });
+    assert.deepEqual(decodePlayDevice(raw)!.made, { [A]: { subject: "all", seen: 0, at: 1 } });
+
+    // A browser keeps the newest few.
+    let many = null as ReturnType<typeof withMade> | null;
+    for (let i = 0; i < MADE_MAX + 5; i++) many = withMade(many, `x${String(i).padStart(11, "0")}`, { subject: "all" }, i);
+    assert.equal(Object.keys(many!.made!).length, MADE_MAX);
+  });
+});
+
+describe("a challenge as a loop", () => {
+  const entry = (id: string, right: number, extra: { ranked?: boolean; creator?: boolean } = {}) => ({
+    id,
+    nickname: id.toUpperCase(),
+    right,
+    ms: 1,
+    answers: [],
+    createdAt: 0,
+    ranked: extra.ranked ?? true,
+    ...(extra.creator ? { creator: true } : {}),
+  });
+
+  test("a player is measured against the maker on the board, else the best of the others", () => {
+    const board = [entry("ana", 9), entry("me", 7), entry("max", 6, { creator: true })];
+    assert.deepEqual(rivalFor(board, board[2]!, { entry: "me", creator: false }), { nickname: "MAX", right: 6, creator: true });
+    assert.deepEqual(rivalFor(board, null, { entry: "me", creator: false }), { nickname: "ANA", right: 9, creator: false });
+    // A maker who played privately is never compared in front of anybody (G03).
+    const hidden = entry("max", 6, { ranked: false, creator: true });
+    assert.deepEqual(rivalFor([board[0]!, board[1]!], hidden, { entry: "me", creator: false }), { nickname: "ANA", right: 9, creator: false });
+    // The maker is measured against the best of the others.
+    assert.deepEqual(rivalFor(board, null, { entry: "max", creator: true }), { nickname: "ANA", right: 9, creator: false });
+    assert.equal(rivalFor([entry("me", 7)], null, { entry: "me", creator: false }), null, "nobody to compare with");
+  });
+
+  test("ahead, behind or level, and by how many", () => {
+    assert.deepEqual(standing(8, 7), { kind: "ahead", by: 1 });
+    assert.deepEqual(standing(5, 7), { kind: "behind", by: 2 });
+    assert.deepEqual(standing(7, 7), { kind: "level", by: 0 });
   });
 });

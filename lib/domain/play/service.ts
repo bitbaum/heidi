@@ -1,7 +1,8 @@
 import { randomInt } from "node:crypto";
 import { ACTIVE_COURSE } from "../../course/registry.ts";
 import type { Run } from "../../db/run.ts";
-import { clampMs, challengeId, hashSecret, newSecret, newSeed } from "./challenge.ts";
+import { clampMs, challengeId, hashSecret, looksLikeSecret, newSecret, newSeed } from "./challenge.ts";
+import { rivalFor, type Rival } from "./loop.ts";
 import { answerOf, blind, CHALLENGE_SIZE, drawQuestions, isOption, laidOut, type PlayItem } from "./questions.ts";
 import { accepting, hostStep, idle, roomCode, timeUp, ROUND_SIZES, type HostAction } from "./room.ts";
 import { points } from "./scoring.ts";
@@ -75,7 +76,14 @@ async function recordedLines(run: Run, scenes: readonly string[]): Promise<Set<s
  * for one. `listen` (G02): the questions are heard before they are read
  * (`listening.ts`), and the lines that can be heard are drawn first.
  */
-export async function createChallenge(run: Run, subject: Subject, now: number, format: ChallengeFormat = "read"): Promise<{ id: string } | null> {
+export async function createChallenge(
+  run: Run,
+  subject: Subject,
+  now: number,
+  format: ChallengeFormat = "read",
+  /** The maker's actor id when they are signed in: their browsers are told when somebody plays it. */
+  creatorActor?: string | null,
+): Promise<{ id: string; creatorSecret: string } | null> {
   const seed = newSeed();
   let items: PlayItem[];
   if (format === "listen") {
@@ -87,8 +95,23 @@ export async function createChallenge(run: Run, subject: Subject, now: number, f
   }
   if (items.length < CHALLENGE_SIZE) return null;
   const id = challengeId();
-  await store.saveChallenge(run, { id, course: ACTIVE_COURSE.id, subject: storedSubject(format, subjectKey(subject)), itemIds: items.map((i) => i.id), seed }, now);
-  return { id };
+  // The maker's browser keeps this (`play/device.ts`) and hands it in with
+  // its own go, which marks that go as the maker's. Only the hash is kept.
+  const creatorSecret = newSecret();
+  await store.saveChallenge(
+    run,
+    {
+      id,
+      course: ACTIVE_COURSE.id,
+      subject: storedSubject(format, subjectKey(subject)),
+      itemIds: items.map((i) => i.id),
+      seed,
+      creatorHash: hashSecret(creatorSecret),
+      creatorActor: creatorActor ?? null,
+    },
+    now,
+  );
+  return { id, creatorSecret };
 }
 
 /**
@@ -144,8 +167,11 @@ export async function challengeBoard(run: Run, id: string, now: number, mine?: s
   return boardOf(await store.challengeEntries(run, id), mine);
 }
 
+/** Who handed in, for the maker's notification (`notify.ts`): sent after the answer, never before it. */
+export type Played = { challenge: string; nickname: string; right: number; total: number; ranked: boolean; creator: boolean };
+
 export type SubmitOutcome =
-  | { ok: true; entry: string; result: ChallengeResult; board: ChallengeBoard }
+  | { ok: true; entry: string; result: ChallengeResult; board: ChallengeBoard; rival: Rival | null; played: Played }
   | { ok: false; error: "gone" | "bad-answers" | "full" };
 
 /**
@@ -155,7 +181,7 @@ export type SubmitOutcome =
 export async function submitChallenge(
   run: Run,
   id: string,
-  given: { nickname: string; picks: unknown; ms: unknown; ranked?: unknown },
+  given: { nickname: string; picks: unknown; ms: unknown; ranked?: unknown; creatorSecret?: unknown },
   now: number,
 ): Promise<SubmitOutcome> {
   const challenge = await store.readChallenge(run, id, now);
@@ -167,17 +193,28 @@ export async function submitChallenge(
   const key = questions.map(({ item }) => answerOf(item));
   const answers = picks.map((p, i) => p === key[i]);
   const ranked = given.ranked === true;
-  const entry = await store.addChallengeEntry(run, id, { nickname: given.nickname, answers, ms: clampMs(given.ms), ranked }, now);
+  const creator = Boolean(challenge.creatorHash) && looksLikeSecret(given.creatorSecret) && hashSecret(given.creatorSecret) === challenge.creatorHash;
+  const entry = await store.addChallengeEntry(run, id, { nickname: given.nickname, answers, ms: clampMs(given.ms), ranked, creator }, now);
   if (!entry) return { ok: false, error: "full" };
+  const entries = await store.challengeEntries(run, id);
   // Private play: the board as it stands, with no line of this player's in it.
-  const board = boardOf(await store.challengeEntries(run, id), ranked ? entry : null);
+  const board = boardOf(entries, ranked ? entry : null);
   const right = answers.filter(Boolean).length;
+  const rival = rivalFor(entries, creator ? null : await store.creatorEntry(run, id), { entry, creator });
   return {
     ok: true,
     entry,
     result: { right, unaided: unaided(CHALLENGE_ASSIST) ? right : 0, answers, key, items: questions.map(({ item }) => item), ranked },
     board,
+    rival,
+    played: { challenge: id, nickname: given.nickname, right, total: answers.length, ranked, creator },
   };
+}
+
+/** How many have played a challenge, or null when it is gone: what the maker's browser compares with what it last saw. */
+export async function challengePlayers(run: Run, id: string, now: number): Promise<number | null> {
+  if (!(await store.readChallenge(run, id, now))) return null;
+  return store.playerCount(run, id);
 }
 
 // --------------------------------------------------------------------- rooms
