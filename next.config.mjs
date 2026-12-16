@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { WIDTHS, mediaBase } from "./lib/media/variants.mjs";
+import { securityHeaders } from "./lib/http/security-headers.mjs";
 
 /** Short commit SHA baked in at build time so /api/health can say which build is live. */
 function commitSha() {
@@ -108,8 +109,20 @@ async function redirects() {
   ];
 }
 
+/**
+ * Security headers on every response, pages and API alike
+ * (`lib/http/security-headers.mjs` says which are enforced and why the CSP is
+ * report-only for now).
+ */
+async function headers() {
+  return [{ source: "/:path*", headers: securityHeaders() }];
+}
+
 const nextConfig = {
   redirects,
+  headers,
+  // `x-powered-by: Next.js` tells a stranger which framework's advisories to try.
+  poweredByHeader: false,
   // The box's launch.sh looks for a server.js — see sync-infra.sh.
   output: "standalone",
   reactStrictMode: true,
