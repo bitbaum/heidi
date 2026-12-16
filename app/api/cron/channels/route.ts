@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { sweepAll } from "../../../../lib/channels/service.ts";
 import { sweepDigest } from "../../../../lib/mail/digest-sweep.ts";
 import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
+import { sweepErrorAlert } from "../../../../lib/mail/error-alert.ts";
 import { authorised } from "../../../../lib/domain/cron/authorised.ts";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,9 @@ export async function POST(request: Request) {
     } catch (error) {
       console.warn("[cron] digest failed", error instanceof Error ? error.name : "unknown");
     }
+    // A new KIND of error since the last hour, mailed to the owner
+    // (`lib/mail/error-alert.ts`): one read of the error list, no model.
+    await sweepErrorAlert();
   });
   return Response.json({ ok: true, ...report });
 }
