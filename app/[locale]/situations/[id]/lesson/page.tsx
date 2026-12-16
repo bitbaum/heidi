@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseRunScene } from "@/lib/course/data";
 import { itemsFor } from "@/lib/domain/practice/mode";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LessonPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   // The request's course (A06): its scene, its run, its guided paths.
   const data = await pageCourseData();
   const course = data.course;

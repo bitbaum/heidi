@@ -31,7 +31,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { PRACTICE_PHOTOS } from "@/lib/config/photos";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { PracticeBuilder } from "../_components/practice/practice-builder";
 import { builderTargets } from "../_components/practice/builder-data";
@@ -68,7 +68,7 @@ export default async function PracticePage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.practice;
   // The request's course (A06): the deployment's own unless HEIDI_MULTI_COURSE is on.
   const data = await pageCourseData();

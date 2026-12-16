@@ -2,16 +2,22 @@ import { ladderPacksFor } from "../lexicon/active.ts";
 import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { SHIPPED_PACKS } from "../variety/active.ts";
 import { CATALOGUE, statusOf, type CatalogueCourse, type CourseStatus } from "./catalogue.ts";
+import { DEFAULT_COURSE } from "./registry.ts";
+
+/** The reference curriculum: the default course's scenes. */
+const DEFAULT_PACK = DEFAULT_COURSE.pack;
 
 /**
  * How far each catalogue course is, COUNTED from what the repo ships.
  *
- * SITUATIONS ARE BLUEPRINTS. A situation's id (`handover`, `pain`,
- * `night-check`) names a moment, not a language, and its title and help come
- * from the site's own dictionaries keyed by that id. So a French care pack
- * that writes lines for `handover` reuses the title, the page and the
- * practice around it. The blueprint set is every id any pack has; a
- * course's coverage is how many of them it has lines for.
+ * EACH COURSE'S SCENES ARE ITS OWN (A06, 2026-12-16). A course may reuse a
+ * scene id of the default course (`handover`: the same moment, its title
+ * read from the shared dictionaries unless the course gives its own,
+ * `situations/titles.ts`) or write scenes of its own (`registration-office`).
+ * Coverage is therefore counted against the DEFAULT course's scenes, the
+ * reference curriculum: `missing` is a reference scene a course has no lines
+ * for, and `own` the scenes it adds. A scene another course has and the
+ * default course lacks is never a gap in the default course.
  *
  * Server only: it imports every pack.
  */
@@ -22,15 +28,15 @@ export type Readiness = {
   /** Its variety pack is in the build. */
   pack: boolean;
   /** Situations with lines in its variety, of all blueprints, per domain. */
-  situations: { domain: string; have: number; of: number; missing: string[] }[];
+  situations: { domain: string; have: number; of: number; missing: string[]; own: string[] }[];
   /** Register ladders in its language. */
   ladders: number;
 };
 
-/** Every situation id per domain, across all varieties: what a new course can write lines for. */
-export function blueprints(): Map<string, Set<string>> {
+/** Every situation id per domain in one variety (the default course's unless named): the reference a course's coverage is counted against. */
+export function blueprints(variety: string = DEFAULT_PACK): Map<string, Set<string>> {
   const byDomain = new Map<string, Set<string>>();
-  for (const pack of ALL_SITUATION_PACKS) {
+  for (const pack of ALL_SITUATION_PACKS.filter((p) => p.variety === variety)) {
     const ids = byDomain.get(pack.id) ?? new Set<string>();
     for (const s of pack.situations) ids.add(s.id);
     byDomain.set(pack.id, ids);
@@ -45,9 +51,17 @@ export function readiness(): Readiness[] {
   const all = blueprints();
   return CATALOGUE.map((course) => {
     const own = ALL_SITUATION_PACKS.filter((p) => p.variety === course.pack);
-    const situations = [...all].map(([domain, ids]) => {
+    const domains = [...new Set([...all.keys(), ...own.map((p) => p.id)])];
+    const situations = domains.map((domain) => {
+      const ids = all.get(domain) ?? new Set<string>();
       const have = new Set(own.filter((p) => p.id === domain).flatMap((p) => p.situations.map((s) => s.id)));
-      return { domain, have: [...ids].filter((id) => have.has(id)).length, of: ids.size, missing: [...ids].filter((id) => !have.has(id)) };
+      return {
+        domain,
+        have: [...ids].filter((id) => have.has(id)).length,
+        of: ids.size,
+        missing: [...ids].filter((id) => !have.has(id)),
+        own: [...have].filter((id) => !ids.has(id)),
+      };
     });
     const ladders = (course.pack === language(course.pack) ? ladderPacksFor(course.pack) : [...ladderPacksFor(course.pack), ...ladderPacksFor(language(course.pack))])
       .reduce((n, p) => n + p.ladders.length, 0);

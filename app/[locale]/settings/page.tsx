@@ -22,6 +22,7 @@ import { plusStanding } from "@/lib/pay/plus";
 import { ManageSubscription } from "./subscription-section";
 import { CourseSection } from "./course-section";
 import { multiCourse, selectableCourses } from "@/lib/course/choice";
+import { pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.settings;
   const session = authEnabled ? await auth() : null;
   // Heidi Plus or Max, when this person has ever subscribed: its state in one line, and the way to Stripe's portal (where Plus becomes Max and back).

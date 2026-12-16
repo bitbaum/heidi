@@ -11,7 +11,7 @@ import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { MasteryList } from "../../_components/mastery/mastery-list";
 import { leanPlan } from "@/lib/domain/mastery/mastery";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function VocabularyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.vocabulary;
   // The request's course (A06), and its groups in the order ties are broken and the filter lists them.
   const data = await pageCourseData();

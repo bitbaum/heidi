@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SHELF } from "@/lib/domain/reading/shelf";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationList } from "../situations/situation-list";
 import { situationKit } from "../situations/situation-kit";
@@ -71,7 +71,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
   const askableByScene = Object.fromEntries(
     [...askableLines(PACK_ITEMS)].map(([scene, lines]) => [scene, [...lines].sort((a, b) => a - b)]),
   );
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.auth;
   const session = authEnabled ? await auth() : null;
   const signedIn = Boolean(session?.actorId);

@@ -214,12 +214,28 @@ export type Provenance = {
 export const REASONS = ["work", "care", "family", "everyday", "moving"] as const;
 export type Reason = (typeof REASONS)[number];
 
+/** What the interface calls a scene or a domain, in one interface language. */
+export type SceneWords = { title: string; scene?: string };
+export type DomainWords = { title: string; lead?: string };
+
 export type Situation = {
   /**
    * Stable, lowercase, hyphenated. A URL segment and a dictionary key.
    * Permanent, for both reasons at once.
+   *
+   * Unique within its COURSE, not across courses: a course may reuse the
+   * default course's id for the same moment (and its titles), or write its
+   * own (`registration-office`). A course's scene list is its own.
    */
   id: string;
+  /**
+   * Its title and one-line description by interface locale, when the shared
+   * dictionaries' entry for this id (`situations.scenes[id]`) does not fit
+   * this course — a reused id whose shared title names another place, or a
+   * new id kept out of the shared dictionaries. Read by `course/words.ts`;
+   * a locale missing here reads the course's English, then the shared entry.
+   */
+  words?: Readonly<Partial<Record<string, SceneWords>>>;
   /**
    * Which reasons for learning this scene serves — at least one, so a new
    * scene has to say who it is for. It decides the situations a learner
@@ -271,6 +287,8 @@ export type Situation = {
 
 export type SituationPack = {
   id: DomainId;
+  /** The domain's title and lead by interface locale, when the shared ones (`situations.domains[id]`) do not fit this course. As `Situation.words`. */
+  words?: Readonly<Partial<Record<string, DomainWords>>>;
   /**
    * The variety these lines are in, as a tag.
    *

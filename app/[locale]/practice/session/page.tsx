@@ -18,7 +18,7 @@ import { situationKit } from "../../_components/situations/situation-kit";
 import { scopeName } from "../scope-name";
 import { modeLabels } from "../mode-label";
 import { pageMetadata } from "@/lib/config/seo";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { ladderItemsOf } from "@/lib/domain/practice/ladder";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
@@ -58,7 +58,7 @@ export default async function PracticeSessionPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.practice;
 
   const query = await searchParams;

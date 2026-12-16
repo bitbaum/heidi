@@ -1211,6 +1211,7 @@ export const rm: Dictionary = {
     stop: "Fermar",
     unsupported: "Quest navigatur na po leger nagut ad auta vusch.",
     claim: {
+      target: "Ina vusch che legia {varietyIn}.",
       swissStandard: "Vusch en tudestg standard svizzer — betg en dialect turitgais.",
       german: "Ina vusch da la Germania. Tes apparat n'ha nagina svizra.",
       none: "Quest apparat n'ha nagina vusch tudestga. Heidi taschai plitost che leger tudestg cun ina bucca englaisa.",

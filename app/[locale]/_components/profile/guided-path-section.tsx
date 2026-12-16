@@ -1,9 +1,8 @@
 import type { Guided } from "@/lib/variety/guided";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import type { CourseData } from "@/lib/course/data";
 import { activitiesAt } from "@/lib/domain/exchange/activity";
 import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
-import { getDictionary } from "@/lib/i18n";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
 import { testable } from "@/lib/domain/practice/mode";
@@ -25,7 +24,7 @@ export async function GuidedPathSection({ locale, titles, compact }: {
   if (paths.length === 0) return null;
   const lessons = [...new Set(paths.flatMap((path) => path.lessons))];
   const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
-  const dictionary = getDictionary(locale);
+  const dictionary = await pageDictionary(locale);
   const pair = { t: dictionary.stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
   return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes()} placementT={dictionary.placement} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
 }

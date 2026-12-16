@@ -1,6 +1,7 @@
-import { getDictionary, type Dictionary } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import type { CourseData } from "@/lib/course/data";
+import { courseDictionary } from "@/lib/course/words";
 import { courseOf } from "@/lib/domain/progress/course";
 import { shortName, type Course } from "@/lib/domain/progress/knowledge";
 
@@ -28,7 +29,7 @@ export type KnowledgeKit = {
  * not need them (the step is read from the learner model alone, `plan.ts`).
  */
 export function knowledgeKit(locale: Locale, data: CourseData, { ids = false }: { ids?: boolean } = {}): KnowledgeKit {
-  const dict = getDictionary(locale);
+  const dict = courseDictionary(locale, data.course, data.situations);
   const course = courseOf(data.outlines, { ids }, data.bank.items, { domains: data.domains, display: data.display, practisable: data.pool.practisable });
   const scenes = dict.situations.scenes as Record<string, { title: string } | undefined>;
   const topics = dict.grammar.topics as Record<string, { title: string } | undefined>;

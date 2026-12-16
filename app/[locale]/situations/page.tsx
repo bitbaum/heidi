@@ -7,7 +7,7 @@ import { Scene, SCENE_ACTION } from "../_components/shared/scene";
 import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SituationsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.situations;
 
   return (

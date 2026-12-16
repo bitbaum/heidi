@@ -13,7 +13,7 @@ import { situationKit } from "../../_components/situations/situation-kit";
 import { Table } from "../../_components/stammtisch/table";
 import { dialectName } from "../../_components/stammtisch/exchange/names";
 import { SignInGate } from "../gate";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export default async function TablePage({ params }: { params: Promise<{ locale: 
   const { locale: raw, id } = await params;
   if (!isTableId(id) || !dbConfigured()) notFound();
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const signedIn = await currentName();
 
   return (

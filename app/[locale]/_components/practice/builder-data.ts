@@ -1,7 +1,8 @@
-import { getDictionary } from "@/lib/i18n";
+
 import type { Locale } from "@/lib/i18n/locales";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { CourseData } from "@/lib/course/data";
+import { courseDictionary } from "@/lib/course/words";
 import { subjectOf } from "@/lib/domain/practice/subject";
 import type { Target } from "@/lib/domain/practice/builder";
 
@@ -53,7 +54,7 @@ function buildShapes(data: CourseData): Shapes {
 export type BuilderTargets = { topic: Target[]; scene: Target[]; group: Target[]; module: Target[] };
 
 export function builderTargets(locale: Locale, data: CourseData): BuilderTargets {
-  const dict = getDictionary(locale);
+  const dict = courseDictionary(locale, data.course, data.situations);
   const SHAPES = shapesOf(data);
   const domainTitle = (id: string) => dict.situations.domains[id as keyof typeof dict.situations.domains]?.title ?? id;
   const strip = ({ domain, ...shape }: Shape) => {

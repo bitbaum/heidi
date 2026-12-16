@@ -9,7 +9,7 @@ import { WARMUP_ITEMS } from "../items";
 import { situationKit } from "../../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
 import { authEnabled, getSession } from "@/lib/auth";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -27,7 +27,7 @@ export default async function WarmupSessionPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const page = href(locale, "warmup");
   // A guest finishing their first eight lines has something to keep, and it
   // is in this browser only: that is when an account means something.

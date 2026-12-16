@@ -20,6 +20,7 @@ import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
 import { courseOptions, multiCourse } from "@/lib/course/choice";
 import { pageCourseData } from "@/lib/course/request";
+import { courseDictionary } from "@/lib/course/words";
 import { COURSE_ATTRIBUTE } from "@/lib/course/current";
 import { offered } from "@/lib/course/registry";
 import { CourseProvider } from "./_components/course/course-provider";
@@ -78,11 +79,11 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
-  const dict = getDictionary(locale);
   // The request's course (A06). With `HEIDI_MULTI_COURSE` off this reads no
   // cookie, writes no attribute, and every page stays as static as it was.
   const multi = multiCourse();
   const course = await pageCourseData();
+  const dict = courseDictionary(locale, course.course, course.situations);
 
   return (
     <html

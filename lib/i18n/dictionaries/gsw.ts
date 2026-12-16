@@ -1219,6 +1219,7 @@ export const gsw: Dictionary = {
     stop: "Stopp",
     unsupported: "Dä Browser cha nüt vorläse.",
     claim: {
+      target: "E Stimm, wo {varietyIn} vorliist.",
       swissStandard: "Schwiizer Hochdütsch-Stimm — nöd {variety}.",
       german: "E Stimm us Dütschland. Din Apparat hät kei schwiizerischi.",
       none: "Dä Apparat hät gar kei dütschi Stimm. D Heidi seit lieber nüt, als dass si Dütsch mit eme änglische Muul list.",

@@ -1287,6 +1287,7 @@ export const de = {
     stop: "Stopp",
     unsupported: "Dieser Browser kann nichts vorlesen.",
     claim: {
+      target: "Eine Stimme, die {varietyIn} vorliest.",
       swissStandard: "Schweizer Hochdeutsch-Stimme — nicht {variety}.",
       german: "Eine Stimme aus Deutschland. Dein Gerät hat keine schweizerische.",
       none: "Dieses Gerät hat gar keine deutsche Stimme. Heidi schweigt lieber, als Deutsch mit englischem Mund zu lesen.",

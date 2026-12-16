@@ -1195,6 +1195,7 @@ export const fr: Dictionary = {
     stop: "Arrêter",
     unsupported: "Ce navigateur ne peut rien lire à voix haute.",
     claim: {
+      target: "Une voix qui lit {varietyIn}.",
       swissStandard: "Voix en allemand standard suisse — pas en dialecte {variety}.",
       german: "Une voix d'Allemagne. Ton appareil n'en a pas de suisse.",
       none: "Cet appareil n'a aucune voix allemande. Heidi préfère se taire plutôt que de lire de l'allemand avec une bouche anglaise.",

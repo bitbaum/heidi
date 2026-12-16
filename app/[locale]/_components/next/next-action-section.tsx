@@ -1,6 +1,5 @@
 import { multiCourse, selectableCourses } from "@/lib/course/choice";
-import { pageCourseData } from "@/lib/course/request";
-import { getDictionary } from "@/lib/i18n";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import type { Locale } from "@/lib/i18n/locales";
 import { knowledgeKit } from "../knowledge/knowledge-kit";
 import { pathScenes } from "../profile/guided-path-section";
@@ -13,7 +12,7 @@ import { NextActionCard } from "./next-action-card";
  * What the learner has done is read in the browser (`next-action-card.tsx`).
  */
 export async function NextActionSection({ locale }: { locale: Locale }) {
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const data = await pageCourseData();
   const course = data.course;
   const guided = data.guided;

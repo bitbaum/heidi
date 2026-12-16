@@ -7,7 +7,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { knowledgeKit } from "../_components/knowledge/knowledge-kit";
 import { KnowledgeView } from "../_components/knowledge/knowledge-view";
 import { LearningEvidence } from "../_components/knowledge/learning-evidence";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 
 type Props = { params: Promise<{ locale: string }> };
@@ -73,7 +73,7 @@ export default async function ProgressPage({ params }: Props) {
   // The request's course (A06).
   const data = await pageCourseData();
   const kit = knowledgeKit(locale, data, { ids: true });
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const { outlines, warmupScenes } = situationKit(locale, data);
 
   return (

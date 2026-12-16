@@ -3,7 +3,7 @@ import { MeaningGate } from "../../../_components/shared/meaning";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { RUN_SCENES } from "@/lib/domain/situations/scenes";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseRunScene } from "@/lib/course/data";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SituationRunPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   // The request's course (A06): its run of this scene, or 404 where it has none.
   const data = await pageCourseData();
   const scene = courseRunScene(data, id);

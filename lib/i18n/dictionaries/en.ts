@@ -1199,6 +1199,7 @@ export const en: Dictionary = {
     stop: "Stop",
     unsupported: "This browser cannot read anything aloud.",
     claim: {
+      target: "A voice reading {varietyIn}.",
       swissStandard: "Swiss Standard German voice — not {variety}.",
       german: "A voice from Germany. Your device has no Swiss one.",
       none: "This device has no German voice at all, so Heidi stays quiet rather than reading German with an English mouth.",

@@ -10,7 +10,7 @@ import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { DISPLAY } from "@/lib/variety/display";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
-import { pageCourseData } from "@/lib/course/request";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import type { Course } from "@/lib/course/registry";
 import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
 import { WordDialects } from "../../_components/dialect/word-dialects";
@@ -67,7 +67,7 @@ async function glossIn(locale: Locale, bridge: string, course: Course): Promise<
 export default async function WordPage({ params }: { params: Promise<{ locale: string; word: string }> }) {
   const { locale: raw, word: path } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.vocabulary;
   // The request's course (A06).
   const data = await pageCourseData();
