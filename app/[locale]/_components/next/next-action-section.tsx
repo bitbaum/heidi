@@ -31,7 +31,6 @@ export function NextActionSection({ locale }: { locale: Locale }) {
       paths={paths}
       scenes={pathScenes(guided, dict.situations.scenes)}
       t={dict.learning.next}
-      talk={{ label: dict.chat.talk.home }}
       multi={multi}
     />
   );

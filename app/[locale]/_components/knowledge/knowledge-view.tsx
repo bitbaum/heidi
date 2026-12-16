@@ -17,7 +17,12 @@ import { useKnowledge } from "./use-knowledge";
  * order to do them. The reasoning is at the top of `progress/page.tsx`; the
  * numbers come from `planOf` (`lib/domain/progress/plan.ts`).
  */
-export function KnowledgeView({ kit, situations }: { kit: KnowledgeKit; situations: Pick<SituationKit, "outlines" | "warmupScenes"> }) {
+export function KnowledgeView({ kit, situations, next = true }: {
+  kit: KnowledgeKit;
+  situations: Pick<SituationKit, "outlines" | "warmupScenes">;
+  /** False where the page shows the one next action (`NextActionSection`) above: two next steps from two selectors disagreed. */
+  next?: boolean;
+}) {
   const knowledge = useKnowledge(kit, situations);
   const { t } = kit;
 
@@ -30,7 +35,7 @@ export function KnowledgeView({ kit, situations }: { kit: KnowledgeKit; situatio
 
   return (
     <div className="flex min-w-0 flex-col gap-12">
-      <NextStepCard kit={kit} knowledge={knowledge} />
+      {next && <NextStepCard kit={kit} knowledge={knowledge} />}
 
       <section aria-labelledby="standing" className="min-w-0">
         <h2 id="standing" className="kicker mb-3 font-normal">

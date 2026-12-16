@@ -42,6 +42,8 @@ export const de = {
     home: "Start",
     chat: "Chat",
     organisations: "Für Organisationen",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Für Teams",
     plans: "Pläne",
     gift: "Heidi verschenken",
     speaking: "Sprechen",
@@ -2844,6 +2846,10 @@ export const de = {
      * ein Link «Schreiben, Test» weitergeben kann.
      */
     quickTitle: "Für die kurze Runde oben",
+    customise: {
+      title: "Eigene Runde zusammenstellen",
+      lead: "Was du übst, wie schwer, wie lang und wie Heidi korrigiert.",
+    },
     modeTitle: "Was üben?",
     modeMixed: "Gemischt",
     modeMixedNote: "Alles durcheinander — der normale Weg.",
@@ -5027,6 +5033,8 @@ export const de = {
     more: "und {n} weitere",
     less: "Weniger zeigen",
     overall: "Alles zusammen: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Hier noch nichts geübt. Nach der ersten Runde siehst du, was sitzt.",
   },
   situationRun: {
     turnLoop: {
@@ -5767,10 +5775,10 @@ export const de = {
     },
     why: {
       shaky: {
-        one: "{n} Satz wackelt noch.",
-        few: "{n} Sätze wackeln noch.",
-        many: "{n} Sätze wackeln noch.",
-        other: "{n} Sätze wackeln noch.",
+        one: "In dieser Runde kommt zuerst {n} Satz nochmals dran.",
+        few: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
+        many: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
+        other: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
       },
       started: "Angefangen: {done} von {of} Sätzen verstanden.",
       due: {
@@ -5801,7 +5809,7 @@ export const de = {
     act: {
       start: "Starten",
       practise: "Üben",
-      nail: "Bis es sitzt",
+      nail: "Weiterüben",
       area: "Üb den ganzen Bereich",
       page: "Zur Seite",
     },
@@ -5852,6 +5860,8 @@ export const de = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Hier siehst du bald, was du allein schaffst, wie sich jede Fähigkeit entwickelt und was hängen bleibt. Es füllt sich, sobald du übst.",
     alone: {
       title: "Selbst gekonnt",
       lead: "Deine Antworten der letzten zwei Wochen. «Selbst» zählt nur, was du ohne Hinweis und ohne Hilfe geschrieben hast. Eine gewählte Antwort oder ein Satz aus Bausteinen ist eine Antwort, aber noch nicht selbst gekonnt.",
@@ -5964,6 +5974,35 @@ export const de = {
     },
     path: {
       follows: "Baut auf «{lesson}» auf:",
+      title: "Dein Lernweg",
+      lead: "Eine Lektion nach der anderen. Dein Profil bestimmt die Reihenfolge.",
+      lesson: "Lektion {n}",
+      passed: "Test bestanden",
+      done: "Fertig",
+      next: "Als Nächstes",
+      held: "{held} von {askable} Sätzen sitzen",
+      noExercises: "Noch keine Übungen",
+      start: "Beginnen",
+      resume: "Weitermachen",
+      again: "Wiederholen",
+      open: "Öffnen",
+      more: "Mehr zu dieser Lektion",
+      examples: "Beispiele ansehen",
+      rolePlay: "Rollenspiel mit Heidi",
+      rolePlayTry: "Rollenspiel ausprobieren",
+      rolePlayAlone: "Allein? Sprich beide Rollen laut.",
+      together: "Mit jemandem üben",
+      checkpointTitle: "Jetzt im Gespräch ausprobieren",
+      checkpointAsk: "Kann ich das schon allein?",
+      checkpointGo: "Ohne Hinweise versuchen",
+      adjust: "Lernweg anpassen",
+      choosePath: "Lernweg",
+      focus: "Zuerst üben",
+      focusUnderstand: "Mehr verstehen",
+      focusRespond: "Selbst antworten",
+      editProfile: "Lernprofil bearbeiten",
+      view: "Ganzen Lernweg ansehen",
+      progress: "{done} von {total} Lektionen fertig",
       skip: "Überspringen, das kann ich",
       skipped: "Übersprungen.",
       undo: "Doch wieder aufnehmen",

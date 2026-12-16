@@ -171,7 +171,23 @@ export default async function PracticePage({
           </div>
         )}
         {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
-        <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
+        {/* EVERYTHING THAT TAILORS A ROUND, behind one closed row. It was
+            the first thing under the path, open: a search, three rows of
+            tiles, three of options and nine skill buttons, read on every visit
+            by a learner who wanted the button above. Folded, the page reads:
+            start, your path, your situations. A scoped sitting opens it, since
+            there the learner came to choose. */}
+        <details className="group border-b border-border-subtle" open={scope.kind !== "all"} data-practice-customise>
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0">
+              <span className="block font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{t.customise.title}</span>
+              <span className="mt-1 block text-sm text-fg-secondary">{t.customise.lead}</span>
+            </span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+              <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+        <section aria-label={t.customise.title} className="flex flex-col gap-8 pb-12 pt-4">
           {/* «Was willst du üben?»: words, a topic, a situation, an area or
               the weak spots — a quick round, until it sticks, or a test. */}
           {scope.kind === "all" && (
@@ -208,7 +224,31 @@ export default async function PracticePage({
           {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} />}
           {/* How long a sitting is, and how the conversation partner corrects (L07). */}
           {flow === "practice" && <PracticePreferences t={dict.learning.prefs} />}
+        {scope.kind === "all" && flow === "practice" && (
+          <section aria-labelledby="drills-heading" className="border-t border-border-subtle pt-8">
+            <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+              {t.drills.title}
+            </h2>
+            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.drills.lead}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {DRILL_SKILLS.map((id) => (
+                <li key={id}>
+                  <SessionLink
+                    locale={locale}
+                    scope={{ kind: "skill", id }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
+                  >
+                    {dict.progressBy.skills[id]}
+                    <span className="tabular-nums text-fg-muted">{itemsInScope(ASKED_ITEMS, { kind: "skill", id }).length}</span>
+                  </SessionLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         </section>
+        </details>
+        <div className="h-10" aria-hidden="true" />
 
         {/* How far through the course, from the learner's own answers. */}
         {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={CATALOG} className="mb-8" />}
@@ -273,28 +313,6 @@ export default async function PracticePage({
             <Link href={`${href(locale, "lessons")}/writing`} className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-page">
               {dict.lesson.start}
             </Link>
-          </section>
-        )}
-        {scope.kind === "all" && flow === "practice" && (
-          <section aria-labelledby="drills-heading" className="mb-8 border-t border-border-subtle pt-8">
-            <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-              {t.drills.title}
-            </h2>
-            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.drills.lead}</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {DRILL_SKILLS.map((id) => (
-                <li key={id}>
-                  <SessionLink
-                    locale={locale}
-                    scope={{ kind: "skill", id }}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
-                  >
-                    {dict.progressBy.skills[id]}
-                    <span className="tabular-nums text-fg-muted">{itemsInScope(ASKED_ITEMS, { kind: "skill", id }).length}</span>
-                  </SessionLink>
-                </li>
-              ))}
-            </ul>
           </section>
         )}
         {scope.kind === "all" && flow === "practice" && (

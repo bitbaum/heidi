@@ -164,27 +164,21 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
               {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
             </Link>
           </p>
+          {/* FEWER DOORS UNDER THE BUTTON. «Practice» (it is in the bar at
+              the foot of every screen) and «For teams» (in the header on every
+              page, phone included) were second doors to rooms one tap away.
+              What stays: talking, pasting a message, the two-minute check. */}
           <p className="mb-0 mt-1 text-sm font-medium">
-            <a href="#try" className="text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-try>
-              {t.ctaTry} <span aria-hidden="true">↓</span>
+            <a href="#try" className="inline-flex min-h-11 items-center text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-try>
+              {t.ctaTry} <span aria-hidden="true" className="ml-1">↓</span>
             </a>
           </p>
-          <Link href={href(locale, "practice")} className="inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4">
-            {dict.nav.practice} <span aria-hidden="true" className="ml-1">→</span>
-          </Link>
-          <p className="mb-0 mt-3 text-sm text-fg-secondary">{t.trustLine}</p>
-          {/* The second door, for whoever buys for a team: one quiet link, so a
-              Heimleitung sent here does not have to scroll past the chat. */}
-          <p className="mb-0 mt-1 text-sm font-medium">
-            <Link href={href(locale, "organisations")} className="text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-orgs>
-              {t.forTeams} →
-            </Link>
-          </p>
-          <p className="mb-0 mt-1 text-sm text-fg-secondary">
-            <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className="underline underline-offset-4 hover:text-fg-primary">
+          <p className="mb-0 text-sm text-fg-secondary">
+            <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-fg-primary underline underline-offset-4 hover:text-accent">
               {dict.warmup.inviteTitle}
             </Link>
           </p>
+          <p className="mb-0 mt-1 text-sm text-fg-secondary">{t.trustLine}</p>
         </div>
       </Scene>
 

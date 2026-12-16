@@ -33,6 +33,8 @@ export const rm: Dictionary = {
     home: "Cumenzament",
     chat: "Chat",
     organisations: "Per organisaziuns",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Per teams",
     plans: "Plans",
     gift: "Regalar Heidi",
     speaking: "Discurrer",
@@ -2711,6 +2713,10 @@ export const rm: Dictionary = {
     cardTurn: "Voltar",
 
     quickTitle: "Per la runda curta",
+    customise: {
+      title: "Cumponer tia atgna runda",
+      lead: "Tge che ti exercitas, quant grev, quant ditg e co che Heidi curregia.",
+    },
     modeTitle: "Tge vuls ti exercitar?",
     modeMixed: "Maschadà",
     modeMixedNote: "Da tut in pau, maschadà — la via normala.",
@@ -4800,6 +4806,8 @@ export const rm: Dictionary = {
     more: "ed anc {n}",
     less: "Mussar damain",
     overall: "Tut ensemen: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Qua anc nagut exercità. Suenter l’emprima runda vesas ti tge che sesa.",
   },
   situationRun: {
     turnLoop: {
@@ -5521,10 +5529,10 @@ export const rm: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} frasa è anc malsegira.",
-        few: "{n} frasas èn anc malsegiras.",
-        many: "{n} frasas èn anc malsegiras.",
-        other: "{n} frasas èn anc malsegiras.",
+        one: "En questa runda vegn l’emprim puspè {n} frasa.",
+        few: "En questa runda vegnan l’emprim puspè {n} frasas.",
+        many: "En questa runda vegnan l’emprim puspè {n} frasas.",
+        other: "En questa runda vegnan l’emprim puspè {n} frasas.",
       },
       started: "Cumenzà: {done} da {of} frasas chapidas.",
       due: {
@@ -5555,7 +5563,7 @@ export const rm: Dictionary = {
     act: {
       start: "Cumenzar",
       practise: "Exercitar",
-      nail: "Fin ch'i tegna",
+      nail: "Cuntinuar",
       area: "Exercitescha l'entir sectur",
       page: "Tar la pagina",
     },
@@ -5606,6 +5614,8 @@ export const rm: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Qua vesas ti bainbaud tge che ti fas senza agid, co che mintga abilitad sa sviluppa e tge che resta. Quai s’empla uschespert che ti exercitas.",
     alone: {
       title: "Sez",
       lead: "Tias respostas da las ultimas duas emnas. «Sez» dumbra mo quai che ti has scrit senza indicaziun e senza agid. Ina resposta tschernida u ina frasa fatga cun tocs è ina resposta, ma anc betg sez.",
@@ -5718,6 +5728,35 @@ export const rm: Dictionary = {
     },
     path: {
       follows: "Sa basa sin «{lesson}»:",
+      title: "Tia via d’emprender",
+      lead: "Ina lecziun suenter l’autra. Tes profil fixescha la successiun.",
+      lesson: "Lecziun {n}",
+      passed: "Test reussì",
+      done: "Fatg",
+      next: "Sco proxim",
+      held: "{held} da {askable} frasas sesan",
+      noExercises: "Anc nagins exercizis",
+      start: "Cumenzar",
+      resume: "Cuntinuar",
+      again: "Repeter",
+      open: "Avrir",
+      more: "Dapli tar questa lecziun",
+      examples: "Guardar ils exempels",
+      rolePlay: "Gieu da rollas cun Heidi",
+      rolePlayTry: "Empruvar in gieu da rollas",
+      rolePlayAlone: "Senza partenari? Di omaduas rollas a vusch auta.",
+      together: "Exercitar cun insatgi",
+      checkpointTitle: "Empruvar en in discurs",
+      checkpointAsk: "Sai jau quai gia senza agid?",
+      checkpointGo: "Empruvar senza indicaziuns",
+      adjust: "Adattar la via",
+      choosePath: "Via d’emprender",
+      focus: "Exercitar l’emprim",
+      focusUnderstand: "Chapir dapli",
+      focusRespond: "Respunder sez",
+      editProfile: "Modifitgar il profil",
+      view: "Guardar l’entira via",
+      progress: "{done} da {total} lecziuns fatgas",
       skip: "Sursiglir, quai sai jau",
       skipped: "Sursiglì.",
       undo: "Puspè prender si",

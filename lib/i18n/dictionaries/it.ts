@@ -17,6 +17,8 @@ export const it: Dictionary = {
     home: "Inizio",
     chat: "Chat",
     organisations: "Per le organizzazioni",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Per team",
     plans: "Piani",
     gift: "Regala Heidi",
     speaking: "Parlare",
@@ -2695,6 +2697,10 @@ export const it: Dictionary = {
     cardTurn: "Girare",
 
     quickTitle: "Per il giro veloce qui sopra",
+    customise: {
+      title: "Componi il tuo giro",
+      lead: "Cosa eserciti, quanto difficile, quanto a lungo e come corregge Heidi.",
+    },
     modeTitle: "Che cosa vuoi esercitare?",
     modeMixed: "Misto",
     modeMixedNote: "Un po’ di tutto, mescolato — la via normale.",
@@ -4784,6 +4790,8 @@ export const it: Dictionary = {
     more: "e altri {n}",
     less: "Mostra meno",
     overall: "Tutto insieme: {n}%",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Qui non hai ancora esercitato nulla. Dopo il primo giro vedi cosa hai acquisito.",
   },
   situationRun: {
     turnLoop: {
@@ -5505,10 +5513,10 @@ export const it: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} frase traballa ancora.",
-        few: "{n} frasi traballano ancora.",
-        many: "{n} frasi traballano ancora.",
-        other: "{n} frasi traballano ancora.",
+        one: "In questo giro rivedi prima {n} frase.",
+        few: "In questo giro rivedi prima {n} frasi.",
+        many: "In questo giro rivedi prima {n} frasi.",
+        other: "In questo giro rivedi prima {n} frasi.",
       },
       started: "Iniziato: {done} frasi capite su {of}.",
       due: {
@@ -5539,7 +5547,7 @@ export const it: Dictionary = {
     act: {
       start: "Inizia",
       practise: "Esercitati",
-      nail: "Finché non resta",
+      nail: "Continua",
       area: "Esercita tutto l'ambito",
       page: "Vai alla pagina",
     },
@@ -5590,6 +5598,8 @@ export const it: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Qui vedrai cosa riesci a fare senza aiuto, come cresce ogni abilità e cosa ti resta. Si riempie man mano che ti eserciti.",
     alone: {
       title: "Da solo",
       lead: "Le tue risposte delle ultime due settimane. «Da solo» conta solo ciò che hai scritto senza suggerimenti né aiuto. Una risposta scelta o una frase composta con i tasselli è una risposta, ma non ancora da solo.",
@@ -5702,6 +5712,35 @@ export const it: Dictionary = {
     },
     path: {
       follows: "Si basa su «{lesson}»:",
+      title: "Il tuo percorso",
+      lead: "Una lezione dopo l’altra. Il tuo profilo decide l’ordine.",
+      lesson: "Lezione {n}",
+      passed: "Test superato",
+      done: "Fatto",
+      next: "Prossima",
+      held: "{held} frasi su {askable} acquisite",
+      noExercises: "Ancora nessun esercizio",
+      start: "Inizia",
+      resume: "Continua",
+      again: "Ripassa",
+      open: "Apri",
+      more: "Altro per questa lezione",
+      examples: "Guarda gli esempi",
+      rolePlay: "Gioco di ruolo con Heidi",
+      rolePlayTry: "Prova un gioco di ruolo",
+      rolePlayAlone: "Senza partner? Di’ entrambe le parti ad alta voce.",
+      together: "Esercitati con qualcuno",
+      checkpointTitle: "Prova in una conversazione",
+      checkpointAsk: "Ci riesco già senza aiuto?",
+      checkpointGo: "Prova senza suggerimenti",
+      adjust: "Adatta il percorso",
+      choosePath: "Percorso",
+      focus: "Esercitarsi prima su",
+      focusUnderstand: "Capire di più",
+      focusRespond: "Rispondere io",
+      editProfile: "Modifica il profilo",
+      view: "Vedi tutto il percorso",
+      progress: "{done} lezioni su {total} fatte",
       skip: "Salta, lo so già",
       skipped: "Saltata.",
       undo: "Riprendila",

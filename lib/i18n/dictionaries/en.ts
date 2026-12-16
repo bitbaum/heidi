@@ -17,6 +17,8 @@ export const en: Dictionary = {
     home: "Start",
     chat: "Chat",
     organisations: "For organisations",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "For teams",
     plans: "Plans",
     gift: "Give Heidi",
     speaking: "Speaking",
@@ -2697,6 +2699,10 @@ export const en: Dictionary = {
     cardTurn: "Turn over",
 
     quickTitle: "For the quick round above",
+    customise: {
+      title: "Choose your own round",
+      lead: "What you practise, how hard, how long, and how Heidi corrects.",
+    },
     modeTitle: "What do you want to practise?",
     modeMixed: "Mixed",
     modeMixedNote: "All of it, shuffled — the ordinary way.",
@@ -4786,6 +4792,8 @@ export const en: Dictionary = {
     more: "and {n} more",
     less: "Show fewer",
     overall: "Everything together: {n}%",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Nothing practised here yet. After your first round you see what holds.",
   },
   situationRun: {
     turnLoop: {
@@ -5507,17 +5515,17 @@ export const en: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} line is still shaky.",
-        few: "{n} lines are still shaky.",
-        many: "{n} lines are still shaky.",
-        other: "{n} lines are still shaky.",
+        one: "You get {n} phrase from here again first in this round.",
+        few: "You get {n} phrases from here again first in this round.",
+        many: "You get {n} phrases from here again first in this round.",
+        other: "You get {n} phrases from here again first in this round.",
       },
-      started: "Started: {done} of {of} lines understood.",
+      started: "Started: {done} of {of} phrases understood.",
       due: {
-        one: "{n} line is due again.",
-        few: "{n} lines are due again.",
-        many: "{n} lines are due again.",
-        other: "{n} lines are due again.",
+        one: "{n} phrase is due again.",
+        few: "{n} phrases are due again.",
+        many: "{n} phrases are due again.",
+        other: "{n} phrases are due again.",
       },
       warmup: "The warm-up found this is where it gets hard for you.",
       chosen: "One of your situations, not started yet.",
@@ -5541,7 +5549,7 @@ export const en: Dictionary = {
     act: {
       start: "Start",
       practise: "Practise",
-      nail: "Until it sticks",
+      nail: "Keep practising",
       area: "Practise the whole area",
       page: "Open its page",
     },
@@ -5592,6 +5600,8 @@ export const en: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Here you will see what you manage on your own, how each skill develops and what stays with you. It fills in as you practise.",
     alone: {
       title: "On your own",
       lead: "Your answers from the last two weeks. «On your own» counts only what you wrote without a hint or help. A chosen answer or a sentence built from tiles is an answer, but not yet on your own.",
@@ -5704,6 +5714,35 @@ export const en: Dictionary = {
     },
     path: {
       follows: "Builds on «{lesson}»:",
+      title: "Your learning path",
+      lead: "One lesson after another. Your profile sets the order.",
+      lesson: "Lesson {n}",
+      passed: "Test passed",
+      done: "Done",
+      next: "Next",
+      held: "{held} of {askable} sentences hold",
+      noExercises: "No exercises yet",
+      start: "Start",
+      resume: "Continue",
+      again: "Go over it again",
+      open: "Open",
+      more: "More for this lesson",
+      examples: "Read the examples",
+      rolePlay: "Role-play with Heidi",
+      rolePlayTry: "Try a role-play",
+      rolePlayAlone: "On your own? Say both parts aloud.",
+      together: "Practise with someone",
+      checkpointTitle: "Try it in conversation",
+      checkpointAsk: "Can I do this on my own?",
+      checkpointGo: "Try it without hints",
+      adjust: "Change your path",
+      choosePath: "Path",
+      focus: "Practise first",
+      focusUnderstand: "Understanding more",
+      focusRespond: "Replying myself",
+      editProfile: "Edit your learning profile",
+      view: "See your whole path",
+      progress: "{done} of {total} lessons done",
       skip: "Skip, I know this",
       skipped: "Skipped.",
       undo: "Put it back",

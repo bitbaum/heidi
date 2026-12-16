@@ -40,6 +40,8 @@ export const gsw: Dictionary = {
     home: "Afang",
     chat: "Chat",
     organisations: "Für Organisatione",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Für Teams",
     plans: "Plän",
     gift: "D Heidi verschänke",
     speaking: "Schwätze",
@@ -2715,6 +2717,10 @@ export const gsw: Dictionary = {
     cardTurn: "Umtue",
 
     quickTitle: "Für di churz Rundi obe",
+    customise: {
+      title: "Dini eigeti Rundi",
+      lead: "Was du üebsch, wie schwär, wie lang und wie d Heidi korrigiert.",
+    },
     modeTitle: "Was üebe?",
     modeMixed: "Gmischt",
     modeMixedNote: "Vo allem öppis — de normal Wäg.",
@@ -4804,6 +4810,8 @@ export const gsw: Dictionary = {
     more: "und {n} wiiteri",
     less: "Weniger zeige",
     overall: "Alles zäme: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Da na nüt güebt. Nach de erschte Rundi gsehsch, was sitzt.",
   },
   situationRun: {
     turnLoop: {
@@ -5455,10 +5463,10 @@ export const gsw: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} Satz wacklet no.",
-        few: "{n} Sätz wackled no.",
-        many: "{n} Sätz wackled no.",
-        other: "{n} Sätz wackled no.",
+        one: "I dere Rundi chunnt zerscht {n} Satz nomal dra.",
+        few: "I dere Rundi chömed zerscht {n} Sätz nomal dra.",
+        many: "I dere Rundi chömed zerscht {n} Sätz nomal dra.",
+        other: "I dere Rundi chömed zerscht {n} Sätz nomal dra.",
       },
       started: "Aagfange: {done} vo {of} Sätz verstande.",
       due: {
@@ -5489,7 +5497,7 @@ export const gsw: Dictionary = {
     act: {
       start: "Starte",
       practise: "Üebe",
-      nail: "Bis es sitzt",
+      nail: "Wiiter üebe",
       area: "De ganz Bereich üebe",
       page: "Zur Siite",
     },

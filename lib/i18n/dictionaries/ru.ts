@@ -25,6 +25,8 @@ export const ru: Dictionary = {
     home: "Начало",
     chat: "Чат",
     organisations: "Для организаций",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Командам",
     plans: "Планы",
     gift: "Подарить Heidi",
     speaking: "Говорить",
@@ -2704,6 +2706,10 @@ export const ru: Dictionary = {
     cardTurn: "Перевернуть",
 
     quickTitle: "Для короткого раунда выше",
+    customise: {
+      title: "Собрать свой раунд",
+      lead: "Что тренировать, насколько сложно, как долго и как Heidi исправляет.",
+    },
     modeTitle: "Что тренировать?",
     modeMixed: "Вперемешку",
     modeMixedNote: "Всего понемногу — обычный путь.",
@@ -4793,6 +4799,8 @@ export const ru: Dictionary = {
     more: "и ещё {n}",
     less: "Свернуть",
     overall: "Всё вместе: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Здесь пока нет ответов. После первого раунда будет видно, что усвоено.",
   },
   situationRun: {
     turnLoop: {
@@ -5514,10 +5522,10 @@ export const ru: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} фраза пока шаткая.",
-        few: "{n} фразы пока шаткие.",
-        many: "{n} фраз пока шаткие.",
-        other: "{n} фразы пока шаткие.",
+        one: "В этом раунде сначала повторишь {n} фразу.",
+        few: "В этом раунде сначала повторишь {n} фразы.",
+        many: "В этом раунде сначала повторишь {n} фраз.",
+        other: "В этом раунде сначала повторишь {n} фразы.",
       },
       started: "Начато: понято {done} из {of} фраз.",
       due: {
@@ -5548,7 +5556,7 @@ export const ru: Dictionary = {
     act: {
       start: "Начать",
       practise: "Тренировать",
-      nail: "Пока не запомнится",
+      nail: "Продолжить",
       area: "Тренируй всю область",
       page: "Открыть страницу",
     },
@@ -5599,6 +5607,8 @@ export const ru: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Здесь скоро будет видно, что получается без помощи, как развивается каждый навык и что запоминается. Всё заполнится, как только начнёшь заниматься.",
     alone: {
       title: "Самостоятельно",
       lead: "Твои ответы за последние две недели. «Самостоятельно» учитывает только то, что ты написал без подсказки и без помощи. Выбранный ответ или фраза из готовых слов — это ответ, но ещё не самостоятельный.",
@@ -5711,6 +5721,35 @@ export const ru: Dictionary = {
     },
     path: {
       follows: "Опирается на «{lesson}»:",
+      title: "Твой путь",
+      lead: "Урок за уроком. Порядок задаёт твой профиль.",
+      lesson: "Урок {n}",
+      passed: "Тест сдан",
+      done: "Готово",
+      next: "Дальше",
+      held: "Усвоено {held} из {askable} фраз",
+      noExercises: "Упражнений пока нет",
+      start: "Начать",
+      resume: "Продолжить",
+      again: "Повторить",
+      open: "Открыть",
+      more: "Ещё к этому уроку",
+      examples: "Посмотреть примеры",
+      rolePlay: "Ролевая игра с Heidi",
+      rolePlayTry: "Попробовать ролевую игру",
+      rolePlayAlone: "Без партнёра? Произнеси обе роли вслух.",
+      together: "Заниматься с кем-то",
+      checkpointTitle: "Попробуй в разговоре",
+      checkpointAsk: "Получится ли без помощи?",
+      checkpointGo: "Попробовать без подсказок",
+      adjust: "Настроить путь",
+      choosePath: "Путь",
+      focus: "Сначала",
+      focusUnderstand: "Понимать больше",
+      focusRespond: "Отвечать самостоятельно",
+      editProfile: "Изменить профиль",
+      view: "Весь путь",
+      progress: "Готово уроков: {done} из {total}",
       skip: "Пропустить, я это знаю",
       skipped: "Пропущено.",
       undo: "Вернуть",

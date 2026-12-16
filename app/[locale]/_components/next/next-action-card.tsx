@@ -45,7 +45,6 @@ export function NextActionCard({
   paths,
   scenes,
   t,
-  talk,
   multi,
 }: {
   locale: Locale;
@@ -60,7 +59,6 @@ export function NextActionCard({
   paths: readonly LearningPath[];
   scenes: Scenes;
   t: Dictionary["learning"]["next"];
-  talk: { label: string };
 }) {
   const knowledge = useKnowledge(kit, situations);
   const profile = useBrowserStore(profileStore);
@@ -95,7 +93,7 @@ export function NextActionCard({
     const name = courseName(picked.course)!;
     return (
       <section aria-labelledby="next-action" className="min-w-0" data-next-action="course" data-next-course={picked.course}>
-        <h2 id="next-action" className="kicker mb-0">
+        <h2 id="next-action" className="mb-0 text-sm font-medium text-fg-secondary">
           {t.title}
         </h2>
         <p className="mb-0 mt-2 text-sm text-fg-secondary" data-next-course-label>
@@ -214,7 +212,7 @@ export function NextActionCard({
 
   return (
     <section aria-labelledby="next-action" className="min-w-0" data-next-action={action.kind} data-next-course={picked.course ?? undefined} data-next-scene={"scene" in action ? action.scene : undefined}>
-      <h2 id="next-action" className="kicker mb-0">
+      <h2 id="next-action" className="mb-0 text-sm font-medium text-fg-secondary">
         {t.title}
       </h2>
       {labelled && (
@@ -234,10 +232,9 @@ export function NextActionCard({
       </p>
       <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         {button}
-        {/* Free conversation, one tap away whatever the step is. */}
-        <Link href={`${href(locale, "chat")}?talk=1`} prefetch={false} data-next-talk className="inline-flex min-h-11 items-center text-base font-medium text-fg-primary underline decoration-border-strong underline-offset-4 hover:decoration-2">
-          {talk.label} <span aria-hidden="true">→</span>
-        </Link>
+        {/* No «Talk with Heidi» link here: «Frag Heidi» is in the bar at the
+            foot of every screen, and the link beside the one button made two
+            actions where there should be one (owner, 2026-12-16). */}
       </div>
     </section>
   );

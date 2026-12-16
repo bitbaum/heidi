@@ -1094,6 +1094,12 @@ body:has([data-chrome="chat"]) [data-dock="heidi"] {
  *
  * Laptop and tablet: the floating pill, off the edge by the safe area.
  */
+/* The bar's «Üben» where the page's one button already starts practising
+   (the next action: start page, /practice, /progress). Two «practise»
+   buttons, one black under the other, was the complaint (2026-12-16). */
+body:has([data-next-action]) .dock-practise {
+  display: none;
+}
 [data-dock-launcher] {
   bottom: 0;
   padding-bottom: env(safe-area-inset-bottom);

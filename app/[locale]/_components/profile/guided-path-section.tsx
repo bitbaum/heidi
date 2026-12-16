@@ -28,7 +28,7 @@ export function GuidedPathSection({ locale, titles, compact }: {
   const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
   const dictionary = getDictionary(locale);
   const pair = { t: dictionary.stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
-  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes()} placementT={dictionary.placement} skills={pathSkills(guided, titles)} pathT={dictionary.learningPath} />;
+  return <GuidedPath locale={locale} course={ACTIVE_COURSE.id} paths={paths} scenes={pathScenes(guided, titles)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes()} skills={pathSkills(guided, titles)} pathT={dictionary.learningPath} />;
 }
 
 /**

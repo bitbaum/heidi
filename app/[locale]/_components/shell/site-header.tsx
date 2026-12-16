@@ -135,10 +135,12 @@ export function SiteHeader({
               row of links. */}
           <Link
             href={href(locale, "organisations")}
-            className="hidden min-h-11 min-w-0 items-center px-1 text-sm leading-tight font-medium text-fg-primary underline underline-offset-4 min-[360px]:inline-flex lg:hidden"
+            className="hidden min-h-11 min-w-0 items-center whitespace-nowrap px-1 text-sm leading-tight font-medium text-fg-primary underline underline-offset-4 min-[360px]:inline-flex lg:hidden"
             data-header-orgs
           >
-            {dict.nav.organisations}
+            {/* Short on a phone: «Für Organisationen» broke onto two lines beside the account icon. */}
+            <span className="sm:hidden">{dict.nav.organisationsShort}</span>
+            <span className="hidden sm:inline">{dict.nav.organisations}</span>
           </Link>
           <button
             ref={menuButton}

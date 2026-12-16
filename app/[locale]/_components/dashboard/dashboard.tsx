@@ -12,7 +12,6 @@ import { href, WELCOME } from "@/lib/i18n/routes";
 import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { Shell } from "../shell/page-shell";
-import { Scene } from "../shared/scene";
 import { SavedWords } from "../vocabulary/saved-words";
 import { GroupList } from "../groups/group-list";
 import { ReviewPanel } from "../vocabulary/review-panel";
@@ -38,8 +37,6 @@ import { UsagePanel } from "../profile/usage-panel";
 import { CoachPanel } from "../profile/coach-panel";
 import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
-import { knowledgeKit } from "../knowledge/knowledge-kit";
-import { NextStep } from "../knowledge/next-step";
 import { NextActionSection } from "../next/next-action-section";
 import { PracticeBuilder } from "../practice/practice-builder";
 import { builderTargets } from "../practice/builder-data";
@@ -87,18 +84,11 @@ export async function Dashboard({ locale }: { locale: Locale }) {
 
   return (
     <>
-      {/* A CALMER OPENER: this is a tool page, opened every day. The lake is
-          there, the page's name stands on it, and the day's one button
-          (`TodayPanel`, just under) is on the first screen of a phone. */}
-      <Scene
-        light="lakeDay"
-        dark="limmatNight"
-        photos={dict.photos}
-        creditHref={`${href(locale, "impressum")}#photos`}
-        size="calm"
-        title={t.portalTitle}
-        position="50% 40%"
-      />
+      {/* NO PHOTO STRIP. A third of a phone's screen said «Mein Bereich» on
+          a faded lake, then «Dein nächster Schritt», then the step: three
+          headings before anything to do (owner, from a phone, 2026-12-16).
+          The page's name is for screen readers; the step is the first thing seen. */}
+      <h1 className="sr-only">{t.portalTitle}</h1>
     <Shell>
       {/*
         THREE QUESTIONS, IN THIS ORDER, and everything else behind one «Mehr»:
@@ -120,7 +110,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
 
         The gap between blocks is set HERE, once. Panels carry no outer margin.
       */}
-      <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
+      <div className="flex flex-col gap-12 pb-12 pt-8 sm:gap-16 sm:pt-12">
         {/* ONE NEXT ACTION (L01): capability, about how long, and why; free
             conversation beside it. The same card as on /practice. Everything
             under it is still here, demoted: outlined, not filled. */}
@@ -128,29 +118,25 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         <div>
           <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} quiet />
-        {/* «Talk with Heidi» — G, 2026-12-06: "it doesn't really look like
-            there's an option to have fluid conversation in Heidi". A main
-            entry, right under the day's button: a conversation in Züridütsch
-            at the learner's level, with gentle corrections filed into review.
-            In the day's own block, a short step under its button, so it is on
-            the first screen of a phone: at the blocks' own gap it sat below it. */}
-        <Link
-          href={`${href(locale, "chat")}?talk=1`}
-          prefetch={false}
-          data-home-talk
-          className="group mt-6 block min-w-0 rounded-control border border-border-subtle px-5 py-3 hover:border-border-strong"
-        >
-          <span className="block font-heading text-xl font-semibold leading-snug text-fg-primary group-hover:text-accent">
-            {dict.chat.talk.home} <span aria-hidden="true">→</span>
-          </span>
-          <span className="mt-1 block max-w-measure text-sm leading-relaxed text-fg-secondary">{dict.chat.talk.homeNote}</span>
-        </Link>
+        {/* «Talk with Heidi» (G, 2026-12-06: "it doesn't really look like
+            there's an option to have fluid conversation") is the link beside
+            the next action's button, on the first screen of a phone. It was
+            also a card here, the same words twice on one screen. */}
         </div>
         {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
             "There are no ways for me to choose what I want to exercise." */}
-        <div id="builder" className="scroll-mt-anchor">
-          <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "")} />
-        </div>
+        {/* Folded, as on /practice: one closed row that says what it holds. */}
+        <details id="builder" className="group scroll-mt-anchor border-y border-border-subtle" data-dashboard-builder>
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{dict.practice.customise.title}</span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+              <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <div className="pb-8">
+            <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "")} />
+          </div>
+        </details>
         <CourseMap
           scenes={scenes}
           askable={askableByScene}
@@ -160,8 +146,13 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           locale={locale}
           overall={<CourseMastery t={dict.mastery} />}
         />
-        {/* «Dein nächster Schritt»: the same step «Was du kannst» opens with, and the whole page one tap away. */}
-        <NextStep kit={knowledgeKit(locale)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} quiet />
+        {/* A second «Dein nächster Schritt» stood here (`NextStep`), from a
+            different selector than the one at the top, and named a different
+            situation: two next steps on one page. The top one is the step;
+            the whole picture is one row away. */}
+        <RowList className="max-w-measure">
+          <RowLink href={href(locale, "progress")} title={dict.knowledge.practiceLink.title} body={dict.knowledge.practiceLink.body} />
+        </RowList>
         <UsagePanel
           t={dict.profile.usage}
           locale={locale}

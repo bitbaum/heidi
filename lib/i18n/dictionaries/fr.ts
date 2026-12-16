@@ -17,6 +17,8 @@ export const fr: Dictionary = {
     home: "Accueil",
     chat: "Chat",
     organisations: "Pour les organisations",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Équipes",
     plans: "Offres",
     gift: "Offrir Heidi",
     speaking: "Parler",
@@ -2695,6 +2697,10 @@ export const fr: Dictionary = {
     cardTurn: "Retourner",
 
     quickTitle: "Pour la petite série ci-dessus",
+    customise: {
+      title: "Composer ta propre série",
+      lead: "Ce que tu pratiques, à quel niveau, combien de temps et comment Heidi corrige.",
+    },
     modeTitle: "Que veux-tu travailler ?",
     modeMixed: "Mélangé",
     modeMixedNote: "De tout, dans le désordre — la voie normale.",
@@ -4784,6 +4790,8 @@ export const fr: Dictionary = {
     more: "et {n} de plus",
     less: "Afficher moins",
     overall: "Tout ensemble : {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Rien pratiqué ici pour l’instant. Après ta première série, tu vois ce qui est acquis.",
   },
   situationRun: {
     turnLoop: {
@@ -5505,10 +5513,10 @@ export const fr: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} phrase est encore fragile.",
-        few: "{n} phrases sont encore fragiles.",
-        many: "{n} phrases sont encore fragiles.",
-        other: "{n} phrases sont encore fragiles.",
+        one: "Dans cette série, tu revois d’abord {n} phrase.",
+        few: "Dans cette série, tu revois d’abord {n} phrases.",
+        many: "Dans cette série, tu revois d’abord {n} phrases.",
+        other: "Dans cette série, tu revois d’abord {n} phrases.",
       },
       started: "Commencé : {done} phrases comprises sur {of}.",
       due: {
@@ -5539,7 +5547,7 @@ export const fr: Dictionary = {
     act: {
       start: "Commencer",
       practise: "S'exercer",
-      nail: "Jusqu'à ce que ça rentre",
+      nail: "Continuer",
       area: "Exerce-toi sur tout le domaine",
       page: "Voir la page",
     },
@@ -5590,6 +5598,8 @@ export const fr: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Tu verras ici ce que tu réussis sans aide, comment chaque compétence évolue et ce qui reste. Cela se remplit dès que tu pratiques.",
     alone: {
       title: "Par toi-même",
       lead: "Tes réponses des deux dernières semaines. « Par toi-même » ne compte que ce que tu as écrit sans indice ni aide. Une réponse choisie ou une phrase faite de briques est une réponse, mais pas encore par toi-même.",
@@ -5702,6 +5712,35 @@ export const fr: Dictionary = {
     },
     path: {
       follows: "S’appuie sur « {lesson} » :",
+      title: "Ton parcours",
+      lead: "Une leçon après l’autre. Ton profil fixe l’ordre.",
+      lesson: "Leçon {n}",
+      passed: "Test réussi",
+      done: "Terminé",
+      next: "Ensuite",
+      held: "{held} phrases sur {askable} acquises",
+      noExercises: "Pas encore d’exercices",
+      start: "Commencer",
+      resume: "Continuer",
+      again: "Revoir",
+      open: "Ouvrir",
+      more: "Plus pour cette leçon",
+      examples: "Voir les exemples",
+      rolePlay: "Jeu de rôle avec Heidi",
+      rolePlayTry: "Essayer un jeu de rôle",
+      rolePlayAlone: "Sans partenaire ? Dis les deux rôles à voix haute.",
+      together: "Pratiquer avec quelqu’un",
+      checkpointTitle: "Essaie en conversation",
+      checkpointAsk: "Est-ce que j’y arrive sans aide ?",
+      checkpointGo: "Essayer sans indices",
+      adjust: "Adapter ton parcours",
+      choosePath: "Parcours",
+      focus: "Pratiquer d’abord",
+      focusUnderstand: "Mieux comprendre",
+      focusRespond: "Répondre moi-même",
+      editProfile: "Modifier ton profil",
+      view: "Voir tout le parcours",
+      progress: "{done} leçons sur {total} terminées",
       skip: "Passer, je sais déjà",
       skipped: "Passée.",
       undo: "La reprendre",
