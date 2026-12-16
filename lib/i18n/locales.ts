@@ -137,6 +137,22 @@ export const EXPLANATION_LANGUAGE: Record<Locale, string> = {
 };
 
 /**
+ * The language a reader reads a course's hand-written text in when the course
+ * did not write it in theirs (`hand-written.ts`): German for Swiss German and
+ * Romansh readers, as the assistant explains to them in German above;
+ * English for everybody else.
+ */
+export const READS_WHEN_UNWRITTEN: Record<Locale, "de" | "en"> = {
+  de: "de",
+  gsw: "de",
+  fr: "en",
+  it: "en",
+  rm: "de",
+  en: "en",
+  ru: "en",
+};
+
+/**
  * The switcher groups languages rather than listing six abbreviations in a row.
  *
  * Inline codes in a header are not a choice, they are a wall — and they

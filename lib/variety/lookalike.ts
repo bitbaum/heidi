@@ -1,5 +1,5 @@
 import { check } from "./check.ts";
-import { bridgeGrammar, type VarietyPack, type VarietyRule } from "./pack.ts";
+import { bridgeGrammar, standardPairs, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { resembles } from "../text/look-alike.ts";
 
 const NOTHING: ReadonlySet<string> = new Set();
@@ -136,17 +136,6 @@ function ambiguous(pack: VarietyPack): Set<string> {
     if (all.some((a) => all.some((b) => a !== b && !a.startsWith(b) && !b.startsWith(a)))) out.add(word);
   }
   return out;
-}
-
-/**
- * Whether the vocabulary's meanings are written in a standard of the taught
- * language (a `sibling` or `roof` bridge), so that a meaning can stand in a
- * line as the word a learner must not use. A `gloss` bridge only explains:
- * its words are never a look-alike of the variety.
- */
-export function standardPairs(pack: Pick<VarietyPack, "bridges">): boolean {
-  const first = pack.bridges[0];
-  return first !== undefined && first.relation !== "gloss";
 }
 
 /**

@@ -31,10 +31,11 @@ import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
 import { startWhy } from "../practice/start-why";
 import { countdown } from "@/lib/domain/profile/goal";
 import { plural } from "@/lib/i18n/plural";
+import { textIn, type Texts } from "@/lib/i18n/hand-written";
 import { useLean } from "../practice/use-lean";
 import type { LeanTable } from "@/lib/domain/practice/lean";
 
-type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & { de: string; en: string } }>>;
+type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & Texts }>>;
 
 /**
  * The one next action, as a card: what it helps you do, about how long, and
@@ -135,10 +136,13 @@ export function NextActionCard({
   const action = picked.action;
   const labelled = courseName(picked.course);
 
-  const language = locale === "de" ? "de" : "en";
   const sitting = sessionSize("mixed", profile?.sessionLength);
   const linesOf = (scene: string) => scenes[scene]?.lines.length ?? situations.outlines.find((o) => o.id === scene)?.askable.length ?? sitting;
-  const aim = (scene: string) => scenes[scene]?.lesson?.[language];
+  // The lesson's goal in the reader's language where the course wrote one (`textIn`).
+  const aim = (scene: string) => {
+    const lesson = scenes[scene]?.lesson;
+    return lesson ? textIn(lesson, locale).text : undefined;
+  };
   const sceneTitle = (scene: string) => scenes[scene]?.title ?? kit.names[`scene:${scene}`]?.title ?? scene;
 
   let title = "";
