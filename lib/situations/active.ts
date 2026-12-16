@@ -37,7 +37,12 @@ import { DE_CH_SITUATIONS } from "./packs/de-ch.ts";
 export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING, ...DE_CH_SITUATIONS];
 const ALL = ALL_SITUATION_PACKS;
 
-export const SITUATIONS: readonly SituationPack[] = ALL.filter((pack) => pack.variety === VARIETY.tag);
+/** The situation packs written in a variety (`pack.variety` is its tag). */
+export function situationsFor(variety: { tag: string }): readonly SituationPack[] {
+  return ALL.filter((pack) => pack.variety === variety.tag);
+}
+
+export const SITUATIONS: readonly SituationPack[] = situationsFor(VARIETY);
 
 /** A domain by id, or undefined — the shape a route needs for its 404. */
 export function domain(id: DomainId): SituationPack | undefined {
