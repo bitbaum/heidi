@@ -6,7 +6,8 @@ import type { TranscriptState } from "@/lib/channels/store";
 import { PRIMARY } from "../exercises/actions";
 import { PastePanel } from "./video-transcript";
 import { Meaning } from "../shared/meaning";
-import { DISPLAY, withArticle } from "@/lib/variety/display";
+import { withArticle } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { WritingDirection } from "@/lib/variety/pack";
 
 type T = Dictionary["channels"]["lesson"];
@@ -67,6 +68,7 @@ export function LessonBefore({
  * were found in says what was meant, not which word carried it.
  */
 export function KeyWords({ t, words, lang, dir }: { t: T; words: readonly KeyWord[]; lang?: string; dir?: WritingDirection }) {
+  const display = useDisplay();
   if (words.length === 0) return null;
   return (
     <div className="mb-4">
@@ -75,9 +77,9 @@ export function KeyWords({ t, words, lang, dir }: { t: T; words: readonly KeyWor
         {words.map((word) => (
           <li key={word.target} className="rounded-control border border-border-subtle bg-surface-raised px-3 py-2 text-base text-fg-primary">
             <span lang={lang} dir={dir} className="font-semibold">
-              {withArticle(word.target)}
+              {withArticle(word.target, display)}
             </span>
-            <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+            <span lang={display.bridgeTag} className="text-fg-secondary">
               {" · "}
               <Meaning text={word.bridge} />
             </span>

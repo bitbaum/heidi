@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { count } from "@/lib/browser/count";
 import type { Dictionary } from "@/lib/i18n";
 import { dealt, rebuilt, tilesOf } from "@/lib/domain/chat/build-own";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 
 const TILE =
   "min-h-11 rounded-control border-2 border-border-strong bg-surface-page px-3 py-1.5 font-heading text-base font-semibold tracking-display text-fg-primary transition-transform active:scale-95";
@@ -20,6 +20,7 @@ const TILE =
  * again.
  */
 export function BuildOwn({ line, t, onClose }: { line: string; t: Dictionary["chat"]; onClose: () => void }) {
+  const display = useDisplay();
   const words = tilesOf(line);
   const [order, setOrder] = useState(() => dealt(words.length, Math.random));
   const [placed, setPlaced] = useState<number[]>([]);
@@ -43,7 +44,7 @@ export function BuildOwn({ line, t, onClose }: { line: string; t: Dictionary["ch
       <p className="mb-2 text-sm text-fg-secondary">{t.buildHint}</p>
 
       {/* What has been placed: the sentence so far, each word a way back. */}
-      <div lang={DISPLAY.tag} className="flex min-h-12 flex-wrap items-center gap-2 border-b border-border-strong pb-2">
+      <div lang={display.tag} className="flex min-h-12 flex-wrap items-center gap-2 border-b border-border-strong pb-2">
         {placed.map((i, at) => (
           <button
             key={`${i}:${at}`}
@@ -58,7 +59,7 @@ export function BuildOwn({ line, t, onClose }: { line: string; t: Dictionary["ch
       </div>
 
       {!checked && (
-        <div lang={DISPLAY.tag} className="mt-3 flex flex-wrap gap-2">
+        <div lang={display.tag} className="mt-3 flex flex-wrap gap-2">
           {order
             .filter((i) => !placed.includes(i))
             .map((i) => (
@@ -73,7 +74,7 @@ export function BuildOwn({ line, t, onClose }: { line: string; t: Dictionary["ch
         <div role="status" className="mt-3">
           <p className={`mb-1 text-sm font-semibold ${right ? "text-ok" : "text-fg-primary"}`}>{right ? t.buildRight : t.buildWrong}</p>
           {!right && (
-            <p lang={DISPLAY.tag} className="mb-0 text-lg leading-relaxed text-dialect">
+            <p lang={display.tag} className="mb-0 text-lg leading-relaxed text-dialect">
               {line}
             </p>
           )}

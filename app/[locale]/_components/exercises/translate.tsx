@@ -2,7 +2,9 @@
 "use client";
 
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { DISPLAY, preferredForms } from "@/lib/variety/display";
+import { preferredForms, type DisplayVariety } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
+import { useCourse } from "../course/course-provider";
 import type { TranslateItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -49,6 +51,7 @@ import { TileAnswer } from "./tiles";
  * sitting, and the course's line stands above with what differs marked.
  */
 export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const translate = item as TranslateItem;
   /**
    * TILES, THEN TYPING, and never a switch (G, 2026-12-06). A sentence is
@@ -76,7 +79,7 @@ export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
       {/* German, the sentence translated FROM — so it takes the page's ink.
           It was painted in the dialect's while `PROMPT_TEXT` carried a colour;
           now each view states its own beside the `lang` that says why. */}
-      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+      <p lang={display.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={translate.prompt} />
       </p>
 
@@ -106,6 +109,8 @@ export function TranslateView({ item, reveal, onAnswer }: ExerciseViewProps) {
  * by the learner (§6), except on Hard, where the course judges.
  */
 function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswer: ExerciseViewProps["onAnswer"]; onShown: () => void }) {
+  const display = useDisplay();
+  const course = useCourse();
   const { t } = useExerciseWords();
   const translate = item;
   const [shown, setShown] = useState(false);
@@ -114,7 +119,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
   const field = useRef<HTMLTextAreaElement>(null);
   // On Hard the course judges, not the learner (`courseJudges`).
   const hard = courseJudges(translate, "type");
-  const judged = typedVerdict(wrote, translate.answer, DISPLAY.spelling);
+  const judged = typedVerdict(wrote, translate.answer, display.spelling);
 
   /**
    * FOCUS ON ARRIVAL, and it is not a flourish.
@@ -167,8 +172,8 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
     onShown();
   }
 
-  const { missing, differs } = shownComparison(wrote, translate.answer);
-  const verdict = selfVerdict(wrote, translate.answer, DISPLAY.spelling);
+  const { missing, differs } = shownComparison(wrote, translate.answer, display.spelling);
+  const verdict = selfVerdict(wrote, translate.answer, display.spelling);
   const f = t.fresh;
 
   return (
@@ -181,7 +186,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
           {wrote.trim() && (
             <>
               <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.youWrote}</p>
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-1 wrap-anywhere text-lg leading-snug text-fg-secondary">
+              <p lang={display.tag} dir={display.dir} className="mt-1 wrap-anywhere text-lg leading-snug text-fg-secondary">
                 {wrote.trim()}
               </p>
             </>
@@ -191,12 +196,12 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
               another form. Respellings are not marked — they are not
               differences here (§6). */}
           <p
-            lang={DISPLAY.tag} dir={DISPLAY.dir}
+            lang={display.tag} dir={display.dir}
             className="mt-1 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect"
           >
             {markDiffering(translate.answer, { missing, differs }).map((part, i) =>
               part.marked ? (
-                <mark key={i} lang={DISPLAY.tag} dir={DISPLAY.dir} className="rounded-sm bg-transparent text-dialect underline decoration-2 underline-offset-4">
+                <mark key={i} lang={display.tag} dir={display.dir} className="rounded-sm bg-transparent text-dialect underline decoration-2 underline-offset-4">
                   {part.text}
                 </mark>
               ) : (
@@ -225,7 +230,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
           {missing.length > 0 && (
             <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-primary">
               {fill(t.explain.alsoInPack, { words: "" })}
-              <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
+              <span lang={display.tag} dir={display.dir} className="font-medium text-dialect">
                 {missing.join(", ")}
               </span>
             </p>
@@ -240,8 +245,8 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
               {differs.map(([typed, pack], i) => (
                 <span key={pack}>
                   {i > 0 && ", "}
-                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-fg-secondary">{typed}</span> –{" "}
-                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">{pack}</span>
+                  <span lang={display.tag} dir={display.dir} className="text-fg-secondary">{typed}</span> –{" "}
+                  <span lang={display.tag} dir={display.dir} className="font-medium text-dialect">{pack}</span>
                 </span>
               ))}
             </p>
@@ -249,7 +254,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
           {/* A form the pack knows and prefers another to — «nid» for «nöd».
               Not a spelling: a word people here do not use, and the one thing
               the learner cannot find out alone. Understood, not wrong. */}
-          {preferredForms(wrote).map((f) => (
+          {preferredForms(wrote, course).map((f) => (
             <p key={f.index} className="mt-3 max-w-measure text-sm leading-relaxed text-fg-primary">
               {fill(t.explain.houseForm, { form: f.form, suggest: f.suggest })}
             </p>
@@ -302,7 +307,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
                 reveal();
               }
             }}
-            lang={DISPLAY.tag} dir={DISPLAY.dir}
+            lang={display.tag} dir={display.dir}
             autoComplete="off"
             autoCapitalize="sentences"
             spellCheck={false}
@@ -325,7 +330,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
 }
 
 /** Only once something was typed; an empty answer is "not attempted", not "missing everything". */
-function shownComparison(wrote: string, answer: string) {
-  return wrote.trim() ? compareWords(wrote, answer, DISPLAY.spelling) : { missing: [], differs: [] };
+function shownComparison(wrote: string, answer: string, spelling: DisplayVariety["spelling"]) {
+  return wrote.trim() ? compareWords(wrote, answer, spelling) : { missing: [], differs: [] };
 }
 

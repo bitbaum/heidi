@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { wordsScope } from "@/lib/domain/practice/scope";
 import { FIELDS, isThin, practiceWords } from "@/lib/domain/interests/fields";
@@ -39,6 +39,7 @@ type Result =
  * chat's lines; the label says nobody has read it.
  */
 export function Written({ t, options, locale }: { t: Dictionary["reading"]["written"]; options: Dictionary["profile"]["interests"]["options"]; locale: Locale }) {
+  const display = useDisplay();
   const ready = useStorageReady();
   const profile = useBrowserStore(profileStore);
   const chosen = profile?.interests ?? [];
@@ -123,11 +124,11 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
           <article className="rounded-control border border-border-subtle bg-surface-base p-4 sm:p-5">
             <p className="kicker mb-3 font-normal">{result.text.label}</p>
             {result.text.title && (
-              <h3 lang={DISPLAY.tag} className="mb-2 font-heading text-xl font-semibold text-dialect">
+              <h3 lang={display.tag} className="mb-2 font-heading text-xl font-semibold text-dialect">
                 {result.text.title}
               </h3>
             )}
-            <p lang={DISPLAY.tag} className="mb-0 text-base leading-relaxed text-dialect">
+            <p lang={display.tag} className="mb-0 text-base leading-relaxed text-dialect">
               {result.text.sentences[0]?.target} …
             </p>
             <Link

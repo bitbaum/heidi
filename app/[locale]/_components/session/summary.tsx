@@ -7,7 +7,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { recapOf } from "@/lib/domain/practice/answer";
 import { comingBack } from "@/lib/domain/practice/memory";
 import type { Difficulty } from "@/lib/domain/practice/difficulty";
@@ -98,6 +98,7 @@ export function Summary({
   /** What the hand-over to a situation is read from. */
   kit: SituationKit;
 }) {
+  const display = useDisplay();
   const f = t.fresh;
   const onward = useNextSituation(kit, { own: true });
   // A newcomer's first «Fertig» opens the profile setup, once (`useSetupDoor`).
@@ -168,11 +169,11 @@ export function Summary({
           <ul className="flex flex-col gap-2">
             {met.slice(0, NEW_SHOWN).map((entry) => (
               <li key={entry.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+                <span lang={display.tag} dir={display.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {entry.dialect}
                 </span>
                 {entry.german && (
-                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
+                  <span lang={display.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
                     <Meaning text={entry.german} />
                   </span>
                 )}
@@ -187,11 +188,11 @@ export function Summary({
           <ul className="flex flex-col gap-3">
             {missed.map((item) => (
               <li key={item.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+                <span lang={display.tag} dir={display.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {recapOf(item).dialect}
                 </span>
                 {recapOf(item).german && (
-                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
+                  <span lang={display.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
                     <Meaning text={recapOf(item).german!} />
                   </span>
                 )}

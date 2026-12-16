@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { DEFAULT_DIFFICULTY, stepDifficulty, targetLevel, type Difficulty } from "@/lib/domain/practice/difficulty";
 import { focusScope, freeToChoose } from "@/lib/domain/practice/focus";
 import { learnerOf, leanOf, leanScore, type Lean, type LeanTable } from "@/lib/domain/practice/lean";
@@ -28,18 +27,30 @@ import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
 import { tailorToKnown } from "@/lib/domain/practice/known";
-import { rudeIn, withoutRude } from "@/lib/domain/practice/register";
+import { rudeIn, withoutRude, type Rude } from "@/lib/domain/practice/register";
 import { needOf } from "@/lib/domain/practice/needs";
-import { SCENES } from "@/lib/situations/display";
-import { DISPLAY } from "@/lib/variety/display";
+import type { DisplayScene } from "@/lib/situations/display";
+import type { DisplayVariety } from "@/lib/variety/display";
+import { useCourse } from "../course/course-provider";
+import { useDisplay, useScenes } from "../course/use-display";
 import { profileStore } from "../profile/profile-store";
 import { whyOfPlan, type RoundFrom, type RoundWhy } from "@/lib/domain/practice/why";
 
-/** What the pack marks rude: asked only of a learner who opted in. */
-const RUDE = rudeIn(DISPLAY.vocabulary, SCENES);
+/**
+ * What the course marks rude (asked only of a learner who opted in), and the
+ * words the sibling language itself misleads on. Once per course: the
+ * projections are one object per course (`displayFor`), so this is too.
+ */
+const MARKED = new WeakMap<DisplayVariety, { rude: Rude; traps: ReadonlySet<string> }>();
 
-/** The words the sibling language itself misleads on. */
-const SIBLING_TRAPS: ReadonlySet<string> = new Set(DISPLAY.vocabulary.filter((w) => w.mistakenFor).map((w) => w.target));
+function markedIn(display: DisplayVariety, scenes: readonly DisplayScene[]): { rude: Rude; traps: ReadonlySet<string> } {
+  let marked = MARKED.get(display);
+  if (!marked) {
+    marked = { rude: rudeIn(display.vocabulary, scenes), traps: new Set(display.vocabulary.filter((w) => w.mistakenFor).map((w) => w.target)) };
+    MARKED.set(display, marked);
+  }
+  return marked;
+}
 
 /** What the line under the question says after the level moved, and how to take it back. */
 export type LevelNotice = { text: string; undo: Difficulty };
@@ -88,6 +99,9 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   // The grammar page's drill: a fresh sample each run, each question once (`nail.ts`).
   const mix = goal === "mix";
   const grade = useGrade();
+  const course = useCourse();
+  const display = useDisplay();
+  const scenes = useScenes();
 
   /**
    * Plan a sitting from what this browser holds NOW. Read at the call rather
@@ -103,12 +117,13 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     const record = profileStore.read();
     const known = record?.known ?? [];
     // Rude words are asked only of a learner who switched them on (`register.ts`).
-    const mine = (items: readonly PracticeItem[]) => tailorToKnown(withoutRude(items, RUDE, record?.rude === true), DISPLAY.kin, known, SIBLING_TRAPS);
+    const { rude, traps } = markedIn(display, scenes);
+    const mine = (items: readonly PracticeItem[]) => tailorToKnown(withoutRude(items, rude, record?.rude === true), display.kin, known, traps);
     return { pack: mine(packItems), beyond: mine(beyondItems) };
   };
 
   const planNow = (options: { size: number; rest?: "skip" | "fill"; without?: readonly string[]; newOnly?: boolean; difficulty: Difficulty }) => {
-    const own = includeSaved ? inCourse(ACTIVE_COURSE, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
+    const own = includeSaved ? inCourse(course, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
     // The neighbours join only the sitting on the learner's own situations.
     const mine = sittingKey({ scope, mode }) === sittingKey({ scope: focusScope(focusStore.read()), mode });
     const pool = pools();
@@ -125,7 +140,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
         items: [...pool.pack, ...own],
         beyond: mine && scope.kind !== "all" ? pool.beyond : [],
         // On the learner's own situations, every reason they gave gets its turn (`needs.ts`).
-        ...(mine ? { needOf: needOf(profileStore.read()?.reasons ?? [], SCENES) } : {}),
+        ...(mine ? { needOf: needOf(profileStore.read()?.reasons ?? [], scenes) } : {}),
         ...(lean ? { lean: leanScore(lean) } : {}),
         // Empty in a scoped sitting, so the due-words-first rule has nothing
         // to promote. Passing the full list while withholding the items would

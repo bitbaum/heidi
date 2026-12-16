@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href, navGroups, type MenuGroup } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { NavCard } from "./nav-card";
 
 /**
@@ -34,6 +34,7 @@ export function MegaGroup({
   isCurrent: (segment: string) => boolean;
   onPick: () => void;
 }) {
+  const display = useDisplay();
   const routes = navGroups().find((g) => g.group === group)?.routes ?? [];
 
   return (
@@ -48,13 +49,13 @@ export function MegaGroup({
       {group === "learn" && (
         <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border-subtle pt-4">
           <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.dialect.areasTitle}</span>
-          {DISPLAY.areas.map((area) => (
+          {display.areas.map((area) => (
             <Link
               key={area.id}
               href={`${href(locale, "dialect")}/${area.id}`}
               prefetch={false}
               onClick={onPick}
-              lang={DISPLAY.tag} dir={DISPLAY.dir}
+              lang={display.tag} dir={display.dir}
               title={area.taught ? dict.dialect.taught : undefined}
               className={`whitespace-nowrap text-sm ${
                 area.taught ? "font-semibold text-dialect hover:text-accent" : "text-fg-secondary hover:text-fg-primary"

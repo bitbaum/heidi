@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { ArticleItem } from "@/lib/domain/practice/types";
 import { acceptsArticle } from "@/lib/domain/practice/conjugate";
 import { useExerciseWords } from "./words";
@@ -17,6 +17,7 @@ import { Actions, PRIMARY } from "./actions";
  * right or wrong: a miss writes the right one out once, which is what fixes it.
  */
 export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (right: boolean, wrote: string) => void }) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const fieldId = useId();
   const field = useRef<HTMLInputElement>(null);
@@ -27,7 +28,7 @@ export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (righ
   }, []);
 
   function check() {
-    if (wrote.trim()) onDone(acceptsArticle(item, wrote, DISPLAY.spelling.locale), wrote.trim());
+    if (wrote.trim()) onDone(acceptsArticle(item, wrote, display.spelling.locale), wrote.trim());
   }
 
   return (
@@ -48,7 +49,7 @@ export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (righ
             check();
           }
         }}
-        lang={DISPLAY.tag} dir={DISPLAY.dir}
+        lang={display.tag} dir={display.dir}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}

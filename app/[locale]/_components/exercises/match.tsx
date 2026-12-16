@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -35,6 +35,7 @@ import { PICKED } from "../shared/picked";
  * a little bit false.
  */
 export function MatchView({ item, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const match = item as Extract<PracticeItem, { kind: "match" }>;
 
@@ -100,7 +101,7 @@ export function MatchView({ item, onAnswer }: ExerciseViewProps) {
                   onClick={() => setPicked(index)}
                   className={tileClass(isSolved, picked === index, false)}
                 >
-                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere">
+                  <span lang={display.tag} dir={display.dir} className="wrap-anywhere">
                     {target}
                   </span>
                 </button>
@@ -121,7 +122,7 @@ export function MatchView({ item, onAnswer }: ExerciseViewProps) {
                   // Once the board is done, a meaning that fitted no word steps back with the solved ones.
                   className={tileClass(isSolved, false, wrong === index, done && !isSolved)}
                 >
-                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere">
+                  <span lang={display.bridgeTag} className="wrap-anywhere">
                     <Meaning text={bridge} />
                   </span>
                 </button>

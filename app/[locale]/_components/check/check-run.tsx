@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { optionLabels, promptLine, type PlayItem } from "@/lib/domain/play/questions";
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
@@ -39,6 +39,7 @@ export function CheckRun(props: {
 }
 
 function Run({ domain, form, questions, before, practiseHref, words, t, play }: Parameters<typeof CheckRun>[0]) {
+  const display = useDisplay();
   const [stage, setStage] = useState<Stage>({ kind: "intro" });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -147,7 +148,7 @@ function Run({ domain, form, questions, before, practiseHref, words, t, play }: 
             const chose = mine[i] ?? -1;
             return (
               <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base text-fg-primary">
+                <span lang={display.tag} dir={display.dir} className="wrap-anywhere text-base text-fg-primary">
                   <span aria-hidden="true" className={right ? "text-correct" : "text-incorrect-ink"}>
                     {right ? "✓ " : "✕ "}
                   </span>

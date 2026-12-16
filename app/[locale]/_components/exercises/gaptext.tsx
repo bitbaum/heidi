@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -28,6 +28,7 @@ import { PICKED } from "../shared/picked";
  * point: the third gap is supposed to be informed by the first two.
  */
 export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const gap = item as Extract<PracticeItem, { kind: "gaptext" }>;
 
@@ -63,7 +64,7 @@ export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
 
           return (
             <li key={`${index}-${line.prompt}`} className="min-w-0">
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-base leading-loose text-dialect">
+              <p lang={display.tag} dir={display.dir} className="wrap-anywhere text-base leading-loose text-dialect">
                 {at === undefined ? (
                   line.prompt
                 ) : (
@@ -81,7 +82,7 @@ export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
                   </>
                 )}
               </p>
-              <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">
+              <p lang={display.bridgeTag} className="wrap-anywhere text-sm leading-snug text-fg-muted">
                 <Meaning text={line.bridge} />
               </p>
             </li>
@@ -103,7 +104,7 @@ export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
                     : "min-h-11 rounded-control border border-border-strong px-4 text-base text-fg-primary hover:bg-surface-page"
                 }
               >
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{word}</span>
+                <span lang={display.tag} dir={display.dir}>{word}</span>
               </button>
             </li>
           ))}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { measureSpoken } from "@bitbaum/speechkit";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { deliveryNotes, recordingNotes, spokenNotes, type Note } from "@/lib/domain/speaking/feedback";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
@@ -27,6 +27,7 @@ export type Suggestion = { better: string; why?: string; flagged?: unknown[] };
  * beside this file draw it.
  */
 export function useTake({ locale, about, roundId, topicId, plan }: { locale: Locale; about?: string; roundId?: string | null; topicId?: string | null; plan: Plan }) {
+  const display = useDisplay();
   /**
    * The varieties this pack can actually be practised in, target first.
    *
@@ -35,7 +36,7 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
    * that must never reach a reader in another language. Names and booleans are
    * what survive, and names are what a switch needs.
    */
-  const varieties = DISPLAY.practice;
+  const varieties = display.practice;
   const [varietyId, setVarietyId] = useState<SpokenVarietyId>(varieties[0]?.id ?? "target");
   const variety = varieties.find((v) => v.id === varietyId) ?? varieties[0];
 
@@ -98,8 +99,8 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
    */
   const spokenMeasures = useMemo(() => {
     if (!recorder.delivery || !said.trim()) return null;
-    return measureSpoken(recorder.delivery, said, DISPLAY.speechRule, DISPLAY.fillers);
-  }, [recorder.delivery, said]);
+    return measureSpoken(recorder.delivery, said, display.speechRule, display.fillers);
+  }, [recorder.delivery, said, display]);
 
   /** Read back out of the store, so the effect below needs no state of its own. */
   const kept = takeId !== null && takes.some((take) => take.id === takeId);

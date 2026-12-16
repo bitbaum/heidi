@@ -1,10 +1,10 @@
 import { COURSES, type Course, type CourseId } from "./registry.ts";
 import { packOf } from "../variety/active.ts";
 import type { VarietyPack } from "../variety/pack.ts";
-import { displayOf, type DisplayVariety } from "../variety/display.ts";
+import { displayFor, type DisplayVariety } from "../variety/display.ts";
 import { situationsFor } from "../situations/active.ts";
 import type { SituationPack } from "../situations/pack.ts";
-import { DOMAINS, SCENES, domainsOf, type DisplayDomain, type DisplayScene } from "../situations/display.ts";
+import { domainsFor, scenesFor, type DisplayDomain, type DisplayScene } from "../situations/display.ts";
 import { ASKED_ITEMS, CHECKS, LISTENING, PACK_ITEMS, SAY_ITEMS, courseBank, type CourseBank } from "../domain/practice/published.ts";
 import { OUTLINES, RUN_SCENES, runScenesOf } from "../domain/situations/scenes.ts";
 import { outlineOf, type RunScene, type SceneOutline } from "../domain/situations/scene.ts";
@@ -85,12 +85,12 @@ export function courseData(id: CourseId): CourseData {
   if (!course) throw new Error(`no course ${id} in the registry`);
   const pack = packOf(course);
   const own = pack === VARIETY;
-  const base = { course, pack, situations: situationsFor(pack), display: displayOf(pack) };
+  const base = { course, pack, situations: situationsFor(pack), display: displayFor(course) };
   const bank = (): CourseBank =>
     own ? { items: PACK_ITEMS, checks: CHECKS, listening: LISTENING, asked: ASKED_ITEMS, say: SAY_ITEMS } : courseBank(course, pack, base.situations);
   lazy(base, "bank", bank);
-  lazy(base, "domains", () => (own ? DOMAINS : domainsOf(pack, base.situations)));
-  lazy(base, "scenes", () => (own ? SCENES : base.domains.flatMap((d) => d.scenes)));
+  lazy(base, "domains", () => domainsFor(course));
+  lazy(base, "scenes", () => scenesFor(course));
   lazy(base, "runScenes", () => (own ? RUN_SCENES : runScenesOf(pack, base.scenes, base.bank.asked)));
   lazy(base, "outlines", () => (own ? OUTLINES : base.runScenes.map(outlineOf)));
   lazy(base, "guided", () => guidedFor(pack));

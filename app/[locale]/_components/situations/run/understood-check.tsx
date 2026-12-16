@@ -7,7 +7,7 @@ import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { understood, type Understood } from "@/lib/domain/speaking/understood";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 
 type State = { at: "idle" } | { at: "busy" } | { at: "failed" } | { at: "done"; heard: string; verdict: Understood };
 
@@ -26,6 +26,7 @@ type State = { at: "idle" } | { at: "busy" } | { at: "failed" } | { at: "done"; 
  * machine understood, never as what the learner said.
  */
 export function UnderstoodCheck({ url, meant, t, locale }: { url: string; meant: string; t: Dictionary["situationRun"]["turn"]; locale: Locale }) {
+  const display = useDisplay();
   const [state, setState] = useState<State>({ at: "idle" });
 
   async function ask() {
@@ -76,7 +77,7 @@ export function UnderstoodCheck({ url, meant, t, locale }: { url: string; meant:
             <p className="mb-0 mt-2 text-base leading-relaxed text-fg-primary">{t.understoodNone}</p>
           ) : (
             <>
-              <p lang={DISPLAY.bridgeTag} className="mb-0 mt-2 wrap-anywhere text-lg leading-snug text-fg-primary">
+              <p lang={display.bridgeTag} className="mb-0 mt-2 wrap-anywhere text-lg leading-snug text-fg-primary">
                 «{state.heard}»
               </p>
               <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary" data-understood-verdict={state.verdict}>
