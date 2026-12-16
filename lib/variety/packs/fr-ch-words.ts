@@ -106,6 +106,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   { target: "la boulangerie", bridge: "bakery", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "le pain", bridge: "bread", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "l'œuf", bridge: "egg", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "le gâteau", bridge: "cake", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "la caisse", bridge: "checkout, till", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "le billet", bridge: "ticket; banknote", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "la gare", bridge: "railway station", group: "everyday", wordClass: "noun", level: "A1" },

@@ -22,7 +22,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
     course: COURSE,
     reasons: ["everyday", "moving", "family"],
     interests: ["everyday", "food"],
-    lessons: ["bakery", "shopping", "tram", "neighbours", "laundry-room"],
+    lessons: ["bakery", "shopping", "restaurant", "asking-the-way", "tram", "post-office", "neighbours", "laundry-room"],
   },
   {
     id: "work",
@@ -31,7 +31,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
     reasons: ["work"],
     interests: ["work"],
     immediate: ["meeting"],
-    lessons: ["at-work", "coffee-break", "team-meeting"],
+    lessons: ["at-work", "coffee-break", "office-phone", "team-meeting"],
   },
   {
     id: "health",
@@ -47,7 +47,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
     course: COURSE,
     reasons: ["moving"],
     immediate: ["call"],
-    lessons: ["municipality", "apartment-viewing", "health-insurance", "laundry-room"],
+    lessons: ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "laundry-room"],
   },
   {
     id: "school",
@@ -55,7 +55,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
     course: COURSE,
     reasons: ["family"],
     immediate: ["school"],
-    lessons: ["school-parents", "neighbours"],
+    lessons: ["school-parents", "sick-call", "neighbours"],
   },
 ];
 
@@ -107,6 +107,12 @@ export const FR_CH_LESSONS: Record<string, Lesson> = {
     why: { de: "Am ersten Tag hörst du vor allem zu; in der Pause redest du selbst mit.", en: "On the first day you mostly listen; at the break you join in yourself." },
   },
   "team-meeting": { focus: "transfer", de: "Sag in der Sitzung, wo du stehst, und schlag einen Termin vor.", en: "Say where you stand in the meeting and suggest a time to talk.", after: "coffee-break", why: { de: "Mit den Kollegen redest du schon in der Pause; in der Sitzung geht es um die Arbeit.", en: "You already talk with colleagues at the break; in the meeting it is about the work." } },
+  restaurant: { focus: "respond", de: "Bestell im Restaurant, frag nach dem Tagesmenü und bezahl getrennt.", en: "Order at a restaurant, ask about the dish of the day and pay separately.", after: "shopping", why: { de: "Preise und kurze Antworten kennst du vom Einkaufen; im Restaurant bestellst du selbst.", en: "You know prices and short answers from shopping; at the restaurant you order yourself." } },
+  "asking-the-way": { focus: "understand", de: "Verstehe eine Wegbeschreibung und frag nach, wenn es zu schnell geht.", en: "Follow directions and ask again when they come too fast." },
+  "post-office": { focus: "transfer", de: "Schick auf der Post ein Paket und hol eins ab.", en: "Send a parcel at the post office and collect one.", after: "tram", why: { de: "Am Billettautomaten und beim Kontrolleur hast du kurze Fragen beantwortet; am Postschalter kommen Formular und Ausweis dazu.", en: "At the ticket machine and with the inspector you answered short questions; at the post office counter a form and an ID come in." } },
+  "apartment-handover": { focus: "respond", de: "Lass bei der Wohnungsübergabe Schäden ins Protokoll schreiben.", en: "Have damage written into the report at the flat handover.", after: "apartment-viewing", why: { de: "Nach der Besichtigung kommt die Übergabe: Jetzt sagst du, was ins Protokoll gehört.", en: "After the viewing comes the handover: now you say what goes into the report." } },
+  "office-phone": { focus: "transfer", de: "Nimm am Telefon eine Nachricht entgegen und lass dir den Namen buchstabieren.", en: "Take a message on the phone and have the name spelled.", after: "coffee-break", why: { de: "Mit Kollegen redest du schon; am Telefon sieht niemand, dass du neu bist.", en: "You already talk with colleagues; on the phone nobody can see you are new." } },
+  "sick-call": { focus: "respond", de: "Melde dein Kind am Telefon krank und frag nach den Hausaufgaben.", en: "Report your child sick on the phone and ask about the homework.", after: "school-parents", why: { de: "Beim Abholen hörst du zu; am Telefon sprichst du selbst mit der Schule.", en: "At pick-up you listen; on the phone you speak to the school yourself." } },
   "school-parents": { focus: "understand", de: "Verstehe beim Abholen, was die Lehrerin dir mitteilt und was morgen mitkommen muss.", en: "Understand at pick-up what the teacher tells you and what to bring tomorrow." },
 };
 
@@ -125,6 +131,12 @@ export const FR_CH_ROLE_PLAYS: Record<string, Bilingual> = {
   "at-work": { de: "Es ist dein erster Arbeitstag. Dein Gegenüber zeigt dir den Arbeitsplatz und lädt dich zum Mittagessen ein. Frag nach, was ein Wort bedeutet. Tauscht danach die Rollen.", en: "It's your first day at work. Your partner shows you your desk and invites you to lunch. Ask what one word means. Then swap roles." },
   "coffee-break": { de: "Erzähl in der Kaffeepause, was du am Wochenende gemacht hast. Dein Gegenüber stellt eine Rückfrage. Tauscht danach die Rollen.", en: "At the coffee break, say what you did at the weekend. Your partner asks a follow-up question. Then swap roles." },
   "team-meeting": { de: "In der Sitzung fragt man dich nach dem Stand eines Projekts. Sag, wo du stehst, und schlag einen Termin für ein Gespräch vor. Tauscht danach die Rollen.", en: "In the meeting you're asked where a project stands. Say where you are and suggest a time for a talk. Then swap roles." },
+  restaurant: { de: "Bestell im Restaurant. Dein Gegenüber sagt, dass dein Gericht ausgegangen ist, und schlägt das Tagesmenü vor. Bezahlt am Schluss getrennt. Tauscht danach die Rollen.", en: "Order at a restaurant. Your partner says your dish has run out and suggests the dish of the day. Pay separately at the end. Then swap roles." },
+  "asking-the-way": { de: "Frag nach dem Weg zum Bahnhof. Dein Gegenüber erklärt ihn schnell; bitte, langsamer zu sprechen, und wiederhole den Weg. Tauscht danach die Rollen.", en: "Ask the way to the station. Your partner explains it quickly; ask them to speak more slowly and repeat the way back. Then swap roles." },
+  "post-office": { de: "Schick ein Paket ins Ausland. Dein Gegenüber fragt, was drin ist, und gibt dir ein Formular. Tauscht danach die Rollen.", en: "Send a parcel abroad. Your partner asks what's inside and gives you a form. Then swap roles." },
+  "apartment-handover": { de: "Ihr macht die Wohnungsübergabe. Zeig zwei Schäden und bitte, sie ins Protokoll zu schreiben. Tauscht danach die Rollen.", en: "You're doing the flat handover. Point out two pieces of damage and ask for them to go in the report. Then swap roles." },
+  "office-phone": { de: "Du nimmst im Büro das Telefon ab. Die gesuchte Person ist in einer Sitzung. Nimm eine Nachricht entgegen und lass dir den Namen buchstabieren. Tauscht danach die Rollen.", en: "You answer the office phone. The person asked for is in a meeting. Take a message and have the name spelled. Then swap roles." },
+  "sick-call": { de: "Ruf in der Schule an und melde dein Kind krank. Dein Gegenüber fragt, was es hat, und sagt, was es verpasst. Tauscht danach die Rollen.", en: "Call the school and report your child sick. Your partner asks what's wrong and says what they'll miss. Then swap roles." },
   "school-parents": { de: "Du holst dein Kind ab. Die Lehrerin sagt, was morgen mitkommen muss und wann der Elternabend ist. Frag nach der Uhrzeit. Tauscht danach die Rollen.", en: "You pick up your child. The teacher says what to bring tomorrow and when the parents' evening is. Ask about the time. Then swap roles." },
 };
 

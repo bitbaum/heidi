@@ -97,3 +97,25 @@ describe("Swiss French situations", () => {
     }
   });
 });
+
+describe("Swiss French guided paths", () => {
+  test("every lesson is a scene the course has, with a goal and a role play; every path a checkpoint", async () => {
+    const { FR_CH_PATHS, FR_CH_LESSONS, FR_CH_ROLE_PLAYS, FR_CH_CHECKPOINTS, frChConversationPrompt } = await import("../variety/packs/fr-ch-guided.ts");
+    const scenes = new Set(FR_CH_SITUATIONS.flatMap((p) => p.situations.map((s) => s.id)));
+    const lessons = [...new Set(FR_CH_PATHS.flatMap((p) => p.lessons))];
+    for (const id of lessons) {
+      assert.ok(scenes.has(id), `${id} is not a scene`);
+      assert.ok(FR_CH_LESSONS[id]?.en && FR_CH_LESSONS[id]?.de, `${id} has no goal`);
+      assert.ok(FR_CH_ROLE_PLAYS[id]?.en, `${id} has no role play`);
+      const after = FR_CH_LESSONS[id]!.after;
+      if (after) assert.ok(scenes.has(after), `${id} follows ${after}, which is no scene`);
+    }
+    assert.deepEqual(Object.keys(FR_CH_LESSONS).sort(), [...lessons].sort());
+    for (const path of FR_CH_PATHS) {
+      assert.equal(path.course, "fr-ch");
+      assert.ok(FR_CH_CHECKPOINTS[path.id], `${path.id} has no checkpoint`);
+      assert.ok(frChConversationPrompt(undefined, path.id, "en")?.includes("Romandie"));
+    }
+    for (const id of ["everyday-romandie", "work", "health", "commune-housing"]) assert.ok(FR_CH_PATHS.some((p) => p.id === id), id);
+  });
+});

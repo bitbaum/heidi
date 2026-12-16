@@ -19,12 +19,15 @@ import { FR_CH_SCHOOL_SCENES } from "./fr-ch-school.ts";
 const DOMAIN_OF: Readonly<Record<string, string>> = {
   "apartment-viewing": "relocation",
   "health-insurance": "relocation",
+  "apartment-handover": "relocation",
+  "office-phone": "employers",
+  "sick-call": "schools",
   "team-meeting": "employers",
   "coffee-break": "employers",
 };
 
 /** In the order the index shows them: everyday life first, it applies to everybody. */
-const DOMAINS = ["everyday", "relocation", "employers"] as const;
+const DOMAINS = ["everyday", "relocation", "employers", "schools"] as const;
 
 const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES];
 
