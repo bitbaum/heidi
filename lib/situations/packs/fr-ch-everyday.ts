@@ -202,7 +202,7 @@ export const FR_CH_EVERYDAY_SCENES: readonly Situation[] = [
       A1.say("Oui. Pour moi, les filets de perche, s'il vous plaît.", "Yes. The perch fillets for me, please."),
       A2.hear("Je suis désolé, il n'y en a plus ce soir. Je peux vous proposer le plat du jour.", "I'm sorry, there are none left tonight. I can offer you the dish of the day."),
       A1.say("C'est quoi, le plat du jour ?", "What's the dish of the day?"),
-      A2.hear("Un papet vaudois, avec de la saucisse aux choux.", "A papet vaudois, leeks and potatoes with cabbage sausage."),
+      A2.hear("Un papet vaudois, avec de la saucisse aux choux.", "A papet vaudois (a Vaud dish) with cabbage sausage."),
       A1.say("D'accord, je prends ça.", "All right, I'll have that."),
       A1.hear("Et comme boisson ?", "And to drink?"),
       A1.say("Une carafe d'eau et un verre de vin blanc, s'il vous plaît.", "A jug of water and a glass of white wine, please."),
