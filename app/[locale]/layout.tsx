@@ -12,6 +12,7 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, localeDirection, type L
 import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
 import { THEME_SCRIPT } from "@/lib/browser/theme";
+import { ZOD_JITLESS_SCRIPT } from "@/lib/browser/zod-jitless";
 import { SiteHeader } from "./_components/shell/site-header";
 import { AccountControl } from "./_components/shell/account-control";
 import { SiteFooter } from "./_components/shell/site-footer";
@@ -125,6 +126,8 @@ export default async function LocaleLayout({
           could come from a request.
         */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Before any bundle: zod must not probe for eval (lib/browser/zod-jitless.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: ZOD_JITLESS_SCRIPT }} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
