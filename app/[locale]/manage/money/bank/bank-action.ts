@@ -79,8 +79,9 @@ async function readStatement(_previous: BankState, form: FormData): Promise<Bank
   const { costSuggestions } = await import("@/lib/kits/bank/costs");
   const { run } = await import("@/lib/db/run");
   const { entries } = await import("@/lib/domain/owner/costs");
+  const { COST_PRESETS } = await import("@/lib/kits/metrics/costs");
   const known = await entries(run)
-    .then((list) => list.filter((e) => e.kind === "recurring" || e.kind === "once").map((e) => ({ note: e.note, amount: e.amount, recurring: e.kind === "recurring" && !e.endsAt })))
+    .then((list) => list.filter((e) => e.kind === "recurring" || e.kind === "once").map((e) => ({ note: e.note, amount: e.amount, recurring: e.kind === "recurring" && !e.endsAt, preset: COST_PRESETS.find((p) => p.category === e.category)?.key ?? null })))
     .catch(() => []);
   // Only CHF costs can be entered (the books are in CHF).
   const payments = currency === "CHF" ? costSuggestions(s.entries, known).slice(0, ROWS_SHOWN) : [];

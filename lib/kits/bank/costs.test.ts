@@ -36,3 +36,9 @@ test("only booked payments out become suggestions, largest first, reversals left
     [1, 36_045, "hosting"],
   ]);
 });
+
+test("a payee added before gets the owner's own category, over any guess", () => {
+  const known = [{ note: "Treuhand Muster", amount: 50_000, recurring: false, preset: "tools" }, { note: "Stripe fees", amount: 1, recurring: false, preset: "other" }];
+  const s = costSuggestions([debit(-80_000, "Treuhand Muster AG"), debit(-2_000, "Stripe Payments Europe")], known);
+  assert.deepEqual(s.map((x) => x.guess), ["tools", "other"]);
+});

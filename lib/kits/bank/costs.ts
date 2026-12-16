@@ -6,6 +6,8 @@ import type { CamtEntry } from "./camt.ts";
  * which are not costs. So nothing here adds anything: it suggests, and the
  * owner confirms each one. Two helps make confirming quick:
  *
+ * - `remembered`: the category the owner already gave this payee, from the
+ *   costs entered (the note names the payee). It beats any guess.
  * - `guessPreset`: a category from the payee's name, by a short list of
  *   well-known providers and words. A guess is shown preselected and can be
  *   changed; no match leaves the choice open ("other" is never assumed).
@@ -16,7 +18,8 @@ import type { CamtEntry } from "./camt.ts";
  * Preset keys are the metrics kit's (`metrics/costs.ts` COST_PRESETS).
  */
 
-export type KnownCost = { note: string; amount: number; recurring: boolean };
+/** A cost already entered; `preset` is its category key, so a payee seen before gets the owner's own category. */
+export type KnownCost = { note: string; amount: number; recurring: boolean; preset?: string | null };
 
 export type Suggestion = {
   index: number;
@@ -49,21 +52,33 @@ export function guessPreset(party: string | null, text: string | null): string |
   return null;
 }
 
-/** The longest word of a name, at least four letters, for matching against notes ("Hosting GmbH" → "hosting"). */
-function keyWord(name: string): string | null {
-  const words = name
+// Words that say what kind of company it is, not which one.
+const GENERIC = new Set(["gmbh", "sàrl", "sarl", "inc.", "corp", "limited", "ltd.", "company", "payments", "services", "service", "europe", "online", "international", "group", "holding"]);
+
+/** The words of a name that tell one payee from another, four letters or more ("Hetzner Online GmbH" → ["hetzner"]). */
+function keyWords(name: string): string[] {
+  return name
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
-    .filter((w) => w.length >= 4 && !["gmbh", "sàrl", "sarl", "inc.", "corp", "limited", "ltd.", "company"].includes(w));
-  return words.sort((a, b) => b.length - a.length)[0] ?? null;
+    .filter((w) => w.length >= 4 && !GENERIC.has(w));
 }
 
+const names = (note: string, party: string | null) => {
+  const words = party ? keyWords(party) : [];
+  const n = note.toLowerCase();
+  return words.length > 0 && words.some((w) => n.includes(w));
+};
+
 export function alreadyKnown(debit: { party: string | null; amount: number }, known: readonly KnownCost[]): string | null {
-  const word = debit.party ? keyWord(debit.party) : null;
-  const byName = word ? known.find((k) => k.recurring && k.note.toLowerCase().includes(word)) : undefined;
+  const byName = known.find((k) => k.recurring && names(k.note, debit.party));
   if (byName) return byName.note;
   const byAmount = known.find((k) => k.recurring && Math.abs(k.amount - debit.amount) <= k.amount * 0.01);
   return byAmount ? byAmount.note || null : null;
+}
+
+/** The category the owner gave this payee before (an entered cost whose note names it), which beats any guess. */
+export function remembered(party: string | null, known: readonly KnownCost[]): string | null {
+  return known.find((k) => k.preset && names(k.note, party))?.preset ?? null;
 }
 
 /** Every booked payment out, as a suggestion, largest first. Reversals are left out: they undo a booking, they are not a cost. */
@@ -73,7 +88,7 @@ export function costSuggestions(entries: readonly CamtEntry[], known: readonly K
     .filter(({ e }) => e.status === "BOOK" && e.amount < 0 && !e.reversal)
     .map(({ e, index }) => {
       const amount = -e.amount;
-      return { index, party: e.party, text: e.text, amount, day: e.booked, guess: guessPreset(e.party, e.text), known: alreadyKnown({ party: e.party, amount }, known) };
+      return { index, party: e.party, text: e.text, amount, day: e.booked, guess: remembered(e.party, known) ?? guessPreset(e.party, e.text), known: alreadyKnown({ party: e.party, amount }, known) };
     })
     .sort((a, b) => b.amount - a.amount);
 }
