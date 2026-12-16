@@ -72,3 +72,20 @@ export function applyTheme(theme: Theme, root: HTMLElement): void {
  * side.
  */
 export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t){t=t.replace(/^"|"$/g,"")}if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}`;
+
+/**
+ * Hurry the opener's VISIBLE photograph, from the same parse as the page.
+ *
+ * A light and a dark photograph are both in the markup and lazy, so the hidden
+ * one is never fetched (`shared/scene.tsx`). But lazy waits for layout, and on
+ * a mid-range phone layout waits for the scripts: Lighthouse measured the
+ * opener of Home starting its download 5.4 s in (LCP 7.2 s, `lcp-lazy-loaded`).
+ * The server cannot pick the one to load eagerly — the theme is in the
+ * reader's browser — so this runs right after the pair, while the document is
+ * still being parsed: `THEME_SCRIPT` has already stamped `data-theme`, else
+ * the device decides, exactly as `globals.css`'s `only-light`/`only-dark` do.
+ * The other photograph stays lazy and is still never fetched. Without
+ * JavaScript, or after a client-side navigation (where React does not run an
+ * inline script), the pair is simply lazy, as before.
+ */
+export const SCENE_EAGER_SCRIPT = `try{var s=document.currentScript,r=document.documentElement,t=r.getAttribute("data-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var i=s&&s.parentNode&&s.parentNode.querySelector("img.only-"+t);if(i){i.loading="eager"}}catch(e){}`;
