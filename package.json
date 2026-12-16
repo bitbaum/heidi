@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "check:file-inputs": "chatkit-check-file-inputs app lib",
+    "audit:deps": "pnpm audit --prod --audit-level=high",
     "verify": "pnpm run type-check && pnpm run lint && pnpm run check:file-inputs && pnpm run test",
     "verify:main": "pnpm run type-check && pnpm run lint && pnpm run check:file-inputs",
     "test": "node --no-warnings --experimental-strip-types --experimental-test-module-mocks --test-concurrency=1 ${TEST_SHARD:+--test-shard=$TEST_SHARD} --test 'app/**/*.test.ts' 'lib/**/*.test.ts'",

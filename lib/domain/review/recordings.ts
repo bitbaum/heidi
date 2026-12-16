@@ -104,6 +104,31 @@ export function readRecording(
   return { scene: fields.scene, line, shown, mime, durationMs: Math.round(durationMs), ...(origin ? { origin } : {}), ...(via ? { via } : {}) };
 }
 
+/**
+ * How much unreviewed audio the server holds before it stops taking more.
+ *
+ * Anybody may send a recording, with no account, and the reader id is minted
+ * by the browser, so "one per reader and line" bounds nothing. The address
+ * limit (`lineRecording` in limits.ts: 60 per 5 minutes) times the largest
+ * take is about 7 GB a day from ONE address, written to the disk every app
+ * on the box shares. 512 MB of recordings nobody has listened to yet is far
+ * more than a reviewer works through, and a full queue says "not now"
+ * instead of filling the disk. Approved and rejected takes do not count: a
+ * reviewer's decision frees the room. Read from `bytes`, never the audio.
+ */
+export const PENDING_BYTES_CEILING = 512 * 1024 * 1024;
+
+/** Bytes of recordings still waiting for a person (`status = 'new'`). */
+export async function pendingBytes(run: Run): Promise<number> {
+  const rows = await run(`select coalesce(sum(bytes), 0)::bigint as total from line_recordings where status = 'new'`, []);
+  return Number(rows[0]?.total ?? 0);
+}
+
+/** Whether one more take of `bytes` fits under the ceiling. */
+export function roomFor(pending: number, bytes: number, ceiling = PENDING_BYTES_CEILING): boolean {
+  return pending + bytes <= ceiling;
+}
+
 /** Whether the bytes are a size a sentence can be. */
 export function sizeAllowed(bytes: number): boolean {
   return Number.isInteger(bytes) && bytes > 0 && bytes <= MAX_RECORDING_BYTES;
