@@ -5488,6 +5488,8 @@ export const fr: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Tu verras ici ce que tu réussis sans aide, comment chaque compétence évolue et ce qui reste. Cela se remplit dès que tu pratiques.",
     alone: {
       title: "Par toi-même",
       lead: "Tes réponses des deux dernières semaines. « Par toi-même » ne compte que ce que tu as écrit sans indice ni aide. Une réponse choisie ou une phrase faite de briques est une réponse, mais pas encore par toi-même.",
@@ -5616,10 +5618,10 @@ export const fr: Dictionary = {
       examples: "Voir les exemples",
       rolePlay: "Jeu de rôle avec Heidi",
       rolePlayTry: "Essayer un jeu de rôle",
-      rolePlayAlone: "Seul·e ? Dis les deux rôles à voix haute.",
+      rolePlayAlone: "Sans partenaire ? Dis les deux rôles à voix haute.",
       together: "Pratiquer avec quelqu’un",
       checkpointTitle: "Essaie en conversation",
-      checkpointAsk: "Est-ce que j’y arrive seul·e ?",
+      checkpointAsk: "Est-ce que j’y arrive sans aide ?",
       checkpointGo: "Essayer sans indices",
       adjust: "Adapter ton parcours",
       choosePath: "Parcours",

@@ -68,6 +68,11 @@ export function LearningEvidence({
   const a = t.alone;
   const tr = t.trend;
   const day = (n: number) => formatDate(dateOf(n).toISOString(), locale, "short");
+  // Before the first answer this was three headings, three explanations and
+  // three «nothing yet» lines. One line says what will be here.
+  if (!own.all && trends.length === 0 && retained.length === 0 && rested.length === 0) {
+    return <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary" data-learning-none>{t.evidenceNone}</p>;
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-12">

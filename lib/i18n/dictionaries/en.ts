@@ -5490,6 +5490,8 @@ export const en: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Here you will see what you manage on your own, how each skill develops and what stays with you. It fills in as you practise.",
     alone: {
       title: "On your own",
       lead: "Your answers from the last two weeks. «On your own» counts only what you wrote without a hint or help. A chosen answer or a sentence built from tiles is an answer, but not yet on your own.",

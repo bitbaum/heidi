@@ -5488,6 +5488,8 @@ export const it: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Qui vedrai cosa riesci a fare senza aiuto, come cresce ogni abilità e cosa ti resta. Si riempie man mano che ti eserciti.",
     alone: {
       title: "Da solo",
       lead: "Le tue risposte delle ultime due settimane. «Da solo» conta solo ciò che hai scritto senza suggerimenti né aiuto. Una risposta scelta o una frase composta con i tasselli è una risposta, ma non ancora da solo.",
@@ -5616,16 +5618,16 @@ export const it: Dictionary = {
       examples: "Guarda gli esempi",
       rolePlay: "Gioco di ruolo con Heidi",
       rolePlayTry: "Prova un gioco di ruolo",
-      rolePlayAlone: "Da solo? Di’ entrambe le parti ad alta voce.",
+      rolePlayAlone: "Senza partner? Di’ entrambe le parti ad alta voce.",
       together: "Esercitati con qualcuno",
       checkpointTitle: "Prova in una conversazione",
-      checkpointAsk: "Ci riesco già da solo?",
+      checkpointAsk: "Ci riesco già senza aiuto?",
       checkpointGo: "Prova senza suggerimenti",
       adjust: "Adatta il percorso",
       choosePath: "Percorso",
       focus: "Esercitarsi prima su",
       focusUnderstand: "Capire di più",
-      focusRespond: "Rispondere da solo",
+      focusRespond: "Rispondere io",
       editProfile: "Modifica il profilo",
       view: "Vedi tutto il percorso",
       progress: "{done} lezioni su {total} fatte",

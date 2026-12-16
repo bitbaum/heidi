@@ -7,7 +7,7 @@ export function LessonRolePlay({ locale, prompt, t }: {
   prompt: { de: string; en: string };
   t: Pick<Dictionary["learning"]["path"], "rolePlayTry" | "rolePlayAlone">;
 }) {
-  const language = locale === "de" || locale === "gsw" ? "de" : "en";
+  const language = locale === "de" ? "de" : "en";
   return (
     <details className="mt-2 text-sm">
       <summary className="min-h-11 cursor-pointer py-3">{t.rolePlayTry}</summary>

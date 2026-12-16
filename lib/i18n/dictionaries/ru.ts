@@ -4690,7 +4690,7 @@ export const ru: Dictionary = {
     less: "Свернуть",
     overall: "Всё вместе: {n} %",
     /** Before the first answer in this topic: one line instead of a column of zeros. */
-    fresh: "Здесь ты ещё не занимался. После первого раунда увидишь, что усвоено.",
+    fresh: "Здесь пока нет ответов. После первого раунда будет видно, что усвоено.",
   },
   situationRun: {
     turnLoop: {
@@ -5497,6 +5497,8 @@ export const ru: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Здесь скоро будет видно, что получается без помощи, как развивается каждый навык и что запоминается. Всё заполнится, как только начнёшь заниматься.",
     alone: {
       title: "Самостоятельно",
       lead: "Твои ответы за последние две недели. «Самостоятельно» учитывает только то, что ты написал без подсказки и без помощи. Выбранный ответ или фраза из готовых слов — это ответ, но ещё не самостоятельный.",
@@ -5625,16 +5627,16 @@ export const ru: Dictionary = {
       examples: "Посмотреть примеры",
       rolePlay: "Ролевая игра с Heidi",
       rolePlayTry: "Попробовать ролевую игру",
-      rolePlayAlone: "Один? Произнеси обе роли вслух.",
+      rolePlayAlone: "Без партнёра? Произнеси обе роли вслух.",
       together: "Заниматься с кем-то",
       checkpointTitle: "Попробуй в разговоре",
-      checkpointAsk: "Справлюсь ли я сам?",
+      checkpointAsk: "Получится ли без помощи?",
       checkpointGo: "Попробовать без подсказок",
       adjust: "Настроить путь",
       choosePath: "Путь",
       focus: "Сначала",
       focusUnderstand: "Понимать больше",
-      focusRespond: "Отвечать самому",
+      focusRespond: "Отвечать самостоятельно",
       editProfile: "Изменить профиль",
       view: "Весь путь",
       progress: "Готово уроков: {done} из {total}",

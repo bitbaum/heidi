@@ -88,7 +88,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   if (!ready || !plan) return null;
   const { path, focus, next } = plan;
   const resumeRun = plan.resumeRun;
-  const language = locale === "de" || locale === "gsw" ? "de" : "en";
+  const language = locale === "de" ? "de" : "en";
   const lessons = plan.lessons.map((row) => ({
     ...row,
     scene: scenes[row.id]!,

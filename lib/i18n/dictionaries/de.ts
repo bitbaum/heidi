@@ -5750,6 +5750,8 @@ export const de = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Hier siehst du bald, was du allein schaffst, wie sich jede Fähigkeit entwickelt und was hängen bleibt. Es füllt sich, sobald du übst.",
     alone: {
       title: "Selbst gekonnt",
       lead: "Deine Antworten der letzten zwei Wochen. «Selbst» zählt nur, was du ohne Hinweis und ohne Hilfe geschrieben hast. Eine gewählte Antwort oder ein Satz aus Bausteinen ist eine Antwort, aber noch nicht selbst gekonnt.",

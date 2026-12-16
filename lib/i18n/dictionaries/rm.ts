@@ -5504,6 +5504,8 @@ export const rm: Dictionary = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Qua vesas ti bainbaud tge che ti fas senza agid, co che mintga abilitad sa sviluppa e tge che resta. Quai s’empla uschespert che ti exercitas.",
     alone: {
       title: "Sez",
       lead: "Tias respostas da las ultimas duas emnas. «Sez» dumbra mo quai che ti has scrit senza indicaziun e senza agid. Ina resposta tschernida u ina frasa fatga cun tocs è ina resposta, ma anc betg sez.",
@@ -5632,10 +5634,10 @@ export const rm: Dictionary = {
       examples: "Guardar ils exempels",
       rolePlay: "Gieu da rollas cun Heidi",
       rolePlayTry: "Empruvar in gieu da rollas",
-      rolePlayAlone: "Sulet? Di omaduas rollas a vusch auta.",
+      rolePlayAlone: "Senza partenari? Di omaduas rollas a vusch auta.",
       together: "Exercitar cun insatgi",
       checkpointTitle: "Empruvar en in discurs",
-      checkpointAsk: "Sai jau quai gia sulet?",
+      checkpointAsk: "Sai jau quai gia senza agid?",
       checkpointGo: "Empruvar senza indicaziuns",
       adjust: "Adattar la via",
       choosePath: "Via d’emprender",
