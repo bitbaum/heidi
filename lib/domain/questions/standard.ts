@@ -310,6 +310,23 @@ function oddness(options: readonly string[]): number[] {
   );
 }
 
+/**
+ * Per option, how many words it shares with the other options, or null when
+ * an option is a single word.
+ *
+ * THE HUB. Measured on 2026-12-16: when every wrong option changes one other
+ * word of the right sentence, the right one is the only one with all its
+ * words intact, so it shares the most with the rest. A reader who knows no
+ * Zurich German found it in 93 % of «which one is Zurich German?» questions
+ * (chance 33 %) and in 80 % of the transform questions (chance 25 %).
+ * `unhub` is the reader who guesses the other way.
+ */
+function shared(options: readonly string[]): number[] | null {
+  const words = options.map((o) => solverWords(o.toLocaleLowerCase("de")));
+  if (words.some((w) => w.length < 2)) return null;
+  return words.map((a, i) => words.reduce((sum, b, j) => (i === j ? sum : sum + a.filter((w) => b.includes(w)).length), 0));
+}
+
 /** Per option, how strongly the class solver goes for it: 1 for the options of the guessed (or odd) class, 0 for the rest. */
 function classScores(q: Choice, grammar: BridgeGrammar): number[] | null {
   const single = q.options.every((o) => solverWords(o).length <= 3);
@@ -348,6 +365,8 @@ export const SOLVERS: readonly Solver[] = [
   { id: "unlike", scores: (q) => (q.prompt === null ? null : q.options.map((o) => -resemblance(q.prompt!, o))), margin: lookMargin },
   { id: "cognate", scores: (q) => (q.prompt === null ? null : q.options.map((o) => cognates(q.prompt!, o))), margin: 1 },
   { id: "odd", scores: (q) => oddness(q.options), margin: 0.6 },
+  { id: "hub", scores: (q) => shared(q.options), margin: 1 },
+  { id: "unhub", scores: (q) => shared(q.options)?.map((n) => -n) ?? null, margin: 1 },
   { id: "longest", scores: (q) => q.options.map((o) => o.trim().length), margin: 4 },
   { id: "shortest", scores: (q) => q.options.map((o) => -o.trim().length), margin: 4 },
 ];
