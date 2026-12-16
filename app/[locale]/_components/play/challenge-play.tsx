@@ -80,8 +80,13 @@ export function ChallengePlay(props: {
 
 function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, format = "read", micT, locale, signedInAs, cues, listenT, voiceT }: Parameters<typeof ChallengePlay>[0]) {
   // On the board only by choice (G03): private play is marked and shows no rank.
-  const [ranked, setRanked] = useState(false);
   const device = useBrowserStore(playStore);
+  // EXCEPT THE MAKER, ticked by default (owner, 2026-12-16): the challenge is
+  // theirs, and «you beat X, 8 to 7» needs their score on the board. Still a
+  // box they can untick: their own choice, once made, wins.
+  const maker = Boolean(device?.made?.[id]);
+  const [choice, setRanked] = useState<boolean | null>(null);
+  const ranked = choice ?? maker;
   const [typed, setTyped] = useState<string | null>(null);
   const nickname = typed ?? device?.nickname ?? "";
   const [stage, setStage] = useState<Stage>({ kind: "intro" });
