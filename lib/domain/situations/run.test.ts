@@ -365,12 +365,14 @@ describe("the guided run of one situation", () => {
     for (const { scene, step } of picks) {
       assert.ok(step.kind === "follow" && step.pick && step.question?.kind === "verify");
       const n = step.pick.options.length;
-      assert.ok(n === 2 || n === 3, `${n} options`);
+      // Four: the meaning, two turns on two words, and both turns (`missSets`).
+      assert.ok(n >= 2 && n <= 4, `${n} options`);
       assert.equal(new Set(step.pick.options).size, n);
       assert.equal(step.pick.options[step.pick.answer], step.reveal.german);
       // A wrong meaning is the right one with a word turned (`near-miss.ts`) on a part no German gives away, or the item's own fair false claim.
       const near = new Set([step.reveal.german, ...nearMisses(step.reveal.german, step.question.id, bridgeGrammar(VARIETY)?.nearMiss, 8, step.said), step.question.meaning]);
-      for (const option of step.pick.options) assert.ok(near.has(option), `«${option}» is not a near miss in ${scene.id}`);
+      const far = step.pick.options.filter((option) => !near.has(option));
+      assert.ok(far.length <= (n === 4 ? 1 : 0), `«${far.join("», «")}» is not a near miss in ${scene.id}`);
       assert.equal(ledgerItem(step)!.id, `verify:${scene.id}:${step.line}`);
     }
   });

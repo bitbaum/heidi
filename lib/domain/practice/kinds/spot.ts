@@ -58,7 +58,13 @@ export function spotItems(pack: VarietyPack, situations: readonly SituationPack[
       for (const [index, phrase] of scene.phrases.entries()) {
         const tiles = tilesOf(phrase.target);
         if (tiles.length < 3 || seen.has(phrase.target)) continue;
-        const made = lookalikes(phrase.target, pack, { written }).filter((l) => l.kind === "standard" && !spellingOnly(l.from, l.to, pack.orthography));
+        // Not a word the line's own German has too: «mir» in «Chönd Sie mir e
+        // Offerte schicke?» is «mir», and «wir» planted there is nonsense in
+        // any German, not a word to find (2026-12-16).
+        const bridgeHas = new Set(phrase.bridge.toLocaleLowerCase("de").match(/\p{L}+/gu) ?? []);
+        const made = lookalikes(phrase.target, pack, { written }).filter(
+          (l) => l.kind === "standard" && !spellingOnly(l.from, l.to, pack.orthography) && !bridgeHas.has(l.from.toLocaleLowerCase("de")),
+        );
         if (made.length === 0) continue;
         seen.add(phrase.target);
         // The one word ending in «-en» is found by its ending alone; where

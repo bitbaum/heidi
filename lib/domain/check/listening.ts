@@ -1,6 +1,6 @@
 import type { DisplayScene } from "../../situations/display.ts";
 import { runLinesOf } from "../situations/scene.ts";
-import { nearMisses } from "../situations/near-miss.ts";
+import { missSets, nearMisses } from "../situations/near-miss.ts";
 import { failures } from "../questions/standard.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { bridgeGrammar } from "../../variety/pack.ts";
@@ -99,13 +99,20 @@ export function listeningCandidates(scenes: readonly DisplayScene[]): ListenItem
       // Not a miss that only moves «hier» and «dort»: Zurich «da» is either,
       // so a learner who understood could not tell the right one from it
       // (2026-12-16: «Es sticht da vorne» offered «hier vorne» and «dort vorne»).
-      const misses = nearMisses(line.bridge, id, GRAMMAR?.nearMiss, 6)
-        .filter((made) => !onlyPlace(line.bridge, made))
-        .slice(0, 2);
-      if (misses.length < 2) continue;
-      const options = [line.bridge, ...misses].sort((a, b) => hash(`${a}:${id}`) - hash(`${b}:${id}`));
-      const answer = options.indexOf(line.bridge);
-      if (failures({ prompt: "", options, answer }, { grammar: GRAMMAR }).length > 0) continue;
+      // Several draws of the tables, so one word can come turned two ways («zwölf», «elf»).
+      const drawn = [id, `${id}:2`, `${id}:3`].flatMap((key) => nearMisses(line.bridge, key, GRAMMAR?.nearMiss, 6));
+      const misses = [...new Set(drawn)].filter((made) => !onlyPlace(line.bridge, made));
+      let found: { options: string[]; answer: number } | null = null;
+      for (const wrong of missSets(line.bridge, misses)) {
+        const options = [line.bridge, ...wrong].sort((a, b) => hash(`${a}:${id}`) - hash(`${b}:${id}`));
+        const answer = options.indexOf(line.bridge);
+        if (failures({ prompt: "", options, answer }, { grammar: GRAMMAR }).length === 0) {
+          found = { options, answer };
+          break;
+        }
+      }
+      if (!found) continue;
+      const { options, answer } = found;
       out.push({ id, scene: scene.id, line: line.index, said: line.target, options, answer });
     }
   }

@@ -52,12 +52,21 @@ function foldedSkeleton(word: string): string {
  * not the first: the more of letter pairs and consonant skeletons. One-word
  * texts only make sense here; a sentence is measured with `lookAlike`.
  */
+/** What two short words with one consonant and the same start count as: a cognate, not a twin. */
+const COGNATE_BONES = 0.8;
+
 export function resembles(a: string, b: string): number {
   const left = fold(a);
   const right = fold(b);
   const x = foldedSkeleton(left);
   const y = foldedSkeleton(right);
-  const bones = x.length === 0 || y.length === 0 ? 0 : x === y ? 1 : x.length < 2 || y.length < 2 ? 0 : lookAlikeRaw(x, y);
+  // A one-letter skeleton says little: «öb», «bin» and «be» all reduce to
+  // «b». Scored as twins, a short option tied with the German word and the
+  // «looks like the German» reader was not decisive (`pick:wil:1`,
+  // `pick:chrank:0`; 2026-12-16). It counts only for two words that also
+  // start alike and are about as long («nöi», «neu»).
+  const short = x.length < 2 || y.length < 2;
+  const bones = short ? (x === y && x.length === 1 && left[0] === right[0] && Math.abs(left.length - right.length) <= 1 ? COGNATE_BONES : 0) : x === y ? 1 : lookAlikeRaw(x, y);
   return Math.max(lookAlikeRaw(left, right), bones);
 }
 

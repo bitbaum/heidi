@@ -20,10 +20,12 @@ test("care has a listening check of two parallel sets", () => {
   assert.equal(new Set(lines).size, lines.length, "a line in both sets, or twice");
 });
 
-test("each question: three options, the line's own meaning is the key, and the options alone give nothing away", () => {
+test("each question: three or four options, the line's own meaning is the key, and the options alone give nothing away", () => {
   for (const set of LISTEN_SETS)
     for (const item of care![set]) {
-      assert.equal(item.options.length, 3, item.id);
+      // Two turns of one word, or (four) one turn, another, and both (`missSets`).
+      assert.ok([3, 4].includes(item.options.length), item.id);
+      assert.equal(new Set(item.options).size, item.options.length, item.id);
       const scene = sceneById(item.scene)!;
       assert.equal(item.options[item.answer], scene.phrases[item.line]!.bridge, item.id);
       assert.equal(scene.phrases[item.line]!.target, item.said, item.id);

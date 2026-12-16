@@ -55,20 +55,7 @@ export function placed<T>(items: readonly T[], seed: string, key: (item: T) => s
   return [...items].sort((a, b) => hash(`${seed}:${key(a)}`) - hash(`${seed}:${key(b)}`));
 }
 
-export const WHERE_OPTIONS = 3;
 export const LINE_QUESTIONS = 2;
-
-function whereQuestion(text: ReadingText, scenes: readonly Pick<RunScene, "id">[]): ReadingQuestion | null {
-  if (!text.scene) return null;
-  const others = placed(
-    scenes.filter((s) => s.id !== text.scene),
-    `${text.id}:where`,
-    (s) => s.id,
-  ).slice(0, WHERE_OPTIONS - 1);
-  if (others.length < WHERE_OPTIONS - 1) return null;
-  const options = placed([text.scene, ...others.map((s) => s.id)], `${text.id}:order`, (id) => id);
-  return { id: `read:${text.id}:where`, kind: "where", options, answer: options.indexOf(text.scene) };
-}
 
 function lineQuestions(text: ReadingText, scene: RunScene | undefined): ReadingQuestion[] {
   if (!scene) return [];
@@ -139,7 +126,9 @@ export function questionsFor(text: ReadingText, from: QuestionSources): ReadingQ
   const scene = text.origin.kind === "situation" ? from.scenes.find((s) => s.id === text.scene) : undefined;
   const first: ReadingQuestion[] =
     text.origin.kind === "situation"
-      ? [whereQuestion(text, from.scenes), ...lineQuestions(text, scene)].filter((q): q is ReadingQuestion => q !== null)
+      ? // No «Where are you in this text?» (2026-12-16): the text's own heading
+        // names the situation, so all 52 situation texts answered it on screen.
+        lineQuestions(text, scene)
       : Array.from({ length: from.authored(text.id) }, (_, index) => ({
           id: `read:${text.id}:authored:${index}`,
           kind: "authored" as const,

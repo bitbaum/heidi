@@ -36,7 +36,11 @@ test("the bank still asks: every kind keeps questions after the standard", () =>
     meaning: 60,
     form: 150,
     pair: 40,
-    transform: 30,
+    // 50 until 2026-12-16: 35 changed one easy word per wrong option (a pronoun,
+    // «not», a number), so the right sentence was the one sharing most words
+    // with the rest (the hub solver). They come back re-authored, with wrong
+    // options a speaker has confirmed, not before.
+    transform: 15,
     pick: 20,
     "spot (find the German word)": 40,
     "verify (true/false)": 70,

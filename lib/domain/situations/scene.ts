@@ -3,6 +3,7 @@ import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
 import { weakVerify } from "../practice/kinds/build.ts";
 import { listeningHeld } from "../check/held.ts";
+import { missSets } from "./near-miss.ts";
 import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { bridgeGrammar } from "../../variety/pack.ts";
@@ -167,9 +168,14 @@ export function pickOf(lines: readonly RunLine[], item: VerifyItem): Pick3 | nul
   // not (2026-12-03: a line whose opaque word only one miss could turn on
   // was otherwise not asked at all).
   if (wrong.length < 1) return null;
-  const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
-  const pick = { options, answer: options.indexOf(truth) };
-  return failures({ prompt: item.said, ...pick }, { grammar: GRAMMAR }).length === 0 ? pick : null;
+  // Not two misses on two words (the hub, `missSets`): the same word turned
+  // twice, or four options; else one miss, a choice of two.
+  for (const set of [...missSets(truth, wrong), ...wrong.map((miss) => [miss])]) {
+    const options = [truth, ...set].sort((a, b) => hash(`${a}:${item.id}`) - hash(`${b}:${item.id}`));
+    const pick = { options, answer: options.indexOf(truth) };
+    if (failures({ prompt: item.said, ...pick }, { grammar: GRAMMAR }).length === 0) return pick;
+  }
+  return null;
 }
 
 /**

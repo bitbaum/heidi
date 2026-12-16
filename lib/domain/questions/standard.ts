@@ -324,7 +324,12 @@ function oddness(options: readonly string[]): number[] {
 function shared(options: readonly string[]): number[] | null {
   const words = options.map((o) => solverWords(o.toLocaleLowerCase("de")));
   if (words.some((w) => w.length < 2)) return null;
-  return words.map((a, i) => words.reduce((sum, b, j) => (i === j ? sum : sum + a.filter((w) => b.includes(w)).length), 0));
+  // Only over VERSIONS of one sentence, each sharing at least half its words
+  // with another option. Over different sentences one shared «ich» or «es»
+  // decided alone, and the hub says nothing about them.
+  const common = (a: readonly string[], b: readonly string[]) => a.filter((w) => b.includes(w)).length;
+  if (!words.every((a, i) => words.some((b, j) => i !== j && common(a, b) * 2 >= a.length))) return null;
+  return words.map((a, i) => words.reduce((sum, b, j) => (i === j ? sum : sum + common(a, b)), 0));
 }
 
 /** Per option, how strongly the class solver goes for it: 1 for the options of the guessed (or odd) class, 0 for the rest. */
