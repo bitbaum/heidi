@@ -5403,10 +5403,10 @@ export const fr: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} phrase est encore fragile.",
-        few: "{n} phrases sont encore fragiles.",
-        many: "{n} phrases sont encore fragiles.",
-        other: "{n} phrases sont encore fragiles.",
+        one: "Dans cette série, tu revois d’abord {n} phrase.",
+        few: "Dans cette série, tu revois d’abord {n} phrases.",
+        many: "Dans cette série, tu revois d’abord {n} phrases.",
+        other: "Dans cette série, tu revois d’abord {n} phrases.",
       },
       started: "Commencé : {done} phrases comprises sur {of}.",
       due: {
@@ -5437,7 +5437,7 @@ export const fr: Dictionary = {
     act: {
       start: "Commencer",
       practise: "S'exercer",
-      nail: "Jusqu'à ce que ça rentre",
+      nail: "Continuer",
       area: "Exerce-toi sur tout le domaine",
       page: "Voir la page",
     },

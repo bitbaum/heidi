@@ -195,22 +195,25 @@ export function Scene({
         <h1 className={`headline max-w-[16ch] text-hero ${kicker ? "mt-3" : ""}`}>{title}</h1>
         {lead && <p className="mb-0 mt-4 max-w-[46ch] text-lead leading-relaxed text-fg-secondary">{lead}</p>}
         {children && <div className="mt-7">{children}</div>}
-        <p className="mb-0 mt-3 text-caption text-fg-muted">
-          <Link href={creditHref} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg-primary hover:underline">
-            {light === dark ? (
-              fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
-            ) : (
-              ([light, dark] as const).map((id, i) => (
-                <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
-                  {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
-                </span>
-              ))
-            )}
-          </Link>
-        </p>
       </div>
       </div>
       </div>
+      {/* The credit the licence asks for, small in the corner of the picture.
+          Under the title, at caption size, it read as the page's subtitle
+          (owner, from a phone, 2026-12-16). */}
+      <p className="absolute bottom-0 right-0 z-10 m-0 px-3 text-caption leading-none text-fg-muted sm:px-5">
+        <Link href={creditHref} className="inline-flex min-h-6 items-center underline-offset-4 hover:text-fg-primary hover:underline">
+          {light === dark ? (
+            fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
+          ) : (
+            ([light, dark] as const).map((id, i) => (
+              <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
+                {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
+              </span>
+            ))
+          )}
+        </Link>
+      </p>
     </section>
   );
 }

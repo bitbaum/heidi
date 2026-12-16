@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { situationKit } from "../_components/situations/situation-kit";
 import { knowledgeKit } from "../_components/knowledge/knowledge-kit";
+import { NextActionSection } from "../_components/next/next-action-section";
 import { KnowledgeView } from "../_components/knowledge/knowledge-view";
 import { LearningEvidence } from "../_components/knowledge/learning-evidence";
 
@@ -77,7 +78,14 @@ export default async function ProgressPage({ params }: Props) {
     <Shell>
       <PageHeader title={kit.t.title} lead={kit.t.lead} />
       <div className="py-10 sm:py-14">
-        <KnowledgeView kit={kit} situations={{ outlines, warmupScenes }} />
+        {/* The one next action, the same card as on the start page and
+            /practice (L01). This page had its own «next step» from the
+            knowledge plan alone, and it named a different situation than
+            the other two pages did. */}
+        <div className="mb-12">
+          <NextActionSection locale={locale} />
+        </div>
+        <KnowledgeView kit={kit} situations={{ outlines, warmupScenes }} next={false} />
       </div>
       {/* On your own, and change over time (L08, G04): what the plan above does not say. */}
       <div className="pb-10 sm:pb-14">

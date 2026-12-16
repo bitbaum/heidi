@@ -180,12 +180,17 @@ export function ChatDock({
         // bar the page ends above, so it never lies on a control.
         data-covering={coversControl ? "true" : undefined}
         // Where it sits (bottom edge, safe area) is in globals.css, per width.
-        className={`fixed inset-x-0 z-40 flex overflow-hidden border-t border-border-strong bg-float text-on-float sm:inset-x-auto sm:right-4 sm:inline-flex sm:rounded-control sm:border sm:shadow-lg ${ open ? "hidden sm:inline-flex" : "" }`}
+        // On a phone a light bar, not a second black block under the page's
+        // one black button (owner, from a phone, 2026-12-16); the floating
+        // pill from 640px keeps its ink.
+        className={`fixed inset-x-0 z-40 flex overflow-hidden border-t border-border-strong bg-surface-raised text-fg-primary sm:inset-x-auto sm:right-4 sm:inline-flex sm:rounded-control sm:border sm:bg-float sm:text-on-float sm:shadow-lg ${ open ? "hidden sm:inline-flex" : "" }`}
       >
+      {/* «Üben» hides where the page's main button already starts practising
+          (`.dock-practise`, globals.css): it repeated that button. */}
       <SessionLink
         locale={locale}
         scope={pageOrFocus(quickScope(pathname, practisable), focus)}
-        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-on-float/25 px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none"
+        className="dock-practise inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-border-strong px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
       >
         <PlayIcon />
         {t.dock.practise}

@@ -5403,10 +5403,10 @@ export const it: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} frase traballa ancora.",
-        few: "{n} frasi traballano ancora.",
-        many: "{n} frasi traballano ancora.",
-        other: "{n} frasi traballano ancora.",
+        one: "In questo giro rivedi prima {n} frase.",
+        few: "In questo giro rivedi prima {n} frasi.",
+        many: "In questo giro rivedi prima {n} frasi.",
+        other: "In questo giro rivedi prima {n} frasi.",
       },
       started: "Iniziato: {done} frasi capite su {of}.",
       due: {
@@ -5437,7 +5437,7 @@ export const it: Dictionary = {
     act: {
       start: "Inizia",
       practise: "Esercitati",
-      nail: "Finché non resta",
+      nail: "Continua",
       area: "Esercita tutto l'ambito",
       page: "Vai alla pagina",
     },

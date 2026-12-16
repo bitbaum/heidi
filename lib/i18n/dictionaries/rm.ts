@@ -5419,10 +5419,10 @@ export const rm: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} frasa è anc malsegira.",
-        few: "{n} frasas èn anc malsegiras.",
-        many: "{n} frasas èn anc malsegiras.",
-        other: "{n} frasas èn anc malsegiras.",
+        one: "En questa runda vegn l’emprim puspè {n} frasa.",
+        few: "En questa runda vegnan l’emprim puspè {n} frasas.",
+        many: "En questa runda vegnan l’emprim puspè {n} frasas.",
+        other: "En questa runda vegnan l’emprim puspè {n} frasas.",
       },
       started: "Cumenzà: {done} da {of} frasas chapidas.",
       due: {
@@ -5453,7 +5453,7 @@ export const rm: Dictionary = {
     act: {
       start: "Cumenzar",
       practise: "Exercitar",
-      nail: "Fin ch'i tegna",
+      nail: "Cuntinuar",
       area: "Exercitescha l'entir sectur",
       page: "Tar la pagina",
     },

@@ -5665,10 +5665,10 @@ export const de = {
     },
     why: {
       shaky: {
-        one: "{n} Satz wackelt noch.",
-        few: "{n} Sätze wackeln noch.",
-        many: "{n} Sätze wackeln noch.",
-        other: "{n} Sätze wackeln noch.",
+        one: "In dieser Runde kommt zuerst {n} Satz nochmals dran.",
+        few: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
+        many: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
+        other: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
       },
       started: "Angefangen: {done} von {of} Sätzen verstanden.",
       due: {
@@ -5699,7 +5699,7 @@ export const de = {
     act: {
       start: "Starten",
       practise: "Üben",
-      nail: "Bis es sitzt",
+      nail: "Weiterüben",
       area: "Üb den ganzen Bereich",
       page: "Zur Seite",
     },

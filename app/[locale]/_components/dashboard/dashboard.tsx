@@ -12,7 +12,6 @@ import { href, WELCOME } from "@/lib/i18n/routes";
 import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { Shell } from "../shell/page-shell";
-import { Scene } from "../shared/scene";
 import { SavedWords } from "../vocabulary/saved-words";
 import { GroupList } from "../groups/group-list";
 import { ReviewPanel } from "../vocabulary/review-panel";
@@ -85,18 +84,11 @@ export async function Dashboard({ locale }: { locale: Locale }) {
 
   return (
     <>
-      {/* A CALMER OPENER: this is a tool page, opened every day. The lake is
-          there, the page's name stands on it, and the day's one button
-          (`TodayPanel`, just under) is on the first screen of a phone. */}
-      <Scene
-        light="lakeDay"
-        dark="limmatNight"
-        photos={dict.photos}
-        creditHref={`${href(locale, "impressum")}#photos`}
-        size="calm"
-        title={t.portalTitle}
-        position="50% 40%"
-      />
+      {/* NO PHOTO STRIP. A third of a phone's screen said «Mein Bereich» on
+          a faded lake, then «Dein nächster Schritt», then the step: three
+          headings before anything to do (owner, from a phone, 2026-12-16).
+          The page's name is for screen readers; the step is the first thing seen. */}
+      <h1 className="sr-only">{t.portalTitle}</h1>
     <Shell>
       {/*
         THREE QUESTIONS, IN THIS ORDER, and everything else behind one «Mehr»:
@@ -118,7 +110,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
 
         The gap between blocks is set HERE, once. Panels carry no outer margin.
       */}
-      <div className="flex flex-col gap-12 pb-12 pt-2 sm:gap-16">
+      <div className="flex flex-col gap-12 pb-12 pt-8 sm:gap-16 sm:pt-12">
         {/* ONE NEXT ACTION (L01): capability, about how long, and why; free
             conversation beside it. The same card as on /practice. Everything
             under it is still here, demoted: outlined, not filled. */}

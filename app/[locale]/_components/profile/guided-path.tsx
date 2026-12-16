@@ -106,7 +106,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   if (compact) {
     return (
       <section aria-labelledby="guided-path" className="mb-6 min-w-0" data-guided-path="compact">
-        <h2 id="guided-path" className="kicker mb-0">{lt.title}</h2>
+        <h2 id="guided-path" className="mb-0 text-sm font-medium text-fg-secondary">{lt.title}</h2>
         <p className="mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" lang={language}>{path.title[language]}</p>
         <p className="mb-0 mt-1 text-sm text-fg-secondary">{progress}</p>
         <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-border-subtle" aria-hidden="true">

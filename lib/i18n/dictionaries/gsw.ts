@@ -5353,10 +5353,10 @@ export const gsw: Dictionary = {
     },
     why: {
       shaky: {
-        one: "{n} Satz wacklet no.",
-        few: "{n} Sätz wackled no.",
-        many: "{n} Sätz wackled no.",
-        other: "{n} Sätz wackled no.",
+        one: "I dere Rundi chunnt zerscht {n} Satz nomal dra.",
+        few: "I dere Rundi chömed zerscht {n} Sätz nomal dra.",
+        many: "I dere Rundi chömed zerscht {n} Sätz nomal dra.",
+        other: "I dere Rundi chömed zerscht {n} Sätz nomal dra.",
       },
       started: "Aagfange: {done} vo {of} Sätz verstande.",
       due: {
@@ -5387,7 +5387,7 @@ export const gsw: Dictionary = {
     act: {
       start: "Starte",
       practise: "Üebe",
-      nail: "Bis es sitzt",
+      nail: "Wiiter üebe",
       area: "De ganz Bereich üebe",
       page: "Zur Siite",
     },
