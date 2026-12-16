@@ -21,6 +21,8 @@ import {
   adminEvents,
   checks,
   growthEvents,
+  crmAccounts,
+  crmContacts,
   costEntries,
   metricShares,
   portalDeadlines,
@@ -105,6 +107,8 @@ export const ERASED = {
   org_members: "deleted: they leave every organisation, and a seat they held is free again",
   organisations: "kept for the organisation's people, no longer attributed to whoever set it up",
   growth_events: "kept: the outreach log is the product's sales record, no longer attributed to whoever clicked",
+  crm_contacts: "deleted where the address is the account's: a person the owner found at an organisation, if it is them",
+  crm_accounts: "kept: an organisation the product sells to, with its address taken off where it is the account's",
   stammtisch_messages: "deleted: what they said at a table goes with them",
   stammtisch_seats: "deleted: they leave every table",
   stammtisch_people: "deleted: the adult confirmation, the counts and any suspension",
@@ -149,6 +153,11 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     if (address) await tx.delete(orgRequests).where(eq(orgRequests.email, address));
     // So is the wish to be told when passes are on sale (/plans).
     if (address) await tx.delete(passInterest).where(eq(passInterest.email, address));
+    // The market (`kits/crm`) names people by the address the owner found:
+    // somebody found at an organisation who deletes their account here is
+    // taken out of it too, and an organisation keeps no address of theirs.
+    if (address) await tx.delete(crmContacts).where(eq(crmContacts.email, address));
+    if (address) await tx.update(crmAccounts).set({ email: null }).where(eq(crmAccounts.email, address));
     await tx.delete(ownerLinks).where(eq(ownerLinks.actorId, actorId));
     await tx.delete(adminInvites).where(or(eq(adminInvites.invitedBy, actorId), eq(adminInvites.usedBy, actorId)));
     // The access history keeps its rows (that somebody was let in, and when,

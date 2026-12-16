@@ -1,5 +1,9 @@
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { isIP, type LookupFunction } from "node:net";
+import { Readable } from "node:stream";
 
 /**
  * READ ONE PUBLIC WEB PAGE, because a person pasted its address. Never a
@@ -9,9 +13,12 @@ import { isIP } from "node:net";
  * so every address the name resolves to must be public (no loopback,
  * private, link-local, carrier-grade NAT, multicast or reserved range,
  * IPv4 or IPv6), and each redirect is checked again before it is followed.
- * A name that resolves differently between the check and the request can
- * still slip through; the feature is open to admins only, and the page is
- * only read, never executed.
+ *
+ * CHECKED TWICE, the second time at the connection. A name could answer
+ * with a public address for the check and a private one a moment later for
+ * the request (DNS rebinding); the request therefore resolves through
+ * `checkedLookup`, which refuses the connection itself if any address it is
+ * given is private. The page is only read, never executed.
  */
 
 export const MAX_PAGE_BYTES = 1_500_000;
@@ -45,13 +52,49 @@ export function isPrivateAddress(ip: string): boolean {
   return low === "::" || low === "::1" || /^f[cd]/.test(low) || /^fe[89ab]/.test(low) || low.startsWith("ff") || low.startsWith("64:ff9b") || low.startsWith("2001:db8");
 }
 
+/**
+ * A `lookup` for `http.request` that refuses private addresses at the
+ * moment of connecting (`dns.lookup` by default; another for tests).
+ */
+export function checkedLookup(resolve: typeof dnsLookup = dnsLookup): LookupFunction {
+  return (host, options, callback) => {
+    resolve(host, { ...options, all: true, verbatim: true }, (error, found) => {
+      const list = found as unknown as LookupAddress[];
+      if (error) return callback(error, "", 0);
+      if (!list?.length || list.some((a) => isPrivateAddress(a.address))) return callback(Object.assign(new Error(`${host}: not a public address`), { code: "EPRIVATE" }), "", 0);
+      if (options.all) return (callback as unknown as (e: null, a: LookupAddress[]) => void)(null, list);
+      callback(null, list[0]!.address, list[0]!.family);
+    });
+  };
+}
+
+/** One GET through `checkedLookup`, as a `Response`; redirects are returned, not followed. */
+const checkedFetch = ((input: URL, init?: RequestInit) =>
+  new Promise<Response>((done, fail) => {
+    const url = new URL(String(input));
+    const request = (url.protocol === "https:" ? httpsRequest : httpRequest)(
+      url,
+      { method: "GET", headers: init?.headers as Record<string, string>, lookup: checkedLookup(), ...(init?.signal ? { signal: init.signal } : {}) },
+      (response) => {
+        const headers = new Headers();
+        for (const [name, value] of Object.entries(response.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+        const status = response.statusCode ?? 502;
+        const empty = status === 204 || status === 304 || status < 200;
+        if (empty) response.resume();
+        done(new Response(empty ? null : (Readable.toWeb(response) as ReadableStream<Uint8Array>), { status: status < 200 ? 502 : status, headers }));
+      },
+    );
+    request.on("error", fail);
+    request.end();
+  })) as typeof fetch;
+
 export type Resolve = (host: string) => Promise<string[]>;
 const resolveAll: Resolve = async (host) => (await lookup(host, { all: true, verbatim: true })).map((a) => a.address);
 
 export type PageResult = { ok: true; url: string; html: string } | { ok: false; why: "address" | "private" | "status" | "type" | "too-big" | "failed" };
 
 export async function fetchPage(address: string, deps: { fetch?: typeof fetch; resolve?: Resolve } = {}): Promise<PageResult> {
-  const get = deps.fetch ?? fetch;
+  const get = deps.fetch ?? checkedFetch;
   const resolve = deps.resolve ?? resolveAll;
   let url: URL;
   try {

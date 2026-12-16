@@ -393,6 +393,8 @@ describe("every stored record type names its course", () => {
     "org_requests",
     // The owner's outreach log (`growth/`): about an organisation the product writes to, not a learner's course.
     "growth_events",
+    // The market (`kits/crm`): organisations the product sells to and the people there, not a learner's course.
+    "crm_accounts", "crm_contacts",
     // An address that asked to be told when passes are on sale: about a person, not a course.
     "pass_interest",
     // Who played a challenge or a room, and their answers: the challenge or room names the course.
