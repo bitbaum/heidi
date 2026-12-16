@@ -435,6 +435,13 @@
       "when": 1797350381612,
       "tag": "0064_prd_schema_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797385410871,
+      "tag": "0065_course_keys",
+      "breakpoints": true
     }
   ]
 }

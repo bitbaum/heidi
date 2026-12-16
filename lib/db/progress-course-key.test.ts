@@ -17,7 +17,7 @@ import { DEFAULT_COURSE, type Course } from "../course/registry.ts";
 const DIR = new URL("../../drizzle/", import.meta.url);
 const FILES = readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
 const EXPAND = "0059_course.sql";
-const CONTRACT = new URL("next-release/progress_course_key.sql", DIR);
+const CONTRACT = "0065_course_keys.sql";
 
 async function apply(pg: PGlite, sql: string): Promise<void> {
   for (const statement of sql.split("--> statement-breakpoint")) if (statement.trim()) await pg.exec(statement);
@@ -75,9 +75,9 @@ test("expand: the previous release's upsert still works, and the new code upsert
 });
 
 test("contract: two courses keep the same kind of record on one device independently; the streak stays one row", async () => {
-  const pg = await upTo(null);
+  const pg = await upTo(CONTRACT);
   await pg.query(OLD_UPSERT, ["alice", PHONE, "model", JSON.stringify({ zurich: "before" })]);
-  await apply(pg, readFileSync(CONTRACT, "utf8"));
+  await apply(pg, file(CONTRACT));
 
   await store.putRecords("alice", PHONE, DEFAULT_COURSE, { model: { zurich: 1 }, streak: { days: 1 } });
   await store.putRecords("alice", PHONE, OTHER, { model: { standard: 1 }, streak: { days: 2 } });
@@ -104,7 +104,6 @@ test("old to new: rows from before either step are the default course's and are 
   await pg.query(OLD_UPSERT, ["bob", PHONE, "streak", JSON.stringify({ days: 9 })]);
   await apply(pg, file(EXPAND));
   for (const f of FILES.slice(FILES.indexOf(EXPAND) + 1)) await apply(pg, file(f));
-  await apply(pg, readFileSync(CONTRACT, "utf8"));
   await store.putRecords("bob", PHONE, OTHER, { streak: { days: 10 } });
   const { rows: all } = await pg.query<{ course: string; key: string }>(`select course, key from progress_devices where actor_id = 'bob' order by key`);
   assert.deepEqual(all, [
@@ -114,7 +113,26 @@ test("old to new: rows from before either step are the default course's and are 
   await pg.close();
 });
 
-test("the expand step only adds; the contract step is not among the applied migrations", () => {
+test("contract, statement by statement: the serving release's upsert works after every one of them", async () => {
+  // The box applies a migration while the release before it serves, and
+  // psql runs each statement on its own: at no point between two of them may
+  // the course-scoped ON CONFLICT lose its constraint.
+  const pg = await upTo(CONTRACT);
+  let n = 0;
+  for (const statement of file(CONTRACT).split("--> statement-breakpoint")) {
+    if (!statement.trim()) continue;
+    await pg.exec(statement);
+    n += 1;
+    await store.putRecords("carol", PHONE, DEFAULT_COURSE, { model: { step: n } });
+  }
+  assert.ok(n >= 3);
+  const { rows: all } = await pg.query<{ value: unknown }>(`select value from progress_devices where actor_id = 'carol'`);
+  assert.deepEqual(all, [{ value: { step: n } }]);
+  await pg.close();
+});
+
+test("the expand step only adds; the contract comes after it and touches keys, never data", () => {
   assert.doesNotMatch(file(EXPAND), /DROP|TRUNCATE|DELETE\s+FROM|ALTER COLUMN|RENAME/i);
-  assert.ok(!FILES.some((f) => /progress_course_key/.test(f)), "the contract step ships in a LATER release");
+  assert.ok(FILES.indexOf(CONTRACT) > FILES.indexOf(EXPAND), "the contract ships after the expand");
+  assert.doesNotMatch(file(CONTRACT), /DROP\s+(TABLE|COLUMN|SCHEMA)|TRUNCATE|DELETE\s+FROM|ALTER COLUMN/i);
 });
