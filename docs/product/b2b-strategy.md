@@ -102,7 +102,7 @@ None of these is measured by us yet. The pilot (§5) exists to measure the first
 | Who | One ward or home, 10–15 staff, chosen by them. |
 | How long | 4 weeks, as the sector pages offer today. Extend to 6 weeks only if they ask; change `sectors.ts` if that becomes the norm. |
 | Cost | Free. The price after the pilot is written on the same sheet (below). |
-| Week 0 and week 4 | A 10-minute listening check built from their scenes. We need recorded voices for this (§7, item 5). |
+| Week 0 and week 4 | Two checks built from their scenes: the reading check (10 questions, live since 2026-12-14) and the listening check (8 heard lines, fide-style: hear, choose what was meant among three, one replay). The listening check is built (2026-12-16) and opens only when people have recorded its 16 lines; until then only the reading check runs, and we say so (§7, item 5). |
 | What counts as success | Agreed in the room, for example: 60% of invited staff active in 3 of 4 weeks; the listening check improves; the lead says new staff follow the Rapport sooner. |
 | What they get at the end | A report (active staff, practice per week, scenes held, check before and after), a participation certificate per person, and a 30-minute review with us. |
 
@@ -136,9 +136,9 @@ Five items, built in this order while the first pilot runs:
 
 1. **Organisation and seats.** An `organisations` table with seats, an admin role, and invite or remove by email list or code. Pass codes and groups are reused, not replaced.
 2. **The report.** A monthly CSV/PDF per organisation: active staff, practice minutes, scenes held, and certificates. Built on the consent rule: a member who has not shared appears only as "active, not shared", never with their scores.
-3. **Before and after listening check.** A fixed 10-item check per sector, drawn from its scenes, scored the same way at week 0 and week 4. It is part of the learner's own progress page too, so it is never a test done *to* staff.
+3. **Before and after checks.** A reading check of 10 questions (live) and a listening check of 8 heard lines (built 2026-12-16, `lib/domain/check/listening.ts`), per sector, scored the same way at week 0 and week 4. Half the group hears set A first, half set B, so the two sets' difficulty is not read as learning; results only for groups. Care has a listening check; the other sectors do not have enough fair heard lines yet. It is part of the learner's own progress page too, so it is never a test done *to* staff.
 4. **Paper.** A German contract template, an Auftragsbearbeitungsvertrag, a sub-processor list with countries and the basis for each transfer under revDSG Art. 16 ([FDPIC](https://www.edoeb.admin.ch/en/cross-border-transfer-of-personal-data)), a deletion statement, and CHF QR-bill invoices on 30 days ([kmu.admin.ch](https://www.kmu.admin.ch/de/abloesung-einzahlungsscheine-am-30092022-jetzt-umstellen-auf-qr-rechnung-oder-ebill)). The product must tell staff never to type resident data into the chat.
-5. **Recorded voices** for the pilot scenes, at least for the listening check. TTS is fine for practice, but a training lead from Zurich will judge us on the voice in the first minute.
+5. **Recorded voices** for the pilot scenes, at least for the listening check: 16 care lines (2026-12-16: 0 approved; the check stays closed until all 16 are). TTS is fine for practice, but a training lead from Zurich will judge us on the voice in the first minute.
 
 **Not needed for the first customer:** SSO, SCIM, LMS/SCORM, ISO 27001. These matter for hospitals in year two.
 

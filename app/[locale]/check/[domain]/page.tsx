@@ -11,12 +11,16 @@ import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { run } from "@/lib/db/run";
 import { requireActor } from "@/lib/domain/actor";
 import { checksOf, type CheckScore } from "@/lib/domain/check/store";
+import type { CheckForm } from "@/lib/domain/check/forms";
 import { blind } from "@/lib/domain/play/questions";
 import { CHECKS } from "@/lib/domain/practice/published";
 import { drillPath } from "@/lib/domain/progress/links";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { CheckRun } from "../../_components/check/check-run";
+import { ListeningRun } from "../../_components/check/listening-run";
+import { LISTENING } from "@/lib/domain/practice/published";
+import { listeningStatus } from "@/lib/domain/check/listening-voices";
 
 export const dynamic = "force-dynamic";
 
@@ -66,8 +70,15 @@ export default async function CheckPage({ params }: Params) {
     );
   }
 
-  const mine: CheckScore[] = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain).catch(() => new Map<string, CheckScore[]>())).get(who.actorId) ?? [];
+  const all: CheckScore[] = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain).catch(() => new Map<string, CheckScore[]>())).get(who.actorId) ?? [];
+  // The written check's own: a listening score is another measure (`check/store.ts`).
+  const mine = all.filter((s) => s.kind === "read");
   const before = mine.find((s) => s.form === "before");
+  // The listening check, when this sector has one (`check/listening.ts`): heard only once real voices exist.
+  const listenForms = LISTENING.get(domain);
+  const listening = listenForms ? await listeningStatus(run, ACTIVE_COURSE.id, listenForms).catch(() => null) : null;
+  const heard = all.filter((s) => s.kind === "listen");
+  const heardNext: CheckForm | null = !heard.some((s) => s.form === "before") ? "before" : !heard.some((s) => s.form === "after") ? "after" : null;
   const after = mine.find((s) => s.form === "after");
 
   return (
@@ -103,6 +114,26 @@ export default async function CheckPage({ params }: Params) {
               play={dict.play}
             />
           </>
+        )}
+        {listening && (
+          <section className="mt-12 border-t border-border-subtle pt-8" data-listen>
+            <h2 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{t.listen.title}</h2>
+            {listening.ready && heardNext ? (
+              <>
+                <p className="max-w-measure text-base text-fg-secondary">{fill(t.listen.lead, { size: String(listening.size) })}</p>
+                <ListeningRun domain={domain} form={heardNext} t={t.listen} failedText={t.failed} />
+              </>
+            ) : listening.ready ? (
+              <p className="max-w-measure text-base text-fg-primary" data-listen-both>
+                {fill(t.after, { before: String(heard.find((s) => s.form === "before")!.score), after: String(heard.find((s) => s.form === "after")!.score), total: String(listening.size) })}
+              </p>
+            ) : (
+              // Honest until real voices exist: no machine voice, no «listening check» that is read.
+              <p className="max-w-measure text-base text-fg-secondary" data-listen-not-yet>
+                {fill(t.listen.notYet, { recorded: String(listening.recorded), needed: String(listening.needed) })}
+              </p>
+            )}
+          </section>
         )}
         <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">{t.team}</p>
       </div>

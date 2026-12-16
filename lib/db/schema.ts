@@ -444,6 +444,21 @@ export const checks = pgTable(
     /** Questions answered right, of `total`. */
     score: integer("score").notNull(),
     total: integer("total").notNull(),
+    /**
+     * `read` (the check of written questions, `check/forms.ts`) or `listen`
+     * (heard lines, `check/listening.ts`): two measures, never one average.
+     */
+    kind: text("kind").notNull().default("read"),
+    /** For `listen`: the set heard, `A` or `B`, so the two sets' difficulty can be told from learning. */
+    variant: text("variant"),
+    /** For `listen`: how many lines were played a second time. A replay changes what is measured. */
+    replays: integer("replays"),
+    /**
+     * For `listen`, and only if the person agreed: right or wrong per line, in
+     * the set's order. Never which option was tapped. What lets a line that
+     * is too hard or too easy be found and the two sets be compared.
+     */
+    correct: jsonb("correct"),
     takenAt: timestamp("taken_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("checks_actor_idx").on(t.actorId, t.domain, t.takenAt)],

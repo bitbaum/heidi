@@ -2,6 +2,7 @@ import type { DisplayScene } from "../../situations/display.ts";
 import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
 import { weakVerify } from "../practice/kinds/build.ts";
+import { listeningHeld } from "../check/held.ts";
 import { saysWord } from "../../text/words.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { bridgeGrammar } from "../../variety/pack.ts";
@@ -449,13 +450,14 @@ export type RunScene = {
 
 const AUTHORED_FOLLOW = new Set<PracticeItem["kind"]>(["gist", "clock"]);
 
-function lineOf(item: PracticeItem, scene: string): number | undefined {
+export function lineOf(item: PracticeItem, scene: string): number | undefined {
   const source = item.source;
   return source.kind === "situation" && source.scene === scene ? source.line : undefined;
 }
 
-export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]): RunScene {
-  const lines: RunLine[] = scene.phrases.map((phrase, index) => ({
+/** A scene's lines as a run (and the listening check) reads them. */
+export function runLinesOf(scene: DisplayScene): RunLine[] {
+  return scene.phrases.map((phrase, index) => ({
     index,
     target: phrase.target,
     bridge: phrase.bridge,
@@ -468,6 +470,10 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     ...(phrase.convention ? { convention: phrase.convention } : {}),
     reviewed: phrase.reviewed,
   }));
+}
+
+export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]): RunScene {
+  const lines = runLinesOf(scene);
 
   const own = items.filter((item) => lineOf(item, scene.id) !== undefined);
   const about = (line: number) => own.filter((item) => lineOf(item, scene.id) === line);
@@ -489,7 +495,8 @@ export function runSceneOf(scene: DisplayScene, items: readonly PracticeItem[]):
     const words = checks.length > 0 ? wordAsksOf(line, wordQuestions) : [];
     const which = checks.length > 0 ? whichOf(line, `${scene.id}:${line.index}`) : undefined;
     const back = checks.length > 0 ? backOf(line, `${scene.id}:${line.index}`) : undefined;
-    const pick = checks[0] ? pickOf(lines, checks[0]) : null;
+    // Held out for the listening check (`check/held.ts`): asked there, by ear, and nowhere else.
+    const pick = checks[0] && !listeningHeld(scene.id, line.index) ? pickOf(lines, checks[0]) : null;
     const noClaim = !checks[0] || !askedAlone(checks[0]);
     const entry: FollowEntry = {
       line: line.index,

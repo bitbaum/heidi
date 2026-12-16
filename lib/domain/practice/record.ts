@@ -46,8 +46,9 @@ import type { PracticeItem } from "./types.ts";
  *    half-finished run as practice done, and the streak now agrees with them.
  *
  * 4. A MEASURED answer (the test) counts for the day and touches nothing
- *    else. Deliberately kept: the test draws the same questions every run and
- *    gives no feedback until its end. Feeding the model would let the same
+ *    else. Deliberately kept: the test gives no feedback until its end, and its
+ *    questions are a fresh mix each run (`forATest`), so the same question can
+ *    come back in a later test. Feeding the model would let the same
  *    twenty answers be counted again on every re-sit, scheduling them in the
  *    memory would mark as "learned" a question nobody has explained yet, and
  *    putting them in the history would take them out of the sitting's pool of

@@ -1,3 +1,4 @@
+import { listeningHeld } from "../check/held.ts";
 import { wordPattern } from "../../text/words.ts";
 import type { PracticeItem, QuestionItem, VerifyItem } from "../practice/types.ts";
 import { pickOf, type RunScene } from "../situations/scene.ts";
@@ -83,7 +84,8 @@ function lineQuestions(text: ReadingText, scene: RunScene | undefined): ReadingQ
       continue;
     }
     const verify = entry.items.find((i): i is VerifyItem => i.kind === "verify");
-    const pick = verify && pickOf(scene.lines, verify);
+    // Not a line the listening check asks for its meaning (`check/held.ts`).
+    const pick = verify && !listeningHeld(scene.id, entry.line) && pickOf(scene.lines, verify);
     if (verify && pick) out.push({ id: `read:${text.id}:line:${entry.line}`, kind: "line", said, options: pick.options, answer: pick.answer, item: verify });
   }
   // In the order the text has them.
