@@ -107,3 +107,33 @@ test("a learner who said sport and work gets more of both, and the reviews are u
   const after = share(true);
   assert.ok(after >= before * 2, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
 });
+
+/**
+ * MEASURED (house rule): a learner who said only «I work in care», first
+ * rounds on everything over 20 seeds: share of questions from the care and
+ * work situations: 20.0% before, 26.3% after (Zurich German, 2026-12-16).
+ */
+test("a care worker's free round leans toward care and work", () => {
+  const table = courseLean(courseData(ACTIVE_COURSE.id));
+  const items = sittingPool(ALL);
+  const lean = leanOf(table, { role: { kind: "care" } }, NOW);
+  assert.ok(lean);
+  assert.deepEqual(lean.tags, ["role:care"]);
+  const match = (item: PracticeItem) => leanTags(lean, item).length > 0;
+  const share = (on: boolean) => {
+    let seats = 0;
+    let hits = 0;
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const plan = planSession({ items, saved: [], now: NOW, random: seeded(seed), ...(on ? { lean: leanScore(lean) } : {}) });
+      seats += plan.items.length;
+      hits += plan.items.filter(match).length;
+    }
+    return hits / seats;
+  };
+  const before = share(false);
+  const after = share(true);
+  // Measured 2026-12-16: 20.0% before, 26.3% after. Smaller than for sport
+  // and work because much of the care material is above a beginner's level,
+  // and a lean never seats a question off the level aimed at.
+  assert.ok(after > before * 1.2, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
+});
