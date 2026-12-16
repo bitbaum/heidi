@@ -4271,11 +4271,11 @@ export const gsw: Dictionary = {
     scenes: {
       "rm-greetings": {
         title: "Grüesse und Tschüss säge",
-        scene: "En Gruess, din Name, vo wo du chunnsch. S erscht Gspröch mit de Nachberin, und das, wo du jede Tag hesch.",
+        scene: "En Gruess, din Name, vo wo du chunnsch. S erscht Gspröch mit de Nachberin, und das, wo du jede Tag häsch.",
       },
       "rm-shop": {
         title: "Im Lade",
-        scene: "Es Brot, drei Öpfel, de Pris, zale. Churzi Sätz, mit ere Schlange hinder dir.",
+        scene: "Es Brot, drü Öpfel, de Pris, zale. Churzi Sätz, mit ere Schlange hinder dir.",
       },
       "rm-way": {
         title: "De Wäg und de Bus",

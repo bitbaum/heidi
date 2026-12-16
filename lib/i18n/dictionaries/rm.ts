@@ -4267,7 +4267,7 @@ export const rm: Dictionary = {
     scenes: {
       "rm-greetings": {
         title: "Salidar",
-        scene: "Co vai? Co avais Vus num? Danunder essas Vus? Las emprimas dumondas.",
+        scene: "Allegra, co vai, il num: las emprimas dumondas.",
       },
       "rm-shop": {
         title: "En la butia",

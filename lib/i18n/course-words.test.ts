@@ -36,9 +36,19 @@ const COURSE_CONTENT = [/^situations\.(scenes|domains)\./, /^practice\.lessons\.
  */
 const NOT_THE_COURSE = new Set(["voice.claim.swissStandard", "voice.settingsBody", "speaking.varietyBridge", "chat.moves.swiss.say"]);
 
+/**
+ * Strings that name the language the INTERFACE is in, to its reader: «this
+ * text does not exist in Romansh yet», «you got this link because you speak
+ * Romansh». Since Romansh became a course of its own (`rm`, building), its
+ * name matches; a `{variety}` token here would print the course being
+ * learnt, not the language being read.
+ */
+const THE_READERS_LANGUAGE = new Set(["language.notYet", "interfaceReview.intro"]);
+
 function interfaceKey(key: string): boolean {
   if (ABOUT_A_PLACE.has(key.split(".")[0]!)) return false;
   if (NOT_THE_COURSE.has(key)) return false;
+  if (THE_READERS_LANGUAGE.has(key)) return false;
   return !COURSE_CONTENT.some((re) => re.test(key));
 }
 
