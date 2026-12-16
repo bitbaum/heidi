@@ -6,7 +6,12 @@
  */
 export const PRODUCTION_HOSTS = ["fragheidi.ch", "www.fragheidi.ch", "heidi.orangecat.ch"];
 
-/** Why a run against `base` must not start, or null when it may. */
+/**
+ * Why a run against `base` must not start, or null when it may.
+ * @param {string} base
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string | null}
+ */
 export function refuseProduction(base, env = process.env) {
   let host;
   try {
