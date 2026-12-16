@@ -125,6 +125,28 @@ export const IT_CH_WORK: SituationPack = {
         { target: "Il caffè della macchinetta però non è un granché.", bridge: "The coffee from the machine isn't up to much, though.", direction: "hear", source: STD },
       ],
     },
+    {
+      // The office phone: putting a call through, someone in a meeting, a message, spelling a name.
+      id: "office-phone",
+      reasons: ["work"],
+      phrases: [
+        { target: "Buongiorno, parlo con l'ufficio acquisti?", bridge: "Good morning, is this the purchasing department?", direction: "hear", source: STD },
+        { target: "Sì, buongiorno. Con chi parlo?", bridge: "Yes, good morning. Who's calling?", direction: "say", source: STD },
+        { target: "Sono Ferrari, della ditta Brenni di Mendrisio.", bridge: "This is Ferrari, from the Brenni company in Mendrisio.", direction: "hear", source: STD },
+        { target: "Vorrei parlare con la signora Moretti, per favore.", bridge: "I'd like to speak to Mrs Moretti, please.", direction: "hear", source: STD },
+        { target: "Un attimo, gliela passo.", bridge: "One moment, I'll put you through.", direction: "say", source: STD },
+        { target: "Mi dispiace, la signora Moretti è in riunione fino alle undici.", bridge: "I'm sorry, Mrs Moretti is in a meeting until eleven.", direction: "say", source: STD },
+        { target: "Vuole lasciare un messaggio?", bridge: "Would you like to leave a message?", direction: "say", source: STD },
+        { target: "Sì, le dica che la consegna arriva lunedì invece di venerdì.", bridge: "Yes, tell her the delivery is coming on Monday instead of Friday.", direction: "hear", source: STD },
+        { target: "Scusi, non ho capito il nome della ditta. Me lo può ripetere?", bridge: "Sorry, I didn't catch the company name. Could you say it again?", direction: "say", source: STD, skill: "clarify" },
+        { target: "Brenni: B come Bologna, R come Roma, E come Empoli, due N come Napoli, I come Imola.", bridge: "Brenni: B as in Bologna, R as in Roma, E as in Empoli, double N as in Napoli, I as in Imola.", direction: "hear", source: STD },
+        { target: "E un numero dove la può richiamare?", bridge: "And a number where she can call you back?", direction: "say", source: STD },
+        { target: "Meglio il Natel, Le do il numero.", bridge: "The mobile is better, I'll give you the number.", direction: "hear", source: "pandolfi-casoni-2009" },
+        { target: "Ripeto: la consegna arriva lunedì, e la signora Moretti La richiama sul Natel.", bridge: "Let me repeat: the delivery comes on Monday, and Mrs Moretti will call you back on your mobile.", direction: "say", source: "pandolfi-casoni-2009" },
+        { target: "Perfetto, grazie mille.", bridge: "Perfect, thank you very much.", direction: "hear", source: STD },
+        { target: "Di niente, buona giornata.", bridge: "Not at all, have a good day.", direction: "say", source: STD },
+      ],
+    },
   ],
 };
 

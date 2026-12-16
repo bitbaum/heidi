@@ -12,8 +12,9 @@ import { IT_CH_SITUATIONS } from "../../situations/packs/it-ch.ts";
  * THE FOUR PATHS, by the first weeks of somebody who has just arrived:
  *
  *   «Arrivare in Ticino»  the bakery, the supermarket and its «azione», the bus
- *                         and the train: what everybody meets in week one.
- *   «Lavoro»              the first day, the coffee break, the team meeting.
+ *                         and the train, the post office: week one.
+ *   «Lavoro»              the first day, the coffee break, the office phone,
+ *                         the team meeting.
  *   «Salute»              the call for an appointment, the doctor, the
  *                         pharmacy, the health insurer on the phone.
  *   «Comune e casa»       registering at the Comune, the apartment viewing,
@@ -36,7 +37,7 @@ export const IT_CH_PATHS: readonly LearningPath[] = [
     course: COURSE,
     reasons: ["everyday", "moving"],
     interests: ["everyday", "food"],
-    lessons: ["bakery", "shopping", "tram"],
+    lessons: ["bakery", "shopping", "tram", "post-office"],
   },
   {
     id: "lavoro",
@@ -45,7 +46,7 @@ export const IT_CH_PATHS: readonly LearningPath[] = [
     reasons: ["work"],
     interests: ["work"],
     immediate: ["meeting"],
-    lessons: ["at-work", "coffee-break", "team-meeting"],
+    lessons: ["at-work", "coffee-break", "office-phone", "team-meeting"],
   },
   {
     id: "salute",
@@ -77,6 +78,13 @@ export const IT_CH_LESSONS: Readonly<Record<string, Lesson>> = {
     after: "bakery",
     why: { de: "In der Bäckerei sagst du, was du möchtest; im Supermarkt kommen mehr Fragen, schneller.", en: "At the bakery you say what you want; at the supermarket more questions come, faster." },
   },
+  "post-office": {
+    focus: "respond",
+    de: "Schick auf der Post ein Paket ins Ausland und hol eines ab.",
+    en: "Send a parcel abroad at the post office and collect one.",
+    after: "shopping",
+    why: { de: "An der Kasse verstehst du die festen Fragen; auf der Post beantwortest du sie selbst.", en: "At the till you follow the fixed questions; at the post office you answer them yourself." },
+  },
   tram: { focus: "understand", de: "Kauf ein Billett und verstehe Gleis, Umsteigen und Durchsagen.", en: "Buy a ticket and follow the platform, the change and the announcements." },
   "at-work": { focus: "understand", de: "Verstehe am ersten Arbeitstag, was man dir zeigt und erklärt.", en: "Follow what you are shown and told on your first day at work." },
   "coffee-break": {
@@ -85,6 +93,13 @@ export const IT_CH_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Say a little about your weekend at the coffee break and ask something back.",
     after: "at-work",
     why: { de: "Erst verstehst du, was man dir am ersten Tag erklärt; dann redest du in der Pause selbst mit.", en: "First you follow what you are told on day one; then you join in at the break yourself." },
+  },
+  "office-phone": {
+    focus: "respond",
+    de: "Nimm im Büro einen Anruf entgegen, notiere eine Nachricht und lass dir einen Namen buchstabieren.",
+    en: "Take a call at the office, note a message and have a name spelled out.",
+    after: "at-work",
+    why: { de: "Am ersten Tag verstehst du, was man dir zeigt; am Telefon siehst du niemanden und fragst selbst nach.", en: "On day one you follow what you are shown; on the phone you see nobody and ask yourself." },
   },
   "team-meeting": {
     focus: "transfer",
@@ -138,6 +153,8 @@ export const IT_CH_ROLE_PLAYS: Readonly<Record<string, { de: string; en: string 
   tram: { de: "Kauf am Schalter ein Billett hin und zurück und frag, ob du umsteigen musst. Tauscht danach die Rollen.", en: "Buy a return ticket at the counter and ask whether you have to change. Then swap roles." },
   "at-work": { de: "Dein Gegenüber begrüsst dich am ersten Arbeitstag und zeigt dir den Arbeitsplatz. Frag einmal nach, wenn du etwas nicht verstehst. Tauscht danach die Rollen.", en: "Your partner welcomes you on your first day and shows you your workplace. Ask once when you do not understand something. Then swap roles." },
   "coffee-break": { de: "Schlag eine Kaffeepause vor. Dein Gegenüber fragt nach dem Wochenende. Antworte und frag zurück. Tauscht danach die Rollen.", en: "Suggest a coffee break. Your partner asks about your weekend. Answer and ask back. Then swap roles." },
+  "post-office": { de: "Schick ein Paket nach Portugal. Dein Gegenüber fragt, was drin ist, und nach der Postleitzahl. Tauscht danach die Rollen.", en: "Send a parcel to Portugal. Your partner asks what is in it and for the postcode. Then swap roles." },
+  "office-phone": { de: "Jemand ruft an und möchte eine Kollegin sprechen, die in einer Sitzung ist. Nimm eine Nachricht auf und lass dir den Namen buchstabieren. Tauscht danach die Rollen.", en: "Someone calls for a colleague who is in a meeting. Take a message and have the name spelled. Then swap roles." },
   "team-meeting": { de: "In der Sitzung fragt dein Gegenüber, wer eine Aufgabe übernimmt und bis wann. Übernimm sie und nenne eine Frist. Tauscht danach die Rollen.", en: "At the meeting your partner asks who will take on a task and by when. Take it and give a deadline. Then swap roles." },
   appointment: { de: "Ruf in einer Praxis an und frag nach einem Termin. Dein Gegenüber fragt, worum es geht, und schlägt einen Tag vor. Tauscht danach die Rollen.", en: "Call a practice and ask for an appointment. Your partner asks what it is about and offers a day. Then swap roles." },
   doctor: { de: "Sag deinem Gegenüber als Ärztin oder Arzt, was dir fehlt und seit wann. Es fragt nach Allergien und erklärt das Medikament. Tauscht danach die Rollen.", en: "Tell your partner, as the doctor, what is wrong and since when. They ask about allergies and explain the medicine. Then swap roles." },

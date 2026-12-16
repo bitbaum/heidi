@@ -258,5 +258,27 @@ export const IT_CH_EVERYDAY: SituationPack = {
         { target: "Grazie mille, arrivederci.", bridge: "Thank you very much, goodbye.", direction: "say", source: STD },
       ],
     },
+    {
+      // The post office: sending a parcel abroad, a registered letter, collecting a parcel.
+      id: "post-office",
+      reasons: ["everyday", "moving"],
+      phrases: [
+        { target: "Buongiorno, vorrei spedire questo pacco in Portogallo.", bridge: "Hello, I'd like to send this parcel to Portugal.", direction: "say", source: STD },
+        { target: "Che cosa contiene?", bridge: "What's in it?", direction: "hear", source: STD },
+        { target: "Vestiti e qualche libro.", bridge: "Clothes and a few books.", direction: "say", source: STD },
+        { target: "Per l'estero deve compilare anche questa dichiarazione doganale.", bridge: "For abroad you also need to fill in this customs declaration.", direction: "hear", source: STD },
+        { target: "Lo vuole economico o prioritario?", bridge: "Do you want it economy or priority?", direction: "hear", source: STD },
+        { target: "Economico va bene. Quanto ci mette?", bridge: "Economy is fine. How long does it take?", direction: "say", source: STD },
+        { target: "Di solito una settimana, più o meno.", bridge: "Usually about a week.", direction: "hear", source: STD },
+        { target: "Vorrei anche mandare questa lettera raccomandata.", bridge: "I'd also like to send this letter by registered post.", direction: "say", source: STD },
+        { target: "Manca il numero postale di avviamento: me lo può scrivere qui?", bridge: "The postcode is missing: could you write it here for me?", direction: "hear", source: "wikipedia-italiano-svizzera" },
+        { target: "Scusi, intende il NPA?", bridge: "Sorry, do you mean the postcode?", direction: "say", source: "wikipedia-italiano-svizzera", skill: "clarify" },
+        { target: "Sì, le quattro cifre prima del paese.", bridge: "Yes, the four digits before the town.", direction: "hear", source: STD },
+        { target: "Ho ricevuto questo avviso: c'è un pacco per me.", bridge: "I got this notice: there's a parcel for me.", direction: "say", source: STD },
+        { target: "Ha un documento d'identità?", bridge: "Do you have an ID?", direction: "hear", source: STD },
+        { target: "Sì, ecco il passaporto.", bridge: "Yes, here's my passport.", direction: "say", source: STD },
+        { target: "Firmi qui, per favore. Ecco il Suo pacco.", bridge: "Sign here, please. Here's your parcel.", direction: "hear", source: STD },
+      ],
+    },
   ],
 };
