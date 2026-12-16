@@ -313,10 +313,19 @@ export const gsw: Dictionary = {
     },
     emptyTitle: "Was wotsch du verstaa — oder säge?",
     emptyLead: "Füeg e Nachricht ii, wo du übercho häsch, oder frög, wie mer öppis seit. Oder tipp uf es Biispiil:",
-    /**
-     * The conversation you had before, offered as one row on an empty chat — never
-     * put back over the box you came to type in (see `useRestoreDraft`).
-     */
+    /** A phrase answer as a public page (PRD §11, `lib/domain/share/phrase.ts`): the button, the preview, and the page's one action. */
+    share: {
+      button: "Teile",
+      title: "De Satz teile",
+      lead: "Druus wird e öffentlichi Siite mit Link. Det staht nur de Satz und sini Bedüütig: nüt über dich oder das Gspräch.",
+      publish: "Veröffentliche und teile",
+      cancel: "Abbräche",
+      copied: "Link kopiert",
+      failed: "Das hät nöd klappet. Probier s grad nomal.",
+      refused: "Die Antwort cha kei öffentlichi Siite werde.",
+      ask: "Stell de Heidi dini Frag",
+      meaning: "Bedüütig",
+    },
     /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
     guest: {
       title: "Gfallt der das? Mach gratis wiiter.",
@@ -325,6 +334,10 @@ export const gsw: Dictionary = {
       signIn: "Ich ha scho es Konto",
       limit: "Du häsch d Antworte ohni Konto bruucht. Mit emene Gratis-Konto chasch wiiter fröge, und das Gspräch chunnt mit.",
     },
+    /**
+     * The conversation you had before, offered as one row on an empty chat — never
+     * put back over the box you came to type in (see `useRestoreDraft`).
+     */
     earlier: { title: "Dis letschte Gspröch", resume: "Wiiter" },
     placeholder: "Füeg ii, was du becho häsch — oder schriib, was du wotsch säge.",
     composer: "Nachricht a Heidi",
@@ -1000,6 +1013,7 @@ export const gsw: Dictionary = {
       videoEmbed: "YouTube gseht bim Abspile dini IP-Adrässe, wie uf YouTube sälber",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorläse, Uufnahm …) e Zahl — wie vill Aafroge i de letschte Minute. Kei Inhalt, kei Adrässe. Nach eim Tag glöscht, mit dim Konto sofort.",
       guestUsage: "E zuefälligi Kennig imene Cookie, dass Heidi d Gratis-Antworte ohni Konto cha zele: wie vill dä Browser übercho hät, wänn, und wie vill Modellarbet si bruucht händ. Kei Text, kei Adrässe, kei Konto; d Kennig wird nöd mit emene Konto verchnüpft, wo du spöter machsch.",
+      sharedPhrases: "Nur wänn du bi emene Satz uf Teile drucksch und d Vorschau bestätigsch: e öffentlichi Siite, wo alli mit em Link chönd ufmache, mit em Satz, sinere Bedüütig, de Sprach vo de Bedüütig und de Sprach vo de Websiite. Nüt über dich, kein Name, keis Gspräch. Si isch nöd mit dim Konto verchnüpft, drum nimmt s Lösche vom Konto si nöd weg; schriib eus, dänn nämed mir si abe.",
       pilotChecks: "Pro Check: de Bereich, vorher oder nachher, gläse oder ghört, dini Pünkt und wänn. Bim Lose-Check au, weli vo sine zwei Reihe du ghört häsch und wie vill Sätz du zweimal abgspilt häsch, und nur wänn du s Chäschtli aachrüüzt häsch, richtig oder falsch pro Satz. Nie, weli Antwort du gwählt häsch. E Teamleitig gseht dini zwei Ergebnis nur, wänn du din Fortschritt teilsch.",
     },
     place: { device: "Nur uf dim Grät", server: "Uf eusem Server", vendor: "Bi eme Aabieter" },
@@ -1076,6 +1090,7 @@ export const gsw: Dictionary = {
       videoEmbed: "Es iibettets Video abspile",
       requestCounts: "Zähler gäge Missbruuch",
       guestUsage: "Chat ohni Konto: wie vill Antworte",
+      sharedPhrases: "En Satz, wo du als Siite teilt häsch",
       practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
       situationRun: "E aagfangeni Situation, dass du nach em Zuemache chasch wiitermache",
       readingLog: "Weli Text du gläse häsch und wie vill Frage dezue richtig gsi sind",

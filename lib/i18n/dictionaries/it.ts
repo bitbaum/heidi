@@ -290,10 +290,19 @@ export const it: Dictionary = {
     },
     emptyTitle: "Che cosa vuoi capire — o dire?",
     emptyLead: "Incolla un messaggio che hai ricevuto, o chiedi come si dice qualcosa. Oppure tocca un esempio:",
-    /**
-     * The conversation you had before, offered as one row on an empty chat — never
-     * put back over the box you came to type in (see `useRestoreDraft`).
-     */
+    /** A phrase answer as a public page (PRD §11, `lib/domain/share/phrase.ts`): the button, the preview, and the page's one action. */
+    share: {
+      button: "Condividi",
+      title: "Condividi questa frase",
+      lead: "Diventa una pagina pubblica con un link. Ci sono solo la frase e il suo significato: niente su di te o su questa conversazione.",
+      publish: "Pubblica e condividi",
+      cancel: "Annulla",
+      copied: "Link copiato",
+      failed: "Non ha funzionato. Riprova tra poco.",
+      refused: "Questa risposta non può diventare una pagina pubblica.",
+      ask: "Fai la tua domanda a Heidi",
+      meaning: "Significato",
+    },
     /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
     guest: {
       title: "Ti piace? Continua gratis.",
@@ -302,6 +311,10 @@ export const it: Dictionary = {
       signIn: "Ho già un account",
       limit: "Hai usato le risposte senza account. Con un account gratuito continui a fare domande, e questa conversazione viene con te.",
     },
+    /**
+     * The conversation you had before, offered as one row on an empty chat — never
+     * put back over the box you came to type in (see `useRestoreDraft`).
+     */
     earlier: { title: "La tua ultima conversazione", resume: "Riprendi" },
     placeholder: "Incolla quello che hai ricevuto — o scrivi quello che vuoi dire.",
     composer: "Messaggio a Heidi",
@@ -885,6 +898,7 @@ export const it: Dictionary = {
       videoEmbed: "YouTube vede il tuo indirizzo IP durante la riproduzione, come su YouTube stesso",
       requestCounts: "Solo con un account: un numero per funzione (chat, lettura ad alta voce, registrazione …) — quante richieste negli ultimi minuti. Nessun contenuto, nessun indirizzo. Cancellato dopo un giorno, e subito insieme all’account.",
       guestUsage: "Un identificativo casuale in un cookie, perché Heidi possa contare le risposte gratuite senza account: quante ne ha avute questo browser, quando, e quanto lavoro del modello hanno richiesto. Nessun testo, nessun indirizzo, nessun account; l'identificativo non viene collegato a un account che crei più tardi.",
+      sharedPhrases: "Solo se premi Condividi su una frase e confermi l'anteprima: una pagina pubblica che chiunque abbia il link può aprire, con la frase, il suo significato, la lingua del significato e la lingua del sito. Niente su di te, nessun nome, nessuna conversazione. Non è collegata al tuo account, quindi eliminare l'account non la rimuove; scrivici e la togliamo.",
       pilotChecks: "Per ogni verifica: il settore, prima o dopo, letta o ascoltata, il tuo punteggio e quando. Per la verifica d’ascolto anche quale delle sue due serie hai ascoltato e quante frasi hai ascoltato due volte, e solo se hai spuntato la casella, giusto o sbagliato per frase. Mai quale risposta hai scelto. Chi guida un team vede i tuoi due risultati solo se condividi i tuoi progressi.",
     },
     place: { device: "Solo sul tuo dispositivo", server: "Sul nostro server", vendor: "Presso un fornitore" },
@@ -961,6 +975,7 @@ export const it: Dictionary = {
       videoEmbed: "Riproduzione di un video incorporato",
       requestCounts: "Contatori contro gli abusi",
       guestUsage: "Chat senza account: quante risposte",
+      sharedPhrases: "Una frase che hai condiviso come pagina",
       practiceTest: "Un test in corso, per riprenderlo dopo un ricaricamento",
       situationRun: "Una situazione iniziata, per riprenderla dal punto in cui l’hai lasciata",
       readingLog: "Quali testi hai letto e quante risposte giuste alle loro domande",

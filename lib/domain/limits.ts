@@ -128,6 +128,13 @@ export const modelCheck = limit({ limit: 6, windowMs: 5 * 60_000 });
 export const coachReview = limit({ limit: 2, windowMs: DAY_MS });
 
 /**
+ * Public phrase pages made (`/api/share`, SH07): per person, or per address
+ * without an account. A learner shares a phrase now and then; a script
+ * filling our address with pages is what this stops.
+ */
+export const sharePublish = limit({ limit: 10, windowMs: DAY_MS });
+
+/**
  * Dictation that falls back to the server.
  *
  * The browser's own recogniser is free and local; this path is neither. It

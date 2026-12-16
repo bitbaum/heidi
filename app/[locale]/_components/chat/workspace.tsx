@@ -1,6 +1,5 @@
 "use client";
 
-import { shareTarget } from "./share-target";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -89,7 +88,10 @@ export function ChatWorkspace({
   conversationId: opened = null,
   converse = false,
   initialDraft = "",
+  sharePages = false,
 }: {
+  /** Share makes a public phrase page after a preview (`HEIDI_SHARE_PAGES=1`, read by the server page). */
+  sharePages?: boolean;
   /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`useWorkspaceTransport`). */
   converse?: boolean;
   initialDraft?: string;
@@ -278,8 +280,10 @@ export function ChatWorkspace({
               </>
             );
           },
-          // The explanation and a link to Heidi, from the person's own phone (`shareTarget`).
-          share: shareTarget(locale),
+          // No Share in the row under every answer: it shared ANY answer, a
+          // received letter's explanation included. Share sits on the dialect
+          // line, and only where the answer is a phrase (`SharePhrase`).
+          share: false,
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
@@ -311,6 +315,7 @@ export function ChatWorkspace({
                   scenesT={dict.situations.scenes}
                   onMove={(say) => send(say)}
                   locale={locale}
+                  sharePages={sharePages}
                 />
                 {/* A visitor's last answer without an account: one card, one button (`chat/guest.ts`). */}
                 {m.guestDone && !signedIn && <GuestPrompt t={t.guest} locale={locale} />}

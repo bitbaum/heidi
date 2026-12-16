@@ -1004,6 +1004,27 @@ export const guestUsage = pgTable(
 );
 
 /**
+ * Public phrase pages (`lib/domain/share/store.ts`, PRD §11): a phrase Heidi
+ * gave, its meaning in one language, the site language it was shared from.
+ * Nothing about who shared it (SH06). `status` is `published` until a page is
+ * taken down (SH07). One row per phrase key (SH03).
+ */
+export const sharedPhrases = pgTable(
+  "shared_phrases",
+  {
+    slug: text("slug").primaryKey(),
+    phraseKey: text("phrase_key").notNull(),
+    phrase: text("phrase").notNull(),
+    meaning: text("meaning").notNull(),
+    meaningLang: text("meaning_lang").notNull(),
+    locale: text("locale").notNull(),
+    status: text("status").notNull().default("published"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("shared_phrases_key_idx").on(t.phraseKey)],
+);
+
+/**
  * What a native speaker said about a line of a situation.
  *
  * WHY. On 2026-11-28 none of the 793 lines of the situations had been read

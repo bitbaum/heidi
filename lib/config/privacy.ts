@@ -502,6 +502,15 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Only when somebody presses Share on a phrase and confirms the preview
+    // (`lib/domain/share/`, off unless HEIDI_SHARE_PAGES=1): a public page.
+    id: "sharedPhrases",
+    place: "server",
+    where: "shared_phrases · /sag/",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
     // Signed in only, and only when they pick a language (or sign in from a
     // page that is not German): the locale, under the account, so the next
     // device they sign in on starts from it.

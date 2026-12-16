@@ -4,6 +4,7 @@ import { auth, authEnabled } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { explanationsInLabels } from "@/lib/i18n/explained-in-labels";
+import { sharePagesOn } from "@/lib/domain/share/phrase";
 import { ChatWorkspace } from "../_components/chat/workspace";
 import { SignInToKeep } from "./sign-in-to-keep";
 import { PassWelcome } from "./pass-welcome";
@@ -50,6 +51,7 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
       <PassWelcome message={fill(dict.plans.welcome, { date: formatDate(entitlement.expiresAt, locale) })} dismiss={dict.plans.dismiss} />
     )}
     <ChatWorkspace
+      sharePages={sharePagesOn()}
       // A different conversation is a different component: `key` resets the
       // draft seed, the composer and the transport in one move, which an
       // effect synchronising four pieces of state could only approximate.

@@ -329,10 +329,19 @@ export const de = {
     },
     emptyTitle: "Was möchtest du verstehen — oder sagen?",
     emptyLead: "Füg eine Nachricht ein, die du bekommen hast, oder frag, wie man etwas sagt. Oder tipp auf ein Beispiel:",
-    /**
-     * The conversation you had before, offered as one row on an empty chat — never
-     * put back over the box you came to type in (see `useRestoreDraft`).
-     */
+    /** A phrase answer as a public page (PRD §11, `lib/domain/share/phrase.ts`): the button, the preview, and the page's one action. */
+    share: {
+      button: "Teilen",
+      title: "Diesen Satz teilen",
+      lead: "Daraus wird eine öffentliche Seite mit Link. Darauf stehen nur der Satz und seine Bedeutung: nichts über dich oder dieses Gespräch.",
+      publish: "Veröffentlichen und teilen",
+      cancel: "Abbrechen",
+      copied: "Link kopiert",
+      failed: "Das hat nicht geklappt. Versuch es gleich nochmals.",
+      refused: "Diese Antwort kann keine öffentliche Seite werden.",
+      ask: "Stell Heidi deine Frage",
+      meaning: "Bedeutung",
+    },
     /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
     guest: {
       title: "Gefällt dir das? Mach kostenlos weiter.",
@@ -341,6 +350,10 @@ export const de = {
       signIn: "Ich habe schon ein Konto",
       limit: "Du hast die Antworten ohne Konto aufgebraucht. Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
     },
+    /**
+     * The conversation you had before, offered as one row on an empty chat — never
+     * put back over the box you came to type in (see `useRestoreDraft`).
+     */
     earlier: { title: "Dein letztes Gespräch", resume: "Weiter" },
     placeholder: "Füg ein, was du bekommen hast — oder schreib, was du sagen möchtest.",
     composer: "Nachricht an Heidi",
@@ -948,6 +961,7 @@ export const de = {
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
       guestUsage: "Eine zufällige Kennung in einem Cookie, damit Heidi die kostenlosen Antworten ohne Konto zählen kann: wie viele dieser Browser bekommen hat, wann, und wie viel Modellarbeit sie gebraucht haben. Kein Text, keine Adresse, kein Konto; die Kennung wird nicht mit einem Konto verknüpft, das du später erstellst.",
+      sharedPhrases: "Nur wenn du bei einem Satz auf Teilen drückst und die Vorschau bestätigst: eine öffentliche Seite, die alle mit dem Link öffnen können, mit dem Satz, seiner Bedeutung, der Sprache der Bedeutung und der Sprache der Website. Nichts über dich, kein Name, kein Gespräch. Die Seite ist nicht mit deinem Konto verknüpft und bleibt darum stehen, wenn du dein Konto löschst; schreib uns, dann nehmen wir die Seite herunter.",
       pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
     place: { device: "Nur auf deinem Gerät", server: "Auf unserem Server", vendor: "Bei einem Anbieter" },
@@ -1024,6 +1038,7 @@ export const de = {
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
       guestUsage: "Chat ohne Konto: wie viele Antworten",
+      sharedPhrases: "Ein Satz, den du als Seite geteilt hast",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
       readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",
