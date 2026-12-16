@@ -22,6 +22,15 @@ const A2 = at("A2");
 export const FR_CH_RELOCATION_SCENES: readonly Situation[] = [
   {
     id: "municipality",
+    words: {
+      en: { title: "At the commune", scene: "Everybody who moves to Romandie registers at the commune in the first weeks: an appointment, passport, lease, address, a form and a signature." },
+      de: { title: "Auf der Gemeinde (commune)", scene: "Wer in die Romandie zieht, meldet sich in den ersten Wochen bei der commune an: Termin, Pass, Mietvertrag, Adresse, ein Formular und eine Unterschrift." },
+      gsw: { title: "Uf de Gmeind (commune)", scene: "Wer i d Romandie zieht, meldet sich i de erschte Wuche bi de commune aa: Termin, Pass, Mietvertrag, Adrässe, es Formular und e Unterschrift." },
+      fr: { title: "À la commune", scene: "Quand tu t’installes en Suisse romande, tu t’annonces à la commune dans les premières semaines : rendez-vous, passeport, bail, adresse, un formulaire et une signature." },
+      it: { title: "Al comune (commune)", scene: "Chi si trasferisce in Romandia si annuncia al comune nelle prime settimane: appuntamento, passaporto, contratto d’affitto, indirizzo, un modulo e una firma." },
+      rm: { title: "Tar la vischnanca (commune)", scene: "Tgi che sa transferescha en la Romandia s’annunzia en las emprimas emnas tar la vischnanca: termin, pass, contract da locaziun, adressa, in formular ed ina suttascripziun." },
+      ru: { title: "В коммуне (commune)", scene: "Кто переезжает в Романдию, в первые недели регистрируется в коммуне: запись, паспорт, договор аренды, адрес, анкета и подпись." },
+    },
     reasons: ["moving"],
     phrases: [
       A1.hear("Bonjour, vous avez rendez-vous ?", "Hello, do you have an appointment?"),
