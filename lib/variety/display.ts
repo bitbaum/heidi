@@ -1,4 +1,5 @@
 import { VARIETY } from "./active.ts";
+import type { VarietyPack } from "./pack.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
@@ -315,128 +316,133 @@ export type DisplayVariety = {
  * `k → ch`. Those read correctly in every locale because they are not in any
  * locale — which is exactly why they are the safe half.
  */
-export const DISPLAY: DisplayVariety = {
-  tag: VARIETY.tag,
-  dir: writingDirectionOf(VARIETY),
-  frontDoor: frontDoor(VARIETY),
-  endonym: VARIETY.endonym,
-  bridgeTag: bridgeLanguageTag(VARIETY),
-  ...(bridgeGrammar(VARIETY) ? { bridgeGrammar: bridgeGrammar(VARIETY) } : {}),
-  family: VARIETY.family
-    ? {
-
-        endonym: VARIETY.family.endonym,
-        planned: VARIETY.family.planned,
-        atlas: VARIETY.family.atlas,
-      }
-    : undefined,
-  rules: VARIETY.rules.map((rule) => ({
-    label: ruleLabel(rule),
-    severity: rule.severity,
-    origin: rule.origin,
-    suggest: rule.suggest,
-  })),
-  correspondences: VARIETY.correspondences.map((c) => ({
-    bridge: c.bridge,
-    target: c.target,
-    rule: c.rule,
-  })),
-  grammar: (VARIETY.grammar ?? []).map((t) => ({
-    id: t.id,
-    band: t.band,
-    examples: t.examples.map((e) => ({ target: e.target, bridge: e.bridge })),
-  })),
-  vocabulary: (VARIETY.vocabulary ?? []).map((w) => ({
-    target: w.target,
-    bridge: w.bridge,
-    group: w.group,
-    ...(w.article ? { article: w.article } : {}),
-    ...(w.mistakenFor ? { mistakenFor: w.mistakenFor } : {}),
-    ...(w.register ? { register: w.register } : {}),
-    ...(wordClassOf(w) ? { wordClass: wordClassOf(w) } : {}),
-    ...(w.forms?.length ? { forms: w.forms.map((f) => ({ label: f.label, target: f.target, bridge: f.bridge })) } : {}),
-    ...(w.example ? { example: { target: w.example.target, bridge: w.example.bridge } } : {}),
-    ...(w.source ? { source: w.source } : {}),
-  })),
-  vocabularySources: VARIETY.vocabularySources ?? [],
-  senses: Object.fromEntries(
-    Object.entries(VARIETY.homographOther ?? {}).flatMap(([word, other]) => {
-      const cues = VARIETY.homographs?.[word];
-      return cues ? [[word, { cues, other: other.means, otherCues: other.cues }]] : [];
-    }),
-  ),
-  kin: Object.fromEntries(
-    Object.entries(VARIETY.kin?.words ?? {}).map(([target, by]) => [
-      target,
-      Object.fromEntries(Object.entries(by).map(([tag, k]) => [tag, { word: k.word, ...(k.misleads ? { misleads: k.misleads } : {}) }])),
-    ]),
-  ),
-  kinLanguages: [...new Set(Object.values(VARIETY.kin?.words ?? {}).flatMap((by) => Object.keys(by)))],
-  areas: areasOf(VARIETY).map((area) => ({
-    id: area.id,
-    endonym: area.endonym,
-    cantons: area.cantons,
-    ...(area.country ? { country: area.country } : {}),
-    town: area.town,
-    place: { lon: area.place.lon, lat: area.place.lat },
-    marks: marksFor(VARIETY, area),
-    sources: sourcesFor(VARIETY, area),
-    taught: isTaught(VARIETY, area),
-    ...(area.group ? { group: area.group } : {}),
-  })),
-  dialectGroups: (VARIETY.family?.dialectGroups ?? []).map((g) => ({
-    id: g.id,
-    sources: g.sources,
-    ...(g.diagnostic
+export function displayOf(pack: VarietyPack): DisplayVariety {
+  return {
+    tag: pack.tag,
+    dir: writingDirectionOf(pack),
+    frontDoor: frontDoor(pack),
+    endonym: pack.endonym,
+    bridgeTag: bridgeLanguageTag(pack),
+    ...(bridgeGrammar(pack) ? { bridgeGrammar: bridgeGrammar(pack) } : {}),
+    family: pack.family
       ? {
-          diagnostic: {
-            inside: g.diagnostic.inside,
-            outside: g.diagnostic.outside,
-            standard: g.diagnostic.standard,
-          },
+
+          endonym: pack.family.endonym,
+          planned: pack.family.planned,
+          atlas: pack.family.atlas,
         }
-      : {}),
-  })),
-  orthography: { convention: VARIETY.orthography.convention },
-  spelling: spellingOf(VARIETY),
-  yardstick: yardstickOf(VARIETY),
-  vocabularyGroups: VARIETY.vocabularyGroups ?? [],
-  capabilities: {
-    asr: VARIETY.capabilities.recognition.available,
-    tts: VARIETY.capabilities.tts,
-    licensedAudio: VARIETY.capabilities.licensedAudio,
-  },
-  speech: {
-    measures: verdicts({
-      recognition: VARIETY.capabilities.recognition,
-      bridgeRecognition: VARIETY.capabilities.bridgeRecognition,
-      grammarCode: VARIETY.speech.grammarCode,
-      bridgeGrammarCode: VARIETY.speech.bridgeGrammarCode,
-    }),
-    wer: {
-      target: VARIETY.capabilities.recognition.wer,
-      bridge: VARIETY.capabilities.bridgeRecognition?.wer,
+      : undefined,
+    rules: pack.rules.map((rule) => ({
+      label: ruleLabel(rule),
+      severity: rule.severity,
+      origin: rule.origin,
+      suggest: rule.suggest,
+    })),
+    correspondences: pack.correspondences.map((c) => ({
+      bridge: c.bridge,
+      target: c.target,
+      rule: c.rule,
+    })),
+    grammar: (pack.grammar ?? []).map((t) => ({
+      id: t.id,
+      band: t.band,
+      examples: t.examples.map((e) => ({ target: e.target, bridge: e.bridge })),
+    })),
+    vocabulary: (pack.vocabulary ?? []).map((w) => ({
+      target: w.target,
+      bridge: w.bridge,
+      group: w.group,
+      ...(w.article ? { article: w.article } : {}),
+      ...(w.mistakenFor ? { mistakenFor: w.mistakenFor } : {}),
+      ...(w.register ? { register: w.register } : {}),
+      ...(wordClassOf(w) ? { wordClass: wordClassOf(w) } : {}),
+      ...(w.forms?.length ? { forms: w.forms.map((f) => ({ label: f.label, target: f.target, bridge: f.bridge })) } : {}),
+      ...(w.example ? { example: { target: w.example.target, bridge: w.example.bridge } } : {}),
+      ...(w.source ? { source: w.source } : {}),
+    })),
+    vocabularySources: pack.vocabularySources ?? [],
+    senses: Object.fromEntries(
+      Object.entries(pack.homographOther ?? {}).flatMap(([word, other]) => {
+        const cues = pack.homographs?.[word];
+        return cues ? [[word, { cues, other: other.means, otherCues: other.cues }]] : [];
+      }),
+    ),
+    kin: Object.fromEntries(
+      Object.entries(pack.kin?.words ?? {}).map(([target, by]) => [
+        target,
+        Object.fromEntries(Object.entries(by).map(([tag, k]) => [tag, { word: k.word, ...(k.misleads ? { misleads: k.misleads } : {}) }])),
+      ]),
+    ),
+    kinLanguages: [...new Set(Object.values(pack.kin?.words ?? {}).flatMap((by) => Object.keys(by)))],
+    areas: areasOf(pack).map((area) => ({
+      id: area.id,
+      endonym: area.endonym,
+      cantons: area.cantons,
+      ...(area.country ? { country: area.country } : {}),
+      town: area.town,
+      place: { lon: area.place.lon, lat: area.place.lat },
+      marks: marksFor(pack, area),
+      sources: sourcesFor(pack, area),
+      taught: isTaught(pack, area),
+      ...(area.group ? { group: area.group } : {}),
+    })),
+    dialectGroups: (pack.family?.dialectGroups ?? []).map((g) => ({
+      id: g.id,
+      sources: g.sources,
+      ...(g.diagnostic
+        ? {
+            diagnostic: {
+              inside: g.diagnostic.inside,
+              outside: g.diagnostic.outside,
+              standard: g.diagnostic.standard,
+            },
+          }
+        : {}),
+    })),
+    orthography: { convention: pack.orthography.convention },
+    spelling: spellingOf(pack),
+    yardstick: yardstickOf(pack),
+    vocabularyGroups: pack.vocabularyGroups ?? [],
+    capabilities: {
+      asr: pack.capabilities.recognition.available,
+      tts: pack.capabilities.tts,
+      licensedAudio: pack.capabilities.licensedAudio,
     },
-    formMaxWer: FORM_JUDGEMENT_MAX_WER,
-  },
-  speechRule: {
-    vowels: VARIETY.speech.vowels,
-    adjacentVowelsMerge: VARIETY.speech.adjacentVowelsMerge,
-  },
-  fillers: VARIETY.speech.fillers,
-  practice: spokenVarieties(VARIETY).map((v) => ({
-    id: v.id,
-    name: v.name,
-    tag: v.tag,
-    transcribable: v.transcribable,
-    // The CODE is a vendor string and belongs in the route; a page only ever
-    // needs to know whether the row exists.
-    grammar: v.grammarCode !== null,
-  })),
-  showcase: VARIETY.showcase ? { line: VARIETY.showcase.line } : undefined,
-  caught: (VARIETY.caught ?? []).map((from) => ({ from, to: repairLine(from, VARIETY).line })).filter((pair) => pair.to !== pair.from),
-  reviewInvitations: VARIETY.reviewInvitations ?? [],
-};
+    speech: {
+      measures: verdicts({
+        recognition: pack.capabilities.recognition,
+        bridgeRecognition: pack.capabilities.bridgeRecognition,
+        grammarCode: pack.speech.grammarCode,
+        bridgeGrammarCode: pack.speech.bridgeGrammarCode,
+      }),
+      wer: {
+        target: pack.capabilities.recognition.wer,
+        bridge: pack.capabilities.bridgeRecognition?.wer,
+      },
+      formMaxWer: FORM_JUDGEMENT_MAX_WER,
+    },
+    speechRule: {
+      vowels: pack.speech.vowels,
+      adjacentVowelsMerge: pack.speech.adjacentVowelsMerge,
+    },
+    fillers: pack.speech.fillers,
+    practice: spokenVarieties(pack).map((v) => ({
+      id: v.id,
+      name: v.name,
+      tag: v.tag,
+      transcribable: v.transcribable,
+      // The CODE is a vendor string and belongs in the route; a page only ever
+      // needs to know whether the row exists.
+      grammar: v.grammarCode !== null,
+    })),
+    showcase: pack.showcase ? { line: pack.showcase.line } : undefined,
+    caught: (pack.caught ?? []).map((from) => ({ from, to: repairLine(from, pack).line })).filter((pair) => pair.to !== pair.from),
+    reviewInvitations: pack.reviewInvitations ?? [],
+  };
+}
+
+/** The course this build teaches, projected (`displayOf`). */
+export const DISPLAY: DisplayVariety = displayOf(VARIETY);
 
 
 /**
