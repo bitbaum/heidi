@@ -361,7 +361,8 @@ describe("the guided run of one situation", () => {
 
   test("the same question the other way round: the meaning among its near misses, recorded against the same item", () => {
     const picks = RUN_SCENES.flatMap((scene) => partPlans(scene).flatMap((plan) => plan.steps.map((step) => ({ scene, step })))).filter(({ step }) => step.kind === "follow" && step.pick);
-    assert.ok(picks.length >= 5, `${picks.length} picks`);
+    // Fewer since 2026-12-16: no «hier» -> «dort» miss (Zurich «da» is either), and no pick a reader solves by shared words.
+    assert.ok(picks.length >= 2, `${picks.length} picks`);
     for (const { scene, step } of picks) {
       assert.ok(step.kind === "follow" && step.pick && step.question?.kind === "verify");
       const n = step.pick.options.length;

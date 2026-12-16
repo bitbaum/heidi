@@ -2782,7 +2782,7 @@ export const fr: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Difficulté", easy: "Facile", medium: "Moyen", hard: "Difficile" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi choisit comment tu réponds à chaque question : d’abord tu la reconnais, puis tu la construis avec des étiquettes de mots, puis tu l’écris toi-même. Chaque question indique sa difficulté ; un thème n’est acquis qu’une fois réussi en « Difficile ».",
+    ladderHint: "Heidi choisit comment tu réponds à chaque question : d’abord tu la reconnais, puis tu la construis avec des étiquettes de mots, puis tu l’écris toi-même. Un thème n’est acquis qu’une fois réussi en « Difficile ».",
     fresh: {
       difficultyTitle: "Quelle difficulté ?",
       easier: "Plus facile",

@@ -2791,7 +2791,7 @@ export const ru: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Сложность", easy: "Лёгкий", medium: "Средний", hard: "Трудный" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi сама выбирает, как ты отвечаешь: сначала узнаёшь, потом собираешь из слов, потом пишешь сам. У каждого вопроса видна его сложность; тема освоена, только когда ты справляешься на уровне «Трудный».",
+    ladderHint: "Heidi сама выбирает, как ты отвечаешь: сначала узнаёшь, потом собираешь из слов, потом пишешь сам. Тема освоена, только когда ты справляешься на уровне «Трудный».",
     fresh: {
       difficultyTitle: "Насколько трудно?",
       easier: "Легче",
