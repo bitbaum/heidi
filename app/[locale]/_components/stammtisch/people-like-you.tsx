@@ -8,7 +8,10 @@ import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import { plural } from "@/lib/i18n/plural";
 import type { Locale } from "@/lib/i18n/locales";
-import { shareFromProfile, type Suggestions } from "@/lib/domain/stammtisch/match";
+import { shareFromProfile, tablesByTopic, type Suggestions } from "@/lib/domain/stammtisch/match";
+import type { Interest } from "@/lib/listening/interests";
+import type { DebatePrompt } from "@/lib/domain/debate/cards";
+import { TopicTables } from "./topic-tables";
 import { profileStore } from "../profile/profile-store";
 import { send } from "./api";
 
@@ -22,7 +25,21 @@ import { send } from "./api";
  * the suggestions are asked for. With the switch off, one line says what
  * turning it on would do and where; nothing is sent but «off».
  */
-export function PeopleLikeYou({ t, locale, names }: { t: Dictionary["stammtisch"]["meet"]; locale: Locale; names: Dictionary["profile"]["interests"]["options"] }) {
+export function PeopleLikeYou({
+  t,
+  locale,
+  names,
+  prompts = {},
+  lang = "",
+}: {
+  t: Dictionary["stammtisch"]["meet"];
+  locale: Locale;
+  names: Dictionary["profile"]["interests"]["options"];
+  /** A prompt card per topic (I02): a debate card of the course, from the page. */
+  prompts?: Partial<Record<Interest, DebatePrompt>>;
+  /** The course's language tag, for the prompt lines. */
+  lang?: string;
+}) {
   const ready = useStorageReady();
   const record = useBrowserStore(profileStore);
   const share = shareFromProfile(record);
@@ -52,6 +69,8 @@ export function PeopleLikeYou({ t, locale, names }: { t: Dictionary["stammtisch"
         <h2 id="st-meet" className="mb-1 font-heading text-xl font-semibold text-fg-primary">{t.title}</h2>
         <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.off}</p>
         <Link href={profile} className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{t.turnOn} →</Link>
+        {/* Nothing is shared while off, and nobody is suggested; the solo version of each topic is still there. */}
+        <TopicTables t={t.topics} locale={locale} names={names} topics={tablesByTopic(record?.interests ?? [], null)} prompts={prompts} lang={lang} />
       </section>
     );
   }
@@ -83,19 +102,10 @@ export function PeopleLikeYou({ t, locale, names }: { t: Dictionary["stammtisch"
               </li>
             ))}
           </ul>
-          {got.tables.length > 0 && (
-            <ul className="mb-0 mt-3 flex flex-wrap gap-2 p-0">
-              {got.tables.map((table) => (
-                <li key={table.id}>
-                  <Link href={href(locale, `stammtisch/${table.id}`)} className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-raised">
-                    {fill(t.join, { topics: table.shared.map((i) => names[i]).join(", ") })}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
         </>
       )}
+      {/* I02: the tables grouped by topic, each with a prompt card, and the solo version with Heidi. */}
+      <TopicTables t={t.topics} locale={locale} names={names} topics={tablesByTopic(share.interests, got)} prompts={prompts} lang={lang} />
       <p className="mb-0 mt-3 text-sm text-fg-muted">{t.privacy}</p>
     </section>
   );
