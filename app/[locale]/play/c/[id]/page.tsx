@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { run } from "@/lib/db/run";
-import { activeGuided } from "@/lib/variety/guided";
-import { parseSubject } from "@/lib/domain/play/subject";
+import { parseSubject, scopeOf } from "@/lib/domain/play/subject";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { LessonRolePlay } from "../../../_components/profile/lesson-role-play";
 import { isChallengeId } from "@/lib/domain/play/challenge";
 import { challengeBoard, challengeToPlay } from "@/lib/domain/play/service";
@@ -22,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   // A link passed between people, not a page to find.
   return pageMetadata(raw, null, { title: dict.play.challengeTitle, description: dict.play.challengeLead, noindex: true });
 }
@@ -52,7 +51,7 @@ export default async function ChallengePage({
   // `?solo=1`: a round from «Play now» (`solo-start.tsx`), straight to the first question.
   const solo = (await searchParams).solo === "1";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.play;
   const { challenge, board } = await load(id);
 
@@ -73,8 +72,9 @@ export default async function ChallengePage({
   }
 
   const subject = subjectLabel(dict, challenge.subject);
+  const course = await pageCourseData();
   const topic = parseSubject(challenge.subject);
-  const rolePlay = topic?.kind === "scene" ? activeGuided().rolePlays[topic.id] : undefined;
+  const rolePlay = topic?.kind === "scene" ? course.guided.rolePlays[topic.id] : undefined;
   return (
     <Shell>
       <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(solo ? t.front.soloOn : t.challengeOn, { subject })} />
@@ -90,6 +90,7 @@ export default async function ChallengePage({
           t={t}
           lt={dict.learning.play}
           subjectKey={challenge.subject}
+          ownScope={topic ? scopeOf(topic, course) : undefined}
           format={challenge.format}
           micT={dict.chat}
           locale={locale}

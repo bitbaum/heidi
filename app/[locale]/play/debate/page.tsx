@@ -45,7 +45,8 @@ export default async function DebatePage({
     <Shell>
       <PageHeader eyebrow={dict.play.front.title} title={t.title} lead={t.lead} />
       <div className="max-w-2xl pb-12">
-        <DebateRound
+        {/* A course without debate cards (`PackContent.debates`) has no round: only the way back. */}
+        {deck.cards.length > 0 && <DebateRound
           deck={deck}
           topics={topics}
           topicLabels={dict.profile.interests.options}
@@ -55,7 +56,7 @@ export default async function DebatePage({
           t={t}
           micT={dict.chat}
           locale={locale}
-        />
+        />}
         <nav aria-label={dict.play.front.moreTitle} className="mt-10 flex flex-wrap gap-x-6 gap-y-2">
           <Link href={href(locale, "play")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
             {dict.play.front.title}
