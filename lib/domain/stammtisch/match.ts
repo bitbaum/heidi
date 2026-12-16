@@ -92,3 +92,24 @@ export function suggestionsFor(me: Share, candidates: readonly Candidate[]): Sug
       .filter((x) => x.people > 0),
   };
 }
+
+/**
+ * TABLES BY TOPIC (I02): the suggestions grouped under each of the asking
+ * person's interests, in the profile's order. A topic lists the tables where
+ * somebody who shares it sits, and how many opted-in people share it. A topic
+ * nobody else shares is still listed, with no tables: the page offers the
+ * solo version with Heidi there, so no topic is a dead end.
+ */
+export type TopicTable = { interest: Interest; people: number; atTables: number; tables: SuggestedTable[] };
+
+export function tablesByTopic(mine: readonly Interest[], got: Suggestions | null): TopicTable[] {
+  return INTERESTS.filter((interest) => mine.includes(interest)).map((interest) => {
+    const count = got?.counts.find((c) => c.interest === interest);
+    return {
+      interest,
+      people: count?.people ?? 0,
+      atTables: count?.atTables ?? 0,
+      tables: (got?.tables ?? []).filter((table) => table.shared.includes(interest)),
+    };
+  });
+}

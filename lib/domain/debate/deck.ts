@@ -2,7 +2,7 @@ import { ACTIVE_COURSE } from "../../course/registry.ts";
 import { courseData, type CourseData } from "../../course/data.ts";
 import { contentFor } from "../../variety/content.ts";
 import { INTERESTS, type Interest } from "../../listening/interests.ts";
-import { EMPTY_DECK, promptsOfDay, type DebateDeck, type DebateLine } from "./cards.ts";
+import { EMPTY_DECK, promptsOfDay, type DebateDeck, type DebatePrompt } from "./cards.ts";
 
 /**
  * A course's debate deck, read from its pack's content through the course's
@@ -15,6 +15,6 @@ export function debateDeck(data: CourseData = courseData(ACTIVE_COURSE.id)): Deb
 }
 
 /** Today's prompt card per topic (`promptsOfDay`), counted in UTC days. */
-export function promptsToday(deck: DebateDeck, now: number = Date.now()): Partial<Record<Interest, DebateLine>> {
+export function promptsToday(deck: DebateDeck, now: number = Date.now()): Partial<Record<Interest, DebatePrompt>> {
   return promptsOfDay(deck, INTERESTS, Math.floor(now / 86_400_000));
 }

@@ -36,7 +36,9 @@ export default async function DebatePage({
   const data = await pageCourseData();
   const deck = debateDeck(data);
   const topics = deckTopics(deck, INTERESTS);
-  const asked = (await searchParams).topic;
+  const query = await searchParams;
+  const asked = query.topic;
+  const initialCard = typeof query.card === "string" && deck.cards.some((c) => c.id === query.card) ? query.card : null;
   const initialTopic = typeof asked === "string" && (topics as readonly string[]).includes(asked) ? (asked as Interest) : null;
 
   return (
@@ -48,6 +50,7 @@ export default async function DebatePage({
           topics={topics}
           topicLabels={dict.profile.interests.options}
           initialTopic={initialTopic}
+          initialCard={initialCard}
           lang={data.display.tag}
           t={t}
           micT={dict.chat}

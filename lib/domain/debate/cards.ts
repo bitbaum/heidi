@@ -83,11 +83,14 @@ export function composeAnswer(opener: string | null, reason: string | null): str
  * shows as its prompt card. The same for everybody on a day, a different card
  * the next, going round the topic's cards.
  */
-export function promptsOfDay(deck: DebateDeck, order: readonly Interest[], day: number): Partial<Record<Interest, DebateLine>> {
-  const out: Partial<Record<Interest, DebateLine>> = {};
+export type DebatePrompt = DebateLine & { /** The card it is the statement of, so «with Heidi» opens that card. */ card: string };
+
+export function promptsOfDay(deck: DebateDeck, order: readonly Interest[], day: number): Partial<Record<Interest, DebatePrompt>> {
+  const out: Partial<Record<Interest, DebatePrompt>> = {};
   for (const topic of order) {
     const cards = cardsOn(deck, topic);
-    if (cards.length > 0) out[topic] = cards[((day % cards.length) + cards.length) % cards.length]!.statement;
+    const card = cards[((day % cards.length) + cards.length) % cards.length];
+    if (card) out[topic] = { ...card.statement, card: card.id };
   }
   return out;
 }

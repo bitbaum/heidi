@@ -33,6 +33,7 @@ export function DebateRound({
   topics,
   topicLabels,
   initialTopic,
+  initialCard = null,
   lang,
   t,
   micT,
@@ -44,6 +45,8 @@ export function DebateRound({
   topicLabels: Readonly<Record<string, string>>;
   /** From `?topic=`; else the learner's first interest with cards, else every card. */
   initialTopic: Interest | null;
+  /** From `?card=`: the Stammtisch's prompt card, opened first. */
+  initialCard?: string | null;
   /** The course's language tag, for the lines in it. */
   lang: string;
   t: Dictionary["play"]["debate"];
@@ -54,7 +57,7 @@ export function DebateRound({
   const [chosenTopic, setTopic] = useState<Interest | null | undefined>(undefined);
   const topic = chosenTopic !== undefined ? chosenTopic : (initialTopic ?? topics.find((x) => interests.includes(x)) ?? null);
   const cards = cardsOn(deck, topic);
-  const [cardId, setCardId] = useState<string | null>(null);
+  const [cardId, setCardId] = useState<string | null>(initialCard);
   const card = cards.find((c) => c.id === cardId) ?? cards[0];
   const [stage, setStage] = useState<Stage>({ kind: "pick" });
   const [opener, setOpener] = useState<string | null>(null);
