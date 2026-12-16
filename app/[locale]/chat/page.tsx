@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { auth, authEnabled } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { explanationsInLabels } from "@/lib/i18n/explained-in-labels";
 import { ChatWorkspace } from "../_components/chat/workspace";
 import { SignInToKeep } from "./sign-in-to-keep";
 import { PassWelcome } from "./pass-welcome";
@@ -61,6 +62,7 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
       key={randomUUID()}
       locale={locale}
       dict={dict}
+      explanationsIn={explanationsInLabels()}
       signedIn={signedIn}
       // «Talk with Heidi», the entry on Home: a conversation at the learner's level (`conversePrompt`).
       converse={talk === "1" || Boolean(initialDraft)}
