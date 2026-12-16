@@ -11,6 +11,7 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { situationKit } from "../_components/situations/situation-kit";
 import { Lobby } from "../_components/stammtisch/lobby";
 import { SignInGate } from "./gate";
+import { pageCourseData } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function StammtischPage({ params }: { params: Promise<{ loc
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.stammtisch;
-  const kit = situationKit(locale);
+  const kit = situationKit(locale, await pageCourseData());
   const signedIn = dbConfigured() ? await currentName() : null;
 
   return (

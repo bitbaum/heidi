@@ -1,7 +1,6 @@
 import { getDictionary, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { OUTLINES } from "@/lib/domain/situations/scenes";
-import { DISPLAY } from "@/lib/variety/display";
+import type { CourseData } from "@/lib/course/data";
 import { courseOf } from "@/lib/domain/progress/course";
 import { shortName, type Course } from "@/lib/domain/progress/knowledge";
 
@@ -28,9 +27,9 @@ export type KnowledgeKit = {
  * sends them; the personal page's card, which shows only the next step, does
  * not need them (the step is read from the learner model alone, `plan.ts`).
  */
-export function knowledgeKit(locale: Locale, { ids = false }: { ids?: boolean } = {}): KnowledgeKit {
+export function knowledgeKit(locale: Locale, data: CourseData, { ids = false }: { ids?: boolean } = {}): KnowledgeKit {
   const dict = getDictionary(locale);
-  const course = courseOf(OUTLINES, { ids });
+  const course = courseOf(data.outlines, { ids }, data.bank.items, { domains: data.domains, display: data.display, practisable: data.pool.practisable });
   const scenes = dict.situations.scenes as Record<string, { title: string } | undefined>;
   const topics = dict.grammar.topics as Record<string, { title: string } | undefined>;
   const groups = dict.vocabulary.groups as Record<string, string | undefined>;
@@ -49,5 +48,5 @@ export function knowledgeKit(locale: Locale, { ids = false }: { ids?: boolean } 
       area.kind === "grammar" ? dict.knowledge.areas.grammar : area.kind === "words" ? dict.knowledge.areas.words : (domains[area.id]?.title ?? area.id);
   }
 
-  return { locale, course, names, areas, tag: DISPLAY.tag, t: dict.knowledge };
+  return { locale, course, names, areas, tag: data.display.tag, t: dict.knowledge };
 }

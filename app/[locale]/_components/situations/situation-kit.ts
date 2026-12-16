@@ -1,9 +1,8 @@
 import { getDictionary, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { OUTLINES } from "@/lib/domain/situations/scenes";
+import type { CourseData } from "@/lib/course/data";
 import type { SceneOutline } from "@/lib/domain/situations/scene";
 import { sceneLookup } from "@/lib/domain/warmup/run";
-import { DOMAINS, SCENES } from "@/lib/situations/display";
 import { WARMUP_ITEMS } from "../../warmup/items";
 
 /**
@@ -23,7 +22,8 @@ export type SituationKit = {
   t: Dictionary["situationRun"];
 };
 
-export function situationKit(locale: Locale): SituationKit {
+export function situationKit(locale: Locale, data: CourseData): SituationKit {
+  const { outlines: OUTLINES, scenes: SCENES, domains: DOMAINS } = data;
   const dict = getDictionary(locale);
   const words = dict.situations;
   const sceneOf = sceneLookup(WARMUP_ITEMS);

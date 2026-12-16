@@ -22,6 +22,7 @@ import { TogetherSection } from "./_components/home/together-section";
 import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
 import { SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { pageCourseData } from "@/lib/course/request";
 
 /**
  * The tool is the page. Not a marketing page with the product behind a button:
@@ -123,7 +124,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         lead={t.sub}
         position="35% 50%"
       >
-        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale, await pageCourseData())} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
         {/* «Talk with Heidi» for somebody who has been here before: their next
             step is the button above, and the conversation is the line under
             it. Drawn only beside `WelcomeBack` (the first-visit block below

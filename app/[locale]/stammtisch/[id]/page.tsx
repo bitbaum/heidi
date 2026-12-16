@@ -13,6 +13,7 @@ import { situationKit } from "../../_components/situations/situation-kit";
 import { Table } from "../../_components/stammtisch/table";
 import { dialectName } from "../../_components/stammtisch/exchange/names";
 import { SignInGate } from "../gate";
+import { pageCourseData } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function TablePage({ params }: { params: Promise<{ locale: 
       <PageHeader eyebrow={dict.play.title} title={dict.stammtisch.title} />
       <div className="pb-12">
         {signedIn ? (
-          <Table id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} titles={situationKit(locale).titles} dialect={dialectName(dict)} assist={exchangeEnabled()} />
+          <Table id={id} t={dict.stammtisch} chatT={dict.chat} modelT={dict.model} locale={locale} titles={situationKit(locale, await pageCourseData()).titles} dialect={dialectName(dict)} assist={exchangeEnabled()} />
         ) : (
           <SignInGate dict={dict} back={href(locale, `stammtisch/${id}`)} />
         )}

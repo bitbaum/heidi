@@ -10,6 +10,10 @@ import { OUTLINES, RUN_SCENES, runScenesOf } from "../domain/situations/scenes.t
 import { outlineOf, type RunScene, type SceneOutline } from "../domain/situations/scene.ts";
 import { guidedFor, type Guided } from "../variety/guided.ts";
 import { VARIETY } from "../variety/active.ts";
+import { DEFAULT_POOL, poolOf, type Pool } from "../domain/practice/pool.ts";
+import { inPack } from "../variety/scope.ts";
+import { standardInScope } from "../domain/questions/bank.ts";
+import { DEFAULT_MASTERY, masteryOf, type Mastery } from "../domain/mastery/subjects.ts";
 
 /**
  * ONE COURSE'S DATA, BUILT WHEN FIRST ASKED FOR (A06, scale audit step 4).
@@ -46,6 +50,10 @@ export type CourseData = {
   /** Every scene ready for a guided run, and what progress counts against (`domain/situations/scenes.ts`). Lazy. */
   readonly runScenes: readonly RunScene[];
   readonly outlines: readonly SceneOutline[];
+  /** The pools a sitting draws on, what can be practised, the catalogue (`practice/pool.ts`). Lazy. */
+  readonly pool: Pool;
+  /** Its mastery subjects and plans (`mastery/subjects.ts`). Lazy. */
+  readonly mastery: Mastery;
   /** The course's guided paths (`variety/guided.ts`): none for a course without any. */
   readonly guided: Guided;
 };
@@ -86,6 +94,20 @@ export function courseData(id: CourseId): CourseData {
   lazy(base, "runScenes", () => (own ? RUN_SCENES : runScenesOf(pack, base.scenes, base.bank.asked)));
   lazy(base, "outlines", () => (own ? OUTLINES : base.runScenes.map(outlineOf)));
   lazy(base, "guided", () => guidedFor(pack));
+  lazy(base, "pool", () =>
+    own
+      ? DEFAULT_POOL
+      : poolOf({
+          asked: base.bank.asked,
+          scenes: base.scenes,
+          domains: base.domains,
+          topics: base.display.grammar,
+          askedAlone: inPack(pack, () => standardInScope()).askedAlone,
+        }),
+  );
+  lazy(base, "mastery", () =>
+    own ? DEFAULT_MASTERY : masteryOf({ vocabulary: pack.vocabulary, sittingPool: base.pool.sittingPool, runScene: (sid) => base.runScenes.find((scene) => scene.id === sid) }),
+  );
   const data: CourseData = base;
   built.set(id, data);
   return data;

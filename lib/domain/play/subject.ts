@@ -1,6 +1,6 @@
 import { DOMAINS } from "../../situations/display.ts";
 import { ASKED_ITEMS, PACK_ITEMS } from "../practice/published.ts";
-import { sittingPool } from "../practice/pool.ts";
+import { DEFAULT_POOL, type Pool } from "../practice/pool.ts";
 import { ALL, type Scope } from "../practice/scope.ts";
 import type { PracticeItem } from "../practice/types.ts";
 import { isPlayable, type PlayItem } from "./questions.ts";
@@ -55,10 +55,10 @@ export function subjectOfScope(scope: Scope): Subject {
 }
 
 /** The questions a subject can ask together. */
-export function playablePool(subject: Subject, items: readonly PracticeItem[] = ASKED_ITEMS): PlayItem[] {
+export function playablePool(subject: Subject, items: readonly PracticeItem[] = ASKED_ITEMS, pool: Pick<Pool, "sittingPool"> = DEFAULT_POOL): PlayItem[] {
   // No «Stimmt das?» in a game: two buttons are a coin toss in a race, and
   // the game has no «tap the wrong word» step that makes the claim teach.
-  return sittingPool(scopeOf(subject), items).filter((item) => item.kind !== "verify" && isPlayable(item));
+  return pool.sittingPool(scopeOf(subject), items).filter((item) => item.kind !== "verify" && isPlayable(item));
 }
 
 /** Every playable question, by id: how a stored round finds its questions again. */

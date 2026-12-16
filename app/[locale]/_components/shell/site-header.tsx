@@ -12,6 +12,9 @@ import { useDismiss } from "../shared/use-dismiss";
 import { HeaderNav } from "./header-nav";
 import { MenuSheet } from "./menu-sheet";
 import { ThemeRow } from "./theme-control";
+import { CourseSwitcher } from "../course/course-switcher";
+import type { CourseOption } from "@/lib/course/choice";
+import type { CourseId } from "@/lib/course/registry";
 
 /**
  * The site header: where you are, your account, and ONE way to everything else.
@@ -45,12 +48,15 @@ export function SiteHeader({
   locale,
   dict,
   account,
+  courses,
 }: {
   locale: Locale;
   dict: Dictionary;
   /** Rendered on the server (it reads the session) and passed in as a slot,
    *  because a client component cannot render a server component as a child. */
   account?: React.ReactNode;
+  /** The courses this site offers, when it offers more than one (`courseOptions`); else none and no switcher. */
+  courses?: { current: CourseId; options: readonly CourseOption[] };
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -120,6 +126,10 @@ export function SiteHeader({
           {/* Language, then the account: a setting of the page sits before
               the corner control. Wide screens only; on a phone it is in the
               sheet below, with the same links. */}
+          {/* Which language is being taught, when the site teaches more than one. */}
+          {courses && courses.options.length > 1 && (
+            <CourseSwitcher current={courses.current} courses={courses.options} t={dict.settings.course} />
+          )}
           <div className="hidden lg:block">
             <LanguageSwitcher
               current={locale}

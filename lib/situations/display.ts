@@ -181,8 +181,8 @@ export function domainOf(scene: DisplayScene): DisplayDomain | undefined {
  * with no reason to believe it matters; three real lines from a shift, each
  * linking to the moment it is said in, is a different kind of argument.
  */
-export function scenesUsingTopic(topic: string): DisplayScene[] {
-  return SCENES.filter((scene) => scene.topics.includes(topic));
+export function scenesUsingTopic(topic: string, scenes: readonly DisplayScene[] = SCENES): DisplayScene[] {
+  return scenes.filter((scene) => scene.topics.includes(topic));
 }
 
 /**
@@ -195,17 +195,17 @@ export function scenesUsingTopic(topic: string): DisplayScene[] {
  * the pack's words are not in a care shift, and pretending otherwise would be
  * the join lying to make a section look full.
  */
-export function scenesSayingWord(word: string): DisplayScene[] {
+export function scenesSayingWord(word: string, scenes: readonly DisplayScene[] = SCENES): DisplayScene[] {
   const needle = word.trim();
   if (!needle) return [];
-  return SCENES.filter((scene) => scene.phrases.some((phrase) => saysWord(phrase.target, needle)));
+  return scenes.filter((scene) => scene.phrases.some((phrase) => saysWord(phrase.target, needle)));
 }
 
 /** Every line that says the word, with its scene — the same whole-word join, one line at a time. */
-export function linesSayingWord(word: string): { scene: DisplayScene; phrase: DisplayPhrase }[] {
+export function linesSayingWord(word: string, scenes: readonly DisplayScene[] = SCENES): { scene: DisplayScene; phrase: DisplayPhrase }[] {
   const needle = word.trim();
   if (!needle) return [];
-  return SCENES.flatMap((scene) =>
+  return scenes.flatMap((scene) =>
     scene.phrases.filter((phrase) => saysWord(phrase.target, needle)).map((phrase) => ({ scene, phrase })),
   );
 }

@@ -1,10 +1,9 @@
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { PRACTISABLE, moduleScenes, sittingPool } from "@/lib/domain/practice/pool";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import type { PracticeItem } from "@/lib/domain/practice/types";
+import type { CourseData } from "@/lib/course/data";
 import { subjectOf } from "@/lib/domain/practice/subject";
 import type { Target } from "@/lib/domain/practice/builder";
-import { DOMAINS, SCENES } from "@/lib/situations/display";
 
 /**
  * What the «Was willst du üben?» builder can offer, from the packs, with the
@@ -17,8 +16,24 @@ import { DOMAINS, SCENES } from "@/lib/situations/display";
  */
 type Shape = Omit<Target, "title" | "meta"> & { domain?: string };
 
-const SHAPES: { topic: Shape[]; scene: Shape[]; group: Shape[]; module: Shape[] } = (() => {
-  const subjects = (items: readonly { id: string; source: (typeof PACK_ITEMS)[number]["source"] }[]) => [...new Set(items.map(subjectOf))];
+type Shapes = { topic: Shape[]; scene: Shape[]; group: Shape[]; module: Shape[] };
+
+/** Per course, built the first time its builder is shown. */
+const SHAPES = new WeakMap<CourseData, Shapes>();
+
+function shapesOf(data: CourseData): Shapes {
+  const known = SHAPES.get(data);
+  if (known) return known;
+  const shapes = buildShapes(data);
+  SHAPES.set(data, shapes);
+  return shapes;
+}
+
+function buildShapes(data: CourseData): Shapes {
+  const PACK_ITEMS: readonly PracticeItem[] = data.bank.items;
+  const { practisable: PRACTISABLE, moduleScenes, sittingPool } = data.pool;
+  const { scenes: SCENES, domains: DOMAINS } = data;
+  const subjects = (items: readonly { id: string; source: PracticeItem["source"] }[]) => [...new Set(items.map(subjectOf))];
   const lineCount = (scene: string) =>
     new Set(PACK_ITEMS.filter((item) => item.source.kind === "situation" && item.source.scene === scene && item.source.line !== undefined).map(subjectOf)).size;
   const lines = Object.fromEntries(PRACTISABLE.scene.map((id) => [id, lineCount(id)]));
@@ -33,12 +48,13 @@ const SHAPES: { topic: Shape[]; scene: Shape[]; group: Shape[]; module: Shape[] 
       lines: Object.fromEntries(moduleScenes(domain.id).filter((id) => id in lines).map((id) => [id, lines[id]!])),
     })).filter((shape) => Object.keys(shape.lines).length > 0),
   };
-})();
+}
 
 export type BuilderTargets = { topic: Target[]; scene: Target[]; group: Target[]; module: Target[] };
 
-export function builderTargets(locale: Locale): BuilderTargets {
+export function builderTargets(locale: Locale, data: CourseData): BuilderTargets {
   const dict = getDictionary(locale);
+  const SHAPES = shapesOf(data);
   const domainTitle = (id: string) => dict.situations.domains[id as keyof typeof dict.situations.domains]?.title ?? id;
   const strip = ({ domain, ...shape }: Shape) => {
     void domain;

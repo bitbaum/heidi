@@ -1,5 +1,5 @@
-import { DOMAINS } from "../../situations/display.ts";
-import { DISPLAY } from "../../variety/display.ts";
+import { DOMAINS, type DisplayDomain } from "../../situations/display.ts";
+import { DISPLAY, type DisplayVariety } from "../../variety/display.ts";
 import { schedules } from "../practice/memory.ts";
 import { PRACTISABLE } from "../practice/pool.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
@@ -21,7 +21,21 @@ import { nodeId, type Course, type CourseArea, type CourseNode } from "./knowled
  * what is due and when it was last seen. About 3,000 ids: «Was du kannst» sends
  * them, the personal page's card does not need them.
  */
-export function courseOf(outlines: readonly SceneOutline[], { ids = false }: { ids?: boolean } = {}, items: readonly PracticeItem[] = PACK_ITEMS): Course {
+/** What a course map is counted from: one course's sectors, grammar and word groups, and what can be practised. */
+export type MapSource = {
+  domains: readonly Pick<DisplayDomain, "id" | "scenes">[];
+  display: Pick<DisplayVariety, "grammar" | "vocabularyGroups">;
+  practisable: { scene: readonly string[]; topic: readonly string[] };
+};
+
+const DEFAULT_SOURCE: MapSource = { domains: DOMAINS, display: DISPLAY, practisable: PRACTISABLE };
+
+export function courseOf(
+  outlines: readonly SceneOutline[],
+  { ids = false }: { ids?: boolean } = {},
+  items: readonly PracticeItem[] = PACK_ITEMS,
+  { domains: DOMAINS, display: DISPLAY, practisable: PRACTISABLE }: MapSource = DEFAULT_SOURCE,
+): Course {
   const outlineOf = new Map(outlines.map((o) => [o.id, o]));
   const areas: CourseArea[] = [];
   const nodes: CourseNode[] = [];

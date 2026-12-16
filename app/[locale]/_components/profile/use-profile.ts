@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
 import { profileOf, type Profile, type Reminders } from "@/lib/domain/profile/profile";
 import { focusStore } from "@/lib/browser/focus-store";
 import type { SituationDomain } from "../situations/my-situations";
@@ -129,7 +129,7 @@ export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "can
     // A reminder needs the server to know what is due: without sync there is none to switch on.
     const state: Reminders = !kit.canMail ? { state: "unavailable" } : { state: on && syncOn ? "on" : "off", channel: "email" };
     return profileOf({
-      course: ACTIVE_COURSE.id,
+      course: currentCourse().id,
       locale: kit.locale,
       record,
       bridge,

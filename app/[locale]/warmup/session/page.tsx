@@ -9,6 +9,7 @@ import { WARMUP_ITEMS } from "../items";
 import { situationKit } from "../../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
 import { authEnabled, getSession } from "@/lib/auth";
+import { pageCourseData } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -42,7 +43,7 @@ export default async function WarmupSessionPage({
       surface="session"
       sessionHref={`${page}/session`}
       closeHref={closeTarget((await searchParams)[BACK_PARAM], page)}
-      kit={situationKit(locale)}
+      kit={situationKit(locale, await pageCourseData())}
       keep={guest ? { href: href(locale, "sign-up"), lead: dict.mySituations.welcomeLead, label: dict.mySituations.keep } : undefined}
     />
   );

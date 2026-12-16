@@ -2,8 +2,7 @@ import Link from "next/link";
 import { SHELF } from "@/lib/domain/reading/shelf";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
-import { DOMAINS } from "@/lib/situations/display";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
+import { pageCourseData } from "@/lib/course/request";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationList } from "../situations/situation-list";
 import { situationKit } from "../situations/situation-kit";
@@ -30,8 +29,6 @@ import { ChannelsPanel } from "../channels/channels-panel";
 import { recentVideosFor } from "@/lib/channels/store";
 import { ProgressBy } from "./progress-by";
 import { CourseMastery } from "../mastery/course-mastery";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
-import { DISPLAY } from "@/lib/variety/display";
 import { CourseMap } from "../profile/course-map";
 import { suggested } from "@/lib/listening/suggested";
 import { UsagePanel } from "../profile/usage-panel";
@@ -60,6 +57,11 @@ import { builderTargets } from "../practice/builder-data";
  */
 
 export async function Dashboard({ locale }: { locale: Locale }) {
+  // The request's course (A06).
+  const data = await pageCourseData();
+  const { domains: DOMAINS, display: DISPLAY } = data;
+  const PACK_ITEMS = data.bank.items;
+  const PRACTISABLE = data.pool.practisable;
   const scenes = DOMAINS.flatMap((domain) =>
     domain.scenes.map((scene) => ({
       id: scene.id,
@@ -83,7 +85,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
     : [[], [], []];
 
   const resumable = signedIn && conversations.length > 0;
-  const kit = situationKit(locale);
+  const kit = situationKit(locale, data);
 
   return (
     <>
@@ -149,7 +151,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
             "There are no ways for me to choose what I want to exercise." */}
         <div id="builder" className="scroll-mt-anchor">
-          <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "")} />
+          <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale, data)} locale={locale} back={href(locale, "")} />
         </div>
         <CourseMap
           scenes={scenes}
@@ -161,7 +163,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           overall={<CourseMastery t={dict.mastery} />}
         />
         {/* «Dein nächster Schritt»: the same step «Was du kannst» opens with, and the whole page one tap away. */}
-        <NextStep kit={knowledgeKit(locale)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} quiet />
+        <NextStep kit={knowledgeKit(locale, data)} situations={{ outlines: kit.outlines, warmupScenes: kit.warmupScenes }} quiet />
         <UsagePanel
           t={dict.profile.usage}
           locale={locale}

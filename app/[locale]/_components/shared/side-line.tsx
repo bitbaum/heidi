@@ -1,7 +1,7 @@
 "use client";
 
 import { useBrowserStore } from "@/lib/browser/store";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { useCourse } from "../course/course-provider";
 import { fill } from "@/lib/i18n/fill";
 import { languageName } from "@/lib/i18n/locales";
 import { sideGloss, sideLanguage, sideReady } from "@/lib/domain/meaning/side";
@@ -33,7 +33,8 @@ export function SideLine({
   missed?: boolean;
   className?: string;
 }) {
-  const language = sideLanguage(useBrowserStore(profileStore)?.side, sideLocales(ACTIVE_COURSE.id));
+  const course = useCourse();
+  const language = sideLanguage(useBrowserStore(profileStore)?.side, sideLocales(course.id));
   const glossary = useGlossary(language);
   const memory = useMemoryView();
   if (!language) return null;

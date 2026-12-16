@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { authClient } from "@/lib/auth/client";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
 import { COURSE_HEADER } from "@/lib/domain/progress/sync";
 import { decodeDevices, planMerge } from "@/lib/domain/progress/merge";
 import { difficultyStore, historyStore, memoryStore, modelStore, statsStore } from "@/lib/browser/practice-stores";
@@ -59,7 +59,7 @@ export function SyncRunner() {
       .getSession()
       .then(({ data }) => {
         if (!live || !data?.user) return undefined;
-        return fetch("/api/progress", { headers: { "x-heidi-device": device, [COURSE_HEADER]: ACTIVE_COURSE.id } }).then((res) => {
+        return fetch("/api/progress", { headers: { "x-heidi-device": device, [COURSE_HEADER]: currentCourse().id } }).then((res) => {
           if (live && res.ok) turnSyncOnByDefault();
         });
       })
@@ -92,7 +92,7 @@ export function SyncRunner() {
     let stopped = false;
     let adopting = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const headers = { "content-type": "application/json", "x-heidi-device": device, [COURSE_HEADER]: ACTIVE_COURSE.id };
+    const headers = { "content-type": "application/json", "x-heidi-device": device, [COURSE_HEADER]: currentCourse().id };
 
     /** Every exchange is reported; a refusal ends syncing for this page view. */
     const exchange = async (init: RequestInit): Promise<Response | null> => {

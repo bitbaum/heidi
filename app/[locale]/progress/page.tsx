@@ -7,6 +7,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { knowledgeKit } from "../_components/knowledge/knowledge-kit";
 import { KnowledgeView } from "../_components/knowledge/knowledge-view";
 import { LearningEvidence } from "../_components/knowledge/learning-evidence";
+import { pageCourseData } from "@/lib/course/request";
 
 
 type Props = { params: Promise<{ locale: string }> };
@@ -69,9 +70,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProgressPage({ params }: Props) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const kit = knowledgeKit(locale, { ids: true });
+  // The request's course (A06).
+  const data = await pageCourseData();
+  const kit = knowledgeKit(locale, data, { ids: true });
   const dict = getDictionary(locale);
-  const { outlines, warmupScenes } = situationKit(locale);
+  const { outlines, warmupScenes } = situationKit(locale, data);
 
   return (
     <Shell>
