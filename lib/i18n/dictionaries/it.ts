@@ -2882,6 +2882,24 @@ export const it: Dictionary = {
           "Per questo nel profilo puoi indicare quali altre lingue conosci: una parola che conosci da una di esse («Velo», in francese «vélo») conta allora come facile, e Heidi ti indica la parola nota. In un esperimento di apprendimento, le parole che somigliano alla loro traduzione sono state imparate più facilmente e dimenticate meno delle altre. La ricerca sulle terze lingue dice che le lingue già apprese influiscono su quella nuova, e discute su quale; riguarda la grammatica. Applicarla alle singole parole è una nostra valutazione.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
+      {
+        claim: "Un’opzione sbagliata può restare — perciò ognuna viene provata prima.",
+        detail:
+          "Leggere opzioni sbagliate in un test a scelta multipla porta a ridarle più tardi come risposta, anche quando si chiede di non tirare a indovinare; il riscontro immediato riduce questo danno. Perciò ogni opzione sbagliata è una variante vicina a quella giusta, e prima di mostrare una domanda Heidi la fa risolvere da strategie semplici: l’opzione che sembra più tedesca, quella fuori dal coro, quella che condivide più parole con le altre. Se una la risolve, la domanda non viene posta. Il 16 dicembre 2026 così sono uscite domande «Quale frase è giusta?» delle situazioni che il conteggio delle parole comuni risolveva 192 volte su 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Al massimo due ascolti, come nel test fide.",
+        detail:
+          "Nella parte di ascolto del test fide ogni testo si può riascoltare una volta su richiesta. In uno studio con 306 studenti, due ascolti hanno dato risultati migliori e meno ansia, con effetti piccoli. Perciò il test di ascolto fa sentire ogni frase e permette un riascolto, e usa solo voci di persone, mai una macchina.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Un esercizio che riesce quasi sempre fa meno paura — miriamo a circa quattro su cinque.",
+        detail:
+          "In 24 studi i test di esercitazione hanno ridotto l’ansia da esame (g ≈ −0,52), quelli facili più di quelli difficili. Un test impara di più su di te quando ne indovini la metà; puntare al 70–80 % di risposte giuste richiede circa il 20–60 % di domande in più per la stessa certezza. Perciò il livello successivo si apre appena sbagli al massimo una risposta su cinque. Il numero esatto è un nostro giudizio.",
+        source: ["yang-2023", "linacre-2006"],
+      },
     ],
     whyMore: "Tutto il metodo",
     savedHint: "Nella chat tieni una parola con +. Torna qui quando è il momento.",

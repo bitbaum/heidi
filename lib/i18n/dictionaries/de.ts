@@ -3056,6 +3056,24 @@ export const de = {
           "Darum kannst du im Profil angeben, welche Sprachen du sonst noch kannst: Ein Wort, das du aus einer davon kennst («Velo», französisch «vélo»), gilt dann als leicht, und Heidi nennt dir das bekannte Wort. In einem Lernexperiment wurden Wörter, die ihrer Übersetzung ähneln, leichter gelernt und weniger vergessen als andere. Die Forschung zu Drittsprachen sagt, dass bereits gelernte Sprachen in eine neue hineinwirken, und streitet darüber, welche; dort geht es um Grammatik. Dass wir es auf einzelne Wörter anwenden, ist unser Ermessen.",
         source: cite("de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"),
       },
+      {
+        claim: "Eine falsche Option kann hängen bleiben — darum wird jede vorher geprüft.",
+        detail:
+          "Wer in einem Multiple-Choice-Test falsche Optionen liest, gibt sie später eher als Antwort, auch wenn er nicht raten soll; Feedback mindert diesen Schaden. Darum ist jede falsche Option eine nahe Variante der richtigen, und bevor eine Frage gezeigt wird, lässt Heidi einfache Strategien sie lösen: die Option, die am meisten nach Deutsch aussieht, die eine, die aus der Reihe fällt, die mit den meisten gemeinsamen Wörtern. Findet eine davon die Antwort, wird die Frage nicht gestellt. Am 16. Dezember 2026 fielen so «Welcher Satz stimmt?»-Fragen in den Situationen weg, die das Zählen gemeinsamer Wörter 192-mal von 205 löste.",
+        source: cite("roediger-marsh-2005", "butler-roediger-2008"),
+      },
+      {
+        claim: "Höchstens zweimal hören, wie im fide-Test.",
+        detail:
+          "Im Hörteil des fide-Tests kann man jeden Text auf Wunsch ein zweites Mal hören. In einer Studie mit 306 Schülerinnen und Schülern brachte zweimaliges Hören bessere Ergebnisse und weniger Angst, mit kleinen Effekten. Darum spielt der Hörcheck jeden Satz und erlaubt eine Wiederholung, und er nutzt nur Stimmen von Menschen, nie eine Maschine.",
+        source: cite("fide-handbuch-2023", "holzknecht-harding"),
+      },
+      {
+        claim: "Übung, die meist gelingt, macht weniger Angst — darum zielen wir auf etwa vier von fünf.",
+        detail:
+          "Über 24 Studien hinweg senkten Übungstests die Prüfungsangst (g ≈ −0,52), leichte mehr als schwere. Ein Test erfährt am meisten über dich, wenn du die Hälfte richtig hast; wer auf 70–80 % richtig zielt, braucht für dieselbe Sicherheit etwa 20 bis 60 % mehr Fragen. Darum öffnet die nächste Stufe, sobald du höchstens eine von fünf Antworten verpasst. Die genaue Zahl ist unser Urteil.",
+        source: cite("yang-2023", "linacre-2006"),
+      },
     ],
     whyMore: "Die ganze Methode",
     savedHint: "Im Chat merkst du dir Wörter mit +. Die kommen dann hier zurück, wenn es Zeit dafür ist.",

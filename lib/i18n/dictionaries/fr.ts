@@ -2882,6 +2882,24 @@ export const fr: Dictionary = {
           "C’est pourquoi le profil te permet d’indiquer les autres langues que tu connais : un mot que tu connais grâce à l’une d’elles («Velo», en français «vélo») compte alors comme facile, et Heidi te nomme le mot connu. Dans une expérience d’apprentissage, les mots qui ressemblent à leur traduction ont été appris plus facilement et moins oubliés que les autres. La recherche sur les troisièmes langues dit que les langues déjà apprises influencent la nouvelle, et débat de laquelle ; elle porte sur la grammaire. L’appliquer à des mots isolés est notre appréciation.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
+      {
+        claim: "Une mauvaise option peut rester — alors chacune est testée avant.",
+        detail:
+          "Lire de mauvaises options dans un QCM pousse à les redonner plus tard comme réponse, même quand on demande de ne pas deviner ; le retour immédiat réduit ce tort. Ainsi chaque mauvaise option est une variante proche de la bonne, et avant de montrer une question Heidi laisse des stratégies simples la résoudre : l’option qui ressemble le plus à l’allemand, celle qui détonne, celle qui partage le plus de mots avec les autres. Si l’une d’elles trouve la réponse, la question n’est pas posée. Le 16 décembre 2026, cela a retiré des questions « Quelle phrase est juste ? » des situations que compter les mots communs résolvait 192 fois sur 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Deux écoutes au plus, comme au test fide.",
+        detail:
+          "Dans la partie écoute du test fide, chaque texte peut être réécouté une fois sur demande. Dans une étude avec 306 élèves, deux écoutes ont donné de meilleurs résultats et moins d’anxiété, avec de petits effets. Ainsi le test d’écoute joue chaque phrase et permet une réécoute, et il n’utilise que des voix humaines, jamais une machine.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Un exercice qu’on réussit le plus souvent angoisse moins — nous visons environ quatre sur cinq.",
+        detail:
+          "Sur 24 études, les tests d’entraînement ont réduit l’anxiété d’examen (g ≈ −0,52), les faciles plus que les difficiles. Un test en apprend le plus sur toi quand tu en réussis la moitié ; viser 70–80 % de réussite demande environ 20 à 60 % de questions en plus pour la même certitude. Ainsi le niveau suivant s’ouvre dès que tu manques au plus une réponse sur cinq. Le chiffre exact est notre jugement.",
+        source: ["yang-2023", "linacre-2006"],
+      },
     ],
     whyMore: "Toute la méthode",
     savedHint: "Dans le chat, garde un mot avec +. Il revient ici le moment venu.",

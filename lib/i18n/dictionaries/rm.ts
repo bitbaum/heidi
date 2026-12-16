@@ -2898,6 +2898,24 @@ export const rm: Dictionary = {
           "Perquai pos ti inditgar en il profil tge autras linguas che ti sas: in pled che ti enconuschas d’ina dad ellas («Velo», en franzos «vélo») vala lura sco lev, e Heidi ta numna il pled enconuschent. En in experiment d’emprender èn pleds che sumeglian lur translaziun vegnids emprendids pli tgunsch ed emblidads main che auters. La perscrutaziun davart terzas linguas di che linguas gia emprendidas influenzeschan ina nova, e discuta tgenina; là sa tracti da grammatica. Applitgar quai a singuls pleds è noss giudicament.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
+      {
+        claim: "Ina opziun faussa po restar — perquai vegn mintgina controllada ordavant.",
+        detail:
+          "Tgi che legia opziuns faussas en in test cun tscherna multipla las dat pli tard pli savens sco resposta, er sch’el na duai betg tschentar; in resun immediat reducescha quest donn. Perquai è mintga opziun faussa ina varianta datiers da la dretga, ed avant che mussar ina dumonda lascha Heidi strategias simplas la schliar: l’opziun che para il pli tudestga, quella che croda ord la retscha, quella cun ils pli blers pleds communabels. Sch’ina da quellas chatta la resposta, na vegn la dumonda betg tschentada. Ils 16 da december 2026 èn uschia crudadas davent dumondas «Tge frasa è endretg?» da las situaziuns che dumbrar ils pleds communabels schliava 192 giadas sin 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Tadlar maximalmain duas giadas, sco en il test fide.",
+        detail:
+          "En la part da tadlar dal test fide pon ins tadlar mintga text sin giavisch ina segunda giada. En in studi cun 306 scolaras e scolars han duas tadladas dà meglras resultats e main tema, cun effects pitschens. Perquai fa il check da tadlar udir mintga frasa e permetta ina repetiziun, e el dovra mo vuschs da persunas, mai ina maschina.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "In exercizi che reussescha per il solit fa main tema — nus mirain a var quatter da tschintg.",
+        detail:
+          "En 24 studis han tests d’exercizi reducì la tema da test (g ≈ −0,52), ils levs dapli che ils grevs. In test emprenda il pli davart tai, sche ti has la mesadad endretg; tgi che mira a 70–80 % endretg dovra per la medema segirezza var 20 fin 60 % dapli dumondas. Perquai s’avra il proxim nivel, uschespert che ti fallas maximalmain ina resposta da tschintg. Il dumber exact è noss giudizi.",
+        source: ["yang-2023", "linacre-2006"],
+      },
     ],
     whyMore: "L'entira metoda",
     savedHint: "En il chat tegns ti in pled cun +. El returna qua cur ch'igl è ura.",

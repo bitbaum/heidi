@@ -2902,6 +2902,24 @@ export const gsw: Dictionary = {
           "Drum chasch du im Profil aagä, weli Sprache du susch no chasch: Es Wort, wo du us einere devo kännsch («Velo», französisch «vélo»), gilt dänn als liecht, und d Heidi seit dir s bekannte Wort. I eim Lernexperimänt sind Wörter, wo ihrere Übersetzig gliiched, liechter glernt und weniger vergässe worde als anderi. D Forschig zu Drittsprache seit, dass scho glernti Sprache i e neui inewürked, und striitet drüber, weli; dört gaht s um Grammatik. Dass mir s uf einzelni Wörter aawänded, isch euses Ermässe.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
+      {
+        claim: "E falschi Option cha hange blibe — drum wird jedi vorher prüeft.",
+        detail:
+          "Wer i some Multiple-Choice-Test falschi Optione list, git si spöter ehner als Antwort, au wänn er nöd söll rate; Feedback macht dä Schade chliiner. Drum isch jedi falschi Option e nöchi Variante vo de richtige, und bevor e Frag zeigt wird, lönd d Heidi eifachi Strategie si löse: d Option, wo am meischte nach Hochdütsch uusgseht, die, wo usem Rahme fallt, die mit de meischte gliiche Wörter. Findet eini devo d Antwort, wird d Frag nöd gstellt. Am 16. Dezämber 2026 sind so «Wele Satz stimmt?»-Frage i de Situatione wäggfalle, wo s Zelle vo gliiche Wörter 192-mal vo 205 glöst hät.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Höchschtens zweimal ghöre, wie im fide-Test.",
+        detail:
+          "Im Hörteil vom fide-Test cha mer jede Text uf Wunsch es zweits Mal ghöre. I einere Studie mit 306 Schüelerinne und Schüeler hät zweimal Ghöre besseri Resultat und weniger Angscht praacht, mit chliine Effekt. Drum spilt de Hörcheck jede Satz und erlaubt ei Wiederholig, und er bruucht nur Stimme vo Mänsche, nie e Maschine.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Üebe, wo meischtens klappt, macht weniger Angscht — drum zieled mir uf öppe vier vo füüf.",
+        detail:
+          "Über 24 Studie händ Üebigstests d Prüefigsangscht gsänkt (g ≈ −0,52), liechti meh als schwääri. En Test erfahrt am meischte über dich, wänn du d Hälfti richtig häsch; wer uf 70–80 % richtig zielt, bruucht für di gliich Sicherheit öppe 20 bis 60 % meh Frage. Drum gaht di nächscht Stuefe uf, sobald du höchschtens ei vo füüf Antworte verpassisch. Di gnau Zahl isch eusi Iischätzig.",
+        source: ["yang-2023", "linacre-2006"],
+      },
     ],
     whyMore: "Di ganz Methode",
     savedHint: "Im Chat merksch du dir es Wort mit +. Das chunnt dänn da zrugg, wänn's so wiit isch.",

@@ -2884,6 +2884,24 @@ export const en: Dictionary = {
           "That is why the profile lets you say which other languages you know: a word you know from one of them («Velo», French «vélo») then counts as easy, and Heidi names the word you know. In one learning experiment, words that resemble their translation were learned more easily and forgotten less than others. Research on third languages says that languages already learned carry over into a new one, and disagrees about which; that work is about grammar. Applying it to single words is our judgement.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
+      {
+        claim: "A wrong option can stick — so each one is tried before you see it.",
+        detail:
+          "Reading wrong options in a multiple-choice test can make people give them as answers later, even when told not to guess; feedback reduces that harm. So every wrong option is a close version of the right one, and before a question is shown Heidi lets simple strategies try it: the option that looks most like German, the odd one out, the one that shares the most words with the others. If one of them finds the answer, the question is not asked. On 16 December 2026 this removed «which line is right?» questions in the situations that counting shared words answered 192 times in 205.",
+        source: ["roediger-marsh-2005", "butler-roediger-2008"],
+      },
+      {
+        claim: "Heard twice at most, as in the fide test.",
+        detail:
+          "In the fide listening part every text can be played a second time on request. In a study with 306 students, hearing a text twice gave higher scores and less anxiety, with small effects. So the listening check plays each line and allows one replay, and it uses only voices of people, never a machine.",
+        source: ["fide-handbuch-2023", "holzknecht-harding"],
+      },
+      {
+        claim: "Practice that you mostly get right worries less — so we aim for about four in five.",
+        detail:
+          "Across 24 studies, practice tests reduced test anxiety (g ≈ −0.52), easy ones more than hard ones. A test learns most about you when you get half right; aiming at 70–80 % right costs about 20 to 60 % more questions for the same certainty. So the next level opens once you miss at most one answer in five. The exact number is our judgement.",
+        source: ["yang-2023", "linacre-2006"],
+      },
     ],
     whyMore: "The whole method",
     savedHint: "In the chat, keep a word with +. It comes back here when it is due.",
