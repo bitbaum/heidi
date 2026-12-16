@@ -16,7 +16,7 @@ test("every course that can be served is in the catalogue, and the catalogue's i
 test("live is what the registry says, never what the catalogue claims", () => {
   // Registered and not `building` (de-ch is registered while it is built, and is not live).
   for (const c of CATALOGUE) assert.equal(statusOf(c) === "live", COURSES.some((k) => k.id === c.id && offered(k)), c.id);
-  const unregistered = CATALOGUE.find((c) => !COURSES.some((k) => k.id === c.id))!;
+  const unregistered = CATALOGUE.find((c) => !COURSES.some((k) => k.id === c.id)) ?? { ...CATALOGUE[0]!, id: "xx-yy", pack: "xx" };
   assert.equal(statusOf({ ...unregistered, status: "live" }), "planned");
 });
 
@@ -37,8 +37,15 @@ test("readiness counts what ships: the live course covers every blueprint, a pla
   assert.ok(deCh.situations.reduce((n, d) => n + d.have, 0) >= 14, "Swiss Standard German has its own scenes");
   const care = blueprints().get("care")!;
   assert.ok(care.has("handover") && care.has("night-check"));
+  // Every catalogue course is registered by now; a planned one, if any, starts from none.
+  for (const planned of all.filter((r) => !COURSES.some((k) => k.id === r.course.id))) {
+    assert.equal(planned.pack, false);
+    assert.equal(planned.situations.reduce((n, d) => n + d.have, 0), 0);
+  }
+  // Romansh is built: its pack ships, and its own first-steps scenes count, all had.
   const rm = all.find((r) => r.course.id === "rm")!;
-  assert.equal(rm.pack, false);
-  assert.equal(rm.situations.reduce((n, d) => n + d.have, 0), 0);
+  assert.equal(rm.pack, true);
+  const own = rm.situations.find((d) => d.domain === "first-steps")!;
+  assert.ok(own.have >= 4 && own.missing.length === 0);
   assert.ok(all.find((r) => r.course.id === "de-ch")!.ladders > 0, "the German ladders count for Swiss Standard German");
 });

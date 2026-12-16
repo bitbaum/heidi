@@ -6,6 +6,7 @@ import { UKRAINIAN } from "./packs/uk.ts";
 import { SWISS_STANDARD_GERMAN } from "./packs/de-ch.ts";
 import { SWISS_ITALIAN } from "./packs/it-ch.ts";
 import { SWISS_FRENCH } from "./packs/fr-ch.ts";
+import { ROMANSH } from "./packs/rm.ts";
 import { VARIETY } from "./active.ts";
 import { getDictionary, LOCALES } from "../i18n/index.ts";
 import { articleItems, formItems } from "../domain/practice/kinds/vocabulary.ts";
@@ -19,7 +20,7 @@ import { articleItems, formItems } from "../domain/practice/kinds/vocabulary.ts"
  * tests are what the unions were for: over EVERY pack, a value an entry uses
  * that the pack did not declare fails the build.
  */
-const PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, UKRAINIAN, SWISS_STANDARD_GERMAN, SWISS_ITALIAN, SWISS_FRENCH];
+const PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, UKRAINIAN, SWISS_STANDARD_GERMAN, SWISS_ITALIAN, SWISS_FRENCH, ROMANSH];
 
 for (const pack of PACKS) {
   describe(`${pack.name}: forms, articles and groups are the pack's own`, () => {

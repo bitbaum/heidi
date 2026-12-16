@@ -159,6 +159,27 @@ export const COURSES: readonly Course[] = [
       },
     },
   },
+  {
+    // Romansh (Rumantsch Grischun) from zero. Building, not offered; see `lib/variety/packs/rm.ts`
+    // for why RG and not an idiom. `rm.in` is the Pledari Grond's «auf Romanisch» → «per rumantsch».
+    id: "rm",
+    pack: "rm",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Romansh", in: "in Romansh" },
+      de: { name: "Rätoromanisch", in: "auf Rätoromanisch" },
+      gsw: { name: "Rätoromanisch", in: "uf Rätoromanisch" },
+      fr: { name: "romanche", in: "en romanche" },
+      it: { name: "romancio", in: "in romancio", forms: { theVariety: "il romancio", ofTheVariety: "del romancio" } },
+      rm: { name: "rumantsch", in: "per rumantsch" },
+      ru: {
+        name: "романшский",
+        in: "по-романшски",
+        forms: { varietyGen: "романшского", varietyDat: "романшскому", varietyPrep: "романшском", varietyIns: "романшским" },
+      },
+    },
+  },
 ];
 
 /**

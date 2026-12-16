@@ -76,8 +76,11 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     entry: "zero",
     name: "Romansh",
     region: "Romansh-speaking Graubünden",
-    status: "planned",
-    open: ["Rumantsch Grischun or a regional idiom (Sursilvan, Vallader, …): residents speak an idiom, schools differ by region [to be checked with the Lia Rumantscha]"],
+    status: "building",
+    open: [
+      "Decided 2026-12-16: the first course teaches Rumantsch Grischun, the written standard the canton answers in (OLing art. 7) and the Pledari Grond records (`lib/variety/packs/rm.ts`). Open: a course per regional idiom (Sursilvan, Sutsilvan, Surmiran, Puter, Vallader), since neighbours speak one and schools teach in one",
+      "A Romansh speaker reads every line before the course is offered (none has yet)",
+    ],
   },
 ];
 

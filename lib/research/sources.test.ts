@@ -169,9 +169,16 @@ test("no source is defined but never cited", () => {
   for (const list of Object.values(VARIETY.family?.facts ?? {})) for (const fact of list) used.add(fact.source);
   if (VARIETY.family?.wordAtlas) used.add(VARIETY.family.wordAtlas.data.source);
 
-  // A course this build does not serve still cites: its word list and its
-  // situation lines name their sources the same way (Swiss Standard German, A09).
-  for (const pack of SHIPPED_PACKS) for (const id of pack.vocabularySources ?? []) used.add(id);
+  // Every course the build ships cites too, not only the one it teaches: a
+  // course's words, its rules and its lines name what they were read in.
+  for (const pack of SHIPPED_PACKS) {
+    for (const id of pack.vocabularySources ?? []) used.add(id);
+    for (const entry of pack.vocabulary ?? []) if (entry.source) used.add(entry.source);
+    for (const rule of pack.rules) for (const id of rule.sources ?? []) used.add(id);
+  }
+  for (const pack of ALL_SITUATION_PACKS) {
+    for (const phrase of pack.situations.flatMap((s) => s.phrases)) for (const c of phrase.citations ?? []) used.add(c.source);
+  }
   for (const pack of ALL_SITUATION_PACKS) for (const situation of pack.situations) for (const phrase of situation.phrases) used.add(phrase.source);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));

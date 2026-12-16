@@ -4257,6 +4257,10 @@ export const rm: Dictionary = {
         title: "Famiglia e scola",
         lead: "Il discurs cun la scolasta e l’e-mail da la canortga: tge che la scola spetga dals geniturs e co respunder en scrit.",
       },
+      "first-steps": {
+        title: "Bainvegni",
+        lead: "Ils emprims pleds: salidar, la butia, la via ed il bus, il medi, la chanzlia communala.",
+      },
       everyday: {
         title: "Il mintgadi a Turitg",
         lead: "La butia, il tram, la stgala, il telefon, la maisa da mezdi. Situaziuns en las qualas bunamain mintgin è mintga emna — e nua ch'il local mida en tudestg standard uschespert ch'el vesa che ti has difficultads.",
@@ -4346,6 +4350,26 @@ export const rm: Dictionary = {
       "appointment-email": {
         title: "Respunder ad ina dumonda da termin",
         scene: "La canortga propona in termin, ti na pos betg, ti proponas in auter, e la canortga conferma.",
+      },
+      "rm-greetings": {
+        title: "Salidar",
+        scene: "Allegra, co vai, il num: las emprimas dumondas.",
+      },
+      "rm-shop": {
+        title: "En la butia",
+        scene: "In paun, trais mails, il pretsch, pajar en contant.",
+      },
+      "rm-way": {
+        title: "La via ed il bus",
+        scene: "Nua è la staziun? A sanestra, a dretga. E cura parta il bus?",
+      },
+      "rm-doctor": {
+        title: "Tar il medi",
+        scene: "Il termin, il num, mal il chau, fevra. E: «Jau na chapesch betg.»",
+      },
+      "rm-commune": {
+        title: "Sin la chanzlia communala",
+        scene: "S'annunziar: il pass, l'adressa, la data da naschientscha, il formular, suttascriver.",
       },
       "apartment-viewing": {
         title: "La visita da l’abitaziun",

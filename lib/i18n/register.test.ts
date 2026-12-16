@@ -49,7 +49,7 @@ type Register = {
 };
 
 /** «wir / ihr / sie» as a verb table, and the rule that names the three persons. */
-const PLURAL_PERSONS = ["practice.persons.mir", "practice.persons.ihr", "grammar.topics.unified-plural.rule"];
+const PLURAL_PERSONS = ["practice.persons.mir", "practice.persons.ihr", "practice.persons.sie", "grammar.topics.unified-plural.rule"];
 
 const REGISTERS: Record<string, Register> = {
   gsw: {

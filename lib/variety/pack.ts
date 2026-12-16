@@ -545,6 +545,13 @@ export type VocabularyEntry = {
    * bare target/bridge pair inherits the pack's `vocabularySources` as before.
    */
   source?: string;
+  /**
+   * WHERE in `source` the entry was read: a dictionary entry's id, a
+   * paragraph. For a course whose every word must be looked up rather than
+   * remembered (Romansh, `packs/rm.ts`), so a reviewer can open the same
+   * entry instead of trusting the row.
+   */
+  locator?: string;
 };
 
 /**

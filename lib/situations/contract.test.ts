@@ -11,6 +11,7 @@ import { LOCALES } from "../i18n/locales.ts";
 import { CARE } from "./packs/gsw-zh-care.ts";
 import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
 import { ALL_SITUATION_PACKS, SITUATIONS } from "./active.ts";
+import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
 import { DOMAINS, SCENES } from "./display.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
 import { CONVENTIONS, CONVENTION_IDS, conventionOf, isConvention } from "./conventions.ts";
@@ -38,7 +39,7 @@ import { SKILLS, isSkill, placesOf } from "./skills.ts";
  * pack, `variety`), not to the one this build happens to serve: a Swiss
  * Italian line is checked by the Swiss Italian rules.
  */
-const PACKS: readonly SituationPack[] = [EVERYDAY, CARE, ...IT_CH_SITUATIONS];
+const PACKS: readonly SituationPack[] = [EVERYDAY, CARE, ...IT_CH_SITUATIONS, ...RM_SITUATIONS];
 
 function varietyOf(pack: SituationPack): VarietyPack {
   const variety = SHIPPED_PACKS.find((p) => p.tag === pack.variety);
@@ -55,6 +56,7 @@ describe("every situation pack", () => {
         // variety this BUILD does not serve, which is what `active.ts`
         // filters. What it must never carry is a tag belonging to nothing.
         assert.ok(pack.variety.trim(), "a pack with no variety tag cannot be filtered by one");
+        assert.ok(varietyOf(pack));
       });
 
       test("has situations, and each has lines", () => {
@@ -135,6 +137,11 @@ describe("every situation pack", () => {
       test("every line names a source that exists", () => {
         for (const phrase of phrasesOf(pack)) {
           assert.ok(phrase.source in SOURCES, `"${phrase.target}" cites "${phrase.source}", which is not a source`);
+          for (const citation of phrase.citations ?? []) {
+            assert.ok(citation.source in SOURCES, `"${phrase.target}" cites "${citation.source}", which is not a source`);
+            assert.ok(citation.locator.trim(), `"${phrase.target}" cites ${citation.source} without saying where`);
+          }
+          if (phrase.citations?.length) assert.equal(phrase.source, phrase.citations[0]!.source, `"${phrase.target}": \`source\` is the first citation`);
         }
       });
 
@@ -226,8 +233,9 @@ describe("every situation pack", () => {
     // The scene's title and prose are the dictionaries', keyed by id; a new
     // course reuses the blueprint ids (`course/readiness.ts`) until a course
     // has a scene no other has, and then writes its words in every language.
-    const known = new Set(SCENES.map((s) => s.id));
-    const domains = new Set(DOMAINS.map((d) => d.id));
+    const words = getDictionary("en").situations;
+    const known = new Set([...SCENES.map((s) => s.id), ...Object.keys(words.scenes)]);
+    const domains = new Set([...DOMAINS.map((d) => d.id), ...Object.keys(words.domains)]);
     for (const pack of PACKS) {
       assert.ok(domains.has(pack.id), `${pack.variety} writes the domain «${pack.id}», which has no words`);
       for (const scene of pack.situations) assert.ok(known.has(scene.id), `${pack.variety} writes the scene «${scene.id}», which has no words`);

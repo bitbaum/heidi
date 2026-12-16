@@ -4243,6 +4243,10 @@ export const en: Dictionary = {
         title: "Family and school",
         lead: "The parent–teacher talk and the day-care centre’s e-mail: what school expects of parents, and how to answer in writing.",
       },
+      "first-steps": {
+        title: "First steps in Romansh",
+        lead: "Hello, the shop, the way and the bus, the doctor's desk, the municipal office: the first moments of a new life in Romansh-speaking Graubünden, in Rumantsch Grischun, the written standard.",
+      },
       everyday: {
         title: "Everyday Zurich",
         lead: "The shop, the tram, the stairwell, the telephone, the lunch table. Situations almost everybody is in every week — and where the room switches to Standard German the moment it notices you are struggling.",
@@ -4332,6 +4336,26 @@ export const en: Dictionary = {
       "appointment-email": {
         title: "Answering an appointment e-mail",
         scene: "The day-care centre proposes a time, you cannot come, you suggest another, and they confirm.",
+      },
+      "rm-greetings": {
+        title: "Hello and goodbye",
+        scene: "A greeting, your name, where you are from. The first exchange with a neighbour, and the one you will have every day.",
+      },
+      "rm-shop": {
+        title: "At the shop",
+        scene: "A loaf of bread, three apples, the price, paying. Short sentences, with a queue behind you.",
+      },
+      "rm-way": {
+        title: "The way and the bus",
+        scene: "Where the station is, left or right, and when the next bus leaves. The answer comes fast, with a hand pointing.",
+      },
+      "rm-doctor": {
+        title: "At the doctor's desk",
+        scene: "Your appointment, your name, what is wrong. And the two sentences that help most: «I don't understand» and «could you repeat that?»",
+      },
+      "rm-commune": {
+        title: "At the municipal office",
+        scene: "Registering after a move: an identity document, where you live, your date of birth, a form to fill in and sign.",
       },
       "apartment-viewing": {
         title: "The apartment viewing",
