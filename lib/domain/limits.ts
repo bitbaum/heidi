@@ -413,6 +413,13 @@ export const lineRecording = limit({ limit: 60, windowMs: 5 * 60_000 });
  * hour is a team asking for several sectors; more is not a person.
  */
 export const orgRequest = limit({ limit: 5, windowMs: 60 * 60_000 });
+
+/**
+ * Content-Security-Policy reports (`app/api/csp-report`). A page that breaks
+ * the policy reports on every load, so a reader browsing a broken page sends
+ * a few a minute; the sink keeps one row per kind, so more say nothing new.
+ */
+export const cspReport = limit({ limit: 30, windowMs: 5 * 60_000 });
 /** Owner mails and invitations: a handful an hour is plenty, and nobody floods the owner's mailbox. */
 export const accessGrant = limit({ limit: 5, windowMs: 60 * 60_000 });
 /**
