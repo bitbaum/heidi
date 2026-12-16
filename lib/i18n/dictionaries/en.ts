@@ -2610,6 +2610,7 @@ export const en: Dictionary = {
       meaningFromGerman: "Which word says this {varietyIn}?",
       spot: "Which word is not {variety}?",
       register: "Which says the same thing politely, to a nurse or a doctor?",
+      swiss: "Which is written the Swiss way?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2620,6 +2621,8 @@ export const en: Dictionary = {
       "false-friend": "«{word}» looks like a German word you know — but it does not mean «{trap}», it means «{means}». These are the words people misunderstand without ever noticing.",
       "word": "«{word}» means «{means}».",
       "word-close": "«{word}» is «{means}», almost as in German: only one sound or the ending differs. Listen for the German word behind it and you will understand words like this in conversation.",
+      "swiss-convention": "Switzerland writes «{right}». {source}: «{quote}»",
+      "swiss-word": "In Switzerland one writes «{right}»; «{other}» is the word used in Germany. Source: {source}.",
       "word-rule": "«{word}» is «{means}» by a sound rule: {rule}, as in {example}. Know the rule and you understand many words at once.",
       "clock-half": "«halbi drüü» is «halb drei»: the half hour BEFORE the hour named, so 2:30 — not half past three, as «half three» would be in English. The hour often takes an -i: vieri, achti, zwölfi.",
       "clock-quarter": "In a time, «ab» means «nach» (past): Viertel ab drüü is 3:15. «vor» stays «vor»: Viertel vor drüü is 2:45.",

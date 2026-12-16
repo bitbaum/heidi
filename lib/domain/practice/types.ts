@@ -542,7 +542,7 @@ export type CardItem = {
  * wrong answers do not differ from the right one in MEANING (see
  * `templates/validate.ts`). Nuance is taught in the lesson, never tested.
  */
-export type QuestionKind = "reply" | "gist" | "transform" | "clock" | "meaning" | "register";
+export type QuestionKind = "reply" | "gist" | "transform" | "clock" | "meaning" | "register" | "swiss";
 
 export type QuestionItem = {
   id: string;
@@ -716,6 +716,8 @@ export const LESSON_IDS = [
   "word",
   "word-close",
   "word-rule",
+  "swiss-convention",
+  "swiss-word",
   "clock-half",
   "clock-quarter",
   "price",

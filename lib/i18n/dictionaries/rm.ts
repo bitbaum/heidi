@@ -2624,6 +2624,7 @@ export const rm: Dictionary = {
       meaningFromGerman: "Tge pled di quai {varietyIn}?",
       spot: "Tge pled n’è betg {variety}?",
       register: "Tge di il medem a moda curtaschaivla, a la tgirunza u al medi?",
+      swiss: "Tgenina vegn scritta sin moda svizra?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2634,6 +2635,8 @@ export const rm: Dictionary = {
       "false-friend": "«{word}» para in pled tudestg che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
       "word": "«{word}» munta «{means}».",
       "word-close": "«{word}» è «{means}», quasi sco en tudestg: mo in tun u la terminaziun è different. Taidla il pled tudestg davostiers, lura chapeschas ti tals pleds en il discurs.",
+      "swiss-convention": "En Svizra scriva ins «{right}». {source}: «{quote}»",
+      "swiss-word": "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en la Germania. Funtauna: {source}.",
       "word-rule": "«{word}» è «{means}» tenor ina regla da tun: {rule}, sco en {example}. Tgi che enconuscha la regla, chapescha blers pleds a la giada.",
       "clock-half": "«halbi drüü» è «halb drei»: la mesa ura AVANT l'ura numnada, pia 2:30 — betg las trais e mesa. L'ura survegn savens in -i: vieri, achti, zwölfi.",
       "clock-quarter": "Tar l'ura munta «ab» «nach» (suenter): Viertel ab drüü è 3:15. «vor» resta «vor»: Viertel vor drüü è 2:45.",

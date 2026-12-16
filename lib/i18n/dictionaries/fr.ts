@@ -2608,6 +2608,7 @@ export const fr: Dictionary = {
       meaningFromGerman: "Quel mot dit cela {varietyIn} ?",
       spot: "Quel mot n’est pas du {variety} ?",
       register: "Qu’est-ce qui dit la même chose poliment, à une infirmière ou à un médecin ?",
+      swiss: "Laquelle s’écrit à la manière suisse ?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2618,6 +2619,8 @@ export const fr: Dictionary = {
       "false-friend": "« {word} » ressemble à un mot allemand que tu connais — mais il ne veut pas dire « {trap} », il veut dire « {means} ». Ce sont les mots qu'on comprend de travers sans jamais s'en apercevoir.",
       "word": "« {word} » veut dire « {means} ».",
       "word-close": "«{word}» veut dire «{means}», presque comme en allemand : seul un son ou la terminaison change. Écoute le mot allemand derrière, et tu comprendras ces mots en conversation.",
+      "swiss-convention": "En Suisse, on écrit «{right}». {source} : «{quote}»",
+      "swiss-word": "En Suisse, on écrit «{right}» ; «{other}» est le mot employé en Allemagne. Source : {source}.",
       "word-rule": "«{word}» veut dire «{means}» selon une règle de son : {rule}, comme dans {example}. Qui connaît la règle comprend beaucoup de mots d’un coup.",
       "clock-half": "« halbi drüü », c'est « halb drei » : la demi-heure AVANT l'heure nommée, donc 2:30 — pas trois heures et demie. L'heure prend souvent un -i : vieri, achti, zwölfi.",
       "clock-quarter": "Dans une heure, « ab » veut dire « nach » (après) : Viertel ab drüü, c'est 3:15. « vor » reste « vor » : Viertel vor drüü, c'est 2:45.",

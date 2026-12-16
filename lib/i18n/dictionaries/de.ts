@@ -2742,6 +2742,7 @@ export const de = {
       meaningFromGerman: "Welches Wort sagt man dafür {varietyIn}?",
       spot: "Welches Wort ist nicht {variety}?",
       register: "Was sagt dasselbe höflich, etwa bei der Ärztin oder beim Pflegepersonal?",
+      swiss: "Wie schreibt man es in der Schweiz?",
     },
     /**
      * Ein Satz pro Lernpunkt der Vorlagen-Fragen (`LESSON_IDS` in
@@ -2753,6 +2754,8 @@ export const de = {
       "false-friend": "«{word}» sieht aus wie ein Wort, das du kennst — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
       "word": "«{word}» heisst «{means}».",
       "word-close": "«{word}» ist «{means}», fast wie im Deutschen: nur ein Laut oder die Endung ist anders. Hör auf das deutsche Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
+      "swiss-convention": "In der Schweiz schreibt man «{right}». {source}: «{quote}»",
+      "swiss-word": "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Deutschland braucht. Quelle: {source}.",
       "word-rule": "«{word}» ist «{means}» nach einer Lautregel: {rule}, wie bei {example}. Wer die Regel kennt, versteht viele Wörter auf einmal.",
       "clock-half": "«halbi drüü» ist halb drei: die halbe Stunde VOR der genannten Stunde, also 2:30 — nicht halb nach drei wie im Englischen. Die Stundenzahl bekommt oft ein -i: vieri, achti, zwölfi.",
       "clock-quarter": "Bei der Uhrzeit heisst «ab» «nach»: Viertel ab drüü ist 3:15. «vor» bleibt «vor»: Viertel vor drüü ist 2:45.",

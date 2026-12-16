@@ -2616,6 +2616,7 @@ export const ru: Dictionary = {
       meaningFromGerman: "Каким словом это говорят {varietyIn}?",
       spot: "Какое слово здесь сказано не {varietyIn}?",
       register: "Что значит то же самое, но вежливо — для медсестры или врача?",
+      swiss: "Как это пишут в Швейцарии?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2626,6 +2627,8 @@ export const ru: Dictionary = {
       "false-friend": "«{word}» похоже на знакомое немецкое слово — но значит не «{trap}», а «{means}». Именно такие слова понимают неправильно, даже не замечая этого.",
       "word": "«{word}» значит «{means}».",
       "word-close": "«{word}» — это «{means}», почти как в немецком: отличается только один звук или окончание. Слушай немецкое слово за ним — и такие слова ты поймёшь в разговоре.",
+      "swiss-convention": "В Швейцарии пишут «{right}». {source}: «{quote}»",
+      "swiss-word": "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют в Германии. Источник: {source}.",
       "word-rule": "«{word}» — это «{means}» по правилу звука: {rule}, как в {example}. Зная правило, понимаешь сразу много слов.",
       "clock-half": "«halbi drüü» — это «halb drei»: полчаса ДО названного часа, то есть 2:30, «половина третьего», а не три тридцать. К часу часто добавляется -i: vieri, achti, zwölfi.",
       "clock-quarter": "Во времени «ab» значит «nach» (после): Viertel ab drüü — 3:15. «vor» остаётся «vor»: Viertel vor drüü — 2:45.",

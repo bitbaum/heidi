@@ -2628,6 +2628,7 @@ export const gsw: Dictionary = {
       meaningFromGerman: "Wele Wort isch das {varietyIn}?",
       spot: "Wele Wort isch nöd {variety}?",
       register: "Was seit s Gliiche höflich, zum Bischpil bim Dokter?",
+      swiss: "Wie schriibt mer s i de Schwiiz?",
     },
     /**
      * One sentence per teaching point of the template-built questions
@@ -2638,6 +2639,8 @@ export const gsw: Dictionary = {
       "false-friend": "«{word}» gseht us wie es dütsches Wort, wo du kännsch — aber es heisst nöd «{trap}», sondern «{means}». Genau settigi Wörter verstaht mer falsch, ohni s z merke.",
       "word": "«{word}» heisst «{means}».",
       "word-close": "«{word}» isch «{means}», fascht wie im Hochdütsche: nur en Luut oder d Ändig isch anders. Wänn du s hochdütsche Wort drhinder ghörsch, verstaasch du sone Wörter im Gspröch.",
+      "swiss-convention": "I de Schwiiz schriibt mer «{right}». {source}: «{quote}»",
+      "swiss-word": "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Dütschland bruucht. Quelle: {source}.",
       "word-rule": "«{word}» isch «{means}» nach ere Luutregle: {rule}, wie bi {example}. Wer d Regle kännt, verstaht vill Wörter uf eimal.",
       "clock-half": "«halbi drüü» isch halb drüü: di halb Stund VOR de gnannte Stund, also 2:30 — nöd halbi nach drüü wie im Änglische. D Stund überchunt oft es -i: vieri, achti, zwölfi.",
       "clock-quarter": "Bi de Ziit heisst «ab» «nach»: Viertel ab drüü isch 3:15. «vor» bliibt «vor»: Viertel vor drüü isch 2:45.",
