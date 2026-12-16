@@ -18,9 +18,10 @@ import { ACTIVE_COURSE, type Course } from "../course/registry.ts";
 import type { VarietyPack } from "./pack.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
 import { SWISS_STANDARD_GERMAN } from "./packs/de-ch.ts";
+import { SWISS_ITALIAN } from "./packs/it-ch.ts";
 
 /** Every pack a course in the registry may name. A test holds the two together. */
-export const SHIPPED_PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, SWISS_STANDARD_GERMAN];
+export const SHIPPED_PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, SWISS_STANDARD_GERMAN, SWISS_ITALIAN];
 
 /** The pack a course teaches. Throws at module load for a course whose pack is not shipped. */
 export function packOf(course: Course): VarietyPack {

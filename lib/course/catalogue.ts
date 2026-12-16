@@ -52,7 +52,16 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     open: [],
   },
   { id: "fr-ch", pack: "fr-CH", entry: "zero", name: "Swiss French", region: "Romandie", status: "planned", open: ["Which care employers in Romandie to ask first"] },
-  { id: "it-ch", pack: "it-CH", entry: "zero", name: "Swiss Italian", region: "Ticino and Italian-speaking Graubünden", status: "planned", open: ["Standard Italian only, or Ticinese dialect lines too"] },
+  {
+    id: "it-ch",
+    pack: "it-CH",
+    entry: "zero",
+    name: "Swiss Italian",
+    region: "Ticino and Italian-speaking Graubünden",
+    status: "building",
+    // Decided 2026-12-16: Standard Italian as used in Ticino and Italian-speaking Graubünden, the Swiss words marked, no dialect lines (`lib/variety/packs/it-ch.ts`).
+    open: ["Which CEFR levels the first release covers", "A speaker from Ticino to read the lines"],
+  },
   {
     id: "rm",
     pack: "rm",

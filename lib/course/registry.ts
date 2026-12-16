@@ -101,6 +101,35 @@ export const COURSES: readonly Course[] = [
       },
     },
   },
+  {
+    // Swiss Italian from zero: Standard Italian as used in Ticino, the Swiss words marked, no dialect. Building, not offered; see `lib/variety/packs/it-ch.ts`.
+    id: "it-ch",
+    pack: "it-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss Italian", in: "in Swiss Italian" },
+      de: { name: "Schweizer Italienisch", in: "auf Schweizer Italienisch" },
+      gsw: { name: "Schwiizer Italiänisch", in: "uf Schwiizer Italiänisch" },
+      fr: { name: "italien de Suisse", in: "en italien de Suisse" },
+      it: {
+        name: "italiano svizzero",
+        in: "in italiano svizzero",
+        forms: { theVariety: "l'italiano svizzero", ofTheVariety: "dell'italiano svizzero" },
+      },
+      rm: { name: "talian svizzer", in: "en talian svizzer" },
+      ru: {
+        name: "швейцарский итальянский",
+        in: "на швейцарском итальянском",
+        forms: {
+          varietyGen: "швейцарского итальянского",
+          varietyDat: "швейцарскому итальянскому",
+          varietyPrep: "швейцарском итальянском",
+          varietyIns: "швейцарским итальянским",
+        },
+      },
+    },
+  },
 ];
 
 /**

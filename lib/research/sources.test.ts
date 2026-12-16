@@ -1,6 +1,4 @@
 import { LEXICON } from "../lexicon/all.ts";
-import { SHIPPED_PACKS } from "../variety/active.ts";
-import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SOURCES, citation, shortCitation, type Source, type SourceId } from "./sources.ts";
@@ -8,7 +6,9 @@ import { techSources } from "./language-tech.ts";
 import { paperSources } from "../config/paper.ts";
 import { ESSAYS } from "../essays/registry.ts";
 import { areasOf, sourcesFor } from "../variety/family.ts";
-import { VARIETY } from "../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../variety/active.ts";
+import { ALL_SITUATION_PACKS } from "../situations/active.ts";
+import { phrasesOf } from "../situations/pack.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
 import { conventionSources } from "../situations/conventions.ts";
@@ -128,6 +128,13 @@ test("no source is defined but never cited", () => {
   // used, not orphaned.
   for (const area of areasOf(VARIETY)) for (const id of sourcesFor(VARIETY, area)) used.add(id);
   for (const id of VARIETY.vocabularySources ?? []) used.add(id);
+  // Every course this build ships vouches for its words and its lines the same
+  // way, served in this deployment or not (a building course is still cited).
+  for (const pack of SHIPPED_PACKS) {
+    for (const id of pack.vocabularySources ?? []) used.add(id);
+    for (const entry of pack.vocabulary ?? []) if (entry.source) used.add(entry.source);
+  }
+  for (const pack of ALL_SITUATION_PACKS) for (const phrase of phrasesOf(pack)) used.add(phrase.source);
   // The kin of a word cites the dictionary of the language it is a word of.
   for (const by of Object.values(VARIETY.kin?.words ?? {})) for (const k of Object.values(by)) used.add(k.source);
   // The technology page vouches for every figure it prints the same way, and

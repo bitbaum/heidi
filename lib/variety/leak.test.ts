@@ -168,6 +168,14 @@ export const FORMS_BASELINE: Record<string, number> = {
   // The navigation group `use`: an English identifier that happens to be
   // spelled like a word the pack teaches.
   "i18n/routes.ts": 4,
+  // Word lists over the seven INTERFACE languages, Italian among them: how a
+  // message names the recipient («per»), a weekday («lunedì») and the common
+  // words that tell a language apart («perché»). They are the reader's
+  // Italian, there since before Swiss Italian was a course (`it-ch`), and
+  // match its vocabulary only because both are Italian.
+  "domain/chat/email.ts": 1,
+  "domain/chat/live.ts": 1,
+  "domain/prepare/prepare.ts": 1,
 };
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;

@@ -2,7 +2,9 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { check, checkAgainst } from "../variety/check.ts";
 import { bridgeRules } from "../variety/bridge.ts";
-import { VARIETY } from "../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../variety/active.ts";
+import type { VarietyPack } from "../variety/pack.ts";
+import { IT_CH_SITUATIONS } from "./packs/it-ch.ts";
 import { SOURCES } from "../research/sources.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
@@ -30,14 +32,26 @@ import { SKILLS, isSkill, placesOf } from "./skills.ts";
  * domain.
  */
 
-/** Written as a list so a second pack is one edit, not a new describe block. */
-const PACKS: readonly SituationPack[] = [EVERYDAY, CARE];
+/**
+ * Written as a list so a second pack is one edit, not a new describe block.
+ * Each pack is held to the gates of the variety it is WRITTEN in (its own
+ * pack, `variety`), not to the one this build happens to serve: a Swiss
+ * Italian line is checked by the Swiss Italian rules.
+ */
+const PACKS: readonly SituationPack[] = [EVERYDAY, CARE, ...IT_CH_SITUATIONS];
+
+function varietyOf(pack: SituationPack): VarietyPack {
+  const variety = SHIPPED_PACKS.find((p) => p.tag === pack.variety);
+  assert.ok(variety, `${pack.id} is written in ${pack.variety}, which no shipped pack teaches`);
+  return variety;
+}
 
 describe("every situation pack", () => {
   for (const pack of PACKS) {
-    describe(pack.id, () => {
+    describe(`${pack.id} (${pack.variety})`, () => {
+      const variety = varietyOf(pack);
       test("is written in a variety some pack actually teaches", () => {
-        // Not `=== VARIETY.tag`: a repo may legitimately carry a pack for a
+        // Not `=== variety.tag`: a repo may legitimately carry a pack for a
         // variety this BUILD does not serve, which is what `active.ts`
         // filters. What it must never carry is a tag belonging to nothing.
         assert.ok(pack.variety.trim(), "a pack with no variety tag cannot be filtered by one");
@@ -69,7 +83,7 @@ describe("every situation pack", () => {
          * forms.
          */
         for (const phrase of phrasesOf(pack)) {
-          const result = check(phrase.target, VARIETY, "dispreferred");
+          const result = check(phrase.target, variety, "dispreferred");
           assert.ok(
             result.ok,
             `"${phrase.target}" — ${result.findings.map((f) => `${f.form} (${f.origin ?? f.reason})`).join(", ")}`,
@@ -88,7 +102,7 @@ describe("every situation pack", () => {
          * person to add a scene meets the same gate.
          */
         for (const phrase of phrasesOf(pack)) {
-          const problems = purityProblems(phrase.target, VARIETY);
+          const problems = purityProblems(phrase.target, variety);
           assert.deepEqual(
             problems.map((p) => `${p.kind}: ${p.form} → ${p.suggest ?? "?"}`),
             [],
@@ -108,7 +122,7 @@ describe("every situation pack", () => {
          * as foreign in exactly the way `bridgeRules` exists to catch. Same
          * gate, same `foreign` threshold as the target.
          */
-        const rules = bridgeRules(VARIETY);
+        const rules = bridgeRules(variety);
         for (const phrase of phrasesOf(pack)) {
           const result = checkAgainst(phrase.bridge, rules, "foreign");
           assert.ok(
@@ -128,7 +142,7 @@ describe("every situation pack", () => {
         // A dead id is not a broken link here — it is a scene silently
         // offering no way into the grammar section, which is the one thing
         // situations were supposed to add over a phrase list.
-        const topics = VARIETY.grammar ?? [];
+        const topics = variety.grammar ?? [];
         for (const phrase of phrasesOf(pack)) {
           if (!phrase.grammar) continue;
           assert.ok(
@@ -177,24 +191,47 @@ describe("every situation pack", () => {
     });
   }
 
+  // Per variety: two courses legitimately write lines for the same scene id
+  // and the same domain (an id names a moment, `course/readiness.ts`).
+  const varieties = [...new Set(PACKS.map((p) => p.variety))];
+
   test("no word is spelled two ways across the scenes", () => {
     // Where the pack is silent a word may be written either way — but not
     // both ways in one product. «schwirig» and «schwierig» were both here.
-    const lines = PACKS.flatMap((pack) => phrasesOf(pack).map((phrase) => phrase.target));
-    assert.deepEqual(spellingClashes(lines, VARIETY), []);
+    for (const tag of varieties) {
+      const packs = PACKS.filter((p) => p.variety === tag);
+      const lines = packs.flatMap((pack) => phrasesOf(pack).map((phrase) => phrase.target));
+      assert.deepEqual(spellingClashes(lines, varietyOf(packs[0]!)), [], tag);
+    }
   });
 
   test("no two scenes share an id", () => {
     // Scene ids are the URL, flat across domains. A clash would serve one
     // domain's scene at the other's address, and the loser would be whichever
     // pack `active.ts` lists second — a bug that depends on array order.
-    const ids = PACKS.flatMap((p) => p.situations.map((s) => s.id));
-    assert.deepEqual([...new Set(ids)], ids, "two scenes claim the same URL");
+    for (const tag of varieties) {
+      const ids = PACKS.filter((p) => p.variety === tag).flatMap((p) => p.situations.map((s) => s.id));
+      assert.deepEqual([...new Set(ids)], ids, `two scenes claim the same URL in ${tag}`);
+    }
   });
 
   test("no two domains share an id", () => {
-    const ids = PACKS.map((p) => p.id);
-    assert.deepEqual([...new Set(ids)], ids, "two domains claim the same key");
+    for (const tag of varieties) {
+      const ids = PACKS.filter((p) => p.variety === tag).map((p) => p.id);
+      assert.deepEqual([...new Set(ids)], ids, `two domains claim the same key in ${tag}`);
+    }
+  });
+
+  test("a course writes lines only for scenes and domains the product already has words for", () => {
+    // The scene's title and prose are the dictionaries', keyed by id; a new
+    // course reuses the blueprint ids (`course/readiness.ts`) until a course
+    // has a scene no other has, and then writes its words in every language.
+    const known = new Set(SCENES.map((s) => s.id));
+    const domains = new Set(DOMAINS.map((d) => d.id));
+    for (const pack of PACKS) {
+      assert.ok(domains.has(pack.id), `${pack.variety} writes the domain «${pack.id}», which has no words`);
+      for (const scene of pack.situations) assert.ok(known.has(scene.id), `${pack.variety} writes the scene «${scene.id}», which has no words`);
+    }
   });
 });
 
