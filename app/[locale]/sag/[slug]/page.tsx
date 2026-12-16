@@ -5,11 +5,10 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { SITE_URL } from "@/lib/config/site";
-import { DISPLAY } from "@/lib/variety/display";
 import { pageMetadata } from "@/lib/config/seo";
 import { Shell } from "../../_components/shell/page-shell";
 import { Speak } from "../../_components/chat/speak-button";
-import { sharedPhrase } from "./data";
+import { phraseDisplay, sharedPhrase } from "./data";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const page = await sharedPhrase(slug);
-  if (!page) return pageMetadata(raw, null, { title: getDictionary(locale).chat.share.title, noindex: true });
-  const title = `«${page.phrase}» · ${DISPLAY.endonym}`;
+  const display = page && phraseDisplay(page);
+  if (!page || !display) return pageMetadata(raw, null, { title: getDictionary(locale).chat.share.title, noindex: true });
+  const title = `«${page.phrase}» · ${display.endonym}`;
   const base = pageMetadata(raw, `sag/${page.slug}`, { title, description: page.meaning, noindex: true });
   // A content hash in the card's address, so a re-scrape sees a changed card (SH05).
   const image = { url: `${SITE_URL}/${locale}/sag/${page.slug}/card?v=${hash(`${page.phrase}|${page.meaning}`)}`, width: 1200, height: 630, type: "image/png", alt: title };
@@ -54,15 +54,16 @@ export default async function SharedPhrasePage({ params }: Props) {
   const { locale: raw, slug } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const page = await sharedPhrase(slug);
-  if (!page) notFound();
+  const display = page && phraseDisplay(page);
+  if (!page || !display) notFound();
   const dict = getDictionary(locale);
   const t = dict.chat.share;
 
   return (
     <Shell>
       <article data-shared-phrase className="max-w-measure py-12 sm:py-20">
-        <p className="kicker m-0">{DISPLAY.endonym}</p>
-        <h1 lang={DISPLAY.tag} className="m-0 mt-3 wrap-anywhere font-heading text-4xl font-semibold leading-tight tracking-display text-dialect sm:text-5xl">
+        <p className="kicker m-0">{display.endonym}</p>
+        <h1 lang={display.tag} className="m-0 mt-3 wrap-anywhere font-heading text-4xl font-semibold leading-tight tracking-display text-dialect sm:text-5xl">
           {page.phrase}
         </h1>
         <div className="mt-4">
