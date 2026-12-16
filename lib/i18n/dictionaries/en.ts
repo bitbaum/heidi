@@ -289,6 +289,7 @@ export const en: Dictionary = {
       title: "Heidi",
     },
     emptyTitle: "What do you want to understand — or say?",
+    emptyLead: "Paste a message you got, or ask how to say something. Or tap an example:",
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -330,7 +331,7 @@ export const en: Dictionary = {
     shareAnswer: "Share",
     paste: "Paste",
     intentTranslate: "Translate",
-    intentTalk: "Auto",
+    intentTalk: "Ask",
     intentTranslateHint: "Heidi translates exactly what you write and does not answer it.",
     intentTalkHint: "Heidi recognises when to translate, explain or help you reply. You can always say what you want.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -348,7 +349,7 @@ export const en: Dictionary = {
     unvouched: "Words this course does not know yet, worth checking: {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» rather means “{means}”; the text says “{meant}”.",
-    weakFallback: "Every stronger model was busy, so a weaker fallback model answered. Check it before you send it, or ask again in a moment.",
+    weakFallback: "Heidi was very busy, so this answer may be less reliable. Check it before you send it, or ask again in a moment.",
     meterSpent: "Your plan’s allowance for the stronger model is used up until {date}. Until then Heidi answers with the free models. Heidi Max has a larger allowance, and with your own AI key you pay your AI company directly, within a limit you set.",
     meterUnavailable: "Heidi could not check your plan’s allowance just now, so this answer came from the free models.",
     meterOwnSpent: "Your own key reached the limit you set ({cap} in 30 days) until {date}, so Heidi did not use it for this answer. You can change the limit in the model settings.",
@@ -384,18 +385,18 @@ export const en: Dictionary = {
     },
     newChat: "New conversation",
     explanationsIn: "Explanations in English",
-    notConfigured: "The language model is not configured on this deployment yet.",
+    notConfigured: "Heidi cannot answer questions here right now. Please try again later.",
     unreachable: "Could not reach Heidi. Check your connection and try again.",
     stop: "Stop",
-    stopped: "Stopped. The half-finished answer was discarded — it had not been checked for {variety} forms yet.",
+    stopped: "Stopped. Ask again whenever you like.",
     failed: "Heidi could not answer that just now. Try again in a moment.",
-    dailyLimit: "You have used today's free questions. They come back tomorrow; with a pass you get three times as many, and with your own key there is no daily limit.",
+    dailyLimit: "You have used today's free questions. They come back tomorrow. With a pass you get three times as many.",
     getPass: "Get a pass",
     untranslated: "Translation not available right now. Try again.",
     translatedLead: "Here is how to say it {varietyIn}.",
     cannotSeePicture:
-      "Heidi cannot read pictures right now. Send the text instead, or connect a model of your own that reads images.",
-    retry: "Again",
+      "Heidi cannot read pictures right now. Copy the text from the picture and paste it here instead.",
+    retry: "Try again",
     feedback: {
       good: "Good answer",
       bad: "Bad answer",
@@ -431,7 +432,7 @@ export const en: Dictionary = {
       deleteAsk: "Delete this conversation?",
       onThisDevice: "This conversation is only in this browser.",
       keepIt: "Keep it",
-      signInToKeep: "Sign in to keep it",
+      signInToKeep: "Keep it with a free account",
       adoptTitle: "Keep this conversation?",
       adoptBody: "You were writing before you signed in. Heidi can save that conversation to your account, or leave it here in the browser.",
       adoptKeep: "Yes, save it",

@@ -1,33 +1,26 @@
-import { signIn } from "@/lib/auth";
+import Link from "next/link";
 import type { Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
-import { afterSignIn } from "@/lib/domain/preferences/language";
+import { signUpToKeep } from "../_components/chat/guest";
 
 /**
- * Sign in, and come back here.
+ * Keep this conversation: make a free account, and come back here.
  *
- * `redirectTo` is the chat rather than the portal, which is where the header's
- * control sends people. The difference matters: someone pressing this has a
- * conversation open and is being asked whether to keep it, so landing them on
- * a different page would answer the question by losing sight of it. Coming
- * back to `/chat` is what lets the adoption prompt appear over the very thread
- * they were reading.
+ * It used to send everybody to SIGN IN. Somebody chatting without an account
+ * almost never has one, so the first screen they met asked for a password
+ * they did not have; the sign-up page links to sign-in for the few who do.
  *
- * A server action, so it works with no client JavaScript.
+ * The way back is the chat with `keep=1`, so the browser conversation is
+ * saved on arrival instead of being asked about a second time
+ * (`workspace.tsx`). A plain link, so it works with no client JavaScript.
  */
 export function SignInToKeep({ locale, label }: { locale: Locale; label: string }) {
   return (
-    <form
-      action={async () => {
-        "use server";
-        // `keep=1`: the person pressed "sign in to keep it", so the chat keeps it
-        // on arrival instead of asking a second time (workspace.tsx).
-        await signIn("orangecat", { redirectTo: afterSignIn(`${href(locale, "chat")}?keep=1`) });
-      }}
+    <Link
+      href={signUpToKeep(locale)}
+      data-sign-up-to-keep
+      className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
     >
-      <button type="submit" className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
-        {label}
-      </button>
-    </form>
+      {label}
+    </Link>
   );
 }

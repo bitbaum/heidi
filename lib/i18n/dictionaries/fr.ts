@@ -289,6 +289,7 @@ export const fr: Dictionary = {
       title: "Heidi",
     },
     emptyTitle: "Que veux-tu comprendre — ou dire ?",
+    emptyLead: "Colle un message que tu as reçu, ou demande comment dire quelque chose. Ou touche un exemple :",
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -330,7 +331,7 @@ export const fr: Dictionary = {
     shareAnswer: "Partager",
     paste: "Coller",
     intentTranslate: "Traduire",
-    intentTalk: "Auto",
+    intentTalk: "Demander",
     intentTranslateHint: "Heidi traduit exactement ce que tu écris, sans y répondre.",
     intentTalkHint: "Heidi reconnaît quand traduire, expliquer ou t'aider à répondre. Tu peux toujours préciser ce que tu veux.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -348,7 +349,7 @@ export const fr: Dictionary = {
     unvouched: "Mots que ce cours ne connaît pas encore, à vérifier : {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» signifie plutôt « {means} » ; le texte dit « {meant} ».",
-    weakFallback: "Tous les meilleurs modèles étaient occupés ; un modèle de secours plus faible a répondu. Vérifie avant d'envoyer, ou redemande dans un instant.",
+    weakFallback: "Heidi était très sollicitée, cette réponse est donc moins fiable. Vérifie-la avant de l'envoyer, ou redemande dans un instant.",
     meterSpent: "Le quota de ton abonnement pour le modèle plus fort est épuisé jusqu’au {date}. D’ici là, Heidi répond avec les modèles gratuits. Heidi Max a un quota plus grand, et avec ta propre clé d’IA tu paies directement ton fournisseur, dans une limite que tu fixes toi-même.",
     meterUnavailable: "Heidi n’a pas pu vérifier le quota de ton abonnement à l’instant ; cette réponse vient donc des modèles gratuits.",
     meterOwnSpent: "Ta propre clé a atteint la limite que tu as fixée ({cap} sur 30 jours) jusqu’au {date} ; Heidi ne l’a donc pas utilisée pour cette réponse. Tu peux modifier la limite dans les réglages du modèle.",
@@ -384,17 +385,17 @@ export const fr: Dictionary = {
     },
     newChat: "Nouvelle conversation",
     explanationsIn: "Explications en français",
-    notConfigured: "Le modèle de langue n'est pas encore configuré sur cette installation.",
+    notConfigured: "Heidi ne peut pas répondre aux questions ici pour le moment. Réessaie plus tard.",
     unreachable: "Heidi est injoignable. Vérifie ta connexion et réessaie.",
     stop: "Arrêter",
-    stopped: "Arrêté. La réponse inachevée a été écartée — elle n'avait pas encore été vérifiée pour les formes du {variety}.",
+    stopped: "Arrêté. Redemande quand tu veux.",
     failed: "Heidi n'a pas pu répondre à l'instant. Réessaie dans un moment.",
-    dailyLimit: "Tu as utilisé tes questions gratuites d'aujourd'hui. Elles reviennent demain ; avec un pass tu en as trois fois plus, et avec ta propre clé il n'y a pas de limite par jour.",
+    dailyLimit: "Tu as utilisé tes questions gratuites d'aujourd'hui. Elles reviennent demain. Avec un pass, tu en as trois fois plus.",
     getPass: "Prends un pass",
     untranslated: "Traduction indisponible pour le moment. Réessaie.",
     translatedLead: "Voici comment le dire {varietyIn}.",
     cannotSeePicture:
-      "Heidi ne peut pas lire d'image en ce moment. Envoie le texte, ou connecte ton propre modèle capable de lire les images.",
+      "Heidi ne peut pas lire d'image en ce moment. Copie le texte de l'image et colle-le ici.",
     retry: "Réessayer",
     feedback: {
       good: "Bonne réponse",
@@ -431,7 +432,7 @@ export const fr: Dictionary = {
       deleteAsk: "Supprimer cette conversation ?",
       onThisDevice: "Cette conversation n'existe que dans ce navigateur.",
       keepIt: "La garder",
-      signInToKeep: "Connecte-toi pour la conserver",
+      signInToKeep: "La garder avec un compte gratuit",
       adoptTitle: "Conserver cette conversation ?",
       adoptBody: "Tu écrivais avant de te connecter. Heidi peut enregistrer cette conversation dans ton compte, ou la laisser ici dans le navigateur.",
       adoptKeep: "Oui, enregistrer",

@@ -312,6 +312,7 @@ export const gsw: Dictionary = {
       title: "Heidi",
     },
     emptyTitle: "Was wotsch du verstaa — oder säge?",
+    emptyLead: "Füeg e Nachricht ii, wo du übercho häsch, oder frög, wie mer öppis seit. Oder tipp uf es Biispiil:",
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -353,7 +354,7 @@ export const gsw: Dictionary = {
     shareAnswer: "Teile",
     paste: "Ifüege",
     intentTranslate: "Übersetze",
-    intentTalk: "Automatisch",
+    intentTalk: "Fröge",
     intentTranslateHint: "Heidi übersetzt genau, was du schriibsch, und beantwortet s nöd.",
     intentTalkHint: "D Heidi merkt, ob du übersetze, verstah oder antworte wotsch. Säg jedeziit, was du bruuchsch.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -371,7 +372,7 @@ export const gsw: Dictionary = {
     unvouched: "Die Wörter kännt de Kurs no nöd, frog lieber nache: {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst ehner «{means}», gmeint isch «{meant}».",
-    weakFallback: "Alli bessere Modell sind grad usglaschtet gsi; die Antwort chunnt vomene schwächere Ersatzmodell. Prüef si, bevor du si schicksch, oder frög grad nomal.",
+    weakFallback: "Heidi isch grad sehr usglaschtet gsi, drum isch die Antwort weniger verlässlich. Prüef si, bevor du si schicksch, oder frög grad nomal.",
     meterSpent: "S Kontingänt vo dim Plan fürs stärchere Modell isch bis {date} ufbrucht. Bis dänn antwortet d Heidi mit de choschtelose Modell. Heidi Max hät es grössers Kontingänt, und mit dim eigene KI-Schlüssel zahlsch direkt bim Aabieter, inere Limite, wo du sälber setzisch.",
     meterUnavailable: "D Heidi hät s Kontingänt vo dim Plan grad nöd chöne prüefe; die Antwort chunnt drum vo de choschtelose Modell.",
     meterOwnSpent: "Din eigete Schlüssel hät d Limite, wo du gsetzt häsch ({cap} i 30 Täg), bis {date} erreicht. Drum hät d Heidi en für die Antwort nöd bruucht. D Limite chasch i de Modell-Iistellige ändere.",
@@ -407,18 +408,18 @@ export const gsw: Dictionary = {
     },
     newChat: "Neus Gspröch",
     explanationsIn: "Erklärige {varietyIn}",
-    notConfigured: "S Sprachmodell isch uf dere Installation na nöd iigrichtet.",
+    notConfigured: "Heidi cha da grad kei Frage beantworte. Probier s spöter nomal.",
     unreachable: "Heidi isch nöd erreichbar. Bitte d Verbindig prüefe und nomal probiere.",
     stop: "Aahalte",
-    stopped: "Aaghalte. Die halb Antwort isch verworfe — si isch na nöd uf {variety}-Forme prüeft gsi.",
+    stopped: "Aaghalte. Frög eifach nomal, wänn du wotsch.",
     failed: "Heidi hät das grad nöd chönne beantworte. Bitte glii nomal probiere.",
-    dailyLimit: "Du häsch d Gratis-Frage für hüt bruucht. Morn sind s wider da; mit emene Pass häsch drüümal so vill, und mit eigetem Schlüssel git s kei Tagesgränze.",
+    dailyLimit: "Du häsch d Gratis-Frage für hüt bruucht. Morn sind s wider da. Mit emene Pass häsch drüümal so vill.",
     getPass: "Pass hole",
     untranslated: "Übersetzig grad nöd verfüegbar. Probier's nomal.",
     translatedLead: "So seit mer das {varietyIn}.",
     cannotSeePicture:
-      "Heidi cha grad kei Bilder läse. Schickid de Text, oder verbindid es eigens Modell, wo Bilder liist.",
-    retry: "Nomal",
+      "Heidi cha grad kei Bilder läse. Kopier de Text us em Bild und füeg en da ii.",
+    retry: "Nomal probiere",
     feedback: {
       good: "Gueti Antwort",
       bad: "Schlächti Antwort",
@@ -454,7 +455,7 @@ export const gsw: Dictionary = {
       deleteAsk: "Das Gspräch lösche?",
       onThisDevice: "Das Gspräch isch nur i dem Browser da.",
       keepIt: "Bhalte",
-      signInToKeep: "Aamälde, zum s bhalte",
+      signInToKeep: "Mit emene Gratis-Konto bhalte",
       adoptTitle: "Das Gspräch bhalte?",
       adoptBody: "Du häsch gschribe, bevor du dich aagmäldet häsch. D Heidi cha s Gspräch i dim Konto spichere — oder s da im Browser la.",
       adoptKeep: "Ja, spichere",

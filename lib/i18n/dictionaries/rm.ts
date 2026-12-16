@@ -305,6 +305,7 @@ export const rm: Dictionary = {
       title: "Heidi",
     },
     emptyTitle: "Tge vuls ti chapir — u dir?",
+    emptyLead: "Encolla in messadi che ti has survegnì, u dumonda co dir insatge. U tippa sin in exempel:",
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -346,7 +347,7 @@ export const rm: Dictionary = {
     shareAnswer: "Cundivider",
     paste: "Encollar",
     intentTranslate: "Translatar",
-    intentTalk: "Automatic",
+    intentTalk: "Dumandar",
     intentTranslateHint: "Heidi translatescha exactamain quai che ti scrivas e na respunda betg.",
     intentTalkHint: "Heidi distingua tranter translatar, declerar ed ajudar a respunder. Ti pos adina dir tge che ti dovras.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -364,7 +365,7 @@ export const rm: Dictionary = {
     unvouched: "Pleds che quest curs na enconuscha anc betg, da verifitgar: {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» munta plitost «{means}»; il text di «{meant}».",
-    weakFallback: "Tut ils models megliers eran occupads; in model da reserva pli flaivel ha respundì. Controllescha avant che trametter, u dumonda danovamain en in mument.",
+    weakFallback: "Heidi era fitg occupada, perquai è questa resposta main fidaivla. Controllescha ella avant che la trametter, u dumonda danovamain en in mument.",
     meterSpent: "Il contingent da tes plan per il model pli ferm è duvrà fin ils {date}. Fin lura respunda Heidi cun ils models gratuits. Heidi Max ha in contingent pli grond, e cun tia atgna clav da IA pajas ti directamain tes purschider, entaifer in limit che ti fixeschas sez.",
     meterUnavailable: "Heidi n’ha betg pudì controllar il contingent da tes plan en quest mument; questa resposta vegn perquai dals models gratuits.",
     meterOwnSpent: "Tia atgna clav ha cuntanschì il limit che ti has fixà ({cap} en 30 dis) fin ils {date}. Perquai n’ha Heidi betg duvrà ella per questa resposta. Ti pos midar il limit en ils parameters dal model.",
@@ -400,18 +401,18 @@ export const rm: Dictionary = {
     },
     newChat: "Nova conversaziun",
     explanationsIn: "Decleraziuns per tudestg",
-    notConfigured: "Il model da lingua n'è anc betg configurà sin questa installaziun.",
+    notConfigured: "Heidi na po betg respunder a dumondas qua en quest mument. Emprova pli tard danovamain.",
     unreachable: "Heidi n'è betg cuntanschibla. Controllescha la connexiun ed emprova danovamain.",
     stop: "Fermar",
-    stopped: "Fermà. La resposta mesa è vegnida refusada — ella n'era anc betg controllada per las furmas dal {variety}.",
+    stopped: "Fermà. Dumonda danovamain cura che ti vuls.",
     failed: "Heidi n'ha betg pudì respunder en quest mument. Emprova danovamain en in mument.",
-    dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua; cun in pass has ti trais giadas dapli, e cun tia atgna clav na datti nagin limit per di.",
+    dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua. Cun in pass has ti trais giadas dapli.",
     getPass: "Prenda in pass",
     untranslated: "Translaziun betg disponibla per il mument. Emprova anc ina giada.",
     translatedLead: "Uschia di ins quai {varietyIn}.",
     cannotSeePicture:
-      "Heidi na po betg leger maletgs en quest mument. Trametta il text, u collia in agen model che legia maletgs.",
-    retry: "Danovamain",
+      "Heidi na po betg leger maletgs en quest mument. Copiescha il text dal maletg ed encolla el qua.",
+    retry: "Emprova danovamain",
     feedback: {
       good: "Buna resposta",
       bad: "Nauscha resposta",
@@ -447,7 +448,7 @@ export const rm: Dictionary = {
       deleteAsk: "Stizzar questa conversaziun?",
       onThisDevice: "Questa conversaziun exista mo en quest navigatur.",
       keepIt: "Tegnair",
-      signInToKeep: "S'annunziar per la mantegnair",
+      signInToKeep: "Mantegnair cun in conto gratuit",
       adoptTitle: "Mantegnair questa conversaziun?",
       adoptBody: "Questa conversaziun ha cumenzà avant l’annunzia. Heidi po la memorisar en tes conto u la laschar qua en il navigatur.",
       adoptKeep: "Gea, memorisar",

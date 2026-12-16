@@ -223,7 +223,11 @@ export function ChatWorkspace({
         startersTitle={
           <div className="flex flex-col gap-3 text-left">
             <h1 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{converse ? t.talk.title : t.emptyTitle}</h1>
-            {converse && <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary" data-talk-lead>{t.talk.lead}</p>}
+            {/* What to do here, in one sentence: the examples below are lines a
+                newcomer may never have seen, and nothing said what they were for. */}
+            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary" data-talk-lead={converse ? "" : undefined} data-empty-lead={converse ? undefined : ""}>
+              {converse ? t.talk.lead : t.emptyLead}
+            </p>
             {earlier && (
               <EarlierRow t={t.earlier} locale={locale} line={earlier.line} when={earlier.when} onResume={earlier.resume} />
             )}
@@ -315,7 +319,15 @@ export function ChatWorkspace({
           // For everybody, not only once a key is connected: with no key this
           // was nowhere in the chat, and the only way to the sheet was
           // through Settings. It names the model that answers (`ModelChip`).
-          byok.ready ? <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" /> : null
+          //
+          // Not for a visitor without an account who has chosen nothing: a
+          // chip reading «AUTOMATIC», then a model's code name, was the first
+          // word in their header and meant nothing to them (chat audit,
+          // 2026-12-16). Their model is the free one either way; the sheet is
+          // still in Settings, and the chip comes back with a key or a pick.
+          byok.ready && (signedIn || byok.config || prefs.model) ? (
+            <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" />
+          ) : null
         }
         footnote={explainedInLabel(explainedIn, t.explanationsIn, explanationsIn)}
       />

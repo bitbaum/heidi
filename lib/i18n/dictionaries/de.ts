@@ -328,6 +328,7 @@ export const de = {
       title: "Heidi",
     },
     emptyTitle: "Was möchtest du verstehen — oder sagen?",
+    emptyLead: "Füg eine Nachricht ein, die du bekommen hast, oder frag, wie man etwas sagt. Oder tipp auf ein Beispiel:",
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -370,7 +371,7 @@ export const de = {
     shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
-    intentTalk: "Automatisch",
+    intentTalk: "Fragen",
     intentTranslateHint: "Heidi übersetzt genau, was du schreibst, und beantwortet es nicht.",
     intentTalkHint: "Heidi erkennt, ob du übersetzen, verstehen oder antworten möchtest. Sag jederzeit, was du brauchst.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -388,7 +389,7 @@ export const de = {
     unvouched: "Diese Wörter kennt der Kurs noch nicht, lieber nachfragen: {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst eher «{means}», gemeint ist «{meant}».",
-    weakFallback: "Alle besseren Modelle waren gerade ausgelastet; diese Antwort kommt von einem schwächeren Ersatzmodell. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
+    weakFallback: "Heidi war gerade sehr ausgelastet, darum ist diese Antwort weniger verlässlich. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
     meterSpent: "Das Kontingent deines Plans für das stärkere Modell ist bis {date} aufgebraucht. Bis dahin antwortet Heidi mit den kostenlosen Modellen. Heidi Max hat ein grösseres Kontingent, und mit deinem eigenen KI-Schlüssel zahlst du direkt beim Anbieter, innerhalb eines Limits, das du selbst setzt.",
     meterUnavailable: "Heidi konnte das Kontingent deines Plans gerade nicht prüfen; diese Antwort kommt deshalb von den kostenlosen Modellen.",
     meterOwnSpent: "Dein eigener Schlüssel hat das Limit, das du gesetzt hast ({cap} in 30 Tagen), bis {date} erreicht. Deshalb hat Heidi ihn für diese Antwort nicht benutzt. Das Limit änderst du in den Modell-Einstellungen.",
@@ -425,18 +426,18 @@ export const de = {
     },
     newChat: "Neues Gespräch",
     explanationsIn: "Erklärungen auf Deutsch",
-    notConfigured: "Das Sprachmodell ist auf dieser Installation noch nicht eingerichtet.",
+    notConfigured: "Heidi kann hier gerade keine Fragen beantworten. Versuch es später nochmals.",
     unreachable: "Heidi ist nicht erreichbar. Bitte Verbindung prüfen und nochmals versuchen.",
     stop: "Anhalten",
-    stopped: "Angehalten. Die halbe Antwort ist verworfen — sie war noch nicht auf {variety}-Formen geprüft.",
+    stopped: "Angehalten. Frag einfach nochmals, wann du willst.",
     failed: "Heidi konnte das gerade nicht beantworten. Bitte gleich nochmals versuchen.",
-    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da; mit einem Pass hast du dreimal so viele, und mit eigenem Schlüssel gibt es keine Tagesgrenze.",
+    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da. Mit einem Pass hast du dreimal so viele.",
     getPass: "Hol dir einen Pass",
     untranslated: "Übersetzung gerade nicht verfügbar. Versuch es nochmals.",
     translatedLead: "So sagt man es {varietyIn}.",
     cannotSeePicture:
-      "Heidi kann gerade keine Bilder lesen. Schick den Text, oder verbinde ein eigenes Modell, das Bilder liest.",
-    retry: "Nochmals",
+      "Heidi kann gerade keine Bilder lesen. Kopier den Text aus dem Bild und füg ihn hier ein.",
+    retry: "Nochmals versuchen",
     /** The thumbs under an answer and the sheet a thumb down opens (chatkit). */
     feedback: {
       good: "Gute Antwort",
@@ -473,7 +474,7 @@ export const de = {
       deleteAsk: "Dieses Gespräch löschen?",
       onThisDevice: "Dieses Gespräch liegt nur in diesem Browser.",
       keepIt: "Behalten",
-      signInToKeep: "Anmelden, um es zu behalten",
+      signInToKeep: "Mit einem kostenlosen Konto behalten",
       adoptTitle: "Dieses Gespräch behalten?",
       adoptBody: "Du hast geschrieben, bevor du dich angemeldet hast. Heidi kann das Gespräch in deinem Konto speichern — oder es hier im Browser lassen.",
       adoptKeep: "Ja, speichern",
