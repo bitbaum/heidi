@@ -17,7 +17,7 @@ Next.js 16 (App Router, `app/[locale]/…`, seven locales) on React 19 and TypeS
 | `pnpm run type-check` / `pnpm run lint` | `tsc --noEmit` / `eslint .` |
 | `pnpm run build` | media check, then `next build` |
 
-`verify` runs no browser. The browser checks (`audit:responsive`, `audit:overlays`, `audit:speaking`, `audit:language`) are run by hand, below.
+`verify` runs no browser. The browser checks (`audit:responsive`, `audit:overlays`, `audit:speaking`, `audit:language`) are run by hand, below. CI's `site` job also runs `audit:browsers`: the main pages in WebKit and Firefox at a phone's width (`scripts/audit/browsers.mjs`).
 
 # Merge → live
 
