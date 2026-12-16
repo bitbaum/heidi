@@ -1067,6 +1067,70 @@ export const SOURCES = {
       "The German Wiktionary; the entry of each German word named, read on 10 December 2026. It labels register (derb, umgangssprachlich, familiär, Medizin) and lists synonyms",
     url: "https://de.wiktionary.org/",
   },
+  /**
+   * SWISS ITALIAN (`it-CH`, the course `it-ch`, building). The words of
+   * Standard Italian as it is written and said in Ticino and Italian-speaking
+   * Graubünden, and the Swiss words (elvetismi) it has beside Italy's. Each
+   * was opened on 16 December 2026 and is cited only for what it says.
+   */
+  "treccani-vocabolario": {
+    kind: "reference",
+    authors: "Istituto della Enciclopedia Italiana",
+    year: 2026,
+    title: "Vocabolario Treccani",
+    venue: "The online dictionary of Standard Italian; it vouches for the ordinary Italian words of the Swiss Italian course's lines, not for anything Swiss",
+    url: "https://www.treccani.it/vocabolario/",
+  },
+  "pandolfi-casoni-2009": {
+    kind: "reference",
+    authors: "Pandolfi, E. M. & Casoni, M.",
+    year: 2009,
+    title: "Aspetti dell'italiano in Svizzera",
+    venue:
+      "Osservatorio linguistico della Svizzera italiana, presentation for the Federal Chancellery (2009): classes of elvetismi and the elvetismi in the Zingarelli 2005 and 2007 (slides 13–17), among them azione, autopostale, cancelleria, Natel, nota, vignetta and trattanda",
+    url: "https://www.bk.admin.ch/dam/it/sd-web/wUwCoSQs19m1/objekt_26340.pdf",
+  },
+  "moretti-2011": {
+    kind: "reference",
+    authors: "Moretti, B.",
+    year: 2011,
+    title: "Svizzera, italiano di",
+    venue: "Enciclopedia dell'Italiano, Istituto della Enciclopedia Italiana (Treccani); the lexicon section names cassa malati, auto postale, nota, classatore, mappetta, vignetta and trattanda",
+    url: "https://www.treccani.it/enciclopedia/italiano-di-svizzera_%28Enciclopedia-dell%27Italiano%29/",
+  },
+  "wikipedia-italiano-svizzera": {
+    kind: "reference",
+    authors: "Wikipedia contributors",
+    year: 2026,
+    title: "Lingua italiana in Svizzera",
+    venue:
+      "The Italian Wikipedia, revision of 24 October 2026, read on 16 December 2026; secondary, citing Lo Svizzionario (2002). Its table of words from the other national languages (licenza di condurre, ribasso, ritorno, classatore) and the section on public institutions (NPA, Postomat)",
+    url: "https://it.wikipedia.org/wiki/Lingua_italiana_in_Svizzera",
+  },
+  "ch-licenza-di-condurre": {
+    kind: "reference",
+    authors: "Confederazione Svizzera (ch.ch)",
+    year: 2026,
+    title: "Ottenere la licenza di condurre",
+    venue: "The federal portal for the public: «licenza di condurre» as the official Swiss Italian term for a driving licence",
+    url: "https://ch.ch/it/veicoli-e-traffico/licenze-di-condurre/ottenere-la-licenza-di-condurre",
+  },
+  "lugano-controllo-abitanti": {
+    kind: "reference",
+    authors: "Città di Lugano",
+    year: 2026,
+    title: "Controllo abitanti",
+    venue: "The City of Lugano's page for its residents' office, read on 16 December 2026: «Controllo abitanti», «Cancelleria comunale», «annuncio arrivo», «certificato domicilio», «cambiamenti di attinenza», «tassa sul sacco». The words a Ticino Comune uses, not a statement of any procedure",
+    url: "https://www.lugano.ch/it/la-mia-citta/amministrazione/dicasteri-divisioni/dicastero-istituzioni/amministrazione-generale/controllo-abitanti.html",
+  },
+  "co-art-257a": {
+    kind: "reference",
+    authors: "Confederazione Svizzera",
+    year: 1911,
+    title: "Codice delle obbligazioni (RS 220), art. 257a",
+    venue: "The Swiss Code of Obligations in Italian: «Le spese accessorie sono la remunerazione dovuta per le prestazioni fornite dal locatore o da un terzo in relazione all'uso della cosa»; read in the bilingual edition of the official text",
+    url: "https://www.droit-bilingue.ch/it-en/2/22/220-257a-287.html",
+  },
 } as const satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;
