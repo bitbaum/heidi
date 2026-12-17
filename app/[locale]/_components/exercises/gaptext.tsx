@@ -76,9 +76,19 @@ export function GapTextView({ item, onAnswer }: ExerciseViewProps) {
                       type="button"
                       disabled={checked || chosen === null}
                       onClick={() => clear(at)}
-                      className={gapClass(chosen !== null, checked, checked && chosen === gap.answer[at])}
+                      className={gapClass(chosen !== null, checked, checked && marks[at]?.correct === true)}
                     >
-                      {chosen === null ? "    " : gap.bank[chosen]}
+                      {checked && marks[at] && !marks[at].correct ? (
+                        // The word placed, struck, and the word that belongs here (`gapMarks`).
+                        <>
+                          <s className="text-fg-muted">{marks[at].placed}</s>
+                          <span className="ml-2 font-medium text-fg-primary">{marks[at].right}</span>
+                        </>
+                      ) : chosen === null ? (
+                        "    "
+                      ) : (
+                        gap.bank[chosen]
+                      )}
                     </button>
                     {parts[1] ?? ""}
                   </>
