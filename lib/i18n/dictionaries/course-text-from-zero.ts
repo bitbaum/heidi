@@ -103,6 +103,17 @@ function fromZero(names: FrenchNames, own: Partial<Record<Locale, CourseText>>):
 }
 
 /**
+ * «The word used in …»: a course's regional word stands beside the form of
+ * ANOTHER country, and which one is the course's (France for Swiss French,
+ * Italy for Swiss Italian); the shared sentence names Germany.
+ */
+function withOtherCountry(text: Partial<Record<Locale, CourseText>>, sentences: Record<Locale, string>): Partial<Record<Locale, CourseText>> {
+  const out: Partial<Record<Locale, CourseText>> = {};
+  for (const locale of LOCALES) out[locale] = merged(text[locale] ?? {}, { practice: { lessons: { "convention-word": sentences[locale] } } });
+  return out;
+}
+
+/**
  * The Swiss French course's own interface words (`course-text.ts`).
  *
  * The chat's two example messages are lines of the course's own scenes, with
@@ -111,7 +122,7 @@ function fromZero(names: FrenchNames, own: Partial<Record<Locale, CourseText>>):
  */
 const FR_NEIGHBOUR = "Au fait, passez donc pour l'apéro samedi, vers dix-huit heures.";
 const FR_COLLEAGUE = "Ana, tu peux nous dire où on en est avec le client de Genève ?";
-export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
+const FR_CH_BASE: Partial<Record<Locale, CourseText>> = fromZero(
   {
     headline: "Comprendre le français de Suisse romande. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Français de Suisse romande · dès le premier mot",
@@ -220,7 +231,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
  */
 const IT_NEIGHBOUR = "Sabato facciamo una piccola festa, scusate già da ora per il rumore.";
 const IT_COLLEAGUE = "Alle tre abbiamo una breve riunione di squadra.";
-export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
+const IT_CH_BASE: Partial<Record<Locale, CourseText>> = fromZero(
   {
     headline: "Comprendre l’italien de Suisse. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Italien de Suisse · dès le premier mot",
@@ -376,3 +387,22 @@ export const RM_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   },
 );
 
+export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(FR_CH_BASE, {
+  en: "In Switzerland one writes «{right}»; «{other}» is the word used in France. Source: {source}.",
+  de: "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Frankreich braucht. Quelle: {source}.",
+  gsw: "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Frankriich bruucht. Quelle: {source}.",
+  fr: "En Suisse, on écrit «{right}» ; «{other}» est le mot employé en France. Source : {source}.",
+  it: "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Francia. Fonte: {source}.",
+  rm: "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en Frantscha. Funtauna: {source}.",
+  ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют во Франции. Источник: {source}.",
+});
+
+export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(IT_CH_BASE, {
+  en: "In Switzerland one writes «{right}»; «{other}» is the word used in Italy. Source: {source}.",
+  de: "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Italien braucht. Quelle: {source}.",
+  gsw: "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Italie bruucht. Quelle: {source}.",
+  fr: "En Suisse, on écrit «{right}» ; «{other}» est le mot employé en Italie. Source : {source}.",
+  it: "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Italia. Fonte: {source}.",
+  rm: "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en l’Italia. Funtauna: {source}.",
+  ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют в Италии. Источник: {source}.",
+});
