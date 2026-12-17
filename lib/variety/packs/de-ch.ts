@@ -74,6 +74,8 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
     standardised: true,
     locale: "de-CH",
     convention: "Swiss Standard German spelling (no ß)",
+    // «Sie» and «du», for a register label (`situations/lines.ts`), as `subjects` above prints the persons.
+    address: { polite: "Sie", familiar: "du" },
     note: "Swiss Standard German has a standard spelling; Switzerland writes ss where Germany writes ß.",
   },
 

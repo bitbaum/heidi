@@ -56,7 +56,7 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
   const { profile, ready, bridgeOffered } = useProfile(kit);
   const record = useBrowserStore(profileStore);
   const elsewhere = useProfileElsewhere(record);
-  const steps = stepsFor();
+  const steps = stepsFor({ dialects: kit.dialectAreas.length > 0 });
   /** Where the learner has moved to on this visit; null until they move. */
   const [moved, setMoved] = useState<StepId | "summary" | null>(null);
   // Until then: a finished setup opens on its summary, an unfinished one

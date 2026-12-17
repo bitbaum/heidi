@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { ABOUT_HUB, href, MENU_GROUPS, navGroups, type MenuGroup, type NavGroup } from "@/lib/i18n/routes";
+import { ABOUT_HUB, href, MENU_GROUPS, navGroups, type MenuGroup, type NavGroup, type RouteKey } from "@/lib/i18n/routes";
 import { ADULT_NAV_GROUP, menuFor } from "@/lib/domain/social/child";
 import { useChildProfile } from "../social/use-child";
 import { useDismiss } from "../shared/use-dismiss";
@@ -35,6 +35,7 @@ export function HeaderNav({
   isCurrent,
   groupLabel,
   barRef,
+  hidden,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -42,10 +43,12 @@ export function HeaderNav({
   groupLabel: (group: NavGroup) => string;
   /** The header itself: a press anywhere outside it closes the panel. */
   barRef: React.RefObject<HTMLElement | null>;
+  /** The menu's pages the request's course has nothing on (`course/offers.ts`). */
+  hidden: readonly RouteKey[];
 }) {
   // X01: a child's profile has no adult social heading or route (`lib/domain/social/child.ts`).
   const child = useChildProfile();
-  const groups = menuFor(navGroups(), child);
+  const groups = menuFor(navGroups(hidden), child);
   const menuGroups = MENU_GROUPS.filter((g) => !child || g !== ADULT_NAV_GROUP);
   const [mega, setMega] = useState<MenuGroup | null>(null);
   const closeMega = useCallback(() => setMega(null), []);
@@ -163,7 +166,7 @@ export function HeaderNav({
             className="absolute inset-x-0 top-full z-30 hidden border-b border-border-subtle bg-surface-page shadow-lg lg:block"
           >
             <nav aria-label={groupLabel(mega)} className="mx-auto w-full max-w-shell px-8 py-7">
-              <MegaGroup group={mega} locale={locale} dict={dict} isCurrent={isCurrent} onPick={closeMega} />
+              <MegaGroup group={mega} locale={locale} dict={dict} isCurrent={isCurrent} onPick={closeMega} hidden={hidden} />
             </nav>
           </div>
         </>

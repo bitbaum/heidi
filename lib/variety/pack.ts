@@ -737,6 +737,12 @@ export type Orthography = {
   /** The polite address as this variety writes it («Sie», «Ihne»): a line's register (`situations/lines.ts`). */
   polite?: RegExp;
   /**
+   * The polite and the familiar «you» as a register label prints them
+   * («formal, with «vous»»): the words, where `polite` is the pattern that
+   * finds them. A label that named German's «Sie» stood over French lines.
+   */
+  address?: { polite: string; familiar: string };
+  /**
    * Words that differ only in a length mark or a respelling and are NOT one
    * word: «das» and «dass», «si» and «Sie». The purity gate treats two
    * spellings that fold alike as one word written two ways; each group here
@@ -1540,7 +1546,7 @@ export function ruleLabel(rule: VarietyRule): string {
 }
 
 /** The sibling bridge a pack teaches from, if it has one. */
-export function siblingOf(pack: VarietyPack): Bridge | undefined {
+export function siblingOf(pack: Pick<VarietyPack, "bridges">): Bridge | undefined {
   return pack.bridges.find((b) => b.relation === "sibling");
 }
 

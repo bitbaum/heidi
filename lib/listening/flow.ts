@@ -3,6 +3,7 @@ import type { VarietyPack } from "../variety/pack.ts";
 import { hasFeed } from "./feed.ts";
 import { interestsOf, type Suggestable } from "./interests.ts";
 import { LISTENING_SOURCES, type ListeningSource, type Topic } from "./sources.ts";
+import { earOf, inTarget } from "./course.ts";
 
 /**
  * Which of the register a given learner is offered, and in what order.
@@ -246,7 +247,8 @@ export function byMedium(
  * Standard German, then the easier listening first, as everywhere else here.
  */
 export function suggestable(pack: VarietyPack, sources: readonly ListeningSource[] = LISTENING_SOURCES): Suggestable[] {
+  const ear = earOf(pack);
   return ordered(sources.filter((s) => hasFeed(s) && s.reach === "open"))
-    .map((s) => ({ id: s.id, interests: interestsOf(s), scope: expectedScope(s, pack), standard: s.spoken === "standard" }))
+    .map((s) => ({ id: s.id, interests: interestsOf(s), scope: expectedScope(s, pack), standard: !inTarget(ear, s) }))
     .sort((a, b) => Number(a.scope === "gist") - Number(b.scope === "gist"));
 }

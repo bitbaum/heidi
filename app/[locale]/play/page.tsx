@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { debateDeck } from "@/lib/domain/debate/deck";
+import { playableDuos } from "@/lib/domain/play/duo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -96,11 +97,14 @@ export default async function PlayPage({
             {dict.learning.listen.door}
           </Link>
         </li>
-        <li>
-          <Link href={href(locale, "play/duo")} className={link}>
-            {dict.learning.duo.door}
-          </Link>
-        </li>
+        {/* A conversation for two is a course's guided activity (`duoOf`): no door where the course has none. */}
+        {playableDuos(course).length > 0 && (
+          <li>
+            <Link href={href(locale, "play/duo")} className={link}>
+              {dict.learning.duo.door}
+            </Link>
+          </li>
+        )}
         <li>
           <Link href={href(locale, "stammtisch")} className={link}>
             {dict.stammtisch.door}

@@ -412,10 +412,14 @@ export const OWN_MENU: readonly Route[] = (["home", "settings"] as const).map((k
 export const NAV_ROUTES = ROUTES.filter((r) => r.group !== undefined);
 export const INDEXED_ROUTES = ROUTES.filter((r) => r.indexed);
 
-/** The menu, in reading order, with its headings. */
-export function navGroups(): { group: NavGroup; routes: Route[] }[] {
+/**
+ * The menu, in reading order, with its headings. `hidden`: the pages the
+ * request's course has nothing on (`course/offers.ts`), left out of the
+ * phone sheet, the wide bar and the footer alike.
+ */
+export function navGroups(hidden: readonly RouteKey[] = []): { group: NavGroup; routes: Route[] }[] {
   return NAV_GROUPS.map((group) => ({
     group,
-    routes: ROUTES.filter((r) => r.group === group),
+    routes: ROUTES.filter((r) => r.group === group && !hidden.includes(r.key)),
   }));
 }

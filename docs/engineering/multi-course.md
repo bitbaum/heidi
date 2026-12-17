@@ -123,7 +123,9 @@ locales, and every other course reads the shared sentence with its own name.
    `PHOTOS` with its author and licence read on its Commons page. Without
    one, its pages open on Switzerland's lakes and Alps, never on Zurich.
 6. **Its own sentences**, only where a shared one is not true of it:
-   `lib/i18n/dictionaries/course-text.ts`, all seven locales.
+   `lib/i18n/dictionaries/course-text.ts`, all seven locales. A Swiss German
+   dialect course takes `dialectCourse(…)` there, which lays what every
+   dialect course says (`course-text-dialect.ts`) under its own.
 7. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
    it in the header, and walk grammar, reading, listen, a check, the writing
    path, the warm-up and a situation at 360px. A preview course is never
@@ -142,6 +144,9 @@ locales, and every other course reads the shared sentence with its own name.
 | `lib/course/choice.test.ts` | the cookie decides the course with the switch off, or a course the deployment does not offer is served |
 | `lib/i18n/course-text.test.ts` | a course's own sentence replaces no shared string, is missing in a locale, or the shared sentence it replaces still names Zurich |
 | `lib/i18n/course-words.test.ts` | an interface string names a course instead of `{variety}`, or a course lacks a form a locale uses |
+| `lib/i18n/dialect-text.test.ts` | a course whose pack is no dialect (no `family`) reads a dialect-only sentence (`course-text-dialect.ts`) or one that names dialect or Zurich, a register label lacks the pack's pronouns (`Orthography.address`), or the Swiss German the other courses read fails the gate |
+| `lib/course/offers.test.ts` | the menu offers grammar or customs to a course that has none, or the default course's menu changes |
+| `lib/listening/course.test.ts` | a course lists or suggests a listening row in a language it neither teaches nor reads |
 | `lib/domain/chat/everyday-course.test.ts` | the chat reads a letter with another course's greetings |
 | `lib/variety/leak.test.ts` | engine code names a variety |
 | `lib/config/photos.test.ts` | the default course opens on another picture than it did, another course opens on one of its places, or a course's pictures name a scene or domain it does not have |
@@ -158,12 +163,25 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 `default-constants.test.ts` or a function that reads the default course.
 
 - The dialect atlas and the culture pages: only the default course has
-  dialect areas, a word grid and culture records.
+  dialect areas, a word grid and culture records. A course without culture
+  records has no customs page (404) and no link to one; a course without
+  dialect areas has no dialect picker on the word list, no dialect row in the
+  wide menu and no «which dialect?» question in its profile.
 - The warm-up's ladder is the course's content (`PackContent.warmup`, ids of
-  its own bank): only the default course has one yet, so the others show
-  practice instead.
-- Listening sources (`lib/listening/sources.ts`) are Swiss German media; the
-  listen page ranks them for the request's pack but lists no other course's.
+  its own bank): only the default course has one yet. The others link to no
+  warm-up (home page, practice, profile), and `/warmup` says so and offers
+  practice.
+- Grammar topics are the pack's (`VarietyPack.grammar`): only the default
+  course has any. The others have no grammar entry in the menu or footer, and
+  `/grammar` says so and offers the article and verb-form drills their bank
+  has (`lib/course/offers.ts` decides all three doors).
+- Listening sources (`lib/listening/sources.ts`) are Swiss German media. A
+  row serves a course when every language heard in it (`HEARD`) is the one
+  the course teaches or its sibling (`lib/listening/course.ts`): the default
+  course lists all of them, Swiss Standard German the rows marked Standard
+  German, and Swiss French, Swiss Italian and Romansh none, so `/listen` says
+  so there and offers channels instead. RTS, RSI and RTR rows need someone to
+  open and check each one.
 - The language exchange's list of languages is the same for every course
   (`lib/domain/exchange/languages.ts`): it is about people. Only the order
   and the first «I learn» follow the page's course (`learnLangsFor`).

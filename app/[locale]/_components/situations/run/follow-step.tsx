@@ -245,7 +245,8 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           run's question and a practice question are one shape. */}
       <p className={ASK_TEXT}>
         {which ? (which.ask === "back" ? t.follow.back : t.follow.which) : word ? fill(t.follow.word, { word: word.word }) : choice ? t.follow.question : verify ? t.follow.verify : t.follow.title}
-        {step.register && <> · {t.registers[step.register]}</>}
+        {/* «formal, with «vous»»: the pronouns are the course's (`DisplayVariety.address`). */}
+        {step.register && <> · {fill(t.registers[step.register], display.address ?? {})}</>}
       </p>
       {which ? (
         // The German is the question here; the Zurich line is the answer and

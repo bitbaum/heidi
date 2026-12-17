@@ -1,6 +1,8 @@
 import type { Dictionary } from "./de.ts";
-import type { Locale } from "../locales.ts";
+import { LOCALES, type Locale } from "../locales.ts";
+import { merged } from "../course-words.ts";
 import { FR_CH_TEXT, IT_CH_TEXT, RM_TEXT } from "./course-text-from-zero.ts";
+import { DIALECT_TEXT } from "./course-text-dialect.ts";
 
 /**
  * A COURSE'S OWN WORDS, WHERE ONLY IT CAN SAY THEM (A06).
@@ -21,9 +23,34 @@ export type CourseText = DeepPartial<Dictionary>;
 
 type DeepPartial<T> = T extends string ? string : { [K in keyof T]?: DeepPartial<T[K]> };
 
+/**
+ * A Swiss German dialect course's words: those every such course says
+ * (`course-text-dialect.ts`), with its own over them.
+ */
+function dialectCourse(own: Readonly<Record<Locale, CourseText>>): Partial<Record<Locale, CourseText>> {
+  return Object.fromEntries(LOCALES.map((locale) => [locale, merged(DIALECT_TEXT[locale], own[locale])]));
+}
+
 export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseText>>>> = {
-  "gsw-zh": {
+  // The Zurich course: what every dialect course says (`course-text-dialect.ts`), under its own.
+  "gsw-zh": dialectCourse({
     de: {
+      nav: {
+        blurbs: {
+          situations: "Echte Sätze aus Alltag, Arbeit und Pflege",
+        },
+      },
+      nativeReview: {
+        intro: "Du hast diesen Link bekommen, weil du {variety} sprichst. Mit Heidi lernen Menschen, die neu hier sind, den Dialekt zu verstehen, zum Beispiel für die Arbeit im Pflegeheim. Die Sätze dafür hat noch niemand geprüft, der damit aufgewachsen ist. Das kannst nur du: Es gibt keine falschen Antworten, nur dein Sprachgefühl.",
+        originExample: "z. B. Zürcher Oberland",
+        originWhy: "Im Oberland sagt man manches anders als in der Stadt. So verstehen wir, warum zwei Menschen verschieden antworten.",
+      },
+      situationRun: {
+        registers: {
+          formal: "mit «Sie»",
+          informal: "mit «du»",
+        },
+      },
       footer: {
         tagline: "Schweizerdeutsch verstehen, und dann mitreden.",
         place: "Kanton Zürich, Schweiz",
@@ -37,7 +64,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Was Zürichdeutsch für jemanden schwer verständlich macht, der Deutsch schon liest — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
       },
       reading: {
-        lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
+        lead: "Kurze Texte {varietyIn}, zu jedem Fragen, die prüfen, ob du es verstanden hast. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
         title: "Züridütsch lesen",
         note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",
         written: {
@@ -57,6 +84,22 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     gsw: {
+      nav: {
+        blurbs: {
+          situations: "Echti Sätz us em Alltag, vo de Arbet und us de Pflege",
+        },
+      },
+      nativeReview: {
+        intro: "Du häsch de Link übercho, will du {variety} redsch. Mit Heidi lerned Lüüt, wo nöi da sind, de Dialäkt z verstah, zum Bispil für d Arbet im Pflegheim. D Sätz defür hät na niemert prüeft, wo demit uufgwachse isch. Das chasch nur du: Es git kei falschi Antworte, nur dis Sprachgfühl.",
+        originExample: "z. B. Zürcher Oberland",
+        originWhy: "Im Oberland seit me mängs andersch als i de Stadt. So verstönd mir, werum zwei Lüüt verschide antworted.",
+      },
+      situationRun: {
+        registers: {
+          formal: "mit «Sie»",
+          informal: "mit «du»",
+        },
+      },
       footer: {
         tagline: "Schwiizerdütsch verstaa, und dänn mitrede.",
         place: "Kanton Züri, Schwiiz",
@@ -70,7 +113,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Was Züridütsch schwer verständlich macht für öpper, wo scho Dütsch liest — zerscht das, wo en Satz ganz dra scheiteret, dänn das, wo du zwar verstaasch, aber nie sälber sege würdisch.",
       },
       reading: {
-        lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
+        lead: "Churzi Täxt {varietyIn}, zu jedem Frage, wo prüefed, öb du s verstande häsch. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
         title: "Züridütsch läse",
         note: "Züridütsch hät kei amtlichi Rächtschriibig, und im Netz staht vill durenand. Drum prüeft d Heidi jede Text Satz für Satz mit ere feschte Regle: kei hochdütschi Wortforme, kei Forme vo andere Dialäkt, und ei einzigi Schriibwiis. D Regle fangt nur, was si kännt. Bis jetzt hät niemer, wo Züridütsch redt, die Text für d Heidi gläse.",
         written: {
@@ -90,6 +133,22 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     fr: {
+      nav: {
+        blurbs: {
+          situations: "De vraies phrases du quotidien, du travail et des soins",
+        },
+      },
+      nativeReview: {
+        intro: "Tu as reçu ce lien parce que tu parles le {variety}. Avec Heidi, des personnes arrivées ici apprennent à comprendre le dialecte, par exemple pour travailler en EMS. Personne qui a grandi avec n'a encore vérifié les phrases. Toi seul·e peux le faire : il n'y a pas de mauvaise réponse, seulement ton oreille.",
+        originExample: "p. ex. Zürcher Oberland",
+        originWhy: "Dans l'Oberland, on dit certaines choses autrement qu'en ville. Cela nous aide à comprendre pourquoi deux personnes répondent différemment.",
+      },
+      situationRun: {
+        registers: {
+          formal: "vouvoiement",
+          informal: "tutoiement",
+        },
+      },
       footer: {
         tagline: "Comprendre le suisse allemand, puis participer.",
         place: "Canton de Zurich, Suisse",
@@ -103,7 +162,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Ce qui rend le zurichois difficile à suivre pour quelqu'un qui lit déjà l'allemand — d'abord ce sur quoi une phrase échoue complètement, ensuite ce que tu comprendras sans jamais le dire toi-même.",
       },
       reading: {
-        lead: "De courts textes qui ne mélangent rien. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
+        lead: "De courts textes {varietyIn}, chacun avec des questions qui vérifient que tu as compris. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
         title: "Lire le zurichois",
         note: "Le zurichois n’a pas d’orthographe officielle, et beaucoup de ce qu’on trouve en ligne est un mélange. Heidi vérifie donc chaque texte phrase par phrase selon une règle fixe : aucune forme de l’allemand standard, aucune forme de Berne, de Bâle ou du Valais, et une seule orthographe. La règle n’attrape que ce qu’elle connaît. Personne qui parle le zurichois n’a encore lu ces textes pour Heidi.",
         written: {
@@ -123,6 +182,22 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     it: {
+      nav: {
+        blurbs: {
+          situations: "Frasi vere dalla vita quotidiana, dal lavoro e dalla cura",
+        },
+      },
+      nativeReview: {
+        intro: "Hai ricevuto questo link perché parli {theVariety}. Con Heidi, chi è arrivato da poco impara a capire il dialetto, per esempio per lavorare in una casa di cura. Nessuno che ci è cresciuto ha ancora controllato le frasi. Puoi farlo solo tu: non ci sono risposte sbagliate, solo il tuo orecchio.",
+        originExample: "p. es. Zürcher Oberland",
+        originWhy: "Nell'Oberland certe cose si dicono diversamente che in città. Così capiamo perché due persone rispondono in modo diverso.",
+      },
+      situationRun: {
+        registers: {
+          formal: "forma di cortesia",
+          informal: "con il tu",
+        },
+      },
       footer: {
         tagline: "Capire lo svizzero tedesco, e poi partecipare.",
         place: "Canton Zurigo, Svizzera",
@@ -136,7 +211,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Che cosa rende lo zurighese difficile da seguire per chi già legge il tedesco — prima ciò su cui una frase si blocca del tutto, poi ciò che capirai senza però dirlo mai tu.",
       },
       reading: {
-        lead: "Testi brevi che non mescolano niente. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
+        lead: "Testi brevi {varietyIn}, ognuno con domande che verificano se hai capito. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
         title: "Leggere lo zurighese",
         note: "Lo zurighese non ha un’ortografia ufficiale, e molto di ciò che si trova in rete è un miscuglio. Per questo Heidi controlla ogni testo frase per frase con una regola fissa: nessuna forma del tedesco standard, nessuna forma di Berna, Basilea o del Vallese, e una sola grafia. La regola coglie solo ciò che conosce. Nessuno che parla lo zurighese ha ancora letto questi testi per Heidi.",
         written: {
@@ -156,6 +231,22 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     rm: {
+      nav: {
+        blurbs: {
+          situations: "Frasas vairas dal mintgadi, da la lavur e da la tgira",
+        },
+      },
+      nativeReview: {
+        intro: "Ti has survegnì questa colliaziun perquai che ti discurras {variety}. Cun Heidi emprendan persunas ch'èn novas qua da chapir il dialect, per exempel per lavurar en ina chasa da tgira. Nagin ch'è creschì si cun el n'ha anc controllà las frasas. Quai pos be ti: i na dat naginas respostas fallidas, be tes sentiment per la lingua.",
+        originExample: "p. ex. Zürcher Oberland",
+        originWhy: "En l'Oberland din ins tschertas chaussas auter ch'en la citad. Uschia chapin nus pertge che duas persunas respundan different.",
+      },
+      situationRun: {
+        registers: {
+          formal: "cun «Vus»",
+          informal: "cun «ti»",
+        },
+      },
       footer: {
         tagline: "Chapir il tudestg svizzer, e lura far part.",
         place: "Chantun Turitg, Svizra",
@@ -169,7 +260,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Quai che renda il turitgais difficil da suandar per insatgi che legia gia tudestg — l'emprim quai vi da quai ch'ina frasa faglia dal tut, lura quai che ti chapeschas ma na dissas mai.",
       },
       reading: {
-        lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
+        lead: "Texts curts {varietyIn}, mintgin cun dumondas che controllan sche ti has chapì. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
         title: "Leger tudestg da Turitg",
         note: "Il tudestg da Turitg n’ha nagina ortografia uffiziala, ed en la rait è bler ina maschaida. Perquai controllescha Heidi mintga text frasa per frasa cun ina regla fixa: naginas furmas dal tudestg da standard, naginas furmas da Berna, Basilea u dal Vallais, ed ina suletta ortografia. La regla tschiffa mo quai ch’ella enconuscha. Nagin che discurra tudestg da Turitg n’ha anc legì quests texts per Heidi.",
         written: {
@@ -189,6 +280,22 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     en: {
+      nav: {
+        blurbs: {
+          situations: "Real sentences from daily life, work and care",
+        },
+      },
+      nativeReview: {
+        intro: "You were sent this link because you speak {variety}. With Heidi, people who are new here learn to understand the dialect, for work in a care home for example. Nobody who grew up with it has checked the lines yet. Only you can: there are no wrong answers, only your ear for the language.",
+        originExample: "e.g. Zürcher Oberland",
+        originWhy: "The Oberland says some things differently from the city. This is how we understand why two people answer differently.",
+      },
+      situationRun: {
+        registers: {
+          formal: "formal, with «Sie»",
+          informal: "informal, with «du»",
+        },
+      },
       footer: {
         tagline: "Understand Swiss German, then take part.",
         place: "Canton of Zürich, Switzerland",
@@ -202,7 +309,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "What makes Zurich German hard to follow for somebody who already reads German — first the things a sentence fails on outright, then the things you will understand but would never say yourself.",
       },
       reading: {
-        lead: "Short texts that mix nothing. No Standard German, no other dialect, one spelling.",
+        lead: "Short texts {varietyIn}, each with questions that check you understood. No Standard German, no other dialect, one spelling.",
         title: "Read Zurich German",
         note: "Zurich German has no official spelling, and much of what is online is a mixture. So Heidi checks every text sentence by sentence against a fixed rule: no Standard German word forms, no forms from Bern, Basel or Valais, and a single spelling. The rule only catches what it knows. Nobody who speaks Zurich German has read these texts for Heidi yet.",
         written: {
@@ -222,6 +329,22 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
     ru: {
+      nav: {
+        blurbs: {
+          situations: "Настоящие фразы из быта, работы и ухода",
+        },
+      },
+      nativeReview: {
+        intro: "Эта ссылка у тебя, потому что говоришь на {varietyPrep}. С Heidi люди, недавно приехавшие сюда, учатся понимать диалект, например для работы в доме престарелых. Эти фразы ещё не проверял никто, кто с ним вырос. Это можешь только ты: неправильных ответов нет, есть только твоё чувство языка.",
+        originExample: "напр. Zürcher Oberland",
+        originWhy: "В Оберланде кое-что говорят иначе, чем в городе. Так мы понимаем, почему два человека отвечают по-разному.",
+      },
+      situationRun: {
+        registers: {
+          formal: "на «вы»",
+          informal: "на «ты»",
+        },
+      },
       footer: {
         tagline: "Понять швейцарский немецкий — и начать участвовать.",
         place: "Кантон Цюрих, Швейцария",
@@ -235,7 +358,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Из-за чего цюрихский трудно понять тому, кто уже читает по-немецки, — сначала то, на чём фраза рассыпается совсем, потом то, что ты поймёшь, но никогда не произнесёшь.",
       },
       reading: {
-        lead: "Короткие тексты, в которых ничего не смешано. Ни литературного немецкого, ни другого диалекта, одно написание.",
+        lead: "Короткие тексты {varietyIn}, к каждому вопросы на понимание. Ни литературного немецкого, ни другого диалекта, одно написание.",
         title: "Читать по-цюрихски",
         note: "У цюрихского немецкого нет официальной орфографии, и многое в сети написано вперемешку. Поэтому Heidi проверяет каждый текст по предложениям по твёрдому правилу: никаких форм литературного немецкого, никаких форм из Берна, Базеля или Вале и одно написание. Правило ловит только то, что знает. Никто из говорящих по-цюрихски пока не читал эти тексты для Heidi.",
         written: {
@@ -254,7 +377,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         },
       },
     },
-  },
+  }),
   // The courses entered from zero (`course-text-from-zero.ts`).
   "fr-ch": FR_CH_TEXT,
   "it-ch": IT_CH_TEXT,

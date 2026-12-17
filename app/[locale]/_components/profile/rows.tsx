@@ -28,7 +28,8 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
   const row = (step: StepId, value: string | null): ProfileRow => ({ step, label: t.rows[step], value: value ?? t.notSet, open: value === null });
   return [
     row("hears", profile.hears ? t.hears.options[profile.hears].title : null),
-    row("dialect", profile.dialect ? (kit.dialectAreas.find((a) => a.id === profile.dialect)?.endonym ?? null) : null),
+    // Only where the course has dialect areas to choose from.
+    ...(kit.dialectAreas.length > 0 ? [row("dialect", profile.dialect ? (kit.dialectAreas.find((a) => a.id === profile.dialect)?.endonym ?? null) : null)] : []),
     row("interests", interestsValue(profile, kit)),
     row("reason", reasonsValue(profile, kit)),
     row("about", profile.meet ? (profile.name ? fill(t.about.shownAs, { name: profile.name }) : t.about.shownAnon) : t.about.off),
@@ -45,7 +46,8 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     ...(profile.reminders.state === "unavailable" ? [] : [row("reminders", profile.reminders.state === "on" ? t.reminders.on : t.reminders.off)]),
     row("situations", profile.situations.length > 0 ? plural(t.situations.picked, profile.situations.length, kit.locale) : t.situations.all),
     row("difficulty", kit.freshT[profile.difficulty]),
-    row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null),
+    // Only where the course has a warm-up (its ladder, `PackContent.warmup`).
+    ...(kit.warmupLadder.tiers.length > 0 ? [row("warmup", profile.warmupDone ? (scene ? fill(t.warmup.startAt, { scene }) : t.warmup.noMiss) : null)] : []),
     row("language", LOCALE_NAMES[kit.locale]),
     row("produce", profile.produce ? kit.placementT.produce.options[profile.produce].title : null),
     row("goal", goalValue(profile, kit)),

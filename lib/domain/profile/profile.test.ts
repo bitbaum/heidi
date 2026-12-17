@@ -103,6 +103,10 @@ describe("the setup", () => {
     assert.ok(stepsFor().length <= 5);
   });
 
+  test("a course without dialect areas does not ask which dialect is around them", () => {
+    assert.deepEqual(stepsFor({ dialects: false }), ["hears", "interests", "reason", "about"]);
+  });
+
   test("the dialect around them is one answer, skippable, kept on the profile and dropped when malformed", () => {
     const record = withDialect(null, "baerndueuetsch", NOW);
     assert.equal(decodeProfile(JSON.stringify(record))!.dialect, "baerndueuetsch");

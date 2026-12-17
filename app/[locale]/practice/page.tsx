@@ -29,6 +29,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseOffers } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { PracticeBuilder } from "../_components/practice/practice-builder";
@@ -70,6 +71,8 @@ export default async function PracticePage({
   const t = dict.practice;
   // The request's course (A06): the deployment's own unless HEIDI_MULTI_COURSE is on.
   const data = await pageCourseData();
+  // What it has behind the warm-up and grammar doors (`course/offers.ts`).
+  const offers = courseOffers(data);
 
   /**
    * WHAT THIS SITTING IS ABOUT, read from the URL.
@@ -276,7 +279,7 @@ export default async function PracticePage({
             />
           </div>
         )}
-        {scope.kind === "all" && <WarmupInvite t={dict.warmup} locale={locale} variant="line" />}
+        {scope.kind === "all" && offers.warmup && <WarmupInvite t={dict.warmup} locale={locale} variant="line" />}
 
         {/* Where the answers are kept. It was a second paragraph in the header,
             which pushed the start button below the first screen of a phone for
@@ -366,12 +369,14 @@ export default async function PracticePage({
           A drill links to the specific topic it came from; these two are the
           general way back into reading rather than answering. */}
       <nav aria-label={t.title} className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-        <Link
-          href={href(locale, "grammar")}
-          className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
-        >
-          {dict.nav.grammar}
-        </Link>
+        {offers.grammar && (
+          <Link
+            href={href(locale, "grammar")}
+            className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
+          >
+            {dict.nav.grammar}
+          </Link>
+        )}
         <Link
           href={href(locale, "vocabulary")}
           className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
