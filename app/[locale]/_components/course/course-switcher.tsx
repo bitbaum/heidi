@@ -81,7 +81,7 @@ export function CourseSwitcher({
  */
 export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string } }) {
   return (
-    <div className="hidden lg:block 2xl:hidden" data-course-section>
+    <div className="mb-3 hidden lg:block 2xl:hidden" data-course-section>
       <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
       <CourseList current={current} courses={courses} preview={t.preview} onSame={() => undefined} className="-mx-3" />
     </div>
