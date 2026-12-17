@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import { emitUsage, setUsageSink, type UsageEvent } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
+import { sweepDue } from "../limit-counter.ts";
 
 /**
  * THE GUEST TEASER: a visitor without an account gets a reply, then exactly
@@ -23,6 +24,8 @@ import type { Run } from "../../db/run.ts";
  *
  * WHAT IS STORED: the random id, two timestamps and four numbers. No text,
  * no address, no account. The id is not linked to the account made later.
+ * A row that never brought an answer is deleted when its turn is given back,
+ * and a row nobody has used for a year (the cookie's life) is swept.
  */
 
 /** The cookie that names a guest's browser. HttpOnly: no script on the page needs it. */
@@ -72,7 +75,7 @@ export type GuestTokens = { calls: number; input: number; output: number };
 export type GuestStore = {
   /** Take one turn if fewer than `cap` were taken. Returns the turns taken after this one, or null when full. */
   take(id: string, cap: number): Promise<number | null>;
-  /** Give back a turn that brought no answer. */
+  /** Give back a turn that brought no answer; a guest left with no answer at all leaves no row. */
   refund(id: string): Promise<void>;
   /** Add what an answered turn's model calls used. */
   spend(id: string, tokens: GuestTokens): Promise<void>;
@@ -89,15 +92,22 @@ const TAKE = `
     where guest_usage.turns < $2
   returning turns`;
 
-export function postgresGuestStore(run: Run): GuestStore {
+/** As long as the cookie lives: after that the browser has a new id and the old row counts nobody. */
+export const GUEST_KEEP_DAYS = 365;
+const swept = { last: 0 };
+
+export function postgresGuestStore(run: Run, now: () => number = Date.now): GuestStore {
   return {
     async take(id, cap) {
       if (cap <= 0) return null;
+      if (sweepDue(swept, now())) void run(`delete from guest_usage where last_at < now() - make_interval(days => $1)`, [GUEST_KEEP_DAYS]).catch(() => undefined);
       const [row] = await run(TAKE, [id, cap]);
       return row ? Number(row.turns) : null;
     },
     async refund(id) {
-      await run(`update guest_usage set turns = greatest(turns - 1, 0) where guest_id = $1`, [id]);
+      // The row goes when this was its only turn and nothing was ever answered on it; else one turn comes back.
+      const gone = await run(`delete from guest_usage where guest_id = $1 and turns <= 1 and calls = 0 returning guest_id`, [id]);
+      if (gone.length === 0) await run(`update guest_usage set turns = greatest(turns - 1, 0) where guest_id = $1`, [id]);
     },
     async spend(id, t) {
       await run(
@@ -122,7 +132,9 @@ export function memoryGuestStore(): GuestStore & { rows: Map<string, { turns: nu
     },
     async refund(id) {
       const row = rows.get(id);
-      if (row) row.turns = Math.max(0, row.turns - 1);
+      if (!row) return;
+      row.turns = Math.max(0, row.turns - 1);
+      if (row.turns === 0 && row.calls === 0) rows.delete(id);
     },
     async spend(id, t) {
       const row = rows.get(id);
@@ -194,15 +206,23 @@ export type GuestTurn =
  * new guest and gets an id (`fresh`), which the response must set.
  * A store that cannot be reached lets the turn through: the address
  * backstop still holds, and a guest is never refused for our outage.
+ *
+ * `admit` is the address backstop (`guestPerAddress`). A NEW guest asks it
+ * before anything is written: a script that sends no cookie used to add a
+ * row per request, refused or not. A KNOWN guest asks it after their own
+ * count, so somebody whose two answers are used up and who keeps pressing
+ * Send does not use up the address that a class shares.
  */
 export async function takeGuestTurn(
   request: Request,
   store: GuestStore,
-  opts: { signedIn: boolean; ownKey: boolean; cap?: number; newId?: () => string },
+  opts: { signedIn: boolean; ownKey: boolean; cap?: number; newId?: () => string; admit?: () => Promise<boolean> },
 ): Promise<GuestTurn> {
   const cap = opts.cap ?? guestTurns();
   if (opts.signedIn || opts.ownKey || cap === 0) return { kind: "none" };
+  const admit = opts.admit ?? (async () => true);
   const existing = readGuestId(request);
+  if (!existing && !(await admit())) return { kind: "full" };
   const id = existing ?? (opts.newId ?? randomUUID)();
   let taken: number | null;
   try {
@@ -212,6 +232,10 @@ export async function takeGuestTurn(
     return { kind: "taken", id, fresh: !existing, left: 0 };
   }
   if (taken === null) return { kind: "full" };
+  if (existing && !(await admit())) {
+    await store.refund(id).catch(() => undefined);
+    return { kind: "full" };
+  }
   return { kind: "taken", id, fresh: !existing, left: Math.max(0, cap - taken) };
 }
 
