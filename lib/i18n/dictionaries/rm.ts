@@ -448,6 +448,8 @@ export const rm: Dictionary = {
     unreachable: "Heidi n'è betg cuntanschibla. Controllescha la connexiun ed emprova danovamain.",
     stop: "Fermar",
     stopped: "Fermà. Dumonda danovamain cura che ti vuls.",
+    /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
+    unanswered: "Anc nagina resposta. Dumonda anc ina giada, e Heidi respunda.",
     failed: "Heidi n'ha betg pudì respunder en quest mument. Emprova danovamain en in mument.",
     dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua. Cun in pass has ti trais giadas dapli.",
     getPass: "Prenda in pass",

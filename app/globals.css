@@ -319,6 +319,14 @@
   }
 }
 
+/* A turn the free allowance refused draws Heidi's calm card in its footer
+   (`chat-cap.tsx`): chatkit's red failure line and its Retry / link row are
+   hidden beside it, so the state is said once, as a state, not an error. */
+.ck-turn:has([data-chat-cap]) > .ck-failed,
+.ck-turn:has([data-chat-cap]) > .ck-turn-actions {
+  display: none;
+}
+
 /* The chat is @bitbaum/chatkit; it takes its look from these. Each points at
    a token above, so dark mode flips it with nothing else to keep in sync.
    The send button is the action colour (black), like every button here. */

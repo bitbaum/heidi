@@ -10,6 +10,8 @@ import type { Locale } from "@/lib/i18n/locales";
 import { AnswerView } from "./answer-view";
 import { Failed, FromHeidi, Mine, Said } from "./bubble";
 import { GuestPrompt } from "./guest-prompt";
+import { ChatCap } from "./chat-cap";
+import { capOfSentence } from "./chat-cap-kind";
 import { SharePhrase } from "./share-phrase";
 import { Dot } from "./icons";
 import { useSpokenAnswers } from "./use-spoken-answers";
@@ -175,9 +177,9 @@ export function Transcript({
         if (m.authorId === HEIDI_ID) {
           return (
             <FromHeidi key={m.id}>
-              {m.error && locale && m.error === t.guest.limit ? (
-                // A guest's answers are used up (`chat/guest.ts`): the way on, not an error with Retry.
-                <GuestPrompt t={t.guest} locale={locale} />
+              {m.error && locale && capOfSentence(m.error, t) ? (
+                // The free allowance's caps are states, not errors: the way on, not Retry (`chat-cap.tsx`).
+                <ChatCap kind={capOfSentence(m.error, t)!} t={t} locale={locale} />
               ) : m.error ? (
                 <Failed error={m.error} t={t} onRetry={onRetry ? () => onRetry(m) : undefined} />
               ) : m.answer ? (

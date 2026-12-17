@@ -455,6 +455,8 @@ export const gsw: Dictionary = {
     unreachable: "Heidi isch nöd erreichbar. Bitte d Verbindig prüefe und nomal probiere.",
     stop: "Aahalte",
     stopped: "Aaghalte. Frög eifach nomal, wänn du wotsch.",
+    /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
+    unanswered: "Da druf git s no kei Antwort. Frog eifach nomal, dänn antwortet d Heidi.",
     failed: "Heidi hät das grad nöd chönne beantworte. Bitte glii nomal probiere.",
     dailyLimit: "Du häsch d Gratis-Frage für hüt bruucht. Morn sind s wider da. Mit emene Pass häsch drüümal so vill.",
     getPass: "Pass hole",

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { ChatApp, ThreadDivider, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Dictionary } from "@/lib/i18n";
@@ -24,6 +23,8 @@ import { EarlierRow } from "./earlier-row";
 import { postFeedback } from "./feedback";
 import { AdoptPrompt } from "./adopt-prompt";
 import { GuestPrompt } from "./guest-prompt";
+import { ChatCap } from "./chat-cap";
+import { capOf } from "./chat-cap-kind";
 import type { HeidiMessage } from "./chat-app";
 import { useWorkspaceTransport } from "./use-workspace-transport";
 import { chatAppLabels, chatStarters, threadLabels } from "./workspace-words";
@@ -288,21 +289,12 @@ export function ChatWorkspace({
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
-            const m = message as HeidiMessage & { failure?: { kind?: string; action?: unknown } };
-            // A spent allowance carries its "Get a pass" link in the failure
-            // itself (chatkit draws it, use-workspace-transport). Only a
-            // failure stored before that has none: give it the link here.
-            if (m.failure?.kind === "limit" && !m.failure.action) {
-              return (
-                <Link
-                  href={href(locale, "plans")}
-                  data-chat-upgrade
-                  className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-fg-primary hover:text-surface-page"
-                >
-                  {t.getPass}
-                </Link>
-              );
-            }
+            const m = message as HeidiMessage & { failed?: boolean; failure?: { kind?: string; action?: unknown } };
+            // A turn the free allowance refused is a normal state, not an
+            // error: a calm card with the one way on (`chat-cap.tsx`). chatkit's
+            // red failure line and its actions are hidden beside it (globals.css).
+            const cap = m.failed ? capOf(m.failure?.kind) : null;
+            if (cap) return <ChatCap kind={cap} t={t} locale={locale} />;
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (

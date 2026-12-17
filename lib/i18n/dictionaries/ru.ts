@@ -440,6 +440,8 @@ export const ru: Dictionary = {
     unreachable: "Heidi недоступна. Проверь соединение и попробуй ещё раз.",
     stop: "Остановить",
     stopped: "Остановлено. Спроси ещё раз, когда захочешь.",
+    /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
+    unanswered: "На это пока нет ответа. Спроси ещё раз, и Heidi ответит.",
     failed: "Heidi сейчас не смогла ответить. Попробуй через минуту.",
     dailyLimit: "Бесплатные вопросы на сегодня закончились. Завтра они появятся снова. С пропуском их втрое больше.",
     getPass: "Получи пропуск",

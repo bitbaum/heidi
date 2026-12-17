@@ -473,6 +473,8 @@ export const de = {
     unreachable: "Heidi ist nicht erreichbar. Bitte Verbindung prüfen und nochmals versuchen.",
     stop: "Anhalten",
     stopped: "Angehalten. Frag einfach nochmals, wann du willst.",
+    /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
+    unanswered: "Darauf gibt es noch keine Antwort. Frag nochmals, dann antwortet Heidi.",
     failed: "Heidi konnte das gerade nicht beantworten. Bitte gleich nochmals versuchen.",
     dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da. Mit einem Pass hast du dreimal so viele.",
     getPass: "Hol dir einen Pass",

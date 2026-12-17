@@ -432,6 +432,8 @@ export const fr: Dictionary = {
     unreachable: "Heidi est injoignable. Vérifie ta connexion et réessaie.",
     stop: "Arrêter",
     stopped: "Arrêté. Redemande quand tu veux.",
+    /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
+    unanswered: "Pas encore de réponse à cette question. Repose-la, et Heidi y répondra.",
     failed: "Heidi n'a pas pu répondre à l'instant. Réessaie dans un moment.",
     dailyLimit: "Tu as utilisé tes questions gratuites d'aujourd'hui. Elles reviennent demain. Avec un pass, tu en as trois fois plus.",
     getPass: "Prends un pass",
