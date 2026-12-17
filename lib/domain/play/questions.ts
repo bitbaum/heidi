@@ -1,7 +1,7 @@
 import { markableInTest } from "../practice/mode.ts";
 import { presented } from "../practice/present.ts";
 import { seeded, shuffled } from "../practice/random.ts";
-import { drawTest } from "../practice/test-run.ts";
+import { drawTest, oneWordFirst } from "../practice/test-run.ts";
 import type { PracticeItem, QuestionKind, VerifyItem } from "../practice/types.ts";
 
 /**
@@ -41,7 +41,7 @@ export function isPlayable(item: PracticeItem): item is PlayItem {
  */
 export function drawQuestions(pool: readonly PracticeItem[], seed: number, size: number): PlayItem[] {
   const playable = pool.filter(isPlayable);
-  return drawTest(shuffled(playable, seeded(seed)), size);
+  return drawTest(oneWordFirst(shuffled(playable, seeded(seed))), size);
 }
 
 /** One question's own seed: the round's, mixed with its place, so no two questions share a layout by accident. */

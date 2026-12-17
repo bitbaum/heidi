@@ -3586,7 +3586,7 @@ export const gsw: Dictionary = {
       title: "Spile",
       lead: "Ellei, zu zweit oder mit vilne. Nach jeder Rundi gsehsch, werum e Antwort falsch gsi isch.",
       soloTitle: "Jetzt spile",
-      soloLead: "Zäh Frage, ellei. Nach jeder Antwort gsehsch, werum.",
+      soloLead: "Zäh Frage, ellei. Am Schluss gsehsch zu jeder Antwort, werum.",
       soloStart: "Spil e Rundi",
       friendTitle: "Forder öpper use",
       friendLead: "Du machsch e Rundi, schicksch de Link, und ihr spiled di gliiche Frage, wänn s oi passt.",

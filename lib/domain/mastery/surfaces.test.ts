@@ -75,4 +75,6 @@ test("the four surfaces all call the one function", () => {
 // 2026-12-16: 19→20 when the questions a reader with no Zurich German solves
 // (the hub solver, German endings) left the pool: the same fixture, a larger share.
 // 2026-12-16: home 16→15 when the «swiss» questions (how Switzerland writes) joined the bank: more questions, the same fixture.
-const SNAPSHOT = { situationPage: 38, home: 15, vocabulary: 24, grammarPage: 20 };
+// 2026-12-17: grammarPage 20→21 when «find the German word» stopped carrying its
+// line's grammar topic (`kinds/spot.ts`): the articles topic holds fewer questions.
+const SNAPSHOT = { situationPage: 38, home: 15, vocabulary: 24, grammarPage: 21 };

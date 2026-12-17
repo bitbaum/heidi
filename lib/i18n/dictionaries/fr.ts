@@ -3566,7 +3566,7 @@ export const fr: Dictionary = {
       title: "Jouer",
       lead: "En solo, à deux ou à plusieurs. Après chaque partie, tu vois pourquoi une réponse était fausse.",
       soloTitle: "Jouer maintenant",
-      soloLead: "Dix questions, en solo. Après chaque réponse, tu vois pourquoi.",
+      soloLead: "Dix questions, en solo. À la fin, tu vois pourquoi, réponse par réponse.",
       soloStart: "Joue une partie",
       friendTitle: "Défie quelqu’un",
       friendLead: "Tu fais une partie et tu envoies le lien : l’autre personne joue les mêmes questions quand ça l’arrange.",

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
+import { parseScope } from "@/lib/domain/practice/scope";
 import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
 import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
 import { SessionLink } from "../_components/session/links";
-import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
+import { MODES, itemsFor, offeredDrills, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
 import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
@@ -119,6 +119,8 @@ export default async function PracticePage({
    * would drop somebody into a blank session with no explanation.
    */
   const empty = items.length === 0;
+  // Only the drills this course can fill (`offeredDrills`).
+  const drills = offeredDrills(data.pool.sittingPool);
   const [leadFirst, leadRest] = leadParts(t.lead);
 
   return (
@@ -216,14 +218,14 @@ export default async function PracticePage({
           {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, data.course.entry)} />}
           {/* How long a sitting is, and how the conversation partner corrects (L07). */}
           {flow === "practice" && <PracticePreferences t={dict.learning.prefs} />}
-        {scope.kind === "all" && flow === "practice" && (
+        {scope.kind === "all" && flow === "practice" && drills.length > 0 && (
           <section aria-labelledby="drills-heading" className="border-t border-border-subtle pt-8">
             <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
               {t.drills.title}
             </h2>
             <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.drills.lead}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {DRILL_SKILLS.map((id) => (
+              {drills.map(({ id, count }) => (
                 <li key={id}>
                   <SessionLink
                     locale={locale}
@@ -231,7 +233,7 @@ export default async function PracticePage({
                     className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
                   >
                     {dict.progressBy.skills[id]}
-                    <span className="tabular-nums text-fg-muted">{itemsInScope(data.bank.asked, { kind: "skill", id }).length}</span>
+                    <span className="tabular-nums text-fg-muted">{count}</span>
                   </SessionLink>
                 </li>
               ))}
