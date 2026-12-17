@@ -447,6 +447,16 @@ export const BEATS_CHANCE_AT_MOST = 0.15;
  */
 export const BALANCE_AIM = 0.1;
 
+/**
+ * The fewest questions of a kind the balancer leaves where it may: below
+ * this, one question moves the kind's average by more than twice the aim, so
+ * the average says which questions happened to be written, not that the kind
+ * gives answers away. A small course (five word questions in its runs) lost
+ * every one to it. Each question kept still meets the standard on its own
+ * (`failures` held it before it reached the balance).
+ */
+export const BALANCE_FLOOR = Math.round(1 / (2 * BALANCE_AIM));
+
 /** A question as the balancer keeps it: every solver's scores, computed once. */
 export type Scored = { answer: number; options: number; scores: readonly (readonly number[] | null)[] };
 
@@ -474,12 +484,15 @@ export function scoredOf(q: Choice, solvers = SOLVERS): Scored {
  * kind. A question that is the last way its line is asked is dropped only
  * when no other question the solver wins is left: the bound is the same,
  * and fewer lines are left with nothing to ask.
+ *
+ * `floor`, when given, is how few questions dropping stops at
+ * (`BALANCE_FLOOR`): the balance is a measure over many questions.
  */
 export function balance<T>(
   items: readonly T[],
   scored: (item: T) => Scored | null,
   aim = BALANCE_AIM,
-  { group, elsewhere }: { group?: (item: T) => string; elsewhere?: (key: string) => number } = {},
+  { group, elsewhere, floor = 0 }: { group?: (item: T) => string; elsewhere?: (key: string) => number; floor?: number } = {},
 ): T[] {
   const all = items.map((item) => ({ item, s: scored(item) }));
   const live = all.filter((x) => x.s !== null) as { item: T; s: Scored }[];
@@ -515,7 +528,7 @@ export function balance<T>(
         worst = k;
       }
     }
-    if (worst === -1 || keep.size === 0) break;
+    if (worst === -1 || keep.size <= floor) break;
     // How many questions of this kind are still kept per group.
     const left = new Map<string, number>();
     if (group) for (const i of keep) left.set(groups[i]!, (left.get(groups[i]!) ?? 0) + 1);
