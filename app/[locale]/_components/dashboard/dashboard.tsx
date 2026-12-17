@@ -36,6 +36,9 @@ import { profileKit } from "../profile/profile-kit";
 import { NextActionSection } from "../next/next-action-section";
 import { PracticeBuilder } from "../practice/practice-builder";
 import { builderTargets } from "../practice/builder-data";
+import { WelcomeCard } from "./welcome-card";
+import { chatAllowance } from "@/lib/domain/chat/allowance";
+import { allowanceWords, withGuestLimit } from "@/lib/i18n/allowance";
 
 /**
  * The learner's own page, wherever it is rendered.
@@ -52,7 +55,7 @@ import { builderTargets } from "../practice/builder-data";
  * the PAGE reconstructs no URL and guesses no protocol.
  */
 
-export async function Dashboard({ locale }: { locale: Locale }) {
+export async function Dashboard({ locale, joined = false }: { locale: Locale; joined?: boolean }) {
   // The request's course (A06).
   const data = await pageCourseData();
   const { domains: DOMAINS, display: DISPLAY } = data;
@@ -81,6 +84,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
     : [[], [], []];
 
   const resumable = signedIn && conversations.length > 0;
+  const allowance = chatAllowance();
   const kit = situationKit(locale, data);
 
   return (
@@ -115,6 +119,13 @@ export async function Dashboard({ locale }: { locale: Locale }) {
         {/* ONE NEXT ACTION (L01): capability, about how long, and why; free
             conversation beside it. The same card as on /progress. Everything
             under it is still here, demoted: outlined, not filled. */}
+        {/* Once, after a free sign-up (`joinedHome`): what the account gives, then this page's one step under it. */}
+        {joined && signedIn && (
+          <WelcomeCard
+            meaningT={dict.meaning}
+            words={{ ...t.welcome, items: allowance ? [allowanceWords(t, locale, allowance).answers, ...t.welcome.items] : t.welcome.items }}
+          />
+        )}
         <NextActionSection locale={locale} />
         <div>
           <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
@@ -256,7 +267,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
             <h2 id="signin-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
               {t.signInWith}
             </h2>
-            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.notSignedInBody}</p>
+            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{withGuestLimit(t.notSignedInBody, t, locale, allowance)}</p>
             <form
               className="mt-4"
               action={async () => {

@@ -10,6 +10,8 @@ import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { HeaderPhoto } from "../_components/shared/scene";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData } from "@/lib/course/request";
+import { fill } from "@/lib/i18n/fill";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -47,6 +49,10 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
   const dict = getDictionary(locale);
   const t = dict.contribute;
   const lang = sectorLocale(locale);
+  // Counted from the course's scenes, as the home page counts the care lines: «All 390 lines» stood here when there were 842.
+  const everydayAndCareLines = (await pageCourseData()).domains
+    .filter((domain) => domain.id === "everyday" || domain.id === "care")
+    .reduce((sum, domain) => sum + domain.scenes.reduce((n, scene) => n + scene.phrases.length, 0), 0);
 
   return (
     <Shell>
@@ -97,7 +103,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
 
               <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-muted">{role.who[lang]}</p>
               <p className="mt-3 max-w-measure text-lead leading-relaxed text-fg-primary">{role.ask[lang]}</p>
-              <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{role.why[lang]}</p>
+              <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{fill(role.why[lang], { lines: String(everydayAndCareLines) })}</p>
 
               {/* WHAT EXISTS TODAY, set apart in the accent — the one line on
                   each row that keeps a register from becoming a promise. */}
@@ -142,7 +148,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             {dict.nav.speaking}
           </Link>
           <Link
-            href={href(locale, "")}
+            href={`${href(locale, "")}#groups`}
             className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
           >
             {dict.auth.sections.groups}

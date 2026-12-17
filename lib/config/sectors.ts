@@ -516,9 +516,15 @@ export const SECTOR_PAGE = {
     de: "Noch nicht gegengelesen und noch nicht aufgenommen. Das ist der erste Schritt eines Piloten: Wer bei Ihnen Zürichdeutsch spricht, liest die Sätze gegen, wir korrigieren, was nicht stimmt, und erst danach nehmen echte Stimmen sie auf — keine Maschine.",
     en: "Not yet read by native speakers and not yet recorded. That is the first step of a pilot: whoever speaks Zurich German at your place reads the lines, we correct what is wrong, and only then do real voices record them — not a machine.",
   },
+  /** Some of the module is the sector's own, the rest from other areas: both counted (`{own}`, `{rest}`). */
   ownNext: {
-    de: "Die eigenen Situationen für diesen Bereich schreiben wir als Nächstes. Bis dahin üben Ihre Leute mit den Alltagssituationen, die bei Ihnen auch vorkommen.",
-    en: "This sector's own situations are what we write next. Until then your people practise with the everyday situations that happen at your place too.",
+    de: "{own} davon sind für diesen Bereich geschrieben; die anderen {rest} stammen aus anderen Bereichen und kommen bei Ihnen auch vor.",
+    en: "{own} of these were written for this sector; the other {rest} come from other areas and happen at your place too.",
+  },
+  /** None of the module is the sector's own yet. */
+  ownNone: {
+    de: "Die eigenen Situationen für diesen Bereich schreiben wir als Nächstes. Bis dahin üben Ihre Leute mit Situationen aus anderen Bereichen, die bei Ihnen auch vorkommen.",
+    en: "This sector's own situations are what we write next. Until then your people practise with situations from other areas that happen at your place too.",
   },
   recordedNext: {
     de: "Aufnahmen kommen, sobald die Sätze gelesen sind: gesprochen von Menschen, die Zürichdeutsch sprechen, nicht von einer Maschine. Eine Zürichdeutsche Stimme, die wir verantworten könnten, gibt es heute nicht.",

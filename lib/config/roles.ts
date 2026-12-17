@@ -78,8 +78,8 @@ export const ROLES: readonly Role[] = [
       en: "You read sentences we wrote and say, for each one: that is how it is said, that is not, or nobody says that at all.",
     },
     why: {
-      de: "Alle 390 Sätze aus Alltag und Pflege sind maschinell auf Zürcher Formen geprüft. Ein Ohr von hier hört, was keine Regel hört: einen Satz, der stimmt und den trotzdem niemand so sagt. Und das sind Sätze, die jemand um halb sieben morgens zu einer verängstigten Person sagt.",
-      en: "All 390 lines from everyday and care scenes are machine-checked for Zurich forms. An ear from here hears what no rule can: a sentence that is correct and that still nobody says. And these are sentences somebody says to a frightened person at half past six in the morning.",
+      de: "Alle {lines} Sätze aus Alltag und Pflege sind maschinell auf Zürcher Formen geprüft. Ein Ohr von hier hört, was keine Regel hört: einen Satz, der stimmt und den trotzdem niemand so sagt. Und das sind Sätze, die jemand um halb sieben morgens zu einer verängstigten Person sagt.",
+      en: "All {lines} lines from everyday and care scenes are machine-checked for Zurich forms. An ear from here hears what no rule can: a sentence that is correct and that still nobody says. And these are sentences somebody says to a frightened person at half past six in the morning.",
     },
     today: {
       de: "Jede Situation ist offen zum Lesen. Zeig über das Rückmelde-Fenster auf den Satz, der nicht stimmt.",
@@ -103,10 +103,11 @@ export const ROLES: readonly Role[] = [
       en: "Training on many different speakers is the best-evidenced listening method there is — and it cannot be built out of a Standard German computer voice reading dialect. The listening lab is built on exactly this.",
     },
     today: {
-      de: "Wie die Einwilligung aussieht, steht weiter unten auf dieser Seite. Die ersten Stimmen kommen ins Hörlabor.",
-      en: "What the consent looks like is further down this page. The first voices go into the listening lab.",
+      de: "Die Pflegesätze für den Hörcheck kannst du auf einer eigenen Seite lesen und aufnehmen, ohne Konto. Wie die Einwilligung aussieht, steht weiter unten auf dieser Seite.",
+      en: "The care lines for the listening check can be read and recorded on their own page, no account. What the consent looks like is further down this page.",
     },
-    segment: "listen",
+    // The recording page itself (`situations/review/listening`), not the media list at /listen.
+    segment: "situations/review/listening",
   },
   {
     id: "talk",

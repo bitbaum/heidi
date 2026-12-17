@@ -50,7 +50,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Zürichdeutsch im Alltag und in den Lektionen verbessern.",
+        summary: "Zürichdeutsch im Alltag und in den Lektionen verbessern, und die geschriebenen Kurse prüfen lassen.",
         items: [
           {
             id: "native-review",
@@ -66,6 +66,16 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "zurich-journey",
             title: "Zürichdeutsch im Alltag anwenden",
             line: "Die Lernwege vertiefen und prüfen, ob Lernende eine echte Nachricht verstehen, beantworten und dieselbe Fähigkeit im Gespräch einsetzen können."
+          },
+          {
+            id: "swiss-standard",
+            title: "Schweizer Hochdeutsch: geschrieben, wird geprüft",
+            line: "Der Kurs ist geschrieben, mit Lernwegen fürs Ankommen, die Arbeit, die Familie, die Gesundheit, Ämter, das Schreiben und den fide-Test. Er geht auf, sobald Menschen, die Schweizer Hochdeutsch sprechen, seine Sätze geprüft haben."
+          },
+          {
+            id: "french",
+            title: "Französisch, Italienisch und Rätoromanisch: geschrieben, werden geprüft",
+            line: "Die Kurse in Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, die Sätze geprüft haben."
           }
         ]
       },
@@ -87,11 +97,6 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "more-dialects",
             title: "Erster Mundartvergleich mit Berndeutsch",
             line: "Eine Berner Hörlektion prüfen und aufnehmen. Damit prüfen, ob Inhalte, Aufnahmen und akzeptierte Formen ihrer Mundart zugeordnet bleiben."
-          },
-          {
-            id: "swiss-standard",
-            title: "Ein Kurs in Schweizer Hochdeutsch",
-            line: "Einen Einstiegskurs für Arbeit und Alltag bauen. Kurs, Lernfortschritt, Erklärungssprache und Oberflächensprache getrennt behandeln."
           }
         ]
       },
@@ -100,19 +105,14 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         summary: "Weitere Kurse und Zielgruppen erschliessen.",
         items: [
           {
-            id: "french",
-            title: "Französisch, Italienisch und Rätoromanisch",
-            line: "Französische und italienische Lernwege bauen und prüfen. Für Rätoromanisch mit Sprachkundigen die Sprachvariante, Inhalte und Aufnahmen auswählen."
-          },
-          {
             id: "more-languages",
             title: "Weitere Sprachen im selben Kurssystem",
             line: "Mit geprüftem Material und Rückmeldungen von Lernenden weitere Sprachen ergänzen, etwa Dänisch, Englisch, Spanisch, Ukrainisch und Russisch."
           },
           {
             id: "audiences",
-            title: "Kurse für Organisationen und jüngere Lernende",
-            line: "Zugang für Organisationen mit klaren Kursrechten und Nutzungslimiten ausbauen. Lernen und Austausch für Kinder altersgerecht gestalten."
+            title: "Organisationen und jüngere Lernende",
+            line: "Organisationen haben schon Einladungslinks und Plätze für ihr Team. Als Nächstes: klare Kursrechte und Nutzungslimiten pro Organisation, und ein eigenes, altersgerechtes Lernen für Kinder."
           },
           {
             id: "solon-voice",
@@ -130,7 +130,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
     buckets: [
       {
         title: "In progress",
-        summary: "Improve Zürich German lessons and everyday help.",
+        summary: "Improve Zürich German lessons and everyday help, and have the written courses checked.",
         items: [
           {
             id: "native-review",
@@ -146,6 +146,16 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "zurich-journey",
             title: "Make Zürich practice useful in everyday life",
             line: "Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud."
+          },
+          {
+            id: "swiss-standard",
+            title: "Swiss Standard German: written, being checked",
+            line: "The course is written, with paths for arriving, work, family, health, offices, writing and the fide test. It opens once people who speak Swiss Standard German have checked its lines."
+          },
+          {
+            id: "french",
+            title: "French, Italian and Romansh: written, being checked",
+            line: "The Swiss French, Swiss Italian and Romansh courses are written and stay closed until people who speak them have checked the lines."
           }
         ]
       },
@@ -167,11 +177,6 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "more-dialects",
             title: "First regional comparison in Bernese",
             line: "Review and record a Bernese listening lesson. Use it to check that content, audio and accepted forms stay tied to their variety."
-          },
-          {
-            id: "swiss-standard",
-            title: "A course in Swiss Standard German",
-            line: "Build a beginner sequence for work and daily life. Keep the course, progress, explanation language and interface language independently selectable."
           }
         ]
       },
@@ -180,19 +185,14 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         summary: "Extend the system to more courses and audiences.",
         items: [
           {
-            id: "french",
-            title: "French, Italian and Romansh",
-            line: "Build and review French and Italian paths, then work with Romansh speakers on the choice of idiom, material and recordings."
-          },
-          {
             id: "more-languages",
             title: "More languages through the same course system",
             line: "Extend to languages such as Danish, English, Spanish, Ukrainian and Russian as reviewed material and learner testing allow."
           },
           {
             id: "audiences",
-            title: "Courses for organisations and younger learners",
-            line: "Extend organisational access with clear course permissions and usage limits. Design a separate, age-appropriate learning and social experience for children."
+            title: "Organisations and younger learners",
+            line: "Organisations already have join links and seats for their team. Next: clear course permissions and usage limits per organisation, and a separate, age-appropriate experience for children."
           },
           {
             id: "solon-voice",

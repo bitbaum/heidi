@@ -4,13 +4,13 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Il primo corso è lo zurighese; altri dialetti sono previsti.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese è aperto; altri quattro corsi nelle lingue della Svizzera sono scritti e apriranno quando persone che le parlano li avranno controllati.",
   },
 
   language: {
     notYet: "Questo testo non esiste ancora in italiano. Lo stai leggendo in",
     byDesign:
-      "Questo testo è solo in tedesco e in inglese: si rivolge a chi vive qui. Lo stai leggendo in",
+      "Questo testo esiste solo in tedesco e in inglese. Lo stai leggendo in",
   },
 
   nav: {
@@ -132,12 +132,12 @@ export const it: Dictionary = {
       "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Altri dialetti sono previsti, ciascuno con le proprie frasi e la propria verifica.",
     dialectPlanned: "Previsto",
     dialectOthers: "Altri dialetti",
-    correspondencesTitle: "Una dozzina di regole apre centinaia di parole",
-    eyebrow: "Svizzero tedesco · per chi sa già il tedesco",
+    correspondencesTitle: "Regole di suono da riconoscere a orecchio",
+    eyebrow: "{Variety} · per chi sa già il tedesco",
     ctaSituations: "Scopri le situazioni",
     ctaTry: "Incolla un messaggio e capiscilo",
-    ctaPlans: "Vedi i piani",
-    trustLine: "Gratis, senza account — ogni frase verificata sulle forme del suo dialetto.",
+    ctaWarmup: "Scopri quanto capisci già — 2 minuti, gratis",
+    trustLine: "Gratis per iniziare. Test senza account.",
     dialectLead: "Un dialetto per corso, mai mescolato — e Heidi riconosce già da dove viene un messaggio.",
     orgTitle: "Per case di cura, ospedali e datori di lavoro",
     orgCta: "Per le organizzazioni",
@@ -152,7 +152,7 @@ export const it: Dictionary = {
       scenesBody: "Il passaggio di consegne, il giro dei farmaci, il dolore, la visita medica, i familiari al telefono, l'agitazione serale: ciò che lì si dice davvero.",
       team: "Un gruppo per il tuo team",
       teamBody: "Scegli le situazioni. Ognuno si esercita sul proprio telefono e riceve per ogni situazione un certificato che chiunque può verificare tramite un link.",
-      review: "Le tue persone rileggono",
+      review: "In un progetto pilota, le tue persone rileggono",
       reviewBody: "Chi nel tuo team parla lo zurighese rilegge le frasi, un tocco per frase. Ciò che è sbagliato lo correggiamo.",
     },
     trust: {
@@ -162,9 +162,9 @@ export const it: Dictionary = {
       checkBody: "Un elenco fisso di regole, non un modello linguistico, legge ogni riga zurighese prima che tu la veda. Parole di tedesco standard e forme di altri dialetti vengono individuate e sostituite dove la regola è chiara.",
       caught: "Individuato nella chat e sostituito",
       checkCta: "Come funziona il controllo",
-      nativeTitle: "Persone di qui rileggono",
-      nativeBody: "Chi parla lo zurighese può verificare ogni frase delle situazioni, un tocco per frase. Ciò che è sbagliato lo correggiamo a mano, e ogni situazione dice apertamente quanto è già stato riletto.",
-      nativeCta: "Rileggi tu stesso",
+      nativeTitle: "Non ancora riletto da persone di qui",
+      nativeBody: "Ogni situazione lo dice apertamente. Parli {theVariety} da sempre? Tocca «Non è giusto?» sotto una frase e diccelo; correggiamo a mano.",
+      nativeCta: "Apri una situazione",
       openTitle: "Misurato apertamente",
       openBody: "Quale modello sta rispondendo e quanto spesso le sue righe superano il controllo al primo tentativo è su una pagina pubblica. Lì puoi anche scegliere tu un modello.",
       openCta: "Vedi i modelli",
@@ -548,6 +548,8 @@ export const it: Dictionary = {
       lead: "Quali modelli rispondono per Heidi, e come se la cavano davvero qui. Misurato su ogni risposta, non stimato.",
       live: "Dall'ultimo riavvio",
       stored: "Risposte salvate, ultimi 30 giorni",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Dall'ultimo riavvio» conta ogni risposta dall'ultimo avvio del server, il {date}. «Risposte salvate» sono le risposte conservate nelle chat con account degli ultimi 30 giorni.",
       model: "Modello",
       answers: "Risposte",
       clean: "Dialetto pulito",
@@ -623,7 +625,7 @@ export const it: Dictionary = {
       },
       {
         title: "L'esposizione batte le regole",
-        body: "Nel più ampio studio su come si capiscono le lingue affini, la pura quantità di esposizione contava più di qualsiasi misura di distanza linguistica. Non decide la grammatica, decide quanto hai sentito. Heidi non è quindi una serie di lezioni ma un luogo dove arriva continuamente dialetto vero.",
+        body: "Nel più ampio studio su come si capiscono le lingue affini, la pura quantità di esposizione contava più di qualsiasi misura di distanza linguistica. Non decide la grammatica, decide quanto hai sentito. Heidi offre quindi lezioni guidate e dialetto vero che arriva continuamente.",
       },
       {
         title: "Le regole stanno dentro la pratica, non prima",
@@ -641,7 +643,7 @@ export const it: Dictionary = {
     loopTitle: "Il ciclo",
     loopSteps: [
       "Ricevi qualcosa che non capisci.",
-      "Heidi lo spiega subito — per intero, non come un indovinello.",
+      "Heidi lo spiega subito, per intero.",
       "Una o due parole restano, perché sono state spiegate quando servivano.",
       "Le stesse parole tornano più tardi, in un'altra frase.",
       "Prima o poi le incontri fuori, e Heidi non c'è.",
@@ -726,7 +728,7 @@ export const it: Dictionary = {
     ],
     decisions: [
       "Ascoltare prima di scrivere prima di parlare — giustificato dalla situazione linguistica, non solo dalle prove.",
-      "Misurato anziché gamificato. Niente punti, niente numeri inventati.",
+      "Si conta ciò che sai fare, come guadagno, mai come perdita. I giochi contano i punti; i tuoi progressi non ti puniscono mai.",
       "La voce di prova è sempre una che non hai sentito.",
       "Registrazioni zurighesi vere, perché ogni corpus zurighese disponibile è licenziato solo per la ricerca.",
       "Il modello non giudica mai il proprio dialetto.",
@@ -745,6 +747,8 @@ export const it: Dictionary = {
     ok: "Nessuna forma estranea trovata. Può passare per {variety}.",
     okShort: "Pulito",
     suggests: "meglio",
+    /** Method page: the fold over the check's whole list of forms. */
+    showForms: "Mostra tutte le {n} forme",
     whyTitle: "Perché non è un dettaglio",
     whyBody:
       "Le forme bernesi, basilesi e della Svizzera orientale sono parole perfettamente corrette — solo non qui. Chi impara {theVariety} non può, per definizione, sentire la differenza. Ed è esattamente per questo che quella decisione non deve spettare a un modello linguistico.",
@@ -1093,7 +1097,7 @@ export const it: Dictionary = {
       },
       {
         title: "Come lavoriamo",
-        body: "Prima abbiamo letto che cosa dice la ricerca, e solo dopo abbiamo costruito. Tre risultati hanno ribaltato il piano che altrimenti avremmo realizzato. Quello che abbiamo imparato è sulla pagina della ricerca — compresi i punti in cui abbiamo dovuto correggerci in pubblico.",
+        body: "Prima abbiamo letto che cosa dice la ricerca, e solo dopo abbiamo costruito. Tre risultati hanno ribaltato il piano che altrimenti avremmo realizzato. Quello che abbiamo imparato è sulla pagina del metodo — compresi i punti in cui abbiamo dovuto correggerci in pubblico.",
       },
       {
         title: "A che punto siamo",
@@ -1124,7 +1128,7 @@ export const it: Dictionary = {
     ownCapSave: "Salva il limite",
     ownCapSaved: "Salvato.",
     accountTitle: "Account",
-    accountBody: "Per i progressi su tutti i dispositivi, gli attestati, le conversazioni salvate e i gruppi di studio. Tradurre ed esercitarsi non richiedono un account.",
+    accountBody: "Per i progressi su tutti i dispositivi, gli attestati, le conversazioni salvate e i gruppi di studio. Esercizi, il test di due minuti e la verifica del dialetto non richiedono un account.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
     course: {
       title: "Corsi",
@@ -1191,13 +1195,28 @@ export const it: Dictionary = {
     manage: "Gestisci",
     manageHint: "Numeri, richieste e chi aiuta a gestire",
     notSignedInBody:
-      "Accedi per salvare le conversazioni, portare i progressi su ogni dispositivo e ottenere attestati. Traduzione, esercizi e verifica del dialetto funzionano anche senza account.",
+      "Accedi per salvare le conversazioni, portare i progressi su ogni dispositivo e ottenere attestati. Esercizi, il test di due minuti e la verifica del dialetto funzionano anche senza account.",
     whyTitle: "Il tuo account",
     whyBody:
       "Un account Heidi richiede solo un indirizzo e-mail e una password, o una passkey — nessun vero nome e nessun altro prodotto.",
     whyShared: "Se hai già OrangeCat, ti basta un clic per accedere.",
     emailOnly: "La registrazione con e-mail funziona da sola: non serve un account OrangeCat.",
     gainsTitle: "Cosa ti dà un account",
+    /** On the sign-up form: the fold over OrangeCat and a Lightning wallet, under email and Google or GitHub. */
+    moreWays: "Altri modi",
+    /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
+    gainsAnswers: "Continua a chiedere a Heidi: {daily} risposte al giorno invece di {guest}.",
+    /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
+    guestLimit: { one: "Senza account la chat risponde una volta; con un account, fino a {daily} volte al giorno.", few: "Senza account la chat risponde {n} volte; con un account, fino a {daily} volte al giorno.", many: "Senza account la chat risponde {n} volte; con un account, fino a {daily} volte al giorno.", other: "Senza account la chat risponde {n} volte; con un account, fino a {daily} volte al giorno." },
+    /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
+    welcome: {
+      title: "Il tuo account è pronto",
+      lead: "Ecco cosa ti dà il tuo account gratuito:",
+      answers: "{daily} risposte di Heidi al giorno (senza account: {guest})",
+      items: ["Il tuo percorso e i tuoi progressi, su ogni dispositivo", "Le tue conversazioni salvate, da riaprire più tardi", "Un attestato per ogni situazione che padroneggi"],
+      firstStep: "Il tuo primo passo è qui sotto.",
+      close: "Capito",
+    },
     gains: ["Le tue conversazioni restano salvate e puoi riaprirle più tardi.", "I tuoi progressi ti seguono su ogni dispositivo: telefono, portatile, tablet.", "Se vuoi, un promemoria la sera, al massimo un giorno sì e uno no, e solo quando qualcosa ti aspetta davvero.", "Un attestato per ogni situazione che padroneggi, con un link che puoi condividere."],
     unavailable: "L'accesso non è ancora configurato su questa installazione.",
     errorTitle: "L'accesso non ha funzionato",
@@ -1223,7 +1242,7 @@ export const it: Dictionary = {
       },
     ],
     closing:
-      "Concretamente: prima altri dialetti svizzero-tedeschi, poi una lingua fuori dalla Svizzera — la stessa macchina, un’altra lingua. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
+      "Concretamente: prima le lingue di questo paese. Corsi di tedesco standard svizzero, francese della Svizzera romanda, italiano svizzero e romancio sono scritti sulla stessa macchina; apriranno quando persone che li parlano avranno controllato le frasi. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
   },
 
   meaning: {
@@ -1569,7 +1588,7 @@ export const it: Dictionary = {
     perYear: "all'anno",
     freeName: "Gratis",
     freeTagline: "Tutto ciò che serve per cominciare",
-    freeQuestions: "{n} domande al giorno",
+    freeQuestions: "{n} risposte di Heidi al giorno",
     freeNoLimit: "Nessun limite giornaliero di domande",
     freeLessons: "Tutte le situazioni, esercizi e controllo del dialetto",
     freeVoice: "Lettura ad alta voce con la voce del tuo browser; una voce del server in tedesco standard arriva con Plus e Max",
@@ -1583,7 +1602,7 @@ export const it: Dictionary = {
     passModel: "Un modello linguistico più forte quando ce n'è uno",
     passFree: "Tutto ciò che c'è in Gratis",
     paidVoice: "Voce del server in tedesco standard (non {varietyIn}): {n} minuti ogni 30 giorni",
-    paidDictation: "{n} dettature ogni 30 giorni",
+    paidDictation: "{n} dettature ogni 30 giorni, quando vuoi (Gratis: {free} al giorno)",
     paidReview: "Il riepilogo di Heidi ogni {n} giorni",
     paidReviewWeekly: "Il riepilogo di Heidi ogni settimana",
     payBitcoin: "Un pagamento in Bitcoin (Lightning), senza rinnovo automatico",
@@ -1664,7 +1683,7 @@ export const it: Dictionary = {
         reading: "La lettura, con la notizia del giorno raccontata su tua richiesta",
         speaking: "Esercizi di parlato",
         stammtisch: "Messaggi allo Stammtisch",
-        questions: "Domande a Heidi nella chat",
+        questions: "Risposte di Heidi nella chat",
         dictation: "Clip di dettato",
         voice: "Voce per la lettura",
         review: "Retrospettiva dei tuoi progressi",
@@ -1678,7 +1697,7 @@ export const it: Dictionary = {
     onceLead: "Heidi Pass è un unico pagamento per 30 giorni o un anno. Dà lo stesso di Plus e non si rinnova mai da solo.",
     plus: {
       name: "Heidi Plus",
-      tagline: "Più domande e più dettatura, mensile o annuale. Disdicibile in ogni momento.",
+      tagline: "Più risposte di Heidi e dettatura quando vuoi, mensile o annuale. Disdicibile in ogni momento.",
       periodsLabel: "Fatturazione",
       benefitsLabel: "Incluso",
       monthly: "Mensile",
@@ -1778,6 +1797,8 @@ export const it: Dictionary = {
     keyLink: "Collega la chiave",
     joinTitle: "Crea il tuo account per prendere Heidi Pass",
     joinLead: "Un account, non serve il nome vero. Poi torni subito qui a pagare.",
+    /** The free account's sign-up on /plans: nothing is paid there. */
+    joinLeadFree: "Gratis. Un account, non serve il nome vero — niente da pagare.",
     starting: "Preparazione del pagamento…",
     toChat: "Vai alla chat",
     welcome: "Il tuo Heidi Pass è attivo fino al {date}. Benvenuto.",
@@ -2550,7 +2571,7 @@ export const it: Dictionary = {
         round: "Fai una serie",
         scene: "Nuovo: «{scene}»",
         situations: "Scegli una situazione",
-        listen: "Apri una lezione di ascolto",
+        listen: "Trova qualcosa da ascoltare",
         speak: "Prova a parlare",
         lower: { one: "Abbassa l’obiettivo a {n} giorno alla settimana", few: "Abbassa l’obiettivo a {n} giorni alla settimana", many: "Abbassa l’obiettivo a {n} giorni alla settimana", other: "Abbassa l’obiettivo a {n} giorni alla settimana" },
         raise: { one: "Alza l’obiettivo a {n} giorno alla settimana", few: "Alza l’obiettivo a {n} giorni alla settimana", many: "Alza l’obiettivo a {n} giorni alla settimana", other: "Alza l’obiettivo a {n} giorni alla settimana" },
@@ -5251,12 +5272,13 @@ export const it: Dictionary = {
   languages: {
     title: "Le lingue della Svizzera e del Liechtenstein",
     tagline: "Heidi. La lingua in cui vivi.",
-    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce n’è una: lo zurighese. Le altre sono previste. Non sappiamo ancora quando; per questo qui non c’è una data.",
-    homeLead: "Oggi qui si impara lo zurighese. Le altre lingue del Paese sono previste.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce n’è una: lo zurighese. Tedesco standard, francese, italiano e romancio sono scritti e restano chiusi finché persone che li parlano non avranno controllato le frasi; gli altri dialetti sono previsti. Qui non ci sono date.",
+    homeLead: "Oggi qui si impara lo zurighese. Corsi in altre quattro lingue del Paese sono scritti e in verifica.",
     homeCta: "Guarda tutte le lingue",
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {
       available: "Disponibile ora",
+      written: "Scritto — in verifica",
       planned: "Previsto",
     },
     items: {

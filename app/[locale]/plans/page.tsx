@@ -5,7 +5,7 @@ import { formatMoney } from "@bitbaum/paykit/plans";
 import { BYOK_VENDORS } from "@bitbaum/ai-kit/byok";
 import { signInMethods } from "@bitbaum/accountkit/auth";
 import { auth, authEnabled, authStatus, mailConfigured } from "@/lib/auth";
-import { signInPath } from "@/lib/auth/paths";
+import { joinedHome, signInPath } from "@/lib/auth/paths";
 import { caps } from "@/lib/config/caps";
 import { isSubscriptionPlan, PASS_LIST_PRICE, type SubscriptionPlanId, type SubscriptionTier } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
@@ -138,7 +138,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
         case "voice":
           return fill(t.paidVoice, { n: number.format(benefit.minutes) });
         case "dictation":
-          return fill(t.paidDictation, { n: number.format(benefit.n) });
+          return fill(t.paidDictation, { n: number.format(benefit.n), free: number.format(benefit.freeDaily) });
         case "review":
           return benefit.days === 7 ? t.paidReviewWeekly : fill(t.paidReview, { n: number.format(benefit.days) });
         case "model":
@@ -264,7 +264,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
           ? query.join
           : null
     : null;
-  const returnTo = join === "free" ? href(locale, "chat") : joinPlan && join === joinPlan ? `${planPath}?review=${joinPlan}#review` : `${planPath}?buy=${join}`;
+  const returnTo = join === "free" ? joinedHome(locale) : joinPlan && join === joinPlan ? `${planPath}?review=${joinPlan}#review` : `${planPath}?buy=${join}`;
 
   // The one-time pass, in Bitcoin (or in francs where only that is priced): a
   // single payment that never renews. Back from sign-up with `?buy=` starts it.
@@ -592,13 +592,15 @@ export default async function PlansPage({ params, searchParams }: Props) {
             <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">
               {join === "free" ? authLabels(locale).createAccount : joinPlan ? (joinPlan.startsWith("max-") ? m.joinTitle : p.joinTitle) : t.joinTitle}
             </h2>
-            <p className="mb-6 mt-2 leading-relaxed text-fg-secondary">{t.joinLead}</p>
+            {/* «You come straight back here to pay» is for a pass or a plan; the free account pays nothing. */}
+            <p className="mb-6 mt-2 leading-relaxed text-fg-secondary">{join === "free" ? t.joinLeadFree : t.joinLead}</p>
             {authStatus().ready ? (
               <HeidiSignUp
                 labels={authLabels(locale)}
                 methods={methods}
                 next={returnTo}
                 signUpPath={href(locale, "sign-up")}
+                moreWays={dict.auth.moreWays}
                 signInPath={`${href(locale, "sign-in")}?next=${encodeURIComponent(returnTo)}`}
               />
             ) : (
