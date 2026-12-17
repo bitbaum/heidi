@@ -252,3 +252,15 @@ export async function callAction(_prev: CallState, form: FormData): Promise<Call
     return { status: "error", why: "failed" };
   }
 }
+
+/**
+ * One tap from the call list (`/manage/growth`, "Heute anrufen"): the outcome
+ * alone, logged as on the organisation's page (`callAction`), then back to
+ * the list. Works without JavaScript.
+ */
+export async function quickCallAction(form: FormData): Promise<void> {
+  const result = await callAction({ status: "idle" }, form);
+  const locale = String(form.get("locale") ?? "de").replace(/[^a-zA-Z-]/g, "").slice(0, 5) || "de";
+  const { redirect } = await import("next/navigation");
+  redirect(`/${locale}/manage/growth?${result.status === "logged" ? "called" : "callFailed"}=1#growth-calls`);
+}

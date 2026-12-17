@@ -150,6 +150,11 @@ export type SalesWords = {
     none: string;
     reasons: Record<"callback" | "retry" | "after-mail" | "first", (date: string) => string>;
     call: string;
+    outcome: string;
+    more: string;
+    logged: string;
+    failed: string;
+    week: (calls: number, reached: number, meetings: number) => string;
   };
 };
 
@@ -320,6 +325,11 @@ const de: SalesWords = {
       first: () => "Noch nie angerufen",
     },
     call: "Anrufen",
+    outcome: "Ergebnis",
+    more: "Anderes, mit Notiz …",
+    logged: "Anruf festgehalten.",
+    failed: "Das ging nicht. Nichts wurde gespeichert.",
+    week: (calls, reached, meetings) => `Letzte 7 Tage: ${calls} ${calls === 1 ? "Anruf" : "Anrufe"}, ${reached} erreicht, ${meetings} ${meetings === 1 ? "Termin" : "Termine"}`,
   },
 };
 
@@ -490,6 +500,11 @@ const en: SalesWords = {
       first: () => "Never called",
     },
     call: "Call",
+    outcome: "Outcome",
+    more: "Something else, with a note …",
+    logged: "Call logged.",
+    failed: "That did not work. Nothing was saved.",
+    week: (calls, reached, meetings) => `Last 7 days: ${calls} ${calls === 1 ? "call" : "calls"}, ${reached} reached, ${meetings} ${meetings === 1 ? "meeting" : "meetings"}`,
   },
 };
 

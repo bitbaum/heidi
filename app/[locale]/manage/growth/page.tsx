@@ -9,6 +9,7 @@ import { CopyText } from "../copy-text";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
 import { QuickAdd } from "./market/quick-add";
 import { ReplyIn } from "./reply-in";
+import type { CallOutcome } from "@/lib/domain/growth/calls";
 import { admin } from "../admin-only";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ async function known(subject: string): Promise<boolean> {
   return false;
 }
 
-export default async function Growth({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ sent?: string; failed?: string; open?: string }> }) {
+export default async function Growth({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ sent?: string; failed?: string; open?: string; called?: string; callFailed?: string }> }) {
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
@@ -100,17 +101,21 @@ export default async function Growth({ params, searchParams }: { params: Promise
         const { heidiCallList, heidiProfiles } = await import("@/lib/domain/operator/sales");
         const { salesWords } = await import("@/lib/i18n/dictionaries/sales");
         const now = new Date();
-        const [today, requests, accounts, calls, profiles] = await Promise.all([
+        const [today, requests, accounts, callDay, profiles] = await Promise.all([
           heidiGrowthToday(run, now, who.name || "Heidi"),
           recentOrgRequests(run).catch(() => []),
           accountsIn(run).catch(() => []),
-          heidiCallList(run, now, lang).catch(() => []),
+          heidiCallList(run, now, lang).catch(() => ({ rows: [], week: { calls: 0, reached: 0, meetings: 0 } })),
           heidiProfiles(run, lang),
         ]);
         const inMarket = market(accounts).length;
         // Every customer type, the workspace's own included (`crm_segments`).
         const segments = profiles.map((p) => ({ id: p.id, label: p.name }));
-        const c = salesWords(lang).calls;
+        const sw = salesWords(lang);
+        const c = sw.calls;
+        const calls = callDay.rows;
+        const { quickCallAction } = await import("./org/actions");
+        const QUICK: readonly CallOutcome[] = ["unreached", "meeting", "interested", "info", "no"];
         const day = (iso?: string) => (iso ? formatDate(iso, locale) : "");
         const r = results(today.views.map((v) => v.state));
         const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((100 * part) / whole)} %` : "");
@@ -203,6 +208,9 @@ export default async function Growth({ params, searchParams }: { params: Promise
                 {c.title}
                 {calls.length ? ` · ${calls.length}` : ""}
               </h2>
+              {query.called ? <p role="status" className="mb-0 mt-2 font-medium text-fg-primary">✓ {c.logged}</p> : null}
+              {query.callFailed ? <p role="alert" className="mb-0 mt-2 font-medium text-danger">{c.failed}</p> : null}
+              {callDay.week.calls ? <p className="mb-0 mt-2 text-sm tabular-nums text-fg-secondary" data-call-week>{c.week(callDay.week.calls, callDay.week.reached, callDay.week.meetings)}</p> : null}
               {calls.length === 0 ? (
                 <p className="mb-0 mt-2 text-fg-secondary">{c.none}</p>
               ) : (
@@ -210,17 +218,41 @@ export default async function Growth({ params, searchParams }: { params: Promise
                   <p className="mb-0 mt-2 max-w-prose text-sm text-fg-muted">{c.lead}</p>
                   <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
                     {calls.map((row) => (
-                      <li key={row.key} className="flex min-w-0 items-center gap-4 py-2.5" data-call={row.key}>
-                        <span className="min-w-0 flex-1">
-                          <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}`} className="block font-medium text-fg-primary underline-offset-4 wrap-anywhere hover:underline">{row.name}</a>
-                          <span className="block text-sm text-fg-muted">
-                            {[row.type, row.size ? `${row.size.value.toLocaleString(LOCALE_TAGS[lang])} ${crm.units[row.size.unit] ?? row.size.unit}` : "", c.reasons[row.reason](day(row.since))].filter(Boolean).join(" · ")}
+                      <li key={row.key} className="min-w-0 py-2.5" data-call={row.key}>
+                        <div className="flex min-w-0 items-center gap-4">
+                          <span className="min-w-0 flex-1">
+                            <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}`} className="block font-medium text-fg-primary underline-offset-4 wrap-anywhere hover:underline">{row.name}</a>
+                            <span className="block text-sm text-fg-muted">
+                              {[row.type, row.size ? `${row.size.value.toLocaleString(LOCALE_TAGS[lang])} ${crm.units[row.size.unit] ?? row.size.unit}` : "", c.reasons[row.reason](day(row.since))].filter(Boolean).join(" · ")}
+                            </span>
+                            <span className="block text-sm tabular-nums text-fg-secondary">{row.phone}</span>
                           </span>
-                          <span className="block text-sm tabular-nums text-fg-secondary">{row.phone}</span>
-                        </span>
-                        <a href={`tel:${row.phone.replace(/[^+\d]/g, "")}`} className={`${BUTTON} shrink-0`} aria-label={`${c.call}: ${row.name}, ${row.phone}`}>
-                          {c.call}
-                        </a>
+                          <a href={`tel:${row.phone.replace(/[^+\d]/g, "")}`} className={`${BUTTON} shrink-0`} aria-label={`${c.call}: ${row.name}, ${row.phone}`}>
+                            {c.call}
+                          </a>
+                        </div>
+                        {/* After the call: one tap logs the outcome (`org/actions.ts`, `quickCallAction`). */}
+                        <details className="group mt-1">
+                          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-fg-secondary hover:text-fg-primary [&::-webkit-details-marker]:hidden">
+                            <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0 transition-transform group-open:rotate-90">
+                              <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            {c.outcome}
+                          </summary>
+                          <form action={quickCallAction} className="flex flex-wrap gap-2 pb-2 pt-1">
+                            <input type="hidden" name="key" value={row.key} />
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="lang" value={lang} />
+                            {QUICK.map((o) => (
+                              <button key={o} type="submit" name="outcome" value={o} className={BUTTON}>
+                                {sw.org.outcomes[o]}
+                              </button>
+                            ))}
+                            <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}#call`} className="inline-flex min-h-11 items-center px-1 text-sm text-link underline underline-offset-4">
+                              {c.more}
+                            </a>
+                          </form>
+                        </details>
                       </li>
                     ))}
                   </ul>
