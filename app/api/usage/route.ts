@@ -1,20 +1,32 @@
 import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { allow, usage as usageLimit } from "../../../lib/domain/limits.ts";
-import { PACK_ITEMS } from "../../../lib/domain/practice/published.ts";
 import { SECTORS } from "../../../lib/config/sectors.ts";
-import { RUN_SCENES } from "../../../lib/domain/situations/scenes.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
+import { courseData, type CourseData } from "../../../lib/course/data.ts";
 import { countUsage } from "../../../lib/domain/usage/count.ts";
 import { usageKey, type Known } from "../../../lib/domain/usage/keys.ts";
 
 export const dynamic = "force-dynamic";
 
-/** What this deployment has, so a key can only name something real. Built once. */
-const KNOWN: Known = {
-  scenes: new Map(RUN_SCENES.map((scene) => [scene.id, scene.parts.length])),
-  items: new Set(PACK_ITEMS.map((item) => item.id)),
-  sectors: new Set(SECTORS.map((sector) => sector.id)),
-};
+/**
+ * What a course has, so a key can only name something real: its run scenes
+ * and its questions (another course's question ids carry its prefix, so
+ * their totals stay apart), and the sector pages. Built once per course.
+ */
+const known = new WeakMap<CourseData, Known>();
+function knownOf(data: CourseData): Known {
+  let made = known.get(data);
+  if (!made) {
+    made = {
+      scenes: new Map(data.runScenes.map((scene) => [scene.id, scene.parts.length])),
+      items: new Set(data.bank.items.map((item) => item.id)),
+      sectors: new Set(SECTORS.map((sector) => sector.id)),
+    };
+    known.set(data, made);
+  }
+  return made;
+}
 
 /**
  * POST /api/usage: raise one anonymous total by one (`usage/keys.ts`).
@@ -23,7 +35,8 @@ const KNOWN: Known = {
  * no database. The page that sent it does nothing with the answer, and a
  * status that distinguished them would only tell a script which keys exist.
  * Nothing about the caller is read except what the rate limit needs, and
- * that is not stored with the count.
+ * that is not stored with the count. A key is checked against the request's
+ * course (`routeCourse`, A06).
  */
 export async function POST(request: Request) {
   const done = new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
@@ -35,7 +48,7 @@ export async function POST(request: Request) {
   } catch {
     return done;
   }
-  const key = usageKey((body as { key?: unknown } | null)?.key, KNOWN);
+  const key = usageKey((body as { key?: unknown } | null)?.key, knownOf(courseData(routeCourse(request).id)));
   if (!key) return done;
   try {
     await countUsage(run, key, new Date());

@@ -170,8 +170,11 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   distinct lines (`check/forms.ts`); no course but Zurich German has enough
   yet, so `/check/<sector>` answers 404 in the others.
 - Sectors for organisations are built on the default course's situations.
-- API routes still on the default course: coach, videos, usage, the team
-  report, the Stammtisch owner rules.
+- Usage totals for a run scene are keyed by scene id without the course
+  (`api/usage`): two courses with a scene of the same id add to one total.
+  Question totals are apart (another course's ids carry its prefix).
+- A video keeps one set of questions, for the last course that asked
+  (`channels/store.ts`, `videoById`).
 
 ## Measurements
 

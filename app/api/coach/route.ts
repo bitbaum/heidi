@@ -1,7 +1,6 @@
 import { complete } from "@bitbaum/ai-kit";
 import { auth, authEnabled } from "../../../lib/auth/index.ts";
 import { run } from "../../../lib/db/run.ts";
-import { getDictionary } from "../../../lib/i18n/index.ts";
 import { DEFAULT_LOCALE, EXPLANATION_LANGUAGE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
 import { checkExplanation, extractJson } from "../../../lib/domain/chat/parse.ts";
 import { cleanSay, ordered, proposalsFor, readFacts, reviewable, reviewEveryDays, reviewPeriod, reviewPrompt } from "../../../lib/domain/coach/review.ts";
@@ -12,17 +11,15 @@ import { redact } from "../../../lib/domain/model/byok.ts";
 import { llmHealth, modelChain } from "../../../lib/domain/model/chain.ts";
 import { take } from "../../../lib/domain/usage-meter.ts";
 import { KIND_META } from "../../../lib/domain/practice/kinds/meta.ts";
-import { SCENES } from "../../../lib/situations/display.ts";
-import { VARIETY } from "../../../lib/variety/active.ts";
-import { DISPLAY } from "../../../lib/variety/display.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
+import { courseData } from "../../../lib/course/data.ts";
+import { courseDictionary } from "../../../lib/course/words.ts";
 
 export const dynamic = "force-dynamic";
 
 /** Short work: two sentences and a list of ids. */
 const TIMEOUT_MS = 20_000;
 
-const TOPICS = new Set(DISPLAY.grammar.map((t) => t.id));
-const SCENE_IDS = new Set(SCENES.map((s) => s.id));
 const SKILLS = new Set<string>(Object.values(KIND_META).map((m) => m.skill));
 
 /**
@@ -46,6 +43,9 @@ const SKILLS = new Set<string>(Object.values(KIND_META).map((m) => m.skill));
  * FAILING IS FINE. Every path that cannot produce a reading answers 200 with
  * `say: null`, and says why in `why`, so the page falls back to its own
  * sentence without an error to handle.
+ *
+ * IN THE REQUEST'S COURSE (`routeCourse`, A06): the facts name that course's
+ * grammar topics and scenes, and the reading names the variety it teaches.
  */
 export async function POST(request: Request) {
   const actorId = authEnabled ? ((await auth().catch(() => null))?.actorId ?? null) : null;
@@ -54,7 +54,12 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const locale: Locale = typeof body?.locale === "string" && isLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
-  const facts = readFacts(body?.facts, { topic: (id) => TOPICS.has(id), scene: (id) => SCENE_IDS.has(id), skill: (id) => SKILLS.has(id) });
+  const data = courseData(routeCourse(request).id);
+  const facts = readFacts(body?.facts, {
+    topic: (id) => data.display.grammar.some((t) => t.id === id),
+    scene: (id) => data.scenes.some((s) => s.id === id),
+    skill: (id) => SKILLS.has(id),
+  });
   if (!facts) return Response.json({ error: "These are not the facts of a review." }, { status: 400 });
 
   const proposals = proposalsFor(facts);
@@ -82,7 +87,7 @@ export async function POST(request: Request) {
 
   // The names as the reader's own pages write them, so the reading names a
   // topic the way the button under it does.
-  const names = getDictionary(locale);
+  const names = courseDictionary(locale, data.course, data.situations);
   const topics = names.grammar.topics as Record<string, { title: string } | undefined>;
   const scenes = names.situations.scenes as Record<string, { title: string } | undefined>;
   const skills = names.progressBy.skills as Record<string, string | undefined>;
@@ -104,7 +109,7 @@ export async function POST(request: Request) {
             proposals,
             { topic: (id) => topics[id]?.title ?? id, scene: (id) => scenes[id]?.title ?? id, skill: (id) => skills[id] ?? id },
             EXPLANATION_LANGUAGE[locale],
-            VARIETY.name,
+            data.pack.name,
           ),
         },
       ],
@@ -114,7 +119,7 @@ export async function POST(request: Request) {
     const order = ordered(proposals, Array.isArray(parsed.order) ? parsed.order : []).map((p) => p.id);
     // Where the site speaks the variety it teaches, the reading is held to
     // the same check as every other generated line.
-    if (!say || (VARIETY.tag.split("-")[0] === locale && !checkExplanation(say, VARIETY).ok)) return Response.json({ say: null, order, why: "reading-refused" });
+    if (!say || (data.pack.tag.split("-")[0] === locale && !checkExplanation(say, data.pack).ok)) return Response.json({ say: null, order, why: "reading-refused" });
     return Response.json({ say, order });
   } catch (error) {
     console.error("[heidi/coach]", redact(error instanceof Error ? error.message : String(error)));

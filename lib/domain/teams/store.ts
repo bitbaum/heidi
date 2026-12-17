@@ -3,7 +3,7 @@ import { db } from "../../db/index.ts";
 import { certificates, checks, groupMembers, progressDevices, studyGroups } from "../../db/schema.ts";
 import { decodeModel, type LearnerModel } from "../practice/model.ts";
 import type { MemberInput } from "./overview.ts";
-import { ACTIVE_COURSE } from "../../course/registry.ts";
+import type { CourseId } from "../../course/registry.ts";
 
 export async function setFocus(groupId: string, focus: string | null): Promise<void> {
   await db.update(studyGroups).set({ focus }).where(eq(studyGroups.id, groupId));
@@ -19,9 +19,10 @@ export async function setSharing(groupId: string, actorId: string, share: boolea
 /**
  * The organiser's view of the current members: who shares, and — only for
  * those who do — their synced models and certificate count. A member who does
- * not share contributes their name and nothing is read for them.
+ * not share contributes their name and nothing is read for them. In one
+ * course: members keep a learner model and checks per course.
  */
-export async function teamInputs(groupId: string, organiser: string): Promise<MemberInput[]> {
+export async function teamInputs(groupId: string, organiser: string, course: CourseId): Promise<MemberInput[]> {
   const members = await db
     .select()
     .from(groupMembers)
@@ -39,7 +40,7 @@ export async function teamInputs(groupId: string, organiser: string): Promise<Me
         and(
           inArray(progressDevices.actorId, sharing),
           eq(progressDevices.key, "model"),
-          eq(progressDevices.course, ACTIVE_COURSE.id),
+          eq(progressDevices.course, course),
         ),
       );
     for (const r of rows) models.set(r.actorId, [...(models.get(r.actorId) ?? []), decodeModel(JSON.stringify(r.value))]);
@@ -53,7 +54,7 @@ export async function teamInputs(groupId: string, organiser: string): Promise<Me
     const sat = await db
       .select({ actorId: checks.actorId, domain: checks.domain, form: checks.form, score: checks.score, total: checks.total })
       .from(checks)
-      .where(and(inArray(checks.actorId, sharing), eq(checks.course, ACTIVE_COURSE.id)))
+      .where(and(inArray(checks.actorId, sharing), eq(checks.course, course)))
       .orderBy(asc(checks.takenAt));
     for (const c of sat) {
       const mine = scores.get(c.actorId) ?? [];
