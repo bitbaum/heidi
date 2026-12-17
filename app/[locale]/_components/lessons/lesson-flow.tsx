@@ -308,7 +308,9 @@ function Result({ t, tested, given, need, onPass, next, runHref, onRead, onAgain
             : fill(runHref ? t.failed : t.failedRead, { score: String(right), total: String(of), pass: String(need) })}
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
+      {/* Stacked and full width on a phone: two half-width buttons wrapped
+          their labels onto two lines each at 360px. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:justify-center sm:[&>*]:justify-start">
         {ok ? (
           next ? (
             <Link href={next.href} className={PRIMARY} data-lesson-next>
