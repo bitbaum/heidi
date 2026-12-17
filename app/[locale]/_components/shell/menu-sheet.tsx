@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, MENU_ORDER, isLocale, type Locale } from "@/lib/i18n/locales";
-import { ABOUT_HUB, href, MENU_GROUPS, navGroups, OWN_MENU, WELCOME, type NavGroup, type Route } from "@/lib/i18n/routes";
+import { ABOUT_HUB, href, MENU_GROUPS, navGroups, OWN_MENU, WELCOME, type NavGroup, type Route, type RouteKey } from "@/lib/i18n/routes";
 import { ADULT_NAV_GROUP, menuFor } from "@/lib/domain/social/child";
 import { useChildProfile } from "../social/use-child";
 import { useBrowserStore } from "@/lib/browser/store";
@@ -45,6 +45,7 @@ export function MenuSheet({
   groupLabel,
   onPick,
   course,
+  hidden,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -55,10 +56,12 @@ export function MenuSheet({
   onPick: () => void;
   /** «Course: Zurich German», first, when the site teaches more than one (`CourseMenuRow`). */
   course?: React.ReactNode;
+  /** The menu's pages the request's course has nothing on (`course/offers.ts`). */
+  hidden: readonly RouteKey[];
 }) {
   // X01: a child's profile has no adult social heading or route (`lib/domain/social/child.ts`).
   const child = useChildProfile();
-  const groups = menuFor(navGroups(), child);
+  const groups = menuFor(navGroups(hidden), child);
   const menuGroups = MENU_GROUPS.filter((g) => !child || g !== ADULT_NAV_GROUP);
   const blurbs = dict.nav.blurbs as Record<string, string | undefined>;
   // "Practise" means this learner's own situations once they have chosen.

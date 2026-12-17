@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/i18n/dates";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData } from "@/lib/course/request";
+import { courseOffers } from "@/lib/course/offers";
 import { CULTURE_RECORDS, cultureRecord, lessonRefusal } from "@/lib/culture/records";
 import { placed } from "@/lib/domain/reading/questions";
 import { SOURCES, shortCitation, type SourceId } from "@/lib/research/sources";
@@ -42,7 +44,8 @@ export default async function CultureLessonPage({ params }: { params: Promise<{ 
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const record = cultureRecord(id);
-  if (!record) notFound();
+  // The records are the default course's: a course without its own has no lesson here (`course/offers.ts`).
+  if (!record || !courseOffers(await pageCourseData()).culture) notFound();
   const dict = getDictionary(locale);
   const t = dict.cultureLesson;
   const culture = href(locale, "culture");

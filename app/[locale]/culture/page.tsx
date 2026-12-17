@@ -5,7 +5,9 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
-import { requestCourse } from "@/lib/course/request";
+import { notFound } from "next/navigation";
+import { pageCourseData } from "@/lib/course/request";
+import { courseOffers } from "@/lib/course/offers";
 import { CULTURE_SCENES, CULTURE_WORDS } from "@/lib/config/culture";
 import { cultureRecord } from "@/lib/culture/records";
 import { scenePhotos } from "@/lib/config/photos";
@@ -53,6 +55,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CulturePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  // Everything below is the default course's customs. A course with no
+  // culture records of its own has no customs page, and no link to one
+  // (`course/offers.ts`), rather than Zurich's under its name.
+  const course = await pageCourseData();
+  if (!courseOffers(course).culture) notFound();
   const dict = getDictionary(locale);
   const t = dict.culture;
   const [leadFirst, leadRest] = leadParts(t.lead);
@@ -60,7 +67,7 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
   const opener = CULTURE_SCENES[0];
   // The request's course's own place. The records below are still the
   // default course's (`default-constants.test.ts`); the picture need not be.
-  const photo = scenePhotos(opener, sceneById(opener)?.domain ?? "everyday", (await requestCourse()).id);
+  const photo = scenePhotos(opener, sceneById(opener)?.domain ?? "everyday", course.course.id);
   const sceneWords = (id: string) => (dict.situations.scenes as Record<string, { title: string; scene: string } | undefined>)[id];
   const conventionText = dict.situationRun.follow.conventions as Record<string, string | undefined>;
 
@@ -87,7 +94,7 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
         kicker={t.eyebrow}
         title={t.title}
         lead={leadFirst}
-        size="calm"
+        size="band"
         position={photo.position}
       >
         <Link href={`${situations}/${opener}`} className={SCENE_ACTION}>

@@ -21,6 +21,7 @@ import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
 import { courseOptions } from "@/lib/course/choice";
 import { pageCourseData, requestAccess } from "@/lib/course/request";
+import { courseOffers, unoffered } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { courseDictionary } from "@/lib/course/words";
 import { COURSE_ATTRIBUTE } from "@/lib/course/current";
@@ -88,6 +89,8 @@ export default async function LocaleLayout({
   const options = multi ? courseOptions(locale, true, access.courses) : [];
   const course = await pageCourseData();
   const dict = courseDictionary(locale, course.course, course.situations);
+  // The menu's pages this course has nothing on yet (its grammar, its customs) stay out of it.
+  const hidden = unoffered(courseOffers(course));
   // Only the course question needs it, and only with the switch on, where the
   // page is dynamic anyway: `auth()` is one read per request, shared with the header.
   const signedIn = multi && authEnabled ? Boolean((await auth())?.actorId) : false;
@@ -164,6 +167,7 @@ export default async function LocaleLayout({
             dict={dict}
             account={<AccountControl locale={locale} dict={dict} />}
           courses={multi ? { current: course.course.id, options } : undefined}
+            hidden={hidden}
           />
 
           <main id="main" className="flex-1">
@@ -174,7 +178,7 @@ export default async function LocaleLayout({
             </ShellWordsProvider>
           </main>
 
-          <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} />
+          <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} hidden={hidden} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
           <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />

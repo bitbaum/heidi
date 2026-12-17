@@ -232,6 +232,12 @@ export type DisplayVariety = {
   kinLanguages: readonly string[];
   /** `note` is deliberately absent — it is a paragraph of English. */
   orthography: { convention: string };
+  /**
+   * The polite and the familiar «you» (`Orthography.address`): words of the
+   * variety, so they project. A register label prints them («formal, with
+   * «vous»»); absent where the pack names none.
+   */
+  address?: { polite: string; familiar: string };
   /** How two spellings are compared, for the exercises that read what was typed. */
   spelling: Spelling;
   /** What "close to the sibling" is measured by, for the word list's ranking. */
@@ -410,6 +416,7 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
         : {}),
     })),
     orthography: { convention: pack.orthography.convention },
+    ...(pack.orthography.address ? { address: { polite: pack.orthography.address.polite, familiar: pack.orthography.address.familiar } } : {}),
     spelling: spellingOf(pack),
     yardstick: yardstickOf(pack),
     vocabularyGroups: pack.vocabularyGroups ?? [],

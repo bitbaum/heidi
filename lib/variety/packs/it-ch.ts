@@ -171,6 +171,8 @@ export const SWISS_ITALIAN: VarietyPack = {
     // (Istruzioni, n. 126). «La», «Le» count only inside a sentence, where
     // they cannot be the article that starts one.
     polite: /(?<!\p{L})(?:Lei|Sua|Suo|Sue|Suoi)(?!\p{L})|(?<=[\p{L},] )(?:La|Le)(?!\p{L})/u,
+    // What `polite` finds, and the second person singular, for a register label.
+    address: { polite: "Lei", familiar: "tu" },
   },
 
   speech: {
