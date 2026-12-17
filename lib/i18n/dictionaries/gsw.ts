@@ -2807,9 +2807,9 @@ export const gsw: Dictionary = {
      * `{trap}` are filled from the pack.
      */
     lessons: {
-      "false-friend": "«{word}» gseht us wie es dütsches Wort, wo du kännsch — aber es heisst nöd «{trap}», sondern «{means}». Genau settigi Wörter verstaht mer falsch, ohni s z merke.",
+      "false-friend": "«{word}» gseht us wie es Wort, wo du kännsch — aber es heisst nöd «{trap}», sondern «{means}». Genau settigi Wörter verstaht mer falsch, ohni s z merke.",
       "word": "«{word}» heisst «{means}».",
-      "word-close": "«{word}» isch «{means}», fascht wie im Hochdütsche: nur en Luut oder d Ändig isch anders. Wänn du s hochdütsche Wort drhinder ghörsch, verstaasch du sone Wörter im Gspröch.",
+      "word-close": "«{word}» isch «{means}», fascht es Wort, wo du scho kännsch: nur en Luut oder d Ändig isch anders. Wänn du s Wort drhinder ghörsch, verstaasch du sone Wörter im Gspröch.",
       "convention-rule": "I de Schwiiz schriibt mer «{right}». {source}: «{quote}»",
       "convention-word": "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Dütschland bruucht. Quelle: {source}.",
       "word-rule": "«{word}» isch «{means}» nach ere Luutregle: {rule}, wie bi {example}. Wer d Regle kännt, verstaht vill Wörter uf eimal.",

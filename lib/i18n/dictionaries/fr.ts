@@ -2787,9 +2787,9 @@ export const fr: Dictionary = {
      * `{trap}` are filled from the pack.
      */
     lessons: {
-      "false-friend": "« {word} » ressemble à un mot allemand que tu connais — mais il ne veut pas dire « {trap} », il veut dire « {means} ». Ce sont les mots qu'on comprend de travers sans jamais s'en apercevoir.",
+      "false-friend": "« {word} » ressemble à un mot que tu connais — mais il ne veut pas dire « {trap} », il veut dire « {means} ». Ce sont les mots qu'on comprend de travers sans jamais s'en apercevoir.",
       "word": "« {word} » veut dire « {means} ».",
-      "word-close": "«{word}» veut dire «{means}», presque comme en allemand : seul un son ou la terminaison change. Écoute le mot allemand derrière, et tu comprendras ces mots en conversation.",
+      "word-close": "«{word}» veut dire «{means}», presque un mot que tu connais déjà : seul un son ou la terminaison change. Écoute le mot derrière, et tu comprendras ces mots en conversation.",
       "convention-rule": "En Suisse, on écrit «{right}». {source} : «{quote}»",
       "convention-word": "En Suisse, on écrit «{right}» ; «{other}» est le mot employé en Allemagne. Source : {source}.",
       "word-rule": "«{word}» veut dire «{means}» selon une règle de son : {rule}, comme dans {example}. Qui connaît la règle comprend beaucoup de mots d’un coup.",

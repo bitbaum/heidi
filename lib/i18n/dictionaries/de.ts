@@ -2922,9 +2922,9 @@ export const de = {
      * Wörterbüchern — der Typprüfer nennt jedes, das fehlt.
      */
     lessons: {
-      "false-friend": "«{word}» sieht aus wie ein Wort, das du kennst — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
+      "false-friend": "«{word}» sieht aus wie ein bekanntes Wort — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
       "word": "«{word}» heisst «{means}».",
-      "word-close": "«{word}» ist «{means}», fast wie im Deutschen: nur ein Laut oder die Endung ist anders. Hör auf das deutsche Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
+      "word-close": "«{word}» ist «{means}», fast ein Wort, das du schon kennst: nur ein Laut oder die Endung ist anders. Hör auf das Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
       "convention-rule": "In der Schweiz schreibt man «{right}». {source}: «{quote}»",
       "convention-word": "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Deutschland braucht. Quelle: {source}.",
       "word-rule": "«{word}» ist «{means}» nach einer Lautregel: {rule}, wie bei {example}. Wer die Regel kennt, versteht viele Wörter auf einmal.",

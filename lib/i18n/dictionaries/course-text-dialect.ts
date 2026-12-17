@@ -43,6 +43,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Dialect → meaning",
       cardProduce: "Meaning → dialect",
+      lessons: {
+        "false-friend": "«{word}» looks like a German word you know — but it does not mean «{trap}», it means «{means}». These are the words people misunderstand without ever noticing.",
+        "word-close": "«{word}» is «{means}», almost as in German: only one sound or the ending differs. Listen for the German word behind it and you will understand words like this in conversation.",
+      },
     },
     nativeReview: {
       shareText: "Do you speak {variety}? One tap per line: check lines for people who are learning the dialect.",
@@ -87,6 +91,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Mundart → Bedeutung",
       cardProduce: "Bedeutung → Mundart",
+      lessons: {
+        "false-friend": "«{word}» sieht aus wie ein Wort, das du kennst — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
+        "word-close": "«{word}» ist «{means}», fast wie im Deutschen: nur ein Laut oder die Endung ist anders. Hör auf das deutsche Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
+      },
     },
     nativeReview: {
       shareText: "Sprichst du {variety}? Ein Tipp pro Satz: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
@@ -131,6 +139,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Mundart → Bedütig",
       cardProduce: "Bedütig → Mundart",
+      lessons: {
+        "false-friend": "«{word}» gseht us wie es dütsches Wort, wo du kännsch — aber es heisst nöd «{trap}», sondern «{means}». Genau settigi Wörter verstaht mer falsch, ohni s z merke.",
+        "word-close": "«{word}» isch «{means}», fascht wie im Hochdütsche: nur en Luut oder d Ändig isch anders. Wänn du s hochdütsche Wort drhinder ghörsch, verstaasch du sone Wörter im Gspröch.",
+      },
     },
     nativeReview: {
       shareText: "Redsch du {variety}? Ein Tipp pro Satz: Lies Sätz gäge für Lüüt, wo de Dialäkt lerned.",
@@ -175,6 +187,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Dialecte → sens",
       cardProduce: "Sens → dialecte",
+      lessons: {
+        "false-friend": "« {word} » ressemble à un mot allemand que tu connais — mais il ne veut pas dire « {trap} », il veut dire « {means} ». Ce sont les mots qu'on comprend de travers sans jamais s'en apercevoir.",
+        "word-close": "«{word}» veut dire «{means}», presque comme en allemand : seul un son ou la terminaison change. Écoute le mot allemand derrière, et tu comprendras ces mots en conversation.",
+      },
     },
     nativeReview: {
       shareText: "Tu parles le {variety} ? Un geste par phrase : relis des phrases pour des personnes qui apprennent le dialecte.",
@@ -219,6 +235,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Dialetto → significato",
       cardProduce: "Significato → dialetto",
+      lessons: {
+        "false-friend": "«{word}» sembra una parola tedesca che conosci — ma non vuol dire «{trap}», vuol dire «{means}». Sono proprio le parole che si fraintendono senza accorgersene.",
+        "word-close": "«{word}» significa «{means}», quasi come in tedesco: cambia solo un suono o la desinenza. Ascolta la parola tedesca che c’è dietro e capirai parole così in una conversazione.",
+      },
     },
     nativeReview: {
       shareText: "Parli {theVariety}? Un tocco per frase: rileggi le frasi per chi sta imparando il dialetto.",
@@ -263,6 +283,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Dialect → senn",
       cardProduce: "Senn → dialect",
+      lessons: {
+        "false-friend": "«{word}» para in pled tudestg che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
+        "word-close": "«{word}» è «{means}», quasi sco en tudestg: mo in tun u la terminaziun è different. Taidla il pled tudestg davostiers, lura chapeschas ti tals pleds en il discurs.",
+      },
     },
     nativeReview: {
       shareText: "Discurras ti {variety}? In tip per frasa: controllescha frasas per persunas che emprendan il dialect.",
@@ -307,6 +331,10 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
     practice: {
       cardRecognise: "Диалект → значение",
       cardProduce: "Значение → диалект",
+      lessons: {
+        "false-friend": "«{word}» похоже на знакомое немецкое слово — но значит не «{trap}», а «{means}». Именно такие слова понимают неправильно, даже не замечая этого.",
+        "word-close": "«{word}» — это «{means}», почти как в немецком: отличается только один звук или окончание. Слушай немецкое слово за ним — и такие слова ты поймёшь в разговоре.",
+      },
     },
     nativeReview: {
       shareText: "Говоришь на {varietyPrep}? Одно нажатие на фразу: проверь фразы для людей, которые учат диалект.",

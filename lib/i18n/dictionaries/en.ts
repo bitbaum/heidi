@@ -2789,9 +2789,9 @@ export const en: Dictionary = {
      * `{trap}` are filled from the pack.
      */
     lessons: {
-      "false-friend": "«{word}» looks like a German word you know — but it does not mean «{trap}», it means «{means}». These are the words people misunderstand without ever noticing.",
+      "false-friend": "«{word}» looks like a word you know — but it does not mean «{trap}», it means «{means}». These are the words people misunderstand without ever noticing.",
       "word": "«{word}» means «{means}».",
-      "word-close": "«{word}» is «{means}», almost as in German: only one sound or the ending differs. Listen for the German word behind it and you will understand words like this in conversation.",
+      "word-close": "«{word}» is «{means}», almost a word you already know: only one sound or the ending differs. Listen for the word behind it and you will understand words like this in conversation.",
       "convention-rule": "Switzerland writes «{right}». {source}: «{quote}»",
       "convention-word": "In Switzerland one writes «{right}»; «{other}» is the word used in Germany. Source: {source}.",
       "word-rule": "«{word}» is «{means}» by a sound rule: {rule}, as in {example}. Know the rule and you understand many words at once.",

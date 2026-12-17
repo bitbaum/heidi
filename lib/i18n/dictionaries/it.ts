@@ -2787,9 +2787,9 @@ export const it: Dictionary = {
      * `{trap}` are filled from the pack.
      */
     lessons: {
-      "false-friend": "«{word}» sembra una parola tedesca che conosci — ma non vuol dire «{trap}», vuol dire «{means}». Sono proprio le parole che si fraintendono senza accorgersene.",
+      "false-friend": "«{word}» sembra una parola che conosci — ma non vuol dire «{trap}», vuol dire «{means}». Sono proprio le parole che si fraintendono senza accorgersene.",
       "word": "«{word}» vuol dire «{means}».",
-      "word-close": "«{word}» significa «{means}», quasi come in tedesco: cambia solo un suono o la desinenza. Ascolta la parola tedesca che c’è dietro e capirai parole così in una conversazione.",
+      "word-close": "«{word}» significa «{means}», quasi una parola che conosci già: cambia solo un suono o la desinenza. Ascolta la parola che c’è dietro e capirai parole così in una conversazione.",
       "convention-rule": "In Svizzera si scrive «{right}». {source}: «{quote}»",
       "convention-word": "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Germania. Fonte: {source}.",
       "word-rule": "«{word}» significa «{means}» per una regola di suono: {rule}, come in {example}. Chi conosce la regola capisce molte parole insieme.",

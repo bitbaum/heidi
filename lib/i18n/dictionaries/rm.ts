@@ -2803,9 +2803,9 @@ export const rm: Dictionary = {
      * `{trap}` are filled from the pack.
      */
     lessons: {
-      "false-friend": "«{word}» para in pled tudestg che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
+      "false-friend": "«{word}» para in pled che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
       "word": "«{word}» munta «{means}».",
-      "word-close": "«{word}» è «{means}», quasi sco en tudestg: mo in tun u la terminaziun è different. Taidla il pled tudestg davostiers, lura chapeschas ti tals pleds en il discurs.",
+      "word-close": "«{word}» è «{means}», quasi in pled che ti enconuschas gia: mo in tun u la terminaziun è different. Taidla il pled davostiers, lura chapeschas ti tals pleds en il discurs.",
       "convention-rule": "En Svizra scriva ins «{right}». {source}: «{quote}»",
       "convention-word": "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en la Germania. Funtauna: {source}.",
       "word-rule": "«{word}» è «{means}» tenor ina regla da tun: {rule}, sco en {example}. Tgi che enconuscha la regla, chapescha blers pleds a la giada.",
