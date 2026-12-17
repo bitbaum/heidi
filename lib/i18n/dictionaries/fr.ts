@@ -4440,6 +4440,22 @@ export const fr: Dictionary = {
     passesBody: "Avec un pass, une personne peut demander trois fois plus à Heidi dans le chat. Écris-nous pour combien de personnes et pour combien de temps. Nous convenons directement avec toi du prix et du mode de paiement, et tu reçois un code par personne. Chaque personne utilise son code dans son propre compte.",
     passesCta: "Demande des pass",
     talk: "Écris-nous",
+    heroTitle: "Tes équipes s’exercent au zurichois qu’elles entendent au travail",
+    heroLead: "Sur leur propre téléphone, environ cinq minutes à la fois, dans les situations de leur travail : la transmission, une résidente qui a mal, un proche au téléphone. Tu vois qui participe, jamais ce que quelqu’un a raté.",
+    pilotTerms: "Un pilote : 4 semaines · une équipe · gratuit · un test avant et après",
+    pilotLabel: "Ce qu’est un pilote",
+    pilotFacts: [
+      { term: "Durée", body: "Quatre semaines avec un service ou une équipe. Dans un EMS, dix à quinze collaborateurs." },
+      { term: "Coût", body: "Rien. Tes équipes rejoignent par un lien, sur leur propre téléphone, dans le navigateur, sans app à installer." },
+      { term: "Ce qu’il mesure", body: "Le même test court au début et à la fin. Tu vois le résultat en moyenne, jamais les réponses d’une seule personne." },
+      { term: "Ensuite", body: "Nous demandons à tes équipes si cela les a aidées au travail et te montrons les réponses. Si cela n’a pas aidé, nous le disons." },
+    ],
+    pilotCta: "Demander un pilote",
+    briefLink: "Une page pour ta direction, à imprimer",
+    plansTitle: "Heidi pour une équipe",
+    plansFor: "Pour les EMS, les hôpitaux, les écoles, les écoles de langues, les services de relocation et les employeurs dont les équipes rencontrent le zurichois au travail.",
+    plansPilot: "Tout commence par un pilote : quatre semaines avec une équipe, gratuit. Chacun rejoint par un lien, sur son propre téléphone, et passe le même test court au début et à la fin. L’organisation voit la moyenne, jamais les réponses d’une seule personne.",
+    plansPasses: "Après le pilote, le prix par place est convenu directement avec l’organisation ; un prix catalogue sera publié quand quelqu’un l’aura payé. Chaque personne active un code dans son propre compte, et qui part libère sa place pour quelqu’un d’autre.",
   },
 
   situations: {

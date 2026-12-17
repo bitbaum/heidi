@@ -4440,6 +4440,22 @@ export const it: Dictionary = {
     passesBody: "Con un pass una persona può chiedere a Heidi nella chat tre volte tanto. Scrivici per quante persone e per quanto tempo. Concordiamo direttamente con te il prezzo e il modo di pagare, e ricevi un codice a persona. Ogni persona riscatta il proprio codice nel proprio account.",
     passesCta: "Richiedi dei pass",
     talk: "Scrivici",
+    heroTitle: "Le tue persone si esercitano nello zurighese che sentono al lavoro",
+    heroLead: "Sul proprio telefono, circa cinque minuti alla volta, nelle situazioni del loro lavoro: il passaggio di consegne, una residente con dolori, un familiare al telefono. Vedi chi partecipa, mai che cosa qualcuno ha sbagliato.",
+    pilotTerms: "Un pilota: 4 settimane · un team · gratuito · un test prima e dopo",
+    pilotLabel: "Che cos’è un pilota",
+    pilotFacts: [
+      { term: "Durata", body: "Quattro settimane con un reparto o un team. In una casa di cura, da dieci a quindici collaboratori." },
+      { term: "Costo", body: "Niente. Le tue persone entrano con un link, sul proprio telefono, nel browser, senza app da installare." },
+      { term: "Che cosa misura", body: "Lo stesso breve test all’inizio e alla fine. Vedi il risultato come media, mai le risposte di una singola persona." },
+      { term: "Poi", body: "Chiediamo alle tue persone se è servito sul lavoro e ti mostriamo le risposte. Se non è servito, lo diciamo." },
+    ],
+    pilotCta: "Chiedi un pilota",
+    briefLink: "Una pagina per la tua direzione, da stampare",
+    plansTitle: "Heidi per un team",
+    plansFor: "Per case di cura, ospedali, scuole, scuole di lingue, servizi di relocation e datori di lavoro le cui persone incontrano lo zurighese al lavoro.",
+    plansPilot: "Si comincia con un pilota: quattro settimane con un team, gratuito. Le persone entrano con un link, sul proprio telefono, e fanno lo stesso breve test all’inizio e alla fine. L’organizzazione vede la media, mai le risposte di una singola persona.",
+    plansPasses: "Dopo il pilota, il prezzo per posto si concorda direttamente con l’organizzazione; un prezzo di listino sarà pubblicato quando qualcuno l’avrà pagato. Ogni persona riscatta un codice nel proprio account, e chi se ne va libera il posto per qualcun altro.",
   },
 
   situations: {
