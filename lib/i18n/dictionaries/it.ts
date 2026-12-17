@@ -5526,7 +5526,7 @@ export const it: Dictionary = {
       readIt: { one: "Leggi, con {n} domanda", few: "Leggi, con {n} domande", many: "Leggi, con {n} domande", other: "Leggi, con {n} domande" },
     },
     title: "Leggere {theVariety}",
-    lead: "Testi brevi che non mescolano niente. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
+    lead: "Testi brevi {varietyIn}. Prima i più facili, ognuno con qualche domanda.",
     note: "Heidi controlla ogni testo frase per frase con le regole fisse del corso prima che compaia qui. Le regole colgono solo ciò che conoscono.",
     listTitle: "I testi, dal più facile",
     facts: "{words} parole · {minutes} min",

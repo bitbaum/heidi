@@ -5476,7 +5476,7 @@ export const gsw: Dictionary = {
       readIt: { one: "Läse, mit {n} Frag", few: "Läse, mit {n} Frage", many: "Läse, mit {n} Frage", other: "Läse, mit {n} Frage" },
     },
     title: "{Variety} läse",
-    lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
+    lead: "Churzi Täxt {varietyIn}. Di eifachste zerscht, zu jedem es paar Frage.",
     note: "D Heidi prüeft jede Text Satz für Satz mit de feschte Regle vom Kurs, bevor er da staht. D Regle fanged nur, was si känned.",
     listTitle: "D Text, di liechtischte zerscht",
     facts: "{words} Wörter · {minutes} Min.",

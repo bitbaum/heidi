@@ -5542,7 +5542,7 @@ export const rm: Dictionary = {
       readIt: { one: "Leger, cun {n} dumonda", few: "Leger, cun {n} dumondas", many: "Leger, cun {n} dumondas", other: "Leger, cun {n} dumondas" },
     },
     title: "Leger {variety}",
-    lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
+    lead: "Texts curts {varietyIn}. Ils pli simpels l’emprim, mintgin cun intginas dumondas.",
     note: "Heidi controllescha mintga text frasa per frasa cun las reglas fixas dal curs, avant ch’el cumpara qua. Las reglas tschiffan mo quai ch’ellas enconuschan.",
     listTitle: "Ils texts, ils pli simpels l’emprim",
     facts: "{words} pleds · {minutes} min",

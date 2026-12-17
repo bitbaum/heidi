@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { BACK_PARAM, closeTarget } from "@/lib/domain/practice/sitting";
 import { WarmupSession } from "../../_components/warmup/warmup-session";
-import { NoWarmup } from "../../_components/warmup/no-warmup";
+import { PracticeInstead } from "../../_components/shared/practice-instead";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { warmupItems } from "../items";
@@ -37,7 +37,7 @@ export default async function WarmupSessionPage({
     return (
       <Shell>
         <PageHeader eyebrow={dict.nav.warmup} title={dict.warmup.title} measure="24ch" />
-        <NoWarmup practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
+        <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
       </Shell>
     );
   }

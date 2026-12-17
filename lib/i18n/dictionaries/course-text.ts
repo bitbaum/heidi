@@ -35,6 +35,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Was Zürichdeutsch für jemanden schwer verständlich macht, der Deutsch schon liest — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
       },
       reading: {
+        lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
         title: "Züridütsch lesen",
         note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",
         written: {
@@ -66,6 +67,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Was Züridütsch schwer verständlich macht für öpper, wo scho Dütsch liest — zerscht das, wo en Satz ganz dra scheiteret, dänn das, wo du zwar verstaasch, aber nie sälber sege würdisch.",
       },
       reading: {
+        lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
         title: "Züridütsch läse",
         note: "Züridütsch hät kei amtlichi Rächtschriibig, und im Netz staht vill durenand. Drum prüeft d Heidi jede Text Satz für Satz mit ere feschte Regle: kei hochdütschi Wortforme, kei Forme vo andere Dialäkt, und ei einzigi Schriibwiis. D Regle fangt nur, was si kännt. Bis jetzt hät niemer, wo Züridütsch redt, die Text für d Heidi gläse.",
         written: {
@@ -97,6 +99,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Ce qui rend le zurichois difficile à suivre pour quelqu'un qui lit déjà l'allemand — d'abord ce sur quoi une phrase échoue complètement, ensuite ce que tu comprendras sans jamais le dire toi-même.",
       },
       reading: {
+        lead: "De courts textes qui ne mélangent rien. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
         title: "Lire le zurichois",
         note: "Le zurichois n’a pas d’orthographe officielle, et beaucoup de ce qu’on trouve en ligne est un mélange. Heidi vérifie donc chaque texte phrase par phrase selon une règle fixe : aucune forme de l’allemand standard, aucune forme de Berne, de Bâle ou du Valais, et une seule orthographe. La règle n’attrape que ce qu’elle connaît. Personne qui parle le zurichois n’a encore lu ces textes pour Heidi.",
         written: {
@@ -128,6 +131,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Che cosa rende lo zurighese difficile da seguire per chi già legge il tedesco — prima ciò su cui una frase si blocca del tutto, poi ciò che capirai senza però dirlo mai tu.",
       },
       reading: {
+        lead: "Testi brevi che non mescolano niente. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
         title: "Leggere lo zurighese",
         note: "Lo zurighese non ha un’ortografia ufficiale, e molto di ciò che si trova in rete è un miscuglio. Per questo Heidi controlla ogni testo frase per frase con una regola fissa: nessuna forma del tedesco standard, nessuna forma di Berna, Basilea o del Vallese, e una sola grafia. La regola coglie solo ciò che conosce. Nessuno che parla lo zurighese ha ancora letto questi testi per Heidi.",
         written: {
@@ -159,6 +163,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Quai che renda il turitgais difficil da suandar per insatgi che legia gia tudestg — l'emprim quai vi da quai ch'ina frasa faglia dal tut, lura quai che ti chapeschas ma na dissas mai.",
       },
       reading: {
+        lead: "Texts curts che na maschaidan nagut. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
         title: "Leger tudestg da Turitg",
         note: "Il tudestg da Turitg n’ha nagina ortografia uffiziala, ed en la rait è bler ina maschaida. Perquai controllescha Heidi mintga text frasa per frasa cun ina regla fixa: naginas furmas dal tudestg da standard, naginas furmas da Berna, Basilea u dal Vallais, ed ina suletta ortografia. La regla tschiffa mo quai ch’ella enconuscha. Nagin che discurra tudestg da Turitg n’ha anc legì quests texts per Heidi.",
         written: {
@@ -190,6 +195,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "What makes Zurich German hard to follow for somebody who already reads German — first the things a sentence fails on outright, then the things you will understand but would never say yourself.",
       },
       reading: {
+        lead: "Short texts that mix nothing. No Standard German, no other dialect, one spelling.",
         title: "Read Zurich German",
         note: "Zurich German has no official spelling, and much of what is online is a mixture. So Heidi checks every text sentence by sentence against a fixed rule: no Standard German word forms, no forms from Bern, Basel or Valais, and a single spelling. The rule only catches what it knows. Nobody who speaks Zurich German has read these texts for Heidi yet.",
         written: {
@@ -221,6 +227,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
         lead: "Из-за чего цюрихский трудно понять тому, кто уже читает по-немецки, — сначала то, на чём фраза рассыпается совсем, потом то, что ты поймёшь, но никогда не произнесёшь.",
       },
       reading: {
+        lead: "Короткие тексты, в которых ничего не смешано. Ни литературного немецкого, ни другого диалекта, одно написание.",
         title: "Читать по-цюрихски",
         note: "У цюрихского немецкого нет официальной орфографии, и многое в сети написано вперемешку. Поэтому Heidi проверяет каждый текст по предложениям по твёрдому правилу: никаких форм литературного немецкого, никаких форм из Берна, Базеля или Вале и одно написание. Правило ловит только то, что знает. Никто из говорящих по-цюрихски пока не читал эти тексты для Heidi.",
         written: {

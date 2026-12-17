@@ -5,6 +5,7 @@ import { href } from "@/lib/i18n/routes";
 import { GRAMMAR_BANDS } from "@/lib/variety/bands";
 import { BandHeader, Shell } from "../_components/shell/page-shell";
 import { Meaning } from "../_components/shared/meaning";
+import { PracticeInstead } from "../_components/shared/practice-instead";
 import { SessionLink } from "../_components/session/links";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -42,11 +43,20 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
   const course = await pageCourseData();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const t = (await pageDictionary(locale)).grammar;
+  const dict = await pageDictionary(locale);
+  const t = dict.grammar;
 
   // A pack that has written no topics renders no topics, rather than a page
-  // promising grammar it does not have.
+  // promising grammar it does not have: its heading, and practice instead.
   const topics = course.display.grammar.filter((topic) => topic.id in t.topics);
+  if (topics.length === 0) {
+    return (
+      <Shell>
+        <BandHeader tone="sky" title={t.title} />
+        <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
+      </Shell>
+    );
+  }
 
   return (
     <Shell>

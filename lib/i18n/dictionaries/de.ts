@@ -5788,7 +5788,7 @@ export const de = {
       readIt: { one: "Lesen, mit {n} Frage", few: "Lesen, mit {n} Fragen", many: "Lesen, mit {n} Fragen", other: "Lesen, mit {n} Fragen" },
     },
     title: "{Variety} lesen",
-    lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
+    lead: "Kurze Texte {varietyIn}. Die einfachsten zuerst, zu jedem ein paar Fragen.",
     note: "Heidi prüft jeden Text Satz für Satz mit den festen Regeln des Kurses, bevor er hier steht. Die Regeln fangen nur, was sie kennen.",
     listTitle: "Die Texte, die leichtesten zuerst",
     facts: "{words} Wörter · {minutes} Min.",

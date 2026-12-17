@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { WarmupSession } from "../_components/warmup/warmup-session";
-import { NoWarmup } from "../_components/warmup/no-warmup";
+import { PracticeInstead } from "../_components/shared/practice-instead";
 import { exerciseWords } from "../_components/exercises/words-of";
 import { warmupItems } from "./items";
 import { situationKit } from "../_components/situations/situation-kit";
@@ -36,7 +36,7 @@ export default async function WarmupPage({ params }: { params: Promise<{ locale:
     return (
       <Shell>
         <PageHeader eyebrow={dict.nav.warmup} title={t.title} measure="24ch" />
-        <NoWarmup practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
+        <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
       </Shell>
     );
   }

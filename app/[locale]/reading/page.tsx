@@ -62,7 +62,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
       </Scene>
       <Shell>
         <div className="max-w-measure pt-12 sm:pt-16">
-          {rest && <p className="mb-0 font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{rest}</p>}
+          {rest && course.reading.shelf.length > 0 && <p className="mb-0 font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{rest}</p>}
           <p className="mb-0 mt-5 text-lead leading-relaxed text-fg-secondary">{t.note}</p>
         </div>
         <section id="for-you" aria-labelledby="reading-for-you" className="scroll-mt-anchor pt-12 sm:pt-16">
@@ -71,12 +71,15 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
           </h2>
           <ForYou rows={feedRows(locale, course)} base={href(locale, "reading")} setupHref={href(locale, "profile")} t={t} options={dict.profile.interests.options} />
         </section>
-        <section id="list" aria-labelledby="reading-list" className="scroll-mt-anchor pt-12 sm:pt-16">
-          <h2 id="reading-list" className="kicker mb-3 font-normal">
-            {t.listTitle}
-          </h2>
-          <ReadingList rows={shelfRows(locale, course)} base={href(locale, "reading")} t={t} />
-        </section>
+        {/* A course whose texts all wait off the shelf (`shelfOf`) has no list, not an empty heading. */}
+        {course.reading.shelf.length > 0 && (
+          <section id="list" aria-labelledby="reading-list" className="scroll-mt-anchor pt-12 sm:pt-16">
+            <h2 id="reading-list" className="kicker mb-3 font-normal">
+              {t.listTitle}
+            </h2>
+            <ReadingList rows={shelfRows(locale, course)} base={href(locale, "reading")} t={t} />
+          </section>
+        )}
         <section id="written" aria-labelledby="reading-written" className="scroll-mt-anchor pt-12 sm:pt-16">
           <h2 id="reading-written" className="kicker mb-3 font-normal">
             {t.written.title}
