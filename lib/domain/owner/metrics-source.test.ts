@@ -78,6 +78,23 @@ test("sign-ups are accounts made, under the id Heidi's rows use; an account that
   assert.equal(got["oc-sub-1"], ago(3));
 });
 
+test("activity is a saved message or a day on activity_days, one per person per day, never twice", async () => {
+  const { pg, run } = await database();
+  const conv = (await pg.query(`insert into conversations (actor_id, title, locale) values ('writer', '', 'en') returning id`)).rows[0] as { id: string };
+  await pg.query(`insert into conversation_messages (conversation_id, author_id, body, created_at) values ($1, 'writer', 'x', $2)`, [conv.id, "2026-12-13T08:00:00Z"]);
+  const used = (day: string, actor: string, surface: string) => pg.query(`insert into activity_days (day, actor_id, surface) values ($1, $2, $3)`, [day, actor, surface]);
+  await used("2026-12-13", "writer", "chat"); // the same day as the message: one row
+  await used("2026-12-13", "practiser", "practice");
+  await used("2026-12-13", "practiser", "reading"); // two surfaces, one day: one row
+  await used("2026-12-12", "practiser", "speaking");
+  await used("2026-08-01", "old", "practice"); // outside the window
+
+  const facts = await heidiFacts(run, NOW, 3, {});
+  const rows = facts.activity.map((a) => `${a.actor} ${a.at.toISOString().slice(0, 10)}`).sort();
+  assert.deepEqual(rows, ["practiser 2026-12-12", "practiser 2026-12-13", "writer 2026-12-13"]);
+  assert.equal(computeReport(facts, NOW, 3).metrics.mau.value, 2, "someone who only practises is active");
+});
+
 test("costs and cash the owner enters reach the board: entered once, counted every month, stopped and removed", async () => {
   const { run } = await database();
   const { addEntry, entries, removeEntry, stopEntry } = await import("./costs.ts");

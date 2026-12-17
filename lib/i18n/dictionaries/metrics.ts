@@ -80,8 +80,8 @@ const DE_LABELS: Record<MetricId, string> = {
 const DE_GROUPS = { growth: "Umsatz und Wachstum", margin: "Marge und Burn", retention: "Bindung", unit: "Unit Economics", activity: "Nutzung" };
 
 const DE_NOTES = [
-  "„Neue Leute“ ist der Tag, an dem jemand zum ersten Mal in einem gespeicherten Gespräch schrieb: Heidi führt keine Kontentabelle.",
-  "Aktiv heisst: in einem gespeicherten Gespräch geschrieben; Üben auf dem Gerät zählt nicht.",
+  "„Neue Leute“ ist der Tag, an dem das Konto eröffnet wurde (oder die erste gespeicherte Nachricht, wenn die früher war).",
+  "Aktiv heisst: ein Tag mit einer gespeicherten Nachricht oder mit Üben, Lesen, Sprechen, Chat, Spiel oder Stammtisch, die der Server sieht (ab 17. Dezember 2026); Hören bleibt auf dem Gerät und zählt nicht.",
   "Kartengebühren und MWST sind vom Umsatz nicht abgezogen.",
 ];
 

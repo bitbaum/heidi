@@ -56,12 +56,23 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
         const num = (v: number) => v.toLocaleString(tag);
         const { intlDate } = await import("@/lib/i18n/dates");
         const longMonth = intlDate(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+        const dayFmt = intlDate(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+        const dayName = (d: string) => dayFmt.format(new Date(`${d}T00:00:00.000Z`));
         const monthName = (m: string) => longMonth.format(new Date(`${m}-01T00:00:00.000Z`));
         const thisMonth = monthRange(undefined, now).month;
         const here = (m: string) => `/${locale}/manage/money/ai?month=${m}`;
         const { spent, ceiling, paused } = r.today;
         const counted = ceiling.basis === "list" ? spent.listMicro : spent.billedMicro;
         const share = ceiling.micro ? Math.min(1, counted / ceiling.micro) : 0;
+
+        const { fallbackReport } = await import("@/lib/domain/owner/product-metrics");
+        const { productWords } = await import("@/lib/i18n/dictionaries/portal-product");
+        const p = productWords(locale);
+        const fallback = await fallbackReport(run, now).catch(() => null);
+        const percent = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 1 });
+        const pct = (rate: number | null) => (rate === null ? "–" : percent.format(rate));
+        const featureName = (f: string) => (AI_FEATURES as readonly string[]).includes(f) ? w.features[f as (typeof AI_FEATURES)[number]] : f;
+        const tierName = (tier: string) => (tier in w.tiers ? w.tiers[tier as keyof typeof w.tiers] : p.funnel.audiences.unknown);
 
         const Tile = ({ label, head, count }: { label: string; head: PerHead; count: string }) => (
           <div className="min-w-0 rounded-control bg-surface-card p-4 shadow-lift">
@@ -174,6 +185,70 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
                     </tbody>
                   </table>
                 </div>
+              )}
+            </section>
+
+            {/* How often the first model answered (`ai_model_days`, `owner/product-metrics.ts`): the real fallback rate. */}
+            <section aria-labelledby="ai-fallback" data-ai-fallback={fallback ? "read" : "unreadable"}>
+              <h3 id="ai-fallback" className="m-0 font-heading text-xl font-semibold text-fg-primary">{p.fallback.title}</h3>
+              <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{p.fallback.lead}</p>
+              {!fallback ? (
+                <p role="status" className="mb-0 mt-3 text-sm text-fg-secondary">{p.unreadable}</p>
+              ) : fallback.all.calls === 0 ? (
+                <p role="status" className="mb-0 mt-3 text-sm text-fg-secondary">{p.fallback.none}</p>
+              ) : (
+                <>
+                  <p className="mb-0 mt-4 text-lg font-medium leading-snug text-fg-primary">{p.fallback.headline(pct(fallback.all.rate), num(fallback.all.calls))}</p>
+                  <p className="mb-0 mt-1 text-sm text-fg-muted">{p.window(dayName(fallback.from), dayName(fallback.to))}</p>
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="text-fg-secondary">
+                        <tr>
+                          <th scope="col" className="py-1 pr-4 font-normal">{p.fallback.cols.feature}</th>
+                          <th scope="col" className="py-1 pr-4 font-normal">{p.fallback.cols.tier}</th>
+                          <th scope="col" className="py-1 pr-4 text-right font-normal">{p.fallback.cols.calls}</th>
+                          <th scope="col" className="py-1 pr-4 text-right font-normal">{p.fallback.cols.fell}</th>
+                          <th scope="col" className="py-1 text-right font-normal">{p.fallback.cols.rate}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {fallback.lines.map((l) => (
+                          <tr key={`${l.feature}:${l.tier}`} className="border-t border-border-subtle">
+                            <th scope="row" className="py-2 pr-4 font-medium text-fg-primary">{featureName(l.feature)}</th>
+                            <td className="py-2 pr-4 text-fg-secondary">{tierName(l.tier)}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{num(l.calls)}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{num(l.fellBack)}</td>
+                            <td className="py-2 text-right tabular-nums">{pct(l.rate)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <h4 className="mb-0 mt-6 text-base font-semibold text-fg-primary">{p.fallback.models}</h4>
+                  <div className="mt-2 overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="text-fg-secondary">
+                        <tr>
+                          <th scope="col" className="py-1 pr-4 font-normal">{p.fallback.models}</th>
+                          <th scope="col" className="py-1 pr-4 text-right font-normal">{p.fallback.cols.calls}</th>
+                          <th scope="col" className="py-1 pr-4 text-right font-normal">{p.fallback.cols.first}</th>
+                          <th scope="col" className="py-1 text-right font-normal">{p.fallback.cols.fell}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {fallback.models.map((m) => (
+                          <tr key={m.model} className="border-t border-border-subtle">
+                            <th scope="row" className="py-2 pr-4 font-mono text-caption font-normal text-fg-primary wrap-anywhere">{m.model}</th>
+                            <td className="py-2 pr-4 text-right tabular-nums">{num(m.calls)}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{num(m.servedFirst)}</td>
+                            <td className="py-2 text-right tabular-nums">{num(m.fellBack)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="mb-0 mt-3 text-caption text-fg-muted">{p.fallback.lowerBound}</p>
+                </>
               )}
             </section>
 
