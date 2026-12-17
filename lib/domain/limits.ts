@@ -164,16 +164,16 @@ export const payCheckout = limit({ limit: 6, windowMs: 10 * 60_000 });
 export const passRedeem = limit({ limit: 10, windowMs: 10 * 60_000 });
 
 /**
- * The chat allowance of somebody holding a pass (`PASS_CHAT_MULTIPLIER` times
- * the open one). The one thing a pass changes.
- */
-/**
  * The backstop behind the guest teaser (`chat/guest.ts`): guest answers one
  * address may take in a day, whatever cookies it sends. A guest has two; a
  * class or a care home behind one address is why this is not two.
  */
 export const guestPerAddress = limit({ limit: 40, windowMs: DAY_MS });
 
+/**
+ * The chat allowance of somebody holding a pass (`PASS_CHAT_MULTIPLIER` times
+ * the open one). The one thing a pass changes.
+ */
 export const chatWithPass = limit({ limit: 30 * PASS_CHAT_MULTIPLIER, windowMs: 5 * 60_000 });
 
 export const speak = limit({ limit: 40, windowMs: 5 * 60_000 });

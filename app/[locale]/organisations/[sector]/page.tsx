@@ -21,6 +21,7 @@ import { CountView } from "../../_components/shared/count-view";
 import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
 import { DISPLAY } from "@/lib/variety/display";
 import { wordPath } from "@/lib/domain/practice/slug";
+import { CTA } from "../../_components/shared/cta";
 
 /**
  * Where each sector's page opens: a place its people know, from the catalogue
@@ -96,7 +97,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
               before the photo: one screen, one door to the form, and a second,
               smaller one for whoever wants to see the product first. */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-sector-cta>
+            <a href="#pilot" className={CTA} data-sector-cta>
               {p.formTitle[lang]} ↓
             </a>
             {scenes[0] && (
@@ -258,7 +259,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
 
         <Section>
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
-          <a href="#pilot" className="mt-8 inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
+          <a href="#pilot" className={`mt-8 ${CTA}`}>
             {p.formTitle[lang]} ↑
           </a>
         </Section>

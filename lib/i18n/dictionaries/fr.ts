@@ -142,7 +142,6 @@ export const fr: Dictionary = {
     },
     headline: "Comprendre le suisse allemand. Puis écrire comme quelqu'un d'ici.",
     sub: "Pour celles et ceux qui parlent allemand et ne suivent pourtant pas ce qui se dit au travail, chez le médecin ou dans le chat de l'école.",
-    forTeams: "Pour les EMS, les hôpitaux et les équipes",
     dialectTitle: "Un dialecte par cours",
     dialectBody:
       "Le suisse allemand n'est pas une langue mais une famille. C'est pourquoi un cours Heidi enseigne exactement un dialecte et ne le mélange jamais avec un autre : une vérification écarte les formes d'autres régions — non parce qu'elles seraient fausses, mais parce qu'elles appartiennent à un autre cours. Le premier cours est le zurichois. D’autres dialectes sont prévus, chacun avec ses propres phrases et sa propre vérification.",
@@ -2513,7 +2512,6 @@ export const fr: Dictionary = {
       sent: "Pour cela, des chiffres de tes exercices sont envoyés à un modèle de langage : combien de fois chaque thème a été demandé et manqué. Aucune phrase, rien de ce que tu as écrit. Une fois par semaine avec Heidi Max, sinon une fois tous les 30 jours.",
       start: "Faire le bilan",
       working: "Heidi regarde …",
-      notYet: "Après une trentaine de réponses, Heidi peut te dire ici ce qu’il vaut la peine d’exercer.",
       nothing: "Rien ne ressort pour l’instant : aucun thème n’est manqué plus souvent que les autres.",
       next: "Prochain bilan dès le {date}.",
       weakTopic: "Le thème le plus souvent manqué, {missed} réponses sur {asked} : {topic}.",
@@ -3572,10 +3570,8 @@ export const fr: Dictionary = {
       soloStart: "Joue une partie",
       friendTitle: "Défie quelqu’un",
       friendLead: "Tu fais une partie et tu envoies le lien : l’autre personne joue les mêmes questions quand ça l’arrange.",
-      friendGo: "Créer un défi",
       liveTitle: "Rejoindre une partie en direct",
       liveLead: "Quelqu’un affiche un code, tout le monde joue en même temps sur son téléphone.",
-      liveGo: "Entrer un code",
       mineTitle: "Tes défis",
       minePlayers: {
         one: "{n} personne a joué",

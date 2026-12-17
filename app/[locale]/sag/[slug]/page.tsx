@@ -8,6 +8,7 @@ import { SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
 import { Shell } from "../../_components/shell/page-shell";
 import { Speak } from "../../_components/chat/speak-button";
+import { CTA } from "../../_components/shared/cta";
 import { phraseDisplay, sharedPhrase } from "./data";
 
 export const dynamic = "force-dynamic";
@@ -76,7 +77,7 @@ export default async function SharedPhrasePage({ params }: Props) {
         <Link
           href={`${href(locale, "chat")}?via=sag`}
           data-ask-own
-          className="mt-8 inline-flex min-h-11 items-center rounded-control bg-action px-5 text-base font-medium text-on-action no-underline"
+          className={`mt-8 no-underline ${CTA}`}
         >
           {t.ask}
         </Link>

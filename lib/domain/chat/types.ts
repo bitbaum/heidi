@@ -148,6 +148,13 @@ export type Answer = {
    * the learner's language, never by the model. Absent on old rows.
    */
   languages?: string[];
+  /**
+   * The server's seal on what a share of this answer would publish
+   * (`share/seal.ts`): a public page is made only from a phrase and meaning
+   * Heidi gave. Absent when the answer cannot be shared, share pages are
+   * off, or on old rows.
+   */
+  share?: string;
   /** Which model answered. An answer with no provenance is a rumour. */
   model: string;
   /**

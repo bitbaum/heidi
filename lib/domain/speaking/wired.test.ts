@@ -180,7 +180,9 @@ test("a task reaches the model by its id, and its text never arrives from the br
   const route = read(TAKE_ROUTE);
   assert.match(piece("use-take.ts"), /task: task\.id/, "the take request does not say which task it answered");
   assert.match(route, /sayTasks\(scenes\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
-  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, courseData\(routeCourse\(request\)\.id\)\.scenes\)/, "the route does not hand the packs' scenes to the reader");
+  const takeRoute = read("../../../app/api/speaking/take/route.ts");
+  assert.match(takeRoute, /const course = courseData\(routeCourse\(request\)\.id\);\s+const take = readTakeRequest\(body, course\.scenes\)/, "the route does not hand the course's scenes to the reader");
+  assert.match(takeRoute, /pack: course\.pack/, "the take is judged by the request's course's pack, not the deployment's");
   assert.doesNotMatch(route, /body[^\n]*points|points\?: unknown|meaning\?: unknown/, "content points must not be read from the request");
 });
 

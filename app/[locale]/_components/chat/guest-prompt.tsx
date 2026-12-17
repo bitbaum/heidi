@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { signInToKeep, signUpToKeep } from "./guest";
+import { CTA_SMALL } from "../shared/cta";
 
 /**
  * After a visitor's last answer without an account (`chat/guest.ts`): one
@@ -24,7 +25,7 @@ export function GuestPrompt({ t, locale }: { t: Dictionary["chat"]["guest"]; loc
         <Link
           href={signUpToKeep(locale)}
           data-guest-sign-up
-          className="inline-flex min-h-11 items-center rounded-control bg-action px-4 text-sm font-medium text-on-action no-underline"
+          className={`no-underline ${CTA_SMALL}`}
         >
           {t.signUp}
         </Link>

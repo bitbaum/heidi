@@ -167,7 +167,6 @@ export const de = {
     },
     headline: "Schweizerdeutsch verstehen. Dann schreiben wie jemand von hier.",
     sub: "Für alle, die Deutsch können und trotzdem nicht verstehen, was bei der Arbeit, beim Arzt oder im Schulchat gesagt wird.",
-    forTeams: "Für Pflegeheime, Spitäler und Teams",
     dialectTitle: "Eine Mundart pro Kurs",
     dialectBody:
       "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Darum unterrichtet ein Kurs bei Heidi genau eine Mundart und mischt sie nie mit einer anderen: Eine Prüfung hält Formen aus anderen Regionen fern — nicht weil sie falsch wären, sondern weil sie in einen anderen Kurs gehören. Der erste Kurs ist Zürichdeutsch. Weitere Mundarten sind geplant, jede mit eigenen Sätzen und eigener Prüfung.",
@@ -2648,7 +2647,6 @@ export const de = {
       sent: "Dazu gehen Zahlen aus deinen Übungen an ein Sprachmodell: wie oft welches Thema gefragt und verfehlt wurde. Keine Sätze, nichts, was du geschrieben hast. Mit Heidi Max einmal pro Woche, sonst einmal in 30 Tagen.",
       start: "Rückblick machen",
       working: "Heidi schaut es sich an …",
-      notYet: "Nach etwa dreissig Antworten kann Heidi dir hier sagen, worauf es sich zu üben lohnt.",
       nothing: "Im Moment fällt nichts auf: Kein Thema geht dir öfter daneben als die anderen.",
       next: "Nächster Rückblick ab {date}.",
       weakTopic: "Am öftesten daneben ging dieses Thema, {missed} von {asked} Antworten: {topic}.",
@@ -3768,10 +3766,8 @@ export const de = {
       soloStart: "Spiel eine Runde",
       friendTitle: "Fordere jemanden heraus",
       friendLead: "Du machst eine Runde, schickst den Link, und ihr spielt dieselben Fragen, wann es euch passt.",
-      friendGo: "Herausforderung machen",
       liveTitle: "Bei einer Live-Runde mitmachen",
       liveLead: "Jemand zeigt einen Code, alle spielen gleichzeitig am Handy.",
-      liveGo: "Code eingeben",
       mineTitle: "Deine Herausforderungen",
       minePlayers: {
         one: "{n} Person hat gespielt",

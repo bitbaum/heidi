@@ -142,7 +142,6 @@ export const it: Dictionary = {
     },
     headline: "Capire lo svizzero tedesco. E poi scrivere come chi è di qui.",
     sub: "Per chi sa il tedesco e comunque non capisce cosa si dice al lavoro, dal medico o nella chat della scuola.",
-    forTeams: "Per case di cura, ospedali e team",
     dialectTitle: "Un dialetto per corso",
     dialectBody:
       "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Altri dialetti sono previsti, ciascuno con le proprie frasi e la propria verifica.",
@@ -2513,7 +2512,6 @@ export const it: Dictionary = {
       sent: "Per farlo, alcuni numeri dei tuoi esercizi vanno a un modello linguistico: quante volte ogni tema è stato chiesto e sbagliato. Nessuna frase, niente di ciò che hai scritto. Una volta alla settimana con Heidi Max, altrimenti una volta ogni 30 giorni.",
       start: "Fare il bilancio",
       working: "Heidi sta guardando …",
-      notYet: "Dopo una trentina di risposte, Heidi può dirti qui su cosa conviene esercitarti.",
       nothing: "Per ora non spicca niente: nessun tema viene sbagliato più spesso degli altri.",
       next: "Prossimo bilancio dal {date}.",
       weakTopic: "Il tema sbagliato più spesso, {missed} risposte su {asked}: {topic}.",
@@ -3572,10 +3570,8 @@ export const it: Dictionary = {
       soloStart: "Gioca una partita",
       friendTitle: "Sfida qualcuno",
       friendLead: "Fai una partita, mandi il link e giocate le stesse domande quando vi va.",
-      friendGo: "Crea una sfida",
       liveTitle: "Partecipa a una partita dal vivo",
       liveLead: "Qualcuno mostra un codice e tutti giocano insieme sul telefono.",
-      liveGo: "Inserisci un codice",
       mineTitle: "Le tue sfide",
       minePlayers: {
         one: "{n} persona ha giocato",

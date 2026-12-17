@@ -66,6 +66,35 @@ describe("taking a guest turn", () => {
     assert.equal(store.rows.size, 0);
   });
 
+  test("the address backstop: a new browser is asked first and leaves no row when refused", async () => {
+    const store = memoryGuestStore();
+    let asked = 0;
+    const refuse = async () => (asked++, false);
+    for (let i = 0; i < 5; i++) {
+      assert.deepEqual(await takeGuestTurn(withCookie(""), store, { signedIn: false, ownKey: false, cap: 2, admit: refuse }), { kind: "full" });
+    }
+    assert.equal(asked, 5);
+    assert.equal(store.rows.size, 0, "a script sending no cookie writes nothing");
+  });
+
+  test("the address backstop: a known guest whose answers are used up does not use up the address", async () => {
+    const store = memoryGuestStore();
+    const req = withCookie(`${GUEST_COOKIE}=${ID}`);
+    let asked = 0;
+    const admit = async () => (asked++, true);
+    await takeGuestTurn(req, store, { signedIn: false, ownKey: false, cap: 1, admit });
+    for (let i = 0; i < 5; i++) assert.deepEqual(await takeGuestTurn(req, store, { signedIn: false, ownKey: false, cap: 1, admit }), { kind: "full" });
+    assert.equal(asked, 1, "asked once, for the turn that was taken");
+  });
+
+  test("the address backstop refusing a known guest gives their turn back", async () => {
+    const store = memoryGuestStore();
+    const req = withCookie(`${GUEST_COOKIE}=${ID}`);
+    await takeGuestTurn(req, store, { signedIn: false, ownKey: false, cap: 2 });
+    assert.deepEqual(await takeGuestTurn(req, store, { signedIn: false, ownKey: false, cap: 2, admit: async () => false }), { kind: "full" });
+    assert.equal(store.rows.get(ID)?.turns, 1);
+  });
+
   test("a store that cannot be reached lets the turn through rather than refuse a guest for our outage", async () => {
     const broken = { take: async () => { throw new Error("down"); }, refund: async () => {}, spend: async () => {} };
     const turn = await takeGuestTurn(withCookie(`${GUEST_COOKIE}=${ID}`), broken, { signedIn: false, ownKey: false, cap: 2 });
@@ -118,5 +147,30 @@ describe("the guest counter in Postgres", () => {
     await store.spend(ID, { calls: 1, input: 500, output: 100 });
     const [row] = await run(`select turns, calls, input_tokens, output_tokens from guest_usage where guest_id = $1`, [ID]);
     assert.deepEqual(row, { turns: 2, calls: 3, input_tokens: 2000, output_tokens: 500 });
+  });
+
+  test("a turn given back that leaves a guest with nothing ever answered leaves no row", async () => {
+    const store = postgresGuestStore(run);
+    const other = "1b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+    assert.equal(await store.take(other, 2), 1);
+    await store.refund(other);
+    assert.deepEqual(await run(`select guest_id from guest_usage where guest_id = $1`, [other]), []);
+    // A guest who was answered once keeps their row when a later turn fails.
+    assert.equal(await store.take(other, 2), 1);
+    await store.spend(other, { calls: 1, input: 10, output: 5 });
+    assert.equal(await store.take(other, 2), 2);
+    await store.refund(other);
+    const [row] = await run(`select turns from guest_usage where guest_id = $1`, [other]);
+    assert.deepEqual(row, { turns: 1 });
+  });
+
+  test("rows nobody used for a year are swept", async () => {
+    const old = "2b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+    await run(`insert into guest_usage (guest_id, turns, calls, last_at) values ($1, 2, 2, now() - interval '400 days')`, [old]);
+    // A clock far enough on that the hourly sweep is due in this process.
+    const store = postgresGuestStore(run, () => Date.now() + 10 * 24 * 60 * 60_000);
+    await store.take("3b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d", 2);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(await run(`select guest_id from guest_usage where guest_id = $1`, [old]), []);
   });
 });

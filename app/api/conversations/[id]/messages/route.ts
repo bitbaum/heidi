@@ -21,6 +21,9 @@ import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
 import { tierOf } from "../../../../../lib/pay/tier.ts";
 import { metered } from "../../../../../lib/domain/spend/gate.ts";
+import { inRequestCourse } from "../../../../../lib/variety/request-pack.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { withShareSeal } from "../../../../../lib/domain/share/seal.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -38,7 +41,12 @@ const chatFeature = { name: "The chat history", toDo: "to keep your conversation
  * succeeds. Failing the whole request would make a message that is safely in
  * the database look like one that was lost.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+/** The turn is answered in the request's course (A06), like `/api/chat`'s: its pack is the one `respondInThread` reads. */
+export function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  return inRequestCourse(request, () => post(request, context));
+}
+
+async function post(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const who = await requireActor(chatFeature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
 
@@ -187,7 +195,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         conversationId: conversation.id,
         authorId: HEIDI_ID,
         body: turn.answer.text,
-        answer: meter ? { ...turn.answer, meter } : turn.answer,
+        // Sealed when it could become a share page (`share/seal.ts`); the seal is stored with it, so Share works on reload.
+        answer: withShareSeal(meter ? { ...turn.answer, meter } : turn.answer, checked.body, routeCourse(request).id),
       });
     }
   } catch (error) {

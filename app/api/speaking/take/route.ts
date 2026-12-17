@@ -35,7 +35,8 @@ export async function POST(request: Request) {
   }
 
   // A take is judged against the line of the request's course (A06).
-  const take = readTakeRequest(body, courseData(routeCourse(request).id).scenes);
+  const course = courseData(routeCourse(request).id);
+  const take = readTakeRequest(body, course.scenes);
   if (!take) return Response.json(NO_JUDGEMENT);
 
   // The day's allowance, shared with the chat (`allowToday`): a judgement is
@@ -59,6 +60,9 @@ export async function POST(request: Request) {
   const who: Who = { actorId: accountId, tier, ownKey, byok: take.byok, guestId: teaser?.ok ? teaser.guestId : null };
   const judge = () => metered(who, "speaking", (served, own) =>
     judgeTake({ ...take, byok: own }, {
+      // Judged by the course's own gate and prompt: without it a Swiss
+      // Standard German learner's «nicht» was marked as a slip for «nöd».
+      pack: course.pack,
       pass: served,
       signal: request.signal,
       onError(error) {

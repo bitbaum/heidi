@@ -11,6 +11,8 @@ import { answerRow, ownRowItems, type RowItem } from "./row.ts";
 import { decodeAnswer } from "./answer.ts";
 import { parseAnswer } from "./parse.ts";
 import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
+import { SWISS_FRENCH } from "../../variety/packs/fr-ch.ts";
+import { SWISS_STANDARD_GERMAN } from "../../variety/packs/de-ch.ts";
 import { getDictionary } from "../../i18n/index.ts";
 import { LOCALES } from "../../i18n/locales.ts";
 
@@ -127,9 +129,11 @@ describe("DHE-31: the line in the learner's language, from the same call", () =>
     assert.equal(r.status, "answered");
     if (r.status !== "answered") return;
     assert.deepEqual(r.answer.languages, ["swiss"]);
-    assert.deepEqual(languageChips(), ["swiss"], "a German speaker too: the line as it is written");
-    assert.deepEqual(languageChips([{ id: "rephrase", axis: "swiss" }]), [], "not the one the model already offered");
-    assert.deepEqual(languageChips([], true), [], "not when the answer already holds a Standard German version");
+    assert.deepEqual(languageChips(ZURICH_GERMAN), ["swiss"], "a German speaker too: the line as it is written");
+    assert.deepEqual(languageChips(ZURICH_GERMAN, [{ id: "rephrase", axis: "swiss" }]), [], "not the one the model already offered");
+    assert.deepEqual(languageChips(ZURICH_GERMAN, [], true), [], "not when the answer already holds a Standard German version");
+    assert.deepEqual(languageChips(SWISS_FRENCH), [], "a course without a written-standard bridge offers no chip");
+    assert.deepEqual(languageChips(SWISS_STANDARD_GERMAN), [], "Swiss Standard German is the written standard: nothing to carry it into");
     assert.equal(MAX_LANGUAGE_CHIPS, 2);
   });
 

@@ -37,6 +37,7 @@ import { RedeemCode } from "../pass/redeem-code";
 import { BuyPass } from "../pass/buy-pass";
 import { Notify, PlansView, type CompareCell, type PlanId, type SubscriptionView, type TierWords } from "./plans-view";
 import { PlusReview } from "./plus-review";
+import { CTA } from "../_components/shared/cta";
 
 // Prices, switches and the person's pass are read at request time.
 export const dynamic = "force-dynamic";
@@ -573,7 +574,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                 ))}
               </dl>
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href={`${href(locale, "organisations")}#pilot`} prefetch={false} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-plans="pilot">
+                <Link href={`${href(locale, "organisations")}#pilot`} prefetch={false} className={CTA} data-plans="pilot">
                   {o.pilotCta} →
                 </Link>
                 <Link href={`${href(locale, "organisations")}/brief`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">

@@ -142,7 +142,6 @@ export const en: Dictionary = {
     },
     headline: "Understand Swiss German. Then write like someone from here.",
     sub: "For people who know German and still cannot follow what is said at work, at the doctor's or in the school chat.",
-    forTeams: "For care homes, hospitals and teams",
     dialectTitle: "One dialect per course",
     dialectBody:
       "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Other dialects are planned, each with its own sentences and its own check.",
@@ -2514,7 +2513,6 @@ export const en: Dictionary = {
       sent: "For that, numbers from your practice go to a language model: how often each topic was asked and missed. No sentences, nothing you wrote. Once a week with Heidi Max, otherwise once in 30 days.",
       start: "Do the review",
       working: "Heidi is looking …",
-      notYet: "After about thirty answers Heidi can tell you here what is worth practising.",
       nothing: "Nothing stands out right now: no topic goes wrong more often than the others.",
       next: "Next review from {date}.",
       weakTopic: "Missed most often, {missed} of {asked} answers: {topic}.",
@@ -3575,10 +3573,8 @@ export const en: Dictionary = {
       soloStart: "Play a round",
       friendTitle: "Challenge a friend",
       friendLead: "Make a round, send the link, and you both play the same questions whenever it suits you.",
-      friendGo: "Make a challenge",
       liveTitle: "Join a live round",
       liveLead: "Someone shows a code and everyone plays at the same time on their phone.",
-      liveGo: "Enter a code",
       mineTitle: "Your challenges",
       minePlayers: {
         one: "{n} person played",

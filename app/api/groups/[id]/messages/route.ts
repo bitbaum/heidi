@@ -11,6 +11,7 @@ import type { ChatMessage } from "../../../../../lib/domain/chat/types.ts";
 import type { GroupMessage } from "../../../../../lib/domain/groups/types.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
+import { inRequestCourse } from "../../../../../lib/variety/request-pack.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -98,7 +99,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
  * more the assistant waits to be addressed by name, because two humans talking
  * to each other is not an invitation. So most posts here cost nothing.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+/** The turn is answered in the request's course (A06), like `/api/chat`'s: its pack is the one `respondInThread` reads. */
+export function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  return inRequestCourse(request, () => post(request, context));
+}
+
+async function post(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const allowed = await allow(groupMessage, request, "group-message");
   if (!allowed.allowed) return tooMany(allowed);
 
