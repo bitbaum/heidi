@@ -18,6 +18,9 @@ export function heidiProviders(deps: {
   /** The first invitation of the pack, filled with its link; none when the pack has none. */
   invitation: string | null;
   mailWorks: boolean;
+  /** Money is an admin screen: its actions are shown to admins only. */
+  admin?: boolean;
+  locale?: string;
 }): Provider[] {
   const { run, words: w } = deps;
 
@@ -88,5 +91,71 @@ export function heidiProviders(deps: {
     return growthProvider(() => today.heidiGrowthToday(run, new Date(), deps.from), w.act)();
   };
 
-  return [customers, quality, health, people, growth];
+  // The money watch (`lib/kits/metrics/watch.ts`): covenants, ties, stale
+  // cash, runway. Deterministic, read when the Overview opens; the note to a
+  // lender is written from the covenant test's own numbers.
+  const money: Provider = async () => {
+    if (!deps.admin) return [];
+    const [{ heidiFacts }, { readout, covenantTestsFor }, { ties }, { averageNetBurn, monthEnd }, { watch, urgent, lenderNote }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+      import("../owner/metrics-source.ts"),
+      import("../../kits/metrics/readout.ts"),
+      import("../../kits/metrics/ties.ts"),
+      import("../../kits/metrics/compute.ts"),
+      import("../../kits/metrics/watch.ts"),
+      import("../../i18n/locales.ts"),
+    ]);
+    const now = new Date();
+    const facts = await heidiFacts(run, now);
+    const read = readout(facts, now, 12);
+    const complete = read.report.months.filter((m) => monthEnd(m) <= now);
+    const findings = watch({
+      tests: covenantTestsFor(facts, read.report, now),
+      tieList: ties(read),
+      cash: facts.cash,
+      burn: averageNetBurn(read.report.pnl, complete).value,
+      runway: read.report.metrics.runway.value,
+      now,
+    });
+    const tag = LOCALE_TAGS[deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE];
+    const money = (minor: number) => new Intl.NumberFormat(tag, { style: "currency", currency: "CHF" }).format(minor / 100);
+    const asOf = now.toISOString().slice(0, 10);
+    const what = (k: string) => (k === "minCash" ? w.act.whatCash : k === "minRunwayMonths" ? w.act.whatRunway : w.act.whatMrr);
+    return findings.map((f): PreparedAction => {
+      const urgency = urgent(f) ? "now" : "soon";
+      switch (f.kind) {
+        case "covenant-broken":
+        case "covenant-soon": {
+          const note = lenderNote(f, { company: "Heidi", money, asOf });
+          return {
+            id: `money:${f.kind}:${f.test.loanId}:${f.test.kind}`,
+            area: "money",
+            urgency,
+            title: f.kind === "covenant-broken" ? w.act.moneyBroken(f.test.lender, what(f.test.kind)) : w.act.moneySoon(f.test.lender, what(f.test.kind), f.months),
+            detail: f.kind === "covenant-broken" ? w.act.moneyBrokenDetail : w.act.moneySoonDetail,
+            draft: { kind: "mail", subject: note.subject, body: `${note.subject}\n\n${note.body}` },
+            act: { label: w.act.moneyDo, href: "money/metrics/pack?lens=lender" },
+          };
+        }
+        case "covenant-untested":
+          return { id: `money:untested:${f.test.loanId}:${f.test.kind}`, area: "money", urgency, title: w.act.moneyUntested(f.test.lender), detail: f.test.why, act: { label: w.act.moneyDo, href: "money/metrics/pack?lens=lender" } };
+        case "ties-broken":
+          return { id: "money:ties", area: "money", urgency, title: w.act.moneyTies(f.broken.length), detail: w.act.moneyTiesDetail, act: { label: w.act.moneyDo, href: "money/metrics/pack" } };
+        case "cash-missing":
+          return { id: "money:cash", area: "money", urgency, title: w.act.moneyCashMissing, detail: w.act.moneyCashDetail, act: { label: w.act.moneyCashDo, href: "money/bank" } };
+        case "cash-stale":
+          return { id: "money:cash", area: "money", urgency, title: w.act.moneyCashStale(f.days), detail: w.act.moneyCashDetail, act: { label: w.act.moneyCashDo, href: "money/bank" } };
+        case "runway-short":
+          return {
+            id: "money:runway",
+            area: "money",
+            urgency,
+            title: f.line === "no-return" ? w.act.moneyNoReturn(f.months) : w.act.moneyRaise(f.months),
+            detail: f.line === "no-return" ? w.act.moneyNoReturnDetail : w.act.moneyRaiseDetail,
+            act: { label: w.act.moneyDo, href: "money/metrics" },
+          };
+      }
+    });
+  };
+
+  return [customers, quality, health, people, growth, money];
 }

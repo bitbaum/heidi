@@ -101,8 +101,8 @@ describe("the guest counter in Postgres", () => {
   });
   after(async () => db.close());
 
-  test("the migration only adds the one table and its index", () => {
-    const sql = readFileSync(new URL("0068_guest_usage.sql", DIR), "utf8");
+  test("the migration only adds tables and indexes, never changes one", () => {
+    const sql = readFileSync(new URL("0076_guest_usage_and_shared_phrases.sql", DIR), "utf8");
     assert.match(sql, /CREATE TABLE "guest_usage"/);
     assert.doesNotMatch(sql, /ALTER|DROP/i);
   });

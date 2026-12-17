@@ -7,6 +7,8 @@ import { getDictionary } from "@/lib/i18n";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { TextField } from "../../../_components/shared/text-field";
+import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
+import { FillFromText } from "../../fill-from-text";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
 
 export const dynamic = "force-dynamic";
@@ -162,6 +164,7 @@ export default async function Deadlines({ params, searchParams }: { params: Prom
                 <Link href={`/${locale}/manage/money/costs#loan`} prefetch={false} className="text-link underline underline-offset-4">{w.loansLink} →</Link>
               </p>
               <form action={add} className="mt-3 grid gap-4">
+                <FillFromText form="deadline" words={fillWords(locale)} />
                 <div>
                   <label htmlFor="deadline-title" className="block text-sm text-fg-secondary">{w.name}</label>
                   <TextField id="deadline-title" name="title" multiline={false} required maxLength={120} micT={micT} locale={locale} className="mt-1" />

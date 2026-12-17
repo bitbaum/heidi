@@ -1270,6 +1270,56 @@ export const growthEvents = pgTable(
 );
 
 /**
+ * The CRM (`lib/kits/crm`, stored by `lib/domain/growth/accounts.ts`): the
+ * organisations a product sells to and the people there. `space` is the
+ * workspace a row belongs to, so the back office can serve more than one
+ * company once it leaves this app; Heidi's rows are all in "heidi". An
+ * account is found again by `key` (name and place), never by a list's row
+ * number. Every fact keeps where it was read (`provenance`).
+ */
+export const crmAccounts = pgTable(
+  "crm_accounts",
+  {
+    space: text("space").notNull(),
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    level: text("level").notNull(),
+    parentKey: text("parent_key"),
+    segment: text("segment").notNull(),
+    kind: text("kind"),
+    place: jsonb("place").notNull().default({}),
+    phone: text("phone"),
+    website: text("website"),
+    email: text("email"),
+    sizeValue: integer("size_value"),
+    sizeUnit: text("size_unit"),
+    tags: jsonb("tags").notNull().default([]),
+    provenance: jsonb("provenance").notNull().default([]),
+    status: text("status").notNull().default("listed"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.space, t.key] }), index("crm_accounts_parent").on(t.space, t.parentKey), index("crm_accounts_segment").on(t.space, t.segment, t.status)],
+);
+
+export const crmContacts = pgTable(
+  "crm_contacts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    space: text("space").notNull(),
+    accountKey: text("account_key").notNull(),
+    role: text("role").notNull().default(""),
+    name: text("name"),
+    email: text("email"),
+    phone: text("phone"),
+    provenance: jsonb("provenance").notNull().default([]),
+    state: text("state").notNull().default("unverified"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("crm_contacts_account").on(t.space, t.accountKey)],
+);
+
+/**
  * The back office's own two tables, defined by the package that owns the
  * rules (`@bitbaum/accountkit/auth/managers`, used in
  * `lib/domain/admin/people.ts`). `admin_invites`: a single-use link carrying
