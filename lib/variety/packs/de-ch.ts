@@ -86,10 +86,13 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
     fillers: ZURICH_GERMAN.speech.fillers,
     grammarCode: "de-CH",
     bridgeGrammarCode: null,
+    // The full recogniser first: 3.7 % against 4.4 % (set de-CH, `lib/speech/measured.json`).
+    recogniser: "accurate",
   },
 
   capabilities: {
-    // The figure the Zurich pack cites for Standard German recognition (its `bridgeRecognition`).
+    // The Zurich pack's Standard German recognition (its `bridgeRecognition`):
+    // 3.7 %, measured on FLEURS de_de, 2026-12-17 (set de-CH).
     recognition: ZURICH_GERMAN.capabilities.bridgeRecognition ?? { available: true, returnsSpokenVariety: true },
     tts: true,
     licensedAudio: false,

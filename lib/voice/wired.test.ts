@@ -91,7 +91,7 @@ test("a Standard German take is not judged as failed dialect", () => {
   const client = read("../../app/[locale]/_components/speaking/use-take.ts") + read("../../app/[locale]/_components/speaking/said-panel.tsx");
   assert.match(client, /variety: varietyId,\s+locale,/, "the take request omits the practice variety");
   // The rewrite is offered only where `mayRewrite` allows it: the target, and on a machine transcript only where its forms may be judged.
-  assert.match(client, /const rewrites = Boolean\(variety\?\.rewrites\);/, "the panel does not read whether this variety may be rewritten");
+  assert.match(client, /const rewrites = Boolean\(variety\?\.rewrites\) && !\(transcribes && unsure\);/, "the panel does not read whether this variety may be rewritten");
   assert.match(client, /\{rewrites && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the dialect check is offered outside the dialect mode");
   assert.match(route, /variety: takeVariety\(variety\),/, "the take route does not read the variety");
   const stop = route.indexOf("if (!spoken || !mayRewrite(spoken)) {");

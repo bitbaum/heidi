@@ -23,9 +23,11 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
    * only ask whether the meaning got across. The rewrite is the taught
    * variety's, and on a machine transcript only where its error rate allows
    * judging forms: on French and Italian it rewrote the recogniser's
-   * sentence, against the rule the transcribe route had just applied.
+   * sentence, against the rule the transcribe route had just applied. Nor
+   * on a transcript the recogniser itself was unsure of (`unsure`): its words
+   * are likely its guess.
    */
-  const rewrites = Boolean(variety?.rewrites);
+  const rewrites = Boolean(variety?.rewrites) && !(transcribes && unsure);
   return (
     <div className="mt-6 border-t border-border-subtle pt-5">
       <label htmlFor="said" className="block font-heading text-lg leading-tight text-fg-primary">

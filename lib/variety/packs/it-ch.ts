@@ -188,9 +188,15 @@ export const SWISS_ITALIAN: VarietyPack = {
   },
 
   capabilities: {
-    // Recognition returns Italian as spoken; no measured word error rate for
-    // Swiss Italian speakers is cited, so none is claimed.
-    recognition: { available: true, returnsSpokenVariety: true },
+    // Recognition returns Italian as spoken. 3.2 % word error rate, MEASURED
+    // on 2026-12-17 with `pnpm run speech:eval` (`lib/speech/measured.json`,
+    // set it-ch, recogniser groq#1, the one this course leads with): 100
+    // utterances of the FLEURS it_it test set (CC BY 4.0), the first in
+    // archive order, read by native speakers from Italy, numerals and
+    // spelling not normalised. Not Swiss Italian speakers and not learners.
+    // The full recogniser measured 3.1 %, no real difference, so the smaller
+    // one stays first.
+    recognition: { available: true, returnsSpokenVariety: true, wer: 3.2 },
     tts: true,
     licensedAudio: false,
   },

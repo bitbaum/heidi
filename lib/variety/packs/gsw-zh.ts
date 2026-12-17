@@ -3680,6 +3680,10 @@ export const ZURICH_GERMAN: VarietyPack = {
     // The bridge does have one, and `de-CH` rather than `de-DE` so that Swiss
     // spelling — no ß — is what it checks against.
     bridgeGrammarCode: "de-CH",
+    // The full recogniser first, on both halves: 3.7 % against 4.4 % on the
+    // same 100 Standard German utterances (set de-CH), and fewer errors on
+    // Zurich German too (set gsw-zh), all in `lib/speech/measured.json`.
+    recogniser: "accurate",
     /**
      * The words that decide whether a recogniser kept the dialect.
      *
@@ -3715,12 +3719,29 @@ export const ZURICH_GERMAN: VarietyPack = {
     // `swissVendors` row in lib/research/language-tech.ts for the experiment
     // that would settle it. The day it is verified, this object is the edit —
     // no engine code changes.
-    recognition: { available: true, returnsSpokenVariety: false, wer: 25.6 },
+    //
+    // 22.6 %, MEASURED on 2026-12-17 with `pnpm run speech:eval`
+    // (`lib/speech/measured.json`, set gsw-zh, recogniser groq#2, the one this
+    // course leads with; groq#1 23.4 %): the 104 clips labelled ZH among the
+    // first 600 of FHNW's All Swiss German Dialects Test Set v1 (MIT), whose
+    // reference is the Standard German sentence the speaker rendered in
+    // dialect. So it is a rate of the RENDERING, and every one of the 8
+    // answers came back Standard German by the markers (`rendered`). The
+    // published 25.6 % (Akeret 2026, after fine-tuning) is of the same kind.
+    recognition: { available: true, returnsSpokenVariety: false, wer: 22.6 },
     // The bridge is the other answer, and it is why a speaking surface can
     // exist at all today: Standard German recognition returns Standard German,
     // so a learner practising the German they need at a doctor's desk CAN be
     // told about their own words.
-    bridgeRecognition: { available: true, returnsSpokenVariety: true, wer: 6.4 },
+    //
+    // 3.7 % word error rate, MEASURED on 2026-12-17 with `pnpm run
+    // speech:eval` (`lib/speech/measured.json`, set de-CH, recogniser groq#2,
+    // the one this course leads with): 100 utterances of the FLEURS de_de
+    // test set (CC BY 4.0), the first in archive order, read by native
+    // speakers from Germany, numerals and spelling not normalised. Not Swiss
+    // speakers and not learners. It replaces a 6.4 that no source in the
+    // repository explained.
+    bridgeRecognition: { available: true, returnsSpokenVariety: true, wer: 3.7 },
     // Contested. At least one vendor now advertises commercially licensed
     // Züridütsch voices; most "Swiss German" TTS on the market is Standard
     // German in a Swiss accent. Stays false until someone listens to output.

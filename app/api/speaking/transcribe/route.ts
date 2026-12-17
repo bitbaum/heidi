@@ -28,8 +28,8 @@ export const dynamic = "force-dynamic";
  *
  * What nothing had noticed is that the SAME rule, applied to the same pack,
  * says yes to the bridge. `packs/gsw-zh.ts` has declared
- * `bridgeRecognition: { available: true, returnsSpokenVariety: true, wer: 6.4 }`
- * all along: Standard German recognition returns Standard German, 6.4 is well
+ * `bridgeRecognition: { available: true, returnsSpokenVariety: true, wer: … }`
+ * all along: Standard German recognition returns Standard German, its rate (3.7 %, measured 2026-12-17) is well
  * inside `FORM_JUDGEMENT_MAX_WER`, and Zurich is diglossic — the German spoken
  * at a doctor's desk, a Verwaltung counter or an insurer's phone line is Swiss
  * Standard German, and §9 already makes producing it a product output. So for

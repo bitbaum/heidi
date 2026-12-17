@@ -105,17 +105,17 @@ export function confidenceOf(raw: unknown): Confidence | null {
  * 2026-12-17 (`scripts/speech-eval.ts --answers`, and single short clips
  * sent the same way), not from Whisper's own defaults:
  *
- *   - read speech, per utterance (FLEURS fr 100 and it 100, both
+ *   - read speech, per utterance (FLEURS fr, it and de, 100 each, both
  *     recognisers; single German clips; single Zurich German clips written
- *     as Standard German): `logprob` never below −0.36;
+ *     as Standard German): `logprob` never below −0.36, and none of these
+ *     600 utterances is flagged by the rule below;
  *   - speech in the wrong language for the hint (French sent as German):
  *     −0.73 and −0.86;
  *   - no speech at all (silence, noise, a tone): −0.30 to −0.65, and those
  *     the denylist above does not already catch were below −0.5.
  *
- * `no_speech_prob` alone misleads: the larger model put 0.61 and 0.76 on
- * real sentences that had a pause in them (and the smaller one always
- * answers 0). On those its `logprob` stayed above −0.18, while on silence and
+ * `no_speech_prob` alone misleads: the larger model put up to 0.83 on real
+ * sentences that had a pause in them (and the smaller one always answers 0). On those its `logprob` stayed above −0.18, while on silence and
  * noise it was 0.70 to 0.99 with `logprob` −0.32 to −0.38. So, like Whisper's
  * own silence rule, the two are read together.
  */
