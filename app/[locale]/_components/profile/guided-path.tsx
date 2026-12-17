@@ -20,6 +20,7 @@ import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
 import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
+import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
 // The next lesson's button: the strongest outline, not a second filled button
@@ -53,12 +54,14 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * The lesson texts are the course's, in the reader's language where it wrote
  * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
  */
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, skills, pathT }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, warmupLadder, skills, pathT }: {
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
   skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
   pathT?: Dictionary["learningPath"];
   /** Which scene each warm-up line comes from, so the warm-up's portrait can place the learner (L02). */
   warmupScenes?: Readonly<Record<string, string>>;
+  /** The course's warm-up ladder, read with `warmupScenes` (`PackContent.warmup`). */
+  warmupLadder?: WarmupLadder;
   locale: Locale;
   /** The path's words, and «Skip, I know this» (`learning.path`, L03). */
   lt: Dictionary["learning"]["path"];
@@ -76,7 +79,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   const [now] = useState(Date.now);
   const ready = useStorageReady();
   const model = useModelView();
-  const placement = usePlacement(profile, warmupScenes, now);
+  const placement = usePlacement(profile, warmupScenes, warmupLadder ?? NO_LADDER, now);
   // The one computation the next action on Home and Practice also reads (`guided-plan.ts`, L01).
   const plan = guidedPlan({
     paths,

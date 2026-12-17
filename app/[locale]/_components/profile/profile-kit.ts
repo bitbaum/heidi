@@ -3,7 +3,7 @@ import { href } from "@/lib/i18n/routes";
 import type { CourseData } from "@/lib/course/data";
 import { courseDictionary } from "@/lib/course/words";
 import { glossLocales, sideLocales } from "@/lib/variety/packs/glosses";
-import { warmupScenes } from "../../warmup/items";
+import { warmupLadder, warmupScenes } from "../../warmup/items";
 import { situationDomains } from "../situations/situation-domains";
 import type { ProfileKit } from "./use-profile";
 
@@ -32,6 +32,7 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
     domains: situationDomains(dict.situations, course),
     sceneTitles: Object.fromEntries(course.scenes.map((s) => [s.id, scenes[s.id as keyof typeof scenes]?.title ?? s.id])),
     sceneOfItem: warmupScenes(course),
+    warmupLadder: warmupLadder(course),
     signedIn: session.signedIn,
     canMail: session.canMail,
     signUpHref: session.accounts && !session.signedIn ? href(locale, "sign-up") : null,

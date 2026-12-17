@@ -77,6 +77,7 @@ export const COURSES: readonly Course[] = [
       ru: {
         name: "цюрихский немецкий",
         in: "по-цюрихски",
+        short: "цюрихский",
         forms: { varietyGen: "цюрихского немецкого", varietyDat: "цюрихскому немецкому", varietyPrep: "цюрихском немецком", varietyIns: "цюрихским немецким" },
       },
     },

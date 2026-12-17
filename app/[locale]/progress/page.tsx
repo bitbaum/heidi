@@ -75,7 +75,7 @@ export default async function ProgressPage({ params }: Props) {
   const data = await pageCourseData();
   const kit = knowledgeKit(locale, data, { ids: true });
   const dict = await pageDictionary(locale);
-  const { outlines, warmupScenes } = situationKit(locale, data);
+  const { outlines, warmupScenes, warmupLadder } = situationKit(locale, data);
 
   return (
     <Shell>
@@ -88,7 +88,7 @@ export default async function ProgressPage({ params }: Props) {
         <div className="mb-12">
           <NextActionSection locale={locale} />
         </div>
-        <KnowledgeView kit={kit} situations={{ outlines, warmupScenes }} next={false} />
+        <KnowledgeView kit={kit} situations={{ outlines, warmupScenes, warmupLadder }} next={false} />
       </div>
       {/* On your own, and change over time (L08, G04): what the plan above does not say. */}
       <div className="pb-10 sm:pb-14">

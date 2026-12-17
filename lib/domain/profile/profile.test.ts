@@ -25,6 +25,7 @@ import {
   type ProfileSources,
 } from "./profile.ts";
 import { REASONS, isReason, reasonsServed, scenesFor, situationsAfter } from "./reasons.ts";
+import { NO_LADDER } from "../warmup/ladder.ts";
 import { EMPTY_STREAK, withWeekGoal } from "../progress/streak.ts";
 import { PRACTISABLE } from "../practice/pool.ts";
 import { DOMAINS, SCENES } from "../../situations/display.ts";
@@ -193,6 +194,7 @@ describe("the profile is a view over the stores that already hold each answer", 
     difficulty: null,
     warmup: null,
     sceneOf,
+    ladder: NO_LADDER,
     reminders: { state: "unavailable" },
   };
 

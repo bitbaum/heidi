@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PACK_ITEMS } from "../practice/published.ts";
-import { LADDER, OPENER } from "./ladder.ts";
+import { ladderIds } from "./ladder.ts";
+import { contentFor } from "../../variety/content.ts";
+import { VARIETY } from "../../variety/active.ts";
 import { glossaryOf } from "../../variety/gloss.ts";
 import { glossLocales, loadGlosses } from "../../variety/packs/glosses/index.ts";
 import { ACTIVE_COURSE } from "../../course/registry.ts";
@@ -16,7 +18,9 @@ import { meaningOf, shownMeaning, shownText } from "../meaning/meaning.ts";
  * readings with nothing in English. The warm-up now offers the gloss in one
  * tap (`GlossOffer`), which only helps if every reading it can show HAS one.
  */
-const WARMUP = new Set([OPENER, ...LADDER.flat()]);
+const LADDER = contentFor(VARIETY).warmup!;
+const OPENER = LADDER.opener;
+const WARMUP = new Set(ladderIds(LADDER));
 const items = PACK_ITEMS.filter((item) => WARMUP.has(item.id));
 
 test("every warm-up reading has a gloss in every language that offers them", async () => {

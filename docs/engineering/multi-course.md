@@ -154,8 +154,9 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 
 - The dialect atlas and the culture pages: only the default course has
   dialect areas, a word grid and culture records.
-- The warm-up's ladder names its lines by id (`lib/domain/warmup/ladder.ts`):
-  a course whose bank has none of them shows practice instead.
+- The warm-up's ladder is the course's content (`PackContent.warmup`, ids of
+  its own bank): only the default course has one yet, so the others show
+  practice instead.
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media; the
   listen page ranks them for the request's pack but lists no other course's.
 - The language exchange's list of languages is the same for every course
