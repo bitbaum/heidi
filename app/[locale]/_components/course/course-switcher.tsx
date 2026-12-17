@@ -34,7 +34,9 @@ export function CourseSwitcher({
   const panel = useId();
   const dismiss = useCallback(() => setOpen(false), []);
   useDismiss({ open, onDismiss: dismiss, containerRef: root, focusRef: button });
-  const name = courses.find((c) => c.id === current)?.name ?? current;
+  const here = courses.find((c) => c.id === current);
+  // The full name for the label, the short one on the bar: a long name ran the header past the edge (`shortName`).
+  const name = here?.name ?? current;
 
   return (
     <div ref={root} className="hidden sm:block">
@@ -49,7 +51,7 @@ export function CourseSwitcher({
         className="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-control px-2 text-sm font-medium text-fg-primary transition-colors hover:text-fg-secondary"
         data-course-switcher
       >
-        <span className="max-w-40 truncate">{name}</span>
+        <span className="max-w-40 truncate">{here?.short ?? name}</span>
         <Chevron open={open} />
       </button>
 
