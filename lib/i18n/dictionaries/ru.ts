@@ -113,7 +113,7 @@ export const ru: Dictionary = {
   },
 
   footer: {
-    tagline: "Понять швейцарский немецкий — и начать участвовать.",
+    tagline: "Понимать {varietyIn} — и начать участвовать.",
     place: "Швейцария",
     builtOn: "Сделано в Швейцарии.",
     sections: "Страницы",

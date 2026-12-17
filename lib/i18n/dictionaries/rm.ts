@@ -121,7 +121,7 @@ export const rm: Dictionary = {
   },
 
   footer: {
-    tagline: "Chapir il tudestg svizzer, e lura far part.",
+    tagline: "Chapir {variety}, e lura far part.",
     place: "Svizra",
     builtOn: "Fatg en Svizra.",
     sections: "Paginas",

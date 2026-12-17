@@ -128,7 +128,7 @@ export const gsw: Dictionary = {
   },
 
   footer: {
-    tagline: "Schwiizerdütsch verstaa, und dänn mitrede.",
+    tagline: "{Variety} verstaa, und dänn mitrede.",
     place: "Schwiiz",
     builtOn: "Gmacht i de Schwiiz.",
     sections: "Siite",

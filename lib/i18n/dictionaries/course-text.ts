@@ -24,6 +24,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
   "gsw-zh": {
     de: {
       footer: {
+        tagline: "Schweizerdeutsch verstehen, und dann mitreden.",
         place: "Kanton Zürich, Schweiz",
       },
       voice: {
@@ -56,6 +57,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
     gsw: {
       footer: {
+        tagline: "Schwiizerdütsch verstaa, und dänn mitrede.",
         place: "Kanton Züri, Schwiiz",
       },
       voice: {
@@ -88,6 +90,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
     fr: {
       footer: {
+        tagline: "Comprendre le suisse allemand, puis participer.",
         place: "Canton de Zurich, Suisse",
       },
       voice: {
@@ -120,6 +123,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
     it: {
       footer: {
+        tagline: "Capire lo svizzero tedesco, e poi partecipare.",
         place: "Canton Zurigo, Svizzera",
       },
       voice: {
@@ -152,6 +156,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
     rm: {
       footer: {
+        tagline: "Chapir il tudestg svizzer, e lura far part.",
         place: "Chantun Turitg, Svizra",
       },
       voice: {
@@ -184,6 +189,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
     en: {
       footer: {
+        tagline: "Understand Swiss German, then take part.",
         place: "Canton of Zürich, Switzerland",
       },
       voice: {
@@ -216,6 +222,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
     ru: {
       footer: {
+        tagline: "Понять швейцарский немецкий — и начать участвовать.",
         place: "Кантон Цюрих, Швейцария",
       },
       voice: {
