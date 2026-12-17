@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import type { SpeakingTask } from "@/lib/domain/speaking/tasks";
 import { useSpeech } from "../voice/use-speech";
@@ -21,6 +21,7 @@ type T = Dictionary["speaking"];
  * would teach the wrong sounds with complete confidence.
  */
 export function ModelLine({ t, task, varietyId }: { t: T; task: SpeakingTask; varietyId: SpokenVarietyId }) {
+  const display = useDisplay();
   const voice = useVoiceSettings();
   const speech = useSpeech(voice.settings.rate);
   if (task.kind !== "say") return null;
@@ -28,7 +29,7 @@ export function ModelLine({ t, task, varietyId }: { t: T; task: SpeakingTask; va
   return (
     <div className="mt-6 border-t border-border-subtle pt-5">
       <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.modelTitle}</p>
-      <p lang={bridge ? undefined : DISPLAY.tag} className="mt-2 mb-0 max-w-measure text-lg leading-relaxed text-fg-primary wrap-anywhere">
+      <p lang={bridge ? undefined : display.tag} className="mt-2 mb-0 max-w-measure text-lg leading-relaxed text-fg-primary wrap-anywhere">
         {bridge ? task.meaning : task.model}
       </p>
       {bridge ? (
@@ -45,7 +46,7 @@ export function ModelLine({ t, task, varietyId }: { t: T; task: SpeakingTask; va
           <p className="mt-2 mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">{t.modelMachine}</p>
         </>
       ) : (
-        !DISPLAY.capabilities.tts && <p className="mt-2 mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">{t.modelNoVoice}</p>
+        !display.capabilities.tts && <p className="mt-2 mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">{t.modelNoVoice}</p>
       )}
     </div>
   );

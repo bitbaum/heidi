@@ -106,7 +106,7 @@ export const en: Dictionary = {
 
   footer: {
     tagline: "Understand Swiss German, then take part.",
-    place: "Canton of Zürich, Switzerland",
+    place: "Switzerland",
     builtOn: "Made in Switzerland.",
     sections: "Pages",
     projectTitle: "Project",
@@ -1231,7 +1231,7 @@ export const en: Dictionary = {
       target: "A voice reading {varietyIn}.",
       swissStandard: "Swiss Standard German voice — not {variety}.",
       german: "A voice from Germany. Your device has no Swiss one.",
-      none: "This device has no German voice at all, so Heidi stays quiet rather than reading German with an English mouth.",
+      none: "This device has no voice that can read {variety}, so Heidi stays quiet rather than reading it with an English mouth.",
     },
     dialectCaveat:
       "A machine reading dialect spelling with a Standard German voice. Use it to find the word in the sentence, never to copy how it sounds.",
@@ -3192,7 +3192,7 @@ export const en: Dictionary = {
     practiseLabel: "More examples",
     practiseSay: "Give me two sentences to practise «{word}» — then test me on one.",
     title: "Grammar",
-    lead: "What makes Zurich German hard to follow for somebody who already reads German — first the things a sentence fails on outright, then the things you will understand but would never say yourself.",
+    lead: "What makes {variety} hard to follow — first the things a sentence fails on outright, then the things you will understand but would never say yourself.",
     ruleLabel: "The rule",
     watchLabel: "Where it catches you",
     bands: {
@@ -5511,7 +5511,7 @@ export const en: Dictionary = {
     },
     written: {
       title: "On your topics",
-      lead: "The course's words for what interests you, and on request a short text in Zurich German: on your topic or retelling the news of the day. Heidi writes it only when you press, and every sentence goes through the same check as the course's own.",
+      lead: "The course’s words for what interests you, and on request a short text {varietyIn}: on your topic or retelling the news of the day. Heidi writes it only when you press, and every sentence goes through the same check as the course’s own.",
       choose: "About what?",
       write: "Have a text written",
       news: "Retell the news of the day",
@@ -5527,9 +5527,9 @@ export const en: Dictionary = {
       practise: "Practise these words",
       readIt: { one: "Read it, with {n} question", few: "Read it, with {n} questions", many: "Read it, with {n} questions", other: "Read it, with {n} questions" },
     },
-    title: "Read Zurich German",
-    lead: "Short texts that mix nothing. No Standard German, no other dialect, one spelling.",
-    note: "Zurich German has no official spelling, and much of what is online is a mixture. So Heidi checks every text sentence by sentence against a fixed rule: no Standard German word forms, no forms from Bern, Basel or Valais, and a single spelling. The rule only catches what it knows. Nobody who speaks Zurich German has read these texts for Heidi yet.",
+    title: "Read {variety}",
+    lead: "Short texts in {variety}. The easiest first, each with a few questions.",
+    note: "Heidi checks every text sentence by sentence against the course’s fixed rules before it is shown here. The rules only catch what they know.",
     listTitle: "The texts, easiest first",
     facts: "{words} words · {minutes} min",
     state: {
@@ -5584,16 +5584,16 @@ export const en: Dictionary = {
       licence: "Licence {licence}",
       excerpt: "An excerpt: sentences in between are left out, none is changed.",
       verbatim: "Taken over unchanged.",
-      unreviewed: "Nobody who speaks Zurich German has read this text for Heidi yet.",
+      unreviewed: "Nobody who speaks {variety} has read this text for Heidi yet.",
     },
     ending: {
       kicker: "Read",
       score: "{right} of {of} questions right",
       words: {
-        one: "{n} word of Zurich German read.",
-        few: "{n} words of Zurich German read.",
-        many: "{n} words of Zurich German read.",
-        other: "{n} words of Zurich German read.",
+        one: "{n} word of {variety} read.",
+        few: "{n} words of {variety} read.",
+        many: "{n} words of {variety} read.",
+        other: "{n} words of {variety} read.",
       },
       comeBack: {
         one: "The text comes back in {n} day.",

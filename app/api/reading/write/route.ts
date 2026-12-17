@@ -1,6 +1,6 @@
 import { complete } from "@bitbaum/ai-kit";
-import { VARIETY } from "../../../../lib/variety/active.ts";
-import { PUBLISHED } from "../../../../lib/domain/reading/shelf.ts";
+import { routeCourse } from "../../../../lib/course/route.ts";
+import { courseData } from "../../../../lib/course/data.ts";
 import { firstItem, writeText, writtenKey, type Ask, type NewsItem, type WrittenAsk } from "../../../../lib/domain/reading/written.ts";
 import { FIELDS } from "../../../../lib/domain/interests/fields.ts";
 import { INTERESTS, type Interest } from "../../../../lib/listening/interests.ts";
@@ -100,7 +100,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   }
   const v = (body ?? {}) as { kind?: unknown; interest?: unknown; locale?: unknown; byok?: unknown; level?: unknown };
   const locale: Locale = typeof v.locale === "string" && isLocale(v.locale) ? v.locale : DEFAULT_LOCALE;
-  const label = getDictionary(locale).reading.written.label;
+  // Written in the request's course and checked against its own lines (A06).
+  const course = courseData(routeCourse(request).id);
+  const label = getDictionary(locale, course.course).reading.written.label;
 
   // Every sentence's meaning in the reader's own language too, where that is not the bridge.
   const reader = readerOf(locale);
@@ -128,12 +130,12 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       ask = { ...ask, item };
     }
     const id = `written-${ask.kind}-${Date.now().toString(36)}`;
-    const out = await writeText({ ask, model, pack: VARIETY, published: PUBLISHED, id });
+    const out = await writeText({ ask, model, pack: course.pack, published: course.reading.published, id });
     await deps.count(writtenKey(ask.kind, out.ok)).catch(() => undefined);
     const source = ask.kind === "news" ? { headline: ask.item.headline, link: ask.item.link } : undefined;
     if (!out.ok) return Response.json({ ok: false, reason: out.reason === "gate" ? "refused" : "failed", ...(source ? { source } : {}) });
     // The words the vocabulary knows (tap to translate) and three to five questions, worked out here: the vocabulary stays on the server.
-    const view = machineView(out.text, locale, interest);
+    const view = machineView(out.text, locale, interest, course.reading.wordMeanings);
     return Response.json({ ok: true, text: out.text, label, ...view, ...(interest ? { interest } : {}), ...(source ? { source } : {}) });
   } catch (error) {
     console.error("[heidi/written]", redact(error instanceof Error ? error.message : String(error)));

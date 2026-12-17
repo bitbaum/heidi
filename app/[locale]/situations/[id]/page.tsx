@@ -9,26 +9,25 @@ import { NO_MEMORY } from "@/lib/domain/practice/memory";
 import { EMPTY_MODEL } from "@/lib/domain/practice/model";
 import { planRun } from "@/lib/domain/situations/run";
 import { outlineOf } from "@/lib/domain/situations/scene";
-import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { SCENES } from "@/lib/situations/display";
 import { Scene, leadParts } from "../../_components/shared/scene";
 import { Shell } from "../../_components/shell/page-shell";
 import { BriefFigures } from "../../_components/situations/run/brief-figures";
 import { RunStart } from "../../_components/situations/run/run-start";
 import { MasteryPanel } from "../../_components/mastery/mastery-panel";
 import { topicTitles } from "@/lib/domain/mastery/titles";
+import { defaultCourseData } from "@/lib/course/data";
 
 /** Every scene, in every language, at build time. They change when a pack changes. */
 export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => SCENES.map((scene) => ({ locale, id: scene.id })));
+  return LOCALES.flatMap((locale) => defaultCourseData().scenes.map((scene) => ({ locale, id: scene.id })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: raw, id } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
   if (!words) return pageMetadata(raw, `situations/${id}`, { title: dict.situations.title, noindex: true });
   return pageMetadata(raw, `situations/${id}`, { title: `${words.title} — ${dict.situations.title}`, description: words.scene });

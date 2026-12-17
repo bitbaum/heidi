@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { isFiled } from "@/lib/domain/saved/corrections";
 import { EMPTY } from "@/lib/domain/saved/types";
 import { useBrowserStore } from "@/lib/browser/store";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { savedStore } from "../vocabulary/use-saved";
 
 /**
@@ -23,6 +23,7 @@ import { savedStore } from "../vocabulary/use-saved";
  * to keep, or one the learner has since removed, carries no such label.
  */
 export function AnswerCorrections({ answer, t }: { answer: Answer; t: Dictionary["chat"] }) {
+  const display = useDisplay();
   const saved = useBrowserStore(savedStore) ?? EMPTY;
   const fixes = answer.corrections ?? [];
 
@@ -34,7 +35,7 @@ export function AnswerCorrections({ answer, t }: { answer: Answer; t: Dictionary
           <span className="font-medium text-fg-primary">{t.talk.better}</span>{" "}
           <s className="wrap-anywhere text-fg-muted">{fix.said}</s>{" "}
           <span aria-hidden="true">→</span>{" "}
-          <span lang={DISPLAY.tag} className="wrap-anywhere font-medium text-dialect">
+          <span lang={display.tag} className="wrap-anywhere font-medium text-dialect">
             «{fix.better}»
           </span>
           {isFiled(saved, fix) && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { BuildItem, VerifyItem } from "@/lib/domain/practice/types";
 import { fill } from "@/lib/i18n/fill";
 import { PROMPT_TEXT, Verdict, ignoreKey } from "./chrome";
@@ -18,10 +18,11 @@ import { useMeaning } from "../shared/use-meaning";
  * a shuffled heap with one that does not belong (`TileAnswer`, `tiles.tsx`).
  */
 export function BuildView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const build = item as BuildItem;
   return (
     <>
-      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+      <p lang={display.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={build.prompt} />
       </p>
       <TileAnswer item={item} words={build.words} extra={build.extra} answer={build.answer} reveal={reveal} onAnswer={onAnswer} />
@@ -34,6 +35,7 @@ export function BuildView({ item, reveal, onAnswer }: ExerciseViewProps) {
  * One glance, one tap, the verdict at once. Keys: 1 for right, 2 for not.
  */
 export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const verify = item as VerifyItem;
   const { show } = useMeaning();
@@ -83,10 +85,10 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
   return (
     <>
-      <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+      <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
         «{verify.said}»
       </p>
-      <p lang={DISPLAY.bridgeTag} className="mt-3 flex items-baseline gap-2 text-lg leading-snug text-fg-primary">
+      <p lang={display.bridgeTag} className="mt-3 flex items-baseline gap-2 text-lg leading-snug text-fg-primary">
         <span aria-hidden="true" className="font-heading text-2xl text-fg-muted">
           =
         </span>
@@ -113,7 +115,7 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
       {fixing && (
         <div className="mt-5" data-verify-fix>
           <p className="text-base font-medium text-fg-primary">{t.verifyFix}</p>
-          <div lang={DISPLAY.bridgeTag} className="mt-3 flex flex-wrap gap-2">
+          <div lang={display.bridgeTag} className="mt-3 flex flex-wrap gap-2">
             {claimWords.map((word, i) => {
               const wrong = wrongWords.includes(bare(word));
               const tone =
@@ -142,7 +144,7 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
       )}
 
       {done && !verify.correct && (
-        <p lang={DISPLAY.bridgeTag} className="mt-4 text-base leading-relaxed text-fg-secondary" data-verify-truth>
+        <p lang={display.bridgeTag} className="mt-4 text-base leading-relaxed text-fg-secondary" data-verify-truth>
           {/* The words the claim lacked — a dropped «nicht» most often — in bold. */}
           {fill(t.verifyMeans, { meaning: "\u0000" }).split("\u0000").map((part, i) =>
             i === 0 ? (

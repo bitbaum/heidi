@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { TEST_MINUTES } from "@/lib/domain/practice/mode";
 import { answerOf, explainingTopic, Trace } from "../exercises/chrome";
 import { Explanation } from "../exercises/explanation";
@@ -86,6 +86,7 @@ export function Results({
   /** What the hand-over to a situation is read from. */
   kit: SituationKit;
 }) {
+  const display = useDisplay();
   const { t, grammarT } = useExerciseWords();
   // A test measures; the step after it is to go and meet a situation. Only
   // with none left to offer is the next step the test again.
@@ -145,7 +146,7 @@ export function Results({
               {outcome === "wrong" && chose && (
                 <p className="mt-1 text-base text-fg-secondary">
                   <span className="text-fg-muted">{t.testYourAnswer}: </span>
-                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="line-through">
+                  <span lang={display.tag} dir={display.dir} className="line-through">
                     {chose}
                   </span>
                 </p>
@@ -153,7 +154,7 @@ export function Results({
 
               <p className="mt-1 text-base text-fg-primary">
                 <span className="text-fg-muted">{t.testCorrectAnswer}: </span>
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading font-semibold tracking-display">
+                <span lang={display.tag} dir={display.dir} className="font-heading font-semibold tracking-display">
                   {answerOf(item)}
                 </span>
               </p>

@@ -4,7 +4,8 @@ import { shareable, sharePagesOn } from "../../../lib/domain/share/phrase.ts";
 import { postgresShareStore, type ShareStore } from "../../../lib/domain/share/store.ts";
 import { looksRude } from "../../../lib/domain/exchange/tone.ts";
 import { check } from "../../../lib/variety/check.ts";
-import { VARIETY } from "../../../lib/variety/active.ts";
+import { packOf } from "../../../lib/variety/active.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
 import { allow, sharePublish, tooMany } from "../../../lib/domain/limits.ts";
 import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
@@ -46,11 +47,13 @@ export async function publishShare(request: Request, deps: { store?: ShareStore;
   const verdict = shareable(answer, asked, looksRude);
   if (!verdict.ok) return Response.json({ error: "This answer cannot become a page.", reason: verdict.reason }, { status: 422 });
   // The phrase is checked again by the variety gate, as if nobody had: a
-  // client could send any line in `dialect` with `dialectClean: true`.
-  if (!check(verdict.phrase, VARIETY).ok) return Response.json({ error: "This answer cannot become a page.", reason: "unchecked" }, { status: 422 });
+  // client could send any line in `dialect` with `dialectClean: true`. The
+  // gate is the request's course's, never the deployment's default.
+  const course = routeCourse(request);
+  if (!check(verdict.phrase, packOf(course)).ok) return Response.json({ error: "This answer cannot become a page.", reason: "unchecked" }, { status: 422 });
 
   const meaningLang = answer.localIn && (LOCALES as readonly string[]).includes(answer.localIn.split("-")[0]) ? answer.localIn.split("-")[0] : locale;
-  const page = await store.publish({ phrase: verdict.phrase, meaning: verdict.meaning, meaningLang, locale });
+  const page = await store.publish({ course: course.id, phrase: verdict.phrase, meaning: verdict.meaning, meaningLang, locale });
   return Response.json({ slug: page.slug, path: `/${locale}/sag/${page.slug}` }, { status: 201 });
 }
 

@@ -28,7 +28,7 @@ import { makeChallenge } from "./made";
 import { SoloStart } from "./solo-start";
 import { Disagree } from "./disagree";
 import { SessionLink } from "../session/links";
-import { subjectsScope } from "@/lib/domain/practice/scope";
+import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
 import { subjectOf } from "@/lib/domain/practice/subject";
 import { parseSubjectScope } from "@/lib/domain/play/scope-of";
 
@@ -62,6 +62,12 @@ export function ChallengePlay(props: {
   lt: Dictionary["learning"]["play"];
   /** The challenge's subject key (`all`, `area:care`, `scene:apero`), for «practise on your own» and «Challenge back». */
   subjectKey?: string;
+  /**
+   * «Practise on your own» for this subject, resolved on the server in the
+   * request's course (`scopeOf`): a topic's scenes are the course's fact, so
+   * the browser cannot read them from the key and fell back to everything.
+   */
+  ownScope?: Scope;
   /** To read or to listen first: «Challenge back» makes the same kind. */
   format?: ChallengeFormat;
   micT: Dictionary["chat"];
@@ -85,7 +91,7 @@ export function ChallengePlay(props: {
   );
 }
 
-function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, format = "read", micT, locale, signedInAs, cues, listenT, voiceT, solo = false }: Parameters<typeof ChallengePlay>[0]) {
+function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, ownScope, format = "read", micT, locale, signedInAs, cues, listenT, voiceT, solo = false }: Parameters<typeof ChallengePlay>[0]) {
   // On the board only by choice (G03): private play is marked and shows no rank.
   const device = useBrowserStore(playStore);
   // EXCEPT THE MAKER, ticked by default (owner, 2026-12-16): the challenge is
@@ -222,7 +228,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   // «Keep practising on your own»: a sitting on exactly what was missed (G02),
   // else on the challenge's own subject.
   const missed = [...new Set(result.items.filter((_, i) => !result.answers[i]).map((item) => subjectOf(item)))];
-  const own = missed.length > 0 ? subjectsScope(missed) : parseSubjectScope(subjectKey);
+  const own = missed.length > 0 ? subjectsScope(missed) : (ownScope ?? parseSubjectScope(subjectKey));
   return (
     <div className="flex min-w-0 flex-col gap-8" data-challenge-done>
       <div>

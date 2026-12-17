@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -41,6 +41,7 @@ type RevealItem = Extract<PracticeItem, { kind: "cloze" | "recall" }>;
  * remember, turn it over, say whether you had it.
  */
 export function RevealView({ item, onAnswer, onRecall }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const reveal = item as RevealItem;
   const [shown, setShown] = useState(false);
@@ -81,27 +82,27 @@ export function RevealView({ item, onAnswer, onRecall }: ExerciseViewProps) {
     <>
       {reveal.kind === "cloze" ? (
         <>
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+          <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
             {reveal.prompt}
           </p>
-          <p lang={DISPLAY.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
+          <p lang={display.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
             <Meaning text={reveal.bridge} />
           </p>
           {/* The ANSWER is in the dialect exactly as the prompt above it is, and
               was the one line here that did not say so. */}
           {shown && (
-            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} text-dialect`}>
+            <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} text-dialect`}>
               {reveal.answer}
             </p>
           )}
         </>
       ) : (
         <>
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+          <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
             {reveal.prompt}
           </p>
           {reveal.context && (
-            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-2 max-w-measure wrap-anywhere text-sm italic leading-relaxed text-fg-muted">
+            <p lang={display.tag} dir={display.dir} className="mt-2 max-w-measure wrap-anywhere text-sm italic leading-relaxed text-fg-muted">
               «{reveal.context}»
             </p>
           )}

@@ -1,7 +1,8 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY, withArticle } from "@/lib/variety/display";
+import { withArticle } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useReview } from "./use-review";
 import { Meaning } from "../shared/meaning";
 
@@ -19,6 +20,7 @@ import { Meaning } from "../shared/meaning";
  * with. A number alone would be a score wearing a rule for a hat.
  */
 export function PatternsPanel({ t }: { t: Dictionary["review"] }) {
+  const display = useDisplay();
   const { ready, patterns } = useReview();
 
   /**
@@ -82,15 +84,15 @@ export function PatternsPanel({ t }: { t: Dictionary["review"] }) {
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {words.map((w) => (
                 <li key={w.target} className="text-sm text-fg-secondary">
-                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
-                    {withArticle(w.target)}
+                  <span lang={display.tag} dir={display.dir} className="font-medium text-dialect">
+                    {withArticle(w.target, display)}
                   </span>
                   <span aria-hidden="true" className="px-1.5 text-fg-muted">
                     ·
                   </span>
                   {/* The target was marked and the bridge was not — a
                       bare German text node beside a declared dialect one. */}
-                  <span lang={DISPLAY.bridgeTag}>
+                  <span lang={display.bridgeTag}>
                     <Meaning text={w.bridge} />
                   </span>
                 </li>

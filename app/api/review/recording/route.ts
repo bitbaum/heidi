@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../lib/course/route.ts";
+import { courseData } from "../../../../lib/course/data.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { allow, lineRecording } from "../../../../lib/domain/limits.ts";
@@ -24,6 +25,8 @@ const json = (body: unknown, status: number) => Response.json(body, { status, he
  * kept is `new`: nobody hears it until a person has approved it.
  */
 export async function POST(request: Request) {
+  const course = routeCourse(request);
+  const data = courseData(course.id);
   if (!dbConfigured()) return json({ error: "unavailable" }, 503);
   if (!(await allow(lineRecording, request, "line-recording")).allowed) return json({ error: "slow-down" }, 429);
   // Bounded before and after it is read (`readAudioUpload`): this route takes uploads from people with no account.
@@ -44,7 +47,7 @@ export async function POST(request: Request) {
       origin: form.get("origin"),
       via: form.get("via"),
     },
-    (scene, line) => sceneById(scene)?.phrases[line]?.target,
+    (scene, line) => sceneById(scene, data.scenes)?.phrases[line]?.target,
   );
   if (!input) return json({ error: "invalid" }, 400);
 
@@ -58,7 +61,7 @@ export async function POST(request: Request) {
       await reportServerError("/api/review/recording", full);
       return json({ error: "unavailable" }, 503);
     }
-    const id = await saveRecording(run, ACTIVE_COURSE.id, randomUUID(), reader, input, new Uint8Array(await audio.arrayBuffer()), new Date());
+    const id = await saveRecording(run, course.id, randomUUID(), reader, input, new Uint8Array(await audio.arrayBuffer()), new Date());
     return json({ ok: true, id }, 200);
   } catch (error) {
     console.error("[review] a recording could not be written", error instanceof Error ? error.name : "unknown");
@@ -68,6 +71,7 @@ export async function POST(request: Request) {
 
 /** DELETE /api/review/recording: the reader takes theirs back. `{ reader, scene, line }`. */
 export async function DELETE(request: Request) {
+  const course = routeCourse(request);
   if (!dbConfigured()) return json({ error: "unavailable" }, 503);
   if (!(await allow(lineRecording, request, "line-recording")).allowed) return json({ error: "slow-down" }, 429);
   let body: { reader?: unknown; scene?: unknown; line?: unknown } | null;
@@ -80,7 +84,7 @@ export async function DELETE(request: Request) {
   if (!reader || typeof body?.scene !== "string" || typeof body.line !== "number" || !Number.isInteger(body.line)) return json({ error: "invalid" }, 400);
   try {
     // 200 either way: "it is gone" is true whether or not there was one.
-    await removeRecording(run, ACTIVE_COURSE.id, reader, body.scene, body.line);
+    await removeRecording(run, course.id, reader, body.scene, body.line);
     return json({ ok: true }, 200);
   } catch (error) {
     console.error("[review] a recording could not be removed", error instanceof Error ? error.name : "unknown");

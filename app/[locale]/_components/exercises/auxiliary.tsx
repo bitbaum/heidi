@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -22,6 +22,7 @@ import { PICKED } from "../shared/picked";
  * are meant to be compared, and the comparison is the rule.
  */
 export function AuxiliaryView({ item, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const aux = item as Extract<PracticeItem, { kind: "auxiliary" }>;
 
@@ -43,7 +44,7 @@ export function AuxiliaryView({ item, onAnswer }: ExerciseViewProps) {
       <ol className="mt-4 flex flex-col gap-4">
         {aux.verbs.map((verb, row) => (
           <li key={verb.word} className="min-w-0">
-            <div lang={DISPLAY.tag} dir={DISPLAY.dir} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-dialect">
+            <div lang={display.tag} dir={display.dir} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-dialect">
               {aux.subject && <span>{aux.subject}</span>}
               <span role="group" aria-label={verb.word} className="inline-flex gap-1">
                 {aux.options.map((option, index) => (
@@ -62,9 +63,9 @@ export function AuxiliaryView({ item, onAnswer }: ExerciseViewProps) {
               <span className="font-medium">{verb.participle}</span>
             </div>
             <p className="mt-0.5 text-sm leading-snug text-fg-muted">
-              <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{verb.word}</span>
+              <span lang={display.tag} dir={display.dir}>{verb.word}</span>
               <span aria-hidden="true"> · </span>
-              <span lang={DISPLAY.bridgeTag}>
+              <span lang={display.bridgeTag}>
                 <Meaning text={verb.bridge} />
               </span>
             </p>

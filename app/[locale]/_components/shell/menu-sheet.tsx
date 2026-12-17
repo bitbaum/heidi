@@ -44,6 +44,7 @@ export function MenuSheet({
   aboutCurrent,
   groupLabel,
   onPick,
+  course,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -52,6 +53,8 @@ export function MenuSheet({
   groupLabel: (group: NavGroup) => string;
   /** Closes the sheet when a destination is followed. */
   onPick: () => void;
+  /** «Course: Zurich German», first, when the site teaches more than one (`CourseMenuRow`). */
+  course?: React.ReactNode;
 }) {
   // X01: a child's profile has no adult social heading or route (`lib/domain/social/child.ts`).
   const child = useChildProfile();
@@ -80,6 +83,7 @@ export function MenuSheet({
 
   return (
     <nav aria-label={dict.nav.menu} className="mx-auto w-full max-w-shell px-5 pb-12 pt-4 sm:px-8">
+      {course}
       <SessionLink
         locale={locale}
         scope={practiseScope}

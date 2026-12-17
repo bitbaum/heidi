@@ -9,6 +9,7 @@ import type { ExerciseWords } from "../exercises/words";
 import { SessionFrame } from "../session/frame";
 import { CloseLink } from "../session/links";
 import { mineShown } from "./mine-kit";
+import { useDisplay } from "../course/use-display";
 import type { ShelfRow } from "./reading-kit";
 import { ReadingRun } from "./reading-run";
 
@@ -26,6 +27,7 @@ export function MineRun(props: {
   const ready = useStorageReady();
   const mine = useBrowserStore(mineStore);
   const text = mine?.find((m) => m.id === id);
+  const display = useDisplay();
 
   if (!ready) return <SessionFrame t={props.sessionT} closeHref={props.listHref} />;
   if (!text) {
@@ -38,5 +40,5 @@ export function MineRun(props: {
       </SessionFrame>
     );
   }
-  return <ReadingRun key={text.id} text={mineShown(text, props.t, props.locale)} {...props} />;
+  return <ReadingRun key={text.id} text={mineShown(text, props.t, props.locale, display.tag)} {...props} />;
 }

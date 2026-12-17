@@ -1,26 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { run } from "@/lib/db/run";
 import { requireActor } from "@/lib/domain/actor";
 import { checksOf, type CheckScore } from "@/lib/domain/check/store";
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { blind } from "@/lib/domain/play/questions";
-import { CHECKS } from "@/lib/domain/practice/published";
 import { drillPath } from "@/lib/domain/progress/links";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { CheckRun } from "../../_components/check/check-run";
 import { ListeningRun } from "../../_components/check/listening-run";
-import { LISTENING } from "@/lib/domain/practice/published";
 import { listeningStatus } from "@/lib/domain/check/listening-voices";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +25,7 @@ type Params = { params: Promise<{ locale: string; domain: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   // Sent to a team, not a page to find.
   return pageMetadata(raw, null, { title: dict.progressCheck.eyebrow, description: dict.progressCheck.lead, noindex: true });
 }
@@ -40,11 +37,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * sends is this page: `/de/check/care`.
  */
 export default async function CheckPage({ params }: Params) {
+  const course = await pageCourseData();
   const { locale: raw, domain } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const forms = CHECKS.get(domain);
+  const forms = course.bank.checks.get(domain);
   if (!forms) notFound();
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.progressCheck;
   const sector = dict.situations.domains[domain as keyof typeof dict.situations.domains]?.title ?? domain;
   const practiseHref = drillPath(locale, { key: "module", id: domain });
@@ -70,13 +68,13 @@ export default async function CheckPage({ params }: Params) {
     );
   }
 
-  const all: CheckScore[] = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain).catch(() => new Map<string, CheckScore[]>())).get(who.actorId) ?? [];
+  const all: CheckScore[] = (await checksOf(run, course.course.id, [who.actorId], domain).catch(() => new Map<string, CheckScore[]>())).get(who.actorId) ?? [];
   // The written check's own: a listening score is another measure (`check/store.ts`).
   const mine = all.filter((s) => s.kind === "read");
   const before = mine.find((s) => s.form === "before");
   // The listening check, when this sector has one (`check/listening.ts`): heard only once real voices exist.
-  const listenForms = LISTENING.get(domain);
-  const listening = listenForms ? await listeningStatus(run, ACTIVE_COURSE.id, listenForms).catch(() => null) : null;
+  const listenForms = course.bank.listening.get(domain);
+  const listening = listenForms ? await listeningStatus(run, course.course.id, listenForms).catch(() => null) : null;
   const heard = all.filter((s) => s.kind === "listen");
   const heardNext: CheckForm | null = !heard.some((s) => s.form === "before") ? "before" : !heard.some((s) => s.form === "after") ? "after" : null;
   const after = mine.find((s) => s.form === "after");

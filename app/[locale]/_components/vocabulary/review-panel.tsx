@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY, withArticle } from "@/lib/variety/display";
+import { withArticle } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useGrade, useReview } from "./use-review";
 import { sentenceFor } from "@/lib/domain/saved/context";
 import { Meaning } from "../shared/meaning";
@@ -29,6 +30,7 @@ import { Meaning } from "../shared/meaning";
  * we cannot get wrong.
  */
 export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
+  const display = useDisplay();
   const review = useReview();
   const grade = useGrade();
   const [revealed, setRevealed] = useState(false);
@@ -73,10 +75,10 @@ export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
         {/* The variety's own tag, so a screen reader does not read Zurich
             German with German phonology. */}
         <p
-          lang={DISPLAY.tag} dir={DISPLAY.dir}
+          lang={display.tag} dir={display.dir}
           className="mt-2 font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
         >
-          {withArticle(current.target)}
+          {withArticle(current.target, display)}
         </p>
 
         {/* A SENTENCE THE WORD LIVES IN, and a different one each time where we
@@ -90,14 +92,14 @@ export function ReviewPanel({ t }: { t: Dictionary["review"] }) {
             which is what this showed before examples existed, and to nothing
             at all for a single-word lookup that never had one. */}
         {sentenceFor(current) && (
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-2 text-sm italic leading-relaxed text-fg-muted">
+          <p lang={display.tag} dir={display.dir} className="mt-2 text-sm italic leading-relaxed text-fg-muted">
             «{sentenceFor(current)}»
           </p>
         )}
 
         {revealed ? (
           <div className="mt-5 border-t border-border-subtle pt-4">
-            <p lang={DISPLAY.bridgeTag} className="text-lg leading-snug text-fg-primary">
+            <p lang={display.bridgeTag} className="text-lg leading-snug text-fg-primary">
               <Meaning text={current.bridge} />
             </p>
             <div className="mt-4 flex flex-wrap gap-3">

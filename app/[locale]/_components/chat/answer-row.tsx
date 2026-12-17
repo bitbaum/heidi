@@ -8,7 +8,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 
 /**
  * Everything worth one tap under an answer, as ONE row.
@@ -52,11 +52,12 @@ export function AnswerRow({
   onReply?: (say: string) => void;
   locale?: Locale;
 }) {
+  const display = useDisplay();
   // What to DO with the answer, then what to LEARN from it (`ownRowItems`).
   // Grammar is offered only where the topic has a page: `DISPLAY.grammar`
   // rather than the dictionary, and a test asserts the two agree.
   const grammarHref = (topic: string) =>
-    locale && DISPLAY.grammar.some((known) => known.id === topic) ? `${href(locale, "grammar")}/${topic}` : null;
+    locale && display.grammar.some((known) => known.id === topic) ? `${href(locale, "grammar")}/${topic}` : null;
   const own = ownRowItems(answer.next ?? [], learnMoves(answer), { moves: t.moves, learn: t.learn, tasks: t.tasks }, grammarHref, fill, answer.languages ?? [], answer.actions ?? []);
 
   const replyItems = onReply ? (replies ?? []) : [];

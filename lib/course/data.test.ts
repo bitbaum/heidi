@@ -1,10 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ACTIVE_COURSE } from "./registry.ts";
-import { courseData } from "./data.ts";
-import { DISPLAY } from "../variety/display.ts";
+import { courseData, coursesBuilt } from "./data.ts";
+import { DISPLAY, displayFor } from "../variety/display.ts";
+import { domainsFor, scenesFor } from "../situations/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { resolveCourse } from "./choice.ts";
+import { courseById } from "./registry.ts";
+
+/**
+ * SCALE (A06): a request builds its own course and nothing else, and only
+ * what it reads. First in this file, before any test below reads a bank.
+ */
+test("asking for one course builds that course only, and none of its heavy fields until read", () => {
+  const before = coursesBuilt();
+  const data = courseData("it-ch");
+  assert.deepEqual(coursesBuilt(), [...before.filter((id) => id !== "it-ch"), "it-ch"]);
+  for (const field of ["bank", "runScenes", "pool", "mastery", "reading"] as const) {
+    assert.equal(typeof Object.getOwnPropertyDescriptor(data, field)?.get, "function", `${field} was built before anybody read it`);
+  }
+  void data.bank;
+  assert.equal(Object.getOwnPropertyDescriptor(data, "bank")?.get, undefined, "read once, the bank is kept as a value");
+  assert.equal(courseData("it-ch"), data, "built once, then kept");
+});
+
+test("a page and a client component see the same projection of a course: one object per course", () => {
+  const course = courseById("fr-ch")!;
+  const data = courseData("fr-ch");
+  assert.equal(data.display, displayFor(course));
+  assert.equal(data.domains, domainsFor(course));
+  assert.equal(data.scenes, scenesFor(course));
+  assert.equal(displayFor(courseById(ACTIVE_COURSE.id)!), DISPLAY, "the default course's projection IS the module constant");
+});
 
 test("the default course's data is exactly what the module-level aliases hold", () => {
   const data = courseData(ACTIVE_COURSE.id);

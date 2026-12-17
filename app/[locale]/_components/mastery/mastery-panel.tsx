@@ -7,7 +7,7 @@ import { NO_EVIDENCE } from "@/lib/domain/mastery/evidence";
 import { masteryOf, type Ledger, type Mastery, type Plan } from "@/lib/domain/mastery/mastery";
 import { panelOf, weakWordsShown, type PanelText } from "@/lib/domain/mastery/panel";
 import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useDismiss } from "../shared/use-dismiss";
 import { SessionLink } from "../session/links";
 import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
@@ -64,6 +64,7 @@ export function MasteryPanel({
    */
   mix?: boolean;
 }) {
+  const display = useDisplay();
   const m = useMastery(plan);
   // Before the first answer the panel was a column of zeros, seven grammar
   // topics marked «new» and a count of question kinds not yet at the hardest
@@ -131,7 +132,7 @@ export function MasteryPanel({
           <p className="mb-1 text-sm text-fg-muted">{t.weak}</p>
           {view.weak.words.length > 0 && (
             <p className="mb-0 min-w-0 text-base">
-              <span id={weakId} lang={DISPLAY.tag} className="text-dialect">
+              <span id={weakId} lang={display.tag} className="text-dialect">
                 {weakWordsShown(view.weak, allWeak).join(" · ")}
               </span>
               {view.weak.more && (

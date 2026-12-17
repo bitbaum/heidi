@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import type { DisplayVariety } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { PracticeItem, QuestionItem, QuestionKind } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords, type ExerciseWords } from "./words";
@@ -28,6 +29,7 @@ type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "p
  * missed.
  */
 export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const choice = item as ChoiceItem;
   const [chose, setChose] = useState<number | null>(null);
@@ -109,7 +111,7 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
                 </span>
               )}
               <OptionMark index={index} chose={chose} answer={choice.answer} />
-              <span {...optionLang(choice)}>{optionsAreMeanings(choice) ? <Meaning text={option} /> : option}</span>
+              <span {...optionLang(choice, display)}>{optionsAreMeanings(choice) ? <Meaning text={option} /> : option}</span>
             </button>
           </li>
         ))}
@@ -147,15 +149,16 @@ function optionsAreMeanings(item: ChoiceItem): boolean {
   return "optionsIn" in item && item.optionsIn === "bridge";
 }
 
-function optionLang(item: ChoiceItem): { lang?: string } {
-  if (!("optionsIn" in item)) return { lang: DISPLAY.tag };
-  if (item.optionsIn === "target") return { lang: DISPLAY.tag };
-  if (item.optionsIn === "bridge") return { lang: DISPLAY.bridgeTag };
+function optionLang(item: ChoiceItem, display: DisplayVariety): { lang?: string } {
+  if (!("optionsIn" in item)) return { lang: display.tag };
+  if (item.optionsIn === "target") return { lang: display.tag };
+  if (item.optionsIn === "bridge") return { lang: display.bridgeTag };
   return {};
 }
 
 /** What is being asked, which is the only part the three kinds disagree on. */
 function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) {
+  const display = useDisplay();
   // The options ARE the question for a pair — nothing to print above them.
   if (item.kind === "pair") return null;
 
@@ -178,10 +181,10 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
   if (item.kind === "pick") {
     return (
       <>
-        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+        <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
           {item.prompt}
         </p>
-        <p lang={DISPLAY.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
+        <p lang={display.bridgeTag} className="mt-2 max-w-measure wrap-anywhere text-base leading-relaxed text-fg-secondary">
           <Meaning text={item.bridge} />
         </p>
       </>
@@ -191,13 +194,13 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
   if (item.kind === "article") {
     return (
       <>
-        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} text-dialect`}>
+        <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} text-dialect`}>
           <span aria-hidden="true" className="text-fg-muted">
             ___{" "}
           </span>
           {item.noun}
         </p>
-        <p lang={DISPLAY.bridgeTag} className="mt-1 text-base text-fg-secondary">
+        <p lang={display.bridgeTag} className="mt-1 text-base text-fg-secondary">
           <Meaning text={item.bridge} />
         </p>
       </>
@@ -224,7 +227,7 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
     <>
       <p className={PROMPT_TEXT}>
         {item.subject ? (
-          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-fg-primary">
+          <span lang={display.tag} dir={display.dir} className="text-fg-primary">
             {item.subject}{" "}
           </span>
         ) : (
@@ -235,9 +238,9 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
         </span>
       </p>
       <p className="mt-1 text-base text-fg-secondary">
-        <span lang={DISPLAY.tag} dir={DISPLAY.dir}>{item.word}</span>
+        <span lang={display.tag} dir={display.dir}>{item.word}</span>
         <span aria-hidden="true"> · </span>
-        <span lang={DISPLAY.bridgeTag}>
+        <span lang={display.bridgeTag}>
           <Meaning text={item.bridge} />
         </span>
         {item.subject && (
@@ -262,9 +265,10 @@ function ChoicePrompt({ item, t }: { item: ChoiceItem; t: ExerciseWords["t"] }) 
  * no German: the German would print the answer.
  */
 function QuestionPrompt({ item }: { item: QuestionItem }) {
+  const display = useDisplay();
   if (item.german) {
     return (
-      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
+      <p lang={display.bridgeTag} className={`${PROMPT_TEXT} wrap-anywhere text-fg-primary`}>
         <Meaning text={item.german} />
       </p>
     );
@@ -275,7 +279,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
     const at = item.said.toLowerCase().indexOf(item.focus.toLowerCase());
     if (at >= 0) {
       return (
-        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+        <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
           «{item.said.slice(0, at)}
           <mark className="rounded-sm bg-surface-sunk px-1 text-dialect underline decoration-2 underline-offset-4">
             {item.said.slice(at, at + item.focus.length)}
@@ -287,7 +291,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
   }
 
   return (
-    <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+    <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
       {item.said === item.focus ? `${item.focusArticle ? `${item.focusArticle} ` : ""}${item.said}` : `«${item.said}»`}
     </p>
   );

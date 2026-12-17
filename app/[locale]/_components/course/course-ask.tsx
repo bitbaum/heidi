@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { useStorageReady } from "@/lib/browser/store";
+import { courseAskAllowed } from "@/lib/course/ask";
 import { hasChosen, readChoice, rememberCourse, switchCourse, withPrimary, writeChoice, type CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
 import { ModalSheet } from "../shared/modal-sheet";
@@ -10,22 +12,28 @@ import { ModalSheet } from "../shared/modal-sheet";
  * «Which language do you want to learn?», asked ONCE per device (A06).
  *
  * Drawn by the layout only with `HEIDI_MULTI_COURSE` on and more than one
- * course offered. A device that has ever chosen (`hasChosen`) is never asked
- * again; closing the sheet keeps the course the page is in, and counts as the
- * answer. Another course loads the page again in it (`switchCourse`).
+ * course offered, and opened only on a learning page (`courseAskAllowed`):
+ * never over a sign-up form, a legal page or a shared phrase. A device that
+ * has ever chosen (`hasChosen`) is never asked again; closing the sheet keeps
+ * the course the page is in, and counts as the answer. Another course loads
+ * the page again in it (`switchCourse`).
  */
 export function CourseAsk({
   current,
   courses,
+  signedIn,
   t,
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
+  /** Signed in, the home page is the learner's own and may ask; signed out it is the public home. */
+  signedIn: boolean;
   t: { ask: string; askBody: string; preview: string; close: string };
 }) {
   const ready = useStorageReady();
+  const pathname = usePathname();
   const [answered, setAnswered] = useState(false);
-  if (!ready || answered || courses.length < 2 || hasChosen(window.localStorage)) return null;
+  if (!ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn) || hasChosen(window.localStorage)) return null;
 
   const choose = (course: CourseId) => {
     if (course !== current) return switchCourse(course);

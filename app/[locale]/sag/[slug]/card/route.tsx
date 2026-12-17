@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { OG_IMAGE_COLORS } from "@/lib/config/og-image";
-import { DISPLAY } from "@/lib/variety/display";
-import { sharedPhrase } from "../data";
+import { phraseDisplay, sharedPhrase } from "../data";
 
 const size = { width: 1200, height: 630 };
 
@@ -16,7 +15,8 @@ const size = { width: 1200, height: 630 };
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { slug } = await params;
   const page = await sharedPhrase(slug);
-  if (!page) return new Response(null, { status: 404 });
+  const display = page && phraseDisplay(page);
+  if (!page || !display) return new Response(null, { status: 404 });
   const { phrase, meaning } = page;
   const big = phrase.length > 40 ? 64 : 88;
 
@@ -35,7 +35,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
         }}
       >
         <div style={{ display: "flex", fontSize: 30, letterSpacing: 4, textTransform: "uppercase", color: OG_IMAGE_COLORS.inkMuted }}>
-          {DISPLAY.endonym}
+          {display.endonym}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", fontSize: big, fontWeight: 700, lineHeight: 1.05, color: OG_IMAGE_COLORS.isogloss }}>{phrase}</div>

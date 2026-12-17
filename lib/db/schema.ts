@@ -1013,6 +1013,9 @@ export const sharedPhrases = pgTable(
   "shared_phrases",
   {
     slug: text("slug").primaryKey(),
+    // The course the phrase is in: one phrase page per phrase and course, so a
+    // Zurich German «Merci vilmal» and a French «Merci» never share a key.
+    course: course(),
     phraseKey: text("phrase_key").notNull(),
     phrase: text("phrase").notNull(),
     meaning: text("meaning").notNull(),
@@ -1021,7 +1024,7 @@ export const sharedPhrases = pgTable(
     status: text("status").notNull().default("published"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("shared_phrases_key_idx").on(t.phraseKey)],
+  (t) => [uniqueIndex("shared_phrases_key_idx").on(t.course, t.phraseKey)],
 );
 
 /**

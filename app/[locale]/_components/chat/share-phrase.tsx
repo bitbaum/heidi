@@ -5,7 +5,7 @@ import type { Answer } from "@/lib/domain/chat/types";
 import { shareable } from "@/lib/domain/share/phrase";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { ModalSheet } from "../shared/modal-sheet";
 import { shareTarget } from "./share-target";
 
@@ -36,6 +36,7 @@ export function SharePhrase({
   t: Dictionary["chat"]["share"];
   pages: boolean;
 }) {
+  const display = useDisplay();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "copied" | "failed" | "refused">("idle");
   const [link, setLink] = useState("");
@@ -104,8 +105,8 @@ export function SharePhrase({
             <p className="m-0 text-sm leading-relaxed text-fg-secondary">{t.lead}</p>
             {/* The page as it will be: the variety's name, the phrase, its meaning, the one button. */}
             <div className="rounded-control border border-border-strong bg-surface-raised p-4">
-              <p className="m-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{DISPLAY.endonym}</p>
-              <p lang={DISPLAY.tag} className="m-0 mt-2 wrap-anywhere text-2xl font-semibold leading-tight text-dialect">
+              <p className="m-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{display.endonym}</p>
+              <p lang={display.tag} className="m-0 mt-2 wrap-anywhere text-2xl font-semibold leading-tight text-dialect">
                 {verdict.phrase}
               </p>
               <p className="m-0 mt-2 wrap-anywhere text-base leading-relaxed text-fg-primary">{verdict.meaning}</p>

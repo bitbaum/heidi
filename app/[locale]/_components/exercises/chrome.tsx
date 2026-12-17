@@ -10,7 +10,7 @@ import { wholeLineOf } from "@/lib/domain/practice/explanation";
 import { DEFAULT_MOVE_ON, moveOnMs } from "@/lib/domain/practice/move-on";
 import { moveOnStore } from "@/lib/browser/move-on-store";
 import { useBrowserStore } from "@/lib/browser/store";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { Meaning } from "../shared/meaning";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Explanation } from "./explanation";
@@ -284,6 +284,7 @@ export function Verdict({
   mine?: string;
   onNext: () => void;
 }) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   /*
     THE ANSWER IS ON SCREEN, RIGHT OR WRONG.
@@ -303,10 +304,10 @@ export function Verdict({
       <div ref={region} data-feedback>
         {whole && (
           <div className="mt-5">
-            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+            <p lang={display.tag} dir={display.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
               «{whole.target}»
             </p>
-            <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-relaxed text-fg-secondary">
+            <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-relaxed text-fg-secondary">
               <Meaning text={whole.bridge} optional />
             </p>
           </div>
@@ -315,10 +316,10 @@ export function Verdict({
             taught variety and then the reader's meaning: «du gaasch · you go». */}
         {(item.kind === "form" || item.kind === "article") && (
           <div className="mt-5" data-answer-line>
-            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+            <p lang={display.tag} dir={display.dir} className="mb-0 font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
               {answerOf(item)}
             </p>
-            <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">
+            <p lang={display.bridgeTag} className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">
               <Meaning text={item.bridge} />
               {item.kind === "form" && (
                 <>

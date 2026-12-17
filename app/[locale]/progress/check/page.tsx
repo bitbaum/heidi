@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { drawProbe } from "@/lib/domain/mastery/retention";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
@@ -16,12 +14,13 @@ import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { RetentionCheck } from "../../_components/knowledge/retention-check";
 import { MeaningGate } from "../../_components/shared/meaning";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const t = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE).learning.retention;
+  const t = (await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE)).learning.retention;
   return pageMetadata(raw, null, { title: t.checkTitle, description: t.lead, noindex: true });
 }
 
@@ -33,15 +32,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * whose meanings are glossed, as in a sitting.
  */
 export default async function RetentionCheckPage({ params, searchParams }: Props) {
+  const course = await pageCourseData();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.learning.retention;
   const scope = parseScope(await searchParams);
   const rested = scope.kind === "subjects" ? subjectsIn(scope.id) : [];
 
-  const language = learnerLanguage(locale, glossLocales(ACTIVE_COURSE.id));
-  const glosses = language ? await loadGlosses(ACTIVE_COURSE.id, language).catch(() => null) : null;
+  const language = learnerLanguage(locale, glossLocales(course.course.id));
+  const glosses = language ? await loadGlosses(course.course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
   const pool = rested.length > 0 ? glossedOnly(itemsFor(sittingPool(scope), "mixed", "test"), glossary) : [];
   const items = drawProbe(pool, rested);

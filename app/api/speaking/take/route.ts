@@ -3,7 +3,8 @@ import { allow, allowToday, dailyLimitReached, speakingTake, tooMany } from "@/l
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
 import { metered } from "../../../../lib/domain/spend/gate.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
-import { SCENES } from "@/lib/situations/display";
+import { courseData } from "@/lib/course/data";
+import { routeCourse } from "@/lib/course/route";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,8 @@ export async function POST(request: Request) {
     return Response.json(NO_JUDGEMENT);
   }
 
-  const take = readTakeRequest(body, SCENES);
+  // A take is judged against the line of the request's course (A06).
+  const take = readTakeRequest(body, courseData(routeCourse(request).id).scenes);
   if (!take) return Response.json(NO_JUDGEMENT);
 
   // The day's allowance, shared with the chat (`allowToday`): a judgement is

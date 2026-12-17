@@ -3,7 +3,6 @@ import { fill } from "@/lib/i18n/fill";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth, authEnabled, signIn } from "@/lib/auth";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
@@ -16,7 +15,6 @@ import type { ChatMessage } from "@/lib/domain/chat/types";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { GroupChat } from "../../_components/groups/group-chat";
 import { InvitePanel } from "../../_components/groups/invite-panel";
-import { DOMAINS, SCENES } from "@/lib/situations/display";
 import { isSharing } from "@/lib/domain/teams/store";
 import { ShareToggle } from "../../_components/groups/share-toggle";
 import { TeamPanel } from "../../_components/groups/team-panel";
@@ -25,12 +23,13 @@ import { SITE_URL } from "@/lib/config/site";
 import { BOARD_ROWS, groupWeek } from "@/lib/domain/groups/play";
 import { subjectLabel } from "../../play/subjects";
 import { GroupSafety } from "../../_components/groups/group-safety";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   // A private room is not a page for a search engine, and a sitemap that
   // advertised it would contradict this.
   return pageMetadata(raw, null, { title: dict.groups.title });
@@ -64,10 +63,11 @@ export default async function GroupPage({
   params: Promise<{ locale: string; id: string }>;
   searchParams: Promise<{ play?: string }>;
 }) {
+  const course = await pageCourseData();
   const { locale: raw, id } = await params;
   const limited = (await searchParams).play === "limit";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.groups;
 
   if (!dbConfigured() || !authEnabled) {
@@ -171,7 +171,7 @@ export default async function GroupPage({
     .filter((m) => !m.leftAt)
     .map((m) => ({ actorId: m.actorId, displayName: m.displayName }));
 
-  const focusScenes = group.focus ? (DOMAINS.find((d) => d.id === group.focus)?.scenes ?? []) : [];
+  const focusScenes = group.focus ? (course.domains.find((d) => d.id === group.focus)?.scenes ?? []) : [];
   const first = focusScenes[0];
   const firstTitle = first ? (dict.situations.scenes[first.id as keyof typeof dict.situations.scenes]?.title ?? first.id) : "";
   const focusTitle = group.focus ? dict.situations.domains[group.focus as keyof typeof dict.situations.domains]?.title : undefined;
@@ -297,9 +297,9 @@ export default async function GroupPage({
             groupId={group.id}
             locale={locale}
             t={dict.team}
-            domains={DOMAINS.map((d) => [d.id, dict.situations.domains[d.id as keyof typeof dict.situations.domains]?.title ?? d.id] as const)}
+            domains={course.domains.map((d) => [d.id, dict.situations.domains[d.id as keyof typeof dict.situations.domains]?.title ?? d.id] as const)}
             scenes={Object.fromEntries(
-              SCENES.map((s) => [s.id, dict.situations.scenes[s.id as keyof typeof dict.situations.scenes]?.title ?? s.id]),
+              course.scenes.map((s) => [s.id, dict.situations.scenes[s.id as keyof typeof dict.situations.scenes]?.title ?? s.id]),
             )}
           />
         </Section>

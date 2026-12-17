@@ -3,7 +3,7 @@
 import type { Answer } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import { suggestionLabel } from "@/lib/domain/chat/moves";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { Copy } from "./copy-button";
 import { Speak } from "./speak-button";
 
@@ -27,6 +27,7 @@ export function AnswerSuggestions({
   /** The reader is on the variety's own site and reads a dialect line directly: its translation is noise. */
   readsVariety: boolean;
 }) {
+  const display = useDisplay();
   if (a.suggestions.length === 0) return null;
   return (
     <div className="mt-3 border-t border-border-subtle pt-3" data-fc-avoid>
@@ -71,7 +72,7 @@ export function AnswerSuggestions({
                  not implement it: it set the COLOUR conditionally and the
                  language never, so a dialect line was coloured as dialect
                  and still read aloud as the page's language. */
-              {...(s.variety === "bridge" ? { lang: DISPLAY.bridgeTag } : { lang: DISPLAY.tag })}
+              {...(s.variety === "bridge" ? { lang: display.bridgeTag } : { lang: display.tag })}
               className={`mt-0.5 text-base leading-relaxed ${
                 s.variety === "bridge" ? "text-fg-primary" : "text-dialect"
               }`}

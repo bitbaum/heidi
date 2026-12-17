@@ -1,5 +1,6 @@
 import { run } from "../../../../lib/db/run.ts";
-import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../lib/course/route.ts";
+import { courseData } from "../../../../lib/course/data.ts";
 import { callerIsOwner, notFound } from "../../../../lib/domain/owner/session.ts";
 import { allReviews } from "../../../../lib/domain/review/lines.ts";
 import { sceneById } from "../../../../lib/situations/display.ts";
@@ -13,13 +14,15 @@ export const dynamic = "force-dynamic";
  *
  * Owner only, 404 for anybody else, JSON like `/api/owner/numbers`.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const course = routeCourse(request);
+  const data = courseData(course.id);
   if (!(await callerIsOwner())) return notFound();
   try {
-    const { readers, lines } = await allReviews(run, ACTIVE_COURSE.id);
+    const { readers, lines } = await allReviews(run, course.id);
     const body = {
       readers,
-      lines: lines.map((entry) => ({ ...entry, now: sceneById(entry.scene)?.phrases[entry.line]?.target ?? null })),
+      lines: lines.map((entry) => ({ ...entry, now: sceneById(entry.scene, data.scenes)?.phrases[entry.line]?.target ?? null })),
     };
     return Response.json(body, { headers: { "cache-control": "no-store" } });
   } catch (error) {

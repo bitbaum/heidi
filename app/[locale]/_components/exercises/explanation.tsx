@@ -5,7 +5,7 @@ import { href } from "@/lib/i18n/routes";
 import { wordPath } from "@/lib/domain/practice/slug";
 import { fill } from "@/lib/i18n/fill";
 import { askHeidi } from "@/lib/browser/ask";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { LessonId, PracticeItem } from "@/lib/domain/practice/types";
 import { explanationFor } from "@/lib/domain/practice/explanation";
 import { answerOf, questionOf } from "@/lib/domain/practice/answer";
@@ -65,6 +65,7 @@ export function Explanation({
   /** In a long review list: folded behind one control instead of expanded. */
   compact?: boolean;
 }) {
+  const display = useDisplay();
   const { t, grammarT, situationsT, vocabularyT, learnT, notRightT, locale } = useExerciseWords();
   const e = explanationFor(item);
   const x = t.explain;
@@ -103,8 +104,8 @@ export function Explanation({
           {e.listen && (
             <p className="text-sm leading-relaxed">
               <span className="text-fg-muted">{x.listenTitle}: </span>
-              <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">«{e.listen.word}»</span>{" "}
-              <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+              <span lang={display.tag} dir={display.dir} className="font-medium text-dialect">«{e.listen.word}»</span>{" "}
+              <span lang={display.bridgeTag} className="text-fg-secondary">
                 = <Meaning text={e.listen.means} />
               </span>
             </p>
@@ -129,9 +130,9 @@ export function Explanation({
                   <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                     {group.lines.map((line) => (
                       <li key={line.target} className="text-sm leading-snug">
-                        <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">«{line.target}»</span>
+                        <span lang={display.tag} dir={display.dir} className="text-dialect">«{line.target}»</span>
                         {meanings && (
-                          <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                          <span lang={display.bridgeTag} className="text-fg-secondary">
                             {" — "}
                             <Meaning text={line.bridge} optional />
                           </span>
@@ -176,12 +177,12 @@ export function Explanation({
       {e.word && (
         <Part title={x.wordTitle}>
           <p className="text-sm">
-            <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
+            <span lang={display.tag} dir={display.dir} className="font-medium text-dialect">
               {e.word.article ? `${e.word.article} ` : ""}
               {e.word.target}
             </span>
             {meanings && (
-              <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+              <span lang={display.bridgeTag} className="text-fg-secondary">
                 {" — "}
                 <Meaning text={e.word.bridge} />
               </span>
@@ -190,7 +191,7 @@ export function Explanation({
           {/* A false friend of Standard German: only for a reader with German on the screen. */}
           {meanings && e.word.mistakenFor && (
             <ForBridgeReaders>
-              <p lang={DISPLAY.bridgeTag} className="mt-1 text-sm text-fg-muted">
+              <p lang={display.bridgeTag} className="mt-1 text-sm text-fg-muted">
                 {fill(vocabularyT.mistakenForLabel, { assumed: e.word.mistakenFor })}
               </p>
             </ForBridgeReaders>
@@ -198,15 +199,15 @@ export function Explanation({
           {/* No side language on a drill screen: Zurich German and the reader's own, nothing else (DHE-21). */}
           {/* Said once: with a lesson above it is under the lesson's sentence. */}
           {e.word.forms && e.word.forms.length > 0 && (
-            <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-1 text-sm text-fg-secondary">
+            <p lang={display.tag} dir={display.dir} className="mt-1 text-sm text-fg-secondary">
               {e.word.forms.map((f) => f.target).join(" · ")}
             </p>
           )}
           {e.word.example && (
             <p className="mt-1 text-sm leading-relaxed">
-              <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">«{e.word.example.target}»</span>{" "}
+              <span lang={display.tag} dir={display.dir} className="text-dialect">«{e.word.example.target}»</span>{" "}
               {meanings && (
-                <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
+                <span lang={display.bridgeTag} className="text-fg-muted">
                   <Meaning text={e.word.example.bridge} optional />
                 </span>
               )}
@@ -380,12 +381,13 @@ function Links({ children }: { children: React.ReactNode }) {
 }
 
 function Line({ phrase, quiet = false }: { phrase: DisplayPhrase; quiet?: boolean }) {
+  const display = useDisplay();
   return (
     <li className={quiet ? "opacity-70" : ""}>
-      <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`text-sm leading-snug ${quiet ? "text-fg-secondary" : "font-medium text-dialect"}`}>
+      <p lang={display.tag} dir={display.dir} className={`text-sm leading-snug ${quiet ? "text-fg-secondary" : "font-medium text-dialect"}`}>
         {phrase.target}
       </p>
-      <p lang={DISPLAY.bridgeTag} className="text-sm leading-snug text-fg-muted">
+      <p lang={display.bridgeTag} className="text-sm leading-snug text-fg-muted">
         <Meaning text={phrase.bridge} optional />
       </p>
     </li>

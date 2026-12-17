@@ -9,8 +9,7 @@ import { testable } from "@/lib/domain/practice/mode";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import type { Locale } from "@/lib/i18n/locales";
 import { GuidedPath } from "./guided-path";
-import { sceneLookup } from "@/lib/domain/warmup/run";
-import { WARMUP_ITEMS } from "../../warmup/items";
+import { warmupScenes } from "../../warmup/items";
 import { sameSkillAs } from "@/lib/situations/skills";
 
 export async function GuidedPathSection({ locale, titles, compact }: {
@@ -26,7 +25,7 @@ export async function GuidedPathSection({ locale, titles, compact }: {
   const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
   const dictionary = await pageDictionary(locale);
   const pair = { t: dictionary.stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
-  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes()} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
+  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
 }
 
 /**
@@ -40,12 +39,6 @@ function pathSkills(guided: Guided, titles: Readonly<Record<string, { title: str
     id,
     entries.map(({ skill, scenes }) => ({ skill, titles: scenes.slice(0, 2).map((scene) => titles[scene]?.title ?? scene) })),
   ]));
-}
-
-/** Which scene each warm-up line comes from: the one small map the warm-up's portrait is read with. */
-function warmupScenes(): Record<string, string> {
-  const sceneOf = sceneLookup(WARMUP_ITEMS);
-  return Object.fromEntries(WARMUP_ITEMS.flatMap((item) => (sceneOf(item.id) ? [[item.id, sceneOf(item.id)!]] : [])));
 }
 
 export function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>, data: CourseData) {

@@ -129,7 +129,7 @@ export const gsw: Dictionary = {
 
   footer: {
     tagline: "Schwiizerdütsch verstaa, und dänn mitrede.",
-    place: "Kanton Züri, Schwiiz",
+    place: "Schwiiz",
     builtOn: "Gmacht i de Schwiiz.",
     sections: "Siite",
     projectTitle: "Projekt",
@@ -1251,7 +1251,7 @@ export const gsw: Dictionary = {
       target: "E Stimm, wo {varietyIn} vorliist.",
       swissStandard: "Schwiizer Hochdütsch-Stimm — nöd {variety}.",
       german: "E Stimm us Dütschland. Din Apparat hät kei schwiizerischi.",
-      none: "Dä Apparat hät gar kei dütschi Stimm. D Heidi seit lieber nüt, als dass si Dütsch mit eme änglische Muul list.",
+      none: "Dä Apparat hät kei Stimm, wo {variety} läse chan. D Heidi seit lieber nüt, als dass si s mit eme änglische Muul list.",
     },
     dialectCaveat:
       "E Maschine list Mundart-Schrift mit ere Hochdütsch-Stimm. Guet, zum s Wort im Satz finde — nie, zum d Uussprach übernäh.",
@@ -3210,7 +3210,7 @@ export const gsw: Dictionary = {
     practiseLabel: "Meh Bispil",
     practiseSay: "Gäbed mer zwei Sätz zum Üebe vo «{word}» — und fraged mi dänn eine ab.",
     title: "Grammatik",
-    lead: "Was Züridütsch schwer verständlich macht für öpper, wo scho Dütsch liest — zerscht das, wo en Satz ganz dra scheiteret, dänn das, wo du zwar verstaasch, aber nie sälber sege würdisch.",
+    lead: "Was {variety} schwer verständlich macht — zerscht das, wo en Satz ganz dra scheiteret, dänn das, wo du zwar verstaasch, aber nie sälber sege würdisch.",
     ruleLabel: "D Regle",
     watchLabel: "Wo's hakt",
     bands: {
@@ -5459,7 +5459,7 @@ export const gsw: Dictionary = {
     },
     written: {
       title: "Dini Theme",
-      lead: "D Wörter vom Kurs zu dem, wo dich interessiert, und wänn du wotsch en churze Täxt uf Züridütsch: zu dim Thema oder zu de Nachricht vom Tag. D Heidi schriibt en erscht, wänn du drucksch, und jede Satz gaht dur di gliich Prüefig wie d Sätz vom Kurs.",
+      lead: "D Wörter vom Kurs zu dem, wo dich interessiert, und wänn du wotsch en churze Täxt {varietyIn}: zu dim Thema oder zu de Nachricht vom Tag. D Heidi schriibt en erscht, wänn du drucksch, und jede Satz gaht dur di gliich Prüefig wie d Sätz vom Kurs.",
       choose: "Über was?",
       write: "En Täxt dezue schriibe lah",
       news: "D Nachricht vom Tag verzelle",
@@ -5475,9 +5475,9 @@ export const gsw: Dictionary = {
       practise: "Die Wörter üebe",
       readIt: { one: "Läse, mit {n} Frag", few: "Läse, mit {n} Frage", many: "Läse, mit {n} Frage", other: "Läse, mit {n} Frage" },
     },
-    title: "Züridütsch läse",
-    lead: "Churzi Text, wo nüt mischled. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
-    note: "Züridütsch hät kei amtlichi Rächtschriibig, und im Netz staht vill durenand. Drum prüeft d Heidi jede Text Satz für Satz mit ere feschte Regle: kei hochdütschi Wortforme, kei Forme vo andere Dialäkt, und ei einzigi Schriibwiis. D Regle fangt nur, was si kännt. Bis jetzt hät niemer, wo Züridütsch redt, die Text für d Heidi gläse.",
+    title: "{Variety} läse",
+    lead: "Churzi Täxt {varietyIn}. Di eifachste zerscht, zu jedem es paar Frage.",
+    note: "D Heidi prüeft jede Text Satz für Satz mit de feschte Regle vom Kurs, bevor er da staht. D Regle fanged nur, was si känned.",
     listTitle: "D Text, di liechtischte zerscht",
     facts: "{words} Wörter · {minutes} Min.",
     state: {
@@ -5532,16 +5532,16 @@ export const gsw: Dictionary = {
       licence: "Lizänz {licence}",
       excerpt: "Uuszug: Sätz dezwüsched sind wegglah, keini isch gänderet.",
       verbatim: "Unveränderet übernah.",
-      unreviewed: "Bis jetzt hät niemer, wo Züridütsch redt, de Text für d Heidi gläse.",
+      unreviewed: "Bis jetzt hät niemer, wo {variety} redt, de Text für d Heidi gläse.",
     },
     ending: {
       kicker: "Gläse",
       score: "{right} vo {of} Frage richtig",
       words: {
-        one: "{n} Wort Züridütsch gläse.",
-        few: "{n} Wörter Züridütsch gläse.",
-        many: "{n} Wörter Züridütsch gläse.",
-        other: "{n} Wörter Züridütsch gläse.",
+        one: "{n} Wort {variety} gläse.",
+        few: "{n} Wörter {variety} gläse.",
+        many: "{n} Wörter {variety} gläse.",
+        other: "{n} Wörter {variety} gläse.",
       },
       comeBack: {
         one: "De Text chunt i {n} Tag wider.",

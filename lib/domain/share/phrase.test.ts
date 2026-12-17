@@ -97,10 +97,14 @@ describe("the pages in Postgres", () => {
 
   test("the same phrase twice is one page; a taken-down page is not served; no column could hold a person", async () => {
     const store = postgresShareStore(run);
-    const a = await store.publish({ phrase: "Guete Morge!", meaning: "Good morning", meaningLang: "en", locale: "en" });
-    const b = await store.publish({ phrase: "guete morge", meaning: "Guten Morgen", meaningLang: "de", locale: "de" });
+    const a = await store.publish({ course: "gsw-zh", phrase: "Guete Morge!", meaning: "Good morning", meaningLang: "en", locale: "en" });
+    const b = await store.publish({ course: "gsw-zh", phrase: "guete morge", meaning: "Guten Morgen", meaningLang: "de", locale: "de" });
     assert.equal(a.slug, "guete-morge");
     assert.equal(b.slug, a.slug);
+    // Another course's phrase with the same letters is its own page.
+    const other = await store.publish({ course: "de-ch", phrase: "Guete Morge!", meaning: "x", meaningLang: "en", locale: "en" });
+    assert.notEqual(other.slug, a.slug);
+    assert.equal(other.course, "de-ch");
     assert.equal((await store.get("guete-morge"))?.meaning, "Good morning");
     await run(`update shared_phrases set status = 'removed' where slug = $1`, ["guete-morge"]);
     assert.equal(await store.get("guete-morge"), null);
