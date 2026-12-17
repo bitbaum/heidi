@@ -3440,7 +3440,6 @@ export const ru: Dictionary = {
     passedMark: "Сдано",
     start: "Начать урок",
     skipWarmup: "Пропустить",
-    practiceHereLead: "Теперь потренируй прочитанное: после каждого вопроса видно, почему ответ такой.",
     failedRead: "{score} из {total}. Нужно {pass}: прочитай урок ещё раз и пройди тест заново.",
     readAgain: "Прочитать ещё раз",
     reviewTitle: "Твои ответы с объяснениями",
@@ -3453,6 +3452,9 @@ export const ru: Dictionary = {
     other: "В других местах",
     source: "Источник",
     open: "Открыть урок",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Теперь несколько вопросов: как это пишут здесь?",
+    noTest: "Для настоящего теста в этом уроке пока мало вопросов. Урок засчитывается, когда ты ответишь на эти.",
     lessons: {
       "writing-forms": "ss, числа, франки, время, даты и письма",
       "writing-transport": "Слова дороги и поезда",

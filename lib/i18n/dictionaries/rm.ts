@@ -3447,7 +3447,6 @@ export const rm: Dictionary = {
     passedMark: "Reussì",
     start: "Cumenzar la lecziun",
     skipWarmup: "Sursiglir",
-    practiceHereLead: "Ussa exercitescha quai che ti has legì: suenter mintga dumonda vesas ti pertge.",
     failedRead: "{score} da {total}. I dovra {pass}: legia anc ina giada la lecziun e fa lura il test da nov.",
     readAgain: "Leger anc ina giada",
     reviewTitle: "Tias respostas, cun l’explicaziun",
@@ -3460,6 +3459,9 @@ export const rm: Dictionary = {
     other: "Autrò",
     source: "Funtauna",
     open: "Avrir la lecziun",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Ussa in pèr dumondas: co vegn quai scrit qua?",
+    noTest: "Questa lecziun ha anc memia paucas dumondas per in test. Sche ti respundas a questas, è ella terminada.",
     lessons: {
       "writing-forms": "ss, dumbers, francs, uras, datas e brevs",
       "writing-transport": "Pleds sin via e en il tren",

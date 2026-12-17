@@ -49,7 +49,8 @@ export default async function WritingLessonPage({ params }: { params: Promise<{ 
       readLead={t.readLead}
       lessonHref={`${href(locale, "lessons")}/writing/{id}`}
       pathHref={`${href(locale, "lessons")}/writing`}
-      t={dict.lesson}
+      // A writing lesson has no situation to practise: its own words for the practice step.
+      t={{ ...dict.lesson, practiceLead: t.practiceLead, noTest: t.noTest }}
       sessionT={dict.session}
       words={exerciseWords(dict, locale)}
     />

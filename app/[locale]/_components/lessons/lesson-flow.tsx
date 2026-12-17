@@ -135,7 +135,7 @@ export function LessonFlow({
       : step === "test"
         ? { items: draw.test, kind: "measured", lead: fill(t.testLead, { n: String(draw.test.length), pass: String(need) }), done: () => setStep("result") }
         : step === "practice" && !runHref
-          ? { items: draw.rest.slice(0, PRACTICE_HERE), kind: "taught", lead: t.practiceHereLead, done: finishPractice, skip: { label: hasTest ? t.toTest : t.complete, to: finishPractice } }
+          ? { items: draw.rest.slice(0, PRACTICE_HERE), kind: "taught", lead: hasTest ? t.practiceLead : `${t.practiceLead} ${t.noTest}`, done: finishPractice, skip: { label: hasTest ? t.toTest : t.complete, to: finishPractice } }
           : null;
 
   if (asking) {

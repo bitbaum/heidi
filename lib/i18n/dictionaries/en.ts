@@ -3433,7 +3433,6 @@ export const en: Dictionary = {
     passedMark: "Passed",
     start: "Start the lesson",
     skipWarmup: "Skip",
-    practiceHereLead: "Now practise what you just read: after each question you see why.",
     failedRead: "{score} of {total}. {pass} pass: read the lesson again, then retake the test.",
     readAgain: "Read it again",
     reviewTitle: "Your answers, explained",
@@ -3446,6 +3445,9 @@ export const en: Dictionary = {
     other: "Elsewhere",
     source: "Source",
     open: "Open the lesson",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Now a few questions: how is it written here?",
+    noTest: "This lesson has too few fair questions for a test yet. Answering these completes it.",
     lessons: {
       "writing-forms": "ss, numbers, francs, times, dates and letters",
       "writing-transport": "Words on the road and on the train",
