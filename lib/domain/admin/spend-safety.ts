@@ -19,7 +19,8 @@ import { stripeKeyMode } from "../../config/payments.ts";
  *     `passFreeProviders`) are free providers read through other names: they
  *     are NOT behind the paid switches, so they cost money exactly when that
  *     account is on a paid plan.
- *   - dictation (Groq) and mail (Resend) are not marked paid: whether they
+ *   - Groq (the free chat chain, dictation, the speech recogniser, all on
+ *     `GROQ_API_KEY`) and mail (Resend) are not marked paid: whether they
  *     cost anything is the provider account's plan, which no setting shows.
  *   - a reader's own key bills the reader.
  *   - Stripe takes its fee out of money received; a test key moves no money.
@@ -27,7 +28,7 @@ import { stripeKeyMode } from "../../config/payments.ts";
 
 type Env = Record<string, string | undefined>;
 
-export type SpendPathId = "models" | "fallback" | "pass-route" | "voice" | "dictation" | "mail" | "own-key" | "stripe";
+export type SpendPathId = "models" | "fallback" | "pass-route" | "voice" | "groq" | "mail" | "own-key" | "stripe";
 
 /**
  *   blocked   cannot cost anything today: a switch or a missing setting stops it
@@ -93,7 +94,7 @@ export function spendSafety(env: Env): SpendSafety {
     { id: "fallback", verdict: paid(["HEIDI_FALLBACK_MODELS"], key), switches: [sw(env, "HEIDI_FALLBACK_MODELS"), key, ...gate] },
     { id: "pass-route", verdict: passKeys.length ? "account" : "blocked", switches: passSwitches },
     { id: "voice", verdict: paidOk && gemini.on ? "capped" : "blocked", switches: [gemini, ...gate] },
-    { id: "dictation", verdict: has(env, "GROQ_API_KEY") ? "account" : "blocked", switches: [sw(env, "GROQ_API_KEY")] },
+    { id: "groq", verdict: has(env, "GROQ_API_KEY") ? "account" : "blocked", switches: [sw(env, "GROQ_API_KEY")] },
     { id: "mail", verdict: has(env, "RESEND_API_KEY") ? "account" : "blocked", switches: [sw(env, "RESEND_API_KEY")] },
     { id: "own-key", verdict: "never", switches: [] },
     {
