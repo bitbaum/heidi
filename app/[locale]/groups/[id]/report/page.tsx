@@ -46,7 +46,7 @@ export default async function TeamReport({ params }: Params) {
   const domain = course.domains.find((d) => d.id === group.focus);
   const sceneTitle = (scene: string) => dict.situations.scenes[scene as keyof typeof dict.situations.scenes]?.title ?? scene;
 
-  const inputs = await teamInputs(group.id, who.actorId);
+  const inputs = await teamInputs(group.id, who.actorId, course.course.id);
   const rows = domain ? teamOverview(inputs, domain.scenes.map((s) => s.id), askableLines(course.bank.items), domain.id) : [];
   const shared = rows.filter((r) => r.state === "shared").length;
   const table = teamScenes(rows);

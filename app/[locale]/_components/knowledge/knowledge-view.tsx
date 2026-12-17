@@ -19,7 +19,7 @@ import { useKnowledge } from "./use-knowledge";
  */
 export function KnowledgeView({ kit, situations, next = true }: {
   kit: KnowledgeKit;
-  situations: Pick<SituationKit, "outlines" | "warmupScenes">;
+  situations: Pick<SituationKit, "outlines" | "warmupScenes" | "warmupLadder">;
   /** False where the page shows the one next action (`NextActionSection`) above: two next steps from two selectors disagreed. */
   next?: boolean;
 }) {

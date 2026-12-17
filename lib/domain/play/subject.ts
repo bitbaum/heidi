@@ -1,12 +1,10 @@
-import { DOMAINS } from "../../situations/display.ts";
-import { ASKED_ITEMS, PACK_ITEMS } from "../practice/published.ts";
-import { DEFAULT_POOL, type Pool } from "../practice/pool.ts";
+import type { DisplayDomain } from "../../situations/display.ts";
+import type { Pool } from "../practice/pool.ts";
 import { ALL, type Scope } from "../practice/scope.ts";
 import type { PracticeItem } from "../practice/types.ts";
 import { isPlayable, type PlayItem } from "./questions.ts";
 import { INTERESTS, type Interest } from "../../listening/interests.ts";
-import { ACTIVE_COURSE } from "../../course/registry.ts";
-import { courseData, type CourseData } from "../../course/data.ts";
+import type { CourseData } from "../../course/data.ts";
 import { fieldsFor } from "../../variety/fields.ts";
 import { MAX_SCOPE_WORDS } from "../practice/scope.ts";
 
@@ -20,19 +18,32 @@ import { MAX_SCOPE_WORDS } from "../practice/scope.ts";
  * Stored as one short string — `all`, `area:care`, `scene:apero` — because
  * it is a column, and a URL parameter on the way in.
  *
+ * EVERY FUNCTION HERE IS GIVEN ITS COURSE (A06): a challenge made in one
+ * course is about that course's situations and asks that course's questions,
+ * whatever course the deployment was built for. The page or route hands in
+ * the request's course (`pageCourseData`, `routeCourse`); a stored challenge
+ * or round is read in the course it names (`play/service.ts`).
+ *
  * SERVER-SIDE ONLY: it reads the packs.
  */
 export type Subject = { kind: "all" } | { kind: "area"; id: string } | { kind: "scene"; id: string } | { kind: "topic"; id: Interest };
 
 export const EVERYTHING: Subject = { kind: "all" };
 
+/**
+ * What a game reads of its course: the situations a subject names, the bank
+ * and pools its questions come from, the interest fields a topic is. All of
+ * it is `CourseData`'s, so a page hands in `pageCourseData()` as it is.
+ */
+export type PlayCourse = Pick<CourseData, "pack" | "domains" | "bank" | "pool">;
+
 /** The subject a string names, or null for one this course does not have. */
-export function parseSubject(raw: unknown): Subject | null {
+export function parseSubject(raw: unknown, domains: readonly DisplayDomain[]): Subject | null {
   if (raw === undefined || raw === null || raw === "" || raw === "all") return EVERYTHING;
   if (typeof raw !== "string") return null;
   const [kind, id] = raw.split(":", 2);
-  if (kind === "area" && DOMAINS.some((d) => d.id === id)) return { kind: "area", id: id! };
-  if (kind === "scene" && DOMAINS.some((d) => d.scenes.some((s) => s.id === id))) return { kind: "scene", id: id! };
+  if (kind === "area" && domains.some((d) => d.id === id)) return { kind: "area", id: id! };
+  if (kind === "scene" && domains.some((d) => d.scenes.some((s) => s.id === id))) return { kind: "scene", id: id! };
   if (kind === "topic" && (INTERESTS as readonly string[]).includes(id ?? "")) return { kind: "topic", id: id as Interest };
   return null;
 }
@@ -42,12 +53,12 @@ export function subjectKey(subject: Subject): string {
 }
 
 /** The practice scope a subject is. */
-export function scopeOf(subject: Subject, data?: CourseData): Scope {
+export function scopeOf(subject: Subject, data: Pick<PlayCourse, "pack" | "domains">): Scope {
   if (subject.kind === "all") return ALL;
   if (subject.kind === "scene") return { kind: "scene", id: subject.id };
   if (subject.kind === "topic") return topicScope(subject.id, data);
   // An area is the practice page's own area scope, so a round on «care» asks what «Bis es sitzt» on care asks.
-  return (data?.domains ?? DOMAINS).some((d) => d.id === subject.id) ? { kind: "module", id: subject.id } : ALL;
+  return data.domains.some((d) => d.id === subject.id) ? { kind: "module", id: subject.id } : ALL;
 }
 
 /**
@@ -55,9 +66,9 @@ export function scopeOf(subject: Subject, data?: CourseData): Scope {
  * end: a scene stays a scene; anything a challenge cannot be about (a grammar
  * topic, a word list) is everything, which still has questions.
  */
-export function subjectOfScope(scope: Scope): Subject {
-  if (scope.kind === "scene") return parseSubject(`scene:${scope.id}`) ?? EVERYTHING;
-  if (scope.kind === "module") return parseSubject(`area:${scope.id}`) ?? EVERYTHING;
+export function subjectOfScope(scope: Scope, domains: readonly DisplayDomain[]): Subject {
+  if (scope.kind === "scene") return parseSubject(`scene:${scope.id}`, domains) ?? EVERYTHING;
+  if (scope.kind === "module") return parseSubject(`area:${scope.id}`, domains) ?? EVERYTHING;
   return EVERYTHING;
 }
 
@@ -79,19 +90,19 @@ export function subjectOfScope(scope: Scope): Subject {
  * A course with no field for an interest has no questions on it, and the
  * choice is not offered (`subjectChoices`).
  */
-function fieldOf(id: Interest, data: CourseData): { scenes: readonly string[]; words: readonly string[] } {
+function fieldOf(id: Interest, data: Pick<PlayCourse, "pack">): { scenes: readonly string[]; words: readonly string[] } {
   return fieldsFor(data.pack)[id] ?? { scenes: [], words: [] };
 }
 
 /** The practice scope nearest a topic, for «keep practising on your own»: its scenes, else everything. */
-export function topicScope(id: Interest, data: CourseData = courseData(ACTIVE_COURSE.id)): Scope {
+export function topicScope(id: Interest, data: Pick<PlayCourse, "pack">): Scope {
   const scenes = fieldOf(id, data).scenes.slice(0, MAX_SCOPE_WORDS);
   if (scenes.length === 0) return ALL;
   return scenes.length === 1 ? { kind: "scene", id: scenes[0]! } : { kind: "scenes", id: scenes.join(",") };
 }
 
 /** Every question of the course that belongs to a topic, in the pool's order, each once. */
-export function topicItems(id: Interest, items: readonly PracticeItem[], pool: Pick<Pool, "sittingPool">, data: CourseData = courseData(ACTIVE_COURSE.id)): PracticeItem[] {
+export function topicItems(id: Interest, items: readonly PracticeItem[], pool: Pick<Pool, "sittingPool">, data: Pick<PlayCourse, "pack">): PracticeItem[] {
   const field = fieldOf(id, data);
   const found: PracticeItem[] = [];
   if (field.scenes.length > 0) found.push(...pool.sittingPool({ kind: "scenes", id: field.scenes.join(",") }, items));
@@ -104,18 +115,29 @@ export function topicItems(id: Interest, items: readonly PracticeItem[], pool: P
   return found.filter((item) => !seen.has(item.id) && Boolean(seen.add(item.id)));
 }
 
-/** The questions a subject can ask together. */
-export function playablePool(subject: Subject, items: readonly PracticeItem[] = ASKED_ITEMS, pool: Pick<Pool, "sittingPool"> = DEFAULT_POOL): PlayItem[] {
-  if (subject.kind === "topic" && items === ASKED_ITEMS && pool === DEFAULT_POOL) {
-    // The packs do not change while the server runs, and a topic gathers over a thousand candidates: once.
-    let known = topicCache.get(subject.id);
-    if (!known) topicCache.set(subject.id, (known = playable(topicItems(subject.id, items, pool))));
-    return known;
-  }
-  return playable(subject.kind === "topic" ? topicItems(subject.id, items, pool) : pool.sittingPool(scopeOf(subject), items));
+/**
+ * What is worked out once per course and kept: the packs do not change while
+ * the server runs, a topic gathers over a thousand candidates, and every Play
+ * page asks for the choices. Keyed by the course's data object, which
+ * `courseData` builds once per course, so a course nobody plays holds nothing.
+ */
+type Known = { topics: Map<Interest, PlayItem[]>; choices: Map<number, Choices>; byId?: Map<string, PlayItem> };
+const known = new WeakMap<object, Known>();
+
+function knownOf(data: object): Known {
+  let entry = known.get(data);
+  if (!entry) known.set(data, (entry = { topics: new Map(), choices: new Map() }));
+  return entry;
 }
 
-const topicCache = new Map<Interest, PlayItem[]>();
+/** The questions a subject can ask together, in its course. */
+export function playablePool(subject: Subject, data: PlayCourse): PlayItem[] {
+  if (subject.kind !== "topic") return playable(data.pool.sittingPool(scopeOf(subject, data), data.bank.asked));
+  const topics = knownOf(data).topics;
+  let found = topics.get(subject.id);
+  if (!found) topics.set(subject.id, (found = playable(topicItems(subject.id, data.bank.asked, data.pool, data))));
+  return found;
+}
 
 function playable(asked: readonly PracticeItem[]): PlayItem[] {
   // No «Stimmt das?» in a game: two buttons are a coin toss in a race, and
@@ -123,11 +145,11 @@ function playable(asked: readonly PracticeItem[]): PlayItem[] {
   return asked.filter((item) => item.kind !== "verify" && isPlayable(item));
 }
 
-/** Every playable question, by id: how a stored round finds its questions again. */
-let byId: Map<string, PlayItem> | null = null;
-export function playItem(id: string): PlayItem | undefined {
-  byId ??= new Map(PACK_ITEMS.filter(isPlayable).map((item) => [item.id, item]));
-  return byId.get(id);
+/** A playable question of the course, by id: how a stored round finds its questions again. */
+export function playItem(id: string, data: Pick<PlayCourse, "bank">): PlayItem | undefined {
+  const entry = knownOf(data);
+  entry.byId ??= new Map(data.bank.items.filter(isPlayable).map((item) => [item.id, item]));
+  return entry.byId.get(id);
 }
 
 /**
@@ -136,18 +158,22 @@ export function playItem(id: string): PlayItem | undefined {
  * them from the dictionary, as everywhere else.
  */
 type Choices = { areas: string[]; scenes: { id: string; area: string }[]; topics: Interest[] };
-const choicesCache = new Map<number, Choices>();
 
-export function subjectChoices(size: number): Choices {
-  // Depends on the packs only, and every Play page asks: worked out once per size.
-  const known = choicesCache.get(size);
-  if (known) return known;
-  const enough = (subject: Subject) => playablePool(subject).length >= size;
-  const choices: Choices = {
+/**
+ * The subjects of a course with at least `size` questions each. A topic the
+ * course has no field for, or too few questions on, is not offered: the chip
+ * would open a round that cannot be made.
+ */
+export function subjectChoices(size: number, data: PlayCourse): Choices {
+  const choices = knownOf(data).choices;
+  const cached = choices.get(size);
+  if (cached) return cached;
+  const enough = (subject: Subject) => playablePool(subject, data).length >= size;
+  const made: Choices = {
     topics: INTERESTS.filter((id) => enough({ kind: "topic", id })),
-    areas: DOMAINS.filter((d) => enough({ kind: "area", id: d.id })).map((d) => d.id),
-    scenes: DOMAINS.flatMap((d) => d.scenes.filter((s) => enough({ kind: "scene", id: s.id })).map((s) => ({ id: s.id, area: d.id }))),
+    areas: data.domains.filter((d) => enough({ kind: "area", id: d.id })).map((d) => d.id),
+    scenes: data.domains.flatMap((d) => d.scenes.filter((s) => enough({ kind: "scene", id: s.id })).map((s) => ({ id: s.id, area: d.id }))),
   };
-  choicesCache.set(size, choices);
-  return choices;
+  choices.set(size, made);
+  return made;
 }

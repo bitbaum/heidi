@@ -88,3 +88,15 @@ test("overlay lays a list over element by element, and `{}` keeps an element", (
 function getDictionaryRaw(locale: Locale): unknown {
   return getDictionary(locale, { id: "-", names: { en: { name: "{variety}", in: "{varietyIn}" } } });
 }
+
+test("a regional word is set against the course's other country, never Germany for a Romance course", () => {
+  const sentence = (locale: Locale, id: string) => getDictionary(locale, courseById(id)!).practice.lessons["convention-word"];
+  assert.match(sentence("fr", "fr-ch"), /en France/);
+  assert.match(sentence("en", "fr-ch"), /in France/);
+  assert.match(sentence("it", "it-ch"), /in Italia/);
+  assert.match(sentence("en", "it-ch"), /in Italy/);
+  assert.match(sentence("de", "gsw-zh"), /in Deutschland/);
+  for (const locale of LOCALES) for (const id of ["fr-ch", "it-ch"]) {
+    assert.doesNotMatch(sentence(locale, id), /Allemagne|Germania|Germany|Deutschland|Dütschland|Германии/, `${id} ${locale}`);
+  }
+});

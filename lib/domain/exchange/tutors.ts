@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { ACTIVE_COURSE } from "../../course/registry.ts";
+import type { CourseId } from "../../course/registry.ts";
 import type { Run } from "../../db/run.ts";
 import * as stammtisch from "../stammtisch/store.ts";
 import { tableId as stammtischTableId } from "../stammtisch/table.ts";
@@ -237,8 +237,10 @@ export async function mayJoinTable(run: Run, stammtischId: string, actorId: stri
  * The tutor opens the table: a private Stammtisch table (`open: false`, so no
  * stranger is seated there), the tutor sat down at it, and the link given to
  * the learners they accepted. Opening again gives the same table while it lasts.
+ * The table is in the tutor's course (`course`, the request's): Stammtisch
+ * tables are kept per course, and the learners open it in that course.
  */
-export async function openTable(run: Run, tutorId: string, id: unknown, now: number, idleMs: number): Promise<{ ok: true; stammtischId: string } | { ok: false; error: "gone" | "early" }> {
+export async function openTable(run: Run, tutorId: string, id: unknown, now: number, idleMs: number, course: CourseId): Promise<{ ok: true; stammtischId: string } | { ok: false; error: "gone" | "early" }> {
   if (!isTutorTableId(id)) return { ok: false, error: "gone" };
   const table = await tableOf(run, id);
   if (!table || table.tutorId !== tutorId) return { ok: false, error: "gone" };
@@ -246,7 +248,7 @@ export async function openTable(run: Run, tutorId: string, id: unknown, now: num
   if (table.stammtischId && (await stammtisch.readTable(run, table.stammtischId, now, idleMs))) return { ok: true, stammtischId: table.stammtischId };
   const profile = await profileOf(run, tutorId);
   const sid = stammtischTableId();
-  await stammtisch.createTable(run, { id: sid, course: ACTIVE_COURSE.id, kind: "group", seats: table.seats + 1, open: false, topic: { kind: "own", text: table.title } }, now);
+  await stammtisch.createTable(run, { id: sid, course, kind: "group", seats: table.seats + 1, open: false, topic: { kind: "own", text: table.title } }, now);
   await stammtisch.sit(run, sid, tutorId, profile?.handle ?? "Tutor", now);
   await run(`UPDATE tutor_tables SET stammtisch_id = $2 WHERE id = $1`, [id, sid]);
   return { ok: true, stammtischId: sid };

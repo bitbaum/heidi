@@ -35,6 +35,17 @@ export type Shelf = {
   problemsOf(text: Pick<ReadingText, "sentences" | "title">): Problem[];
   refused: readonly { text: ReadingText; problems: Problem[] }[];
   meaningItems: readonly QuestionItem[];
+  /**
+   * The vocabulary's other meaning questions, asked only by a text that no
+   * question in `meaningItems` can end (`QuestionSources.fallback`). A course
+   * learnt from zero asks its words by card and translation, so it practises
+   * few meaning questions, and every one of its texts waited off the shelf
+   * for the word question it ends on. These are the same questions practice
+   * builds from the course's glossed words (`meaningItems`): distractors of
+   * the word's own field, no cognate asked by its spelling, a lesson for each
+   * wrong answer.
+   */
+  fallbackMeanings: readonly QuestionItem[];
   unaskable: readonly string[];
   shelf: readonly ReadingText[];
   harvest: ReadingPack["harvest"];
@@ -65,12 +76,14 @@ export function shelfOf(pack: VarietyPack, situations: readonly SituationPack[],
   // practice (`meaningItems`), and a text asks what its word means.
   const practisedItems = asked.filter((item): item is QuestionItem => item.kind === "meaning" && item.optionsIn === "bridge");
   const practised = new Set(practisedItems.map((item) => item.id));
+  const lines = situations.flatMap((d) => d.situations.flatMap((scene) => scene.phrases));
   const meanings: readonly QuestionItem[] = [
     ...practisedItems,
-    ...meaningItems(pack, { giveaways: true, lines: situations.flatMap((d) => d.situations.flatMap((scene) => scene.phrases)) }).filter(
-      (item) => !practised.has(item.id) && item.source.kind === "word" && named.has(item.source.word),
-    ),
+    ...meaningItems(pack, { giveaways: true, lines }).filter((item) => !practised.has(item.id) && item.source.kind === "word" && named.has(item.source.word)),
   ];
+  const kept = new Set(meanings.map((item) => item.id));
+  // Asked from the variety only: a cognate is asked the other way round in practice, and a text asks what its word means.
+  const fallbackMeanings = meaningItems(pack, { lines }).filter((item) => item.optionsIn === "bridge" && !kept.has(item.id));
 
   /**
    * A situation text whose lines hold no vocabulary word in the sense its own
@@ -82,7 +95,7 @@ export function shelfOf(pack: VarietyPack, situations: readonly SituationPack[],
    * (2026-12-03), and is not asked with filler.
    */
   const unaskable = candidates
-    .filter((text) => questionsFor(text, { scenes: runScenes, meanings, authored: () => 0 }).at(-1)?.kind !== "word")
+    .filter((text) => questionsFor(text, { scenes: runScenes, meanings, fallback: fallbackMeanings, authored: () => 0 }).at(-1)?.kind !== "word")
     .map((text) => text.id);
 
   return {
@@ -90,6 +103,7 @@ export function shelfOf(pack: VarietyPack, situations: readonly SituationPack[],
     problemsOf,
     refused,
     meaningItems: meanings,
+    fallbackMeanings,
     unaskable,
     shelf: candidates.filter((text) => !refusedIds.has(text.id) && !unaskable.includes(text.id)),
     harvest: reading.harvest,

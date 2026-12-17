@@ -19,7 +19,7 @@ export async function NextActionSection({ locale }: { locale: Locale }) {
   const course = data.course;
   const guided = data.guided;
   const paths = guided.paths.filter((path) => path.course === course.id);
-  const { outlines, warmupScenes } = situationKit(locale, data);
+  const { outlines, warmupScenes, warmupLadder } = situationKit(locale, data);
   // A06: with HEIDI_MULTI_COURSE on, the card picks one activity across the active courses and names its course.
   const multi = multiCourse()
     ? { courses: selectableCourses(true).map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name })) }
@@ -29,7 +29,7 @@ export async function NextActionSection({ locale }: { locale: Locale }) {
       locale={locale}
       course={course.id}
       kit={knowledgeKit(locale, data)}
-      situations={{ outlines, warmupScenes }}
+      situations={{ outlines, warmupScenes, warmupLadder }}
       paths={paths}
       scenes={pathScenes(guided, dict.situations.scenes, data)}
       t={dict.learning.next}

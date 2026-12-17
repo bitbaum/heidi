@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { activityProblems } from "../exchange/activity.ts";
 import { runScene } from "../situations/scenes.ts";
 import { activeGuided } from "../../variety/guided.ts";
+import { VARIETY } from "../../variety/active.ts";
 import { DUO_OPTIONS, duo, duoMissed, duoOf, duoOver, duoScore, duoTurns, personsTurn, startDuo, type DuoLine, type DuoState } from "./duo.ts";
 
 /**
@@ -73,7 +74,7 @@ test("the Zurich pilot's appointment activity is playable: its situation's first
   const activity = (activeGuided().activities ?? []).find((a) => a.id === "reschedule-appointment")!;
   assert.ok(activity, "the pilot's authored activity");
   assert.deepEqual(activityProblems(activity, (id) => Boolean(runScene(id))), []);
-  const game = duoOf(activity, runScene(activity.solo!.situation))!;
+  const game = duoOf(activity, runScene(activity.solo!.situation), VARIETY)!;
   assert.ok(game.turns.length >= 4, `${game.turns.length} turns`);
   assert.ok(game.turns.some((t) => t.seat === "learner") && game.turns.some((t) => t.seat === "other"), "both sides have turns");
   assert.deepEqual(game.seats, { other: "organiser", learner: "visitor" });

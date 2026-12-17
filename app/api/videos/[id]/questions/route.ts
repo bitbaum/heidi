@@ -8,8 +8,8 @@ import { pickClip } from "../../../../../lib/channels/clip.ts";
 import { fuller, parseQuestions, questionsPrompt, withoutCopies, type QuestionSet } from "../../../../../lib/channels/questions.ts";
 import { isFollowing, saveQuestions, videoById } from "../../../../../lib/channels/store.ts";
 import { isItemId } from "../../../../../lib/channels/rss.ts";
-import { VARIETY } from "../../../../../lib/variety/active.ts";
-import { ACTIVE_COURSE } from "../../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { courseData } from "../../../../../lib/course/data.ts";
 import { llmHealth, modelChain } from "../../../../../lib/domain/model/chain.ts";
 import { FEATURE } from "../../../channels/route.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
@@ -36,6 +36,9 @@ const TIMEOUT_MS = 40_000;
  * HOW MUCH is asked is `policy.ts`: machine text of speech the recogniser
  * does not return faithfully gets the one question about the whole and no
  * detail questions, because a key built on one such line can be wrong.
+ *
+ * In the request's course (`routeCourse`, A06): the questions are asked in
+ * that course's language and kept under it.
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const who = await requireActor(FEATURE);
@@ -43,14 +46,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const { id } = await context.params;
   if (!isItemId(id)) return Response.json({ error: "invalid" }, { status: 400 });
-  const video = await videoById(id);
+  const data = courseData(routeCourse(request).id);
+  const pack = data.pack;
+  const course = { id: data.course.id, pack };
+  const video = await videoById(id, course);
   if (!video) return Response.json({ error: "not-found" }, { status: 404 });
   if (!(await isFollowing(who.actorId, video.channelId))) return Response.json({ error: "not-following" }, { status: 403 });
   if (!video.transcript) return Response.json({ error: "no-transcript" }, { status: 409 });
   // `videoById` has already dropped a stored set from before the scope
   // existed or written under another one, so what is here is current.
   if (video.questions) return Response.json({ questions: video.questions });
-  const scope = questionScope(video.transcript.source, video.channelSpoken, VARIETY);
+  const scope = questionScope(video.transcript.source, video.channelSpoken, pack);
   if (scope === "none") return Response.json({ error: "no-transcript" }, { status: 409 });
 
   const allowed = await allow(videoQuestions, request, "video-questions", who.actorId);
@@ -64,7 +70,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const prompt = questionsPrompt({
     title: video.title,
     lines: video.transcript.lines,
-    askIn: questionLanguage(VARIETY),
+    askIn: questionLanguage(pack),
     rendering: video.transcript.source === "rendering",
     scope,
     clip,
@@ -87,7 +93,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           { role: "user", content: prompt.user },
         ],
       });
-      const parsed = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model, scope, variety: ACTIVE_COURSE.id, clip });
+      const parsed = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model, scope, variety: course.id, clip });
       // Questions that give themselves away by their wording are not asked:
       // one more attempt while any did, then whatever is left of the better one.
       const screened = parsed ? withoutCopies(parsed, video.transcript.lines) : { set: null, dropped: 0 };

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { langEntries, langLabel, speakOrder } from "@/lib/domain/exchange/lang-search";
-import { AVATARS, CITY_MAX, LEARN_LANGS, MAX_LANGS, SPEAK_LANGS, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
+import { AVATARS, CITY_MAX, MAX_LANGS, SPEAK_LANGS, courseLang, learnLangsFor, type Avatar, type Lang, type Learned, type LearnLevel, type Spoken } from "@/lib/domain/exchange/languages";
 import type { Home } from "@/lib/domain/exchange/service";
 import type { Activity } from "@/lib/domain/exchange/activity";
 import { Shell } from "../../shell/page-shell";
@@ -12,6 +12,7 @@ import { send } from "../api";
 import { ExchangeMessenger } from "./messenger";
 import { LangPicker } from "./lang-picker";
 import { langName, ownName } from "./names";
+import { useCourse } from "../../course/course-provider";
 
 type Words = Dictionary["stammtisch"]["exchange"];
 
@@ -175,7 +176,10 @@ function ProfileForm({
   const [avatar, setAvatar] = useState<Avatar>(initial?.avatar ?? AVATARS[0]);
   const [city, setCity] = useState(initial?.city ?? "");
   const [speaks, setSpeaks] = useState<Spoken[]>(initial?.speaks ?? [{ lang: "de", level: "fluent" }]);
-  const [learns, setLearns] = useState<Learned[]>(initial?.learns ?? [{ lang: LEARN_LANGS[0], level: 1 }]);
+  // The page's course: a newcomer learning it starts with its language, first in the list (A06).
+  const course = useCourse();
+  const learnable = learnLangsFor(course);
+  const [learns, setLearns] = useState<Learned[]>(initial?.learns ?? [{ lang: courseLang(course) ?? learnable[0]!, level: 1 }]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -250,7 +254,7 @@ function ProfileForm({
         hint={t.learnsHint}
         pickTitle={t.pickLearn}
         items={learns}
-        available={LEARN_LANGS}
+        available={learnable}
         order="listed"
         name={name}
         own={own}

@@ -1,4 +1,5 @@
 import type { ArticleItem, FormItem } from "./types.ts";
+import { withItsArticle } from "../../variety/elision.ts";
 
 /** A typed answer, compared the forgiving way: case, spacing and trailing punctuation do not count. */
 export function normalised(text: string, locale: string): string {
@@ -38,10 +39,14 @@ export function tapTiles(item: FormItem): { words: string[]; extra: string[] } {
  * Whether a typed «s Velo» is the article and noun asked for: case, spacing
  * and a trailing full stop do not count, and the article must be there — «Velo»
  * alone is the very mistake the drill is for. Swiss keyboards write «ä ö ü»
- * directly, so nothing is folded.
+ * directly, so nothing is folded. An elided article is written against its
+ * noun («l'ura», `withItsArticle`); a space typed after its apostrophe is
+ * spacing too.
  */
 export function acceptsArticle(item: Pick<ArticleItem, "noun" | "options" | "answer">, typed: string, locale: string): boolean {
   const article = item.options[item.answer];
   if (!article) return false;
-  return normalised(typed, locale) === normalised(`${article} ${item.noun}`, locale);
+  // A phone keyboard types «’» where the pack writes «'»: the same apostrophe.
+  const tight = (text: string) => normalised(text, locale).replace(/’/gu, "'").replace(/' /gu, "'");
+  return tight(typed) === tight(withItsArticle(article, item.noun));
 }

@@ -77,12 +77,28 @@ export function selectableCourses(
   return courses.filter((c) => c.id === ACTIVE_COURSE.id || offered(c) || preview.has(c.id));
 }
 
-/** A course as a menu lists it: its name in the interface language, capitalised, and whether it is a preview. */
-export type CourseOption = { id: CourseId; name: string; preview?: boolean };
+/**
+ * A course as a menu lists it: its name in the interface language,
+ * capitalised, the shorter name the header's button shows (`shortName`), and
+ * whether it is a preview.
+ */
+export type CourseOption = { id: CourseId; name: string; short: string; preview?: boolean };
+
+const capitalised = (name: string, locale: string) => name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 
 export function courseName(course: Course, locale: string): string {
-  const name = (course.names[locale] ?? course.names.en).name;
-  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  return capitalised((course.names[locale] ?? course.names.en).name, locale);
+}
+
+/**
+ * The course as the header's switcher names it, where a long name ran the
+ * header past the edge («Français de Suisse romande» beside the menu and the
+ * account, 94px over at 1280 on every /fr page): its `short` name, else its
+ * name. The full name stays in the list and in the button's label.
+ */
+export function shortName(course: Course, locale: string): string {
+  const names = course.names[locale] ?? course.names.en;
+  return capitalised(names.short ?? names.name, locale);
 }
 
 /**
@@ -92,7 +108,7 @@ export function courseName(course: Course, locale: string): string {
  */
 export function courseOptions(locale: string, multi: boolean, courses: readonly Course[] = selectableCourses(multi)): CourseOption[] {
   if (!multi || courses.length < 2) return [];
-  return courses.map((c) => ({ id: c.id, name: courseName(c, locale), ...(offered(c) ? {} : { preview: true }) }));
+  return courses.map((c) => ({ id: c.id, name: courseName(c, locale), short: shortName(c, locale), ...(offered(c) ? {} : { preview: true }) }));
 }
 
 /**

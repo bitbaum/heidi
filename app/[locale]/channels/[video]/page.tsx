@@ -10,6 +10,7 @@ import { fill } from "@/lib/i18n/fill";
 import { formatDate } from "@/lib/i18n/dates";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { isFollowing, videoById } from "@/lib/channels/store";
+import { pageCourseData } from "@/lib/course/request";
 import { watchUrl } from "@/lib/channels/youtube";
 import { isItemId } from "@/lib/channels/rss";
 import { Section, Shell } from "../../_components/shell/page-shell";
@@ -73,7 +74,9 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
     );
   }
 
-  const video = await videoById(videoId);
+  // In the reader's course: its questions are written for that course's variety (`videoById`).
+  const data = await pageCourseData();
+  const video = await videoById(videoId, { id: data.course.id, pack: data.pack });
   if (!video || !(await isFollowing(actorId, video.channelId))) notFound();
   // Where "open it there" goes: the video on YouTube, or the show's page at
   // its publisher — never the bare audio file, which a browser would download.

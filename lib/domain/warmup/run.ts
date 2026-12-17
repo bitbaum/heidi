@@ -1,5 +1,5 @@
 import type { PracticeItem } from "../practice/types.ts";
-import { LADDER, OPENER, tierOf } from "./ladder.ts";
+import { tierOf, type WarmupLadder } from "./ladder.ts";
 
 /**
  * The warm-up: eight lines, two minutes, and where to start.
@@ -18,8 +18,9 @@ import { LADDER, OPENER, tierOf } from "./ladder.ts";
  * follows and the one worth starting with — which is a diagnosis of where to
  * go, not a grade of who they are.
  *
- * Pure: answers in, next question or portrait out. The browser keeps the
- * record (`heidi.warmup.v1`) and nothing reaches the server.
+ * Pure: answers and the course's ladder (`ladder.ts`) in, next question or
+ * portrait out. The browser keeps the record (`heidi.warmup.v1`) and nothing
+ * reaches the server.
  */
 
 export const LENGTH = 8;
@@ -47,11 +48,11 @@ export function sceneLookup(items: readonly PracticeItem[]): SceneOf {
 }
 
 /** Up a tier after a right answer, down one after a miss. */
-export function nextTier(answers: readonly WarmupAnswer[]): number {
+export function nextTier(answers: readonly WarmupAnswer[], ladder: WarmupLadder): number {
   const last = answers.at(-1);
   if (!last) return 0;
-  const tier = tierOf(last.id);
-  return last.right ? Math.min(tier + 1, LADDER.length - 1) : Math.max(tier - 1, 0);
+  const tier = tierOf(last.id, ladder);
+  return last.right ? Math.min(tier + 1, ladder.tiers.length - 1) : Math.max(tier - 1, 0);
 }
 
 export function finished(answers: readonly WarmupAnswer[]): boolean {
@@ -60,8 +61,8 @@ export function finished(answers: readonly WarmupAnswer[]): boolean {
 }
 
 /** Tiers nearest to `want` first, the gentler one before the harder on a tie. */
-function byDistance(want: number): number[] {
-  return LADDER.map((_, tier) => tier).sort(
+function byDistance(want: number, ladder: WarmupLadder): number[] {
+  return ladder.tiers.map((_, tier) => tier).sort(
     (a, b) => Math.abs(a - want) - Math.abs(b - want) || a - b,
   );
 }
@@ -77,16 +78,17 @@ function byDistance(want: number): number[] {
 export function nextQuestion(
   answers: readonly WarmupAnswer[],
   sceneOf: SceneOf,
+  ladder: WarmupLadder,
   random: () => number = Math.random,
 ): string | null {
   if (finished(answers)) return null;
-  if (answers.length === 0) return OPENER;
+  if (answers.length === 0) return ladder.opener || null;
 
   const asked = new Set(answers.map((a) => a.id));
   const seenScenes = new Set(answers.map((a) => sceneOf(a.id)));
   const lastScene = sceneOf(answers.at(-1)!.id);
-  for (const tier of byDistance(nextTier(answers))) {
-    const open = LADDER[tier].filter((id) => !asked.has(id));
+  for (const tier of byDistance(nextTier(answers, ladder), ladder)) {
+    const open = ladder.tiers[tier]!.filter((id) => !asked.has(id));
     if (open.length === 0) continue;
     const unseen = open.filter((id) => !seenScenes.has(sceneOf(id)));
     const notLast = open.filter((id) => sceneOf(id) !== lastScene);
@@ -112,7 +114,7 @@ export type Portrait = {
   readsDialect: boolean;
 };
 
-export function portrait(answers: readonly WarmupAnswer[], sceneOf: SceneOf): Portrait {
+export function portrait(answers: readonly WarmupAnswer[], sceneOf: SceneOf, ladder: WarmupLadder): Portrait {
   const missedScenes = new Set(answers.filter((a) => !a.right).map((a) => sceneOf(a.id)));
   const followed: string[] = [];
   for (const a of answers) {
@@ -121,9 +123,9 @@ export function portrait(answers: readonly WarmupAnswer[], sceneOf: SceneOf): Po
   }
 
   const misses = answers.filter((a) => !a.right);
-  const gentlest = [...misses].sort((a, b) => tierOf(a.id) - tierOf(b.id))[0];
-  const top = LADDER.length - 1;
-  const rightAtTop = answers.filter((a) => a.right && tierOf(a.id) === top).length;
+  const gentlest = [...misses].sort((a, b) => tierOf(a.id, ladder) - tierOf(b.id, ladder))[0];
+  const top = ladder.tiers.length - 1;
+  const rightAtTop = answers.filter((a) => a.right && tierOf(a.id, ladder) === top).length;
 
   return {
     followed,

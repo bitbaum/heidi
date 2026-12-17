@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { logModeration, moderationOf, MODERATION_RETENTION_DAYS, MODERATION_RETENTION_MS } from "./moderation.ts";
 import { optIn, remove, removeForGood, report, send, setVisible, start } from "./service.ts";
 
@@ -29,7 +29,7 @@ describe("the moderation log", () => {
     const r = await optIn(
       run,
       actorId,
-      { born: "1990-01-01", adult: true, handle: `M ${n}`, speaks: [{ lang: local ? COURSE_LANG : "en" }], learns: [{ lang: local ? "en" : COURSE_LANG }] },
+      { born: "1990-01-01", adult: true, handle: `M ${n}`, speaks: [{ lang: local ? VARIETY_LANG : "en" }], learns: [{ lang: local ? "en" : VARIETY_LANG }] },
       NOW,
     );
     assert.ok(r.ok);

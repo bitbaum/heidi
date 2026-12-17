@@ -63,7 +63,7 @@ export function NextActionCard({
    */
   multi?: { courses: readonly { id: CourseId; name: string }[] };
   kit: KnowledgeKit;
-  situations: Pick<SituationKit, "outlines" | "warmupScenes">;
+  situations: Pick<SituationKit, "outlines" | "warmupScenes" | "warmupLadder">;
   paths: readonly LearningPath[];
   scenes: Scenes;
   t: Dictionary["learning"]["next"];
@@ -80,7 +80,7 @@ export function NextActionCard({
   const memory = useMemoryView();
   const stats = useStatsView();
   const [now] = useState(() => Date.now());
-  const placement = usePlacement(profile, situations.warmupScenes, now);
+  const placement = usePlacement(profile, situations.warmupScenes, situations.warmupLadder, now);
   const lean = useLean(leanTable);
 
   const picked = useMemo<CourseNext | null>(() => {

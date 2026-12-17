@@ -1,6 +1,7 @@
 import type { Dictionary } from "../../i18n/dictionaries/de.ts";
 import { fill } from "../../i18n/fill.ts";
 import { CLEAN_SESSIONS, type Mastery } from "./mastery.ts";
+import { withItsArticle } from "../../variety/elision.ts";
 
 /**
  * WHAT THE MASTERY PANEL SAYS, as text, before it is drawn.
@@ -56,7 +57,7 @@ export function panelOf(m: Mastery, t: PanelText, topicTitle: (id: string) => st
     return title ? [{ id, title, state: t.states[state], holds: state === "holds" }] : [];
   });
 
-  const all = m.weak.words.map((w) => (w.article ? `${w.article} ${w.target}` : w.target));
+  const all = m.weak.words.map((w) => (w.article ? withItsArticle(w.article, w.target) : w.target));
   const words = all.slice(0, WEAK_SHOWN);
   const rest = all.length - words.length;
   const weak =

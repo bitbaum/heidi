@@ -12,7 +12,7 @@ import { useDismiss } from "../shared/use-dismiss";
 import { HeaderNav } from "./header-nav";
 import { MenuSheet } from "./menu-sheet";
 import { ThemeRow } from "./theme-control";
-import { CourseSwitcher } from "../course/course-switcher";
+import { CourseSection, CourseSwitcher } from "../course/course-switcher";
 import { CourseMenuRow } from "../course/course-menu-row";
 import type { CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
@@ -137,7 +137,12 @@ export function SiteHeader({
               current={locale}
               label={dict.nav.language}
               groupLabels={languageLabels}
-              footer={<ThemeRow t={dict.settings.theme} />}
+              footer={
+                <>
+                  {courses && courses.options.length > 1 && <CourseSection current={courses.current} courses={courses.options} t={dict.settings.course} />}
+                  <ThemeRow t={dict.settings.theme} />
+                </>
+              }
             />
           </div>
           <div className="flex items-center gap-1 lg:gap-2">{account}</div>

@@ -19,6 +19,7 @@ import { useBrowserStore } from "@/lib/browser/store";
 import { profileStore } from "../profile/profile-store";
 import { StatusMark, WordRow } from "./word-list";
 import { Meaning } from "../shared/meaning";
+import { articleBefore } from "@/lib/variety/elision";
 
 export type SceneLink = { id: string; title: string; href: string };
 
@@ -408,7 +409,7 @@ function NextWords({
               return (
                 <li key={target} className="flex items-baseline gap-3">
                   <span lang={display.tag} dir={display.dir} className="font-heading text-lg font-semibold text-dialect">
-                    {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+                    {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
                     {row.target}
                   </span>
                   <span lang={display.bridgeTag} className="min-w-0 text-sm text-fg-secondary">

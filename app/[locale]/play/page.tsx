@@ -53,8 +53,8 @@ export default async function PlayPage({
   const query = await searchParams;
   const rawCode = Array.isArray(query.code) ? query.code[0] : query.code;
   const code = rawCode?.replace(/\D/g, "").slice(0, 6) ?? null;
-  const subjects = Object.fromEntries(subjectOptions(dict, DEFAULT_ROUND_SIZE).map((o) => [o.key, o.label]));
-  const challengeOptions = subjectOptions(dict, CHALLENGE_SIZE);
+  const subjects = Object.fromEntries(subjectOptions(dict, DEFAULT_ROUND_SIZE, course).map((o) => [o.key, o.label]));
+  const challengeOptions = subjectOptions(dict, CHALLENGE_SIZE, course);
   const challengeSubjects = Object.fromEntries(challengeOptions.map((o) => [o.key, o.label]));
   const topics = challengeOptions.filter((o) => o.group === "topic").map((o) => ({ id: o.key.slice("topic:".length), label: o.label }));
 

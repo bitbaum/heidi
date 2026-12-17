@@ -17,6 +17,7 @@ import { Meaning } from "../../shared/meaning";
 import { conventionText } from "./convention";
 import { hearingOf, textShown } from "@/lib/domain/situations/hearing";
 import { PlayLine, useSceneVoices } from "../line-voices";
+import { bridgeHeading } from "@/lib/variety/display";
 
 type T = Dictionary["situationRun"];
 
@@ -174,7 +175,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
           {!repeatsClaim && (
             <>
-              <p className="kicker mb-0">{t.follow.german}</p>
+              <p className="kicker mb-0">{bridgeHeading(display.bridgeTag, t.follow)}</p>
               <p lang={display.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
                 <Meaning text={step.reveal.german} />
               </p>
@@ -401,3 +402,4 @@ function Marked({ text, word }: { text: string; word: string }) {
     </>
   );
 }
+

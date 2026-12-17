@@ -26,7 +26,16 @@ export function elided(article: string): boolean {
 
 /** A noun after its article, the way it is written: «l'ura», «la chasa». */
 export function withItsArticle(article: string, noun: string): string {
-  return elided(article) ? `${article}${noun}` : `${article} ${noun}`;
+  return `${articleBefore(article)}${noun}`;
+}
+
+/**
+ * An article as it stands in front of its noun, for a screen that sets the
+ * article apart (muted, in its own span): «la » with its space, «l'» without
+ * one, so the noun after it reads «l'œuf», never «l' œuf».
+ */
+export function articleBefore(article: string): string {
+  return elided(article) ? article : `${article} `;
 }
 
 /**

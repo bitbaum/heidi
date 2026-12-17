@@ -34,7 +34,18 @@ pages stay static. Everything below is what happens with it on.
    browser's are the same course. Code in the browser that no component hands
    a course (the course-keyed stores, the sync runner) reads the attribute
    through `currentCourse()` (`lib/course/current.ts`).
-4. **Code that awaits.** A chat turn awaits a model and keeps reading the
+4. **A stored record keeps its course.** A challenge, a live round or a
+   Stammtisch table is made in the request's course, which is written on its
+   row. A challenge and a round are then read in THAT course for everybody
+   (`servedCourseData`, `lib/course/data.ts`): a challenge made in Swiss
+   French plays, is marked and is heard in Swiss French for whoever opens the
+   link, and the page wraps it in a `CourseProvider` of that course. A row
+   whose course the deployment does not serve reads as gone. A Stammtisch
+   table is mediated in its course's pack, so a request from another course
+   finds it gone rather than mediated in the wrong language. A screen that
+   shows such a record asks the API for that course by name
+   (`namedCourse`, `lib/course/route.ts`: voices, «I don't agree»).
+5. **Code that awaits.** A chat turn awaits a model and keeps reading the
    pack after; its route runs inside `withRequestPack(pack, …)`
    (`lib/variety/request-pack.ts`), and `packInScope()` anywhere below it
    reads that course's pack. A synchronous build of another course's data
@@ -148,24 +159,31 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 
 - The dialect atlas and the culture pages: only the default course has
   dialect areas, a word grid and culture records.
-- The warm-up's ladder names its lines by id (`lib/domain/warmup/ladder.ts`):
-  a course whose bank has none of them shows practice instead.
+- The warm-up's ladder is the course's content (`PackContent.warmup`, ids of
+  its own bank): only the default course has one yet, so the others show
+  practice instead.
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media; the
   listen page ranks them for the request's pack but lists no other course's.
-- Challenges and live rounds are stored under `ACTIVE_COURSE`
-  (`lib/domain/play/service.ts`); debate cards exist for the default course
-  only, and the Play page hides the door elsewhere.
+- The language exchange's list of languages is the same for every course
+  (`lib/domain/exchange/languages.ts`): it is about people. Only the order
+  and the first «I learn» follow the page's course (`learnLangsFor`).
 - Retold news articles carry no course (`api/cron/reading`).
-- A reading text must end on a word question drawn from «meaning» questions
-  asked in the bridge (`shelfOf`). Courses learnt from zero have none, so
-  every candidate waits off their shelf: 21 for `fr-ch`, 17 for `it-ch`, 16
-  for `de-ch`, 5 for `rm` (2026-12-17). The page then shows no list.
+- A reading text must end on a word question. A text no practised «meaning»
+  question can end asks one of the course's other meaning questions
+  (`Shelf.fallbackMeanings`: the same questions practice builds from its
+  glossed words, distractors of the word's own field). Shelves, 2026-12-17,
+  before → after: `fr-ch` 14 → 18 of 21, `it-ch` 4 → 11 of 17, `rm` 3 → 4 of 5,
+  the default 61 of 64 unchanged. `de-ch` stays at 0 of 16: its pack has no
+  semantic fields, so no meaning question meets the standard there yet.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
   distinct lines (`check/forms.ts`); no course but Zurich German has enough
   yet, so `/check/<sector>` answers 404 in the others.
 - Sectors for organisations are built on the default course's situations.
-- API routes still on the default course: coach, videos, usage, the team
-  report, the Stammtisch owner rules.
+- Usage totals for a run scene are keyed by scene id without the course
+  (`api/usage`): two courses with a scene of the same id add to one total.
+  Question totals are apart (another course's ids carry its prefix).
+- A video keeps one set of questions, for the last course that asked
+  (`channels/store.ts`, `videoById`).
 
 ## Measurements
 

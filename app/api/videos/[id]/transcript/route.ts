@@ -5,7 +5,9 @@ import { fetchCaptions, fetchPublisherTranscript, transcribeOpening } from "../.
 import { isItemId } from "../../../../../lib/channels/rss.ts";
 import { isFollowing, saveTranscript, videoById, type VideoDetail } from "../../../../../lib/channels/store.ts";
 import { MAX_PASTE_CHARS, parsePasted, type Transcript } from "../../../../../lib/channels/transcript.ts";
-import { VARIETY } from "../../../../../lib/variety/active.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { courseData } from "../../../../../lib/course/data.ts";
+import type { VarietyPack } from "../../../../../lib/variety/pack.ts";
 import { FEATURE } from "../../../channels/route.ts";
 import { publicFetch } from "../../../../../lib/channels/public-fetch.ts";
 import { spokenFor } from "../../../../../lib/channels/spoken.ts";
@@ -32,6 +34,9 @@ export const dynamic = "force-dynamic";
  * Only a follower may write; what is written is shared with every follower,
  * because the transcript is the publisher's text and not anybody's progress.
  * A paste replaces the questions, which were about the old text.
+ *
+ * Which captions count, and the recogniser's language, are the request's
+ * course's (`routeCourse`, A06).
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const who = await requireActor(FEATURE);
@@ -41,7 +46,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const { id } = await context.params;
   if (!isItemId(id)) return Response.json({ error: "invalid" }, { status: 400 });
-  const video = await videoById(id);
+  const course = routeCourse(request);
+  const pack = courseData(course.id).pack;
+  const video = await videoById(id, { id: course.id, pack });
   if (!video) return Response.json({ error: "not-found" }, { status: 404 });
   if (!(await isFollowing(who.actorId, video.channelId))) return Response.json({ error: "not-following" }, { status: 403 });
 
@@ -66,9 +73,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   // Already there: do not ask the platform twice for one item.
   if (video.transcript) return Response.json({ state: "ready", transcript: video.transcript });
 
-  if (video.kind === "podcast") return episode(video, who.actorId, request.signal);
+  if (video.kind === "podcast") return episode(video, pack, who.actorId, request.signal);
 
-  const result = await fetchCaptions(id, publicFetch, { accepted: acceptedLanguages(VARIETY), allowAuto: allowAutomatic(VARIETY) });
+  const result = await fetchCaptions(id, publicFetch, { accepted: acceptedLanguages(pack), allowAuto: allowAutomatic(pack) });
   if (result.state === "ready") {
     await saveTranscript(id, result.transcript, "ready");
     return Response.json({ state: "ready", transcript: result.transcript });
@@ -77,7 +84,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   return Response.json({ state: result.state });
 }
 
-async function episode(video: VideoDetail, actorId: string, signal: AbortSignal) {
+async function episode(video: VideoDetail, pack: VarietyPack, actorId: string, signal: AbortSignal) {
   if (video.transcriptLink) {
     const transcript = await fetchPublisherTranscript(video.transcriptLink, publicFetch);
     if (transcript) {
@@ -96,7 +103,7 @@ async function episode(video: VideoDetail, actorId: string, signal: AbortSignal)
   // no stored word; ask the register now rather than treat it as unknown.
   const spoken = video.channelSpoken ?? spokenFor(video.channelUrl, null, { name: video.channelName });
   const as = spoken === "dialect" ? "rendering" : "auto";
-  if (!allowAutomatic(VARIETY) || !video.mediaUrl) {
+  if (!allowAutomatic(pack) || !video.mediaUrl) {
     await saveTranscript(video.id, null, "none");
     return Response.json({ state: "none", reason: "no-recogniser" });
   }
@@ -105,7 +112,7 @@ async function episode(video: VideoDetail, actorId: string, signal: AbortSignal)
   if (!allowed.allowed) return tooMany(allowed);
 
   try {
-    const result = await transcribeOpening(video.mediaUrl, publicFetch, { language: questionLanguageTag(VARIETY), signal, as });
+    const result = await transcribeOpening(video.mediaUrl, publicFetch, { language: questionLanguageTag(pack), signal, as });
     if (result.state === "ready") {
       await saveTranscript(video.id, result.transcript, "ready");
       return Response.json({ state: "ready", transcript: result.transcript });

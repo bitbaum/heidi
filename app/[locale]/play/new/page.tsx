@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { parseScope } from "@/lib/domain/practice/scope";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "play/new", { title: dict.play.challengeTitle, description: dict.play.challengeLead });
 }
 
@@ -35,11 +35,13 @@ export default async function NewChallengePage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.play;
+  // The request's course: the challenge is made in it (`api/play/challenges`), so it offers that course's subjects.
+  const course = await pageCourseData();
   const query = await searchParams;
   const asked = Array.isArray(query.subject) ? query.subject[0] : query.subject;
-  const subject = (asked ? parseSubject(asked) : null) ?? subjectOfScope(parseScope(query));
+  const subject = (asked ? parseSubject(asked, course.domains) : null) ?? subjectOfScope(parseScope(query), course.domains);
   // G02: `?format=listen` opens on the listening challenge.
   const rawFormat = Array.isArray(query.format) ? query.format[0] : query.format;
   const format = isFormat(rawFormat) ? rawFormat : "read";
@@ -49,7 +51,7 @@ export default async function NewChallengePage({
       <PageHeader eyebrow={t.title} title={t.challengeTitle} lead={t.challengeLead} />
       <div className="max-w-2xl pb-12">
         {dbConfigured() ? (
-          <ChallengeCreator t={t} locale={locale} options={subjectOptions(dict, CHALLENGE_SIZE)} initial={subjectKey(subject)} initialFormat={format} listenT={dict.learning.listen} />
+          <ChallengeCreator t={t} locale={locale} options={subjectOptions(dict, CHALLENGE_SIZE, course)} initial={subjectKey(subject)} initialFormat={format} listenT={dict.learning.listen} />
         ) : (
           <p className="text-base text-fg-secondary">{t.errors.unavailable}</p>
         )}

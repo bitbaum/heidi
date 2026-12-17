@@ -62,7 +62,7 @@ describe("the Stammtisch routes' guards", () => {
   });
 
   test("the owner's rules, reports and trial are 404 for anybody who is not the owner", async () => {
-    assert.equal((await ownerRules.GET()).status, 404);
+    assert.equal((await ownerRules.GET(get())).status, 404);
     assert.equal((await ownerRules.POST(post({ reset: true }))).status, 404);
     assert.equal((await ownerReports.POST(post({ id: "x", resolution: "dismissed" }))).status, 404);
     assert.equal((await ownerTry.POST(post({ text: "Hallo" }))).status, 404);

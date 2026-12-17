@@ -15,6 +15,7 @@ import { inPack } from "../variety/scope.ts";
 import { standardInScope } from "../domain/questions/bank.ts";
 import { DEFAULT_MASTERY, masteryOf, type Mastery } from "../domain/mastery/subjects.ts";
 import { DEFAULT_SHELF, shelfOf, type Shelf } from "../domain/reading/shelf.ts";
+import { multiCourse, selectableCourses } from "./choice.ts";
 
 /**
  * ONE COURSE'S DATA, BUILT WHEN FIRST ASKED FOR (A06, scale audit step 4).
@@ -125,6 +126,18 @@ export function courseData(id: CourseId): CourseData {
   const data: CourseData = base;
   built.set(id, data);
   return data;
+}
+
+/**
+ * The data of the course a stored record names (a challenge, a live round),
+ * when this deployment serves that course (`selectableCourses`), else null.
+ * A record is read in its own course, not the reader's; one made in a course
+ * that is no longer served reads as gone rather than in another's bank. With
+ * `HEIDI_MULTI_COURSE` off only the deployment's own course is served, as
+ * before courses could be chosen.
+ */
+export function servedCourseData(id: string, multi = multiCourse()): CourseData | null {
+  return selectableCourses(multi).some((course) => course.id === id) ? courseData(id) : null;
 }
 
 /**

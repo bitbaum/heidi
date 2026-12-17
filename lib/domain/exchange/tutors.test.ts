@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
 import * as stammtisch from "../stammtisch/store.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { optIn, remove, removeForGood, start } from "./service.ts";
 import { MIN_REVIEWERS, becomeTutor, createTable, decideSeat, mayJoinTable, openTable, requestSeat, review, tutorsEnabled, tutorsFor } from "./tutors.ts";
 
@@ -50,8 +51,8 @@ describe("unpaid tutors, in the database", () => {
         born: "1985-01-01",
         adult: true,
         handle: `Tutor or learner ${n}`,
-        speaks: [{ lang: speaksCourse ? COURSE_LANG : "en", level: "native" }],
-        learns: [{ lang: speaksCourse ? "en" : COURSE_LANG, level: 1 }],
+        speaks: [{ lang: speaksCourse ? VARIETY_LANG : "en", level: "native" }],
+        learns: [{ lang: speaksCourse ? "en" : VARIETY_LANG, level: 1 }],
       },
       NOW,
     );
@@ -74,10 +75,10 @@ describe("unpaid tutors, in the database", () => {
     const tutor = await person(true);
     const learner = await person(false);
     assert.ok((await becomeTutor(run, tutor.actorId, { adult: true, conduct: true }, true, NOW)).ok);
-    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Kafi und Züridütsch", lang: COURSE_LANG, startsAt: NOW - 1, seats: 3 }, NOW), { ok: false, error: "when" });
-    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Ruef a: 079 123 45 67", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 3 }, NOW), { ok: false, error: "contact" });
-    assert.deepEqual(await createTable(run, learner.actorId, { title: "Kafi", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 3 }, NOW), { ok: false, error: "tutor" });
-    const made = await createTable(run, tutor.actorId, { title: "Kafi und Plaudere", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 1 }, NOW);
+    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Kafi und Züridütsch", lang: VARIETY_LANG, startsAt: NOW - 1, seats: 3 }, NOW), { ok: false, error: "when" });
+    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Ruef a: 079 123 45 67", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 3 }, NOW), { ok: false, error: "contact" });
+    assert.deepEqual(await createTable(run, learner.actorId, { title: "Kafi", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 3 }, NOW), { ok: false, error: "tutor" });
+    const made = await createTable(run, tutor.actorId, { title: "Kafi und Plaudere", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 1 }, NOW);
     assert.ok(made.ok);
 
     // Before a seat: the learner cannot review.
@@ -94,8 +95,8 @@ describe("unpaid tutors, in the database", () => {
     await requestSeat(run, late.actorId, made.id, NOW);
     assert.deepEqual(await decideSeat(run, tutor.actorId, made.id, late.publicId, true, NOW), { ok: false, error: "full" });
 
-    assert.deepEqual(await openTable(run, tutor.actorId, made.id, NOW, 30 * 60_000), { ok: false, error: "early" });
-    const opened = await openTable(run, tutor.actorId, made.id, NOW + HOUR, 30 * 60_000);
+    assert.deepEqual(await openTable(run, tutor.actorId, made.id, NOW, 30 * 60_000, ACTIVE_COURSE.id), { ok: false, error: "early" });
+    const opened = await openTable(run, tutor.actorId, made.id, NOW + HOUR, 30 * 60_000, ACTIVE_COURSE.id);
     assert.ok(opened.ok);
     const table = await stammtisch.readTable(run, opened.stammtischId, NOW + HOUR, 30 * 60_000);
     assert.equal(table?.open, false, "a private table: no stranger is seated there");
@@ -115,7 +116,7 @@ describe("unpaid tutors, in the database", () => {
     const tutor = await person(true);
     const learner = await person(false);
     assert.ok((await becomeTutor(run, tutor.actorId, { adult: true, conduct: true }, true, NOW)).ok);
-    const made = await createTable(run, tutor.actorId, { title: "Plaudere", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW);
+    const made = await createTable(run, tutor.actorId, { title: "Plaudere", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW);
     assert.ok(made.ok);
     const { setVisible } = await import("./service.ts");
     await setVisible(run, learner.actorId, false, NOW);
@@ -139,7 +140,7 @@ describe("unpaid tutors, in the database", () => {
     // Always: `start` is not told whether the tutors' switch is on.
     assert.equal(start.length, 4);
     assert.deepEqual(await start(run, tutor.actorId, stranger.publicId, NOW), { ok: false, error: "tutor" });
-    const made = await createTable(run, tutor.actorId, { title: "Plaudere", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW);
+    const made = await createTable(run, tutor.actorId, { title: "Plaudere", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW);
     assert.ok(made.ok);
     await requestSeat(run, asker.actorId, made.id, NOW);
     assert.ok((await start(run, tutor.actorId, asker.publicId, NOW)).ok);
@@ -158,13 +159,13 @@ describe("unpaid tutors, in the database", () => {
     const { DEFAULT_RULEBOOK } = await import("../stammtisch/rulebook.ts");
     assert.ok(await decideReport(run, DEFAULT_RULEBOOK, r!.id, "suspended", NOW));
     assert.equal((await tutorsFor(run, learner.actorId, NOW)).tutors.some((t) => t.publicId === tutor.publicId), false);
-    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Plaudere", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW), { ok: false, error: "suspended" });
+    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Plaudere", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW), { ok: false, error: "suspended" });
   });
 
   const tutorWithTable = async (seats = 2) => {
     const tutor = await person(true);
     assert.ok((await becomeTutor(run, tutor.actorId, { adult: true, conduct: true }, true, NOW)).ok);
-    const made = await createTable(run, tutor.actorId, { title: "Plaudere", lang: COURSE_LANG, startsAt: NOW + HOUR, seats }, NOW);
+    const made = await createTable(run, tutor.actorId, { title: "Plaudere", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats }, NOW);
     assert.ok(made.ok);
     return { tutor, tableId: made.id };
   };
@@ -187,10 +188,10 @@ describe("unpaid tutors, in the database", () => {
     await remove(run, tutor.actorId, NOW);
     assert.deepEqual(await tutorRows(tutor.actorId), { profiles: 0, tables: 0, seats: 0, reviews: 0 });
     // Back with a new exchange profile: no tutor until the 18+ tick and the code of conduct are given afresh.
-    const again = await optIn(run, tutor.actorId, { born: "1985-01-01", adult: true, handle: "Wider da", speaks: [{ lang: COURSE_LANG, level: "native" }], learns: [{ lang: "en", level: 1 }] }, NOW);
+    const again = await optIn(run, tutor.actorId, { born: "1985-01-01", adult: true, handle: "Wider da", speaks: [{ lang: VARIETY_LANG, level: "native" }], learns: [{ lang: "en", level: 1 }] }, NOW);
     assert.ok(again.ok);
     assert.equal((await tutorsFor(run, tutor.actorId, NOW)).mine, null);
-    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Plaudere", lang: COURSE_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW), { ok: false, error: "tutor" });
+    assert.deepEqual(await createTable(run, tutor.actorId, { title: "Plaudere", lang: VARIETY_LANG, startsAt: NOW + HOUR, seats: 2 }, NOW), { ok: false, error: "tutor" });
     assert.deepEqual(await becomeTutor(run, tutor.actorId, { conduct: true }, true, NOW), { ok: false, error: "adult" });
     assert.deepEqual(await becomeTutor(run, tutor.actorId, { adult: true }, true, NOW), { ok: false, error: "conduct" });
     assert.ok((await becomeTutor(run, tutor.actorId, { adult: true, conduct: true }, true, NOW)).ok);
@@ -214,7 +215,7 @@ describe("unpaid tutors, in the database", () => {
     assert.ok((await requestSeat(run, accepted.actorId, tableId, NOW)).ok);
     assert.ok((await requestSeat(run, asked.actorId, tableId, NOW)).ok);
     assert.ok((await decideSeat(run, tutor.actorId, tableId, accepted.publicId, true, NOW)).ok);
-    const opened = await openTable(run, tutor.actorId, tableId, NOW + HOUR, 30 * 60_000);
+    const opened = await openTable(run, tutor.actorId, tableId, NOW + HOUR, 30 * 60_000, ACTIVE_COURSE.id);
     assert.ok(opened.ok);
     assert.equal(await mayJoinTable(run, opened.stammtischId, tutor.actorId), true);
     assert.equal(await mayJoinTable(run, opened.stammtischId, accepted.actorId), true);
@@ -254,7 +255,7 @@ describe("unpaid tutors, in the database", () => {
     const [row] = await run(`SELECT accepted, seats FROM tutor_tables WHERE id = $1`, [tableId]);
     assert.deepEqual([Number(row!.accepted), Number(row!.seats)], [2, 2]);
     // The Stammtisch table has the tutor's chair and one per seat, no more.
-    const opened = await openTable(run, tutor.actorId, tableId, NOW + HOUR, 30 * 60_000);
+    const opened = await openTable(run, tutor.actorId, tableId, NOW + HOUR, 30 * 60_000, ACTIVE_COURSE.id);
     assert.ok(opened.ok);
     assert.equal((await stammtisch.readTable(run, opened.stammtischId, NOW + HOUR, 30 * 60_000))?.seats, 3);
   });

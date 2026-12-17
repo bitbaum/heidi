@@ -1,7 +1,8 @@
 import { notFound, ownerActor } from "../../../../../lib/domain/owner/session.ts";
 import { tryMessage } from "../../../../../lib/domain/stammtisch/owner.ts";
 import { parseRulebook, withRule } from "../../../../../lib/domain/stammtisch/rulebook.ts";
-import { VARIETY } from "../../../../../lib/variety/active.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { courseData } from "../../../../../lib/course/data.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,8 @@ const PRIVATE = { "cache-control": "no-store" };
  * No table, no model, no row: the gate reads the message, and what Heidi
  * would have said is the owner's to pick (`stammtisch/owner.ts`).
  *
+ * Read in the owner's course's pack (`routeCourse`), as the rules editor is.
+ *
  * Owner only; anybody else gets 404.
  */
 export async function POST(request: Request) {
@@ -24,5 +27,5 @@ export async function POST(request: Request) {
   let rules = parseRulebook(body.rules);
   const changes = body.changes && typeof body.changes === "object" && !Array.isArray(body.changes) ? (body.changes as Record<string, unknown>) : {};
   for (const [path, value] of Object.entries(changes)) rules = withRule(rules, path, value) ?? rules;
-  return Response.json(tryMessage(rules, VARIETY, body), { headers: PRIVATE });
+  return Response.json(tryMessage(rules, courseData(routeCourse(request).id).pack, body), { headers: PRIVATE });
 }

@@ -60,7 +60,7 @@ export function Result({
   // The warm-up's one next step is a situation: the one it pointed at when
   // that is the learner's to do, else whatever is next for them (`next.ts`).
   const onward = useNextSituation(kit);
-  const p = portrait(record.answers, sceneOf);
+  const p = portrait(record.answers, sceneOf, kit.warmupLadder);
   const title = (scene: string) => situationsT.scenes[scene as keyof typeof situationsT.scenes]?.title ?? scene;
   // The interface written in the variety this course teaches, if there is one:
   // from the pack, so another course offers its own and not Zurich's.

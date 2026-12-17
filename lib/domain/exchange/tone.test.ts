@@ -9,7 +9,7 @@ import { readMessage } from "../stammtisch/reading.ts";
 import { TICKET_MS } from "../stammtisch/ticket.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
 import { used } from "../usage-meter.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { optIn, read, send, start } from "./service.ts";
 import { enter } from "./inflight.ts";
 import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, SAFE_TEMPLATES, SELF_CHECK, check, dismisses, forcedPrompt, looksRude, safeTemplates, selfCheckPrompt, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
@@ -235,7 +235,7 @@ describe("the send-time tone gate", () => {
 
     test("through a real send: a listed line the model waves through is never stored", async () => {
       const mk = async (id: string, local: boolean) => {
-        const r = await optIn(run, id, { born: "1990-05-01", adult: true, handle: `Or ${id.slice(-1)}`, speaks: [{ lang: local ? COURSE_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : COURSE_LANG, level: 1 }] }, NOW);
+        const r = await optIn(run, id, { born: "1990-05-01", adult: true, handle: `Or ${id.slice(-1)}`, speaks: [{ lang: local ? VARIETY_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : VARIETY_LANG, level: 1 }] }, NOW);
         assert.ok(r.ok);
         return r.profile.publicId;
       };
@@ -570,8 +570,8 @@ describe("the send-time tone gate", () => {
           born: "1990-05-01",
           adult: true,
           handle: `Tone ${n}`,
-          speaks: [{ lang: local ? COURSE_LANG : "en", level: "native" }],
-          learns: [{ lang: local ? "en" : COURSE_LANG, level: 1 }],
+          speaks: [{ lang: local ? VARIETY_LANG : "en", level: "native" }],
+          learns: [{ lang: local ? "en" : VARIETY_LANG, level: 1 }],
         },
         NOW,
       );
@@ -765,7 +765,7 @@ describe("the send-time tone gate", () => {
       const r = await optIn(
         run,
         actorId,
-        { born: "1990-05-01", adult: true, handle: `Switch ${n}`, speaks: [{ lang: local ? COURSE_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : COURSE_LANG, level: 1 }] },
+        { born: "1990-05-01", adult: true, handle: `Switch ${n}`, speaks: [{ lang: local ? VARIETY_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : VARIETY_LANG, level: 1 }] },
         NOW,
       );
       assert.ok(r.ok);
@@ -867,7 +867,7 @@ describe("the send-time tone gate", () => {
       const { groqOnlyChain } = await import("./wired.ts");
       const source = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
       assert.match(source.slice(source.indexOf("function toneGate"), source.indexOf("export function assistDeps")), /chain: smallestFirst\(groqOnlyChain\(env\)\)/);
-      assert.match(source.slice(source.indexOf("export function toneRewriter")), /return toneGate\(signal, env\)/);
+      assert.match(source.slice(source.indexOf("export function toneRewriter")), /return toneGate\(VARIETY, signal, env\)/);
       for (const over of [
         {},
         { HEIDI_OPENROUTER_MODELS: "x-ai/grok-4.7:free,openrouter/free,openrouter/auto,google/gemma-4-26b-a4b-it:free" },

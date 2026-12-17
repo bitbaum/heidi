@@ -195,12 +195,24 @@ async function seated(deps: Deps, actorId: string, id: string, withWhom: "people
 }
 
 /** Sit down at a table somebody shared by link. */
+/**
+ * A table of the request's course, or null. Tables are kept per course, and a
+ * message is read, mediated and answered in the table's course's pack
+ * (`deps.pack`): a request in another course (a link opened while the reader
+ * learns another course) finds it gone rather than mediated in the wrong
+ * language (A06).
+ */
+async function tableOf(deps: Deps, rules: Rulebook, id: string, now: number): Promise<store.StoredTable | null> {
+  const table = await store.readTable(deps.run, id, now, idleMs(rules));
+  return table && table.course === deps.course ? table : null;
+}
+
 export async function joinByLink(deps: Deps, rules: Rulebook, who: Who, id: string, now: number): Promise<EnterResult | { ok: false; error: "gone" | "full" }> {
   const { run } = deps;
   const p = await store.person(run, who.actorId);
   if (!store.adultNow(p, now)) return { ok: false, error: "adult" };
   if ((p.suspendedUntil ?? 0) > now) return { ok: false, error: "suspended" };
-  const table = await store.readTable(run, id, now, idleMs(rules));
+  const table = await tableOf(deps, rules, id, now);
   if (!table) return { ok: false, error: "gone" };
   // A link does not undo a block: nobody is sat down with somebody they blocked, or who blocked them.
   // (Looks like the table is full, so the blocked person learns nothing.)
@@ -325,7 +337,7 @@ export type PollOutcome = { kind: "gone" } | { kind: "same" } | { kind: "view"; 
  */
 export async function poll(deps: Deps, rules: Rulebook, id: string, actorId: string, ask: { v: number | null; after: number }, now: number): Promise<PollOutcome> {
   const { run } = deps;
-  let table = await store.readTable(run, id, now, idleMs(rules));
+  let table = await tableOf(deps, rules, id, now);
   if (!table) return { kind: "gone" };
   const upkeep = await store.seen(run, id, actorId, now, SEEN_EVERY_MS);
   if (!upkeep && ask.v === table.version) return { kind: "same" };
@@ -371,7 +383,7 @@ export type SayResult =
  */
 export async function say(deps: Deps, rules: Rulebook, id: string, actorId: string, given: { text: unknown; ticket?: unknown; asIs?: unknown }, now: number): Promise<SayResult> {
   const { run } = deps;
-  const table = await store.readTable(run, id, now, idleMs(rules));
+  const table = await tableOf(deps, rules, id, now);
   if (!table) return { ok: false, error: "gone" };
   const seats = await store.seatsOf(run, id);
   const me = seats.find((s) => s.actorId === actorId && s.leftAt === null);

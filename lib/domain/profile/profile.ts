@@ -10,6 +10,7 @@ import { decodeReview, type ReviewRecord } from "../coach/review.ts";
 import { isCorrectionStyle, isSessionLength, type CorrectionStyle, type SessionLength } from "./preferences.ts";
 import { decodeImmediate, isProduction, type ImmediateAnswer, type Production } from "../paths/placement.ts";
 import { cleanLabel, decodeGoal, decodeRole, isDay, type Goal, type GoalKind, type Role, type WorkRole } from "./goal.ts";
+import type { WarmupLadder } from "../warmup/ladder.ts";
 
 /**
  * The learner's profile: ONE model, and almost none of it is stored here.
@@ -579,12 +580,14 @@ export type ProfileSources = {
   difficulty: Difficulty | null;
   warmup: WarmupRecord | null;
   sceneOf: SceneOf;
+  /** The course's warm-up ladder: the portrait reads its tiers (`warmup/run.ts`). */
+  ladder: WarmupLadder;
   reminders: Reminders;
 };
 
 /** The profile, read from where each answer lives. */
 export function profileOf(s: ProfileSources): Profile {
-  const p = s.warmup ? portrait(s.warmup.answers, s.sceneOf) : null;
+  const p = s.warmup ? portrait(s.warmup.answers, s.sceneOf, s.ladder) : null;
   return {
     course: s.course,
     reasons: s.record?.reasons ?? [],

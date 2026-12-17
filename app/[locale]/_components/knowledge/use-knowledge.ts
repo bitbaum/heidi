@@ -23,7 +23,7 @@ export type Knowledge = Plan & {
  * the same warm-up every situation screen reads (`use-situations.ts`), so
  * this page and the list of situations recommend the same situation.
  */
-export function useKnowledge(kit: Pick<KnowledgeKit, "course">, situations: Pick<SituationKit, "outlines" | "warmupScenes">): Knowledge {
+export function useKnowledge(kit: Pick<KnowledgeKit, "course">, situations: Pick<SituationKit, "outlines" | "warmupScenes" | "warmupLadder">): Knowledge {
   const ready = useStorageReady();
   const model = useModelView();
   const memory = useMemoryView();
@@ -38,9 +38,9 @@ export function useKnowledge(kit: Pick<KnowledgeKit, "course">, situations: Pick
       outlines: situations.outlines,
       ledger: { model, memory },
       profile: { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [] },
-      warmup: warmup ? portrait(warmup.answers, (id) => situations.warmupScenes[id]) : null,
+      warmup: warmup ? portrait(warmup.answers, (id) => situations.warmupScenes[id], situations.warmupLadder) : null,
       now,
     });
     return { ...plan, ready };
-  }, [kit.course, situations.outlines, situations.warmupScenes, model, memory, record, focus, warmup, ready, now]);
+  }, [kit.course, situations.outlines, situations.warmupScenes, situations.warmupLadder, model, memory, record, focus, warmup, ready, now]);
 }

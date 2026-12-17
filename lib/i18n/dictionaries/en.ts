@@ -5120,6 +5120,7 @@ export const en: Dictionary = {
       readOnly: "There is no question about this line. Just read it.",
       knownToday: "You already answered this line right today. Read it once more and carry on.",
       german: "In German",
+      english: "In English",
       listen: "«{word}» means «{means}»",
       convention: "What is usual here",
       conventions: {

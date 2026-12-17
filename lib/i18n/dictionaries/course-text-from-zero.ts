@@ -6,8 +6,6 @@ import { LOCALES, type Locale } from "../locales.ts";
  * differently from the Zurich course, whatever the language (Swiss French,
  * Swiss Italian, Romansh):
  *
- *   - the meaning under a heard line is English, not German («In German»
- *     stood over «Hi, you must be Ana!»);
  *   - saying a line aloud has no mark, and the reason given was dialect's;
  *   - recognition writes the language spoken, not Standard German;
  *   - the landing page names the course, not Swiss German (the footer's
@@ -21,7 +19,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
     home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word" },
     situationRun: {
-      follow: { german: "In English" },
       turn: {
         speakNote: "You then hear yourself and see the line {varietyIn}. There is no mark.",
         understoodNote: "Sends this one recording to be written down; it is not kept.",
@@ -31,7 +28,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   de: {
     home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort" },
     situationRun: {
-      follow: { german: "Auf Englisch" },
       turn: {
         speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht.",
         understoodNote: "Schickt diese eine Aufnahme zum Mitschreiben; gespeichert wird sie nicht.",
@@ -41,7 +37,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   gsw: {
     home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort" },
     situationRun: {
-      follow: { german: "Uf Änglisch" },
       turn: {
         speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz {varietyIn}. E Note gits nöd.",
         understoodNote: "Schickt die eint Uufnahm zum Mitschriibe; gspeicheret wird si nöd.",
@@ -51,7 +46,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   it: {
     home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola" },
     situationRun: {
-      follow: { german: "In inglese" },
       turn: {
         speakNote: "Poi ti riascolti e vedi la frase {varietyIn}. Non c'è un voto.",
         understoodNote: "Invia questa sola registrazione per essere trascritta; non viene conservata.",
@@ -61,7 +55,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   rm: {
     home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled" },
     situationRun: {
-      follow: { german: "Per englais" },
       turn: {
         speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota.",
         understoodNote: "Trametta be questa registraziun per la transcriver; ella na vegn betg conservada.",
@@ -71,7 +64,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   ru: {
     home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова" },
     situationRun: {
-      follow: { german: "По-английски" },
       turn: {
         speakNote: "Потом ты слушаешь себя и видишь фразу {varietyIn}. Оценки нет.",
         understoodNote: "Отправляет эту одну запись на расшифровку; она не сохраняется.",
@@ -86,7 +78,6 @@ type FrenchNames = { headline: string; eyebrow: string };
 const french = (names: FrenchNames): CourseText => ({
   home: { headline: names.headline, eyebrow: names.eyebrow },
   situationRun: {
-    follow: { german: "En anglais" },
     turn: {
       speakNote: "Tu t'écoutes ensuite et tu vois la phrase {varietyIn}. Il n'y a pas de note.",
       understoodNote: "Envoie ce seul enregistrement pour être transcrit ; il n'est pas conservé.",
@@ -112,6 +103,17 @@ function fromZero(names: FrenchNames, own: Partial<Record<Locale, CourseText>>):
 }
 
 /**
+ * «The word used in …»: a course's regional word stands beside the form of
+ * ANOTHER country, and which one is the course's (France for Swiss French,
+ * Italy for Swiss Italian); the shared sentence names Germany.
+ */
+function withOtherCountry(text: Partial<Record<Locale, CourseText>>, sentences: Record<Locale, string>): Partial<Record<Locale, CourseText>> {
+  const out: Partial<Record<Locale, CourseText>> = {};
+  for (const locale of LOCALES) out[locale] = merged(text[locale] ?? {}, { practice: { lessons: { "convention-word": sentences[locale] } } });
+  return out;
+}
+
+/**
  * The Swiss French course's own interface words (`course-text.ts`).
  *
  * The chat's two example messages are lines of the course's own scenes, with
@@ -120,7 +122,7 @@ function fromZero(names: FrenchNames, own: Partial<Record<Locale, CourseText>>):
  */
 const FR_NEIGHBOUR = "Au fait, passez donc pour l'apéro samedi, vers dix-huit heures.";
 const FR_COLLEAGUE = "Ana, tu peux nous dire où on en est avec le client de Genève ?";
-export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
+const FR_CH_BASE: Partial<Record<Locale, CourseText>> = fromZero(
   {
     headline: "Comprendre le français de Suisse romande. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Français de Suisse romande · dès le premier mot",
@@ -229,7 +231,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
  */
 const IT_NEIGHBOUR = "Sabato facciamo una piccola festa, scusate già da ora per il rumore.";
 const IT_COLLEAGUE = "Alle tre abbiamo una breve riunione di squadra.";
-export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
+const IT_CH_BASE: Partial<Record<Locale, CourseText>> = fromZero(
   {
     headline: "Comprendre l’italien de Suisse. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Italien de Suisse · dès le premier mot",
@@ -385,3 +387,22 @@ export const RM_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   },
 );
 
+export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(FR_CH_BASE, {
+  en: "In Switzerland one writes «{right}»; «{other}» is the word used in France. Source: {source}.",
+  de: "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Frankreich braucht. Quelle: {source}.",
+  gsw: "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Frankriich bruucht. Quelle: {source}.",
+  fr: "En Suisse, on écrit «{right}» ; «{other}» est le mot employé en France. Source : {source}.",
+  it: "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Francia. Fonte: {source}.",
+  rm: "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en Frantscha. Funtauna: {source}.",
+  ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют во Франции. Источник: {source}.",
+});
+
+export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(IT_CH_BASE, {
+  en: "In Switzerland one writes «{right}»; «{other}» is the word used in Italy. Source: {source}.",
+  de: "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Italien braucht. Quelle: {source}.",
+  gsw: "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Italie bruucht. Quelle: {source}.",
+  fr: "En Suisse, on écrit «{right}» ; «{other}» est le mot employé en Italie. Source : {source}.",
+  it: "In Svizzera si scrive «{right}»; «{other}» è la parola usata in Italia. Fonte: {source}.",
+  rm: "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en l’Italia. Funtauna: {source}.",
+  ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют в Италии. Источник: {source}.",
+});

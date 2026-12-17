@@ -9,7 +9,8 @@ import { href } from "@/lib/i18n/routes";
 import { duo, duoMissed, duoOver, duoScore, personsTurn, startDuo, type DuoMode, type DuoState, type DuoTurn } from "@/lib/domain/play/duo";
 import type { Voice } from "@/lib/domain/review/recordings";
 import type { Role } from "@/lib/situations/pack";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
+import { useCourse } from "../course/course-provider";
 import { PRIMARY, QUIET, SECONDARY } from "../exercises/actions";
 import { optionClass } from "../exercises/chrome";
 import { SessionLink } from "../session/links";
@@ -120,6 +121,7 @@ function PersonTurn({
   handOver: boolean;
   send: (event: Parameters<typeof duo>[1]) => void;
 }) {
+  const display = useDisplay();
   return (
     <>
       {handOver && (
@@ -129,11 +131,11 @@ function PersonTurn({
       )}
       <p className="kicker mb-0">{fill(t.whose, { role: seats[turn.seat] })}</p>
       <p className="mb-0 text-sm font-medium text-fg-secondary">{t.say}</p>
-      <p lang={DISPLAY.bridgeTag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">
+      <p lang={display.bridgeTag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">
         «{turn.bridge}»
       </p>
       {state.hinted && (
-        <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere text-base text-dialect" data-duo-hint>
+        <p lang={display.tag} className="mb-0 wrap-anywhere text-base text-dialect" data-duo-hint>
           «{turn.options[turn.answer]}»
         </p>
       )}
@@ -144,7 +146,7 @@ function PersonTurn({
             <li key={`${index}:${option}`} className="min-w-0">
               <button
                 type="button"
-                lang={DISPLAY.tag}
+                lang={display.tag}
                 disabled={ruledOut}
                 onClick={() => send({ kind: "pick", index })}
                 className={`${optionClass(index, ruledOut ? index : null, ruledOut ? -1 : index, true)} w-full`}
@@ -172,6 +174,8 @@ function PersonTurn({
 
 /** The other side, played by the course: its line, heard where it can be, then «next». */
 function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; scene: string; who: string; t: Dictionary["learning"]["duo"]; voiceT: VoiceT; onNext: () => void }) {
+  const display = useDisplay();
+  const course = useCourse().id;
   const voice = useVoiceSettings();
   const speech = useSpeech(voice.settings.rate);
   const [voices, setVoices] = useState<Voice[] | null>(null);
@@ -180,14 +184,14 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
 
   useEffect(() => {
     let live = true;
-    void voicesOfScene(scene).then((all) => {
+    void voicesOfScene(scene, course).then((all) => {
       if (live) setVoices(all.filter((v) => v.line === turn.line));
     });
     return () => {
       live = false;
       player.current?.pause();
     };
-  }, [scene, turn.line]);
+  }, [scene, turn.line, course]);
 
   const by = voices === null ? null : voices.length > 0 ? "person" : speech.supported ? "machine" : "none";
 
@@ -206,10 +210,10 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
   return (
     <>
       <p className="kicker mb-0">{fill(t.partner, { role: who })}</p>
-      <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect">
+      <p lang={display.tag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect">
         «{line}»
       </p>
-      <p lang={DISPLAY.bridgeTag} className="mb-0 wrap-anywhere text-base text-fg-secondary">
+      <p lang={display.bridgeTag} className="mb-0 wrap-anywhere text-base text-fg-secondary">
         {turn.bridge}
       </p>
       {by !== null && (
@@ -241,6 +245,7 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
 }
 
 function Done({ state, locale, scene, t, onAgain }: { state: DuoState; locale: Locale; scene: string; t: Dictionary["learning"]["duo"]; onAgain: () => void }) {
+  const display = useDisplay();
   const { clean, taken } = duoScore(state);
   const missed = duoMissed(state);
   return (
@@ -258,10 +263,10 @@ function Done({ state, locale, scene, t, onAgain }: { state: DuoState; locale: L
           <ol className="m-0 flex list-none flex-col gap-3 p-0">
             {missed.map((turn) => (
               <li key={turn.line} className="min-w-0 border-b border-border-subtle pb-3" data-duo-missed={turn.line}>
-                <span lang={DISPLAY.tag} className="block wrap-anywhere text-base text-fg-primary">
+                <span lang={display.tag} className="block wrap-anywhere text-base text-fg-primary">
                   «{turn.options[turn.answer]}»
                 </span>
-                <span lang={DISPLAY.bridgeTag} className="block wrap-anywhere text-sm text-fg-secondary">
+                <span lang={display.bridgeTag} className="block wrap-anywhere text-sm text-fg-secondary">
                   {turn.bridge}
                 </span>
               </li>

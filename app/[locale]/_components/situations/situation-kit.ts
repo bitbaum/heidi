@@ -3,7 +3,8 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { CourseData } from "@/lib/course/data";
 import { courseDictionary } from "@/lib/course/words";
 import type { SceneOutline } from "@/lib/domain/situations/scene";
-import { warmupScenes } from "../../warmup/items";
+import { warmupLadder, warmupScenes } from "../../warmup/items";
+import type { WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 /**
  * What a screen needs to say where a learner stands across the situations,
@@ -19,6 +20,8 @@ export type SituationKit = {
   domains: readonly { id: string; title: string; scenes: readonly string[]; reviewed: boolean }[];
   /** Which scene each warm-up line comes from. */
   warmupScenes: Readonly<Record<string, string>>;
+  /** The course's warm-up ladder (`PackContent.warmup`): what the warm-up asks next and how its portrait reads. */
+  warmupLadder: WarmupLadder;
   t: Dictionary["situationRun"];
 };
 
@@ -37,6 +40,7 @@ export function situationKit(locale: Locale, data: CourseData): SituationKit {
       reviewed: domain.nativeReviewed,
     })),
     warmupScenes: warmupScenes(data),
+    warmupLadder: warmupLadder(data),
     t: dict.situationRun,
   };
 }

@@ -18,6 +18,12 @@ import { useDismiss } from "../shared/use-dismiss";
  * the menu sheet's first row says «Course: Zurich German» (`CourseMenuRow`).
  * Choosing loads the page again in that course (`switchCourse`); each course
  * keeps its own progress.
+ *
+ * NOT BESIDE THE FULL NAVIGATION BELOW 1536px. From 1024px the bar holds the
+ * whole navigation, and with this button beside it the French, Romansh,
+ * German and Russian headers ran 12–155px past the edge at 1280 (measured
+ * 2026-12-17, short names already in). There the courses are a section of
+ * the language menu instead (`CourseSection`), one tap behind the globe.
  */
 export function CourseSwitcher({
   current,
@@ -34,10 +40,12 @@ export function CourseSwitcher({
   const panel = useId();
   const dismiss = useCallback(() => setOpen(false), []);
   useDismiss({ open, onDismiss: dismiss, containerRef: root, focusRef: button });
-  const name = courses.find((c) => c.id === current)?.name ?? current;
+  const here = courses.find((c) => c.id === current);
+  // The full name for the label, the short one on the bar: a long name ran the header past the edge (`shortName`).
+  const name = here?.name ?? current;
 
   return (
-    <div ref={root} className="hidden sm:block">
+    <div ref={root} className="hidden sm:block lg:hidden 2xl:block">
       <button
         ref={button}
         type="button"
@@ -49,7 +57,7 @@ export function CourseSwitcher({
         className="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-control px-2 text-sm font-medium text-fg-primary transition-colors hover:text-fg-secondary"
         data-course-switcher
       >
-        <span className="max-w-40 truncate">{name}</span>
+        <span className="max-w-40 truncate">{here?.short ?? name}</span>
         <Chevron open={open} />
       </button>
 
@@ -62,6 +70,20 @@ export function CourseSwitcher({
           <CourseList current={current} courses={courses} preview={t.preview} onSame={dismiss} className="pb-1" />
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The courses as a section of the language menu, where the bar has no room
+ * for the switcher (1024–1535px, `CourseSwitcher`): the same list, under its
+ * own heading.
+ */
+export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string } }) {
+  return (
+    <div className="mb-3 hidden lg:block 2xl:hidden" data-course-section>
+      <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
+      <CourseList current={current} courses={courses} preview={t.preview} onSame={() => undefined} className="-mx-3" />
     </div>
   );
 }

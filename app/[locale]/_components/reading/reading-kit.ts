@@ -123,7 +123,7 @@ function questionsOf(text: ReadingText, dict: Dictionary, course: CourseData): S
   const t = dict.reading;
   const authored: Authored[keyof Authored]["questions"] | undefined = (t.texts as Record<string, Authored[keyof Authored] | undefined>)[text.id]?.questions;
   const scenes: Record<string, { title: string } | undefined> = dict.situations.scenes;
-  return questionsFor(text, { scenes: course.runScenes, meanings: course.reading.meaningItems, authored: () => authored?.length ?? 0 }).flatMap((q): ShownQuestion[] => {
+  return questionsFor(text, { scenes: course.runScenes, meanings: course.reading.meaningItems, fallback: course.reading.fallbackMeanings, authored: () => authored?.length ?? 0 }).flatMap((q): ShownQuestion[] => {
     if (q.kind === "authored") {
       const written = authored?.[Number(q.options[0])];
       if (!written) return [];
