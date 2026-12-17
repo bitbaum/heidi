@@ -83,6 +83,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/[locale]/_components/shell/menu-sheet.tsx": SECTORS,
   "app/[locale]/organisations/[sector]/page.tsx": SECTORS,
   "app/[locale]/organisations/page.tsx": SECTORS,
+  // The printable one-pager for a training lead's management: the care sector's sourced facts.
+  "app/[locale]/organisations/brief/page.tsx": SECTORS,
   "app/api/organisations/request/route.ts": SECTORS,
   "app/api/usage/route.ts": `${SECTORS} Only for the sector pages' own keys (go:org:<sector>); questions and scenes are the request's course's.`,
   "app/api/cron/reading/route.ts": "Scheduled: retells the day's news in the deployment's own course; articles carry no course yet (the article page answers 404 in another course).",
