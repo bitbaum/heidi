@@ -34,7 +34,7 @@ const limitation = (path: string): Evidence => ({ kind: "limitation", path });
 
 export const CLAIMS: readonly Claim[] = [
   // HOME
-  { page: "home", key: "home.trustLine", claim: "Free, no account, every line checked against its dialect's forms", evidence: [flow("lib/variety/check.ts"), test("lib/variety/check.test.ts")] },
+  { page: "home", key: "home.trustLine", claim: "Free to start; the warm-up needs no account", evidence: [flow("lib/pay/plan-cards.ts"), flow("app/[locale]/warmup/session/page.tsx")] },
   { page: "home", key: "home.trust.checkBody", claim: "A fixed rule list, not a model, reads every line before it is shown", evidence: [flow("lib/variety/check.ts"), test("lib/variety/check.test.ts"), test("lib/variety/leak.test.ts")] },
   { page: "home", key: "home.trust.openBody", claim: "Which model answers and how often it passes the check first time is public", evidence: [flow("app/[locale]/models/page.tsx"), flow("lib/domain/model/measured.ts"), test("lib/domain/model/measured.test.ts")] },
   { page: "home", key: "home.trust.nativeBody", claim: "Speakers check lines one tap per line; each situation says how much is checked", evidence: [flow("lib/domain/review/lines.ts"), test("lib/domain/review/lines.test.ts")] },

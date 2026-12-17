@@ -187,14 +187,18 @@ export function Scene({
   return (
     <section data-scene={size} className={`scene-ink ${night ? "scene-night" : ""} relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
       <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} />
-      <div className={`scene-foot-side relative isolate w-full pt-32 xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
+      {/* The top padding is the least picture above the words, not the
+          picture's share: the scene is as tall as the screen and the words sit
+          at its foot. Less of it on a phone, where a page with a long lead
+          pushed its one button under the bar (the home page, 2026-12-17). */}
+      <div className={`scene-foot-side relative isolate w-full pt-20 sm:pt-32 xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
       <div aria-hidden="true" className="scene-shade pointer-events-none absolute inset-0 -z-10" />
       <div className="scene-rise mx-auto w-full max-w-shell px-5 sm:px-8">
       <div className="scene-words">
         {typeof kicker === "string" ? <p className="kicker mb-0">{kicker}</p> : kicker}
         <h1 className={`headline max-w-[16ch] text-hero ${kicker ? "mt-3" : ""}`}>{title}</h1>
         {lead && <p className="mb-0 mt-4 max-w-[46ch] text-lead leading-relaxed text-fg-secondary">{lead}</p>}
-        {children && <div className="mt-7">{children}</div>}
+        {children && <div className="mt-6 sm:mt-7">{children}</div>}
       </div>
       </div>
       </div>
