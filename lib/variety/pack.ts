@@ -888,6 +888,32 @@ export type SpeechProfile = {
     target: readonly string[];
     bridge: readonly string[];
   };
+  /**
+   * How written forms of what this pack's voice reads are SAID, for a
+   * synthesiser that would otherwise read them as letters (`SpokenForm`).
+   * Applied in order by `lib/voice/read-aloud.ts`, to the text the voice is
+   * handed and never to what the screen shows.
+   */
+  readAs?: readonly SpokenForm[];
+};
+
+/**
+ * One written form and how a voice should say it.
+ *
+ * WHY. A synthesiser guesses at abbreviations and number formats, and its
+ * guess is the general one for the language, not the one a country writes.
+ * Measured with eSpeak NG's German voice (the voice Chromium on Linux
+ * speaks with): «Fr. 3.20» came out as «F R, drei Punkt zwanzig» and
+ * «10.02 Uhr» as «zehn Punkt null zwei Uhr». A learner who hears that learns
+ * a price and a time nobody says. The rewrite is data because which forms
+ * need one is a fact about how the language is written, and the engine
+ * names no language.
+ */
+export type SpokenForm = {
+  /** The written form, global so every occurrence is rewritten. */
+  written: RegExp;
+  /** What the voice is handed instead; `$1` and on are the form's groups. */
+  said: string;
 };
 
 /**

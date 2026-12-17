@@ -10,9 +10,15 @@ import { assistOf, unaided } from "../mastery/assist.ts";
 import * as store from "./store.ts";
 import { playablePool, playItem, subjectKey, type PlayCourse, type Subject } from "./subject.ts";
 import { roomView, type RoomView } from "./view.ts";
-import { cueOf, drawListening, lineKey, parseStored, storedSubject, type ChallengeFormat, type Cue } from "./listening.ts";
+import { cueOf, drawListening, heardLineItems, lineKey, listenableLines, parseStored, storedSubject, type ChallengeFormat, type Cue, type HeardLine } from "./listening.ts";
 import { voicesOf } from "../review/recordings.ts";
 import { sceneById, type DisplayScene } from "../../situations/display.ts";
+import { courseVoice } from "../../voice/read-aloud.ts";
+import { listeningCandidates } from "../check/listening.ts";
+import { inPack } from "../../variety/scope.ts";
+import { fieldsFor } from "../../variety/fields.ts";
+import { scopedId } from "../../course/registry.ts";
+import type { QuestionItem } from "../practice/types.ts";
 
 /**
  * Practising together, as the routes call it: each function is one request's
@@ -28,8 +34,8 @@ import { sceneById, type DisplayScene } from "../../situations/display.ts";
  * reads as gone (`servedCourseData`), never as another course's questions.
  */
 
-/** What a game needs of the course it is played in: the bank and pools, the situations, and the course's id for the row and the voices. */
-export type GameCourse = PlayCourse & Pick<CourseData, "course" | "scenes">;
+/** What a game needs of the course it is played in: the bank and pools, the situations and their runs, and the course's id for the row and the voices. */
+export type GameCourse = PlayCourse & Pick<CourseData, "course" | "scenes" | "runScenes">;
 
 /** The course a stored challenge or round names, when this deployment serves it. */
 const courseOfRow = (row: { course: string }): GameCourse | null => servedCourseData(row.course);
@@ -86,6 +92,71 @@ async function recordedLines(run: Run, data: GameCourse, scenes: readonly string
 }
 
 /**
+ * The heard lines of a course whose voice reads its lines, as questions
+ * (`heardLineItems`): each line's fair three-way question where the listening
+ * check would ask one, else the run's own choice of meanings. None in a
+ * course whose voice cannot read its lines: there a line is heard only in a
+ * person's recording, of the questions the course already has. Built once
+ * per course.
+ */
+const heardItems = new WeakMap<object, readonly QuestionItem[]>();
+function heardItemsOf(data: GameCourse): readonly QuestionItem[] {
+  let found = heardItems.get(data);
+  if (found) return found;
+  const lines: HeardLine[] = [];
+  if (courseVoice(data.pack).reads === "target") {
+    lines.push(...inPack(data.pack, () => listeningCandidates(data.scenes)));
+    for (const scene of data.runScenes) {
+      for (const entry of scene.follow) {
+        const said = scene.lines.find((l) => l.index === entry.line)?.target;
+        if (entry.pick && said) lines.push({ scene: scene.id, line: entry.line, said, ...entry.pick });
+      }
+    }
+  }
+  found = heardLineItems(lines, (id) => scopedId(data.course, id));
+  heardItems.set(data, found);
+  return found;
+}
+
+/** The scenes a subject covers, or null for all of them: which heard lines a listening challenge on it may ask. */
+function scenesOf(subject: Subject, data: GameCourse): ReadonlySet<string> | null {
+  if (subject.kind === "all") return null;
+  if (subject.kind === "scene") return new Set([subject.id]);
+  if (subject.kind === "area") return new Set(data.domains.find((d) => d.id === subject.id)?.scenes.map((s) => s.id) ?? []);
+  return new Set(fieldsFor(data.pack)[subject.id]?.scenes ?? []);
+}
+
+/** What a listening challenge on a subject draws from: the subject's questions, and the heard lines of its scenes. */
+function listeningPool(subject: Subject, data: GameCourse): PlayItem[] {
+  const scenes = scenesOf(subject, data);
+  const heard = heardItemsOf(data).filter((item) => item.source.kind === "situation" && (!scenes || scenes.has(item.source.scene)));
+  return [...playablePool(subject, data), ...heard];
+}
+
+/** Per course, per subject key: the page asks for every subject it offers, on every request. */
+const listenable = new WeakMap<object, Map<string, boolean>>();
+
+/**
+ * Whether a listening challenge can be made on a subject: enough different
+ * lines to ask by ear. The page offers the format only where it can, rather
+ * than refusing it after the tap (a course whose voice reads nothing and
+ * nobody has recorded has none).
+ */
+export function canListen(subject: Subject, data: GameCourse): boolean {
+  let known = listenable.get(data);
+  if (!known) listenable.set(data, (known = new Map()));
+  const key = subjectKey(subject);
+  let can = known.get(key);
+  if (can === undefined) known.set(key, (can = listenableLines(listeningPool(subject, data)) >= CHALLENGE_SIZE));
+  return can;
+}
+
+/** A question of a challenge by its id: the course's bank, or one of its heard lines. */
+export function challengeItem(id: string, data: GameCourse): PlayItem | undefined {
+  return playItem(id, data) ?? heardItemsOf(data).find((item) => item.id === id);
+}
+
+/**
  * A new challenge on a subject, or null when the subject has too few questions
  * for one. `listen` (G02): the questions are heard before they are read
  * (`listening.ts`), and the lines that can be heard are drawn first.
@@ -103,9 +174,9 @@ export async function createChallenge(
   const seed = newSeed();
   let items: PlayItem[];
   if (format === "listen") {
-    const pool = playablePool(subject, data);
+    const pool = listeningPool(subject, data);
     const scenes = pool.flatMap((item) => cueOf(item)?.scene ?? []);
-    items = drawListening(pool, seed, CHALLENGE_SIZE, await recordedLines(run, data, scenes));
+    items = drawListening(pool, seed, CHALLENGE_SIZE, await recordedLines(run, data, scenes), courseVoice(data.pack).reads);
   } else {
     items = drawQuestions(playablePool(subject, data), seed, CHALLENGE_SIZE);
   }
@@ -149,7 +220,7 @@ export function heardCueOf(item: PlayItem, scenes: readonly DisplayScene[]): Hea
 /** The questions as everybody plays them, laid out by the challenge's seed. Missing ones (a pack changed) drop out. */
 function challengeQuestions(data: GameCourse, itemIds: readonly string[], seed: number): { index: number; item: PlayItem }[] {
   return itemIds.flatMap((id, index) => {
-    const item = playItem(id, data);
+    const item = challengeItem(id, data);
     return item ? [{ index, item: laidOut(item, seed, index) }] : [];
   });
 }

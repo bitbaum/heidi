@@ -16,6 +16,7 @@ import { optionClass } from "../exercises/chrome";
 import { SessionLink } from "../session/links";
 import { useSpeech } from "../voice/use-speech";
 import { useVoiceSettings } from "../voice/use-voice-settings";
+import { readAloud } from "@/lib/voice/read-aloud";
 import { voicesOfScene } from "./heard-question";
 
 type VoiceT = Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
@@ -193,7 +194,9 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
     };
   }, [scene, turn.line, course]);
 
-  const by = voices === null ? null : voices.length > 0 ? "person" : speech.supported ? "machine" : "none";
+  // What the machine voice may read for this turn: the line, its meaning, or nothing (`readAloud`).
+  const reading = readAloud({ target: line, bridge: turn.bridge }, display.voice);
+  const by = voices === null ? null : voices.length > 0 ? "person" : speech.supported && reading ? "machine" : "none";
 
   function play() {
     player.current?.pause();
@@ -202,8 +205,8 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
       const audio = new Audio(`/api/review/recording/${voices[0].id}`);
       player.current = audio;
       void audio.play().catch(() => undefined);
-    } else if (by === "machine") {
-      speech.speak(turn.bridge);
+    } else if (by === "machine" && reading) {
+      speech.speak(reading.text);
     }
   }
 

@@ -45,3 +45,18 @@ test("while the voices are still being asked for, nothing is shown that would be
   assert.equal(textShown(h, { answered: false, asked: false }), false);
   assert.equal(textShown(h, { answered: true, asked: false }), true, "an answer always reveals the line");
 });
+
+test("no recording, but the course's voice reads the line: heard first by machine, by the same rules", () => {
+  const h = hearingOf({ ...ASKED, line: 9 }, VOICES, true);
+  assert.deepEqual(h, { mode: "machine", listenFirst: true });
+  assert.equal(textShown(h, { answered: false, asked: false }), false, "the question comes before the text");
+  assert.equal(textShown(h, { answered: false, asked: true }), true, "text support on request");
+  assert.equal(textShown(h, { answered: true, asked: false }), true, "revealed with the answer");
+  // A person's recording comes first.
+  assert.equal(hearingOf(ASKED, VOICES, true).mode, "audio");
+  // A line only read, or «which one is it?», is not hidden.
+  assert.equal(textShown(hearingOf({ line: 9, question: null }, VOICES, true), { answered: false, asked: false }), true);
+  assert.equal(textShown(hearingOf({ ...ASKED, line: 9, which: { ask: "which" } }, VOICES, true), { answered: false, asked: false }), true);
+  // Still waiting for the recordings: nothing decided yet.
+  assert.deepEqual(hearingOf(ASKED, null, true), { mode: "pending" });
+});

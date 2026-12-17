@@ -1238,6 +1238,8 @@ export const fr: Dictionary = {
   voice: {
     speak: "Lire à voix haute",
     stop: "Arrêter",
+    listen: "Écouter",
+    machine: "C’est une voix de synthèse, pas une personne.",
     unsupported: "Ce navigateur ne peut rien lire à voix haute.",
     claim: {
       target: "Une voix qui lit {varietyIn}.",

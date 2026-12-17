@@ -1262,6 +1262,8 @@ export const gsw: Dictionary = {
   voice: {
     speak: "Vorläse",
     stop: "Stopp",
+    listen: "Aalose",
+    machine: "Das isch e Maschinestimm, kei Mänsch.",
     unsupported: "Dä Browser cha nüt vorläse.",
     claim: {
       target: "E Stimm, wo {varietyIn} vorliist.",

@@ -8,6 +8,7 @@ import type { RunLine } from "@/lib/domain/situations/scene";
 import { understood } from "@/lib/domain/speaking/understood";
 import { TURN_START, turn, turnLines } from "@/lib/domain/situations/turn-loop";
 import { voicesOfLine } from "@/lib/domain/situations/hearing";
+import { readAloud } from "@/lib/voice/read-aloud";
 import { useDisplay } from "../../course/use-display";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "../../exercises/actions";
 import { PROMPT_TEXT } from "../../exercises/chrome";
@@ -52,7 +53,9 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
   const tl = t.turnLoop;
 
   const recordingOf = (line: RunLine | null) => (line ? voicesOfLine(voices ?? [], line.index)[0] : undefined);
-  const machineReads = (line: RunLine | null) => Boolean(line && !recordingOf(line) && speech.supported && line.bridge);
+  // What the machine voice reads for a line nobody has recorded: never an English gloss (`readAloud`).
+  const machineReading = (line: RunLine | null) => (line && !recordingOf(line) && speech.supported ? readAloud(line, display.voice) : null);
+  const machineReads = (line: RunLine | null) => machineReading(line) !== null;
 
   function silence() {
     player.current?.pause();
@@ -63,6 +66,7 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
   function play(line: RunLine | null) {
     silence();
     const recorded = recordingOf(line);
+    const reading = machineReading(line);
     if (recorded) {
       const audio = new Audio(`/api/review/recording/${recorded.id}`);
       player.current = audio;
@@ -70,8 +74,8 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
       audio.addEventListener("ended", end);
       audio.addEventListener("error", end);
       void audio.play().catch(end);
-    } else if (line && machineReads(line)) {
-      speech.speak(line.bridge);
+    } else if (reading) {
+      speech.speak(reading.text);
     } else {
       send({ kind: "ended" });
     }

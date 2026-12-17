@@ -1243,6 +1243,8 @@ export const en: Dictionary = {
   voice: {
     speak: "Read aloud",
     stop: "Stop",
+    listen: "Listen",
+    machine: "This is a machine voice, not a person.",
     unsupported: "This browser cannot read anything aloud.",
     claim: {
       target: "A voice reading {varietyIn}.",

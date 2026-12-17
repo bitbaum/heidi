@@ -13,6 +13,7 @@ import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts"
 import { spokenVarieties } from "../domain/speaking/varieties.ts";
 import type { SpokenVarietyId } from "../domain/speaking/varieties.ts";
 import { withItsArticle } from "./elision.ts";
+import { courseVoice, type CourseVoice } from "../voice/read-aloud.ts";
 
 /**
  * The pack, minus everything written in English for developers.
@@ -249,6 +250,13 @@ export type DisplayVariety = {
    */
   capabilities: { asr: boolean; tts: boolean; licensedAudio: boolean };
   /**
+   * What the course's machine voice may read aloud — the line, its meaning,
+   * or nothing — and how it must be told to say written forms
+   * (`lib/voice/read-aloud.ts`). A closed word and patterns, no prose: every
+   * control that speaks asks `readAloud` with this, so none decides it alone.
+   */
+  voice: CourseVoice;
+  /**
    * What the speaking evaluation can honestly offer for THIS variety.
    *
    * Ids and verdicts — enum values, not prose, so they project like everything
@@ -410,6 +418,7 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
       tts: pack.capabilities.tts,
       licensedAudio: pack.capabilities.licensedAudio,
     },
+    voice: courseVoice(pack),
     speech: {
       measures: verdicts({
         recognition: pack.capabilities.recognition,

@@ -15,6 +15,7 @@ export function exerciseWords(dict: Dictionary, locale: Locale): ExerciseWords {
     vocabularyT: dict.vocabulary,
     learnT: dict.chat.learn,
     notRightT: dict.notRight,
+    voiceT: dict.voice,
     locale,
   };
 }
