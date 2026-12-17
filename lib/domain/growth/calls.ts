@@ -1,4 +1,5 @@
 import type { ReplyMark } from "./replies.ts";
+import type { ProspectState } from "./pipeline.ts";
 
 /**
  * CALLS, the other half of reaching someone. A call is one event
@@ -48,3 +49,57 @@ export function callProposal(outcome: CallOutcome, now: Date, until?: string): {
 }
 
 export const isCallOutcome = (v: unknown): v is CallOutcome => typeof v === "string" && (CALL_OUTCOMES as readonly string[]).includes(v);
+
+// ---------------------------------------------------------------- who to call today
+
+export type CallReason = "callback" | "retry" | "after-mail" | "first";
+export type CallItem<U> = { unit: U; reason: CallReason; phone: string; since?: string };
+
+/** What the call list needs of an organisation: the market unit's shape (`kits/crm/market`). */
+type Callable = { status: string; group: { phone?: string } | null; sites: readonly { phone?: string }[] };
+
+const DAY = 86_400_000;
+const SETTLED = new Set(["meeting", "pilot", "customer", "closed"]);
+
+/**
+ * WHO TO CALL TODAY, in the order a calling hour should take them:
+ *
+ *   callback    a day they named has come ("call again on …")
+ *   retry       nobody answered, two days or more ago
+ *   after-mail  a mail went out three days or more ago and nothing came back
+ *   first       never called nor written: the ones being worked on first,
+ *               then the rest of the market, in the market's order (focus,
+ *               then size)
+ *
+ * Only organisations with a phone number; none that is parked, settled
+ * (meeting and beyond, or closed) or paused to a later day. Knows no
+ * product: the caller passes the units in market order and each one's state.
+ */
+export function callList<U extends Callable>(units: readonly U[], stateOf: (unit: U) => ProspectState, now: Date, max = 12): CallItem<U>[] {
+  const today = now.toISOString().slice(0, 10);
+  const groups: Record<CallReason | "listed", CallItem<U>[]> = { callback: [], retry: [], "after-mail": [], first: [], listed: [] };
+  for (const unit of units) {
+    if (unit.status === "parked") continue;
+    const phone = unit.group?.phone ?? unit.sites.find((s) => s.phone)?.phone;
+    if (!phone) continue;
+    const state = stateOf(unit);
+    if (SETTLED.has(state.stage)) continue;
+    if (state.snoozedUntil) {
+      if (state.snoozedUntil.slice(0, 10) > today) continue;
+      groups.callback.push({ unit, reason: "callback", phone, since: state.snoozedUntil.slice(0, 10) });
+      continue;
+    }
+    const call = state.calls.at(-1);
+    const touch = state.touches.at(-1);
+    if (call) {
+      if (call.outcome === "unreached" && now.getTime() - Date.parse(call.at) >= 2 * DAY) groups.retry.push({ unit, reason: "retry", phone, since: call.at });
+      continue;
+    }
+    if (touch) {
+      if (state.stage === "contacted" && now.getTime() - Date.parse(touch.at) >= 3 * DAY) groups["after-mail"].push({ unit, reason: "after-mail", phone, since: touch.at });
+      continue;
+    }
+    (unit.status === "working" ? groups.first : groups.listed).push({ unit, reason: "first", phone });
+  }
+  return [...groups.callback, ...groups.retry, ...groups["after-mail"], ...groups.first, ...groups.listed].slice(0, max);
+}

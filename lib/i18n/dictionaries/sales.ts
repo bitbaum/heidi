@@ -144,6 +144,13 @@ export type SalesWords = {
     next: Record<"website" | "people" | "reach", string>;
     notFound: string;
   };
+  calls: {
+    title: string;
+    lead: string;
+    none: string;
+    reasons: Record<"callback" | "retry" | "after-mail" | "first", (date: string) => string>;
+    call: string;
+  };
 };
 
 const de: SalesWords = {
@@ -302,6 +309,18 @@ const de: SalesWords = {
     next: { website: "Als Nächstes: die Website finden.", people: "Als Nächstes: wer entscheidet.", reach: "Als Nächstes: anrufen oder schreiben." },
     notFound: "Diese Organisation gibt es nicht (mehr) im Markt.",
   },
+  calls: {
+    title: "Heute anrufen",
+    lead: "Zuerst vereinbarte Rückrufe, dann wer nicht abnahm, dann wer auf eine Mail nicht antwortete, dann wer noch nie angerufen wurde.",
+    none: "Heute steht kein Anruf an. Eine Organisation mit Telefonnummer auf «Daran arbeiten» setzen, dann erscheint sie hier.",
+    reasons: {
+      callback: (d) => `Rückruf vereinbart auf ${d}`,
+      retry: (d) => `Am ${d} niemanden erreicht`,
+      "after-mail": (d) => `Mail am ${d}, keine Antwort`,
+      first: () => "Noch nie angerufen",
+    },
+    call: "Anrufen",
+  },
 };
 
 const en: SalesWords = {
@@ -459,6 +478,18 @@ const en: SalesWords = {
     relist: "Back to the list",
     next: { website: "Next: find the website.", people: "Next: who decides.", reach: "Next: call or write." },
     notFound: "This organisation is not (or no longer) in the market.",
+  },
+  calls: {
+    title: "Call today",
+    lead: "Agreed callbacks first, then those nobody answered, then those who did not reply to a mail, then those never called.",
+    none: "No call due today. Set an organisation with a phone number to “Work on this” and it appears here.",
+    reasons: {
+      callback: (d) => `Callback agreed for ${d}`,
+      retry: (d) => `Nobody answered on ${d}`,
+      "after-mail": (d) => `Mailed on ${d}, no reply`,
+      first: () => "Never called",
+    },
+    call: "Call",
   },
 };
 
