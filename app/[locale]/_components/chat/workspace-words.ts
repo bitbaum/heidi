@@ -67,6 +67,9 @@ export function threadLabels(t: T, voiceT: Dictionary["voice"]): Partial<ThreadL
     thinking: t.thinking,
     working: t.thinking,
     stopped: t.stopped,
+    // chatkit's own default is English and blames a closed page; after sign-up
+    // keeps a conversation, the question the guest allowance refused sits here.
+    unanswered: t.unanswered,
     failed: t.failed,
     loading: t.full.loading,
     jump: t.full.jump,

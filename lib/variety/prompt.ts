@@ -22,6 +22,7 @@ import type { VarietyPack } from "./pack.ts";
 import { bridgeAxes, siblingOf } from "./pack.ts";
 import { TONE_AXES } from "../domain/chat/moves.ts";
 import type { CorrectionStyle } from "../domain/profile/preferences.ts";
+import { ownTexts } from "./purity.ts";
 
 /** The varieties this pack actively guards against, for the prompt's "avoid" line. */
 function contaminants(pack: VarietyPack): string[] {
@@ -89,6 +90,67 @@ function auxiliaryForms(pack: VarietyPack): string[] {
   return lines;
 }
 
+/** How many of the course's everyday words, and of its standard → variety pairs, the house guide names. */
+const HOUSE_WORDS = 30;
+const HOUSE_PAIRS = 24;
+
+/** «form → replacement» for every one-word rule of `rules` that names its replacement. */
+function wordPairs(rules: readonly { match: string | RegExp; suggest?: string }[]): string[] {
+  return rules.filter((rule) => typeof rule.match === "string" && rule.suggest).map((rule) => `${String(rule.match)} → ${rule.suggest}`);
+}
+
+/**
+ * The course's most frequent words beside their standard form, counted over
+ * the pack's own texts (`ownTexts`): the words nearly every answer needs, in
+ * the one spelling the course writes them in.
+ */
+function everydayWords(pack: VarietyPack): string[] {
+  const counts = new Map<string, number>();
+  for (const text of ownTexts(pack)) for (const word of text.toLocaleLowerCase(pack.orthography.locale).match(/\p{L}+/gu) ?? []) counts.set(word, (counts.get(word) ?? 0) + 1);
+  const pairs = new Map<string, string>();
+  for (const entry of pack.vocabulary ?? []) {
+    for (const { target, bridge } of [entry, ...(entry.forms ?? [])]) {
+      const key = target.toLocaleLowerCase(pack.orthography.locale);
+      if (/^\p{L}+$/u.test(target) && bridge && key !== bridge.toLocaleLowerCase(pack.orthography.locale) && !pairs.has(key)) pairs.set(key, `${target} (${bridge})`);
+    }
+  }
+  return [...pairs.entries()]
+    .sort((a, b) => (counts.get(b[0]) ?? 0) - (counts.get(a[0]) ?? 0))
+    .slice(0, HOUSE_WORDS)
+    .map(([, shown]) => shown);
+}
+
+/**
+ * THE HOUSE SPELLING, SPELLED OUT. The prompt used to say only "Follow Heidi
+ * house spelling", a name the model cannot know, and live answers came back
+ * with «z'spöt», «zehn Minute», «spöter» (2026-12-17) — each a form the
+ * course writes otherwise. The guide names, from the pack: what the house
+ * spelling does (`houseMarks` reasons), the standard forms and the other
+ * spellings it writes otherwise (`leaks`, `houseMarks` with a replacement),
+ * and the everyday words in its own spelling. The gate still decides; this
+ * is what keeps it from having to.
+ */
+export function houseGuide(pack: VarietyPack, size: "full" | "short" = "full"): string[] {
+  if (pack.orthography.standardised) return [];
+  // The conversation prompt is kept small for the per-minute window (`conversePrompt`): the replacements only.
+  if (size === "short") {
+    const pairs = wordPairs(pack.houseMarks ?? []);
+    return pairs.length ? [`- House spelling, always: ${pairs.join("; ")}.`] : [];
+  }
+  const marks = pack.houseMarks ?? [];
+  const habits = [...new Set(marks.filter((m) => m.kind === "spelling" && typeof m.match !== "string").map((m) => m.reason))];
+  const standard = wordPairs(pack.leaks ?? []).slice(0, HOUSE_PAIRS);
+  const spellings = wordPairs(marks);
+  const words = everydayWords(pack);
+  return [
+    "HOUSE SPELLING — every word the way this course writes it:",
+    ...habits.map((habit) => `  ${habit}`),
+    standard.length ? `  The course writes these standard forms otherwise: ${standard.join("; ")}.` : "",
+    spellings.length ? `  And these spellings: ${spellings.join("; ")}.` : "",
+    words.length ? `  Its everyday words: ${words.join(" · ")}.` : "",
+  ].filter(Boolean);
+}
+
 /**
  * `situations`: ids of situations of the course the learner has NOT chosen,
  * for a learner who shares their profile with the chat (`lib/domain/chat/
@@ -140,6 +202,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
       ? `- Spelling follows ${pack.orthography.convention}.`
       : `- There is no official spelling. Follow ${pack.orthography.convention} and stay` +
         " internally consistent: the same word spelled the same way every time.",
+    ...houseGuide(pack),
     ...(standardOnly
       ? [
           `- Write every explanation, meaning and note in ${explainIn}. Only the`,
@@ -253,6 +316,9 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     "could REPLY with, each labelled by how it differs (only the label words above).",
     "mode=produce: up to two rewordings, labelled by what changed. mode=answer: usually",
     "no suggestions.",
+    "MEANING FIRST on mode=produce: the line says exactly what they asked and nothing else —",
+    "the same number, the same time, the same person doing the same thing. A grammatical line",
+    "that says something else is the worst answer, because the person cannot tell.",
     "",
     `Every suggestion's "text" is ${pack.name} by default: the person is trying to sound`,
     "like they are from here.",
@@ -270,6 +336,8 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
           `always have a reply they can write. When the message they received is itself in`,
           `${sibling.name} (an email, a letter, a formal text), put the ${sibling.name} reply`,
           "FIRST. On mode=produce, add one when the situation is formal or written-official.",
+          `A ${sibling.name} line says the same as the dialect line, worded the way a person writes`,
+          `${sibling.name}: its own idiom, never the dialect line copied word for word.`,
           ...(sibling.writing ? ["", sibling.writing] : []),
         ].join("\n")
       : "",
@@ -373,6 +441,7 @@ export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner",
           '  List each such fix in "corrections" (at most two; none when there is no mistake).',
         ]),
     avoid.length ? `- Never mix in forms from: ${avoid.join(", ")}.` : "",
+    ...houseGuide(pack, "short"),
     "- No program code, no long explanations, no lists.",
     "",
     "Answer with JSON only. No prose outside it, no code fence.",
@@ -402,6 +471,7 @@ export function translatePrompt(pack: VarietyPack, explainIn = "English", situat
     pack.orthography.standardised
       ? `- Spelling follows ${pack.orthography.convention}.`
       : `- There is no official spelling. Follow ${pack.orthography.convention}; spell the same word the same way every time.`,
+    ...houseGuide(pack),
     `- Everything that is not ${pack.name} is written in ${explainIn}, including the "english" fields.`,
     ...(explainIn.includes(pack.name)
       ? []

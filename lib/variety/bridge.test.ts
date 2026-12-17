@@ -2,7 +2,8 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { checkAgainst } from "./check.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
-import { bridgeRules, siblingOf } from "./bridge.ts";
+import { bridgeRules, readsAsVariety, siblingOf } from "./bridge.ts";
+import { SITUATIONS } from "../situations/active.ts";
 
 /**
  * The gate over Swiss Standard German.
@@ -97,5 +98,35 @@ describe("Swiss Standard German", () => {
       const verdict = checkAgainst(suggestion, rules);
       assert.equal(verdict.ok, true, `"${suggestion}" is recommended by one rule and flagged by another`);
     }
+  });
+});
+
+describe("readsAsVariety: a «written standard» line that is the dialect", () => {
+  const scenes = SITUATIONS.flatMap((p) => p.situations);
+  const standardOf = (scene: (typeof scenes)[number]) => scene.phrases.map((x) => x.bridge);
+
+  test("the lines labelled «Written standard» live on 2026-12-17 are caught", () => {
+    for (const line of ["Seit drei Täg ha ich Fieber.", "Ich hätt gärn öppis gegen d Grippe."]) assert.equal(readsAsVariety(line, ZURICH_GERMAN), true, line);
+  });
+
+  test("real standard lines pass, read against the course's standard lines as the chat reads them", () => {
+    const lines = scenes.flatMap(standardOf);
+    for (const line of ["Ich komme zehn Minuten später.", "Sehr geehrte Frau Doktor, ich muss meinen Termin leider verschieben.", "Seit wann haben Sie das?"]) assert.equal(readsAsVariety(line, ZURICH_GERMAN, lines), false, line);
+  });
+
+  test("measured on the course: under 1% of standard lines flagged with their situation held out, over 90% of dialect lines caught", () => {
+    let flagged = 0;
+    let all = 0;
+    for (const scene of scenes) {
+      const others = scenes.filter((s) => s !== scene).flatMap(standardOf);
+      for (const line of standardOf(scene)) {
+        all++;
+        if (readsAsVariety(line, ZURICH_GERMAN, others)) flagged++;
+      }
+    }
+    assert.ok(flagged / all < 0.01, `${flagged} of ${all}`);
+    const lines = scenes.flatMap((s) => s.phrases.map((x) => x.target));
+    const caught = lines.filter((line) => readsAsVariety(line, ZURICH_GERMAN, scenes.flatMap(standardOf))).length;
+    assert.ok(caught / lines.length > 0.9, `${caught} of ${lines.length}`);
   });
 });
