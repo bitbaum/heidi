@@ -105,7 +105,7 @@ export const it: Dictionary = {
   },
 
   footer: {
-    tagline: "Capire lo svizzero tedesco, e poi partecipare.",
+    tagline: "Capire {theVariety}, e poi partecipare.",
     place: "Svizzera",
     builtOn: "Fatto in Svizzera.",
     sections: "Pagine",

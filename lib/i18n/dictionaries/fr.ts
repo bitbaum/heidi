@@ -105,7 +105,7 @@ export const fr: Dictionary = {
   },
 
   footer: {
-    tagline: "Comprendre le suisse allemand, puis participer.",
+    tagline: "Comprendre ce qui se dit {varietyIn}, puis participer.",
     place: "Suisse",
     builtOn: "Fait en Suisse.",
     sections: "Pages",

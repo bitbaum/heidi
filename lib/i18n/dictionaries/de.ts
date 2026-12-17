@@ -130,7 +130,7 @@ export const de = {
   },
 
   footer: {
-    tagline: "Schweizerdeutsch verstehen, und dann mitreden.",
+    tagline: "{Variety} verstehen, und dann mitreden.",
     place: "Schweiz",
     builtOn: "Gemacht in der Schweiz.",
     sections: "Seiten",

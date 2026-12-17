@@ -1,6 +1,5 @@
 import { dbConfigured } from "../../../../../lib/db/index.ts";
 import { routeCourse } from "../../../../../lib/course/route.ts";
-import { courseData } from "../../../../../lib/course/data.ts";
 import { run } from "../../../../../lib/db/run.ts";
 import { callerIsOwner } from "../../../../../lib/domain/owner/session.ts";
 import { readRecordingId, recordingAudio } from "../../../../../lib/domain/review/recordings.ts";

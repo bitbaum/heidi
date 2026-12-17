@@ -10,7 +10,8 @@ import { LOCALES, type Locale } from "../locales.ts";
  *     stood over «Hi, you must be Ana!»);
  *   - saying a line aloud has no mark, and the reason given was dialect's;
  *   - recognition writes the language spoken, not Standard German;
- *   - the footer and the landing page name the course, not Swiss German.
+ *   - the landing page names the course, not Swiss German (the footer's
+ *     tagline already does, with `{variety}`).
  *
  * `{variety}` and its forms are the course's name (`course-words.ts`).
  * French needs the article in front of the name and so is the course's own
@@ -18,7 +19,6 @@ import { LOCALES, type Locale } from "../locales.ts";
  */
 const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
-    footer: { tagline: "Understand {variety}, then take part." },
     home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word" },
     situationRun: {
       follow: { german: "In English" },
@@ -29,7 +29,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   de: {
-    footer: { tagline: "{Variety} verstehen, und dann mitreden." },
     home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort" },
     situationRun: {
       follow: { german: "Auf Englisch" },
@@ -40,7 +39,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   gsw: {
-    footer: { tagline: "{Variety} verstaa, und dänn mitrede." },
     home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort" },
     situationRun: {
       follow: { german: "Uf Änglisch" },
@@ -51,7 +49,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   it: {
-    footer: { tagline: "Capire {theVariety}, e poi partecipare." },
     home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola" },
     situationRun: {
       follow: { german: "In inglese" },
@@ -62,7 +59,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   rm: {
-    footer: { tagline: "Chapir il {variety}, e lura far part." },
     home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled" },
     situationRun: {
       follow: { german: "Per englais" },
@@ -73,7 +69,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   ru: {
-    footer: { tagline: "Понимать {variety} — и начать участвовать." },
     home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова" },
     situationRun: {
       follow: { german: "По-английски" },
@@ -86,10 +81,9 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
 };
 
 /** The French sentences, with the course's name and its article written out. */
-type FrenchNames = { tagline: string; headline: string; eyebrow: string };
+type FrenchNames = { headline: string; eyebrow: string };
 
 const french = (names: FrenchNames): CourseText => ({
-  footer: { tagline: names.tagline },
   home: { headline: names.headline, eyebrow: names.eyebrow },
   situationRun: {
     follow: { german: "En anglais" },
@@ -128,7 +122,6 @@ const FR_NEIGHBOUR = "Au fait, passez donc pour l'apéro samedi, vers dix-huit h
 const FR_COLLEAGUE = "Ana, tu peux nous dire où on en est avec le client de Genève ?";
 export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   {
-    tagline: "Comprendre le français de Suisse romande, puis participer.",
     headline: "Comprendre le français de Suisse romande. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Français de Suisse romande · dès le premier mot",
   },
@@ -231,7 +224,6 @@ const IT_NEIGHBOUR = "Sabato facciamo una piccola festa, scusate già da ora per
 const IT_COLLEAGUE = "Alle tre abbiamo una breve riunione di squadra.";
 export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   {
-    tagline: "Comprendre l’italien de Suisse, puis participer.",
     headline: "Comprendre l’italien de Suisse. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Italien de Suisse · dès le premier mot",
   },
@@ -337,7 +329,6 @@ const RM_WELCOME = "Bainvegni a Cuira!";
 const RM_ASKED = "Discurris Vus rumantsch?";
 export const RM_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   {
-    tagline: "Comprendre le romanche, puis participer.",
     headline: "Comprendre le romanche. Puis écrire comme quelqu'un d'ici.",
     eyebrow: "Romanche · dès le premier mot",
   },

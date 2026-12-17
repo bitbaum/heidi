@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const course = routeCourse(request);
   const data = courseData(course.id);
   const none = () => Response.json({ voices: [] }, { headers: { "cache-control": "no-store" } });
-  const scene = sceneById(new URL(request.url).searchParams.get("scene") ?? "");
+  const scene = sceneById(new URL(request.url).searchParams.get("scene") ?? "", data.scenes);
   if (!scene || !dbConfigured()) return none();
   try {
     const voices = await voicesOf(run, course.id, scene.id, scene.phrases.map((phrase) => phrase.target));

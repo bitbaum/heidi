@@ -1,0 +1,173 @@
+# Many courses in one deployment
+
+Last verified: 2026-12-17
+
+Heidi serves several courses from one build: Zurich German (`gsw-zh`, the
+deployment's own), Swiss Standard German, Swiss Italian, Swiss French and
+Romansh (`lib/course/registry.ts`). This page says how a request gets its
+course, how to add a course, and what each test guards. Product rules for
+courses are in HEIDI.md §4; the stored-progress contract is in
+[plumbing-architecture.md](../plumbing-architecture.md).
+
+## How a request gets its course
+
+With `HEIDI_MULTI_COURSE` off (the default) every request is in the
+deployment's own course, `ACTIVE_COURSE`, nothing reads a cookie, and static
+pages stay static. Everything below is what happens with it on.
+
+1. **The choice.** The learner picks a course in the header (from 640px), in
+   the phone menu's first row, in settings, or once in the «Which language do
+   you want to learn?» sheet, which opens only on a learning page
+   (`lib/course/ask.ts`). `switchCourse` stores the choice on the device and in
+   the `heidi-course` cookie, then reloads the page (`lib/course/choice.ts`).
+2. **The server reads it.** A page calls `pageCourseData()` and
+   `pageDictionary(locale)` (`lib/course/request.ts`). Both go through
+   `requestCourse()`, which reads the cookie once per request and accepts only
+   a course this deployment offers: a live one, or a `building` one named in
+   `HEIDI_COURSES_PREVIEW`. Anything else is the deployment's own course.
+   An API route does the same from its own `Cookie` header: `routeCourse(request)`
+   (`lib/course/route.ts`), then `courseData(course.id)` for the data.
+3. **The layout hands it down.** The root layout writes the course id on
+   `<html data-heidi-course>` and into `CourseProvider`. A client component
+   reads `useCourse()`, `useDisplay()`, `useScenes()` or `useDomains()`
+   (`app/[locale]/_components/course/`), so the server's render and the
+   browser's are the same course. Code in the browser that no component hands
+   a course (the course-keyed stores, the sync runner) reads the attribute
+   through `currentCourse()` (`lib/course/current.ts`).
+4. **Code that awaits.** A chat turn awaits a model and keeps reading the
+   pack after; its route runs inside `withRequestPack(pack, …)`
+   (`lib/variety/request-pack.ts`), and `packInScope()` anywhere below it
+   reads that course's pack. A synchronous build of another course's data
+   runs inside `inPack(pack, …)` (`lib/variety/scope.ts`).
+
+### One course's data, built once
+
+`courseData(id)` (`lib/course/data.ts`) is the only way to a course's data.
+It is memoised per course for the life of the process (`coursesBuilt()` says
+which), and builds nothing for a course nobody asks for. The pack, its
+situations and its page-safe projection (`display`) are made when the course
+is first asked for; the heavy parts are made the first time they are read:
+
+| Field | What | Lazy |
+| --- | --- | --- |
+| `display` | the page-safe projection (`displayFor`, `lib/variety/display.ts`) | no (milliseconds) |
+| `domains`, `scenes` | the situations as a page sees them (`domainsFor`, `scenesFor`) | yes |
+| `bank` | questions, sector checks, listening checks, «say» items | yes |
+| `runScenes`, `outlines` | guided runs | yes |
+| `pool`, `mastery` | what a sitting draws on, mastery subjects | yes |
+| `reading` | the reading shelf through the course's gate (`shelfOf`) | yes |
+| `guided` | guided paths | yes |
+
+The projections are client-safe and shared: `displayFor(course)` is the same
+object whether a page reads `courseData(id).display` or a component calls
+`useDisplay()`. For the deployment's own course every field IS the old
+module constant (`DISPLAY`, `SCENES`, `PACK_ITEMS`, …), so with the switch off
+nothing is built twice and nothing changes.
+
+Measured 2026-12-17 against the overnight branch before this change
+(`fa2e232`), median of three fresh processes each, heap after two full GCs
+(«Measurements» below):
+
+| | before | after |
+| --- | --- | --- |
+| loading the engine (it builds the default course's bank at import) | 14.4–15.4 s, 19.4 MB | 15.4–15.8 s, 20.4 MB |
+| building `gsw-zh` (the default) and reading every field | 221 ms, +0.1 MB | 33 ms, +0.0 MB |
+| building `fr-ch` and reading every field (now with its reading shelf) | 919 ms, +0.7 MB | 816 ms, +0.9 MB |
+| building `rm` and reading every field | 265 ms, +0.2 MB | 251 ms, +0.1 MB |
+| asking for a built course again | under 0.01 ms | under 0.01 ms |
+
+The default course got cheaper because its projection is now the module
+constant itself (`displayFor` returns `DISPLAY`) instead of a second copy.
+The machine was shared with other builds, so differences under a second in
+loading are noise. What dominates is the default bank built at import: the
+next step for scale is to make that lazy too.
+
+### The interface's words
+
+`getDictionary(locale, course)` (`lib/i18n/index.ts`) lays the course's own
+sentences over the shared ones, then fills `{variety}` and its forms
+(`lib/i18n/course-words.ts`). The shared dictionaries make no claim that is
+true of one course only. Where a course needs one («Zurich German has no
+official spelling … no forms from Bern, Basel or Valais»), it lives in
+`lib/i18n/dictionaries/course-text.ts` under that course, in all seven
+locales, and every other course reads the shared sentence with its own name.
+
+## Adding a course
+
+1. **The pack.** `lib/variety/packs/<id>.ts`, listed in `SHIPPED_PACKS`
+   (`lib/variety/active.ts`). Its sources, as every pack's.
+2. **Its situations.** `lib/situations/packs/<id>*.ts`, listed in
+   `ALL_SITUATION_PACKS` (`lib/situations/active.ts`). A scene whose shared
+   title does not fit carries its own `words`.
+3. **Its content beyond the pack.** `lib/variety/packs/<id>-content.ts`,
+   listed in `SHIPPED_CONTENT` (`lib/variety/content.ts`): guided paths,
+   authored questions, reading, interest fields, culture, bands, debate cards.
+   Each is optional; a page without it shows less, never another course's.
+4. **The registry.** An entry in `COURSES` (`lib/course/registry.ts`) with
+   `status: "building"`, its names in all seven locales, and every form the
+   locales' strings use (Italian `theVariety`, `ofTheVariety`; Russian
+   `varietyGen`, `varietyDat`, `varietyPrep`, `varietyIns`).
+5. **Its own sentences**, only where a shared one is not true of it:
+   `lib/i18n/dictionaries/course-text.ts`, all seven locales.
+6. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
+   it in the header, and walk grammar, reading, listen, a check, the writing
+   path, the warm-up and a situation at 360px. A preview course is never
+   indexed (`noindex` in the layout).
+7. **The tests below**, then remove `status` to offer it.
+
+## What each test guards
+
+| Test | Fails when |
+| --- | --- |
+| `lib/course/default-constants.test.ts` | a page, component or route under `app/` imports a constant of the default course. The constants are found by following what each module-level value in `lib/` is computed from back to `ACTIVE_COURSE` (58 by the walk), not from a kept list; a file allowed to is listed with its reason, and a stale entry fails too |
+| `lib/course/data.test.ts` | asking for one course builds another, or builds its heavy fields before they are read; a page and a component see different projections; a course's bank or runs hold another course's lines |
+| `lib/course/identity.test.ts` | a verdict, recording or saved sitting of one course is read in another |
+| `lib/course/stored.test.ts` | a stored record type or table does not name its course |
+| `lib/course/ask.test.ts` | the course question can open on a sign-in, sign-up, legal, shared-phrase or organisations page, or on the public home |
+| `lib/course/choice.test.ts` | the cookie decides the course with the switch off, or a course the deployment does not offer is served |
+| `lib/i18n/course-text.test.ts` | a course's own sentence replaces no shared string, is missing in a locale, or the shared sentence it replaces still names Zurich |
+| `lib/i18n/course-words.test.ts` | an interface string names a course instead of `{variety}`, or a course lacks a form a locale uses |
+| `lib/domain/chat/everyday-course.test.ts` | the chat reads a letter with another course's greetings |
+| `lib/variety/leak.test.ts` | engine code names a variety |
+| `lib/variety/display.test.ts` | a component imports the full pack, or prose meant for maintainers reaches the projection |
+
+The default course must not change: the practice bank, checks, listening
+sets, guided runs and «say» items hash the same with the switch off before and
+after a change to the engine, and every locale's dictionary for it is
+identical («Measurements» below).
+
+## What is still one course
+
+Listed so nobody takes it for done. Each is a file on the allowlist in
+`default-constants.test.ts` or a function that reads the default course.
+
+- The dialect atlas and the culture pages: only the default course has
+  dialect areas, a word grid and culture records.
+- The warm-up's ladder names its lines by id (`lib/domain/warmup/ladder.ts`):
+  a course whose bank has none of them shows practice instead.
+- Listening sources (`lib/listening/sources.ts`) are Swiss German media; the
+  listen page ranks them for the request's pack but lists no other course's.
+- Challenges and live rounds are stored under `ACTIVE_COURSE`
+  (`lib/domain/play/service.ts`); debate cards exist for the default course
+  only, and the Play page hides the door elsewhere.
+- Retold news articles carry no course (`api/cron/reading`).
+- A reading text must end on a word question drawn from «meaning» questions
+  asked in the bridge (`shelfOf`). Courses learnt from zero have none, so
+  every candidate waits off their shelf: 21 for `fr-ch`, 17 for `it-ch`, 16
+  for `de-ch`, 5 for `rm` (2026-12-17). The page then shows no list.
+- A sector check needs ten pairs of «pick», «spot» and «reply» questions on
+  distinct lines (`check/forms.ts`); no course but Zurich German has enough
+  yet, so `/check/<sector>` answers 404 in the others.
+- Sectors for organisations are built on the default course's situations.
+- API routes still on the default course: coach, videos, usage, the team
+  report, the Stammtisch owner rules.
+
+## Measurements
+
+The identity check hashes, with the switch off, `PACK_ITEMS`, `ASKED_ITEMS`,
+`CHECKS`, `LISTENING`, `SAY_ITEMS` and `RUN_SCENES` from
+`lib/domain/practice/published.ts` and `lib/domain/situations/scenes.ts` on
+the base and on the change; the dictionary check dumps
+`getDictionary(locale, course)` for every course and locale and compares
+them. The data measurement imports `lib/course/data.ts` in a fresh process,
+then builds one course and reads every field.

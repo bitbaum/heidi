@@ -25,7 +25,7 @@ test("a learner of Swiss French reads English meanings labelled so, no dialect e
   assert.doesNotMatch(fr.situationRun.turn.speakNote, /dialecte/);
   assert.match(fr.chat.examples[0]!.text, /apéro/);
   assert.equal(fr.chat.examples[1]!.kind, "compose", "the shared request stays between the two");
-  assert.match(getDictionary("en", french).footer.tagline, /Swiss French/);
+  assert.match(getDictionary("en", french).home.headline, /Swiss French/);
   assert.equal(getDictionary("en", DEFAULT_COURSE).situationRun.follow.german, "In German");
 });
 
