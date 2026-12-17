@@ -16,6 +16,7 @@ import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { serverVoiceConfigured } from "@/lib/voice/server-tts";
 import { freeBenefits, NATIVE_RECORDINGS_EXIST, paidBenefits, type Benefit, type PaidBenefit } from "@/lib/pay/plan-cards";
 import { compareRows, yearSaving, type Cell } from "@/lib/pay/plan-compare";
 import { resolvePlan } from "@/lib/pay/plan-badge";
@@ -156,8 +157,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
     })();
     return "soon" in benefit && benefit.soon ? fill(m.soon, { line }) : line;
   };
-  const plusBenefits = paidBenefits("plus", process.env, { model: passModelConfigured(env) }).map((b) => paidWords("plus", b));
-  const maxList = paidBenefits("max", process.env, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST }).map((b) => paidWords("max", b));
+  const plusBenefits = paidBenefits("plus", process.env, { model: passModelConfigured(env), voice: serverVoiceConfigured() }).map((b) => paidWords("plus", b));
+  const maxList = paidBenefits("max", process.env, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST, voice: serverVoiceConfigured() }).map((b) => paidWords("max", b));
 
   const planPath = href(locale, "plans");
   const methods = signInMethods(process.env, mailConfigured());
@@ -315,6 +316,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
     plusModel: passModelConfigured(env),
     maxModel: maxModelConfigured(env),
     recordings: NATIVE_RECORDINGS_EXIST,
+    serverVoice: serverVoiceConfigured(),
     freeDictationDaily: limits.freeDictationDaily,
     stammtischFactor: rules.unlock.paidFactor,
   }).map((row) => ({

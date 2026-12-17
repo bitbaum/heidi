@@ -48,7 +48,8 @@ export function freeBenefits(caps: Caps): Benefit[] {
 export type PaidBenefit =
   | { id: "questions"; n: number }
   | { id: "noLimit" }
-  | { id: "voice"; minutes: number }
+  /** `soon` while the paid server voice is switched off (`serverVoiceConfigured`): promised, not there. */
+  | { id: "voice"; minutes: number; soon: boolean }
   /** Per 30-day block, used whenever one likes; `freeDaily` is Free's count a day, said beside it. */
   | { id: "dictation"; n: number; freeDaily: number }
   | { id: "review"; days: number }
@@ -64,11 +65,11 @@ export const NATIVE_RECORDINGS_EXIST = false;
 
 type Env = Record<string, string | undefined>;
 
-export function paidBenefits(tier: "plus" | "max", env: Env, on: { model: boolean; recordings?: boolean }): PaidBenefit[] {
+export function paidBenefits(tier: "plus" | "max", env: Env, on: { model: boolean; recordings?: boolean; voice?: boolean }): PaidBenefit[] {
   const c = capsFor(tier, env);
   const out: PaidBenefit[] = [c.daily > 0 ? { id: "questions", n: c.daily } : { id: "noLimit" }];
   const minutes = Math.floor(c.voiceSeconds / 60);
-  if (minutes > 0) out.push({ id: "voice", minutes });
+  if (minutes > 0) out.push({ id: "voice", minutes, soon: !on.voice });
   if (c.dictationBlock) out.push({ id: "dictation", n: c.dictationBlock, freeDaily: caps(env).freeDictationDaily });
   const below = tier === "max" ? "plus" : "free";
   if (REVIEW_EVERY_DAYS_BY_TIER[tier] < REVIEW_EVERY_DAYS_BY_TIER[below]) out.push({ id: "review", days: REVIEW_EVERY_DAYS_BY_TIER[tier] });
