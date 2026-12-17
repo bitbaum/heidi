@@ -4,20 +4,68 @@ import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { readAloud } from "@/lib/voice/read-aloud";
 import { claimText, NO_VOICE } from "@/lib/voice/variety";
-import { audioFor } from "@/lib/voice/audio-files";
+import { audioFor, audioIndexOf, loadAudioIndex } from "@/lib/voice/audio-files";
 import { useDisplay } from "../course/use-display";
 import { useCourse } from "../course/course-provider";
 import { useSpeech, type Speech } from "./use-speech";
 import { useVoiceSettings } from "./use-voice-settings";
 
-export type ListenWords = Pick<Dictionary["voice"], "listen" | "stop" | "machine" | "claim">;
+export type ListenWords = Pick<Dictionary["voice"], "listen" | "stop" | "machine" | "fileVoice" | "claim">;
+
+/**
+ * The course's pre-generated audio (`lib/voice/audio-files.ts`): its index,
+ * asked for once per page load and course, and a re-render when it arrives,
+ * so a control drawn before it reads its line from the file from then on.
+ * Until then, and in a course with no files, the device's voice reads.
+ */
+export function useAudioIndex(course: string) {
+  const [, arrived] = useState(0);
+  useEffect(() => {
+    if (audioIndexOf(course) !== undefined) return;
+    let live = true;
+    void loadAudioIndex(course).then(() => live && arrived((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, [course]);
+  return audioIndexOf(course) ?? null;
+}
+
+/**
+ * Play one pre-generated file at the learner's reading speed. `onEnd` is told
+ * once whether it played to the end (true) or could not play (false), so the
+ * caller can let the device's voice read the line instead.
+ */
+export function playFile(url: string, rate: number, onEnd: (played: boolean) => void): HTMLAudioElement {
+  const audio = new Audio(url);
+  audio.playbackRate = rate;
+  let told = false;
+  const tell = (played: boolean) => () => {
+    if (told) return;
+    told = true;
+    onEnd(played);
+  };
+  audio.addEventListener("ended", tell(true));
+  audio.addEventListener("error", tell(false));
+  void audio.play().catch(tell(false));
+  return audio;
+}
 
 /**
  * The course's voice for one line: the text it reads, a pre-generated file of
  * it where one exists (`audioFor`), and whether it can be heard here — a file
  * always can, the device's voice only where the device has one.
  */
-export type Listen = { text: string; file: string | null; speech: Speech; voiced: boolean };
+export type Listen = {
+  text: string;
+  file: string | null;
+  /** The open voice the file was rendered with, said beside the control. */
+  fileVoice: string | null;
+  /** The learner's reading speed, which a file is played at too. */
+  rate: number;
+  speech: Speech;
+  voiced: boolean;
+};
 
 /**
  * HEAR THE LINE, where the course has an honest voice for it.
@@ -38,11 +86,12 @@ export function useListen(line: { target: string; bridge?: string }): Listen | n
   const course = useCourse().id;
   const { settings } = useVoiceSettings();
   const speech = useSpeech(settings.rate);
+  const index = useAudioIndex(course);
   const reading = readAloud(line, display.voice);
   if (reading?.reads !== "target") return null;
   const file = audioFor(course, reading.text);
   if (!file && !speech.supported) return null;
-  return { text: reading.text, file, speech, voiced: file !== null || speech.claim !== NO_VOICE };
+  return { text: reading.text, file, fileVoice: file ? (index?.name ?? null) : null, rate: settings.rate, speech, voiced: file !== null || speech.claim !== NO_VOICE };
 }
 
 /**
@@ -56,29 +105,25 @@ export function useListen(line: { target: string; bridge?: string }): Listen | n
  * says what it is speaking with while it speaks.
  */
 export function ListenButton({ listen, t, large = false, labelled = true }: { listen: Listen; t: ListenWords; large?: boolean; labelled?: boolean }) {
-  const { speech, text, file } = listen;
+  const { speech, text, file, fileVoice, rate } = listen;
   const player = useRef<HTMLAudioElement | null>(null);
   const [filePlaying, setFilePlaying] = useState(false);
   // Silence on the way out, as the device voice does.
   useEffect(() => () => player.current?.pause(), []);
   const speaking = filePlaying || speech.state === "speaking";
   const trouble = !file && (speech.state === "no-voice" || speech.state === "failed");
-  // The claim is about the device's voice; a file says only that it is a machine voice.
+  // The claim is about the device's voice; a file says which synthetic voice it is.
   const claim = !file && (speaking || trouble) ? claimText(t.claim, speech.claim) : "";
+  const machine = fileVoice ? t.fileVoice.replace("{name}", fileVoice) : t.machine;
 
   function play() {
     if (!file) return speech.speak(text);
-    const audio = new Audio(file);
-    player.current = audio;
     setFilePlaying(true);
-    const end = () => setFilePlaying(false);
-    audio.addEventListener("ended", end);
-    // A file that will not play: the device's voice reads the line instead.
-    audio.addEventListener("error", () => {
-      end();
-      speech.speak(text);
+    player.current = playFile(file, rate, (played) => {
+      setFilePlaying(false);
+      // A file that will not play: the device's voice reads the line instead.
+      if (!played) speech.speak(text);
     });
-    void audio.play().catch(end);
   }
 
   function stop() {
@@ -100,7 +145,7 @@ export function ListenButton({ listen, t, large = false, labelled = true }: { li
       </button>
       {(labelled || claim) && (
         <p role={trouble ? "status" : undefined} className="mb-0 max-w-measure text-caption leading-snug text-fg-muted" data-listen-voice>
-          {[labelled || speaking ? t.machine : "", claim].filter(Boolean).join(" ")}
+          {[labelled || speaking ? machine : "", claim].filter(Boolean).join(" ")}
         </p>
       )}
     </div>

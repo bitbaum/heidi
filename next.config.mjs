@@ -115,7 +115,12 @@ async function redirects() {
  * report-only for now).
  */
 async function headers() {
-  return [{ source: "/:path*", headers: securityHeaders() }];
+  return [
+    { source: "/:path*", headers: securityHeaders() },
+    // A course audio file is named by the hash of its words (`scripts/media/build-audio.ts`):
+    // a changed line is a new name, so a file never changes and may be kept for a year.
+    { source: "/audio/:course/:file([0-9a-f]{16}\\.m4a)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+  ];
 }
 
 const nextConfig = {

@@ -1007,6 +1007,12 @@ export const fr: Dictionary = {
     contactTitle: "Contact",
   },
 
+  // The open voices the course audio is rendered with, credited on the Impressum (`lib/config/voices.ts`).
+  voiceCredits: {
+    title: "Voix",
+    model: "Modèle de voix :",
+    data: "Enregistrements :",
+  },
   photos: {
     title: "Crédits photo",
     credit: "Photo : {author}, {licence}",
@@ -1235,6 +1241,8 @@ export const fr: Dictionary = {
     stop: "Arrêter",
     listen: "Écouter",
     machine: "C’est une voix de synthèse, pas une personne.",
+    // The same, when the line comes from a file rendered with an open voice (`lib/config/voices.ts`).
+    fileVoice: "Voix de synthèse « {name} », pas une personne.",
     unsupported: "Ce navigateur ne peut rien lire à voix haute.",
     claim: {
       target: "Une voix qui lit {varietyIn}.",

@@ -70,8 +70,13 @@ test("Swiss prices, times and phone numbers are handed to the voice as they are 
   assert.equal(said("Wir beginnen um 7.30 Uhr. Die Pause ist um 9.30 Uhr."), "Wir beginnen um 7 Uhr 30. Die Pause ist um 9 Uhr 30.");
   assert.equal(said("Um 14.00 Uhr, ab 22 Uhr Ruhe."), "Um 14 Uhr, ab 22 Uhr Ruhe.");
   assert.equal(said("Sie erreichen mich unter der Nummer 079 123 45 67."), "Sie erreichen mich unter der Nummer 079, 123, 45, 67.");
-  // What is left alone: a decimal, a grouped number, a date, «Fr.» for «Frau».
-  for (const plain of ["Heute Morgen waren es 38,5 Grad.", "Es sind 22 333 Personen.", "Ab dem 1. Januar 2027.", "Fr. Meier ist da."]) assert.equal(said(plain), plain);
+  // A day of the month is said as the ordinal, as eSpeak NG reads «1. Januar» as «eins. Januar».
+  assert.equal(said("Ab dem 1. Januar 2027."), "Ab dem ersten Januar 2027.");
+  assert.equal(said("Ich möchte gern vom 13. bis 24. Juli Ferien nehmen."), "Ich möchte gern vom dreizehnten bis vierundzwanzigsten Juli Ferien nehmen.");
+  assert.equal(said("Der Lohn kommt immer am 25. des Monats."), "Der Lohn kommt immer am fünfundzwanzigsten des Monats.");
+  assert.equal(said("Seit dem 31. März."), "Seit dem einunddreissigsten März.");
+  // What is left alone: a decimal, a grouped number, «Fr.» for «Frau», a number ending a sentence, a 32nd.
+  for (const plain of ["Heute Morgen waren es 38,5 Grad.", "Es sind 22 333 Personen.", "Fr. Meier ist da.", "Es ist Gleis 7. Der Zug kommt.", "Am 32. Januar."]) assert.equal(said(plain), plain);
 });
 
 test("no Swiss Standard German line reaches the voice with a price or a time it would misread", () => {

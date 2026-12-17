@@ -1129,6 +1129,12 @@ export const gsw: Dictionary = {
     contactTitle: "Kontakt",
   },
 
+  // The open voices the course audio is rendered with, credited on the Impressum (`lib/config/voices.ts`).
+  voiceCredits: {
+    title: "Stimme",
+    model: "Stimmmodäll:",
+    data: "Ufnahme:",
+  },
   photos: {
     title: "Bildnachwiis",
     credit: "Foti: {author}, {licence}",
@@ -1259,6 +1265,8 @@ export const gsw: Dictionary = {
     stop: "Stopp",
     listen: "Aalose",
     machine: "Das isch e Maschinestimm, kei Mänsch.",
+    // The same, when the line comes from a file rendered with an open voice (`lib/config/voices.ts`).
+    fileVoice: "Synthetischi Stimm «{name}», kei Mänsch.",
     unsupported: "Dä Browser cha nüt vorläse.",
     claim: {
       target: "E Stimm, wo {varietyIn} vorliist.",

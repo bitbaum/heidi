@@ -1071,6 +1071,12 @@ export const de = {
   },
 
   /** The photographs: their credit line, and what each one shows (`lib/config/photos.ts`). */
+  // The open voices the course audio is rendered with, credited on the Impressum (`lib/config/voices.ts`).
+  voiceCredits: {
+    title: "Stimmen",
+    model: "Stimmmodell:",
+    data: "Aufnahmen:",
+  },
   photos: {
     title: "Bildnachweis",
     credit: "Foto: {author}, {licence}",
@@ -1328,6 +1334,8 @@ export const de = {
     // A line of the course read by the device's voice (`voice/listen-line.tsx`).
     listen: "Anhören",
     machine: "Das ist eine Maschinenstimme, kein Mensch.",
+    // The same, when the line comes from a file rendered with an open voice (`lib/config/voices.ts`).
+    fileVoice: "Synthetische Stimme «{name}», kein Mensch.",
     unsupported: "Dieser Browser kann nichts vorlesen.",
     claim: {
       target: "Eine Stimme, die {varietyIn} vorliest.",
