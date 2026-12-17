@@ -5,8 +5,10 @@ import { recordingUsage } from "../../../../lib/domain/spend/usage.ts";
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
 import { metered, type Who } from "../../../../lib/domain/spend/gate.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
+import { mayRewrite, spokenVarieties } from "@/lib/domain/speaking/varieties";
 import { courseData } from "@/lib/course/data";
 import { routeCourse } from "@/lib/course/route";
+import { packOf } from "@/lib/variety/active";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +36,13 @@ export async function POST(request: Request) {
     return Response.json(NO_JUDGEMENT);
   }
 
-  // A take is judged against the line of the request's course (A06).
-  const course = courseData(routeCourse(request).id);
-  const take = readTakeRequest(body, course.scenes);
+  // A take is judged against the line, the gate and the variety of the
+  // request's course (A06). The pack was the deployment's default: a Swiss
+  // French take went through the Zurich gate and a prompt asking for Zurich
+  // German.
+  const course = routeCourse(request);
+  const pack = packOf(course);
+  const take = readTakeRequest(body, courseData(course.id).scenes);
   if (!take) return Response.json(NO_JUDGEMENT);
 
   // The day's allowance, shared with the chat (`allowToday`): a judgement is
@@ -44,8 +50,9 @@ export async function POST(request: Request) {
   // of ours and is not counted.
   const holder = await callerPassHolder(request).catch(() => null);
   const tier = holder?.tier ?? "free";
-  // A bridge take with no task asks no model anything (`judgeTake`), so it costs no place.
-  const asksModel = take.variety === "target" || take.task !== null;
+  // A take that may not be rewritten and has no task asks no model anything (`judgeTake`), so it costs no place.
+  const spoken = spokenVarieties(pack).find((v) => v.id === take.variety);
+  const asksModel = (spoken !== undefined && mayRewrite(spoken)) || take.task !== null;
   const ownKey = readByok(take.byok).ok;
   // A guest's few checks and the day's teaser ceiling (`spend/teaser.ts`); a take that asks no model costs nothing and is not counted.
   const accountId = holder?.actorId ?? (await signedIn(request).catch(() => null));
@@ -60,9 +67,7 @@ export async function POST(request: Request) {
   const who: Who = { actorId: accountId, tier, ownKey, byok: take.byok, guestId: teaser?.ok ? teaser.guestId : null };
   const judge = () => metered(who, "speaking", (served, own) =>
     judgeTake({ ...take, byok: own }, {
-      // Judged by the course's own gate and prompt: without it a Swiss
-      // Standard German learner's «nicht» was marked as a slip for «nöd».
-      pack: course.pack,
+      pack,
       pass: served,
       signal: request.signal,
       onError(error) {

@@ -20,6 +20,7 @@
  * a field nobody reads is a field that drifts.
  */
 
+import type { RecogniserLead } from "../domain/model/speech.ts";
 import type { Place as GeoPlace, RegionId as GeoRegionId } from "../geo/region.ts";
 import type { Recognition } from "@bitbaum/speechkit";
 
@@ -894,6 +895,14 @@ export type SpeechProfile = {
     target: readonly string[];
     bridge: readonly string[];
   };
+  /**
+   * Which recogniser this course's speech goes to first
+   * (`lib/domain/model/speech.ts`): `accurate`, the larger model, where
+   * `lib/speech/measured.json` shows it making fewer errors on this course's
+   * speech; absent is `fast`, the smaller one. Both stay in the chain, the
+   * other as the fallback.
+   */
+  recogniser?: RecogniserLead;
   /**
    * How written forms of what this pack's voice reads are SAID, for a
    * synthesiser that would otherwise read them as letters (`SpokenForm`).

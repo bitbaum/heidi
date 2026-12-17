@@ -16,6 +16,8 @@ import { TaskPanel } from "./task-panel";
 import { usePlan } from "./use-plan";
 import { useTake } from "./use-take";
 import { VarietySwitch } from "./variety-switch";
+import { useDisplay } from "../course/use-display";
+import { FREE_TASK_ID } from "@/lib/domain/speaking/tasks";
 
 type T = Dictionary["speaking"];
 
@@ -70,7 +72,9 @@ export function SpeakingPractice({
   /** «Listen» on the task's own line, where the course's voice speaks it (`ModelLine`). */
   voiceT: Dictionary["voice"];
 }) {
-  const plan = usePlan({ scene });
+  const display = useDisplay();
+  // Practice FOR a round's topic is free talk about it; everything else opens on a task (`usePlan`).
+  const plan = usePlan({ scene, ...(about ? { task: FREE_TASK_ID } : {}) });
   const take = useTake({ locale, about, roundId, topicId, plan });
   const { recorder, transcribes, takes, ready, forget, feedback, spokenMeasures, spokenFeedback, num } = take;
 
@@ -129,9 +133,11 @@ export function SpeakingPractice({
             record button on a card that was otherwise empty. The first thing a
             visitor met was a careful explanation of what they were not going
             to be told. It answers a question somebody asks when they are
-            LOOKING AT NUMBERS, so it belongs next to the numbers. */}
+            LOOKING AT NUMBERS, so it belongs next to the numbers. "Which
+            words come from another dialect" is said only where the course's
+            gate knows other dialects (`dialectGate`). */}
         {recorder.delivery && usable(recorder.delivery) && (
-          <p className="mt-6 border-t border-border-subtle pt-4 text-sm leading-relaxed text-fg-muted">{t.noScore}</p>
+          <p className="mt-6 border-t border-border-subtle pt-4 text-sm leading-relaxed text-fg-muted">{display.speech.dialectGate ? t.noScoreDialect : t.noScore}</p>
         )}
       </div>
 

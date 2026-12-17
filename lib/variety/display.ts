@@ -3,14 +3,14 @@ import type { VarietyPack } from "./pack.ts";
 import type { Course } from "../course/registry.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
-import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
+import { areasOf, gatesDialects, isTaught, marksFor, sourcesFor } from "./family.ts";
 import { bridgeGrammar, bridgeLanguageTag, frontDoor, type BridgeGrammar, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WordClass, type WritingDirection } from "./pack.ts";
 import { yardstickOf, type KinOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import { wordClassOf } from "../domain/vocabulary/word-class.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
-import { spokenVarieties } from "../domain/speaking/varieties.ts";
+import { mayRewrite, spokenVarieties } from "../domain/speaking/varieties.ts";
 import type { SpokenVarietyId } from "../domain/speaking/varieties.ts";
 import { withItsArticle } from "./elision.ts";
 import { courseVoice, type CourseVoice } from "../voice/read-aloud.ts";
@@ -280,6 +280,13 @@ export type DisplayVariety = {
     wer: { target?: number; bridge?: number };
     /** The rate above which no form is judged — a decision, stated. */
     formMaxWer: number;
+    /**
+     * Whether the take check names forms of OTHER DIALECTS (`gatesDialects`).
+     * The speaking page's "and which words come from another dialect" is
+     * true of a course whose gate places forms in dialect areas, and false of
+     * a standard language with no such map.
+     */
+    dialectGate: boolean;
   };
   /**
    * How to count a syllable in this variety, and what it hesitates with.
@@ -312,6 +319,15 @@ export type DisplayVariety = {
     transcribable: boolean;
     /** Whether a grammar service covers it, WITHOUT naming the vendor code. */
     grammar: boolean;
+    /**
+     * The language a recogniser is asked for (`de`, `fr`): a tag, not prose.
+     * What the situation run's «did a machine understand me?» sends.
+     */
+    recognitionLang: string;
+    /** Whether any recogniser hears it at all, even one that writes another variety (`transcribable` says which). */
+    recognised: boolean;
+    /** May «Check it» rewrite the words on screen (`mayRewrite`)? Else it asks only whether the meaning got across. */
+    rewrites: boolean;
   }[];
   /**
    * One line of the variety itself, for the hero to show and then answer.
@@ -438,6 +454,7 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
         bridge: pack.capabilities.bridgeRecognition?.wer,
       },
       formMaxWer: FORM_JUDGEMENT_MAX_WER,
+      dialectGate: gatesDialects(pack),
     },
     speechRule: {
       vowels: pack.speech.vowels,
@@ -452,6 +469,9 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
       // The CODE is a vendor string and belongs in the route; a page only ever
       // needs to know whether the row exists.
       grammar: v.grammarCode !== null,
+      recognitionLang: v.recognitionLang,
+      recognised: Boolean(v.recognition?.available),
+      rewrites: mayRewrite(v),
     })),
     showcase: pack.showcase ? { line: pack.showcase.line } : undefined,
     caught: (pack.caught ?? []).map((from) => ({ from, to: repairLine(from, pack).line })).filter((pair) => pair.to !== pair.from),

@@ -1022,6 +1022,16 @@ because being wrong in public is expensive and quiet correction is cheap.
    implied our alternative is the evidence-backed one when it is the untested
    one. Corrected in `lib/config/landing.ts`.
 
+6. **The 6.4% Standard German recognition rate had no source.** Measured on
+   2026-12-17 with `pnpm run speech:eval` (`lib/speech/measured.json`, method,
+   sample and date in each run): Standard German 3.7% (FLEURS de_de, 100
+   utterances), French 8.3% (FLEURS fr_fr, 100), Italian 3.1–3.2% (FLEURS
+   it_it, 100), Zurich German 22.6% (the 104 ZH clips among the first 600 of
+   FHNW's All Swiss German Dialects Test Set, every answer Standard German).
+   Read speech by native speakers, not Swiss and not learners, numerals not
+   normalised: a learner's take on a phone will do worse. The packs quote
+   these figures, and a test holds them to the file.
+
 ---
 
 ## 8. Overclaim register — what we must not say

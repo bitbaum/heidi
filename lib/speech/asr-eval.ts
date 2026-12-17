@@ -46,6 +46,13 @@ export type ManifestClip = {
   audio: string;
   /** What was said, written by a person, in the variety that was spoken. */
   text: string;
+  /**
+   * How many utterances the file joins, one after another (default 1). A
+   * public test set measured under a vendor's daily request limit is sent
+   * several utterances to a request; its `text` is their references in the
+   * same order, and the run counts every one of them.
+   */
+  utterances?: number;
   /** Who reviewed the text and when; absent: read, not scored. */
   reviewed?: { by: string; at: string };
   /** A native speaker, or a learner (S01 asks for learner speech too). */
@@ -54,15 +61,30 @@ export type ManifestClip = {
   tags?: string[];
 };
 
+/**
+ * Where a set's audio comes from, when it is a published test set rather
+ * than the owner's own recordings: which set, under which licence, where to
+ * get it, and how the clips were picked. Copied into every run measured on
+ * it, so a figure in `measured.json` carries its method with it.
+ */
+export type EvalSource = { set: string; licence: string; url: string; sample: string };
+
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
-/** The manifest as clips, and a line for every entry refused (never silently dropped). */
-export function readManifest(raw: unknown): { clips: ManifestClip[]; problems: string[] } {
+/** A source with every field written, or undefined. */
+function readSource(raw: unknown): EvalSource | undefined {
+  const s = (raw ?? {}) as Record<string, unknown>;
+  return str(s.set) && str(s.licence) && str(s.url) && str(s.sample) ? { set: s.set, licence: s.licence, url: s.url, sample: s.sample } : undefined;
+}
+
+/** The manifest as clips, its source if it names one, and a line for every entry refused (never silently dropped). */
+export function readManifest(raw: unknown): { clips: ManifestClip[]; problems: string[]; source?: EvalSource } {
   const clips: ManifestClip[] = [];
   const problems: string[] = [];
   const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" && Array.isArray((raw as { clips?: unknown }).clips) ? (raw as { clips: unknown[] }).clips : null;
   if (!list) return { clips, problems: ["the manifest is not a list of clips"] };
+  const source = Array.isArray(raw) ? undefined : readSource((raw as { source?: unknown }).source);
   list.forEach((entry, n) => {
     const e = (entry ?? {}) as Record<string, unknown>;
     if (!str(e.audio) || e.audio.includes("..") || e.audio.startsWith("/")) return void problems.push(`#${n}: audio must be a file in the variety's folder`);
@@ -72,19 +94,28 @@ export function readManifest(raw: unknown): { clips: ManifestClip[]; problems: s
     const reviewed = r && str(r.by) && str(r.at) && DATE.test(r.at) ? { by: r.by.trim(), at: r.at } : undefined;
     if (r !== undefined && !reviewed) problems.push(`#${n} ${e.audio}: reviewed needs { by, at: YYYY-MM-DD }; read as not reviewed`);
     const tags = Array.isArray(e.tags) ? e.tags.filter(str) : [];
-    clips.push({ audio: e.audio, text: e.text.trim(), speaker: e.speaker, ...(reviewed ? { reviewed } : {}), ...(tags.length ? { tags } : {}) });
+    const joined = Number.isInteger(e.utterances) && (e.utterances as number) > 1 ? (e.utterances as number) : undefined;
+    if (e.utterances !== undefined && !joined && e.utterances !== 1) problems.push(`#${n} ${e.audio}: utterances is a whole number of at least 1; read as 1`);
+    clips.push({ audio: e.audio, text: e.text.trim(), speaker: e.speaker, ...(joined ? { utterances: joined } : {}), ...(reviewed ? { reviewed } : {}), ...(tags.length ? { tags } : {}) });
   });
-  return { clips, problems };
+  return { clips, problems, ...(source ? { source } : {}) };
 }
 
-/** Which variety a transcript is in, by the pack's marker words: the taught variety, the bridge, or unclear. */
-export function cameBack(transcript: string, markers: VarietyMarkers): CameBack {
+/**
+ * Which variety a transcript is in, by the pack's marker words: the taught
+ * variety, the bridge, or unclear. A pack with no markers (a course with one
+ * written variety, French or Italian) cannot tell, and says unclear.
+ */
+export function cameBack(transcript: string, markers: VarietyMarkers | undefined): CameBack {
+  if (!markers) return "unclear";
   const v = markerVerdict(transcript, markers).variety;
   return v === "target" || v === "bridge" ? v : "unclear";
 }
 
 export type ClipResult = {
   audio: string;
+  /** Utterances in the file (`ManifestClip.utterances`). */
+  utterances: number;
   speaker: ManifestClip["speaker"];
   tags?: string[];
   transcript: string;
@@ -95,14 +126,14 @@ export type ClipResult = {
 };
 
 /** What one answer to one reviewed clip was (S01). `silent`: the app's own silence test. */
-export function judgeClip(clip: ManifestClip, transcript: string, spoken: CameBack, markers: VarietyMarkers, silent: (text: string) => boolean): ClipResult {
+export function judgeClip(clip: ManifestClip, transcript: string, spoken: CameBack, markers: VarietyMarkers | undefined, silent: (text: string) => boolean): ClipResult {
   const said = transcript.trim();
   const count = werCount(clip.text, said);
   const rate = rateOf(count);
   const back = said ? cameBack(said, markers) : "unclear";
   const other: CameBack = spoken === "target" ? "bridge" : "target";
   const outcome: Outcome = !said || silent(said) ? "not-captured" : back === other ? "rendered" : rate !== null && rate <= FORM_JUDGEMENT_MAX_WER ? "faithful" : "uncertain";
-  return { audio: clip.audio, speaker: clip.speaker, ...(clip.tags ? { tags: clip.tags } : {}), transcript: said, count, wer: rate, cameBack: back, outcome };
+  return { audio: clip.audio, utterances: clip.utterances ?? 1, speaker: clip.speaker, ...(clip.tags ? { tags: clip.tags } : {}), transcript: said, count, wer: rate, cameBack: back, outcome };
 }
 
 /**
@@ -117,9 +148,13 @@ export type AsrRun = {
   measuredAt: string;
   /** The language hint sent, as the speaking route sends it. */
   hint?: string;
-  /** Reviewed clips scored, and clips read but not reviewed (not scored). */
+  /** Reviewed utterances scored (a joined file counts each of its utterances), and clips read but not reviewed (not scored). */
   clips: number;
   unreviewed: number;
+  /** Requests sent, when it differs from `clips` (utterances joined into files). */
+  requests?: number;
+  /** The published test set it was measured on (`EvalSource`), absent for the owner's own recordings. */
+  source?: EvalSource;
   /** Corpus WER in percent over the scored clips; null when nothing was scored. */
   wer: number | null;
   /** The same, native speakers and learners apart (S01 asks for learner speech). */
@@ -130,19 +165,25 @@ export type AsrRun = {
 
 export type Measured = { runs: AsrRun[] };
 
-/** The results of one recogniser on one variety, summed. */
-export function summarise(input: { variety: EvalVariety; recogniser: string; measuredAt: string; hint?: string; unreviewed: number }, results: readonly ClipResult[]): AsrRun {
+/**
+ * The results of one recogniser on one variety, summed. Outcomes and markers
+ * count files (what each answer was); `clips` counts utterances.
+ */
+export function summarise(input: { variety: EvalVariety; recogniser: string; measuredAt: string; hint?: string; unreviewed: number; source?: EvalSource }, results: readonly ClipResult[]): AsrRun {
   const outcomes = Object.fromEntries(OUTCOMES.map((o) => [o, results.filter((r) => r.outcome === o).length])) as Record<Outcome, number>;
   const back: Record<CameBack, number> = { target: 0, bridge: 0, unclear: 0 };
   for (const r of results) back[r.cameBack] += 1;
+  const utterances = results.reduce((sum, r) => sum + r.utterances, 0);
   const of = (speaker: ManifestClip["speaker"]) => corpusWer(results.filter((r) => r.speaker === speaker).map((r) => r.count));
   return {
     variety: input.variety,
     recogniser: input.recogniser,
     measuredAt: input.measuredAt,
     ...(input.hint ? { hint: input.hint } : {}),
-    clips: results.length,
+    clips: utterances,
     unreviewed: input.unreviewed,
+    ...(utterances !== results.length ? { requests: results.length } : {}),
+    ...(input.source ? { source: input.source } : {}),
     wer: corpusWer(results.map((r) => r.count)),
     werBySpeaker: { native: of("native"), learner: of("learner") },
     outcomes,
@@ -189,7 +230,7 @@ export function asrGate(measured: Measured, subject: string): AsrGate {
   const enough = runs.filter((r) => r.clips >= MIN_REVIEWED_CLIPS);
   if (enough.length > 0) {
     const best = enough.reduce((a, b) => (b.wer! < a.wer! ? b : a));
-    const rendered = Math.round((best.outcomes.rendered / Math.max(1, best.clips)) * 100);
+    const rendered = Math.round((best.outcomes.rendered / Math.max(1, best.requests ?? best.clips)) * 100);
     return { passed: true, note: `measured ${best.measuredAt}: ${best.wer} % WER on ${best.clips} reviewed clips, ${rendered} % rendered into the other variety` };
   }
   if (runs.length > 0) return { passed: false, note: `measured on ${Math.max(...runs.map((r) => r.clips))} reviewed clips; ${MIN_REVIEWED_CLIPS} needed` };

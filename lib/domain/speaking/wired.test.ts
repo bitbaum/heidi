@@ -180,19 +180,17 @@ test("a task reaches the model by its id, and its text never arrives from the br
   const route = read(TAKE_ROUTE);
   assert.match(piece("use-take.ts"), /task: task\.id/, "the take request does not say which task it answered");
   assert.match(route, /sayTasks\(scenes\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
-  const takeRoute = read("../../../app/api/speaking/take/route.ts");
-  assert.match(takeRoute, /const course = courseData\(routeCourse\(request\)\.id\);\s+const take = readTakeRequest\(body, course\.scenes\)/, "the route does not hand the course's scenes to the reader");
-  assert.match(takeRoute, /pack: course\.pack/, "the take is judged by the request's course's pack, not the deployment's");
+  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, courseData\(course\.id\)\.scenes\)/, "the route does not hand the packs' scenes to the reader");
   assert.doesNotMatch(route, /body[^\n]*points|points\?: unknown|meaning\?: unknown/, "content points must not be read from the request");
 });
 
 test("the verdict rides in the take's own call on the dialect, and is one call on request on the bridge", () => {
   const route = read(TAKE_ROUTE);
   assert.match(route, /takePrompt\([^\n]*\) \+ \(asked \? /, "the verdict must ride in the existing prompt, not in a second call");
-  assert.match(route, /if \(request\.variety !== "target"\) \{\s+if \(!asked\) return NO_JUDGEMENT;/, "a bridge take without a task must still stop before any model call");
+  assert.match(route, /if \(!spoken \|\| !mayRewrite\(spoken\)\) \{\s+if \(!asked\) return NO_JUDGEMENT;/, "a take that may not be rewritten, without a task, must still stop before any model call");
   assert.equal(route.match(/await complete\(/g)?.length, 2, "one call per path: the dialect's own, and the bridge's meaning question");
   const panel = piece("said-panel.tsx");
-  assert.match(panel, /varietyId === "bridge" && task\.kind === "say" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the bridge question is not behind a button");
+  assert.match(panel, /!rewrites && task\.kind === "say" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the meaning question is not behind a button");
   for (const file of ["use-take.ts", "use-heard.ts", "use-plan.ts", "next-step.tsx"]) {
     assert.doesNotMatch(piece(file), /useEffect\([^]*?\bask\(\)/, `${file} must not ask by itself`);
   }

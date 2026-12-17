@@ -27,8 +27,15 @@ describe("one next step", () => {
   });
 
   test("the meaning got across and the ladder has a step left: again, shorter", () => {
-    assert.deepEqual(nextAction({ ...base, meaning: { verdict: "yes", missing: [] }, ladder: ladder(1, 90) }), { id: "again-shorter", seconds: 90 });
-    assert.deepEqual(nextAction({ ...base, meaning: "no-task", ladder: ladder(2, 60) }), { id: "again-shorter", seconds: 60 });
+    const long = { ...ok, totalMs: 118_000 };
+    assert.deepEqual(nextAction({ ...base, delivery: long, meaning: { verdict: "yes", missing: [] }, ladder: ladder(1, 90) }), { id: "again-shorter", seconds: 90 });
+    assert.deepEqual(nextAction({ ...base, delivery: long, meaning: "no-task", ladder: ladder(2, 60) }), { id: "again-shorter", seconds: 60 });
+  });
+
+  test("a take already shorter than the next step is never told «again, shorter» with a longer limit", () => {
+    // A four-second free take was told «the same again, in 90 seconds» (2026-12-17).
+    const short = { ...ok, totalMs: 4_000 };
+    assert.deepEqual(nextAction({ ...base, delivery: short, meaning: "no-task", ladder: ladder(1, 90) }), { id: "next-task" });
   });
 
   test("no ladder step left, but stuck somewhere: the same once more", () => {

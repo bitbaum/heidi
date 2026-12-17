@@ -14,7 +14,10 @@ import type { Meaning, NoMeaning } from "./meaning.ts";
  *   1. a recording nothing can be said about — fix the recording first;
  *   2. nothing to read where the meaning is judged from text — type it;
  *   3. the meaning did not get across — say the point that was missing;
- *   4. a ladder with a step left — again, shorter;
+ *   4. a ladder with a step left that is SHORTER than this take — again,
+ *      shorter. After a four-second take «the same again, in 90 seconds»
+ *      asked for more, not less (reported 2026-12-17): the 4/3/2 ladder
+ *      only means something once a take has filled the step below it;
  *   5. got stuck somewhere — the same thing once more;
  *   6. otherwise — the next task.
  *
@@ -52,7 +55,7 @@ export function nextAction(args: {
     return meaning.missing.length > 0 ? { id: "say-missing", point: meaning.missing[0] } : { id: "say-it-again" };
   }
 
-  if (ladder && ladder.nextSeconds !== null && ladder.done > 0) return { id: "again-shorter", seconds: ladder.nextSeconds };
+  if (ladder && ladder.nextSeconds !== null && ladder.done > 0 && delivery.totalMs > ladder.nextSeconds * 1000) return { id: "again-shorter", seconds: ladder.nextSeconds };
   if (has("longest-pause") || has("hunting-for-words") || has("more-pauses-than-before")) return { id: "same-again" };
   return { id: "next-task" };
 }

@@ -21,11 +21,16 @@ import { useScenes } from "../course/use-display";
  * who came from the handover is asked for the handover's lines, and «next
  * task» cannot leave it. `task` is the line to open on — a guided run hands
  * over the one it is at.
+ *
+ * WITH NO LINE GIVEN IT OPENS ON A TASK, not on free talk. «Record yourself
+ * talking about something» left a newcomer with nothing to say (walk of the
+ * live page, 2026-12-17); the first task of the rotation is a line of the
+ * course to get across, and «Speak freely» is one tap away.
  */
 export function usePlan({ scene, task: first }: { scene?: string | null; task?: string } = {}) {
   const scenes = useScenes();
   const tasks = useMemo(() => tasksFrom(scenes, scene), [scenes, scene]);
-  const [taskId, setTaskId] = useState<string>(first ?? FREE_TASK_ID);
+  const [taskId, setTaskId] = useState<string>(() => first ?? nextTask(tasks, FREE_TASK_ID).id);
   const [ladder, setLadder] = useState<LadderTag | null>(null);
   const [meaning, setMeaning] = useState<Meaning | null>(null);
   const task = taskById(tasks, taskId);

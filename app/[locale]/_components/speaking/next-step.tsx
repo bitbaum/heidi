@@ -14,7 +14,7 @@ import type { TakeState } from "./use-take";
 
 type T = Dictionary["speaking"];
 
-function sentence(t: T, advice: Advice, num: (n: number) => string, bridge: boolean): string {
+function sentence(t: T, advice: Advice, num: (n: number) => string, transcribes: boolean): string {
   switch (advice.id) {
     case "record-longer":
       return t.adviceRecordLonger;
@@ -23,7 +23,9 @@ function sentence(t: T, advice: Advice, num: (n: number) => string, bridge: bool
     case "move-back":
       return t.adviceMoveBack;
     case "type-what-you-said":
-      return bridge ? t.adviceTypeBridge : t.meaningNeedsText;
+      // Heard by a machine that failed this once: write it down and it can be checked.
+      // Never heard by one: that is the variety's fact, and the sentence names it.
+      return transcribes ? t.adviceTypeBridge : t.meaningNeedsText;
     case "say-missing":
       return fill(t.adviceSayMissing, { point: advice.point });
     case "say-it-again":
@@ -48,7 +50,7 @@ function sentence(t: T, advice: Advice, num: (n: number) => string, bridge: bool
  */
 export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan }) {
   const display = useDisplay();
-  const { recorder, feedback, spokenFeedback, said, takes, varietyId, num, busy } = take;
+  const { recorder, feedback, spokenFeedback, said, takes, num, busy } = take;
   const { task, ladder: tag, meaning } = plan;
   const { text } = useMeaning();
   const delivery = recorder.delivery;
@@ -76,7 +78,7 @@ export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan 
         </p>
       )}
       <p className="mb-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.adviceTitle}</p>
-      <p className="mt-1 mb-0 max-w-measure text-base leading-relaxed text-fg-primary wrap-anywhere">{sentence(t, advice, num, varietyId === "bridge")}</p>
+      <p className="mt-1 mb-0 max-w-measure text-base leading-relaxed text-fg-primary wrap-anywhere">{sentence(t, advice, num, take.transcribes)}</p>
       {advice.id === "again-shorter" && (
         <button type="button" onClick={take.beginShorter} disabled={busy} className="mt-3 inline-flex min-h-12 items-center rounded-control border border-border-strong px-5 text-base font-semibold text-fg-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted">
           {fill(t.ladderAgain, { n: num(advice.seconds) })}
