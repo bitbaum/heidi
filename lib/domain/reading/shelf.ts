@@ -1,6 +1,7 @@
+import type { EntryMode } from "../../course/registry.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 import type { SituationPack } from "../../situations/pack.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { COURSE, VARIETY } from "../../variety/active.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readingFor, type ReadingPack } from "../../variety/reading.ts";
 import { ASKED_ITEMS } from "../practice/published.ts";
@@ -8,11 +9,10 @@ import { meaningItems } from "../practice/kinds/question.ts";
 import type { PracticeItem, QuestionItem } from "../practice/types.ts";
 import type { RunScene } from "../situations/scene.ts";
 import { RUN_SCENES } from "../situations/scenes.ts";
-import { yardstickOf } from "../vocabulary/distance.ts";
 import { wordMeanings } from "./gloss.ts";
 import { questionsFor } from "./questions.ts";
 import { purityProblems, type Problem } from "../../variety/purity.ts";
-import { ordered, situationTexts, sourcedTexts, type ReadingText } from "./text.ts";
+import { exchangeLevelFor, ordered, situationTexts, sourcedTexts, type ReadingText } from "./text.ts";
 
 /**
  * The texts a course offers — the reading seam.
@@ -52,13 +52,23 @@ export type Shelf = {
   wordMeanings: ReturnType<typeof wordMeanings>;
 };
 
-/** A course's shelf, from its pack, situations, asked questions and guided runs. Pure; `courseData` keeps it. */
-export function shelfOf(pack: VarietyPack, situations: readonly SituationPack[], asked: readonly PracticeItem[], runScenes: readonly RunScene[]): Shelf {
+/**
+ * A course's shelf, from its pack, situations, asked questions and guided
+ * runs; `entry` says how its texts are levelled (`exchangeLevelFor`). Pure;
+ * `courseData` keeps it.
+ */
+export function shelfOf(
+  pack: VarietyPack,
+  situations: readonly SituationPack[],
+  asked: readonly PracticeItem[],
+  runScenes: readonly RunScene[],
+  entry: EntryMode,
+): Shelf {
   const reading = readingFor(pack);
   const published = situations.flatMap((domain) => domain.situations.flatMap((s) => s.phrases.map((p) => p.target)));
   const problemsOf = (text: Pick<ReadingText, "sentences" | "title">): Problem[] =>
     [...(text.title ? [text.title] : []), ...text.sentences.map((s) => s.target)].flatMap((line) => purityProblems(line, pack, published));
-  const candidates: readonly ReadingText[] = ordered([...situationTexts(runScenes, yardstickOf(pack)), ...sourcedTexts(reading)]);
+  const candidates: readonly ReadingText[] = ordered([...situationTexts(runScenes, exchangeLevelFor(entry, pack, situations)), ...sourcedTexts(reading)]);
   const refused = candidates.map((text) => ({ text, problems: problemsOf(text) })).filter((r) => r.problems.length > 0);
   const refusedIds = new Set(refused.map((r) => r.text.id));
 
@@ -112,7 +122,7 @@ export function shelfOf(pack: VarietyPack, situations: readonly SituationPack[],
 }
 
 /** The default course's shelf; a page reads its own course's (`courseData(…).reading`). */
-export const DEFAULT_SHELF: Shelf = shelfOf(VARIETY, SITUATIONS, ASKED_ITEMS, RUN_SCENES);
+export const DEFAULT_SHELF: Shelf = shelfOf(VARIETY, SITUATIONS, ASKED_ITEMS, RUN_SCENES, COURSE.entry);
 
 export const PUBLISHED = DEFAULT_SHELF.published;
 export const problemsOf = DEFAULT_SHELF.problemsOf;

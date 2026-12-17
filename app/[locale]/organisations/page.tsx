@@ -17,6 +17,7 @@ import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
 import { auth, authEnabled } from "@/lib/auth";
 import { CountView } from "../_components/shared/count-view";
+import { CTA } from "../_components/shared/cta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -131,7 +132,7 @@ export default async function OrganisationsPage({
         aside={<PilotFacts t={t} />}
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-org-cta>
+          <a href="#pilot" className={CTA} data-org-cta>
             {t.pilotCta} ↓
           </a>
           <Link href={`${base}/brief`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-org-brief>
@@ -313,7 +314,7 @@ export default async function OrganisationsPage({
           {/* The same one door at the end of the questions, and the plain
               address beside it for whoever would rather write a mail. */}
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
+            <a href="#pilot" className={CTA}>
               {t.pilotCta} ↑
             </a>
             <MailLink t={t} />

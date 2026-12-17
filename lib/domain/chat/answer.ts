@@ -150,6 +150,8 @@ function decodeStored(value: unknown): Answer | null {
     ...(readLocal(a.local) ? { local: readLocal(a.local) } : {}),
     ...(readLocal(a.local) && typeof a.localIn === "string" && /^[a-z]{2,3}$/.test(a.localIn) ? { localIn: a.localIn } : {}),
     ...(decodeLanguages(a.languages).length ? { languages: decodeLanguages(a.languages) } : {}),
+    // Kept as given: only the share route reads it, and it checks it (`share/seal.ts`).
+    ...(typeof a.share === "string" && a.share.length <= 64 ? { share: a.share } : {}),
     // Provenance. An answer with no model attached is a rumour, so an old row
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",

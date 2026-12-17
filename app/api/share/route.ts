@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, isLocale, LOCALES, type Locale } from "../../../lib/i18
 import { decodeAnswer } from "../../../lib/domain/chat/answer.ts";
 import { shareable, sharePagesOn } from "../../../lib/domain/share/phrase.ts";
 import { postgresShareStore, type ShareStore } from "../../../lib/domain/share/store.ts";
+import { sealHolds, sealSecret } from "../../../lib/domain/share/seal.ts";
 import { looksRude } from "../../../lib/domain/exchange/tone.ts";
 import { check } from "../../../lib/variety/check.ts";
 import { packOf } from "../../../lib/variety/active.ts";
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
  *
  *   404  share pages are off on this deployment (`HEIDI_SHARE_PAGES`)
  *   422  this answer may not become a page, and `reason` says why
+ *        (`unsealed`: the server did not give this phrase and meaning)
  *   429  too many pages made today
  *   201  { slug, path }
  *
@@ -51,6 +53,13 @@ export async function publishShare(request: Request, deps: { store?: ShareStore;
   // gate is the request's course's, never the deployment's default.
   const course = routeCourse(request);
   if (!check(verdict.phrase, packOf(course)).ok) return Response.json({ error: "This answer cannot become a page.", reason: "unchecked" }, { status: 422 });
+  // And Heidi gave it, in this course: the chat route sealed this phrase and
+  // meaning (`share/seal.ts`). Without the seal anybody could publish any
+  // sentence under our address, and claim the one page a phrase gets (SH03).
+  const secret = sealSecret(deps.env);
+  if (!secret || !sealHolds(secret, course.id, verdict.phrase, verdict.meaning, answer.share)) {
+    return Response.json({ error: "This answer cannot become a page.", reason: "unsealed" }, { status: 422 });
+  }
 
   const meaningLang = answer.localIn && (LOCALES as readonly string[]).includes(answer.localIn.split("-")[0]) ? answer.localIn.split("-")[0] : locale;
   const page = await store.publish({ course: course.id, phrase: verdict.phrase, meaning: verdict.meaning, meaningLang, locale });

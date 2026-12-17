@@ -43,9 +43,9 @@ export default async function DebatePage({
 
   return (
     <Shell>
-      <PageHeader eyebrow={dict.play.front.title} title={t.title} lead={t.lead} />
+      {/* A course without debate cards (`PackContent.debates`) has no round: it says so, and the links below are the way on. */}
+      <PageHeader eyebrow={dict.play.front.title} title={t.title} lead={deck.cards.length > 0 ? t.lead : t.none} />
       <div className="max-w-2xl pb-12">
-        {/* A course without debate cards (`PackContent.debates`) has no round: only the way back. */}
         {deck.cards.length > 0 && <DebateRound
           deck={deck}
           topics={topics}

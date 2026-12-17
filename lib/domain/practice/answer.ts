@@ -116,13 +116,17 @@ export function recapOf(item: PracticeItem): { dialect: string; german?: string 
     case "cloze":
     case "pick":
       return { dialect: answerOf(item), german: item.bridge };
+    // `answerOf` already says the article WITH its noun («s Velo»); adding the
+    // noun again printed «das Fieber Fieber» at the end of a sitting.
     case "article":
-      return { dialect: `${answerOf(item)} ${item.noun}`, german: item.bridge };
+      return { dialect: answerOf(item), german: item.bridge };
     case "register":
     case "convention":
       // Neither side is dialect for a Zurich course: both are German, the
       // blunt word and the polite one. The polite one is what to carry away.
-      return { dialect: answerOf(item), german: item.german };
+      // A regional word has no prompt (`convention.ts`); its other side is
+      // the word used elsewhere.
+      return { dialect: answerOf(item), german: item.german ?? item.slots?.other };
     case "reply":
     case "gist":
     case "transform":

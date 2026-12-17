@@ -5,7 +5,10 @@
  * THE RECORDINGS ARE PEOPLE. Only approved ones reach a browser
  * (`voicesOf` in `lib/domain/review/recordings.ts`), each a person who speaks
  * the variety saying exactly this wording. A line nobody has said keeps the
- * text path it always had: there is no device voice standing in.
+ * text path it always had, unless the course's machine voice speaks the
+ * course's own language (`lib/voice/read-aloud.ts`: Swiss French, Italian,
+ * Standard German; never a dialect, never an English gloss). Then the line is
+ * heard in that voice, labelled as a machine, by the same rules.
  *
  * LISTEN FIRST, THEN READ. With a recording, a line that has a question about
  * its meaning is HEARD first: the question is asked before the text is shown,
@@ -30,7 +33,9 @@ export type Hearing =
   /** No recording of this line: the line is read, as it always was. */
   | { mode: "text" }
   /** Recordings to play; `listenFirst`: the text waits for the answer or for a tap. */
-  | { mode: "audio"; voices: HeardVoice[]; listenFirst: boolean };
+  | { mode: "audio"; voices: HeardVoice[]; listenFirst: boolean }
+  /** No recording, and the course's machine voice reads the line; `listenFirst` as for a recording. */
+  | { mode: "machine"; listenFirst: boolean };
 
 /** The recordings of one line, each once, in the order the server gave them. */
 export function voicesOfLine(voices: readonly HeardVoice[], line: number): HeardVoice[] {
@@ -38,12 +43,18 @@ export function voicesOfLine(voices: readonly HeardVoice[], line: number): Heard
   return voices.filter((v) => v.line === line && !seen.has(v.id) && (seen.add(v.id), true));
 }
 
-/** How a step of the run is met: by ear first, by ear beside the text, or by text alone. */
-export function hearingOf(step: HeardStep, voices: readonly HeardVoice[] | null): Hearing {
+/**
+ * How a step of the run is met: by ear first, by ear beside the text, or by
+ * text alone. `machine`: this device's voice can read the line itself
+ * (`readAloud` reads the target and the device has a voice for it). A person
+ * comes before the machine.
+ */
+export function hearingOf(step: HeardStep, voices: readonly HeardVoice[] | null, machine = false): Hearing {
   if (voices === null) return { mode: "pending" };
   const mine = voicesOfLine(voices, step.line);
-  if (mine.length === 0) return { mode: "text" };
-  return { mode: "audio", voices: mine, listenFirst: step.question != null && !step.which };
+  const listenFirst = step.question != null && !step.which;
+  if (mine.length > 0) return { mode: "audio", voices: mine, listenFirst };
+  return machine ? { mode: "machine", listenFirst } : { mode: "text" };
 }
 
 /** Whether the line's text is on the screen now. */

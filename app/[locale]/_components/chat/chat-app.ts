@@ -102,12 +102,14 @@ export function fromRows(rows: unknown): HeidiMessage[] {
 }
 
 /** Why a turn brought no answer, as the four sentences the reader can act on. */
-export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "untranslated";
+export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated";
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string } },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string } },
 ): string {
+  // The free side rests until tomorrow (`spend/teaser.ts`): nothing the reader did, nothing to retry.
+  if (kind === "paused") return t.caps?.paused ?? t.dailyLimit;
   // A visitor without an account has had their answers: the way on is a free account.
   if (kind === "guest") return t.guest?.limit ?? t.dailyLimit;
   // The day's free questions are used up. The thread's footer links the pass.

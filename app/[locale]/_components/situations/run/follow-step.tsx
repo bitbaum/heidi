@@ -17,6 +17,7 @@ import { Meaning } from "../../shared/meaning";
 import { conventionText } from "./convention";
 import { hearingOf, textShown } from "@/lib/domain/situations/hearing";
 import { PlayLine, useSceneVoices } from "../line-voices";
+import { ListenButton, useListen } from "../../voice/listen-line";
 import { bridgeHeading } from "@/lib/variety/display";
 
 type T = Dictionary["situationRun"];
@@ -46,15 +47,18 @@ type T = Dictionary["situationRun"];
  */
 export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (outcome: RunOutcome, how?: { close?: boolean }) => void }) {
   const display = useDisplay();
-  const { t: practiceT } = useExerciseWords();
+  const { t: practiceT, voiceT } = useExerciseWords();
   // A fresh order in each sitting (`present.ts`): the question's own options…
   const [question] = useState(() => (step.question ? presentedIn(step.question) : null));
   /** The option chosen, or — for a «Stimmt das?» — 0 for yes and 1 for no. */
   const [chose, setChose] = useState<number | null>(null);
   /** The learner asked to see the line before answering (text support on request). */
   const [askedText, setAskedText] = useState(false);
-  // A person's approved recording of this line, when there is one (`hearing.ts`): heard first, read on request.
-  const hearing = hearingOf(step, useSceneVoices());
+  // The course's machine voice reading the line itself, where it speaks the course's language (`useListen`).
+  const listen = useListen({ target: step.said });
+  // A person's approved recording of this line, when there is one, else that
+  // voice where the device has it (`hearing.ts`): heard first, read on request.
+  const hearing = hearingOf(step, useSceneVoices(), listen?.voiced ?? false);
 
   // A «Stimmt das?» asked the other way round is drawn as a choice (`pickOf`).
   const pick = step.pick ?? null;
@@ -245,7 +249,8 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           run's question and a practice question are one shape. */}
       <p className={ASK_TEXT}>
         {which ? (which.ask === "back" ? t.follow.back : t.follow.which) : word ? fill(t.follow.word, { word: word.word }) : choice ? t.follow.question : verify ? t.follow.verify : t.follow.title}
-        {step.register && <> · {t.registers[step.register]}</>}
+        {/* «formal, with «vous»»: the pronouns are the course's (`DisplayVariety.address`). */}
+        {step.register && <> · {fill(t.registers[step.register], display.address ?? {})}</>}
       </p>
       {which ? (
         // The German is the question here; the Zurich line is the answer and
@@ -260,7 +265,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       ) : (
         // Heard first: the question is answered by ear, and the text is one tap away for whoever wants it.
         <div data-run-listen className="mt-4">
-          {hearing.mode === "audio" ? (
+          {hearing.mode === "audio" || hearing.mode === "machine" ? (
             <>
               <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.heard.listenFirst}</p>
               <button type="button" onClick={() => setAskedText(true)} className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent">
@@ -277,6 +282,12 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       {hearing.mode === "audio" && (!which || answered) && (
         <div data-run-heard className="mt-3">
           <PlayLine line={step.line} label={t.heard.play} large />
+        </div>
+      )}
+      {/* No person has said it: the machine voice, labelled as one, where it speaks the course's language. */}
+      {listen && hearing.mode !== "audio" && hearing.mode !== "pending" && (!which || answered) && (
+        <div data-run-heard className="mt-3">
+          <ListenButton listen={listen} t={voiceT} large />
         </div>
       )}
 

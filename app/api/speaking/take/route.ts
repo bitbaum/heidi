@@ -1,10 +1,14 @@
 import { readByok, redact } from "@/lib/domain/model/byok";
-import { allow, allowToday, dailyLimitReached, speakingTake, tooMany } from "@/lib/domain/limits";
+import { allow, allowToday, dailyLimitReached, signedIn, speakingTake, tooMany } from "@/lib/domain/limits";
+import { teaserGate, teaserRefused } from "../../../../lib/domain/spend/teaser.ts";
+import { recordingUsage } from "../../../../lib/domain/spend/usage.ts";
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
-import { metered } from "../../../../lib/domain/spend/gate.ts";
+import { metered, type Who } from "../../../../lib/domain/spend/gate.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
+import { mayRewrite, spokenVarieties } from "@/lib/domain/speaking/varieties";
 import { courseData } from "@/lib/course/data";
 import { routeCourse } from "@/lib/course/route";
+import { packOf } from "@/lib/variety/active";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +36,13 @@ export async function POST(request: Request) {
     return Response.json(NO_JUDGEMENT);
   }
 
-  // A take is judged against the line of the request's course (A06).
-  const take = readTakeRequest(body, courseData(routeCourse(request).id).scenes);
+  // A take is judged against the line, the gate and the variety of the
+  // request's course (A06). The pack was the deployment's default: a Swiss
+  // French take went through the Zurich gate and a prompt asking for Zurich
+  // German.
+  const course = routeCourse(request);
+  const pack = packOf(course);
+  const take = readTakeRequest(body, courseData(course.id).scenes);
   if (!take) return Response.json(NO_JUDGEMENT);
 
   // The day's allowance, shared with the chat (`allowToday`): a judgement is
@@ -41,16 +50,24 @@ export async function POST(request: Request) {
   // of ours and is not counted.
   const holder = await callerPassHolder(request).catch(() => null);
   const tier = holder?.tier ?? "free";
-  // A bridge take with no task asks no model anything (`judgeTake`), so it costs no place.
-  const asksModel = take.variety === "target" || take.task !== null;
+  // A take that may not be rewritten and has no task asks no model anything (`judgeTake`), so it costs no place.
+  const spoken = spokenVarieties(pack).find((v) => v.id === take.variety);
+  const asksModel = (spoken !== undefined && mayRewrite(spoken)) || take.task !== null;
   const ownKey = readByok(take.byok).ok;
+  // A guest's few checks and the day's teaser ceiling (`spend/teaser.ts`); a take that asks no model costs nothing and is not counted.
+  const accountId = holder?.actorId ?? (await signedIn(request).catch(() => null));
+  const teaser = asksModel ? await teaserGate(request, { feature: "speaking", accountId, tier, ownKey }) : null;
+  if (teaser && !teaser.ok) return teaser.response;
   const spent = asksModel ? await allowToday(request, { tier, ownKey }) : null;
-  if (spent) return dailyLimitReached(spent);
+  // A guest's daily count is their address's: the way on is an account, which has a count of its own.
+  if (spent) return accountId ? dailyLimitReached(spent) : teaserRefused("guest", "speaking", true);
 
   // The plan's franc meter (`spend/gate.ts`): a judgement on a billed model is held first, and at a spent meter the
   // take is judged on the free route, which every free learner's take is.
-  const { result: judgement } = await metered({ actorId: holder?.actorId, tier, ownKey, byok: take.byok }, "speaking", (served, own) =>
+  const who: Who = { actorId: accountId, tier, ownKey, byok: take.byok, guestId: teaser?.ok ? teaser.guestId : null };
+  const judge = () => metered(who, "speaking", (served, own) =>
     judgeTake({ ...take, byok: own }, {
+      pack,
       pass: served,
       signal: request.signal,
       onError(error) {
@@ -61,5 +78,9 @@ export async function POST(request: Request) {
       },
     }),
   );
-  return Response.json(judgement);
+  // A check the model could not give is not one of a guest's few: written with its calls, not counted as a use.
+  const { result: judgement } = await recordingUsage(teaser?.ok ? teaser.actor : null, "speaking", judge, {
+    used: ({ result }) => result.opinion !== "failed" && result.opinion !== "unavailable",
+  });
+  return teaser?.ok ? teaser.seal(Response.json(judgement)) : Response.json(judgement);
 }

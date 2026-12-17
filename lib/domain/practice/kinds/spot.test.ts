@@ -31,3 +31,10 @@ test("«Find the German word»: the planted word is written nowhere in the cours
     assert.ok(planted.length > 0 && planted.some((w) => !written.has(w)), `${item.id}: «${item.words[item.answer]}» is written in the course`);
   }
 });
+
+test("a spot question is not explained by its line's grammar topic", async () => {
+  const { PACK_ITEMS } = await import("../published.ts");
+  const spots = PACK_ITEMS.filter((item) => item.kind === "spot");
+  assert.ok(spots.length > 0);
+  for (const item of spots) assert.equal("topic" in item.source ? item.source.topic : undefined, undefined, item.id);
+});

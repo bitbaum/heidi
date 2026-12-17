@@ -88,8 +88,12 @@ export async function exists(s, key, md5) {
   return md5 ? response.headers.get("etag")?.replaceAll('"', "") === md5 : true;
 }
 
-/** Put one object, immutable, with its content type. */
-export async function put(s, key, body) {
-  const response = await send(signedRequest(s, "PUT", key, { body, headers: { "content-type": contentTypeOf(key), "cache-control": CACHE_CONTROL, "content-length": body.length } }), 120_000);
+/**
+ * Put one object with its content type, immutable unless told otherwise: an
+ * index that changes from run to run (`upload-audio.mjs`) passes its own type
+ * and cache rule.
+ */
+export async function put(s, key, body, { type = contentTypeOf(key), cacheControl = CACHE_CONTROL } = {}) {
+  const response = await send(signedRequest(s, "PUT", key, { body, headers: { "content-type": type, "cache-control": cacheControl, "content-length": body.length } }), 120_000);
   if (!response.ok) throw new Error(`PUT ${key}: ${response.status} ${await response.text()}`);
 }

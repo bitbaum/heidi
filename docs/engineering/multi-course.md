@@ -12,8 +12,9 @@ courses are in HEIDI.md §4; the stored-progress contract is in
 ## How a request gets its course
 
 With `HEIDI_MULTI_COURSE` off (the default) every request is in the
-deployment's own course, `ACTIVE_COURSE`, nothing reads a cookie, and static
-pages stay static. Everything below is what happens with it on.
+deployment's own course, `ACTIVE_COURSE`, and the `heidi-course` cookie
+decides nothing. Everything below is what happens with it on, or on a device
+that holds an admin's preview pass («The preview pass» below).
 
 1. **The choice.** The learner picks a course in the header (from 640px), in
    the phone menu's first row, in settings, or once in the «Which language do
@@ -23,10 +24,12 @@ pages stay static. Everything below is what happens with it on.
 2. **The server reads it.** A page calls `pageCourseData()` and
    `pageDictionary(locale)` (`lib/course/request.ts`). Both go through
    `requestCourse()`, which reads the cookie once per request and accepts only
-   a course this deployment offers: a live one, or a `building` one named in
-   `HEIDI_COURSES_PREVIEW`. Anything else is the deployment's own course.
-   An API route does the same from its own `Cookie` header: `routeCourse(request)`
-   (`lib/course/route.ts`), then `courseData(course.id)` for the data.
+   a course the request may choose (`requestAccess()`, `courseAccess` in
+   `lib/course/choice.ts`): a live one, a `building` one named in
+   `HEIDI_COURSES_PREVIEW`, or any registered one with a valid preview pass.
+   Anything else is the deployment's own course. An API route does the same
+   from its own `Cookie` header: `routeCourse(request)` (`lib/course/route.ts`,
+   which reads `routeAccess(request)`), then `courseData(course.id)` for the data.
 3. **The layout hands it down.** The root layout writes the course id on
    `<html data-heidi-course>` and into `CourseProvider`. A client component
    reads `useCourse()`, `useDisplay()`, `useScenes()` or `useDomains()`
@@ -50,6 +53,27 @@ pages stay static. Everything below is what happens with it on.
    (`lib/variety/request-pack.ts`), and `packInScope()` anywhere below it
    reads that course's pack. A synchronous build of another course's data
    runs inside `inPack(pack, …)` (`lib/variety/scope.ts`).
+
+### The preview pass
+
+An admin learns in a course still being written, on the live site, while
+nobody else sees anything change. In Settings, «Courses», an admin (and only
+an admin: `users.role = 'admin'`) sees «Preview courses being written».
+Turning it on posts to `/api/course/preview`, which checks the role from the
+session and sets the `heidi-preview` cookie: HttpOnly, SameSite=Lax, Secure
+on https, 30 days. Its value is an HMAC over the user id and the expiry, made
+with the session secret (`lib/course/preview-pass.ts`). A request that
+carries a valid one is multi-course with every registered course
+(`courseAccess(true)`): the header's switcher, the settings choice, the
+course question and progress sync for those courses. Checking it is one hash,
+no database read. A forged, altered or expired pass is no pass. Turning the
+switch off, or signing out, clears the cookie; a pass whose role was taken
+away lasts until it expires or the session secret changes. The pages it
+previews stay `noindex` and the sitemap does not change.
+
+Not covered: a challenge or live round made in a previewed course reads as
+gone, for the admin too (`servedCourseData` answers for everybody, and a
+stored record is read without the request's pass).
 
 ### One course's data, built once
 
@@ -123,7 +147,9 @@ locales, and every other course reads the shared sentence with its own name.
    `PHOTOS` with its author and licence read on its Commons page. Without
    one, its pages open on Switzerland's lakes and Alps, never on Zurich.
 6. **Its own sentences**, only where a shared one is not true of it:
-   `lib/i18n/dictionaries/course-text.ts`, all seven locales.
+   `lib/i18n/dictionaries/course-text.ts`, all seven locales. A Swiss German
+   dialect course takes `dialectCourse(…)` there, which lays what every
+   dialect course says (`course-text-dialect.ts`) under its own.
 7. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
    it in the header, and walk grammar, reading, listen, a check, the writing
    path, the warm-up and a situation at 360px. A preview course is never
@@ -140,8 +166,13 @@ locales, and every other course reads the shared sentence with its own name.
 | `lib/course/stored.test.ts` | a stored record type or table does not name its course |
 | `lib/course/ask.test.ts` | the course question can open on a sign-in, sign-up, legal, shared-phrase or organisations page, or on the public home |
 | `lib/course/choice.test.ts` | the cookie decides the course with the switch off, or a course the deployment does not offer is served |
+| `lib/course/preview-pass.test.ts` | a forged, altered, expired or foreign pass reads as a pass, or the cookie loses HttpOnly, SameSite=Lax or its 30 days |
+| `lib/course/preview-access.test.ts` | the `heidi-course` cookie alone reaches a building course on a route (`/api/check`) or in progress sync; a non-admin gets a pass; a page or route reads the switches itself instead of `requestAccess`/`routeAccess` |
 | `lib/i18n/course-text.test.ts` | a course's own sentence replaces no shared string, is missing in a locale, or the shared sentence it replaces still names Zurich |
 | `lib/i18n/course-words.test.ts` | an interface string names a course instead of `{variety}`, or a course lacks a form a locale uses |
+| `lib/i18n/dialect-text.test.ts` | a course whose pack is no dialect (no `family`) reads a dialect-only sentence (`course-text-dialect.ts`) or one that names dialect or Zurich, a register label lacks the pack's pronouns (`Orthography.address`), or the Swiss German the other courses read fails the gate |
+| `lib/course/offers.test.ts` | the menu offers grammar or customs to a course that has none, or the default course's menu changes |
+| `lib/listening/course.test.ts` | a course lists or suggests a listening row in a language it neither teaches nor reads |
 | `lib/domain/chat/everyday-course.test.ts` | the chat reads a letter with another course's greetings |
 | `lib/variety/leak.test.ts` | engine code names a variety |
 | `lib/config/photos.test.ts` | the default course opens on another picture than it did, another course opens on one of its places, or a course's pictures name a scene or domain it does not have |
@@ -158,12 +189,25 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 `default-constants.test.ts` or a function that reads the default course.
 
 - The dialect atlas and the culture pages: only the default course has
-  dialect areas, a word grid and culture records.
+  dialect areas, a word grid and culture records. A course without culture
+  records has no customs page (404) and no link to one; a course without
+  dialect areas has no dialect picker on the word list, no dialect row in the
+  wide menu and no «which dialect?» question in its profile.
 - The warm-up's ladder is the course's content (`PackContent.warmup`, ids of
-  its own bank): only the default course has one yet, so the others show
-  practice instead.
-- Listening sources (`lib/listening/sources.ts`) are Swiss German media; the
-  listen page ranks them for the request's pack but lists no other course's.
+  its own bank): only the default course has one yet. The others link to no
+  warm-up (home page, practice, profile), and `/warmup` says so and offers
+  practice.
+- Grammar topics are the pack's (`VarietyPack.grammar`): only the default
+  course has any. The others have no grammar entry in the menu or footer, and
+  `/grammar` says so and offers the article and verb-form drills their bank
+  has (`lib/course/offers.ts` decides all three doors).
+- Listening sources (`lib/listening/sources.ts`) are Swiss German media. A
+  row serves a course when every language heard in it (`HEARD`) is the one
+  the course teaches or its sibling (`lib/listening/course.ts`): the default
+  course lists all of them, Swiss Standard German the rows marked Standard
+  German, and Swiss French, Swiss Italian and Romansh none, so `/listen` says
+  so there and offers channels instead. RTS, RSI and RTR rows need someone to
+  open and check each one.
 - The language exchange's list of languages is the same for every course
   (`lib/domain/exchange/languages.ts`): it is about people. Only the order
   and the first «I learn» follow the page's course (`learnLangsFor`).
@@ -173,8 +217,13 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   (`Shelf.fallbackMeanings`: the same questions practice builds from its
   glossed words, distractors of the word's own field). Shelves, 2026-12-17,
   before → after: `fr-ch` 14 → 18 of 21, `it-ch` 4 → 11 of 17, `rm` 3 → 4 of 5,
-  the default 61 of 64 unchanged. `de-ch` stays at 0 of 16: its pack has no
-  semantic fields, so no meaning question meets the standard there yet.
+  the default 61 of 64 unchanged. `de-ch` went from 0 to 16 of 16 when its
+  pack got word fields (`de-ch-semantic.ts`) and the English gloss bridge.
+- A course entered from zero levels its texts by the CEFR band its writer
+  declared on each line (`declaredLevel`, `reading/text.ts`); a course entered
+  from a sibling, by distance, as its exercises are. Swiss Italian and
+  Romansh lines declare no band yet, so their texts all stay at the last
+  level and are ordered by length.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
   distinct lines (`check/forms.ts`); no course but Zurich German has enough
   yet, so `/check/<sector>` answers 404 in the others.

@@ -1,5 +1,4 @@
-import { multiCourse, selectableCourses } from "@/lib/course/choice";
-import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { pageCourseData, pageDictionary, requestAccess } from "@/lib/course/request";
 import type { Locale } from "@/lib/i18n/locales";
 import { knowledgeKit } from "../knowledge/knowledge-kit";
 import { pathScenes } from "../profile/guided-path-section";
@@ -20,10 +19,9 @@ export async function NextActionSection({ locale }: { locale: Locale }) {
   const guided = data.guided;
   const paths = guided.paths.filter((path) => path.course === course.id);
   const { outlines, warmupScenes, warmupLadder } = situationKit(locale, data);
-  // A06: with HEIDI_MULTI_COURSE on, the card picks one activity across the active courses and names its course.
-  const multi = multiCourse()
-    ? { courses: selectableCourses(true).map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name })) }
-    : undefined;
+  // A06: with several courses to choose from, the card picks one activity across the active courses and names its course.
+  const access = await requestAccess();
+  const multi = access.multi ? { courses: access.courses.map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name })) } : undefined;
   return (
     <NextActionCard
       locale={locale}

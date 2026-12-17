@@ -1004,6 +1004,38 @@ export const guestUsage = pgTable(
 );
 
 /**
+ * WHAT EACH VISITOR'S AI USE COST, a day at a time (`lib/domain/spend/usage.ts`):
+ * one row per day, visitor, feature and tier. The admin side reads it for the
+ * cost of the teasers per sign-up and per paying person (`spend/cac.ts`); the
+ * teaser gate reads it for a guest's uses and the day's teaser ceiling
+ * (`spend/teaser.ts`). `actor_kind` is `account` (the actor id), `guest` (the
+ * random id in the `heidi_guest` cookie) or `system` (work nobody asked for
+ * in person). Two costs, in millionths of a franc: `billed`, what Heidi is
+ * really billed (a free link is 0), and `list`, what the same calls cost at
+ * the vendors' list prices. No text, no model, no address.
+ * Deleted with the account (`eraseActorData`).
+ */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    day: date("day").notNull(),
+    actorKind: text("actor_kind").notNull(),
+    actorId: text("actor_id").notNull(),
+    feature: text("feature").notNull(),
+    tier: text("tier").notNull(),
+    uses: integer("uses").notNull().default(0),
+    calls: integer("calls").notNull().default(0),
+    inputTokens: bigint("input_tokens", { mode: "number" }).notNull().default(0),
+    outputTokens: bigint("output_tokens", { mode: "number" }).notNull().default(0),
+    units: integer("units").notNull().default(0),
+    billedMicro: bigint("billed_micro", { mode: "number" }).notNull().default(0),
+    listMicro: bigint("list_micro", { mode: "number" }).notNull().default(0),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.actorKind, t.actorId, t.feature, t.tier] }), index("ai_usage_actor_idx").on(t.actorId, t.feature), index("ai_usage_day_tier_idx").on(t.day, t.tier)],
+);
+
+/**
  * Public phrase pages (`lib/domain/share/store.ts`, PRD §11): a phrase Heidi
  * gave, its meaning in one language, the site language it was shared from.
  * Nothing about who shared it (SH06). `status` is `published` until a page is

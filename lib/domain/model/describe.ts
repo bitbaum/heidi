@@ -42,6 +42,29 @@ export function describeModel(id: string): ModelDescription {
   return { maker, billions: size ? Number(size[1]) : null };
 }
 
+/** The words a name is made of: «Model by {maker}», the fallback, «{n} billion parameters». */
+export type ModelNameWords = { maker: string; makerUnknown: string; size: string };
+
+/**
+ * A model as a reader sees it: its maker and its size, never its identifier.
+ * The technology page and the models page both say it this way.
+ */
+export function modelName(model: ModelDescription, words: ModelNameWords, locale: string): string {
+  const maker = model.maker ? words.maker.replace("{maker}", model.maker) : words.makerUnknown;
+  if (model.billions === null) return maker;
+  return `${maker} · ${words.size.replace("{n}", model.billions.toLocaleString(locale))}`;
+}
+
+/**
+ * Whether a stamp on an answer names a model at all. Answers made without one
+ * are stamped with what made them instead (`clarification`, `course`,
+ * `listings` in `chat/respond.ts`), and the models page listed «clarification»
+ * as a model. A model is in the chain, or filed under a host's namespace.
+ */
+export function isModelStamp(stamp: string, chain: readonly string[]): boolean {
+  return chain.includes(stamp) || stamp.includes("/");
+}
+
 export type RatedModel = ModelDescription & {
   /** 1 is the best measured model of the course. */
   rank: number;

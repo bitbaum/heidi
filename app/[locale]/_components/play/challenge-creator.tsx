@@ -32,6 +32,7 @@ export function ChallengeCreator({
   options,
   initial = "all",
   initialFormat = "read",
+  listenable,
   listenT,
 }: {
   t: Dictionary["play"];
@@ -40,10 +41,19 @@ export function ChallengeCreator({
   initial?: string;
   /** G02: to read, or to listen first (`play/listening.ts`). */
   initialFormat?: ChallengeFormat;
+  /**
+   * The subjects a listening challenge can be made on (`canListen`). The
+   * format is offered only for them, and not at all where there is none,
+   * rather than refused after the tap.
+   */
+  listenable: readonly string[];
   listenT: Dictionary["learning"]["listen"];
 }) {
   const [subject, setSubject] = useState(options.some((o) => o.key === initial) ? initial : "all");
-  const [format, setFormat] = useState<ChallengeFormat>(initialFormat);
+  const [format, setFormat] = useState<ChallengeFormat>(initialFormat === "listen" && listenable.length > 0 ? "listen" : "read");
+  // To listen, only what can be heard; the subject moves to the first such one if it cannot.
+  const shown = format === "listen" ? options.filter((o) => listenable.includes(o.key)) : options;
+  const chosen = shown.some((o) => o.key === subject) ? subject : (shown[0]?.key ?? "all");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<string | null>(null);
@@ -52,7 +62,7 @@ export function ChallengeCreator({
   async function create() {
     setBusy(true);
     setError(null);
-    const sent = await makeChallenge(subject, format);
+    const sent = await makeChallenge(chosen, format);
     setBusy(false);
     if (sent.ok) setMade(sent.body.id);
     else setError(refusal(t, sent.code));
@@ -60,7 +70,7 @@ export function ChallengeCreator({
 
   if (made) {
     const path = href(locale, `play/c/${made}`);
-    const label = options.find((o) => o.key === subject)?.label ?? t.everything;
+    const label = options.find((o) => o.key === chosen)?.label ?? t.everything;
     return (
       <div className="flex min-w-0 flex-col gap-4" data-challenge-made>
         <div>
@@ -77,19 +87,21 @@ export function ChallengeCreator({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <SubjectPicker t={t} options={options} value={subject} onChange={setSubject} id="challenge-subject" />
-      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0" data-challenge-format>
-        <legend className="mb-1.5 text-sm font-medium text-fg-secondary">{listenT.format}</legend>
-        {(["read", "listen"] as const).map((f) => (
-          <label key={f} className="flex min-h-11 min-w-0 items-start gap-3 text-base text-fg-primary">
-            <input type="radio" name="challenge-format" value={f} checked={format === f} onChange={() => setFormat(f)} className="mt-1 size-5 shrink-0 accent-fg-primary" />
-            <span className="min-w-0">
-              {f === "read" ? listenT.formatRead : listenT.formatListen}
-              <span className="block text-sm text-fg-secondary">{f === "read" ? listenT.formatReadNote : listenT.formatListenNote}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <SubjectPicker t={t} options={shown} value={chosen} onChange={setSubject} id="challenge-subject" />
+      {listenable.length > 0 && (
+        <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0" data-challenge-format>
+          <legend className="mb-1.5 text-sm font-medium text-fg-secondary">{listenT.format}</legend>
+          {(["read", "listen"] as const).map((f) => (
+            <label key={f} className="flex min-h-11 min-w-0 items-start gap-3 text-base text-fg-primary">
+              <input type="radio" name="challenge-format" value={f} checked={format === f} onChange={() => setFormat(f)} className="mt-1 size-5 shrink-0 accent-fg-primary" />
+              <span className="min-w-0">
+                {f === "read" ? listenT.formatRead : listenT.formatListen}
+                <span className="block text-sm text-fg-secondary">{f === "read" ? listenT.formatReadNote : listenT.formatListenNote}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <button type="button" onClick={create} disabled={busy} className={`${PRIMARY} self-start`}>
         {t.challengeCreate}
       </button>

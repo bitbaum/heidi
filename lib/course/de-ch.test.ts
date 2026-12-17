@@ -5,6 +5,7 @@ import { catalogueCourse, statusOf } from "./catalogue.ts";
 import { scorecard } from "./scorecard.ts";
 import { packOf } from "../variety/active.ts";
 import { SWISS_STANDARD_GERMAN } from "../variety/packs/de-ch.ts";
+import { ENGLISH_GLOSS } from "../variety/packs/english-gloss.ts";
 import { SWISS_STANDARD_CONTENT } from "../variety/packs/de-ch-content.ts";
 import { bridgeGrammar, type DeclaredLevel } from "../variety/pack.ts";
 import { check } from "../variety/check.ts";
@@ -46,9 +47,10 @@ describe("the course", () => {
     for (const locale of ["en", "de", "gsw", "fr", "it", "rm", "ru"]) assert.ok(COURSE.names[locale]?.name, `no name in ${locale}`);
   });
 
-  test("its bridge is an English gloss with no German grammar", () => {
+  test("its bridge is the English gloss of every course from zero, with no German grammar", () => {
     assert.deepEqual(SWISS_STANDARD_GERMAN.bridges.map((b) => [b.tag, b.relation]), [["en", "gloss"]]);
-    assert.equal(bridgeGrammar(SWISS_STANDARD_GERMAN), undefined);
+    // English's near misses and word classes, so its heard lines can be asked (`english-gloss.ts`); nothing of German's.
+    assert.equal(bridgeGrammar(SWISS_STANDARD_GERMAN), ENGLISH_GLOSS.grammar);
   });
 });
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { doubtCorrection, doubtOf, purified } from "./doubt.ts";
+import { doubtCorrection, doubtOf, purified, purifiedProse } from "./doubt.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { SITUATIONS } from "../../situations/active.ts";
 
@@ -53,4 +53,11 @@ test("the meaning check is told to answer in the reader's language", async () =>
   // Seen live on 2026-12-01: a German page got «"who (question about a person)"».
   const { meaningPrompt } = await import("./doubt.ts");
   assert.match(meaningPrompt("Whose idea?", "Wär isch d Idee gsi?", "the variety", "German").system, /"means" and "meant" in German/);
+});
+
+test("purifiedProse: Heidi's own explanation in the variety gets the same fixes, outside quotes only", () => {
+  // Live 2026-12-17: «d'normali» in the explanation while its line was put right.
+  const out = purifiedProse("Das isch d'normali Form. «d'Idee» isch zitiert.", VARIETY, course);
+  assert.match(out, /^Das isch d normali Form\./);
+  assert.match(out, /«d'Idee»/);
 });

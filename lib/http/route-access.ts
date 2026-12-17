@@ -37,6 +37,8 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "conversations/[id]": "session",
   "conversations/import": "session",
   "conversations": "session",
+  // An admin's preview pass (`lib/course/preview-pass.ts`): POST checks the role from the session; DELETE only clears the cookie.
+  "course/preview": "session",
   "cron/channels": "secret",
   "cron/reading": "secret",
   "cron/reminders": "secret",

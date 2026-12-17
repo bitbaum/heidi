@@ -99,15 +99,22 @@ export function masteryOf({ vocabulary, sittingPool, runScene }: MasterySource) 
     return null;
   }
 
-  const PLANS = new Map<string, Plan | null>();
+  const PLANS = new Map<string, Plan>();
 
-  /** The plan for a key, built once per process (the packs do not change while it runs). */
+  /**
+   * The plan for a key, built once per process (the packs do not change while
+   * it runs). Only a real subject's plan is kept: the key arrives in a URL
+   * (`/api/mastery/[key]`), and keeping a null for every key anybody typed
+   * kept about 38 MB of heap per 200,000 made-up keys, in every course.
+   */
   function planFor(key: string): Plan | null {
-    if (!PLANS.has(key)) {
-      const subject = subjectFor(key);
-      PLANS.set(key, subject ? planOf(subject) : null);
-    }
-    return PLANS.get(key)!;
+    const known = PLANS.get(key);
+    if (known) return known;
+    const subject = subjectFor(key);
+    if (!subject) return null;
+    const plan = planOf(subject);
+    PLANS.set(key, plan);
+    return plan;
   }
 
   return { sceneSubject, topicSubject, groupSubject, courseSubject, subjectFor, planFor };

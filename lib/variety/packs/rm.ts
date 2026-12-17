@@ -279,6 +279,8 @@ export const ROMANSH: VarietyPack = {
     note: "Rumantsch Grischun has a standard spelling, so a spelling can be wrong. The regional idioms spell differently and are not errors in their own valleys.",
     // The polite address is the 2nd person plural, written with a capital (`caduff-2006` §166, §184).
     polite: /(?<!\p{L})(?:Vus|Voss|Vossa|Vossas)(?!\p{L})/u,
+    // «Vus» and «ti» for a register label, the Pledari Grond's words in `vocabulary` above.
+    address: { polite: "Vus", familiar: "ti" },
   },
 
   speech: {

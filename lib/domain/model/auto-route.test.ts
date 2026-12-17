@@ -44,7 +44,7 @@ test("the real routes take the same three paths (the chat narrows a picture; bot
   const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
   assert.match(read("lib/domain/chat/respond.ts"), /pictures\.length > 0 \? seeingLinks\(chain\) : chain/);
   assert.match(read("lib/domain/chat/respond.ts"), /NoVisionLinkError/);
-  for (const route of ["app/api/transcribe/route.ts", "app/api/speaking/transcribe/route.ts"]) assert.match(read(route), /chain: speechChain\(\)/, route);
+  for (const route of ["app/api/transcribe/route.ts", "app/api/speaking/transcribe/route.ts"]) assert.match(read(route), /chain: speechChain\([^)]*\)/, route);
 });
 
 test("AI02: the vendor that served a turn is named by vendor, never guessed", () => {

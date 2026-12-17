@@ -21,6 +21,33 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-17
+
+- Four more courses written; a clearer first visit (#542, #543). Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same engine as Zurich German. They stay closed until people who speak them have checked the lines. Zurich German plays exactly as before.
+- Swiss Standard German: 16 situations and 7 guided paths, one of them for the fide test. Swiss French: 21 situations and 5 paths. Swiss Italian: 17 situations and 4 paths. Romansh (Rumantsch Grischun): 5 situations and 160 words from the Pledari Grond. No line has been read by a native speaker yet, and each course says so.
+- Home shows one next step instead of three, and a bar with Practise, Play and Ask Heidi sits at the foot of every page.
+- Practice rounds lean toward your interests, your work and a goal with a date, and each round says why it was chosen. Reviews are never pushed out. New profile questions: a goal with a date, and where you work.
+- Play opens on «Play now»: one tap, no typing. Challenges by topic, debate cards that never take a side, and Stammtisch tables by topic.
+- Without an account the chat gives two answers, then offers a free account that keeps the conversation.
+- Organisations: /organisations says what a pilot is on its first screen and has one form to ask for one; /plans has a section for teams; /organisations/brief is a printable one-page brief.
+- Guided paths are written in French, Italian, Romansh and Russian too.
+
+## 2026-12-16
+
+- Guided lessons, writing the Swiss way, and challenges as a loop (#534, #537, #538, #539). A lesson is now four steps: a warm-up, the words to read, practice, and a test of six fresh questions where five right passes. Passing moves the path on.
+- A lesson you already know can be tested out of; nothing is locked. A failed test offers the situation again and a retake with new questions.
+- Practice → «Writing the Swiss way»: four lessons on how Switzerland writes (ss, numbers, times, dates, letters, and Swiss words at work, on the road and at home), each with its source at the Federal Chancellery.
+- Challenges: «I don't agree» under every wrong answer sends a reason to the people who write Heidi; the maker of a challenge learns who played; «Challenge back» starts a rematch on the same subject.
+- Questions that someone with no Zurich German could answer by counting shared words or picking the odd option out were removed or rebuilt, measured with blind solvers before and after. The warm-up was rebuilt from the questions that pass.
+- The listening check with real voices is built and stays closed until 18 care lines have approved recordings. Today there are none, and the page says so.
+- Swiss Standard German: 50 more everyday Swiss words (Billett, Perron, Glace, Poulet, Abwart …) with their source.
+
+## 2026-12-08
+
+- Ask Heidi keeps track of a message and its reply (#510). When you paste a message or an e-mail and ask for a reply, Heidi keeps the original message and what you asked for earlier, and no longer swaps sender and recipient.
+- Explaining, translating and drafting are chosen from your current request.
+- Before writing a reply that needs your decision, Heidi asks what you want to say instead of inventing it.
+
 ## 2026-12-05
 
 - Heidi always answers in Zurich German (DHE-22), whatever language the learner writes in; this reverses the reply-language rule of #466/#469. `reply-language.ts`: `replyLanguage()` is the variety, `learnerLanguage()` (the old detector) only feeds Translate, the meaning check and refusals. Replies are pitched at a level from the practice difficulty setting (`level.ts`). Civic questions get a checked fact table (`config/civic-facts.ts`, from the Federal Constitution Arts. 53, 139–142) instead of the invented cantonal veto seen live. `tone`, `toneNote` and `note` are dropped outside mode understand and meta sentences are cut (`meta.ts`), also from stored rows. Suggested replies are asked for in the variety.

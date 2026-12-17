@@ -53,6 +53,22 @@ export function purified(line: string, pack: VarietyPack, published: readonly st
   return out;
 }
 
+/** Quoted material in prose: what an explanation quotes is somebody else's words, not the explanation's. */
+const QUOTED = /(«[^»]*»|„[^“”]*[“”]|“[^”]*”|"[^"]*")/u;
+
+/**
+ * Heidi's own prose in the variety with the same fixes as a line
+ * (`purified`), outside quotes only: the explanation wrote «säit» and
+ * «d'normali» live (2026-12-17) while its line was put right. A quote is left
+ * as written; it is not the explanation's own wording.
+ */
+export function purifiedProse(text: string, pack: VarietyPack, published: readonly string[]): string {
+  return text
+    .split(QUOTED)
+    .map((part, i) => (i % 2 === 1 ? part : purified(part, pack, published)))
+    .join("");
+}
+
 /** One pass, later problems first so offsets hold. */
 function purifiedOnce(line: string, pack: VarietyPack, published: readonly string[]): string {
   const problems = purityProblems(line, pack, published)

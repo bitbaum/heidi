@@ -78,3 +78,19 @@ export function overlay<T>(base: T, own: unknown): T {
   }
   return (changed ? out : base) as T;
 }
+
+const isPlain = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Two sets of a course's own words as one: `b`'s over `a`'s, key by key, and
+ * a key only one of them has is kept (`overlay` keeps only what its base
+ * has). A list is `b`'s whole. How a course's own sentences are laid over the
+ * words it shares with its kind (`course-text-from-zero.ts`,
+ * `course-text-dialect.ts`).
+ */
+export function merged<T extends object>(a: T, b: T | undefined): T {
+  if (!b) return a;
+  const out: Record<string, unknown> = { ...(a as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(b)) out[key] = isPlain(value) && isPlain(out[key]) ? merged(out[key] as object, value) : value;
+  return out as T;
+}

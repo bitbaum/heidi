@@ -185,3 +185,14 @@ export function duoOf(
   const seats = activity.solo.seats ?? { other: activity.roles[0].id, learner: activity.roles[1].id };
   return { turns, seats: { ...seats } };
 }
+
+/**
+ * The course's pair activities that can be played as a conversation for two:
+ * those with a solo situation the course has a guided run of. The duo page
+ * plays the first (or the one asked for); `/play` offers the door only where
+ * there is one, so a course without any is not sent to an empty page.
+ */
+export function playableDuos(data: { guided: { activities?: readonly Activity[] }; runScenes: readonly { id: string }[] }): Activity[] {
+  const runs = new Set(data.runScenes.map((scene) => scene.id));
+  return (data.guided.activities ?? []).filter((activity) => activity.solo !== undefined && runs.has(activity.solo.situation));
+}

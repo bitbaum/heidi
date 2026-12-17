@@ -12,8 +12,10 @@ import type { Thread } from "@bitbaum/threadkit";
 import { VARIETY } from "../../variety/active.ts";
 import { packInScope, scopedMemo, situationsInScope } from "../../variety/scope.ts";
 import { conversePrompt, systemPrompt, translatePrompt } from "../../variety/prompt.ts";
-import type { Locale } from "../../i18n/locales.ts";
-import { learnerLanguage, replyLanguage, siteLocaleOf } from "./reply-language.ts";
+import { EXPLANATION_LANGUAGE, isLocale, type Locale } from "../../i18n/locales.ts";
+import { learnerLanguage, replyLanguage, siteLocaleOf, type ReplyLanguage } from "./reply-language.ts";
+import { readExplain } from "./explain.ts";
+import { glossesOfShownLines, withoutFalseBridges, withoutRefusedLine, withoutRestatement } from "./shown-lines.ts";
 import { keepFixedTerms, civicCorrection, civicHits, civicNote, inventsCantonConsent } from "./civic.ts";
 import { strictExplanationInstruction, strictTranslateInstruction, wrongExplanation, wrongLanguage } from "./translate-guard.ts";
 import { readLevel } from "./level.ts";
@@ -33,10 +35,11 @@ import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
 import { SCENES, domainsOf, type DisplayPhrase } from "../../situations/display.ts";
 import { polishLine, repairLine, repairProse } from "../../variety/repair.ts";
+import { isPure } from "../../variety/purity.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { readIntent, translateInstruction } from "./intent.ts";
-import { repairBridge } from "../../variety/bridge.ts";
-import { doubtCorrection, doubtOf, meaningPrompt, purified, readSlips } from "./doubt.ts";
+import { readsAsVariety, repairBridge } from "../../variety/bridge.ts";
+import { doubtCorrection, doubtOf, meaningPrompt, purified, purifiedProse, readSlips } from "./doubt.ts";
 import { AXIS_WORDS, followUpSource, intoName, readFollowUp, retargetInstruction } from "./follow-up.ts";
 import { visionMessage } from "./image.ts";
 import { describeMessage, parseMessage } from "./email.ts";
@@ -147,13 +150,27 @@ const GROUND = () => (packInScope() === VARIETY ? DEFAULT_GROUND_LINES : groundL
 /** Every line the course prints in the variety: what a chat line's words are checked against (`doubt.ts`). */
 const DEFAULT_COURSE_LINES: readonly string[] = DEFAULT_GROUND_LINES.map((line) => line.target);
 const COURSE_LINES_OF = (): readonly string[] => (packInScope() === VARIETY ? DEFAULT_COURSE_LINES : scopedMemo("chat-course-lines", () => GROUND().map((line) => line.target)));
+/** Every line the course prints in its written standard: words a standard line may hold (`readsAsVariety`). */
+const DEFAULT_BRIDGE_LINES: readonly string[] = DEFAULT_GROUND_LINES.map((line) => line.bridge);
+const BRIDGE_LINES_OF = (): readonly string[] => (packInScope() === VARIETY ? DEFAULT_BRIDGE_LINES : scopedMemo("chat-bridge-lines", () => GROUND().map((line) => line.bridge)));
 
-/** Every dialect line of an answer with the course's no-judgement fixes put in. */
+/**
+ * Every dialect line of an answer with the course's no-judgement fixes put in:
+ * the line, its suggestions, its glossed words, and the suggested replies. A
+ * reply is a button the learner sends as their own words, so one still not in
+ * the house spelling after the fixes is dropped, not shown («danke» among
+ * the replies, live 2026-12-17).
+ */
 function purifiedAnswer(answer: Answer): Answer {
+  const pure = (text: string) => purified(text, packInScope(), COURSE_LINES_OF());
+  const { replies: raw, ...rest } = answer;
+  const replies = (raw ?? []).map(pure).filter((reply) => isPure(reply, packInScope(), COURSE_LINES_OF()));
   return {
-    ...answer,
-    ...(answer.dialect ? { dialect: purified(answer.dialect, packInScope(), COURSE_LINES_OF()) } : {}),
-    suggestions: answer.suggestions.map((s) => (s.variety === "bridge" ? s : { ...s, text: purified(s.text, packInScope(), COURSE_LINES_OF()) })),
+    ...rest,
+    ...(answer.dialect ? { dialect: pure(answer.dialect) } : {}),
+    suggestions: answer.suggestions.map((s) => (s.variety === "bridge" ? s : { ...s, text: pure(s.text) })),
+    glosses: answer.glosses.map((g) => ({ ...g, form: pure(g.form) })),
+    ...(replies.length ? { replies } : {}),
   };
 }
 
@@ -450,6 +467,15 @@ export async function respondInThread(args: {
    */
   converse?: unknown;
   /**
+   * The language the learner asked to be explained to in (`explain.ts`):
+   * their profile's own choice, or the page's language for somebody who
+   * follows little of the variety. Untrusted; absent, Heidi explains in the
+   * variety (DHE-22). Only an ordinary Talk turn reads it: a conversation and
+   * a scene stay in the variety, a translation already explains in the
+   * learner's language.
+   */
+  explain?: unknown;
+  /**
    * Course lines (by their variety text) the turn may NOT be told the meaning
    * of. Only the understanding test sets it (`bench/understand.ts`): asked
    * about a line of the course, the chat would otherwise be handed the answer.
@@ -544,7 +570,9 @@ export async function respondInThread(args: {
   // Heidi's own writing is always the taught variety (`reply-language.ts`); the
   // learner's language is read only for what they ask for by name: Translate,
   // the meaning check, a refusal.
-  const language = replyLanguage();
+  const explainChosen = readExplain(args.explain, TAUGHT());
+  /** Talk's explanation language: the learner's choice where they made one, else the variety. */
+  const language: ReplyLanguage = explainChosen && !scripted ? { code: explainChosen, name: EXPLANATION_LANGUAGE[explainChosen], why: "typed" } : replyLanguage();
   const learnerLang = learnerLanguage({
     // A sender's language is not evidence of the learner's own language.
     learnerMessages: args.messages.filter((m) => m.authorId !== HEIDI_ID && !isReceivedLetter(m.body)).map((m) => m.body),
@@ -666,7 +694,8 @@ export async function respondInThread(args: {
   const explainInVariety = packInScope().tag.split("-")[0] === writtenIn;
   // One short line in the learner's own language, from the same call (`local-line.ts`):
   // asked for only where their language is not the variety and the turn is not a translation.
-  const localWanted = !everyday && !play && !reviewing && wantsLocal(learnerLang, onDemand);
+  // Not when the explanation is already in the learner's own language (`explain`): it would say it twice.
+  const localWanted = !everyday && !play && !reviewing && language.code !== learnerLang.code && wantsLocal(learnerLang, onDemand);
   const localLine = localWanted ? localInstruction(learnerLang.name) : "";
   /**
    * Which link actually answered. The footer used to print `chain[0].model` —
@@ -918,7 +947,7 @@ export async function respondInThread(args: {
     if (!elsewhere) {
       // «In Standard German»: under a line of the variety, and only there, unless the answer
       // already holds a Standard German version (`languageChips`); the model is not asked.
-      const chips = stamped.dialect?.trim() ? languageChips(stamped.next, stamped.suggestions.some((x) => x.variety === "bridge")) : [];
+      const chips = stamped.dialect?.trim() ? languageChips(packInScope(), stamped.next, stamped.suggestions.some((x) => x.variety === "bridge")) : [];
       return chips.length ? { ...stamped, languages: chips } : stamped;
     }
     // Carried into another language: the whole text is the answer, and there
@@ -989,6 +1018,7 @@ export async function respondInThread(args: {
    * was spent above, and whatever stays doubtful is named to the reader.
    */
   answer = purifiedAnswer(answer);
+  if (explainInVariety && answer.text) answer = { ...answer, text: purifiedProse(answer.text, packInScope(), COURSE_LINES_OF()) };
   let doubt = answer.dialect ? doubtOf(answer.dialect, packInScope(), COURSE_LINES_OF()) : null;
   if (doubt?.doubtful && !retried && !elsewhere) {
     retried = true;
@@ -1183,6 +1213,19 @@ export async function respondInThread(args: {
       // The rewordings too («More formal», «Shorter»): a variant is the same answer said again.
       suggestions: answer.suggestions.map((s) => ({ ...s, text: keepFixedTerms(s.text) })),
     };
+  }
+
+  /**
+   * Nothing in the variety is shown that the gates did not pass
+   * (`shown-lines.ts`): a line still refused is replaced by the plain «not
+   * sure», a second version of the line in the explanation is taken out, and
+   * a gloss is kept only for a word a shown line holds. Both sentences are
+   * the dictionary's, in the language the explanation is written in.
+   */
+  {
+    const words = getDictionary(isLocale(writtenIn) ? writtenIn : siteLocale).chat;
+    const notBridge = (text: string) => readsAsVariety(text, packInScope(), BRIDGE_LINES_OF());
+    answer = glossesOfShownLines(withoutRestatement(withoutRefusedLine(withoutFalseBridges(answer, notBridge), words.notSure), words.translatedLead), asked);
   }
 
   // What `/models` shows: which model served, whether its dialect passed the

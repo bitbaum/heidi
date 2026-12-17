@@ -1,5 +1,6 @@
 import type { CourseText } from "./course-text.ts";
 import { LOCALES, type Locale } from "../locales.ts";
+import { merged } from "../course-words.ts";
 
 /**
  * What every course entered from zero and glossed in English says
@@ -9,7 +10,8 @@ import { LOCALES, type Locale } from "../locales.ts";
  *   - saying a line aloud has no mark, and the reason given was dialect's;
  *   - recognition writes the language spoken, not Standard German;
  *   - the landing page names the course, not Swiss German (the footer's
- *     tagline already does, with `{variety}`).
+ *     tagline already does, with `{variety}`), and says who it is for
+ *     without «who already know German».
  *
  * `{variety}` and its forms are the course's name (`course-words.ts`).
  * French needs the article in front of the name and so is the course's own
@@ -17,7 +19,7 @@ import { LOCALES, type Locale } from "../locales.ts";
  */
 const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
-    home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word" },
+    home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word", sub: "For people who live here and are starting from scratch." },
     situationRun: {
       turn: {
         speakNote: "You then hear yourself and see the line {varietyIn}. There is no mark.",
@@ -26,7 +28,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   de: {
-    home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort" },
+    home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort", sub: "Für alle, die hier leben und bei null anfangen." },
     situationRun: {
       turn: {
         speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht.",
@@ -35,7 +37,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   gsw: {
-    home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort" },
+    home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort", sub: "Für alli, wo do läbed und bi null aafanged." },
     situationRun: {
       turn: {
         speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz {varietyIn}. E Note gits nöd.",
@@ -44,7 +46,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   it: {
-    home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola" },
+    home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola", sub: "Per chi vive qui e parte da zero." },
     situationRun: {
       turn: {
         speakNote: "Poi ti riascolti e vedi la frase {varietyIn}. Non c'è un voto.",
@@ -53,7 +55,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   rm: {
-    home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled" },
+    home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled", sub: "Per tuts che vivan qua e cumenzan dal emprim pled." },
     situationRun: {
       turn: {
         speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota.",
@@ -62,7 +64,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   ru: {
-    home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова" },
+    home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова", sub: "Для тех, кто живёт здесь и начинает с нуля." },
     situationRun: {
       turn: {
         speakNote: "Потом ты слушаешь себя и видишь фразу {varietyIn}. Оценки нет.",
@@ -76,7 +78,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
 type FrenchNames = { headline: string; eyebrow: string };
 
 const french = (names: FrenchNames): CourseText => ({
-  home: { headline: names.headline, eyebrow: names.eyebrow },
+  home: { headline: names.headline, eyebrow: names.eyebrow, sub: "Pour celles et ceux qui vivent ici et partent de zéro." },
   situationRun: {
     turn: {
       speakNote: "Tu t'écoutes ensuite et tu vois la phrase {varietyIn}. Il n'y a pas de note.",
@@ -84,16 +86,6 @@ const french = (names: FrenchNames): CourseText => ({
     },
   },
 });
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** Two sets of a course's words as one: `b`'s over `a`'s, key by key (a list is `b`'s whole). */
-function merged(a: CourseText, b: CourseText | undefined): CourseText {
-  if (!b) return a;
-  const out: Record<string, unknown> = { ...a };
-  for (const [key, value] of Object.entries(b)) out[key] = isObject(value) && isObject(out[key]) ? merged(out[key] as CourseText, value as CourseText) : value;
-  return out as CourseText;
-}
 
 /** A course from zero: the shared replacements, its French, and its own words over both. */
 function fromZero(names: FrenchNames, own: Partial<Record<Locale, CourseText>>): Partial<Record<Locale, CourseText>> {

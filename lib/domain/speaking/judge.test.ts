@@ -96,3 +96,29 @@ test("'off' is honoured before the gate runs: no notes, whatever was said", asyn
   const out = await judgeTake(take({ level: "off" }), { chain: NO_CHAIN });
   assert.deepEqual(out.language, []);
 });
+
+/** A course whose target a recogniser writes faithfully, with or without a measured error rate. */
+const heard = (wer?: number) => ({
+  ...VARIETY,
+  capabilities: { ...VARIETY.capabilities, recognition: { available: true, returnsSpokenVariety: true, ...(wer === undefined ? {} : { wer }) } },
+});
+
+test("a machine transcript whose forms may not be judged is asked about its meaning, never rewritten", async () => {
+  // The Swiss French «Check it» sent the recogniser's sentence to the rewrite (evaluation, 2026-12-17).
+  const m = model('{"meaning":"partly","missing":[]}');
+  const out = await judgeTake(take({ said: "Bonjour, je voudrais une baguette.", task: TASK }), { ...m.deps, pack: heard() });
+  assert.equal(m.calls.length, 1);
+  assert.doesNotMatch(m.calls[0]!, /ONE improvement/, "the rewrite prompt was sent");
+  assert.equal(out.suggestion, null);
+  assert.deepEqual(out.language, []);
+  const none = model('{"better":"x"}');
+  assert.deepEqual(await judgeTake(take({ said: "Bonjour." }), { ...none.deps, pack: heard() }), NO_JUDGEMENT, "no task: no call at all");
+  assert.equal(none.calls.length, 0);
+});
+
+test("a machine transcript measured accurate enough to judge forms may be rewritten", async () => {
+  const m = model('{"better":"Bonjour, je voudrais une baguette, s’il vous plaît.","why":"Plus poli."}');
+  const out = await judgeTake(take({ said: "Bonjour, je voudrais une baguette." }), { ...m.deps, pack: heard(8.3) });
+  assert.match(m.calls[0]!, /ONE improvement/);
+  assert.equal(out.opinion, "given");
+});

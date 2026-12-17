@@ -1,5 +1,9 @@
 import { requireActor } from "../../../../../lib/domain/actor.ts";
 import { allow, episodeTranscribe, tooMany, videoTranscript } from "../../../../../lib/domain/limits.ts";
+import { tierOf } from "../../../../../lib/pay/tier.ts";
+import { teaserPaused } from "../../../../../lib/domain/spend/teaser.ts";
+import { unitRateMicro } from "../../../../../lib/domain/spend/units.ts";
+import { recordUsage } from "../../../../../lib/domain/spend/usage.ts";
 import { acceptedLanguages, allowAutomatic, questionLanguageTag } from "../../../../../lib/channels/accepted.ts";
 import { fetchCaptions, fetchPublisherTranscript, transcribeOpening } from "../../../../../lib/channels/remote.ts";
 import { isItemId } from "../../../../../lib/channels/rss.ts";
@@ -110,6 +114,13 @@ async function episode(video: VideoDetail, pack: VarietyPack, actorId: string, s
 
   const allowed = await allow(episodeTranscribe, null, "episode-transcribe", actorId);
   if (!allowed.allowed) return tooMany(allowed);
+  // Audio at the speech vendor: a free account's is a teaser, paused with the day's ceiling (`spend/teaser.ts`).
+  const tier = await tierOf(actorId);
+  const paused = await teaserPaused({ tier, ownKey: false, signedIn: true }, "video");
+  if (paused) return paused;
+  // Written as one clip at the clip price (`spend/units.ts`): a floor, since an opening is longer than a dictated line.
+  const rate = unitRateMicro("dictation");
+  void recordUsage({ kind: "account", id: actorId, tier }, "video", { uses: 1, units: 1, billed: rate, list: rate });
 
   try {
     const result = await transcribeOpening(video.mediaUrl, publicFetch, { language: questionLanguageTag(pack), signal, as });

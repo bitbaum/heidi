@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { hesitations, usable, type Delivery, type GrammarFinding, type Hesitation, type TimedWord } from "@bitbaum/speechkit";
-import type { SpokenVarietyId } from "@/lib/domain/speaking/varieties";
+import type { GrammarSkipped, SpokenVarietyId } from "@/lib/domain/speaking/varieties";
+
+const SKIPPED: readonly GrammarSkipped[] = ["language", "unsure", "down"];
 
 /**
  * The bridge half of a take: the recording sent once to be transcribed, and
@@ -44,6 +46,10 @@ export function useHeard({
   const [grammar, setGrammar] = useState<{ findings: GrammarFinding[]; total: number } | null | undefined>(
     undefined,
   );
+  /** Why the grammar is null (`grammarSkipped`): each reason has its own sentence. */
+  const [grammarWhy, setGrammarWhy] = useState<GrammarSkipped>("down");
+  /** The recogniser said it was unsure of these words (`machineUnsure`). */
+  const [unsure, setUnsure] = useState(false);
   const [timedWords, setTimedWords] = useState<TimedWord[] | null | undefined>(undefined);
 
   /**
@@ -137,7 +143,9 @@ export function useHeard({
           text?: string;
           spoke?: string;
           grammar?: { findings?: GrammarFinding[]; total?: number } | null;
+          grammarSkipped?: unknown;
           words?: TimedWord[] | null;
+          unsure?: unknown;
         };
         const text = typeof data.text === "string" ? data.text : "";
         if (!res.ok || !text) {
@@ -152,6 +160,9 @@ export function useHeard({
               ? { findings: data.grammar.findings, total: data.grammar.total ?? data.grammar.findings.length }
               : null,
           );
+          // A reason the route did not give reads as the checker not answering: never as "fine".
+          setGrammarWhy(SKIPPED.find((why) => why === data.grammarSkipped) ?? "down");
+          setUnsure(data.unsure === true);
           setTimedWords(Array.isArray(data.words) ? data.words : null);
           setSpoke(
             data.spoke === "target" || data.spoke === "bridge" || data.spoke === "unclear"
@@ -175,8 +186,10 @@ export function useHeard({
     setHeardFailed(false);
     setSpoke(undefined);
     setGrammar(undefined);
+    setGrammarWhy("down");
+    setUnsure(false);
     setTimedWords(undefined);
   }, []);
 
-  return { hearing, heardFailed, spoke, grammar, hesitated, unreadable, clearHeard };
+  return { hearing, heardFailed, spoke, grammar, grammarWhy, unsure, hesitated, unreadable, clearHeard };
 }

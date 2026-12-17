@@ -23,6 +23,8 @@ const GROQ = {
   id: "groq",
   baseUrl: "https://api.groq.com/openai/v1",
   keyEnv: "GROQ_API_KEY",
+  // The order here is the recognisers' NAMES (`recogniserName`), not the
+  // order they are tried in: `speechChain` picks that per course.
   models: ["whisper-large-v3-turbo", "whisper-large-v3"],
   // Transcription is billed by audio seconds, not tokens, so it draws on no
   // part of the token pool that fair-share rations. Claiming capacity here
@@ -31,14 +33,34 @@ const GROQ = {
 } as const;
 
 /**
- * The links to try, in order.
+ * Which recogniser a course's speech goes to first (`SpeechProfile.recogniser`
+ * in the pack).
  *
- * `turbo` first: measured as strong on German and the cheapest option that is,
- * which is the pairing that matters for dictation — the learner is speaking
- * the language they already have, not the one they are learning.
+ *   fast      the smaller model first: dictation, where the learner speaks a
+ *             language they already have, and any course nobody measured.
+ *   accurate  the full model first, for a course where it was measured to
+ *             make fewer errors (`lib/speech/measured.json`). The price stays
+ *             negligible: USD 0.111 against 0.04 an audio hour (Groq's
+ *             published prices), each request billed at least ten seconds.
  */
-export function speechChain(): Link[] {
-  return GROQ.models.map((model) => ({ provider: { ...GROQ, models: [...GROQ.models] }, model }));
+export type RecogniserLead = "fast" | "accurate";
+
+/**
+ * The links to try, in order: both recognisers, the course's lead first and
+ * the other as its fallback when the first rots or is overloaded.
+ */
+export function speechChain(lead: RecogniserLead = "fast"): Link[] {
+  const order = lead === "accurate" ? [...GROQ.models].reverse() : [...GROQ.models];
+  return order.map((model) => ({ provider: { ...GROQ, models: [...GROQ.models] }, model }));
+}
+
+/**
+ * A recogniser's name in a measurement (`lib/speech/measured.json`): its
+ * vendor and its place in the vendor's list, never the model, so a committed
+ * figure names no model and means the same whichever lead a course takes.
+ */
+export function recogniserName(link: Link): string {
+  return `${link.provider.id}#${link.provider.models.indexOf(link.model) + 1}`;
 }
 
 /**
@@ -50,4 +72,27 @@ export function speechChain(): Link[] {
  */
 export function speechConfigured(env: Record<string, string | undefined> = process.env): boolean {
   return Boolean(env[GROQ.keyEnv]?.trim());
+}
+
+/**
+ * A `fetch` for ai-kit's `transcribe` that also asks for Whisper's SEGMENTS.
+ *
+ * Each segment carries the recogniser's own confidence (`avg_logprob`,
+ * `no_speech_prob`), which is how a route can say "the machine was unsure"
+ * (`lib/domain/chat/transcription.ts`). ai-kit asks for plain JSON, or for
+ * word timings alone, and Groq then answers `segments: null` (seen in a
+ * word-timed answer, 2026-12-17). So this turns the form into `verbose_json`
+ * with segment granularity, beside the word granularity when the caller
+ * asked for words. Same audio, same price: the vendor bills audio seconds,
+ * not the size of the answer.
+ */
+export function withSegments(fetchImpl: typeof fetch = globalThis.fetch): typeof fetch {
+  return (input, init) => {
+    const body = init?.body;
+    if (body instanceof FormData) {
+      body.set("response_format", "verbose_json");
+      if (!body.getAll("timestamp_granularities[]").includes("segment")) body.append("timestamp_granularities[]", "segment");
+    }
+    return fetchImpl(input, init);
+  };
 }

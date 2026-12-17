@@ -1,3 +1,252 @@
 {
-  "runs": []
+  "runs": [
+    {
+      "variety": "de-CH",
+      "recogniser": "groq#1",
+      "measuredAt": "2026-12-17",
+      "hint": "de",
+      "clips": 100,
+      "unreviewed": 0,
+      "requests": 15,
+      "source": {
+        "set": "FLEURS de_de test",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/google/fleurs",
+        "sample": "the first 100 utterances of the test archive, in archive order; read speech by native speakers; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 4.4,
+      "werBySpeaker": {
+        "native": 4.4,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 0,
+        "faithful": 15,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 11,
+        "unclear": 4
+      }
+    },
+    {
+      "variety": "de-CH",
+      "recogniser": "groq#2",
+      "measuredAt": "2026-12-17",
+      "hint": "de",
+      "clips": 100,
+      "unreviewed": 0,
+      "requests": 15,
+      "source": {
+        "set": "FLEURS de_de test",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/google/fleurs",
+        "sample": "the first 100 utterances of the test archive, in archive order; read speech by native speakers; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 3.7,
+      "werBySpeaker": {
+        "native": 3.7,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 0,
+        "faithful": 15,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 11,
+        "unclear": 4
+      }
+    },
+    {
+      "variety": "fr-ch",
+      "recogniser": "groq#1",
+      "measuredAt": "2026-12-17",
+      "hint": "fr",
+      "clips": 100,
+      "unreviewed": 0,
+      "requests": 11,
+      "source": {
+        "set": "FLEURS fr_fr test",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/google/fleurs",
+        "sample": "the first 100 utterances of the test archive, in archive order; read speech by native speakers; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 9.5,
+      "werBySpeaker": {
+        "native": 9.5,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 0,
+        "faithful": 11,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 0,
+        "unclear": 11
+      }
+    },
+    {
+      "variety": "fr-ch",
+      "recogniser": "groq#2",
+      "measuredAt": "2026-12-17",
+      "hint": "fr",
+      "clips": 100,
+      "unreviewed": 0,
+      "requests": 11,
+      "source": {
+        "set": "FLEURS fr_fr test",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/google/fleurs",
+        "sample": "the first 100 utterances of the test archive, in archive order; read speech by native speakers; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 8.3,
+      "werBySpeaker": {
+        "native": 8.3,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 0,
+        "faithful": 11,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 0,
+        "unclear": 11
+      }
+    },
+    {
+      "variety": "gsw-zh",
+      "recogniser": "groq#1",
+      "measuredAt": "2026-12-17",
+      "hint": "de",
+      "clips": 104,
+      "unreviewed": 0,
+      "requests": 8,
+      "source": {
+        "set": "All Swiss German Dialects Test Set v1 (FHNW)",
+        "licence": "MIT",
+        "url": "https://www.cs.technik.fhnw.ch/i4ds-datasets",
+        "sample": "every clip labelled ZH among the first 600 of the archive (104 clips); the reference is the Standard German sentence the speaker rendered in dialect; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 23.4,
+      "werBySpeaker": {
+        "native": 23.4,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 8,
+        "faithful": 0,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "variety": "gsw-zh",
+      "recogniser": "groq#2",
+      "measuredAt": "2026-12-17",
+      "hint": "de",
+      "clips": 104,
+      "unreviewed": 0,
+      "requests": 8,
+      "source": {
+        "set": "All Swiss German Dialects Test Set v1 (FHNW)",
+        "licence": "MIT",
+        "url": "https://www.cs.technik.fhnw.ch/i4ds-datasets",
+        "sample": "every clip labelled ZH among the first 600 of the archive (104 clips); the reference is the Standard German sentence the speaker rendered in dialect; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 22.6,
+      "werBySpeaker": {
+        "native": 22.6,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 8,
+        "faithful": 0,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "variety": "it-ch",
+      "recogniser": "groq#1",
+      "measuredAt": "2026-12-17",
+      "hint": "it",
+      "clips": 100,
+      "unreviewed": 0,
+      "requests": 15,
+      "source": {
+        "set": "FLEURS it_it test",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/google/fleurs",
+        "sample": "the first 100 utterances of the test archive, in archive order; read speech by native speakers; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 3.2,
+      "werBySpeaker": {
+        "native": 3.2,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 0,
+        "faithful": 15,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 0,
+        "unclear": 15
+      }
+    },
+    {
+      "variety": "it-ch",
+      "recogniser": "groq#2",
+      "measuredAt": "2026-12-17",
+      "hint": "it",
+      "clips": 100,
+      "unreviewed": 0,
+      "requests": 15,
+      "source": {
+        "set": "FLEURS it_it test",
+        "licence": "CC BY 4.0",
+        "url": "https://huggingface.co/datasets/google/fleurs",
+        "sample": "the first 100 utterances of the test archive, in archive order; read speech by native speakers; joined into batches of up to 120 s with 1.0 s of silence"
+      },
+      "wer": 3.1,
+      "werBySpeaker": {
+        "native": 3.1,
+        "learner": null
+      },
+      "outcomes": {
+        "not-captured": 0,
+        "rendered": 0,
+        "faithful": 15,
+        "uncertain": 0
+      },
+      "cameBack": {
+        "target": 0,
+        "bridge": 0,
+        "unclear": 15
+      }
+    }
+  ]
 }

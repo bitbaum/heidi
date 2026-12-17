@@ -180,17 +180,17 @@ test("a task reaches the model by its id, and its text never arrives from the br
   const route = read(TAKE_ROUTE);
   assert.match(piece("use-take.ts"), /task: task\.id/, "the take request does not say which task it answered");
   assert.match(route, /sayTasks\(scenes\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
-  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, courseData\(routeCourse\(request\)\.id\)\.scenes\)/, "the route does not hand the packs' scenes to the reader");
+  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, courseData\(course\.id\)\.scenes\)/, "the route does not hand the packs' scenes to the reader");
   assert.doesNotMatch(route, /body[^\n]*points|points\?: unknown|meaning\?: unknown/, "content points must not be read from the request");
 });
 
 test("the verdict rides in the take's own call on the dialect, and is one call on request on the bridge", () => {
   const route = read(TAKE_ROUTE);
   assert.match(route, /takePrompt\([^\n]*\) \+ \(asked \? /, "the verdict must ride in the existing prompt, not in a second call");
-  assert.match(route, /if \(request\.variety !== "target"\) \{\s+if \(!asked\) return NO_JUDGEMENT;/, "a bridge take without a task must still stop before any model call");
+  assert.match(route, /if \(!spoken \|\| !mayRewrite\(spoken\)\) \{\s+if \(!asked\) return NO_JUDGEMENT;/, "a take that may not be rewritten, without a task, must still stop before any model call");
   assert.equal(route.match(/await complete\(/g)?.length, 2, "one call per path: the dialect's own, and the bridge's meaning question");
   const panel = piece("said-panel.tsx");
-  assert.match(panel, /varietyId === "bridge" && task\.kind === "say" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the bridge question is not behind a button");
+  assert.match(panel, /!rewrites && task\.kind === "say" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the meaning question is not behind a button");
   for (const file of ["use-take.ts", "use-heard.ts", "use-plan.ts", "next-step.tsx"]) {
     assert.doesNotMatch(piece(file), /useEffect\([^]*?\bask\(\)/, `${file} must not ask by itself`);
   }
@@ -216,8 +216,14 @@ test("there is ONE next step, and the ladder is speechkit's", () => {
 
 test("the model line never puts a machine voice over a dialect sentence, and labels the one it plays", () => {
   const line = piece("model-line.tsx");
-  assert.doesNotMatch(line, /speak\(task\.model\)/, "the target line must not be synthesised: the pack says there is no voice for it");
-  assert.match(line, /speech\.speak\(task\.meaning\)/, "the bridge line cannot be heard");
+  // What may be heard is `readAloud`'s (`lib/voice/read-aloud.ts`): never a line handed to a voice directly.
+  assert.doesNotMatch(line, /speak\(task\.(model|meaning)\)/, "a line reaches the voice without readAloud");
+  assert.match(line, /readAloud\(\{ target: task\.model, bridge: task\.meaning \}, display\.voice\)/, "the model line does not ask readAloud");
+  assert.match(line, /reading\?\.reads === "meaning" \? reading\.text : null/, "the bridge line is heard where the course's voice does not read meanings");
+  assert.match(line, /speech\.speak\(meaning\)/, "the bridge line cannot be heard");
+  // The target line only through `ListenLine`, which plays nothing but a line `readAloud` reads as the target.
+  assert.match(line, /<ListenLine line=\{\{ target: task\.model \}\}/, "the target line cannot be heard where the course's voice speaks it");
+  assert.match(read("../../../app/[locale]/_components/voice/listen-line.tsx"), /reading\?\.reads !== "target"\) return null/, "the listen control plays something other than the line");
   assert.match(line, /t\.modelMachine/, "the machine voice is not labelled as one");
   // The request's course decides (`useDisplay()`), never the deployment's default.
   assert.match(line, /const display = useDisplay\(\)/, "the model line does not read the request's course");

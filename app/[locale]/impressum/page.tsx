@@ -5,6 +5,7 @@ import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/config/site";
 import { BandHeader, Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 import { PHOTOS, PHOTO_IDS, type Photo } from "@/lib/config/photos";
+import { VOICES_IN_USE } from "@/lib/config/voices";
 import { ScenePhoto } from "../_components/shared/scene";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -100,6 +101,40 @@ export default async function ImpressumPage({ params }: { params: Promise<{ loca
                 </li>
               );
             })}
+          </ul>
+        </Row>
+
+        {/* Every open voice the course audio is rendered with, from the one
+            list the build script takes its voices from (`lib/config/voices.ts`):
+            its model, and the recordings it learned from, which CC BY asks
+            to be credited. */}
+        <Row label={dict.voiceCredits.title} id="voices">
+          <ul className="flex flex-col gap-4">
+            {VOICES_IN_USE.map((voice) => (
+              <li key={voice.id} className="min-w-0">
+                <a href={voice.model} rel="noreferrer" className={LINK}>
+                  <span className="min-w-0 wrap-anywhere">
+                    {voice.name} ({voice.id})
+                  </span>
+                </a>
+                <span className="block text-sm text-fg-secondary">
+                  {dict.voiceCredits.model} Piper · {voice.modelLicence}
+                </span>
+                {voice.data.map((data) => (
+                  <span key={data.url} className="block text-sm text-fg-secondary">
+                    {dict.voiceCredits.data}{" "}
+                    <a href={data.url} rel="noreferrer" className={LINK}>
+                      {data.name}
+                    </a>
+                    {data.by && `, ${data.by}`}
+                    {" · "}
+                    <a href={data.licenceUrl} rel="noreferrer license" className={LINK}>
+                      {data.licence}
+                    </a>
+                  </span>
+                ))}
+              </li>
+            ))}
           </ul>
         </Row>
       </dl>

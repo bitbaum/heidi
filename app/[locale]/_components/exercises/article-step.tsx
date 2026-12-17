@@ -6,7 +6,7 @@ import { useDisplay } from "../course/use-display";
 import type { ArticleItem } from "@/lib/domain/practice/types";
 import { acceptsArticle } from "@/lib/domain/practice/conjugate";
 import { useExerciseWords } from "./words";
-import { Actions, PRIMARY } from "./actions";
+import { Actions, PRIMARY, QUIET } from "./actions";
 
 /**
  * Step two of the article drill: write the article with its noun.
@@ -15,6 +15,13 @@ import { Actions, PRIMARY } from "./actions";
  * learner will have to do with their own mouth, and the only way a Standard
  * German reader stops saying the noun bare. It comes after the choice,
  * right or wrong: a miss writes the right one out once, which is what fixes it.
+ *
+ * OFFERED, NEVER FORCED. It was the one step in practice with no way past
+ * but the keyboard: every article question on a phone opened it, covering
+ * the verdict, and there was no button but «Check». Skipping keeps the
+ * choice's own verdict and writes nothing down (`onDone(true, "")`), and the
+ * field takes focus only where there is a real keyboard, so a phone shows
+ * the step before it shows a keyboard.
  */
 export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (right: boolean, wrote: string) => void }) {
   const display = useDisplay();
@@ -24,7 +31,7 @@ export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (righ
   const [wrote, setWrote] = useState("");
 
   useEffect(() => {
-    field.current?.focus();
+    if (hasKeyboard()) field.current?.focus();
   }, []);
 
   function check() {
@@ -59,7 +66,15 @@ export function ArticleStep({ item, onDone }: { item: ArticleItem; onDone: (righ
         <button type="button" onClick={check} disabled={!wrote.trim()} className={PRIMARY}>
           {t.check}
         </button>
+        <button type="button" onClick={() => onDone(true, "")} className={QUIET}>
+          {t.skip}
+        </button>
       </Actions>
     </div>
   );
+}
+
+/** A fine pointer stands for a real keyboard; a phone's would cover the step it was opened for. */
+function hasKeyboard(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches === true;
 }

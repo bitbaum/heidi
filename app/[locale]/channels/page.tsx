@@ -6,7 +6,8 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { hasFeed } from "@/lib/listening/feed";
-import { LISTENING_SOURCES } from "@/lib/listening/sources";
+import { earOf, sourcesFor } from "@/lib/listening/course";
+import { pageCourseData } from "@/lib/course/request";
 import { sweepFor } from "@/lib/channels/service";
 import { followsFor, recentVideosFor } from "@/lib/channels/store";
 import { MAX_FOLLOWS } from "@/app/api/channels/route";
@@ -87,7 +88,10 @@ export default async function ChannelsPage({ params }: { params: Promise<{ local
   // Podcasts first — they are what most people already listen to — then the
   // YouTube channels; both are feeds the sweep can read. Radio, television
   // and film have no feed of episodes and stay on `/listen`.
-  const suggestions: Suggestion[] = LISTENING_SOURCES.filter(hasFeed)
+  // Only the rows the learner's course lists (`listening/course.ts`): a Swiss
+  // French learner is not offered Swiss German podcasts to follow.
+  const suggestions: Suggestion[] = sourcesFor(earOf((await pageCourseData()).pack))
+    .filter(hasFeed)
     .sort((a, b) => (a.medium === b.medium ? 0 : a.medium === "podcast" ? -1 : 1))
     .map((s) => ({ id: s.id, name: s.name, publisher: s.publisher, url: s.url, spoken: s.spoken, medium: s.medium }));
 

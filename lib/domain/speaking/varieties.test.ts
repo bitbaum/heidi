@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spokenVarieties, hasSpokenChoice } from "./varieties.ts";
+import { grammarSkipped, hasSpokenChoice, mayRewrite, spokenVarieties } from "./varieties.ts";
 import { VARIETY } from "../../variety/active.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 
@@ -96,4 +96,22 @@ test("a bridge that merely exists is not offered — it must return what was sai
     },
   });
   assert.equal(spokenVarieties(translating).length, 1);
+});
+
+test("«Check it» may rewrite only the taught variety, and a machine's words only where their forms may be judged", () => {
+  const recognition = (wer?: number) => ({ available: true, returnsSpokenVariety: true, ...(wer === undefined ? {} : { wer }) });
+  assert.equal(mayRewrite({ id: "bridge", transcribable: true, recognition: recognition(6.4) }), false, "the bridge is judged by the grammar checker, not rewritten into the dialect");
+  assert.equal(mayRewrite({ id: "target", transcribable: false, recognition: { available: true, returnsSpokenVariety: false, wer: 25.6 } }), true, "the learner typed it: their own sentence");
+  assert.equal(mayRewrite({ id: "target", transcribable: true, recognition: recognition() }), false, "a machine's words, error rate unknown");
+  assert.equal(mayRewrite({ id: "target", transcribable: true, recognition: recognition(40) }), false, "a machine's words, too many of them its own");
+  assert.equal(mayRewrite({ id: "target", transcribable: true, recognition: recognition(8.3) }), true);
+});
+
+test("why grammar was skipped: the language, the machine's doubt, or the checker, each its own answer", () => {
+  const judged = { grammarCode: "fr", recognition: { available: true, returnsSpokenVariety: true, wer: 8.3 } };
+  assert.equal(grammarSkipped(judged, { unsure: false, checked: true }), null);
+  assert.equal(grammarSkipped(judged, { unsure: true, checked: false }), "unsure");
+  assert.equal(grammarSkipped(judged, { unsure: false, checked: false }), "down");
+  assert.equal(grammarSkipped({ ...judged, grammarCode: null }, { unsure: false, checked: false }), "language", "no checker covers it");
+  assert.equal(grammarSkipped({ ...judged, recognition: { available: true, returnsSpokenVariety: true } }, { unsure: false, checked: false }), "language", "nobody measured the recogniser");
 });

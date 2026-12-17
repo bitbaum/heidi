@@ -34,10 +34,10 @@ const limitation = (path: string): Evidence => ({ kind: "limitation", path });
 
 export const CLAIMS: readonly Claim[] = [
   // HOME
-  { page: "home", key: "home.trustLine", claim: "Free, no account, every line checked against its dialect's forms", evidence: [flow("lib/variety/check.ts"), test("lib/variety/check.test.ts")] },
+  { page: "home", key: "home.trustLine", claim: "Free to start; the warm-up needs no account", evidence: [flow("lib/pay/plan-cards.ts"), flow("app/[locale]/warmup/session/page.tsx")] },
   { page: "home", key: "home.trust.checkBody", claim: "A fixed rule list, not a model, reads every line before it is shown", evidence: [flow("lib/variety/check.ts"), test("lib/variety/check.test.ts"), test("lib/variety/leak.test.ts")] },
   { page: "home", key: "home.trust.openBody", claim: "Which model answers and how often it passes the check first time is public", evidence: [flow("app/[locale]/models/page.tsx"), flow("lib/domain/model/measured.ts"), test("lib/domain/model/measured.test.ts")] },
-  { page: "home", key: "home.trust.nativeBody", claim: "Speakers check lines one tap per line; each situation says how much is checked", evidence: [flow("lib/domain/review/lines.ts"), test("lib/domain/review/lines.test.ts")] },
+  { page: "home", key: "home.trust.nativeBody", claim: "Not yet checked by speakers, each situation says so; «Not right?» under any line reaches the people who write Heidi", evidence: [flow("lib/domain/review/lines.ts"), test("lib/domain/review/lines.test.ts"), limitation("lib/dialects/grid.ts")] },
   { page: "home", key: "home.dialectLead", claim: "Heidi can tell where a message comes from", evidence: [flow("lib/variety/detect.ts"), test("lib/variety/detect.test.ts")] },
   { page: "home", key: "home.dialectBody", claim: "One dialect per course; others are planned", evidence: [flow("lib/course/registry.ts"), flow("lib/course/catalogue.ts"), test("lib/course/registry.test.ts")] },
   { page: "home", key: "home.together.play", claim: "A shared round needs no account", evidence: [flow("app/api/play/challenges/route.ts"), flow("lib/domain/play")] },
@@ -48,7 +48,7 @@ export const CLAIMS: readonly Claim[] = [
   { page: "home", key: "home.orgPoints.teamBody", claim: "A team chooses situations; a certificate per situation checkable by link", evidence: [flow("lib/domain/progress/certificate.ts"), test("lib/domain/progress/certificate.test.ts")] },
 
   // ABOUT
-  { page: "about", key: "about.lead", claim: "The first course is Zurich German; other dialects are planned", evidence: [flow("lib/course/registry.ts"), flow("lib/config/roadmap.ts")] },
+  { page: "about", key: "about.lead", claim: "Zurich German is open; four more courses are written and closed until checked by speakers", evidence: [flow("lib/course/registry.ts"), test("lib/course/registry.test.ts"), flow("lib/config/roadmap.ts")] },
   { page: "about", key: "about.sections", claim: "Research first, corrections published; what is live today and what is next", evidence: [flow("lib/research/sources.ts"), test("lib/research/sources.test.ts"), flow("lib/config/roadmap.ts")] },
 
   // METHOD
@@ -72,6 +72,8 @@ export const CLAIMS: readonly Claim[] = [
   { page: "roadmap", key: "roadmap#native-review", claim: "Reviewing Zurich German with speakers is in progress", evidence: [flow("lib/domain/review/lines.ts")] },
   { page: "roadmap", key: "roadmap#zurich-lexicon", claim: "Grounding answers in Zurich vocabulary is in progress", evidence: [flow("lib/dialects/grid.ts"), test("lib/dialects/grid.test.ts")] },
   { page: "roadmap", key: "roadmap#zurich-journey", claim: "Guided paths are in progress", evidence: [flow("lib/variety/guided.ts")] },
+  { page: "roadmap", key: "roadmap#swiss-standard", claim: "The Swiss Standard German course is written and closed until checked", evidence: [flow("lib/variety/packs/de-ch.ts"), flow("lib/course/registry.ts"), test("lib/config/languages.test.ts")] },
+  { page: "roadmap", key: "roadmap#french", claim: "Swiss French, Swiss Italian and Romansh are written and closed until checked", evidence: [flow("lib/variety/packs/fr-ch.ts"), flow("lib/variety/packs/it-ch.ts"), flow("lib/variety/packs/rm.ts"), test("lib/config/languages.test.ts")] },
 
   // ORGANISATIONS
   { page: "organisations", key: "organisations.teamsBody", claim: "A team chooses its focus; people decide whether to show standing; certificates by link", evidence: [flow("lib/domain/teams/overview.ts"), test("lib/domain/teams/overview.test.ts"), test("lib/domain/progress/certificate.test.ts")] },

@@ -7,8 +7,9 @@ import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { parseScope } from "@/lib/domain/practice/scope";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
-import { parseSubject, subjectKey, subjectOfScope } from "@/lib/domain/play/subject";
+import { EVERYTHING, parseSubject, subjectKey, subjectOfScope } from "@/lib/domain/play/subject";
 import { isFormat } from "@/lib/domain/play/listening";
+import { canListen } from "@/lib/domain/play/service";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { ChallengeCreator } from "../../_components/play/challenge-creator";
 import { subjectOptions } from "../subjects";
@@ -45,13 +46,16 @@ export default async function NewChallengePage({
   // G02: `?format=listen` opens on the listening challenge.
   const rawFormat = Array.isArray(query.format) ? query.format[0] : query.format;
   const format = isFormat(rawFormat) ? rawFormat : "read";
+  const options = subjectOptions(dict, CHALLENGE_SIZE, course);
+  // The subjects a listening challenge can be made on: none in a course nothing can be heard in.
+  const listenable = options.filter((o) => canListen(parseSubject(o.key, course.domains) ?? EVERYTHING, course)).map((o) => o.key);
 
   return (
     <Shell>
       <PageHeader eyebrow={t.title} title={t.challengeTitle} lead={t.challengeLead} />
       <div className="max-w-2xl pb-12">
         {dbConfigured() ? (
-          <ChallengeCreator t={t} locale={locale} options={subjectOptions(dict, CHALLENGE_SIZE, course)} initial={subjectKey(subject)} initialFormat={format} listenT={dict.learning.listen} />
+          <ChallengeCreator t={t} locale={locale} options={options} initial={subjectKey(subject)} initialFormat={format} listenable={listenable} listenT={dict.learning.listen} />
         ) : (
           <p className="text-base text-fg-secondary">{t.errors.unavailable}</p>
         )}

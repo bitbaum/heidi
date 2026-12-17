@@ -5,6 +5,8 @@ import { DEFAULT_LOCALE, EXPLANATION_LANGUAGE, isLocale, type Locale } from "../
 import { checkExplanation, extractJson } from "../../../lib/domain/chat/parse.ts";
 import { cleanSay, ordered, proposalsFor, readFacts, reviewable, reviewEveryDays, reviewPeriod, reviewPrompt } from "../../../lib/domain/coach/review.ts";
 import { tierOf } from "../../../lib/pay/tier.ts";
+import { TEASER_LIMIT_HEADER, teaserGate } from "../../../lib/domain/spend/teaser.ts";
+import { recordingUsage } from "../../../lib/domain/spend/usage.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { allow, coachReview, tooMany } from "../../../lib/domain/limits.ts";
 import { redact } from "../../../lib/domain/model/byok.ts";
@@ -66,10 +68,11 @@ export async function POST(request: Request) {
   const none = (why: string) => Response.json({ say: null, order: [], why });
   if (!reviewable(facts) || proposals.length === 0) return none("nothing-to-read");
 
+  const tier = actorId ? await tierOf(actorId) : "free";
   if (actorId) {
     try {
       // Once per the tier's rhythm (`REVIEW_EVERY_DAYS_BY_TIER`): weekly with Max, every 30 days otherwise.
-      const days = reviewEveryDays(await tierOf(actorId));
+      const days = reviewEveryDays(tier);
       // A week keeps the key it always had (the Monday); a longer period names its length.
       const period = days === 7 ? reviewPeriod(new Date(), 7) : `${days}d:${reviewPeriod(new Date(), days)}`;
       const counted = await take(run, actorId, "coach-reviews", period, 1, 1);
@@ -84,6 +87,9 @@ export async function POST(request: Request) {
   const { chain, env, own } = modelChain(body?.byok);
   const links = own ? chain : chain.filter((link) => !link.provider.paid);
   if (links.length === 0) return none("no-model");
+  // A guest's one review and the day's teaser ceiling (`spend/teaser.ts`), said as a reason like every other nothing.
+  const teaser = await teaserGate(request, { feature: "coach", accountId: actorId, tier, ownKey: own });
+  if (!teaser.ok) return none(teaser.response.headers.get(TEASER_LIMIT_HEADER) ?? "teaser");
 
   // The names as the reader's own pages write them, so the reading names a
   // topic the way the button under it does.
@@ -93,7 +99,7 @@ export async function POST(request: Request) {
   const skills = names.progressBy.skills as Record<string, string | undefined>;
 
   try {
-    const { text: raw } = await complete({
+    const { text: raw } = await recordingUsage(teaser.actor, "coach", () => complete({
       chain: links,
       env,
       health: llmHealth,
@@ -113,14 +119,14 @@ export async function POST(request: Request) {
           ),
         },
       ],
-    });
+    }));
     const parsed = (extractJson(raw) ?? {}) as { say?: unknown; order?: unknown };
     const say = cleanSay(parsed.say);
     const order = ordered(proposals, Array.isArray(parsed.order) ? parsed.order : []).map((p) => p.id);
     // Where the site speaks the variety it teaches, the reading is held to
     // the same check as every other generated line.
     if (!say || (data.pack.tag.split("-")[0] === locale && !checkExplanation(say, data.pack).ok)) return Response.json({ say: null, order, why: "reading-refused" });
-    return Response.json({ say, order });
+    return teaser.seal(Response.json({ say, order }));
   } catch (error) {
     console.error("[heidi/coach]", redact(error instanceof Error ? error.message : String(error)));
     void reportServerError("/api/coach", error);
