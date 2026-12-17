@@ -64,7 +64,9 @@ describe("the switch", () => {
     assert.equal(resolveCourse("de-ch", true), STANDARD);
     assert.equal(resolveCourse(" de-ch ", true), STANDARD);
     for (const stored of ["xx-yy", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
-    assert.equal(courseOfRequest(new Request("https://x", { headers: { [COURSE_HEADER]: STANDARD.id } }), true), STANDARD);
+    const syncing = (course: string) => new Request("https://x", { headers: { [COURSE_HEADER]: course } });
+    assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set(["de-ch"]))), STANDARD);
+    assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set())), null, "a building course nobody previews takes no progress");
     assert.equal(courseCookieOf("a=1; heidi-course=de-ch; b=2"), "de-ch");
     assert.equal(courseCookieOf(null), null);
   });
