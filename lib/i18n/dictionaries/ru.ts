@@ -5627,6 +5627,10 @@ export const ru: Dictionary = {
       word: "Что значит это слово здесь?",
     },
     machineQuestions: "Вопросы написаны машиной.",
+    instead: {
+      word: "«{meaning}» — это другое слово: «{target}».",
+      line: "«{meaning}» — это смысл другого предложения: «{target}».",
+    },
     next: "Дальше",
     provenance: {
       situation: "Реплики из ситуации Heidi «{title}».",

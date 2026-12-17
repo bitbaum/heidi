@@ -5568,6 +5568,10 @@ export const gsw: Dictionary = {
       word: "Was heisst das Wort da?",
     },
     machineQuestions: "D Frage hät e Maschine gschribe.",
+    instead: {
+      word: "«{meaning}» isch es anders Wort: «{target}».",
+      line: "«{meaning}» seit en andere Satz: «{target}».",
+    },
     next: "Wiiter",
     provenance: {
       situation: "Ziile us de Situation «{title}».",

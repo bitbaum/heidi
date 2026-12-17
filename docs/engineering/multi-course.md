@@ -199,8 +199,13 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   (`Shelf.fallbackMeanings`: the same questions practice builds from its
   glossed words, distractors of the word's own field). Shelves, 2026-12-17,
   before → after: `fr-ch` 14 → 18 of 21, `it-ch` 4 → 11 of 17, `rm` 3 → 4 of 5,
-  the default 61 of 64 unchanged. `de-ch` stays at 0 of 16: its pack has no
-  semantic fields, so no meaning question meets the standard there yet.
+  the default 61 of 64 unchanged. `de-ch` went from 0 to 16 of 16 when its
+  pack got word fields (`de-ch-semantic.ts`) and the English gloss bridge.
+- A course entered from zero levels its texts by the CEFR band its writer
+  declared on each line (`declaredLevel`, `reading/text.ts`); a course entered
+  from a sibling, by distance, as its exercises are. Swiss Italian and
+  Romansh lines declare no band yet, so their texts all stay at the last
+  level and are ordered by length.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
   distinct lines (`check/forms.ts`); no course but Zurich German has enough
   yet, so `/check/<sector>` answers 404 in the others.

@@ -2,19 +2,21 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import type { PracticeItem } from "@/lib/domain/practice/types";
+import { questionWhy, type Why } from "@/lib/domain/reading/why";
 import { meaningsIn } from "@/lib/domain/reading/gloss";
 import { placed, questionsFor } from "@/lib/domain/reading/questions";
 import type { ReadingText } from "@/lib/domain/reading/text";
 import type { CourseData } from "@/lib/course/data";
 import { courseDictionary } from "@/lib/course/words";
+import { inPack } from "@/lib/variety/scope";
 import { FIELDS } from "@/lib/domain/interests/fields";
 import { interestsOfText } from "@/lib/domain/reading/feed";
 import type { Interest } from "@/lib/listening/interests";
 import type { RetoldArticle } from "@/lib/domain/reading/article-store";
-import { lineFor, machineView } from "@/lib/domain/reading/machine";
+import { machineView } from "@/lib/domain/reading/machine";
 import { LICENCE_NAMES, NEWS } from "@/lib/server/news";
 import { minutesFor, wordCount } from "@/lib/domain/reading/text";
-import { shownQuestion } from "./mine-kit";
+import { shownLines, shownQuestion } from "./mine-kit";
 import { formatDate } from "@/lib/i18n/dates";
 import type { Original } from "@/lib/domain/reading/core-point";
 
@@ -83,7 +85,12 @@ export type ShownQuestion = {
   item?: PracticeItem;
   /** A word to keep for review when this question was missed. */
   keep?: { target: string; bridge: string; context: string };
+  /** What a wrong answer is told beyond «Not quite.»: the line it turned on and whose meaning each option is (`reading/why.ts`). */
+  why?: Why;
 };
+
+/** The field when there is a reason to give, nothing otherwise. */
+export const withWhy = (why: Why | undefined): Pick<ShownQuestion, "why"> => (why ? { why } : {});
 
 export type ShownText = ShelfRow & {
   /** `meaning`: the line in the reader's own language, for a text Heidi wrote (shown as it is, never through `<Meaning>`). */
@@ -123,7 +130,13 @@ function questionsOf(text: ReadingText, dict: Dictionary, course: CourseData): S
   const t = dict.reading;
   const authored: Authored[keyof Authored]["questions"] | undefined = (t.texts as Record<string, Authored[keyof Authored] | undefined>)[text.id]?.questions;
   const scenes: Record<string, { title: string } | undefined> = dict.situations.scenes;
-  return questionsFor(text, { scenes: course.runScenes, meanings: course.reading.meaningItems, fallback: course.reading.fallbackMeanings, authored: () => authored?.length ?? 0 }).flatMap((q): ShownQuestion[] => {
+  // In the course's own scope, as its shelf was checked (`shelfOf`): outside it a line question is judged
+  // by the default course's standard, and 30 of the 49 texts of the four other courses asked other
+  // questions than the ones the shelf had checked (2026-12-17).
+  const questions = inPack(course.pack, () =>
+    questionsFor(text, { scenes: course.runScenes, meanings: course.reading.meaningItems, fallback: course.reading.fallbackMeanings, authored: () => authored?.length ?? 0 }),
+  );
+  return questions.flatMap((q): ShownQuestion[] => {
     if (q.kind === "authored") {
       const written = authored?.[Number(q.options[0])];
       if (!written) return [];
@@ -134,7 +147,7 @@ function questionsOf(text: ReadingText, dict: Dictionary, course: CourseData): S
     if (q.kind === "where") {
       return [{ id: q.id, ask: t.ask.where, authored: false, options: q.options.map((id) => scenes[id]?.title ?? id), meanings: false, answer: q.answer }];
     }
-    return [{ id: q.id, ask: t.ask[q.kind], authored: false, said: q.said, focus: q.focus, options: q.options, meanings: true, answer: q.answer, item: q.item }];
+    return [{ id: q.id, ask: t.ask[q.kind], authored: false, said: q.said, focus: q.focus, options: q.options, meanings: true, answer: q.answer, item: q.item, ...withWhy(questionWhy(text.sentences, q, course.pack.vocabulary ?? [])) }];
   });
 }
 
@@ -164,6 +177,7 @@ export function articleShown(article: RetoldArticle, locale: Locale, course: Cou
   const t = dictOf(locale, course).reading;
   const words = wordCount(article.sentences);
   const view = machineView({ id: `${article.id}-${article.level}`, sentences: article.sentences }, locale, article.interests[0]);
+  const sentences = shownLines(article.sentences, locale);
   const source = NEWS.sourceOf(article.source)?.name ?? article.source;
   // The source's own date, in this reader's language; none when the feed gave none (never the day Heidi read it).
   const date = article.publishedAt ? formatDate(article.publishedAt, locale) : "";
@@ -175,10 +189,7 @@ export function articleShown(article: RetoldArticle, locale: Locale, course: Cou
     // «Nacherzählt aus SRF News · veröffentlicht am 5. Dezember 2026»: the source and its date, together.
     origin: published ? `${fill(t.article.origin, { source })} · ${published}` : fill(t.article.origin, { source }),
     facts: fill(t.facts, { words: String(words), minutes: String(minutesFor(words)) }),
-    sentences: article.sentences.map((s) => {
-      const meaning = lineFor(s, locale);
-      return { target: s.target, ...(meaning ? { meaning } : {}), mine: false };
-    }),
+    sentences,
     paragraphs: [],
     exchange: false,
     words,
@@ -203,6 +214,6 @@ export function articleShown(article: RetoldArticle, locale: Locale, course: Cou
           const options = placed(q.options, id, (o) => o);
           return { id, ask: q.q, authored: true, options, meanings: false, answer: options.indexOf(q.options[0]!) };
         })
-      : view.questions.map((q) => shownQuestion(q, t)),
+      : view.questions.map((q) => shownQuestion(q, t, { sentences, meanings: view.meanings })),
   };
 }

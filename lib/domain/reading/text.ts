@@ -1,7 +1,10 @@
-import type { Role } from "../../situations/pack.ts";
+import type { EntryMode } from "../../course/registry.ts";
+import type { Role, SituationPack } from "../../situations/pack.ts";
+import type { VarietyPack } from "../../variety/pack.ts";
 import type { ReadingPack, TextSource } from "../../variety/reading.ts";
+import { STEP_OF } from "../practice/levels.ts";
 import type { RunScene } from "../situations/scene.ts";
-import { sentenceLevel, type Level, type Yardstick } from "../vocabulary/distance.ts";
+import { sentenceLevel, yardstickOf, type Level, type Yardstick } from "../vocabulary/distance.ts";
 
 /**
  * A text to read: its sentences, where it comes from and how hard it is.
@@ -82,16 +85,46 @@ function finish(text: Omit<ReadingText, "words" | "minutes">): ReadingText {
   return { ...text, words, minutes: minutesFor(words) };
 }
 
-/**
- * The level of an exchange: the mean of its lines' levels, each measured the
- * way every exercise's level is (`sentenceLevel`: how much of the line the
- * bridge language gives away).
- */
-function exchangeLevel(sentences: readonly ReadingSentence[], by: Yardstick): Level {
-  const levels = sentences.filter((s) => s.bridge).map((s) => sentenceLevel(s.target, s.bridge!, by));
+/** How hard one part of a scene is to read: its lines, by the scene they come from. */
+export type ExchangeLevel = (scene: string, sentences: readonly ReadingSentence[]) => Level;
+
+/** The mean of some lines' levels, as one of the three steps; none at all reads as everyday speech (3). */
+function meanLevel(levels: readonly Level[]): Level {
   if (levels.length === 0) return 3;
   const mean = levels.reduce((a, b) => a + b, 0 as number) / levels.length;
   return Math.min(3, Math.max(1, Math.round(mean))) as Level;
+}
+
+/**
+ * MEASURED, for a course entered from a language the learner has: the mean
+ * of its lines' levels, each measured the way every exercise's level is
+ * (`sentenceLevel`: how much of the line the bridge language gives away).
+ */
+export function measuredLevel(by: Yardstick): ExchangeLevel {
+  return (_scene, sentences) => meanLevel(sentences.filter((s) => s.bridge).map((s) => sentenceLevel(s.target, s.bridge!, by)));
+}
+
+/**
+ * DECLARED, for a course entered from zero: the mean of the CEFR bands its
+ * writer put on each line (`Phrase.level`), as the three steps practice uses
+ * (`STEP_OF`). Measured against an English gloss every line came out at 3,
+ * so «easiest first» was only «shortest first» (all 18 Swiss French texts,
+ * 2026-12-17). A line that declares nothing adds nothing.
+ */
+export function declaredLevel(situations: readonly SituationPack[]): ExchangeLevel {
+  const scenes = new Map(situations.flatMap((pack) => pack.situations).map((scene) => [scene.id, scene]));
+  return (scene, sentences) => {
+    const phrases = scenes.get(scene)?.phrases ?? [];
+    return meanLevel(sentences.flatMap((s) => {
+      const band = s.line === undefined ? undefined : phrases[s.line]?.level;
+      return band ? [STEP_OF[band]] : [];
+    }));
+  };
+}
+
+/** Measured or declared, by how the course is entered: the choice every exercise's level makes (`levelSourceFor`). */
+export function exchangeLevelFor(entry: EntryMode, pack: VarietyPack, situations: readonly SituationPack[]): ExchangeLevel {
+  return entry === "sibling" ? measuredLevel(yardstickOf(pack)) : declaredLevel(situations);
 }
 
 /**
@@ -99,7 +132,7 @@ function exchangeLevel(sentences: readonly ReadingSentence[], by: Yardstick): Le
  * (`RunScene.parts`). The lines are the pack's, in the pack's order; nothing
  * is written here.
  */
-export function situationTexts(scenes: readonly RunScene[], by: Yardstick): ReadingText[] {
+export function situationTexts(scenes: readonly RunScene[], levelOf: ExchangeLevel): ReadingText[] {
   return scenes.flatMap((scene) => {
     const part = scene.parts[0];
     if (!part) return [];
@@ -115,7 +148,7 @@ export function situationTexts(scenes: readonly RunScene[], by: Yardstick): Read
         paragraphs: [],
         origin: { kind: "situation", scene: scene.id, part: 0, parts: scene.parts.length },
         reviewed: scene.lines.every((l) => l.reviewed),
-        level: exchangeLevel(sentences, by),
+        level: levelOf(scene.id, sentences),
       }),
     ];
   });

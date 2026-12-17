@@ -5621,6 +5621,10 @@ export const en: Dictionary = {
       word: "What does the word mean here?",
     },
     machineQuestions: "The questions were written by a machine.",
+    instead: {
+      word: "«{meaning}» is another word: «{target}».",
+      line: "«{meaning}» is what another sentence says: «{target}».",
+    },
     next: "Next",
     provenance: {
       situation: "Lines from Heidi's situation “{title}”.",
