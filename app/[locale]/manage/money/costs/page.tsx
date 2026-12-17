@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
+import { FillFromText } from "../../fill-from-text";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
 
 export const dynamic = "force-dynamic";
@@ -259,6 +261,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
                 {w.addTitle}
               </h3>
               <form action={add} className="mt-3 grid gap-5">
+                <FillFromText form="cost" words={fillWords(locale)} />
                 <fieldset className="m-0 grid gap-2 border-0 p-0">
                   <legend className="mb-1 text-sm text-fg-secondary">{w.what}</legend>
                   {COST_PRESETS.map((p) => (
@@ -307,6 +310,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
               </h3>
               <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.loanLead}</p>
               <form action={loan} className="mt-3 grid gap-4">
+                <FillFromText form="loan" words={fillWords(locale)} />
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block text-sm text-fg-secondary">
                     {w.lender}
