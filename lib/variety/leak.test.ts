@@ -191,6 +191,15 @@ export const FORMS_BASELINE: Record<string, number> = {
   "domain/exchange/handle.ts": 1,
   "kits/metrics/catalog.ts": 3,
   "kits/metrics/types.ts": 1,
+  // The back office (main #541), none of it the taught language: «service» a
+  // loan form's field (debt service) and a word in company names a bank
+  // statement's payee is matched without; «Document» the root element of an
+  // ISO 20022 bank file; «telefon» and «natel» column headers a CRM import
+  // recognises as a phone number.
+  "domain/owner/forms.ts": 1,
+  "kits/bank/camt.ts": 1,
+  "kits/bank/costs.ts": 1,
+  "kits/crm/columns.ts": 2,
 };
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;
