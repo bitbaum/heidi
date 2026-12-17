@@ -23,7 +23,7 @@ export const de = {
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Der erste Kurs ist Zürichdeutsch; weitere Mundarten sind geplant.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch ist offen; vier weitere Kurse in den Sprachen der Schweiz sind geschrieben und gehen auf, sobald Menschen, die sie sprechen, sie geprüft haben.",
   },
 
   /**
@@ -668,7 +668,7 @@ export const de = {
       },
       {
         title: "Kontakt schlägt Regeln",
-        body: "In der grössten Untersuchung dazu, wie Menschen nah verwandte Sprachen verstehen, war die blosse Menge an Kontakt wichtiger als jedes Mass für sprachliche Distanz. Nicht die Grammatik entscheidet, sondern wie viel du gehört hast. Deshalb ist Heidi keine Lektionsreihe, sondern ein Ort, an dem ständig echter Dialekt vorbeikommt.",
+        body: "In der grössten Untersuchung dazu, wie Menschen nah verwandte Sprachen verstehen, war die blosse Menge an Kontakt wichtiger als jedes Mass für sprachliche Distanz. Nicht die Grammatik entscheidet, sondern wie viel du gehört hast. Deshalb hat Heidi geführte Lektionen und echten Dialekt, der ständig vorbeikommt.",
       },
       {
         title: "Regeln gehören in die Übung, nicht davor",
@@ -686,7 +686,7 @@ export const de = {
     loopTitle: "Die Schleife",
     loopSteps: [
       "Du bekommst etwas, das du nicht verstehst.",
-      "Heidi erklärt es sofort — vollständig, nicht als Rätsel.",
+      "Heidi erklärt es sofort und vollständig.",
       "Ein oder zwei Wörter bleiben hängen, weil sie dir erklärt wurden, als du sie brauchtest.",
       "Dieselben Wörter tauchen später wieder auf, in einem anderen Satz.",
       "Irgendwann begegnest du ihnen draussen, und Heidi war nicht dabei.",
@@ -772,7 +772,7 @@ export const de = {
     ],
     decisions: [
       "Hören vor Schreiben vor Sprechen — begründet durch die Sprachsituation, nicht nur durch Evidenz.",
-      "Gemessen statt vergoldet. Keine Punkte, keine erfundenen Zahlen.",
+      "Gezählt wird, was du kannst — als Gewinn, nie als Verlust. Spiele zählen Punkte; dein Fortschritt bestraft dich nie.",
       "Die Prüfstimme ist immer eine, die du nicht gehört hast.",
       "Echte Zürcher Aufnahmen, weil jedes verfügbare Zürcher Korpus nur für die Forschung lizenziert ist.",
       "Das Modell urteilt nie über den eigenen Dialekt.",
@@ -791,6 +791,8 @@ export const de = {
     ok: "Keine fremden Formen gefunden. Das kann als {variety} durchgehen.",
     okShort: "Sauber",
     suggests: "besser",
+    /** Method page: the fold over the check's whole list of forms. */
+    showForms: "Alle {n} Formen zeigen",
     whyTitle: "Warum das keine Kleinigkeit ist",
     whyBody:
       "Berndeutsch, Baseldeutsch und Ostschweizer Formen sind vollkommen korrekte Wörter — einfach nicht hier. Wer {variety} lernt, kann den Unterschied per Definition nicht hören. Genau deshalb darf diese Entscheidung nicht bei einem Sprachmodell liegen.",
@@ -1149,7 +1151,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Der erste Kurs ist Zürichdeutsch; weitere Mundarten sind auf demselben System geplant.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch ist offen; Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen auf, sobald Menschen, die sie sprechen, die Sätze geprüft haben.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1157,7 +1159,7 @@ export const de = {
       },
       {
         title: "Wie wir arbeiten",
-        body: "Wir haben zuerst gelesen, was die Forschung sagt, und erst danach gebaut. Drei Befunde haben den Plan umgeworfen, den wir sonst umgesetzt hätten. Was wir dabei gelernt haben, steht auf der Forschungsseite — samt den Stellen, an denen wir uns öffentlich korrigieren mussten.",
+        body: "Wir haben zuerst gelesen, was die Forschung sagt, und erst danach gebaut. Drei Befunde haben den Plan umgeworfen, den wir sonst umgesetzt hätten. Was wir dabei gelernt haben, steht auf der Seite «Methode» — samt den Stellen, an denen wir uns öffentlich korrigieren mussten.",
       },
       {
         title: "Wo es steht",
@@ -1196,7 +1198,7 @@ export const de = {
     ownCapSave: "Limit speichern",
     ownCapSaved: "Gespeichert.",
     accountTitle: "Konto",
-    accountBody: "Für deinen Fortschritt auf allen Geräten, Nachweise, gespeicherte Gespräche und Lerngruppen. Zum Übersetzen und Üben brauchst du kein Konto.",
+    accountBody: "Für deinen Fortschritt auf allen Geräten, Nachweise, gespeicherte Gespräche und Lerngruppen. Üben, der Zwei-Minuten-Check und die Dialektprüfung gehen ohne Konto.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
     course: {
       title: "Kurse",
@@ -1266,13 +1268,28 @@ export const de = {
     manage: "Verwalten",
     manageHint: "Zahlen, Anfragen und wer mitverwaltet",
     notSignedInBody:
-      "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Übersetzen, Üben und die Dialektprüfung gehen auch ohne Konto.",
+      "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Üben, der Zwei-Minuten-Check und die Dialektprüfung gehen auch ohne Konto.",
     whyTitle: "Dein Konto",
     whyBody:
       "Ein Konto bei Heidi braucht nur eine E-Mail-Adresse und ein Passwort oder einen Passkey — keinen echten Namen und kein anderes Produkt.",
     whyShared: "Wer schon ein OrangeCat-Konto hat, meldet sich mit einem Klick an.",
     emailOnly: "Die Anmeldung per E-Mail funktioniert für sich allein: du brauchst kein OrangeCat-Konto.",
     gainsTitle: "Was du mit einem Konto bekommst",
+    /** On the sign-up form: the fold over OrangeCat and a Lightning wallet, under email and Google or GitHub. */
+    moreWays: "Weitere Wege",
+    /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
+    gainsAnswers: "Frag Heidi weiter: {daily} Antworten am Tag statt {guest}.",
+    /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
+    guestLimit: { one: "Ohne Konto antwortet der Chat einmal, mit Konto bis zu {daily}-mal am Tag.", few: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", many: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", other: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag." },
+    /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
+    welcome: {
+      title: "Dein Konto ist bereit",
+      lead: "Das gibt dir dein Gratis-Konto:",
+      answers: "{daily} Antworten von Heidi am Tag (ohne Konto: {guest})",
+      items: ["Dein Lernweg und dein Fortschritt, auf jedem Gerät", "Deine Gespräche, gespeichert zum späteren Öffnen", "Ein Nachweis für jede Situation, die du beherrschst"],
+      firstStep: "Dein erster Schritt steht gleich darunter.",
+      close: "Verstanden",
+    },
     gains: ["Deine Gespräche bleiben gespeichert und du kannst sie später wieder öffnen.", "Dein Fortschritt kommt auf jedes Gerät mit: Handy, Laptop, Tablet.", "Wenn du willst, eine Erinnerung am Abend, höchstens jeden zweiten Tag, und nur, wenn wirklich etwas wartet.", "Ein Nachweis für jede Situation, die du beherrschst, mit einem Link, den du weitergeben kannst."],
     unavailable: "Die Anmeldung ist auf dieser Installation noch nicht eingerichtet.",
     errorTitle: "Die Anmeldung hat nicht geklappt",
@@ -1298,7 +1315,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst weitere Deutschschweizer Dialekte, danach eine Sprache ausserhalb der Schweiz — dieselbe Maschine, ein anderer Sprachsatz. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes. Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind auf derselben Maschine geschrieben; sie gehen auf, sobald Menschen, die sie sprechen, die Sätze geprüft haben. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -1653,7 +1670,7 @@ export const de = {
     perYear: "pro Jahr",
     freeName: "Gratis",
     freeTagline: "Alles, was du zum Start brauchst",
-    freeQuestions: "{n} Fragen pro Tag",
+    freeQuestions: "{n} Antworten von Heidi pro Tag",
     freeNoLimit: "Keine Tagesgrenze für Fragen",
     freeLessons: "Alle Situationen, Üben und die Dialektprüfung",
     freeVoice: "Vorlesen mit der Stimme deines Browsers; eine Server-Stimme auf Hochdeutsch gibt es mit Plus und Max",
@@ -1667,7 +1684,7 @@ export const de = {
     passModel: "Ein stärkeres Sprachmodell, wann immer eines verfügbar ist",
     passFree: "Alles aus Gratis",
     paidVoice: "Server-Stimme auf Hochdeutsch (nicht {variety}): {n} Minuten alle 30 Tage",
-    paidDictation: "{n} Diktate alle 30 Tage",
+    paidDictation: "{n} Diktate pro 30 Tage, wann du willst (Gratis: {free} pro Tag)",
     paidReview: "Heidis Rückblick alle {n} Tage",
     paidReviewWeekly: "Heidis Rückblick jede Woche",
     payBitcoin: "Eine Zahlung in Bitcoin (Lightning), keine automatische Verlängerung",
@@ -1748,7 +1765,7 @@ export const de = {
         reading: "Lesen, dazu die Nachricht des Tages nacherzählt, wenn du sie verlangst",
         speaking: "Sprechen üben",
         stammtisch: "Nachrichten am Stammtisch",
-        questions: "Fragen an Heidi im Chat",
+        questions: "Antworten von Heidi im Chat",
         dictation: "Diktat-Aufnahmen",
         voice: "Stimme zum Vorlesen",
         review: "Rückblick auf deinen Fortschritt",
@@ -1762,7 +1779,7 @@ export const de = {
     onceLead: "Der Heidi Pass ist eine einzige Zahlung für 30 Tage oder ein Jahr. Er gibt dasselbe wie Plus und verlängert sich nie von selbst.",
     plus: {
       name: "Heidi Plus",
-      tagline: "Mehr Fragen und mehr Diktieren, monatlich oder jährlich. Jederzeit kündbar.",
+      tagline: "Mehr Antworten von Heidi und Diktieren, wann du willst, monatlich oder jährlich. Jederzeit kündbar.",
       periodsLabel: "Abrechnung",
       benefitsLabel: "Inbegriffen",
       monthly: "Monatlich",
@@ -1862,6 +1879,8 @@ export const de = {
     keyLink: "Schlüssel verbinden",
     joinTitle: "Erstelle dein Konto, um den Heidi Pass zu holen",
     joinLead: "Ein Konto, kein echter Name nötig. Danach kommst du direkt hierher zum Bezahlen zurück.",
+    /** The free account's sign-up on /plans: nothing is paid there. */
+    joinLeadFree: "Gratis. Ein Konto, kein echter Name nötig — nichts zu bezahlen.",
     starting: "Zahlung wird vorbereitet …",
     toChat: "Zum Chat",
     welcome: "Dein Heidi Pass ist aktiv bis {date}. Willkommen.",

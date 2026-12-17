@@ -14,6 +14,7 @@ import { RowLink, RowList } from "./_components/shared/rows";
 import { SectionHeading } from "./_components/shared/section-heading";
 import { PathSteps } from "./_components/shared/path-steps";
 import { auth, authEnabled } from "@/lib/auth";
+import { JOINED_PARAM } from "@/lib/auth/paths";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
@@ -60,13 +61,14 @@ import { pageCourseData, pageDictionary } from "@/lib/course/request";
  */
 export type HomeProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ via?: string | string[] }>;
+  searchParams: Promise<{ via?: string | string[]; joined?: string | string[] }>;
 };
 
 /** The welcome route can show the public home to signed-in learners. */
 export async function Home({ params, searchParams, tour = false }: HomeProps & { tour?: boolean }) {
   // Arrived from an answer somebody shared (`chat/share-target.ts`): counted, so sharing is measured.
-  const shared = (await searchParams).via === "share";
+  const query = await searchParams;
+  const shared = query.via === "share";
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
@@ -79,7 +81,8 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   // the dashboard reads their words and their conversations. A forged cookie
   // must get the public page, not somebody else's page shaped like theirs.
   const session = authEnabled ? await auth() : null;
-  if (session?.actorId && !tour) return <Dashboard locale={locale} />;
+  // Just signed up (`joinedHome`): the dashboard greets the account once.
+  if (session?.actorId && !tour) return <Dashboard locale={locale} joined={query[JOINED_PARAM] === "1"} />;
 
   // The care scenes, counted from the pack: the figure on the page is the figure in the product.
   const care = DOMAINS.find((domain) => domain.id === "care");

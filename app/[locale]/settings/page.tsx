@@ -18,6 +18,8 @@ import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
+import { withGuestLimit } from "@/lib/i18n/allowance";
+import { chatAllowance } from "@/lib/domain/chat/allowance";
 import { plusStanding } from "@/lib/pay/plus";
 import { ManageSubscription } from "./subscription-section";
 import { CourseSection } from "./course-section";
@@ -206,7 +208,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       </Section>
 
       <Section id="account" title={sections.account}>
-        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.accountBody}</p>
+        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{withGuestLimit(t.accountBody, dict.auth, locale, chatAllowance())}</p>
         <div className="mt-4">
           {!authEnabled ? (
             <p className="font-mono text-sm text-fg-muted">{dict.auth.unavailable}</p>

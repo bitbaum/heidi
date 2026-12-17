@@ -29,3 +29,14 @@ export function safeReturn(value: string | null | undefined, fallback = "/de"): 
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
   return value;
 }
+
+/**
+ * Where a new free account lands: its own dashboard, which greets it once
+ * (`dashboard/welcome-card.tsx`) with what the account gives and the first
+ * step. It was the empty chat, with nothing said about either (content
+ * audit, 2026-12-17).
+ */
+export const JOINED_PARAM = "joined";
+export function joinedHome(locale: Locale): string {
+  return `/${locale}?${JOINED_PARAM}=1`;
+}

@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. The first course is Zurich German; other dialects are planned.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German is open now; four more courses in the languages of Switzerland are written and open once people who speak them have checked them.",
   },
 
   language: {
@@ -623,7 +623,7 @@ export const en: Dictionary = {
       },
       {
         title: "Exposure beats rules",
-        body: "In the largest study of how people understand closely related languages, sheer amount of exposure mattered more than any measure of linguistic distance. Grammar is not what decides it; how much you have heard is. So Heidi is not a course of lessons but a place where real dialect keeps arriving.",
+        body: "In the largest study of how people understand closely related languages, sheer amount of exposure mattered more than any measure of linguistic distance. Grammar is not what decides it; how much you have heard is. So Heidi has guided lessons, and real dialect that keeps arriving.",
       },
       {
         title: "Rules belong inside practice, not before it",
@@ -641,7 +641,7 @@ export const en: Dictionary = {
     loopTitle: "The loop",
     loopSteps: [
       "You receive something you do not understand.",
-      "Heidi explains it immediately — completely, not as a puzzle.",
+      "Heidi explains it in full, right away.",
       "A word or two sticks, because it was explained when you needed it.",
       "The same words come back later, in a different sentence.",
       "Eventually you meet them out in the world, and Heidi is not there.",
@@ -726,7 +726,7 @@ export const en: Dictionary = {
     ],
     decisions: [
       "Listening before writing before speaking — justified by the language situation, not only by evidence.",
-      "Measured rather than gamified. No points, no invented numbers.",
+      "Counts of what you can do, framed as gain, never loss. Games keep score; your progress never punishes you.",
       "The test voice is always one you have not heard.",
       "Real Zurich recordings, because every available Zurich corpus is licensed for research only.",
       "The model never judges its own dialect.",
@@ -745,6 +745,8 @@ export const en: Dictionary = {
     ok: "No foreign forms found. This can pass as {variety}.",
     okShort: "Clean",
     suggests: "better",
+    /** Method page: the fold over the check's whole list of forms. */
+    showForms: "Show all {n} forms",
     whyTitle: "Why this is not a detail",
     whyBody:
       "Bernese, Basel and Eastern Swiss forms are perfectly correct words — just not here. Someone learning {variety} cannot, by definition, hear the difference. Which is exactly why that decision must not sit with a language model.",
@@ -1084,7 +1086,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. The first course is Zurich German; other dialects are planned on the same system.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German is open now; courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written and open once people who speak them have checked the lines.",
     sections: [
       {
         title: "Why it exists",
@@ -1092,7 +1094,7 @@ export const en: Dictionary = {
       },
       {
         title: "How we work",
-        body: "We read what the research says first, and only then built. Three findings overturned the plan we would otherwise have shipped. What we learned is on the research page — including the places where we had to correct ourselves in public.",
+        body: "We read what the research says first, and only then built. Three findings overturned the plan we would otherwise have shipped. What we learned is on the method page — including the places where we had to correct ourselves in public.",
       },
       {
         title: "Where it stands",
@@ -1123,7 +1125,7 @@ export const en: Dictionary = {
     ownCapSave: "Save limit",
     ownCapSaved: "Saved.",
     accountTitle: "Account",
-    accountBody: "For progress on every device, certificates, saved conversations and study groups. Translating and practising need no account.",
+    accountBody: "For progress on every device, certificates, saved conversations and study groups. Practising, the two-minute check and the dialect check need no account.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
     course: {
       title: "Courses",
@@ -1190,13 +1192,28 @@ export const en: Dictionary = {
     manage: "Manage",
     manageHint: "Numbers, requests and who helps run it",
     notSignedInBody:
-      "Sign in to save conversations, take your progress to every device and get certificates. Translating, practising and the dialect check work without an account.",
+      "Sign in to save conversations, take your progress to every device and get certificates. Practising, the two-minute check and the dialect check work without an account.",
     whyTitle: "Your account",
     whyBody:
       "A Heidi account needs only an email address and a password, or a passkey — no real name and no other product.",
     whyShared: "If you already have OrangeCat, one click signs you in.",
     emailOnly: "Signing up with email works on its own: you do not need an OrangeCat account.",
     gainsTitle: "What an account gives you",
+    /** On the sign-up form: the fold over OrangeCat and a Lightning wallet, under email and Google or GitHub. */
+    moreWays: "More ways",
+    /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
+    gainsAnswers: "Keep asking Heidi: {daily} answers a day instead of {guest}.",
+    /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
+    guestLimit: { one: "Without an account, the chat answers once; with one, up to {daily} times a day.", few: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", many: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", other: "Without an account, the chat answers {n} times; with one, up to {daily} times a day." },
+    /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
+    welcome: {
+      title: "Your account is ready",
+      lead: "What your free account gives you:",
+      answers: "{daily} answers from Heidi a day (without an account: {guest})",
+      items: ["Your learning path and your progress, on every device", "Your conversations kept, to open again later", "A certificate for every situation you master"],
+      firstStep: "Your first step is right below.",
+      close: "Got it",
+    },
     gains: ["Your conversations are kept, and you can open them again later.", "Your progress comes with you to every device: phone, laptop, tablet.", "If you want, a reminder in the evening, at most every other day, and only when something is really waiting.", "A certificate for every situation you master, with a link you can pass on."],
     unavailable: "Signing in is not configured on this deployment yet.",
     errorTitle: "Signing in did not work",
@@ -1222,7 +1239,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: more Swiss German dialects first, then a language outside Switzerland — the same machine, a different language. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: the languages of this country first. Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same machine; they open once people who speak them have checked the lines. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -1561,7 +1578,7 @@ export const en: Dictionary = {
     perYear: "per year",
     freeName: "Free",
     freeTagline: "Everything you need to start",
-    freeQuestions: "{n} questions a day",
+    freeQuestions: "{n} answers from Heidi a day",
     freeNoLimit: "No daily question limit",
     freeLessons: "All situations, practice and the dialect check",
     freeVoice: "Read-aloud with your browser's voice; a server voice in Standard German comes with Plus and Max",
@@ -1575,7 +1592,7 @@ export const en: Dictionary = {
     passModel: "A stronger language model whenever one is available",
     passFree: "Everything in Free",
     paidVoice: "Server voice in Standard German (not {variety}): {n} minutes every 30 days",
-    paidDictation: "{n} dictations every 30 days",
+    paidDictation: "{n} dictations per 30 days, used whenever you like (Free: {free} a day)",
     paidReview: "Heidi's review every {n} days",
     paidReviewWeekly: "Heidi's review every week",
     payBitcoin: "One payment in Bitcoin (Lightning), no auto-renew",
@@ -1656,10 +1673,10 @@ export const en: Dictionary = {
         reading: "Reading, plus the day’s news retold when you ask for it",
         speaking: "Speaking practice",
         stammtisch: "Stammtisch messages",
-        questions: "Questions to Heidi in the chat",
+        questions: "Answers from Heidi in the chat",
         dictation: "Dictation clips",
         voice: "Read-aloud voice",
-        review: "Rückblick: your progress, looked back on",
+        review: "Heidi's look back at your progress",
         model: "Better everyday AI model, within fair use",
         ownKey: "Your own API key",
         strong: "Strong model for the hard questions",
@@ -1670,7 +1687,7 @@ export const en: Dictionary = {
     onceLead: "Heidi Pass is a single payment for 30 days or a year. It gives the same as Plus and never renews itself.",
     plus: {
       name: "Heidi Plus",
-      tagline: "More questions and more dictation, monthly or yearly. Cancel any time.",
+      tagline: "More answers from Heidi and dictation whenever you like, monthly or yearly. Cancel any time.",
       periodsLabel: "Billing",
       benefitsLabel: "Included",
       monthly: "Monthly",
@@ -1770,6 +1787,8 @@ export const en: Dictionary = {
     keyLink: "Connect your key",
     joinTitle: "Create your account to get Heidi Pass",
     joinLead: "One account, no real name needed. You come straight back here to pay.",
+    /** The free account's sign-up on /plans: nothing is paid there. */
+    joinLeadFree: "Free. One account, no real name needed — nothing to pay.",
     starting: "Preparing your payment…",
     toChat: "Go to the chat",
     welcome: "Your Heidi Pass is active until {date}. Welcome.",

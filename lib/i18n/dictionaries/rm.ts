@@ -20,7 +20,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; ulteriurs dialects èn planisads.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg è avert; quatter ulteriurs curs en las linguas da la Svizra èn scrits e vegnan averts uschespert che persunas che las discurran als han controllà.",
   },
 
   language: {
@@ -639,7 +639,7 @@ export const rm: Dictionary = {
       },
       {
         title: "L'exposiziun surpassa las reglas",
-        body: "En il pli grond studi davart co che las glieud chapescha linguas datiers, contava la pura quantitad d'exposiziun dapli che mintga mesira da distanza linguistica. I na decida betg la gramatica, mabain quant che ti has udì. Heidi n'è pia betg ina seria da lecziuns, mabain in lieu nua che arriva cuntinuadamain dialect ver.",
+        body: "En il pli grond studi davart co che las glieud chapescha linguas datiers, contava la pura quantitad d'exposiziun dapli che mintga mesira da distanza linguistica. I na decida betg la gramatica, mabain quant che ti has udì. Heidi porscha pia lecziuns guidadas e dialect ver che arriva cuntinuadamain.",
       },
       {
         title: "Las reglas tutgan en la pratica, betg avant",
@@ -657,7 +657,7 @@ export const rm: Dictionary = {
     loopTitle: "Il ciclus",
     loopSteps: [
       "Ti retschaivas insatge che ti na chapeschas betg.",
-      "Heidi al declera immediatamain — cumplettamain, betg sco engiavinaditsch.",
+      "Heidi al declera immediatamain e cumplettamain.",
       "In u dus pleds restan, perquai ch'els èn vegnids declerads cur ch'els fageva basegns.",
       "Ils medems pleds turnan pli tard, en in'autra frasa.",
       "Ina giada als scuntras ti ordadora, e Heidi n'è betg là.",
@@ -742,7 +742,7 @@ export const rm: Dictionary = {
     ],
     decisions: [
       "Tadlar avant scriver avant discurrer — motivà da la situaziun linguistica, betg mo da las cumprovas.",
-      "Mesirà enstagl da gamificà. Nagins puncts, naginas cifras inventadas.",
+      "Quintà vegn quai che ti sas, sco gudogn, mai sco perdita. Ils gieus quintan puncts; tes progress na ta chastian mai.",
       "La vusch da test è adina ina che ti n'has betg udì.",
       "Registraziuns turitgaisas veras, perquai che mintga corpus turitgais disponibel è licenzià mo per la perscrutaziun.",
       "Il model na giuditgescha mai ses agen dialect.",
@@ -761,6 +761,8 @@ export const rm: Dictionary = {
     ok: "Naginas furmas estras chattadas. Quai po passar sco {variety}.",
     okShort: "Net",
     suggests: "meglier",
+    /** Method page: the fold over the check's whole list of forms. */
+    showForms: "Mussar tut las {n} furmas",
     whyTitle: "Pertge che quai n'è betg ina bagatella",
     whyBody:
       "Furmas bernaisas, basilaisas e da la Svizra orientala èn pleds perfetgamain correct — mo betg qua. Tgi che emprenda il {variety} na po, per definiziun, betg udir la differenza. Gist perquai na dastga quella decisiun betg esser tar in model da lingua.",
@@ -1109,7 +1111,7 @@ export const rm: Dictionary = {
       },
       {
         title: "Co che nus lavurain",
-        body: "Nus avain l'emprim legì tge che di la perscrutaziun, e mo lura construì. Trais resultats han ruinà il plan che nus avessan uschiglio realisà. Quai che nus avain emprendì sa chatta sin la pagina da perscrutaziun — cumpigliads ils lieus nua che nus ans avain stuì curreger publicamain.",
+        body: "Nus avain l'emprim legì tge che di la perscrutaziun, e mo lura construì. Trais resultats han ruinà il plan che nus avessan uschiglio realisà. Quai che nus avain emprendì sa chatta sin la pagina da la metoda — cumpigliads ils lieus nua che nus ans avain stuì curreger publicamain.",
       },
       {
         title: "Nua che nus essan",
@@ -1140,7 +1142,7 @@ export const rm: Dictionary = {
     ownCapSave: "Memorisar il limit",
     ownCapSaved: "Memorisà.",
     accountTitle: "Conto",
-    accountBody: "Per il progress sin tut ils apparats, attestats, conversaziuns memorisadas e gruppas da studi. Per translatar ed exercitar na dovras ti nagin conto.",
+    accountBody: "Per il progress sin tut ils apparats, attestats, conversaziuns memorisadas e gruppas da studi. Ils exercizis, il test da duas minutas e la controlla dal dialect na dovran nagin conto.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
     course: {
       title: "Curs",
@@ -1202,13 +1204,28 @@ export const rm: Dictionary = {
     manage: "Administrar",
     manageHint: "Cifras, dumondas e tgi che gida ad administrar",
     notSignedInBody:
-      "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. La translaziun, ils exercizis e la controlla dal dialect funcziunan er senza conto.",
+      "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. Ils exercizis, il test da duas minutas e la controlla dal dialect funcziunan er senza conto.",
     whyTitle: "Tes conto",
     whyBody:
       "In conto tar Heidi dovra mo ina adressa d'e-mail ed in pled-clav u ina passkey — nagin num vair e nagin auter product.",
     whyShared: "Tgi che ha gia in conto OrangeCat, s'annunzia cun in clic.",
     emailOnly: "L’annunzia cun e-mail funcziunescha era senza OrangeCat: ti na dovras nagin conto OrangeCat.",
     gainsTitle: "Tge che in conto ta dat",
+    /** On the sign-up form: the fold over OrangeCat and a Lightning wallet, under email and Google or GitHub. */
+    moreWays: "Autras vias",
+    /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
+    gainsAnswers: "Dumonda vinavant Heidi: {daily} respostas al di empè da {guest}.",
+    /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
+    guestLimit: { one: "Senza conto respunda il chat ina giada; cun in conto fin a {daily} giadas al di.", few: "Senza conto respunda il chat {n} giadas; cun in conto fin a {daily} giadas al di.", many: "Senza conto respunda il chat {n} giadas; cun in conto fin a {daily} giadas al di.", other: "Senza conto respunda il chat {n} giadas; cun in conto fin a {daily} giadas al di." },
+    /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
+    welcome: {
+      title: "Tes conto è pront",
+      lead: "Quai ta dat tes conto gratuit:",
+      answers: "{daily} respostas da Heidi al di (senza conto: {guest})",
+      items: ["Tia via d'emprender e tes progress, sin mintga apparat", "Tes discurs memorisads, per als avrir pli tard", "In attestat per mintga situaziun che ti domineschas"],
+      firstStep: "Tes emprim pass è gist sutvart.",
+      close: "Chapì",
+    },
     gains: ["Tes discurs restan memorisads, e ti pos als avrir pli tard.", "Tes progress ta accumpognan sin mintga apparat: telefon, laptop, tablet.", "Sche ti vuls, ina memoria la saira, maximalmain mintga segund di, e mo sch'insatge spetga propi.", "In attestat per mintga situaziun che ti domineschas, cun ina colliaziun che ti pos dar vinavant."],
     unavailable: "L'annunzia n'è anc betg configurada sin questa installaziun.",
     errorTitle: "L'annunzia n'ha betg funcziunà",
@@ -1234,7 +1251,7 @@ export const rm: Dictionary = {
       },
     ],
     closing:
-      "Concretamain: l'emprim ulteriurs dialects tudestg-svizzers, lura ina lingua ordaifer la Svizra — la medema maschina, in’autra lingua. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
+      "Concretamain: l'emprim las linguas da quest pajais. Curs da tudestg standard svizzer, franzos da la Svizra romanda, talian svizzer e rumantsch èn scrits cun la medema maschina; els vegnan averts uschespert che persunas che als discurran han controllà las frasas. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
   },
 
   meaning: {
@@ -1577,7 +1594,7 @@ export const rm: Dictionary = {
     perYear: "per onn",
     freeName: "Gratuit",
     freeTagline: "Tut ils basegns per cumenzar",
-    freeQuestions: "{n} dumondas per di",
+    freeQuestions: "{n} respostas da Heidi per di",
     freeNoLimit: "Nagina limita da dumondas per di",
     freeLessons: "Tut las situaziuns, exercizis e la controlla dal dialect",
     freeVoice: "Leger ad ault cun la vusch da tes navigatur; ina vusch dal server en tudestg da standard vegn cun Plus e Max",
@@ -1591,7 +1608,7 @@ export const rm: Dictionary = {
     passModel: "In model da lingua pli ferm cura che i dat in",
     passFree: "Tut ce che è en Gratuit",
     paidVoice: "Vusch dal server en tudestg da standard (betg {variety}): {n} minutas mintga 30 dis",
-    paidDictation: "{n} dictats mintga 30 dis",
+    paidDictation: "{n} dictats per 30 dis, cura che ti vuls (Gratuit: {free} per di)",
     paidReview: "La retrospectiva da Heidi mintga {n} dis",
     paidReviewWeekly: "La retrospectiva da Heidi mintga emna",
     payBitcoin: "In pajament en Bitcoin (Lightning), senza renovaziun automatica",
@@ -1672,7 +1689,7 @@ export const rm: Dictionary = {
         reading: "Leger, cun la novitad dal di raquintada sin tia dumonda",
         speaking: "Exercitar da discurrer",
         stammtisch: "Messadis al Stammtisch",
-        questions: "Dumondas a Heidi en il chat",
+        questions: "Respostas da Heidi en il chat",
         dictation: "Clips da dictat",
         voice: "Vusch per preleger",
         review: "Retrospectiva da tes progress",
@@ -1686,7 +1703,7 @@ export const rm: Dictionary = {
     onceLead: "Heidi Pass è in sulet pajament per 30 dis u per in onn. El dat il medem sco Plus e na vegn mai renovà da sasez.",
     plus: {
       name: "Heidi Plus",
-      tagline: "Dapli dumondas e dapli dictar, per mais u per onn. Da desdir da tut temp.",
+      tagline: "Dapli respostas da Heidi e dictar cura che ti vuls, per mais u per onn. Da desdir da tut temp.",
       periodsLabel: "Facturaziun",
       benefitsLabel: "Inclus",
       monthly: "Mensil",
@@ -1786,6 +1803,8 @@ export const rm: Dictionary = {
     keyLink: "Colliar la clav",
     joinTitle: "Crea tes conto per prender Heidi Pass",
     joinLead: "In conto, nagin num real necessari. Lura turnas ti qua per pajar.",
+    /** The free account's sign-up on /plans: nothing is paid there. */
+    joinLeadFree: "Gratuit. In conto, nagin num real necessari — nagut da pajar.",
     starting: "Preparar il pajament…",
     toChat: "Al chat",
     welcome: "Tes Heidi Pass è activ fin ils {date}. Bainvegni.",
