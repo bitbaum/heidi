@@ -671,6 +671,11 @@ export const gsw: Dictionary = {
       askBody: "Du chasch das jederziit i de Iistellige ändere. Jede Kurs bhaltet sin eigete Fortschritt.",
       preview: "Vorschau",
       close: "Zuemache",
+      previewPass: {
+        label: "Kürs im Ufbau aaluege",
+        body: "Das gsehnd nur Admins. Uf dem Grät büütet s Kursmenü dänn jede Kurs aa, au die im Ufbau, für 30 Täg oder bis du dich abmäldisch. Für alli andere änderet sich nüüt.",
+        failed: "Das hät nöd klappet. Probier s grad nomal.",
+      },
     },
     dataTitle: "Was uf dem Grät liit",
     privacyTitle: "Dateschutz",

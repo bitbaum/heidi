@@ -1138,6 +1138,11 @@ export const it: Dictionary = {
       askBody: "Puoi cambiarla in ogni momento nelle impostazioni. Ogni corso conserva i suoi progressi.",
       preview: "anteprima",
       close: "Chiudi",
+      previewPass: {
+        label: "Vedere i corsi in costruzione",
+        body: "Lo vedono soltanto gli admin. Su questo dispositivo il menu dei corsi propone allora tutti i corsi, anche quelli in costruzione, per 30 giorni o finché non esci. Per tutti gli altri non cambia nulla.",
+        failed: "Non ha funzionato. Riprova tra poco.",
+      },
     },
     dataTitle: "Che cosa resta su questo dispositivo",
     privacyTitle: "Privacy",

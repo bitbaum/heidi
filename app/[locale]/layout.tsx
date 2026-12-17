@@ -19,8 +19,8 @@ import { AccountControl } from "./_components/shell/account-control";
 import { SiteFooter } from "./_components/shell/site-footer";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
-import { courseOptions, multiCourse } from "@/lib/course/choice";
-import { pageCourseData } from "@/lib/course/request";
+import { courseOptions } from "@/lib/course/choice";
+import { pageCourseData, requestAccess } from "@/lib/course/request";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { courseDictionary } from "@/lib/course/words";
 import { COURSE_ATTRIBUTE } from "@/lib/course/current";
@@ -81,9 +81,11 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
-  // The request's course (A06). With `HEIDI_MULTI_COURSE` off this reads no
-  // cookie, writes no attribute, and every page stays as static as it was.
-  const multi = multiCourse();
+  // The request's course (A06). With `HEIDI_MULTI_COURSE` off and no preview
+  // pass (`requestAccess`) there is one course: no attribute, no menu, no question.
+  const access = await requestAccess();
+  const multi = access.multi;
+  const options = multi ? courseOptions(locale, true, access.courses) : [];
   const course = await pageCourseData();
   const dict = courseDictionary(locale, course.course, course.situations);
   // Only the course question needs it, and only with the switch on, where the
@@ -161,7 +163,7 @@ export default async function LocaleLayout({
             locale={locale}
             dict={dict}
             account={<AccountControl locale={locale} dict={dict} />}
-          courses={multi ? { current: course.course.id, options: courseOptions(locale, true) } : undefined}
+          courses={multi ? { current: course.course.id, options } : undefined}
           />
 
           <main id="main" className="flex-1">
@@ -184,7 +186,7 @@ export default async function LocaleLayout({
           <SyncRunner />
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
-          {multi && <CourseAsk current={course.course.id} courses={courseOptions(locale, true)} signedIn={signedIn} t={dict.settings.course} />}
+          {multi && <CourseAsk current={course.course.id} courses={options} signedIn={signedIn} t={dict.settings.course} />}
         </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,

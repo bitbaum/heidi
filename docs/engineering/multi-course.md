@@ -12,8 +12,9 @@ courses are in HEIDI.md §4; the stored-progress contract is in
 ## How a request gets its course
 
 With `HEIDI_MULTI_COURSE` off (the default) every request is in the
-deployment's own course, `ACTIVE_COURSE`, nothing reads a cookie, and static
-pages stay static. Everything below is what happens with it on.
+deployment's own course, `ACTIVE_COURSE`, and the `heidi-course` cookie
+decides nothing. Everything below is what happens with it on, or on a device
+that holds an admin's preview pass («The preview pass» below).
 
 1. **The choice.** The learner picks a course in the header (from 640px), in
    the phone menu's first row, in settings, or once in the «Which language do
@@ -23,10 +24,12 @@ pages stay static. Everything below is what happens with it on.
 2. **The server reads it.** A page calls `pageCourseData()` and
    `pageDictionary(locale)` (`lib/course/request.ts`). Both go through
    `requestCourse()`, which reads the cookie once per request and accepts only
-   a course this deployment offers: a live one, or a `building` one named in
-   `HEIDI_COURSES_PREVIEW`. Anything else is the deployment's own course.
-   An API route does the same from its own `Cookie` header: `routeCourse(request)`
-   (`lib/course/route.ts`), then `courseData(course.id)` for the data.
+   a course the request may choose (`requestAccess()`, `courseAccess` in
+   `lib/course/choice.ts`): a live one, a `building` one named in
+   `HEIDI_COURSES_PREVIEW`, or any registered one with a valid preview pass.
+   Anything else is the deployment's own course. An API route does the same
+   from its own `Cookie` header: `routeCourse(request)` (`lib/course/route.ts`,
+   which reads `routeAccess(request)`), then `courseData(course.id)` for the data.
 3. **The layout hands it down.** The root layout writes the course id on
    `<html data-heidi-course>` and into `CourseProvider`. A client component
    reads `useCourse()`, `useDisplay()`, `useScenes()` or `useDomains()`
@@ -50,6 +53,27 @@ pages stay static. Everything below is what happens with it on.
    (`lib/variety/request-pack.ts`), and `packInScope()` anywhere below it
    reads that course's pack. A synchronous build of another course's data
    runs inside `inPack(pack, …)` (`lib/variety/scope.ts`).
+
+### The preview pass
+
+An admin learns in a course still being written, on the live site, while
+nobody else sees anything change. In Settings, «Courses», an admin (and only
+an admin: `users.role = 'admin'`) sees «Preview courses being written».
+Turning it on posts to `/api/course/preview`, which checks the role from the
+session and sets the `heidi-preview` cookie: HttpOnly, SameSite=Lax, Secure
+on https, 30 days. Its value is an HMAC over the user id and the expiry, made
+with the session secret (`lib/course/preview-pass.ts`). A request that
+carries a valid one is multi-course with every registered course
+(`courseAccess(true)`): the header's switcher, the settings choice, the
+course question and progress sync for those courses. Checking it is one hash,
+no database read. A forged, altered or expired pass is no pass. Turning the
+switch off, or signing out, clears the cookie; a pass whose role was taken
+away lasts until it expires or the session secret changes. The pages it
+previews stay `noindex` and the sitemap does not change.
+
+Not covered: a challenge or live round made in a previewed course reads as
+gone, for the admin too (`servedCourseData` answers for everybody, and a
+stored record is read without the request's pass).
 
 ### One course's data, built once
 
@@ -140,6 +164,8 @@ locales, and every other course reads the shared sentence with its own name.
 | `lib/course/stored.test.ts` | a stored record type or table does not name its course |
 | `lib/course/ask.test.ts` | the course question can open on a sign-in, sign-up, legal, shared-phrase or organisations page, or on the public home |
 | `lib/course/choice.test.ts` | the cookie decides the course with the switch off, or a course the deployment does not offer is served |
+| `lib/course/preview-pass.test.ts` | a forged, altered, expired or foreign pass reads as a pass, or the cookie loses HttpOnly, SameSite=Lax or its 30 days |
+| `lib/course/preview-access.test.ts` | the `heidi-course` cookie alone reaches a building course on a route (`/api/check`) or in progress sync; a non-admin gets a pass; a page or route reads the switches itself instead of `requestAccess`/`routeAccess` |
 | `lib/i18n/course-text.test.ts` | a course's own sentence replaces no shared string, is missing in a locale, or the shared sentence it replaces still names Zurich |
 | `lib/i18n/course-words.test.ts` | an interface string names a course instead of `{variety}`, or a course lacks a form a locale uses |
 | `lib/domain/chat/everyday-course.test.ts` | the chat reads a letter with another course's greetings |

@@ -1,6 +1,7 @@
 import { requireActor } from "../../../lib/domain/actor.ts";
 import { forget, otherDevices, putRecords } from "../../../lib/domain/progress/store.ts";
 import { courseOfRequest, isDeviceId, SYNC_KEYS, type SyncKey } from "../../../lib/domain/progress/sync.ts";
+import { routeAccess } from "../../../lib/course/route.ts";
 import { decodeModel } from "../../../lib/domain/practice/model.ts";
 import { decodeHistory } from "../../../lib/domain/practice/history.ts";
 import { decodeMemory } from "../../../lib/domain/practice/memory.ts";
@@ -43,6 +44,11 @@ const DECODE: Record<SyncKey, (raw: string) => unknown> = {
   stats: decodeStats,
 };
 
+/**
+ * A course's progress is taken on the rule its pages are served on
+ * (`routeAccess`): with the switch off, only the deployment's own course,
+ * unless this device holds an admin's preview pass.
+ */
 const UNKNOWN_COURSE = "x-heidi-course names a course this site does not have";
 
 function deviceOf(request: Request): string | null {
@@ -58,7 +64,7 @@ export async function GET(request: Request) {
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
   const device = deviceOf(request);
   if (!device) return Response.json({ error: "x-heidi-device missing or malformed" }, { status: 400 });
-  const course = courseOfRequest(request);
+  const course = courseOfRequest(request, routeAccess(request).multi);
   if (!course) return Response.json({ error: UNKNOWN_COURSE }, { status: 400 });
   return Response.json({ devices: await otherDevices(who.actorId, device, course) });
 }
@@ -71,7 +77,7 @@ export async function PUT(request: Request) {
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
   const device = deviceOf(request);
   if (!device) return Response.json({ error: "x-heidi-device missing or malformed" }, { status: 400 });
-  const course = courseOfRequest(request);
+  const course = courseOfRequest(request, routeAccess(request).multi);
   if (!course) return Response.json({ error: UNKNOWN_COURSE }, { status: 400 });
 
   let body: unknown;
