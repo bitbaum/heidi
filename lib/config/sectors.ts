@@ -499,6 +499,8 @@ export const SECTOR_PAGE = {
   },
   statusSituations: { de: "Situationen", en: "Situations" },
   statusOwn: { de: "eigens für diesen Bereich", en: "written for this sector" },
+  /** In place of two equal figures, when every situation is the sector's own (`statusFigures`). */
+  statusAllOwn: { de: "Situationen, alle eigens für diesen Bereich", en: "Situations, all written for this sector" },
   statusLines: { de: "Sätze", en: "Lines" },
   statusReviewed: { de: "von Muttersprachlern gelesen", en: "read by native speakers" },
   statusRecorded: { de: "von echten Stimmen aufgenommen", en: "recorded by real voices" },
@@ -541,6 +543,8 @@ export const SECTOR_PAGE = {
     de: "Wir melden uns innert zwei Arbeitstagen, mit Fragen statt mit einem Angebot.",
     en: "We reply within two working days, with questions rather than a quote.",
   },
+  /** On the hub, where no sector page has chosen it: which room the pilot is for. */
+  sector: { de: "Ihr Bereich", en: "Your sector" },
   name: { de: "Ihr Name", en: "Your name" },
   organisation: { de: "Organisation", en: "Organisation" },
   role: { de: "Ihre Rolle (freiwillig)", en: "Your role (optional)" },

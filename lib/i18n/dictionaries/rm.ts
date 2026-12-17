@@ -4447,6 +4447,22 @@ export const rm: Dictionary = {
     passesBody: "Cun in pass po ina persuna dumandar Heidi en il chat trais giadas dapli. Scriva a nus per quantas persunas e per quant ditg. Il pretsch e la moda da pajar fixain nus directamain cun tai, e ti survegns in code per persuna. Mintga persuna dovra ses code en ses agen conto.",
     passesCta: "Dumonda pass",
     talk: "Scriva a nus",
+    heroTitle: "Tia glieud s’exercitescha en il tudestg da Turitg ch’ella auda a la lavur",
+    heroLead: "Sin l’agen telefonin, mintgamai var tschintg minutas, en las situaziuns da sia lavur: il rapport, ina abitanta cun dolurs, in parent al telefon. Ti vesas tgi che participescha, mai nua che insatgi ha sbaglià.",
+    pilotTerms: "In pilot: 4 emnas · in team · gratuit · in test avant e suenter",
+    pilotLabel: "Tge ch’in pilot è",
+    pilotFacts: [
+      { term: "Durada", body: "Quatter emnas cun ina partiziun u in team. En ina chasa da tgira diesch fin quindesch collavuraturs." },
+      { term: "Custs", body: "Nagut. Tia glieud sa participescha cun in link, sin l’agen telefonin, en il navigatur, senza app d’installar." },
+      { term: "Tge ch’el mesira", body: "Il medem test curt al cumenzament ed a la fin. Ti vesas il resultat sco media, mai las respostas d’ina singula persuna." },
+      { term: "Suenter", body: "Nus dumandain tia glieud, sch’i ha gidà a la lavur, e ta mussain las respostas. Sch’i n’ha betg gidà, schain nus quai." },
+    ],
+    pilotCta: "Dumandar in pilot",
+    briefLink: "Ina pagina per tia direcziun, per stampar",
+    plansTitle: "Heidi per in team",
+    plansFor: "Per chasas da tgira, ospitals, scolas, scolas da linguas, servetschs da relocation e patruns da lavur, nua che la glieud entaupa a la lavur il tudestg da Turitg.",
+    plansPilot: "I cumenza cun in pilot: quatter emnas cun in team, gratuit. La glieud sa participescha cun in link, sin l’agen telefonin, e fa al cumenzament ed a la fin il medem test curt. L’organisaziun vesa la media, mai las respostas d’ina singula persuna.",
+    plansPasses: "Suenter il pilot vegn il pretsch per plazza fixà directamain cun l’organisaziun; in pretsch da catalog publitgain nus pir, cur ch’insatgi l’ha pajà. Mintga persuna activescha in code en ses agen conto, e tgi che va, lascha libra la plazza per insatgi nov.",
   },
 
   situations: {

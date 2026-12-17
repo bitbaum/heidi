@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, sectorLocale, type SectorId } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, sectorLocale, type Copy, type SectorId } from "@/lib/config/sectors";
 import type { PhotoId } from "@/lib/config/photos";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
@@ -17,7 +17,7 @@ import { PathSteps } from "../../_components/shared/path-steps";
 import { DecisionFaq } from "../../_components/organisations/decision-faq";
 import { PilotForm } from "../../_components/organisations/pilot-form";
 import { CountView } from "../../_components/shared/count-view";
-import { moduleOf } from "@/lib/domain/situations/module";
+import { moduleOf, statusFigures, type StatusFigure } from "@/lib/domain/situations/module";
 import { DISPLAY } from "@/lib/variety/display";
 import { wordPath } from "@/lib/domain/practice/slug";
 
@@ -73,15 +73,16 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
   const base = href(locale, "organisations");
   const scenes = sector.scenes.map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
   const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary, {}, DISPLAY.senses);
-  const status = [
-    { label: p.statusSituations[lang], value: mod.status.situations },
-    { label: p.statusOwn[lang], value: mod.status.own },
-    { label: p.statusLines[lang], value: mod.status.lines },
-    // A zero here is a step not yet taken, not a figure: it is said in
-    // words below (`pilotBrings`), and the number appears once it is not 0.
-    ...(mod.status.reviewed > 0 ? [{ label: p.statusReviewed[lang], value: mod.status.reviewed }] : []),
-    ...(mod.status.recorded > 0 ? [{ label: p.statusRecorded[lang], value: mod.status.recorded }] : []),
-  ];
+  // Each number once (`statusFigures`); a zero is said in words below.
+  const figureLabel = {
+    situations: p.statusSituations,
+    allOwn: p.statusAllOwn,
+    own: p.statusOwn,
+    lines: p.statusLines,
+    reviewed: p.statusReviewed,
+    recorded: p.statusRecorded,
+  } satisfies Record<StatusFigure["key"], Copy>;
+  const status = statusFigures(mod.status).map((figure) => ({ label: figureLabel[figure.key][lang], value: figure.value }));
 
   return (
     <Shell>

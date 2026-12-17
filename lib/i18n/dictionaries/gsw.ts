@@ -4451,6 +4451,22 @@ export const gsw: Dictionary = {
     passesBody: "Mit emene Pass cha öpper Heidi im Chat drüümal so vill fröge. Schriib is, für wie vill Lüüt und wie lang. De Priis und wie zahlt wird, mached mir diräkt mit dir ab, und du überchunsch ein Code pro Person. Jedi Person löst ihre Code im eigene Konto ii.",
     passesCta: "Päss aafröge",
     talk: "Schriib is",
+    heroTitle: "Dini Lüüt üebed s Züridütsch, wo sie bi de Arbet ghöred",
+    heroLead: "Uf em eigene Handy, jedesmal öppe füf Minute, i de Situatione vo ihrer Arbet: de Rapport, e Bewohnerin mit Schmärze, en Aagehörige am Telefon. Du gsehsch, wer mitmacht, nie, was öpper falsch gmacht hät.",
+    pilotTerms: "En Pilot: 4 Wuche · ei Team · gratis · e Prüefig vorher und nachher",
+    pilotLabel: "Was en Pilot isch",
+    pilotFacts: [
+      { term: "Wie lang", body: "Vier Wuche mit ere Station oder eme Team. Im Pflegeheim zäh bis füfzäh Mitarbeitendi." },
+      { term: "Was er choschtet", body: "Nüüt. Dini Lüüt chömed über en Link derzue, uf em eigene Handy, im Browser, ohni App us eme Store." },
+      { term: "Was er misst", body: "Di gliich churz Prüefig am Aafang und am Schluss. Du gsehsch s Resultat als Durchschnitt, nie d Antworte vo ere einzelne Person." },
+      { term: "Dänn", body: "Mir frööged dini Lüüt, öb s im Alltag ghulfe hät, und zeiged dir d Antworte. Wänn s nüüt prächt hät, säged mir das." },
+    ],
+    pilotCta: "Pilot aafrööge",
+    briefLink: "Ei Siite für dini Leitig, zum Uusdrucke",
+    plansTitle: "Heidi für es Team",
+    plansFor: "Für Pflegeheim, Spitäler, Schuele, Sprachschuele, Relocation-Dienscht und Arbetgeber, wo ihri Lüüt bi de Arbet Züridütsch begägned.",
+    plansPilot: "Am Aafang staht en Pilot: vier Wuche mit eme Team, gratis. D Lüüt chömed über en Link derzue, uf em eigene Handy, und mached am Aafang und am Schluss di gliich churz Prüefig. D Organisation gseht de Durchschnitt, nie d Antworte vo ere einzelne Person.",
+    plansPasses: "Nach em Pilot wird de Priis pro Platz diräkt mit de Organisation abgmacht; en Listepriis gits ersch, wänn ihn öpper zahlt hät. Jedi Person löst en Code im eigene Konto ii, und wer gaht, git de Platz für öpper Neus frei.",
   },
 
   situations: {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { moduleOf } from "./module.ts";
+import { moduleOf, statusFigures } from "./module.ts";
 import { SECTORS } from "../../config/sectors.ts";
 import { sceneById } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
@@ -37,4 +37,18 @@ test("a word with two meanings is listed with both, so a line beside it is never
   const scene = { id: "s", domain: "care", review: { reviewed: 0 }, phrases: [{ target: "Mir tuet de Chopf weh.", bridge: "Mir tut der Kopf weh.", direction: "hear" }] } as never;
   const mod = moduleOf("care", [scene], [{ target: "mir", bridge: "wir" }], {}, { mir: { other: "mir" } });
   assert.deepEqual(mod.words, [{ target: "mir", bridge: "wir · mir" }]);
+});
+
+test("a module's figures say each number once, and a zero in words rather than as a figure", () => {
+  const base = { situations: 14, own: 14, lines: 298, reviewed: 0, recorded: 0 };
+  // All of them the sector's own: one figure, not «14 Situations · 14 written for this sector».
+  assert.deepEqual(statusFigures(base), [{ key: "allOwn", value: 14 }, { key: "lines", value: 298 }]);
+  assert.deepEqual(statusFigures({ ...base, own: 4, situations: 10 }).map((f) => f.key), ["situations", "own", "lines"]);
+  assert.deepEqual(statusFigures({ ...base, own: 0, situations: 7 }).map((f) => f.key), ["situations", "lines"]);
+  assert.deepEqual(statusFigures({ ...base, reviewed: 12, recorded: 3 }).map((f) => f.key), ["allOwn", "lines", "reviewed", "recorded"]);
+  // On every real sector no value is printed twice in a row.
+  for (const sector of SECTORS) {
+    const values = statusFigures(moduleOf(sector.id, scenesOf(sector.id), DISPLAY.vocabulary).status).map((f) => f.value);
+    assert.ok(values.every((v, i) => v > 0 && v !== values[i - 1]), `${sector.id}: ${values.join(" · ")}`);
+  }
 });

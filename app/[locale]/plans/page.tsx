@@ -97,6 +97,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const p = t.plus;
   const m = t.max;
   const a = dict.pass.auto;
+  const o = dict.organisations;
   const tag = LOCALE_TAGS[locale];
 
   const session = authEnabled ? await auth() : null;
@@ -440,7 +441,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                   tagline: t.orgTagline,
                   price: t.orgPrice,
                   benefits: [t.orgPasses, t.orgPilot],
-                  href: `${href(locale, "organisations")}#start`,
+                  href: `${href(locale, "organisations")}#pilot`,
                   label: t.orgCta,
                 },
               },
@@ -537,6 +538,49 @@ export default async function PlansPage({ params, searchParams }: Props) {
               </div>
             </details>
           )}
+        </Section>
+      )}
+
+      {/*
+        FOR A TEAM, said on the page where prices are (walk as a training
+        lead, 2026-12-17): the card above says «Talk to us» and nothing about
+        seats or a pilot, and a buyer who reads plans to compare left without
+        either. Who it is for, what the pilot includes, how a team gets
+        passes, then the same one door as `/organisations`. No amount: none is
+        set for organisations (`DECISION_FAQ`), and no copy names a franc.
+        Its words are `organisations.*`, written without «du» or «Sie», so
+        this block sits in a «du» page without mixing the two.
+      */}
+      {!reviewData && (
+        <Section id="organisations">
+          <div className="grid grid-cols-safe gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12" data-plans="organisations">
+            <div className="min-w-0">
+              <p className="kicker m-0">{dict.nav.organisations}</p>
+              <h2 className="mb-0 mt-3 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{o.plansTitle}</h2>
+              <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{o.plansFor}</p>
+            </div>
+            <div className="min-w-0">
+              <dl className="m-0 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
+                {[
+                  { term: o.pilotLabel, body: o.plansPilot },
+                  { term: t.orgPasses, body: o.plansPasses },
+                ].map((row) => (
+                  <div key={row.term} className="py-5">
+                    <dt className="font-heading text-lg font-semibold leading-snug text-fg-primary">{row.term}</dt>
+                    <dd className="m-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{row.body}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href={`${href(locale, "organisations")}#pilot`} prefetch={false} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-plans="pilot">
+                  {o.pilotCta} →
+                </Link>
+                <Link href={`${href(locale, "organisations")}/brief`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+                  {o.briefLink}
+                </Link>
+              </div>
+            </div>
+          </div>
         </Section>
       )}
 
