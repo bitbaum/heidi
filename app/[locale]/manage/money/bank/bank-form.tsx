@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 import type { BankWords } from "@/lib/i18n/dictionaries/portal-bank";
+import { CTA_SMALL as PRIMARY } from "../../../_components/shared/cta";
 import { bankAction, type BankState } from "./bank-action";
 
-const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-5 text-sm font-semibold text-on-action hover:opacity-90 disabled:opacity-60";
 const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised disabled:opacity-60";
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
