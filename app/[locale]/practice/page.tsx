@@ -14,14 +14,13 @@ import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
 import { Shell } from "../_components/shell/page-shell";
-import { Scene, leadParts } from "../_components/shared/scene";
+import { leadParts } from "../_components/shared/scene";
 import { MeaningQuestion } from "../_components/shared/meaning";
 import { FocusPanel } from "../_components/dashboard/focus-panel";
 import { PracticeChooser } from "../_components/practice/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
 import { DifficultyControl } from "../_components/session/difficulty";
 import { PracticePreferences } from "../_components/session/preferences";
-import { NextActionSection } from "../_components/next/next-action-section";
 import { CourseProgress } from "../_components/session/course-progress";
 import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
@@ -29,7 +28,6 @@ import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
-import { coursePhotos } from "@/lib/config/photos";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
@@ -119,60 +117,48 @@ export default async function PracticePage({
    */
   const empty = items.length === 0;
   const [leadFirst, leadRest] = leadParts(t.lead);
-  // The course's own place, never another course's (`config/photos.ts`).
-  const photo = coursePhotos(data.course.id).practice;
 
   return (
-    <>
-      {/*
-        THE START IS THE FIRST SCREEN: one place, the page's name, one line
-        and the button that starts a sitting.
-
-        It was under the header, a streak line, a seventeen-tile form and two
-        rows of options; then it was the last thing in a card that held all of
-        them. Now the button stands alone on the picture (`shared/scene.tsx`),
-        and what tailors a sitting — practise or test, how, how hard — is the
-        first thing under it, for the learner who wants to change it.
-      */}
-      <Scene
-        light={photo.light}
-        dark={photo.dark}
-        photos={dict.photos}
-        creditHref={`${href(locale, "impressum")}#photos`}
-        kicker={<StreakLine t={dict.streak} locale={locale} />}
-        title={t.title}
-        // The subject of a scoped sitting, named: a drill that has silently
-        // been narrowed is worse than one that has not.
-        lead={scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}
-        position={photo.position}
-      >
-        {/* The questions are on the session screen, not on this page — see
-            `session/frame.tsx`. This is the button the chooser configures. */}
-        {empty ? (
-          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
-        ) : (
-          <StartCard
-            scope={scope}
-            mode={mode}
-            flow={flow}
-            t={t}
-            sessionT={dict.session}
-            locale={locale}
-            ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
-            quiet={showPath}
-            lean={startLean(courseLean(data))}
-          />
-        )}
-      </Scene>
-
     <Shell>
+      {/*
+        THE START IS THE FIRST SCREEN: the page's name, one line, one filled
+        button and the line that says what the round holds.
+
+        It was a photograph as tall as the phone with the words at its foot
+        and the button outlined on the picture, then the next step's card
+        with a second filled button for the lesson the path list below
+        offers again (owner, from a phone, 2026-12-16; the same pattern was
+        taken off «Mein Bereich»). What tailors a round is folded under it.
+      */}
+      <section className="border-b border-border-subtle pb-10 pt-8 sm:pb-12 sm:pt-12" data-practice-start>
+        <StreakLine t={dict.streak} locale={locale} />
+        <h1 className="headline mt-3 text-title">{t.title}</h1>
+        {/* The subject of a scoped sitting, named: a drill that has silently
+            been narrowed is worse than one that has not. */}
+        <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}</p>
+        <div className="mt-6">
+          {/* The questions are on the session screen, not on this page — see
+              `session/frame.tsx`. This is the button the chooser configures. */}
+          {empty ? (
+            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
+          ) : (
+            <StartCard
+              scope={scope}
+              mode={mode}
+              flow={flow}
+              t={t}
+              sessionT={dict.session}
+              locale={locale}
+              ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
+              lean={startLean(courseLean(data))}
+            />
+          )}
+        </div>
+      </section>
+
       <div className="pb-2">
-        {/* The one next action (L01): the same card, from the same selector, as Home. */}
-        {showPath && (
-          <div className="border-b border-border-subtle py-10">
-            <NextActionSection locale={locale} />
-          </div>
-        )}
+        {/* The path, its next lesson first: the one next action (L01) lives
+            there on this page, so it is not a second card above it. */}
         {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
         {/* EVERYTHING THAT TAILORS A ROUND, behind one closed row. It was
             the first thing under the path, open: a search, three rows of
@@ -394,6 +380,5 @@ export default async function PracticePage({
         </Link>
       </nav>
     </Shell>
-    </>
   );
 }

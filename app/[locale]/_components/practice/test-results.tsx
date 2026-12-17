@@ -1,12 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { useDisplay } from "../course/use-display";
 import { TEST_MINUTES } from "@/lib/domain/practice/mode";
-import { answerOf, explainingTopic, Trace } from "../exercises/chrome";
-import { Explanation } from "../exercises/explanation";
+import { AnswerReview, type Given } from "../exercises/answer-review";
 import { useExerciseWords } from "../exercises/words";
 import { CloseLink } from "../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
@@ -14,7 +11,6 @@ import Link from "next/link";
 import { NextSituationMark } from "../situations/next-situation";
 import type { SituationKit } from "../situations/situation-kit";
 import { useNextSituation } from "../situations/use-situations";
-import type { Given } from "./use-test-run";
 
 /**
  * Before it starts: what is coming, and whether to put a clock on it.
@@ -57,18 +53,12 @@ export function Before({ total, t, onStart }: { total: number; t: Dictionary["pr
 }
 
 /**
- * Afterwards: the count, then every question again.
+ * Afterwards: the count, then every question again (`AnswerReview`).
  *
  * THE LIST IS THE PRODUCT AND THE NUMBER IS THE HEADLINE. A test that reports
  * "13 of 20" and stops has told somebody they have a problem and not what it
  * is; this is the only screen in the product where a learner is looking at
- * seven specific mistakes at once and is motivated to read about them. So each
- * row carries what they chose, what the pack says, the topic's own rule line,
- * and the link to the page — the same explanation the drill gives after one
- * question, given for all of them at once.
- *
- * WRONG ONES FIRST. Not the order they were asked: nobody scrolls past
- * thirteen correct answers to reach the four that matter.
+ * seven specific mistakes at once and is motivated to read about them.
  */
 export function Results({
   given,
@@ -86,17 +76,11 @@ export function Results({
   /** What the hand-over to a situation is read from. */
   kit: SituationKit;
 }) {
-  const display = useDisplay();
-  const { t, grammarT } = useExerciseWords();
+  const { t } = useExerciseWords();
   // A test measures; the step after it is to go and meet a situation. Only
   // with none left to offer is the next step the test again.
   const onward = useNextSituation(kit);
   const right = given.filter((g) => g.outcome === "right").length;
-
-  const ordered = useMemo(
-    () => [...given].sort((a, b) => rank(a.outcome) - rank(b.outcome)),
-    [given],
-  );
 
   return (
     <Ending
@@ -126,61 +110,9 @@ export function Results({
         </button>
       )}
       <EndingPart title={t.testResultsTitle}>
-      <ul className="mt-3 flex flex-col gap-6">
-        {ordered.map(({ item, outcome, chose }) => {
-          const topicId = explainingTopic(item);
-          const topic = topicId ? grammarT.topics[topicId as keyof typeof grammarT.topics] : undefined;
-
-          return (
-            <li
-              key={item.id}
-              className={`border-l-2 pl-4 ${outcome === "right" ? "border-border-subtle" : "border-accent"}`}
-            >
-              <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">
-                {outcome === "right" ? t.right : outcome === "skipped" ? t.testUnanswered : t.wrong}
-              </p>
-
-              {/* What they chose, only when it was not the answer. Printing
-                  "you chose X, the answer is X" on a correct row is noise on
-                  the rows nobody needs to read. */}
-              {outcome === "wrong" && chose && (
-                <p className="mt-1 text-base text-fg-secondary">
-                  <span className="text-fg-muted">{t.testYourAnswer}: </span>
-                  <span lang={display.tag} dir={display.dir} className="line-through">
-                    {chose}
-                  </span>
-                </p>
-              )}
-
-              <p className="mt-1 text-base text-fg-primary">
-                <span className="text-fg-muted">{t.testCorrectAnswer}: </span>
-                <span lang={display.tag} dir={display.dir} className="font-heading font-semibold tracking-display">
-                  {answerOf(item)}
-                </span>
-              </p>
-
-              {topic && (
-                <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">
-                  <span className="text-fg-muted">{topic.title} — </span>
-                  {topic.rule}
-                </p>
-              )}
-
-              <Trace item={item} compact />
-              {/* The full explanation, folded: this list can be twenty rows,
-                  and the rule line above is the summary. The page promises
-                  "alle Antworten mit Erklärung"; a link was not that. */}
-              <Explanation item={item} compact />
-            </li>
-          );
-        })}
-      </ul>
-
+        <AnswerReview given={given} />
       </EndingPart>
     </Ending>
   );
 }
 
-function rank(outcome: Given["outcome"]): number {
-  return outcome === "wrong" ? 0 : outcome === "skipped" ? 1 : 2;
-}

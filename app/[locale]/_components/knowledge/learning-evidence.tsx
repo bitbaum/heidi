@@ -133,14 +133,17 @@ export function LearningEvidence({
                         })
                       : fill(tr.thin, { right: String(trend.total.right), asked: String(trend.total.asked) })}
                   </p>
-                  <details className="mt-1 min-w-0">
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-fg-secondary">{fill(tr.sessions, { n: String(trend.sessions.length) })}</summary>
-                    <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm tabular-nums text-fg-secondary">
-                      {trend.sessions.map((s) => (
-                        <li key={s.day}>{fill(tr.session, { date: day(s.day), right: String(s.right), asked: String(s.asked) })}</li>
-                      ))}
-                    </ul>
-                  </details>
+                  {/* One session is the line above again: a fold that opens on it is a tap for nothing. */}
+                  {trend.sessions.length > 1 && (
+                    <details className="mt-1 min-w-0">
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-fg-secondary">{fill(tr.sessions, { n: String(trend.sessions.length) })}</summary>
+                      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm tabular-nums text-fg-secondary">
+                        {trend.sessions.map((s) => (
+                          <li key={s.day}>{fill(tr.session, { date: day(s.day), right: String(s.right), asked: String(s.asked) })}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                   <SessionLink locale={locale} scope={go.scope} mode={go.mode} className={LINK}>
                     {tr.practise} <span aria-hidden="true">→</span>
                   </SessionLink>

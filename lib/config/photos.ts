@@ -426,8 +426,6 @@ type CoursePhotos = {
   scenes?: Readonly<Record<string, ScenePhotos>>;
   /** The situations page: the place the course is spoken in. */
   situations: ScenePhotos;
-  /** The practice page. */
-  practice: ScenePhotos;
 };
 
 /*
@@ -448,8 +446,6 @@ const ZURICH_COURTYARD: ScenePhotos = { light: "courtyardDay", dark: "courtyardD
  * outside view of the Stadthaus on Commons was better than this hall.
  */
 const ZURICH_TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallDay", position: "50% 50%" };
-/** The station everybody in these scenes passes through: its hall at eye level by day, and against the light in the dark theme. */
-const ZURICH_STATION: ScenePhotos = { light: "stationDay", dark: "stationDim", position: "70% 50%" };
 
 const ZURICH: CoursePhotos = {
   place: ZURICH_CITY,
@@ -473,8 +469,9 @@ const ZURICH: CoursePhotos = {
      */
     tram: { light: "tramEvening", dark: "tramEvening", position: "38% 50%", night: true },
     municipality: ZURICH_TOWN_HALL,
-    // The station is what the first question of the scene asks for.
-    "asking-the-way": ZURICH_STATION,
+    // The station is what the first question of the scene asks for: its hall
+    // at eye level by day, and against the light in the dark theme.
+    "asking-the-way": { light: "stationDay", dark: "stationDim", position: "70% 50%" },
     // The Seebad Utoquai in evening light: a Badi, in the place a Zurich summer is spent.
     badi: { light: "badiDay", dark: "badiDay", position: "50% 60%" },
     bakery: { light: "bakeryDay", dark: "bakeryDay", position: "30% 50%" },
@@ -493,7 +490,6 @@ const ZURICH: CoursePhotos = {
   },
   // The guild houses on the Limmat, by day and lit at night: the city it is spoken in.
   situations: { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" },
-  practice: ZURICH_STATION,
 };
 
 /**
@@ -504,7 +500,6 @@ const ZURICH: CoursePhotos = {
 const SWITZERLAND: CoursePhotos = {
   place: { light: "silsDay", dark: "silsDusk", position: "50% 50%" },
   situations: { light: "aletschDay", dark: "alpsNight", position: "50% 50%" },
-  practice: { light: "lauterbrunnenDay", dark: "alpsStars", position: "50% 50%" },
 };
 
 /** By course id (`lib/course/registry.ts`). A course not named here opens on `SWITZERLAND`. */

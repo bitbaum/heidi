@@ -22,7 +22,9 @@ import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
-const FILLED = "inline-flex min-h-11 shrink-0 items-center rounded-control bg-action px-4 text-sm font-semibold text-on-action hover:opacity-90";
+// The next lesson's button: the strongest outline, not a second filled button
+// under the page's own (the round's start on /practice is that one).
+const NEXT = "inline-flex min-h-11 shrink-0 items-center rounded-control border-2 border-fg-primary px-4 text-sm font-semibold text-fg-primary hover:bg-surface-raised";
 const OUTLINED = "inline-flex min-h-11 shrink-0 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
 const CHEVRON = "M2 4.5 6 8.5 10 4.5";
 
@@ -37,10 +39,11 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * lesson, which itself walks through warm-up, reading, practice and test
  * (`lessons/lesson.ts`) — so the practice format needs no select of its own.
  *
- * The next lesson is the one row with a filled button, and the only one that
+ * The next lesson is the one row with a strong button, and the only one that
  * unfolds «More for this lesson» (why it follows, examples, role-play,
- * practising with someone, skip). The next step as a card is the section
- * above this list (`NextActionSection`, L01); the list does not repeat it.
+ * practising with someone, skip). It is not filled: on /practice the one
+ * filled button is the round's start above the list, and the list is where
+ * the next lesson is (L01), not a card repeating it.
  * Choosing another path or a focus is one closed row at the foot: changed
  * once, not read on every visit.
  *
@@ -133,7 +136,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           const resuming = isNext && next?.reason === "resume";
           const label = isNext ? (resuming ? lt.resume : lt.start) : done ? lt.again : lt.open;
           const status = isNext ? lt.next : passed ? lt.passed : done ? lt.done : fill(lt.lesson, { n: String(index + 1) });
-          const button = isNext ? FILLED : OUTLINED;
+          const button = isNext ? NEXT : OUTLINED;
           return (
             <li key={id} className="py-4" data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
               <div className={`flex min-w-0 items-start gap-3 ${skipped ? "opacity-60" : ""}`}>

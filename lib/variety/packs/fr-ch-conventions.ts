@@ -27,7 +27,8 @@ import type { VarietyRule, WrittenConventions } from "../pack.ts";
  * - «à tout à l'heure» with a Swiss sense: Wiktionnaire gives only the
  *   general one («see you a little later»). Taught in that sense only.
  * - Quotation marks and letter formulas in Swiss French: the Chancellery's
- *   French instructions opened here do not rule on them. Left out.
+ *   French instructions opened here do not rule on them. Left out (its rule
+ *   on a title's capital in a letter's greeting is in, `fr-capital-titles`).
  * - The apostrophe in prices on shelves and receipts (1'250.–): everyday, but
  *   the only source opened is the Chancellery's, which says it is not
  *   admitted in official texts. So it is a convention for official writing,
@@ -65,7 +66,7 @@ export const FR_CH_SOURCES: Record<FrChSourceId, { title: string; url: string; e
   },
 };
 
-export type FrChTopic = "numbers" | "money" | "time";
+export type FrChTopic = "numbers" | "money" | "time" | "spelling" | "letters";
 
 export type FrChConvention = {
   id: string;
@@ -138,6 +139,70 @@ export const FR_CH_CONVENTIONS: readonly FrChConvention[] = [
     source: "chf-instructions",
     at: "ch. 2, Unités de temps",
     quote: "Les termes qui désignent des unités de temps (heure, minute, seconde) ne s'abrègent pas. On abrège toutefois le mot « heure » en « h » lorsqu'il est placé entre deux chiffres.",
+  },
+  // Added 2026-12-17 from the same instructions (ch. 2–5 and the annex), so the
+  // writing path has questions beyond three: each right form is the
+  // instructions' own example, each wrong one the same letters written the way
+  // the rule beside it excludes.
+  {
+    id: "fr-unit-space",
+    topic: "numbers",
+    rule: "A number and the unit, sign or abbreviation after it are separated by a non-breaking space: 12 h 30, 3 %, 10 kg.",
+    right: ["12 h 30", "3 %", "10 kg"],
+    wrong: ["12h30", "3%", "10kg"],
+    source: "chf-instructions",
+    at: "ch. 5, Espaces insécables",
+    quote: "On utilise des espaces insécables pour séparer les nombres des termes ou des abréviations qui les suivent ou les précèdent.",
+  },
+  {
+    id: "fr-million",
+    topic: "numbers",
+    rule: "«million» and «milliard» are written out: the abbreviations «mio.» and «mia.» are not admitted in official texts.",
+    right: ["33 millions", "4,16 millions de francs"],
+    wrong: ["33 mio.", "4,16 mio. de francs"],
+    source: "chf-instructions",
+    at: "ch. 2, Million, milliard",
+    quote: "Les abréviations « mio. » pour « million » et « mia. » pour « milliard » ne sont pas admises.",
+  },
+  {
+    id: "fr-capital-accents",
+    topic: "spelling",
+    rule: "A capital keeps its accent (and «Ç» its cedilla): le Conseil des États. Initialisms do not: CE.",
+    right: ["le Conseil des États"],
+    wrong: ["le Conseil des Etats"],
+    source: "chf-instructions",
+    at: "ch. 3, Accents",
+    quote: "Les lettres accentuées conservent l'accent si elles sont en majuscules (de même que le « ç » conserve la cédille). La règle ne s'applique pas aux sigles et acronymes.",
+  },
+  {
+    id: "fr-capital-authorities",
+    topic: "spelling",
+    rule: "An authority takes a capital only under its full official name: le Conseil fédéral, but «le département concerné», «le gouvernement».",
+    right: ["Le département concerné en informera les cantons.", "Le gouvernement estime qu'une nouvelle analyse est nécessaire."],
+    wrong: ["Le Département concerné en informera les cantons.", "Le Gouvernement estime qu'une nouvelle analyse est nécessaire."],
+    source: "chf-instructions",
+    at: "ch. 3, Autorités, unités administratives et autres organismes",
+    quote: "La dénomination des autorités, d'unités administratives, d'organisations et de tout autre organisme ne commence par une majuscule que lorsque l'on emploie la dénomination officielle complète de l'organisme en question.",
+  },
+  {
+    id: "fr-capital-titles",
+    topic: "letters",
+    rule: "A person's title takes no capital, except where courtesy asks for one, as in the forms of address and greeting of a letter.",
+    right: ["Le président de la Confédération prononcera un discours à Genève."],
+    wrong: ["Le Président de la Confédération prononcera un discours à Genève."],
+    source: "chf-instructions",
+    at: "ch. 3, Personnes",
+    quote: "Les titres de personnes ne prennent pas de majuscule, sauf dans les cas où la courtoisie ou le besoin de solennité l'exige, notamment dans les appels et les formules de salutations.",
+  },
+  {
+    id: "fr-capital-texts",
+    topic: "spelling",
+    rule: "The title of an official text takes no capital, except the Constitution and international agreements under their full title: le code civil, la loi sur les forêts.",
+    right: ["le code civil", "la Constitution"],
+    wrong: ["le Code civil", "la constitution"],
+    source: "chf-instructions",
+    at: "ch. 3, Textes officiels",
+    quote: "Les titres des textes officiels ne prennent pas de majuscule, à l'exception de la Constitution et des accords internationaux cités sous leur forme complète.",
   },
 ];
 

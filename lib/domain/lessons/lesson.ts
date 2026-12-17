@@ -40,6 +40,12 @@ export const LESSON = {
   minTest: 5,
   /** The share right that passes. */
   passAt: 0.8,
+  /**
+   * Test questions of one kind, at most, while the pool has other kinds.
+   * A care lesson's test drew three clock times out of six (walked
+   * 2026-12-16): a test of one trick, not of the lesson.
+   */
+  sameKind: 2,
 } as const;
 
 /** `rest`: the pool's other questions, for a lesson that practises in place (no situation run). */
@@ -55,19 +61,21 @@ export type LessonDraw = { warmup: PracticeItem[]; test: PracticeItem[]; rest: P
 export function drawLesson(pool: readonly PracticeItem[], random: Random, before: readonly PracticeItem[] = []): LessonDraw {
   const mixed = permutation(pool.length, random).map((i) => pool[i]!);
   const seen = new Set<string>();
-  const take = (from: readonly PracticeItem[], n: number) => {
+  const take = (from: readonly PracticeItem[], n: number, fits: (item: PracticeItem, out: readonly PracticeItem[]) => boolean = () => true) => {
     const out: PracticeItem[] = [];
     for (const item of from) {
       if (out.length >= n) break;
       const subject = subjectOf(item);
-      if (seen.has(subject)) continue;
+      if (seen.has(subject) || !fits(item, out)) continue;
       seen.add(subject);
       out.push(item);
     }
     return out;
   };
   // The test first: it is the one that must be big enough to mean something.
-  const test = take(mixed, LESSON.test);
+  // Varied where the pool allows, then topped up from whatever is left.
+  const varied = take(mixed, LESSON.test, (item, out) => out.filter((o) => o.kind === item.kind).length < LESSON.sameKind);
+  const test = [...varied, ...take(mixed, LESSON.test - varied.length)];
   const fresh = take(mixed, LESSON.warmup);
   const back = before.length > 0 ? take(permutation(before.length, random).map((i) => before[i]!), LESSON.review) : [];
   const rest = take(mixed, mixed.length);

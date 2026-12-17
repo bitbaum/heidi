@@ -1094,6 +1094,8 @@ export const fr: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Pratique",
+    practiceBody: "La difficulté, la longueur d’une série et la façon dont Heidi corrige dans la conversation. Cela vaut pour la prochaine série et la prochaine conversation.",
     learningMoved: "Ta façon d’apprendre (ton allemand, ton objectif hebdomadaire, tes situations, la difficulté) se règle dans ton profil.",
     remindersMoved: "Les rappels par e-mail s’activent et se désactivent dans ton profil.",
     appearanceTitle: "Apparence",
@@ -2454,6 +2456,11 @@ export const fr: Dictionary = {
       harder: "Un cran plus difficile",
       applied: "Réglé",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Tu as déjà configuré ton profil pour {course} : pourquoi tu apprends, ce qui t’intéresse, ton travail et ton objectif.",
+      button: "Reprendre ici",
+    },
     summary: {
       title: "Tout est prêt !",
       titleNamed: "Tout est prêt, {name} !",
@@ -3418,21 +3425,27 @@ export const fr: Dictionary = {
     again: "Refaire le test",
     next: "Leçon suivante : {title}",
     pathDone: "C’était la dernière leçon de ce parcours.",
-    noTest: "Pour l’instant, cette leçon a trop peu de questions justes pour un test : tu la termines en t’exerçant sur la situation.",
+    noTest: "Pour l’instant, cette leçon a trop peu de questions pour un vrai test : tu la termines en t’exerçant sur la situation.",
     complete: "Marquer comme fait",
     testOut: "Tu connais déjà ? Fais le test",
     passedMark: "Réussi",
     start: "Commencer la leçon",
     skipWarmup: "Passer",
+    failedRead: "{score} sur {total}. Il en faut {pass} : relis la leçon, puis repasse le test.",
+    readAgain: "Relire",
+    reviewTitle: "Tes réponses, avec l’explication",
   },
   writing: {
-    readLead: "Comment on l’écrit ici, comment on l’écrit ailleurs, et la source dans ses propres mots.",
+    readLead: "Comment on l’écrit ici, l’autre façon de l’écrire, et la source dans ses propres mots.",
     title: "Écrire à la suisse",
     lead: "Comment la Suisse écrit l’allemand standard : ss au lieu du « s dur », « », 14.30 Uhr et les mots suisses. Ce qu’attendent les lettres, les e-mails et la partie écrite du test fide. Chaque règle cite sa source.",
     swiss: "En Suisse",
     other: "Ailleurs",
     source: "Source",
     open: "Ouvrir la leçon",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Maintenant quelques questions : comment l’écrit-on ici ?",
+    noTest: "Pour l’instant, cette leçon a trop peu de questions pour un vrai test : tu la termines en répondant à celles-ci.",
     lessons: {
       "writing-forms": "ss, nombres, francs, heures, dates et lettres",
       "writing-transport": "Les mots de la route et du train",
@@ -4489,7 +4502,7 @@ export const fr: Dictionary = {
         lead: "Qui arrive aux urgences a peur et parle la langue de chez soi. Qui est au guichet a une minute.",
       },
       employers: {
-        title: "Employeurs aux équipes internationales",
+        title: "Dans une équipe internationale",
         lead: "La réunion se tient en anglais. Dès qu’elle devient informelle, elle bascule en dialecte, et c’est dans l’informel que l’on décide.",
       },
       schools: {
@@ -4497,7 +4510,7 @@ export const fr: Dictionary = {
         lead: "Dans le canton de Zurich, le jardin d’enfants se fait en dialecte. Les parents rencontrent l’école à quatre portes : la sortie, la réunion de parents, le téléphone et la place de jeux.",
       },
       relocation: {
-        title: "Services de relocation pour professionnels",
+        title: "Nouveau ici : les premières semaines",
         lead: "Les premières semaines, on rencontre la Suisse à des portes qu’aucun cours ne travaille : la visite d’appartement, l’état des lieux, la caisse maladie, la recherche d’un médecin de famille.",
       },
     },

@@ -8,8 +8,9 @@ import { NextActionCard } from "./next-action-card";
 import { courseLean, startLean } from "@/lib/course/lean";
 
 /**
- * THE ONE NEXT ACTION (L01), gathered on the server for Home and Practice:
+ * THE ONE NEXT ACTION (L01), gathered on the server for Home and Progress:
  * the same props on both, so the card cannot name different steps there.
+ * /practice draws no card: its next lesson is the path list's (same plan).
  * What the learner has done is read in the browser (`next-action-card.tsx`).
  */
 export async function NextActionSection({ locale }: { locale: Locale }) {

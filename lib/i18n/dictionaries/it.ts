@@ -1094,6 +1094,8 @@ export const it: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Esercizio",
+    practiceBody: "Quanto è difficile, quanto dura una serie e come Heidi corregge nella conversazione. Vale per la prossima serie e la prossima conversazione.",
     learningMoved: "Come impari (il tuo tedesco, l’obiettivo settimanale, le situazioni, la difficoltà) si imposta nel tuo profilo.",
     remindersMoved: "I promemoria per e-mail si attivano e disattivano nel tuo profilo.",
     appearanceTitle: "Aspetto",
@@ -2454,6 +2456,11 @@ export const it: Dictionary = {
       harder: "Un gradino più difficile",
       applied: "Impostato",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Hai già impostato il tuo profilo per {course}: perché impari, cosa ti interessa, il tuo lavoro e il tuo obiettivo.",
+      button: "Riprendilo qui",
+    },
     summary: {
       title: "Tutto pronto!",
       titleNamed: "Tutto pronto, {name}!",
@@ -3424,6 +3431,9 @@ export const it: Dictionary = {
     passedMark: "Superato",
     start: "Inizia la lezione",
     skipWarmup: "Salta",
+    failedRead: "{score} su {total}. Ne servono {pass}: rileggi la lezione, poi ripeti il test.",
+    readAgain: "Rileggi",
+    reviewTitle: "Le tue risposte, con la spiegazione",
   },
   writing: {
     readLead: "Come si scrive qui, come si scrive altrove, e la fonte con le sue parole.",
@@ -3433,6 +3443,9 @@ export const it: Dictionary = {
     other: "Altrove",
     source: "Fonte",
     open: "Apri la lezione",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Ora qualche domanda: come si scrive qui?",
+    noTest: "Questa lezione non ha ancora abbastanza domande per un vero test. Rispondendo a queste la completi.",
     lessons: {
       "writing-forms": "ss, numeri, franchi, orari, date e lettere",
       "writing-transport": "Le parole della strada e del treno",
@@ -4489,7 +4502,7 @@ export const it: Dictionary = {
         lead: "Chi arriva al pronto soccorso ha paura e parla la lingua di casa. Chi è allo sportello ha un minuto.",
       },
       employers: {
-        title: "Datori di lavoro con team internazionali",
+        title: "In un team internazionale",
         lead: "La riunione si tiene in inglese. Appena diventa informale passa al dialetto, ed è nell’informale che si decide.",
       },
       schools: {
@@ -4497,7 +4510,7 @@ export const it: Dictionary = {
         lead: "Nel canton Zurigo la scuola dell’infanzia si svolge in dialetto. I genitori incontrano la scuola a quattro porte: all’uscita, alla serata dei genitori, al telefono e al parco giochi.",
       },
       relocation: {
-        title: "Servizi di relocation per professionisti",
+        title: "Appena arrivati: le prime settimane",
         lead: "Nelle prime settimane si incontra la Svizzera a porte che nessun corso allena: la visita dell’appartamento, la consegna, la cassa malati, la ricerca di un medico di famiglia.",
       },
     },

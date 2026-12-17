@@ -30,7 +30,7 @@ const TAKE_ROUTE = "../../app/api/speaking/take/route.ts";
 
 test("the route judges through judgeTake, with the request it was sent", () => {
   const route = read(TAKE_ROUTE);
-  assert.match(route, /readTakeRequest\(body, SCENES\)/, "the take route does not read the request");
+  assert.match(route, /readTakeRequest\(body, courseData\(routeCourse\(request\)\.id\)\.scenes\)/, "the take route does not read the request");
   // Through the franc meter (`spend/gate.ts`), which hands the judgement the tier it is served on.
   // The reader's own key reaches the judgement only while it is inside their own limit (`spend/own-key.ts`).
   assert.match(route, /await metered\([^\n]*"speaking", \(served, own\) =>\s*judgeTake\(\{ \.\.\.take, byok: own \}, \{\s*pass: served,/, "the take route does not judge the take");

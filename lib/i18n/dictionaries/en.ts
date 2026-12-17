@@ -1093,6 +1093,8 @@ export const en: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Practice",
+    practiceBody: "How hard, how long a round is and how Heidi corrects you in a conversation. It applies to the next round and the next conversation.",
     learningMoved: "How you learn (your German, your weekly goal, your situations, the difficulty) is set in your profile.",
     remindersMoved: "Email reminders are switched on and off in your profile.",
     appearanceTitle: "Appearance",
@@ -2454,6 +2456,11 @@ export const en: Dictionary = {
       harder: "One step harder",
       applied: "Set",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "You have already set up your profile for {course}: what you learn for, what interests you, your work and your goal.",
+      button: "Use it here",
+    },
     summary: {
       title: "You are all set!",
       titleNamed: "You are all set, {name}!",
@@ -3426,6 +3433,9 @@ export const en: Dictionary = {
     passedMark: "Passed",
     start: "Start the lesson",
     skipWarmup: "Skip",
+    failedRead: "{score} of {total}. {pass} pass: read the lesson again, then retake the test.",
+    readAgain: "Read it again",
+    reviewTitle: "Your answers, explained",
   },
   writing: {
     readLead: "How it is written here, the other way it is written, and the source in its own words.",
@@ -3435,6 +3445,9 @@ export const en: Dictionary = {
     other: "Elsewhere",
     source: "Source",
     open: "Open the lesson",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Now a few questions: how is it written here?",
+    noTest: "This lesson has too few fair questions for a test yet. Answering these completes it.",
     lessons: {
       "writing-forms": "ss, numbers, francs, times, dates and letters",
       "writing-transport": "Words on the road and on the train",
@@ -4491,7 +4504,7 @@ export const en: Dictionary = {
         lead: "Whoever comes into the emergency department is frightened and speaks the language of home. Whoever is at the desk has a minute.",
       },
       employers: {
-        title: "Employers with international teams",
+        title: "In an international team",
         lead: "The meeting runs in English. As soon as it turns informal it slides into dialect, and informal is the moment decisions are made.",
       },
       schools: {
@@ -4499,7 +4512,7 @@ export const en: Dictionary = {
         lead: "Kindergarten in the canton of Zurich is held in dialect. Parents meet the school at four doors: pickup, the parents’ evening, the phone and the playground.",
       },
       relocation: {
-        title: "Relocation services for professionals",
+        title: "New here: the first weeks",
         lead: "In the first weeks people meet Switzerland at doors no course practises: the apartment viewing, the handover, the health insurer, the search for a family doctor.",
       },
     },

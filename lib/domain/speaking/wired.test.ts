@@ -180,7 +180,7 @@ test("a task reaches the model by its id, and its text never arrives from the br
   const route = read(TAKE_ROUTE);
   assert.match(piece("use-take.ts"), /task: task\.id/, "the take request does not say which task it answered");
   assert.match(route, /sayTasks\(scenes\)\.find\(\(t\) => t\.id === task\)/, "the route does not look the task up in the packs");
-  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, SCENES\)/, "the route does not hand the packs' scenes to the reader");
+  assert.match(read("../../../app/api/speaking/take/route.ts"), /readTakeRequest\(body, courseData\(routeCourse\(request\)\.id\)\.scenes\)/, "the route does not hand the packs' scenes to the reader");
   assert.doesNotMatch(route, /body[^\n]*points|points\?: unknown|meaning\?: unknown/, "content points must not be read from the request");
 });
 
@@ -219,7 +219,9 @@ test("the model line never puts a machine voice over a dialect sentence, and lab
   assert.doesNotMatch(line, /speak\(task\.model\)/, "the target line must not be synthesised: the pack says there is no voice for it");
   assert.match(line, /speech\.speak\(task\.meaning\)/, "the bridge line cannot be heard");
   assert.match(line, /t\.modelMachine/, "the machine voice is not labelled as one");
-  assert.match(line, /!DISPLAY\.capabilities\.tts && [^\n]*t\.modelNoVoice/, "the missing voice is not said, or is said regardless of the pack");
+  // The request's course decides (`useDisplay()`), never the deployment's default.
+  assert.match(line, /const display = useDisplay\(\)/, "the model line does not read the request's course");
+  assert.match(line, /!display\.capabilities\.tts && [^\n]*t\.modelNoVoice/, "the missing voice is not said, or is said regardless of the pack");
 });
 
 test("nothing on the practice surface is a score", () => {

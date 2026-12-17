@@ -78,7 +78,7 @@ test("every photo's width and height are its file's own, which next/image lays o
 /** Every picture a course's pages can open with. */
 function openersOf(course: string): Set<PhotoId> {
   const photos = coursePhotos(course);
-  const places = [photos.place, photos.situations, photos.practice, ...Object.values(photos.domains ?? {}), ...Object.values(photos.scenes ?? {})];
+  const places = [photos.place, photos.situations, ...Object.values(photos.domains ?? {}), ...Object.values(photos.scenes ?? {})];
   return new Set(places.flatMap((place) => [place.light, place.dark]));
 }
 
@@ -110,9 +110,7 @@ test("the deployment's own course opens where it always has", () => {
     assert.deepEqual([photo.light, photo.dark, photo.position], [light, dark, position], scene);
   }
   assert.equal(scenePhotos("tram", "everyday", own).night, true);
-  const { practice, situations } = coursePhotos(own);
-  assert.deepEqual(practice, { light: "stationDay", dark: "stationDim", position: "70% 50%" });
-  assert.deepEqual(situations, { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" });
+  assert.deepEqual(coursePhotos(own).situations, { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" });
 });
 
 test("no other course opens on the deployment's own course's places, and one with no pictures opens on Switzerland's", () => {

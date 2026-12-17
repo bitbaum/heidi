@@ -1110,6 +1110,8 @@ export const rm: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Exercitar",
+    practiceBody: "Quant grev, quant lunga ch’ina runda è e co che Heidi curregia en il discurs. Quai vala per la proxima runda e il proxim discurs.",
     learningMoved: "Co che ti emprendas (tes tudestg, tia finamira da l’emna, tias situaziuns, la difficultad) reglas ti en tes profil.",
     remindersMoved: "Las regurdientschas per e-mail activeschas e deactiveschas ti en tes profil.",
     appearanceTitle: "Apparientscha",
@@ -2470,6 +2472,11 @@ export const rm: Dictionary = {
       harder: "In stgalim pli difficil",
       applied: "Reglà",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Ti has gia endrizzà tes profil per {course}: per tge che ti emprendas, tge che t’interessescha, tia lavur e tia finamira.",
+      button: "Surpigliar qua",
+    },
     summary: {
       title: "Tut è pront!",
       titleNamed: "Tut è pront, {name}!",
@@ -3440,6 +3447,9 @@ export const rm: Dictionary = {
     passedMark: "Reussì",
     start: "Cumenzar la lecziun",
     skipWarmup: "Sursiglir",
+    failedRead: "{score} da {total}. I dovra {pass}: legia anc ina giada la lecziun e fa lura il test da nov.",
+    readAgain: "Leger anc ina giada",
+    reviewTitle: "Tias respostas, cun l’explicaziun",
   },
   writing: {
     readLead: "Co ch’ins scriva quai qua, co ch’i stat autrò, e la funtauna cun ses agens pleds.",
@@ -3449,6 +3459,9 @@ export const rm: Dictionary = {
     other: "Autrò",
     source: "Funtauna",
     open: "Avrir la lecziun",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Ussa in pèr dumondas: co vegn quai scrit qua?",
+    noTest: "Questa lecziun ha anc memia paucas dumondas per in test. Sche ti respundas a questas, è ella terminada.",
     lessons: {
       "writing-forms": "ss, dumbers, francs, uras, datas e brevs",
       "writing-transport": "Pleds sin via e en il tren",
@@ -4505,7 +4518,7 @@ export const rm: Dictionary = {
         lead: "Tgi che arriva en las urgenzas ha tema e discurra la lingua da chasa. Tgi ch’è al spurtegl ha ina minuta.",
       },
       employers: {
-        title: "Patruns cun teams internaziunals",
+        title: "En in team internaziunal",
         lead: "La sesida decurra per englais. Uschespert ch’ella daventa informala, mida ella en dialect, e l’informal è il mument da decider.",
       },
       schools: {
@@ -4513,7 +4526,7 @@ export const rm: Dictionary = {
         lead: "En il chantun Turitg vegn la scolina tegnida en dialect. Ils geniturs inscuntran la scola a quatter portas: tar il prender, a la saira da geniturs, al telefon ed a la plazza da gieu.",
       },
       relocation: {
-        title: "Servetschs da relocation per spezialists",
+        title: "Nov qua: las emprimas emnas",
         lead: "En las emprimas emnas inscuntra ins la Svizra a portas che nagin curs na exercitescha: la visita da l’abitaziun, la surdada, la cassa da malsauns, la tschertga d’ina media da chasa.",
       },
     },
