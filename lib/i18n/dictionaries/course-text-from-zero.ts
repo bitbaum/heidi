@@ -6,8 +6,6 @@ import { LOCALES, type Locale } from "../locales.ts";
  * differently from the Zurich course, whatever the language (Swiss French,
  * Swiss Italian, Romansh):
  *
- *   - the meaning under a heard line is English, not German («In German»
- *     stood over «Hi, you must be Ana!»);
  *   - saying a line aloud has no mark, and the reason given was dialect's;
  *   - recognition writes the language spoken, not Standard German;
  *   - the landing page names the course, not Swiss German (the footer's
@@ -21,7 +19,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
     home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word" },
     situationRun: {
-      follow: { german: "In English" },
       turn: {
         speakNote: "You then hear yourself and see the line {varietyIn}. There is no mark.",
         understoodNote: "Sends this one recording to be written down; it is not kept.",
@@ -31,7 +28,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   de: {
     home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort" },
     situationRun: {
-      follow: { german: "Auf Englisch" },
       turn: {
         speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht.",
         understoodNote: "Schickt diese eine Aufnahme zum Mitschreiben; gespeichert wird sie nicht.",
@@ -41,7 +37,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   gsw: {
     home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort" },
     situationRun: {
-      follow: { german: "Uf Änglisch" },
       turn: {
         speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz {varietyIn}. E Note gits nöd.",
         understoodNote: "Schickt die eint Uufnahm zum Mitschriibe; gspeicheret wird si nöd.",
@@ -51,7 +46,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   it: {
     home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola" },
     situationRun: {
-      follow: { german: "In inglese" },
       turn: {
         speakNote: "Poi ti riascolti e vedi la frase {varietyIn}. Non c'è un voto.",
         understoodNote: "Invia questa sola registrazione per essere trascritta; non viene conservata.",
@@ -61,7 +55,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   rm: {
     home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled" },
     situationRun: {
-      follow: { german: "Per englais" },
       turn: {
         speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota.",
         understoodNote: "Trametta be questa registraziun per la transcriver; ella na vegn betg conservada.",
@@ -71,7 +64,6 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   ru: {
     home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова" },
     situationRun: {
-      follow: { german: "По-английски" },
       turn: {
         speakNote: "Потом ты слушаешь себя и видишь фразу {varietyIn}. Оценки нет.",
         understoodNote: "Отправляет эту одну запись на расшифровку; она не сохраняется.",
@@ -86,7 +78,6 @@ type FrenchNames = { headline: string; eyebrow: string };
 const french = (names: FrenchNames): CourseText => ({
   home: { headline: names.headline, eyebrow: names.eyebrow },
   situationRun: {
-    follow: { german: "En anglais" },
     turn: {
       speakNote: "Tu t'écoutes ensuite et tu vois la phrase {varietyIn}. Il n'y a pas de note.",
       understoodNote: "Envoie ce seul enregistrement pour être transcrit ; il n'est pas conservé.",

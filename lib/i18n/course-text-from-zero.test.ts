@@ -5,6 +5,7 @@ import { getDictionary } from "./index.ts";
 import { COURSES, DEFAULT_COURSE } from "../course/registry.ts";
 import { check } from "../variety/check.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
+import { bridgeHeading, displayFor } from "../variety/display.ts";
 
 /**
  * The words the courses entered from zero say in their own way
@@ -21,12 +22,16 @@ function leaves(value: unknown, path = ""): [string, string][] {
 test("a learner of Swiss French reads English meanings labelled so, no dialect excuse, the course's own chat examples", () => {
   const french = COURSES.find((c) => c.id === "fr-ch")!;
   const fr = getDictionary("fr", french);
-  assert.equal(fr.situationRun.follow.german, "En anglais");
+  // The heading over a meaning names the bridge actually shown (`bridgeHeading`, `variety/display.ts`).
+  assert.equal(bridgeHeading(displayFor(french).bridgeTag, fr.situationRun.follow), "En anglais");
   assert.doesNotMatch(fr.situationRun.turn.speakNote, /dialecte/);
   assert.match(fr.chat.examples[0]!.text, /apéro/);
   assert.equal(fr.chat.examples[1]!.kind, "compose", "the shared request stays between the two");
   assert.match(getDictionary("en", french).home.headline, /Swiss French/);
-  assert.equal(getDictionary("en", DEFAULT_COURSE).situationRun.follow.german, "In German");
+  assert.equal(bridgeHeading(displayFor(DEFAULT_COURSE).bridgeTag, getDictionary("en", DEFAULT_COURSE).situationRun.follow), "In German");
+  // Swiss Standard German is learnt from zero with an English bridge too: «По-немецки» stood over English.
+  const standard = COURSES.find((c) => c.id === "de-ch")!;
+  assert.equal(bridgeHeading(displayFor(standard).bridgeTag, getDictionary("ru", standard).situationRun.follow), "По-английски");
 });
 
 test("the Swiss German words of the courses from zero pass Heidi's own dialect gate", () => {

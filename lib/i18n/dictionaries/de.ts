@@ -5342,6 +5342,7 @@ export const de = {
       readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
       knownToday: "Diesen Satz hast du heute schon richtig beantwortet. Lies ihn noch einmal und mach weiter.",
       german: "Auf Deutsch",
+      english: "Auf Englisch",
       listen: "«{word}» heisst «{means}»",
       /**
        * What a line does beyond its words (`lib/situations/conventions.ts`):
