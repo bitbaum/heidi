@@ -29,7 +29,7 @@ import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
-import { PRACTICE_PHOTOS } from "@/lib/config/photos";
+import { coursePhotos } from "@/lib/config/photos";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
@@ -119,6 +119,8 @@ export default async function PracticePage({
    */
   const empty = items.length === 0;
   const [leadFirst, leadRest] = leadParts(t.lead);
+  // The course's own place, never another course's (`config/photos.ts`).
+  const photo = coursePhotos(data.course.id).practice;
 
   return (
     <>
@@ -133,8 +135,8 @@ export default async function PracticePage({
         first thing under it, for the learner who wants to change it.
       */}
       <Scene
-        light={PRACTICE_PHOTOS.light}
-        dark={PRACTICE_PHOTOS.dark}
+        light={photo.light}
+        dark={photo.dark}
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         kicker={<StreakLine t={dict.streak} locale={locale} />}
@@ -142,7 +144,7 @@ export default async function PracticePage({
         // The subject of a scoped sitting, named: a drill that has silently
         // been narrowed is worse than one that has not.
         lead={scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}
-        position={PRACTICE_PHOTOS.position}
+        position={photo.position}
       >
         {/* The questions are on the session screen, not on this page — see
             `session/frame.tsx`. This is the button the chooser configures. */}

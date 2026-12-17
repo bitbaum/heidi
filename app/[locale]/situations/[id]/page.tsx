@@ -67,7 +67,7 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
   const briefs = scene.parts.map((_, part) => planRun(scene, { model: EMPTY_MODEL, memory: NO_MEMORY, now: new Date(0), seed: scene.id, part }).brief);
   const brief = briefs[0]!;
   const [first, rest] = leadParts(words.scene);
-  const photo = scenePhotos(scene.id, scene.domain);
+  const photo = scenePhotos(scene.id, scene.domain, data.course.id);
   const base = `${href(locale, "situations")}/${scene.id}`;
   const domain = t.domains[scene.domain as keyof typeof t.domains]?.title;
   // How well this situation holds, for this learner (`docs/mastery.md`): the plan is the packs', the numbers the browser's.

@@ -5,6 +5,7 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { requestCourse } from "@/lib/course/request";
 import { CULTURE_SCENES, CULTURE_WORDS } from "@/lib/config/culture";
 import { cultureRecord } from "@/lib/culture/records";
 import { scenePhotos } from "@/lib/config/photos";
@@ -57,7 +58,9 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
   const [leadFirst, leadRest] = leadParts(t.lead);
   const situations = href(locale, "situations");
   const opener = CULTURE_SCENES[0];
-  const photo = scenePhotos(opener, sceneById(opener)?.domain ?? "everyday");
+  // The request's course's own place. The records below are still the
+  // default course's (`default-constants.test.ts`); the picture need not be.
+  const photo = scenePhotos(opener, sceneById(opener)?.domain ?? "everyday", (await requestCourse()).id);
   const sceneWords = (id: string) => (dict.situations.scenes as Record<string, { title: string; scene: string } | undefined>)[id];
   const conventionText = dict.situationRun.follow.conventions as Record<string, string | undefined>;
 
