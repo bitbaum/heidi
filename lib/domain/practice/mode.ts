@@ -3,6 +3,7 @@ import { sizedFor, type SessionLength } from "../profile/preferences.ts";
 import { KINDS } from "./kinds/registry.ts";
 import type { Answering } from "./kinds/kind.ts";
 import { KIND_META, type Skill } from "./kinds/meta.ts";
+import { DRILL_SKILLS, type Scope } from "./scope.ts";
 
 /**
  * The two things a learner is actually choosing when they open this page, and
@@ -243,4 +244,18 @@ export const CARD_SESSION_SIZE = 20;
 
 export function sessionSize(mode: Mode, length?: SessionLength): number {
   return sizedFor(mode === "card" ? CARD_SESSION_SIZE : SESSION_SIZE, length);
+}
+
+/**
+ * The drills a course can fill, with how many questions a sitting of each
+ * would draw from.
+ *
+ * All four drills were offered in every course, and in Swiss Italian every one
+ * of them opened «There are no questions for this yet» (forms and sounds in
+ * Swiss French, three of four in Romansh; played at 390px, 2026-12-17). Counted
+ * the way the sitting draws them (`itemsFor`, mixed practice), so a drill on
+ * offer is a drill with questions.
+ */
+export function offeredDrills(poolOf: (scope: Scope) => readonly PracticeItem[]): { id: (typeof DRILL_SKILLS)[number]; count: number }[] {
+  return DRILL_SKILLS.map((id) => ({ id, count: itemsFor(poolOf({ kind: "skill", id }), "mixed", "practice").length })).filter((drill) => drill.count > 0);
 }
