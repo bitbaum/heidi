@@ -4,6 +4,8 @@ import Link from "next/link";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { ExplainMonth } from "./explain";
+import { AskBoard } from "./ask";
+import { askWords } from "@/lib/i18n/dictionaries/portal-ask";
 import { ExportLinks } from "./export-links";
 import { Frame } from "../../frame";
 
@@ -65,6 +67,7 @@ export default async function Metrics({ params, searchParams }: { params: Promis
               words={t.words}
               asOfText={formatDate(now.toISOString(), locale)}
             />
+            <AskBoard locale={locale} tag={LOCALE_TAGS[locale]} words={askWords(locale)} />
             <ExplainMonth locale={locale} words={explainWords(lang)} />
             <div className="grid gap-4 sm:grid-cols-2">
               {(() => {
