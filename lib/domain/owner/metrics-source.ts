@@ -33,10 +33,12 @@ import { costFacts, entries } from "./costs.ts";
  * one per person per day. Practice on the device is not on the server
  * (`numbers.ts`, notMeasurable), so these are lower bounds of use.
  *
- * SIGN-UPS: Heidi keeps no account table (sign-in is OIDC, the id is the
- * provider's `sub`). The nearest honest fact is the day a person first wrote
- * in a saved conversation, so "sign-ups" here means "first saved message".
- * It is labelled so in `HEIDI_NOTES`, shown beside the figures.
+ * SIGN-UPS: the day the account was made (`users.created_at`, the shared
+ * account tables of `@bitbaum/accountkit`), under the id Heidi's rows use:
+ * the OrangeCat subject when that was the person's first way in (the same
+ * rule as `actorIdOf` there), else the account id. People who wrote before
+ * accounts existed count from their first saved message when that is
+ * earlier. A person who signs up and only practises counts.
  *
  * CUSTOMERS are accounts, whatever they paid with: a subscription, a pass
  * paid by card or in sats, and a gift redeemed all name the same account,
@@ -47,7 +49,7 @@ import { costFacts, entries } from "./costs.ts";
  */
 
 export const HEIDI_NOTES = [
-  "Sign-ups are the day a person first wrote in a saved conversation: Heidi keeps no account table.",
+  "Sign-ups are the day the account was made (or the first saved message, when that is earlier).",
   "Activity is writing in a saved conversation; practice on the device is not counted.",
   "Card fees and VAT are not taken off revenue.",
 ] as const;
@@ -118,7 +120,7 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
     )
   ).map((row) => ({ id: `ai:${row.day}`, category: "cogs.ai" as const, amount: num(row.micro) * RAPPEN_PER_MICRO, at: new Date(`${row.day}T12:00:00.000Z`), note: "Model calls" }));
 
-  // One row per person per day they wrote; the first day ever is their "sign-up".
+  // One row per person per day they wrote.
   const activity: Activity[] = (
     await run(
       `select author_id as actor, to_char(date_trunc('day', created_at at time zone 'UTC'), 'YYYY-MM-DD') as day, max(created_at) as at
@@ -130,8 +132,17 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
   ).map((row) => ({ actor: String(row.actor), at: new Date(row.at as string) }));
   const signups: Signup[] = (
     await run(
-      `select author_id as actor, min(created_at) as at from conversation_messages
-        where author_id <> $3 group by 1 having min(created_at) > $1::timestamptz and min(created_at) <= $2::timestamptz`,
+      `with firsts as (
+         select case when first_way.provider_id = 'orangecat' then first_way.account_id else u.id end as actor, u.created_at as at
+           from users u
+           left join lateral (
+             select a.provider_id, a.account_id from accounts a where a.user_id = u.id order by a.created_at asc limit 1
+           ) first_way on true
+         union all
+         select author_id, min(created_at) from conversation_messages where author_id <> $3 group by 1
+       )
+       select actor, min(at) as at from firsts
+        group by 1 having min(at) > $1::timestamptz and min(at) <= $2::timestamptz`,
       [...at, HEIDI_ID],
     )
   ).map((row) => ({ actor: String(row.actor), at: new Date(row.at as string) }));
