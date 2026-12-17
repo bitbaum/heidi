@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import { inSentence } from "@/lib/i18n/in-sentence";
 import { useBrowserStore } from "@/lib/browser/store";
 import {
   firstSession,
@@ -149,7 +150,7 @@ function Summary({ kit, profile, bridgeOffered, onBack }: { kit: ProfileKit; pro
   const t = kit.t.summary;
   const first = firstSession(profile);
   const scene = first.kind === "scene" ? (kit.sceneTitles[first.id] ?? first.id) : null;
-  const topics = profile.interests.slice(0, 3).map((interest) => kit.t.interests.options[interest]);
+  const topics = profile.interests.slice(0, 3).map((interest) => inSentence(kit.t.interests.options[interest], kit.locale));
 
   return (
     <div>
