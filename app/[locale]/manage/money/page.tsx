@@ -34,6 +34,8 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const uw = updateWords(locale);
         const { foundationWords } = await import("@/lib/i18n/dictionaries/portal-foundation");
         const fw = foundationWords(locale);
+        const { bankWords } = await import("@/lib/i18n/dictionaries/portal-bank");
+        const bw = bankWords(locale);
         const links = [
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
           { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
@@ -42,6 +44,7 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
           { href: "manage/money/plan", title: pw.link, body: pw.linkBody },
           { href: "manage/money/customers", title: iw.link, body: iw.linkBody },
           { href: "manage/money/costs", title: w.costs, body: w.costsBody },
+          { href: "manage/money/bank", title: bw.link, body: bw.linkBody },
           { href: "manage/money/sharing", title: w.sharing, body: w.sharingBody },
           { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
           { href: "owner/payments", title: w.payments, body: w.paymentsBody },
