@@ -30,7 +30,7 @@
  */
 
 import { VARIETY } from "../../variety/active.ts";
-import { bridgeAxes } from "../../variety/pack.ts";
+import { bridgeAxes, type VarietyPack } from "../../variety/pack.ts";
 
 /** The kinds of move. Anything not in here is not offered. */
 export const MOVE_IDS = ["reply", "rephrase", "grammar"] as const;
@@ -279,8 +279,9 @@ export function languageAxes(): string[] {
  * «How is it in French?» typed or tapped elsewhere still works
  * (`follow-up.ts`); it is just not pushed.
  */
-export function languageChips(offered: readonly NextMove[] = [], hasBridgeVersion = false): string[] {
-  const bridge = VARIETY.bridges.find((b) => b.rephraseAs);
+export function languageChips(pack: Pick<VarietyPack, "bridges">, offered: readonly NextMove[] = [], hasBridgeVersion = false): string[] {
+  // The answer's own course's bridge: a Swiss French answer was offered «In Standard German».
+  const bridge = pack.bridges.find((b) => b.rephraseAs);
   if (!bridge?.rephraseAs || hasBridgeVersion) return [];
   const taken = offered.some((m) => m.id === "rephrase" && m.axis === bridge.rephraseAs);
   return taken ? [] : [bridge.rephraseAs];

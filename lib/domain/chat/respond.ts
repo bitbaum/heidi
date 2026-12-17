@@ -918,7 +918,7 @@ export async function respondInThread(args: {
     if (!elsewhere) {
       // «In Standard German»: under a line of the variety, and only there, unless the answer
       // already holds a Standard German version (`languageChips`); the model is not asked.
-      const chips = stamped.dialect?.trim() ? languageChips(stamped.next, stamped.suggestions.some((x) => x.variety === "bridge")) : [];
+      const chips = stamped.dialect?.trim() ? languageChips(packInScope(), stamped.next, stamped.suggestions.some((x) => x.variety === "bridge")) : [];
       return chips.length ? { ...stamped, languages: chips } : stamped;
     }
     // Carried into another language: the whole text is the answer, and there
