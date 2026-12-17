@@ -498,7 +498,10 @@ export const ZURICH_GERMAN: VarietyPack = {
   },
 
   toneExample: {
-    wrong: "Ich bi z'spöt, aber freundlich.",
+    // In house spelling: the prompt shows this line, and the model copied its
+    // «z'spöt» into real answers (live, 2026-12-17). What is wrong with it is
+    // only the instruction that leaked in, so nothing else in it may be wrong.
+    wrong: "Ich chume spööter, aber freundlich.",
     right: "Sorry, ich chum es bitzeli spööter — bis glii!",
   },
 

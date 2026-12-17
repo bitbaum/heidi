@@ -342,7 +342,7 @@ export function ChatWorkspace({
             <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" />
           ) : null
         }
-        footnote={explainedInLabel(explainedIn, t.explanationsIn, explanationsIn)}
+        footnote={explainedInLabel(explainedIn, t.explanationsIn, explanationsIn, { code: display.tag.split("-")[0]!, label: t.explanationsInVariety })}
       />
 
       {/* Select a word Heidi did not gloss and ask about it. Outside the

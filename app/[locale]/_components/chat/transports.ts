@@ -5,7 +5,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Locale } from "@/lib/i18n/locales";
 import { wasUnanswered } from "./turn";
-import { learnerPayload, levelPayload, noteServed, prefsPayload } from "./chat-prefs";
+import { explainPayload, learnerPayload, levelPayload, noteServed, prefsPayload } from "./chat-prefs";
 
 /**
  * Where a message goes, and what comes back.
@@ -186,6 +186,7 @@ export function streamingDraftTransport(): Transport {
           ...prefsPayload(),
           ...learnerPayload(),
           ...levelPayload(),
+          ...explainPayload(locale),
           ...conversePayload(converse),
         }),
         signal,
@@ -262,7 +263,7 @@ export function savedConversationTransport(conversationId: string): Transport {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, byok, images, locale, ...(retry ? { retry: true } : {}), ...prefsPayload(), ...learnerPayload(), ...levelPayload(), ...conversePayload(converse) }),
+        body: JSON.stringify({ text, byok, images, locale, ...(retry ? { retry: true } : {}), ...prefsPayload(), ...learnerPayload(), ...levelPayload(), ...explainPayload(locale), ...conversePayload(converse) }),
         signal,
       });
 

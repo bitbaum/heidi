@@ -123,7 +123,8 @@ async function answerTurn(request: Request) {
     return bad("Could not read that request.", 400);
   }
 
-  const { input, history, locale, byok, images, stream, intent, prefer, learner, level, correctionStyle, converse } = (body ?? {}) as {
+  const { input, history, locale, byok, images, stream, intent, prefer, learner, level, correctionStyle, converse, explain } = (body ?? {}) as {
+    explain?: unknown;
     level?: unknown;
     correctionStyle?: unknown;
     converse?: unknown;
@@ -214,6 +215,8 @@ async function answerTurn(request: Request) {
     level,
     // How the learner wants to be corrected, checked downstream (`profile/preferences.ts`).
     correctionStyle,
+    // The language the learner asked to be explained to in, checked downstream (`explain.ts`).
+    explain,
     // «Talk with Heidi»: only `true` counts, and only on a talk turn (`respond.ts`).
     converse,
     health: llmHealth,

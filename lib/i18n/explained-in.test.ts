@@ -28,3 +28,13 @@ test("the client-side label imports no dictionary (it ships in the chat bundle)"
   const src = readFileSync(new URL("./explained-in.ts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /from\s+["'][^"']*(\/index(\.ts)?|\/dictionaries\/[^"']*|@\/lib\/i18n)["']/);
 });
+
+test("an answer explained in the taught variety is named in the interface's own language", () => {
+  // Live 2026-12-17: «Erklärige uf Züridütsch» under the chat of an English page.
+  const en = getDictionary("en").chat;
+  const variety = { code: "gsw", label: en.explanationsInVariety };
+  assert.equal(explainedInLabel("gsw", en.explanationsIn, labels, variety), en.explanationsInVariety);
+  assert.doesNotMatch(en.explanationsInVariety, /Erklärige/);
+  // Any other language is still named as before.
+  assert.equal(explainedInLabel("de", en.explanationsIn, labels, variety), getDictionary("de").chat.explanationsIn);
+});

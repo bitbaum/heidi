@@ -93,6 +93,12 @@ export const HOUSE_MARKS: readonly HouseMark[] = [
     reason: "House spelling writes the short article as its own word, with no apostrophe (d Frau, s Tram, z spaat).",
     fix: { from: "['’]\\s?", to: " " },
   },
+  // Forms the chat wrote live (2026-12-17, the newcomer evaluation) where the
+  // course writes another: «Es isch scho spaat.» (evening-unrest),
+  // «Ich chume spööter» (drills), «Mir warted scho zäh Minute.» (tram).
+  { match: "spöt", kind: "spelling", severity: "dispreferred", reason: "House form is «spaat», as the course writes it: «Es isch scho spaat.»", suggest: "spaat" },
+  { match: "spöter", kind: "spelling", severity: "dispreferred", reason: "House form is «spööter», as the course writes it: «Ich chume spööter.»", suggest: "spööter" },
+  { match: "Minüte", kind: "spelling", severity: "dispreferred", reason: "House form is «Minute», as the course writes it: «Mir warted scho zäh Minute.»", suggest: "Minute" },
   { match: "häd", kind: "spelling", severity: "dispreferred", reason: "House form is «hät», as for «het» in the chat gate.", suggest: "hät" },
   { match: "gid", kind: "spelling", severity: "dispreferred", reason: "House form is «git».", suggest: "git" },
   { match: "na", kind: "spelling", severity: "dispreferred", reason: "House form is «no».", suggest: "no" },

@@ -64,3 +64,62 @@ export function repairBridge(text: string, pack: VarietyPack): string {
   }
   return out;
 }
+
+/**
+ * The vocabulary groups whose words are the variety's own and never the
+ * written standard's: the small words, the verbs, the greetings. Not the
+ * helvetisms, which ARE the written standard here, and not everyday nouns,
+ * which the two share more often than not.
+ */
+const OWN_GROUPS: ReadonlySet<string> = new Set(["function", "verbs", "greetings"]);
+
+const wordsOf = (text: string, locale: string) => (text.match(/\p{L}+/gu) ?? []).map((w) => w.toLocaleLowerCase(locale));
+
+const markerMemo = new WeakMap<VarietyPack, WeakMap<readonly string[], ReadonlySet<string>>>();
+const NO_LINES: readonly string[] = [];
+
+/**
+ * Words that mark a text as the variety and not its written standard: the
+ * pack's own forms of its small words, verbs and greetings, and the forms its
+ * leak rules put in, minus every word the standard side of the pack writes
+ * (the vocabulary's and leak rules' standard forms, and `bridgeLines`).
+ * Measured 2026-12-17 on the course's 1,162 situation lines, each situation
+ * held out from the standard side in turn: 8 of 1,162 standard lines held one
+ * such word (helvetisms like «Weggli», «Grad» the unit), 1,073 of 1,162
+ * dialect lines held one or more.
+ */
+function varietyMarkers(pack: VarietyPack, bridgeLines: readonly string[]): ReadonlySet<string> {
+  const cached = markerMemo.get(pack)?.get(bridgeLines);
+  if (cached) return cached;
+  const locale = pack.orthography.locale;
+  const standard = new Set<string>();
+  const own = new Set<string>();
+  const one = (text: string) => /^\p{L}+$/u.test(text);
+  for (const entry of pack.vocabulary ?? []) {
+    for (const { target, bridge } of [entry, ...(entry.forms ?? [])]) {
+      for (const w of wordsOf(bridge ?? "", locale)) standard.add(w);
+      if (OWN_GROUPS.has(entry.group) && one(target) && target.toLocaleLowerCase(locale) !== (bridge ?? "").toLocaleLowerCase(locale)) own.add(target.toLocaleLowerCase(locale));
+    }
+  }
+  for (const rule of pack.leaks ?? []) {
+    if (typeof rule.match === "string") for (const w of wordsOf(rule.match, locale)) standard.add(w);
+    if (rule.suggest && one(rule.suggest)) own.add(rule.suggest.toLocaleLowerCase(locale));
+  }
+  for (const line of bridgeLines) for (const w of wordsOf(line, locale)) standard.add(w);
+  const markers = new Set([...own].filter((w) => !standard.has(w)));
+  const byLines = markerMemo.get(pack) ?? new WeakMap<readonly string[], ReadonlySet<string>>();
+  byLines.set(bridgeLines, markers);
+  markerMemo.set(pack, byLines);
+  return markers;
+}
+
+/**
+ * A line offered as the written standard that is in fact the variety: live
+ * on 2026-12-17 «Seit drei Täg ha ich Fieber.» and «Entschuldigung, ich chum
+ * zeh Minüte z'spöt.» were both labelled «Written standard». The bridge gate
+ * (`bridgeRules`) refuses Germany's forms in it, not the dialect's.
+ */
+export function readsAsVariety(text: string, pack: VarietyPack, bridgeLines: readonly string[] = NO_LINES): boolean {
+  const markers = varietyMarkers(pack, bridgeLines);
+  return wordsOf(text, pack.orthography.locale).some((w) => markers.has(w));
+}

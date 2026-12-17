@@ -64,7 +64,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked, intent, prefer, learner, level, correctionStyle, retry, converse } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer, learner, level, correctionStyle, retry, converse, explain } = (body ?? {}) as {
+    explain?: unknown;
     correctionStyle?: unknown;
     converse?: unknown;
     retry?: unknown;
@@ -167,6 +168,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       level,
       // How the learner wants to be corrected (`profile/preferences.ts`); checked in respond.
       correctionStyle,
+      // The language the learner asked to be explained to in (`explain.ts`); checked in respond.
+      explain,
       // «Talk with Heidi»: only `true` counts, and only on a talk turn (`respond.ts`).
       converse,
       signal: request.signal,
