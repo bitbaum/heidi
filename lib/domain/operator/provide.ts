@@ -157,5 +157,28 @@ export function heidiProviders(deps: {
     });
   };
 
-  return [customers, quality, health, people, growth, money];
+  // Can anything cost the owner money today (`admin/spend-safety.ts`)? Reads
+  // the running settings and the margin window; calls nothing.
+  const spending: Provider = async () => {
+    if (!deps.admin) return [];
+    const [{ spendSafety, fundedBudget, spendAlarm }, { payEnv }, { marginReport }, { capFromPaid }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+      import("../admin/spend-safety.ts"),
+      import("../../pay/settings.ts"),
+      import("../owner/margin.ts"),
+      import("../spend/cap.ts"),
+      import("../admin/ai-costs.ts"),
+      import("../../i18n/locales.ts"),
+    ]);
+    const env = await payEnv().catch(() => process.env);
+    const margin = await marginReport(run).catch(() => null);
+    const alarm = spendAlarm(spendSafety(env), margin ? fundedBudget(margin.all, capFromPaid) : null);
+    const tag = LOCALE_TAGS[deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE];
+    const act = { label: w.act.spendDo, href: "money/safety" };
+    return [
+      ...(alarm.open.length ? [{ id: "money:spend-open", area: "money" as const, urgency: "now" as const, title: w.act.spendOpen(alarm.open.length), detail: w.act.spendOpenDetail, act }] : []),
+      ...(alarm.overMicro !== null ? [{ id: "money:spend-over", area: "money" as const, urgency: "now" as const, title: w.act.spendOver(francs(alarm.overMicro, tag)), detail: w.act.spendOverDetail, act }] : []),
+    ];
+  };
+
+  return [customers, quality, health, people, growth, money, spending];
 }
