@@ -2,7 +2,7 @@ import type { Interest } from "../../listening/interests.ts";
 import type { WordField } from "../../domain/interests/fields.ts";
 
 /**
- * Which words and scenes of the three courses entered from zero belong to an
+ * Which words and scenes of the courses entered from zero belong to an
  * interest: what a challenge by topic asks (`domain/play/subject.ts`) and
  * what a round leans toward (`practice/lean.ts`), as `gsw-zh-fields.ts` is
  * for Zurich German.
@@ -13,6 +13,17 @@ import type { WordField } from "../../domain/interests/fields.ts";
  * course has nothing for is left out, and the challenge does not offer it.
  */
 type Fields = Partial<Record<Interest, WordField>>;
+
+export const DE_CH_FIELDS: Fields = {
+  everyday: {
+    words: ["Milch", "Brot", "Aktion", "Kasse", "Sack", "Quittung", "Billett", "Halbtax", "Zug", "Gleis", "Paket", "Brief", "Briefmarke", "Wohnung", "Miete", "Waschküche", "Abfall", "Apotheke", "bezahlen", "brauchen"],
+    scenes: ["supermarket", "new-neighbours", "train-counter", "parcel-pickup", "bank-account", "pharmacy-counter", "flat-viewing", "landlord-letter"],
+  },
+  food: { words: ["Milch", "Brot"], scenes: ["supermarket"] },
+  work: { words: ["arbeiten", "Lohn", "Pause", "Pult", "Kasten", "Badge", "Arbeitgeber", "Arztzeugnis", "Kündigungsfrist", "Vorstellungsgespräch", "Ferien", "Termin"], scenes: ["first-workday", "email-to-manager", "job-interview"] },
+  family: { words: ["Lehrerin", "Schulreise", "Kita"], scenes: ["parent-teacher-talk", "appointment-email"] },
+  politics: { words: ["Gemeinde", "Einwohnerkontrolle", "Ausländerausweis", "Formular"], scenes: ["registration-office"] },
+};
 
 export const FR_CH_FIELDS: Fields = {
   everyday: {

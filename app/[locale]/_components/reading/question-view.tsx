@@ -6,7 +6,12 @@ import { useDisplay } from "../course/use-display";
 import { Actions, PRIMARY } from "../exercises/actions";
 import { OptionMark, PROMPT_TEXT, VerdictLine, ignoreKey, optionClass } from "../exercises/chrome";
 import { useExerciseWords } from "../exercises/words";
+import { Explanation } from "../exercises/explanation";
 import { Meaning } from "../shared/meaning";
+import { useMeaning } from "../shared/use-meaning";
+import { fill } from "@/lib/i18n/fill";
+import { bare } from "@/lib/domain/practice/claim";
+import { whyNot } from "@/lib/domain/reading/why";
 import type { ShownQuestion } from "./reading-kit";
 
 /**
@@ -18,6 +23,11 @@ import type { ShownQuestion } from "./reading-kit";
  *
  * A question WRITTEN for a sourced text is the large line itself, and says
  * under the options that a machine wrote it.
+ *
+ * A WRONG ANSWER IS TOLD WHY (`reading/why.ts`): the meaning that settles it
+ * with the deciding words in bold, what the chosen option means instead where
+ * the course or the text knows, and the practice item's own explanation
+ * (`Explanation`), as practice shows it. A right answer moves on as before.
  */
 export function QuestionView({ question, t, onAnswer }: { question: ShownQuestion; t: Dictionary["reading"]; onAnswer: (right: boolean) => void }) {
   const display = useDisplay();
@@ -92,12 +102,53 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
       </ul>
       {question.authored && <p className="mb-0 mt-4 text-caption text-fg-muted">{t.machineQuestions}</p>}
 
+      {chose !== null && !right && (
+        <div data-feedback>
+          <WhyWrong question={question} chose={chose} t={t} />
+          {question.item && <Explanation item={question.item} missed mine={question.options[chose]} />}
+        </div>
+      )}
+
       {chose !== null && (
         <Actions status={<VerdictLine right={right} t={practiceT} />}>
           <button type="button" onClick={() => onAnswer(right)} className={PRIMARY} autoFocus>
             {t.next}
           </button>
         </Actions>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The meaning that settles it, its deciding words in bold, and what the
+ * chosen option means instead, where that is known (`whyNot`). Nothing for a
+ * question nothing honest can be said about.
+ */
+function WhyWrong({ question, chose, t }: { question: ShownQuestion; chose: number; t: Dictionary["reading"] }) {
+  const display = useDisplay();
+  const { t: practiceT } = useExerciseWords();
+  const { text } = useMeaning();
+  const why = whyNot({ ...question, ...question.why }, chose, text);
+  if (!why) return null;
+  const marked = new Set(why.marked);
+  const [before, after] = fill(practiceT.verifyMeans, { meaning: "\u0000" }).split("\u0000");
+  return (
+    <div data-reading-why className="mt-5">
+      <p lang={question.meanings ? display.bridgeTag : undefined} className="mb-0 text-base leading-relaxed text-fg-secondary">
+        {before}
+        {why.meaning.split(/\s+/).map((word, i) => (
+          <span key={i}>
+            {i > 0 && " "}
+            {marked.has(bare(word)) ? <strong className="font-semibold text-fg-primary">{word}</strong> : word}
+          </span>
+        ))}
+        {after}
+      </p>
+      {why.instead && (
+        <p data-reading-instead className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">
+          {fill(why.instead.kind === "word" ? t.instead.word : t.instead.line, { meaning: text(question.options[chose]!), target: why.instead.target })}
+        </p>
       )}
     </div>
   );

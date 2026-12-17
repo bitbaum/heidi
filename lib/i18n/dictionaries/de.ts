@@ -5875,6 +5875,10 @@ export const de = {
       word: "Was heisst das Wort hier?",
     },
     machineQuestions: "Die Fragen hat eine Maschine geschrieben.",
+    instead: {
+      word: "«{meaning}» ist ein anderes Wort: «{target}».",
+      line: "«{meaning}» sagt ein anderer Satz: «{target}».",
+    },
     next: "Weiter",
     provenance: {
       situation: "Zeilen aus Heidis Situation «{title}».",

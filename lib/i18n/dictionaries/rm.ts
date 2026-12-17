@@ -5629,6 +5629,10 @@ export const rm: Dictionary = {
       word: "Tge vul dir il pled qua?",
     },
     machineQuestions: "Las dumondas ha scrit ina maschina.",
+    instead: {
+      word: "«{meaning}» è in auter pled: «{target}».",
+      line: "«{meaning}» di in’autra frasa: «{target}».",
+    },
     next: "Vinavant",
     provenance: {
       situation: "Lingias da la situaziun «{title}» da Heidi.",
