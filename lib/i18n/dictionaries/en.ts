@@ -5984,7 +5984,7 @@ export const en: Dictionary = {
       passed: "Test passed",
       done: "Done",
       next: "Next",
-      held: "{held} of {askable} sentences hold",
+      held: "{held} of {askable} phrases learnt",
       noExercises: "No exercises yet",
       start: "Start",
       resume: "Continue",
