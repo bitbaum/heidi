@@ -11,6 +11,10 @@ import * as store from "./store.ts";
 import { answerRoom, challengeBoard, challengePlayers, challengeToPlay, createChallenge, createRoom, hostAction, joinRoom, pollRoom, submitChallenge } from "./service.ts";
 import { playedPush, tellCreator, type Send } from "./notify.ts";
 import { EVERYTHING, playItem } from "./subject.ts";
+import { courseData } from "../../course/data.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
+
+const DATA = courseData(ACTIVE_COURSE.id);
 
 /**
  * Practising together against a real Postgres (in process), with the schema
@@ -36,11 +40,11 @@ describe("practising together, in the database", () => {
   /** The right answer to the open question, as the server lays it out. */
   async function rightChoice(code: string, now: number): Promise<number> {
     const room = (await store.readRoom(run, code, now))!;
-    return answerOf(laidOut(playItem(room.itemIds[room.q]!)!, room.seed, room.q));
+    return answerOf(laidOut(playItem(room.itemIds[room.q]!, DATA)!, room.seed, room.q));
   }
 
   test("a full round: join, three questions, points for right and fast, podium", async () => {
-    const made = (await createRoom(run, EVERYTHING, 3, T0))!;
+    const made = (await createRoom(run, DATA, EVERYTHING, 3, T0))!;
     assert.match(made.code, /^\d{6}$/);
     const host = made.hostSecret;
 
@@ -124,7 +128,7 @@ describe("practising together, in the database", () => {
   });
 
   test("a room holds fifty, and is gone two hours after anybody touched it", async () => {
-    const made = (await createRoom(run, EVERYTHING, 3, T0))!;
+    const made = (await createRoom(run, DATA, EVERYTHING, 3, T0))!;
     for (let i = 0; i < ROOM_MAX_PLAYERS; i++) assert.ok((await joinRoom(run, made.code, `P${i}`, T0 + i)).ok);
     assert.deepEqual(await joinRoom(run, made.code, "One too many", T0 + 100), { ok: false, error: "full" });
 
@@ -136,18 +140,18 @@ describe("practising together, in the database", () => {
   });
 
   test("making a room sweeps the idle ones", async () => {
-    const old = (await createRoom(run, EVERYTHING, 3, T0))!;
-    await createRoom(run, EVERYTHING, 3, T0 + ROOM_IDLE_MS + 60_000);
+    const old = (await createRoom(run, DATA, EVERYTHING, 3, T0))!;
+    await createRoom(run, DATA, EVERYTHING, 3, T0 + ROOM_IDLE_MS + 60_000);
     assert.equal((await run(`SELECT code FROM play_rooms WHERE code = $1`, [old.code])).length, 0);
   });
 
   test("a size that is not offered, or a subject without the questions, makes no room", async () => {
-    assert.equal(await createRoom(run, EVERYTHING, 7, T0), null);
-    assert.equal(await createRoom(run, EVERYTHING, "10", T0), null);
+    assert.equal(await createRoom(run, DATA, EVERYTHING, 7, T0), null);
+    assert.equal(await createRoom(run, DATA, EVERYTHING, "10", T0), null);
   });
 
   test("a listening challenge (G02): the same link and marking, its format kept, each question with the line it plays", async () => {
-    const made = (await createChallenge(run, EVERYTHING, T0, "listen"))!;
+    const made = (await createChallenge(run, DATA, EVERYTHING, T0, "listen"))!;
     const play = (await challengeToPlay(run, made.id, T0 + 1))!;
     assert.equal(play.format, "listen");
     assert.equal(play.subject, "all", "the page reads the subject without the format");
@@ -158,11 +162,11 @@ describe("practising together, in the database", () => {
       assert.equal((play.questions[i] as { answer?: number }).answer, -1, "still without its answer");
     }
     const stored = (await store.readChallenge(run, made.id, T0))!;
-    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id, DATA)!, stored.seed, i)));
     const done = await submitChallenge(run, made.id, { nickname: "Ear", picks: key, ms: 60_000, ranked: true }, T0 + 2);
     assert.ok(done.ok && done.result.right === 10);
     // A challenge to read has no cues, and its subject column is as before.
-    const read = (await createChallenge(run, EVERYTHING, T0))!;
+    const read = (await createChallenge(run, DATA, EVERYTHING, T0))!;
     const readPlay = (await challengeToPlay(run, read.id, T0 + 1))!;
     assert.equal(readPlay.format, "read");
     assert.equal(readPlay.cues, undefined);
@@ -170,7 +174,7 @@ describe("practising together, in the database", () => {
   });
 
   test("a challenge: two players, marked on the server, a board by right answers then time", async () => {
-    const made = (await createChallenge(run, EVERYTHING, T0))!;
+    const made = (await createChallenge(run, DATA, EVERYTHING, T0))!;
     const play = (await challengeToPlay(run, made.id, T0 + 1))!;
     assert.equal(play.questions.length, 10);
     for (const q of play.questions) {
@@ -179,7 +183,7 @@ describe("practising together, in the database", () => {
     }
     // The key, as the server lays it out.
     const stored = (await store.readChallenge(run, made.id, T0))!;
-    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id, DATA)!, stored.seed, i)));
 
     const allRight = await submitChallenge(run, made.id, { nickname: "Anna", picks: key, ms: 95_000, ranked: true }, T0 + 2);
     const someWrong = key.map((k, i) => (i < 3 ? (k === 0 ? 1 : 0) : k));
@@ -216,37 +220,101 @@ describe("practising together, in the database", () => {
     assert.ok(blank.ok && blank.result.right === 0);
   });
 
+  describe("a challenge made in another course than the deployment's (A06)", () => {
+    const FLAGS = { HEIDI_MULTI_COURSE: process.env.HEIDI_MULTI_COURSE, HEIDI_COURSES_PREVIEW: process.env.HEIDI_COURSES_PREVIEW };
+    before(() => {
+      process.env.HEIDI_MULTI_COURSE = "1";
+      process.env.HEIDI_COURSES_PREVIEW = "fr-ch";
+    });
+    after(() => {
+      for (const [name, value] of Object.entries(FLAGS)) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    });
+    const FR = courseData("fr-ch");
+    /** Every line of the default course's situations that the French course does not also have. */
+    const zurichLines = (): string[] => {
+      const own = new Set(FR.scenes.flatMap((scene) => scene.phrases.map((phrase) => phrase.target)));
+      return DATA.scenes.flatMap((scene) => scene.phrases.map((phrase) => phrase.target)).filter((line) => !own.has(line));
+    };
+
+    test("plays in fr-ch for everybody, is marked against fr-ch's bank, and shows no Zurich line", async () => {
+      const made = (await createChallenge(run, FR, EVERYTHING, T0))!;
+      assert.ok(made, "fr-ch has a challenge's worth of questions");
+      const stored = (await store.readChallenge(run, made.id, T0))!;
+      assert.equal(stored.course, "fr-ch", "the row names the course it was made in");
+      for (const id of stored.itemIds) {
+        assert.ok(playItem(id, FR), `${id} is a question of fr-ch`);
+        assert.equal(playItem(id, DATA), undefined, `${id} is not a question of the default course`);
+      }
+
+      const play = (await challengeToPlay(run, made.id, T0 + 1))!;
+      assert.equal(play.course, "fr-ch", "the page renders it in fr-ch, whatever course the reader's pages are in");
+      assert.equal(play.questions.length, 10);
+      const shown = JSON.stringify(play.questions);
+      for (const line of zurichLines()) assert.ok(!shown.includes(JSON.stringify(line)), `a Zurich line reached a fr-ch challenge: ${line}`);
+
+      // Marked against fr-ch's bank: the key read from it scores ten of ten.
+      const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id, FR)!, stored.seed, i)));
+      const done = await submitChallenge(run, made.id, { nickname: "Léa", picks: key, ms: 30_000 }, T0 + 2);
+      assert.ok(done.ok && done.result.right === 10, "every answer right by fr-ch's key");
+      if (done.ok) for (const item of done.result.items) assert.ok(item.id.startsWith("fr-ch/"), `${item.id} explained from fr-ch`);
+    });
+
+    test("a fr-ch round asks fr-ch questions on every phone", async () => {
+      const made = (await createRoom(run, FR, EVERYTHING, 3, T0))!;
+      const anna = await joinRoom(run, made.code, "Anna", T0 + 1);
+      assert.ok(anna.ok);
+      assert.deepEqual(await hostAction(run, made.code, made.hostSecret, "start", T0 + 2), { ok: true });
+      const polled = await pollRoom(run, made.code, { v: null, token: anna.ok ? anna.token : null }, T0 + 3);
+      assert.equal(polled.kind, "view");
+      if (polled.kind === "view") assert.ok(polled.view.question?.id.startsWith("fr-ch/"), `${polled.view.question?.id} is fr-ch's`);
+    });
+
+    test("with the switch off, a fr-ch challenge is not served: gone, never played in the default course's bank", async () => {
+      const made = (await createChallenge(run, FR, EVERYTHING, T0))!;
+      process.env.HEIDI_MULTI_COURSE = "0";
+      try {
+        assert.equal(await challengeToPlay(run, made.id, T0 + 1), null);
+        assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: Array(10).fill(-1), ms: 1 }, T0 + 1), { ok: false, error: "gone" });
+      } finally {
+        process.env.HEIDI_MULTI_COURSE = "1";
+      }
+    });
+  });
+
   test("a challenge stays within the course it was made in: one made for another course is not played here", async () => {
-    const made = (await createChallenge(run, EVERYTHING, T0))!;
+    const made = (await createChallenge(run, DATA, EVERYTHING, T0))!;
     const stored = (await store.readChallenge(run, made.id, T0))!;
     // Every question and every option comes from this course's own bank.
-    for (const id of stored.itemIds) assert.ok(playItem(id), `${id} is a question of the active course`);
+    for (const id of stored.itemIds) assert.ok(playItem(id, DATA), `${id} is a question of the active course`);
     await run(`UPDATE play_challenges SET course = 'other-course' WHERE id = $1`, [made.id]);
     assert.equal(await challengeToPlay(run, made.id, T0 + 1), null);
     assert.deepEqual(await submitChallenge(run, made.id, { nickname: "X", picks: stored.itemIds.map(() => -1), ms: 1 }, T0 + 1), { ok: false, error: "gone" });
   });
 
   test("a challenge is gone after thirty days, with its players, and making one sweeps the old", async () => {
-    const made = (await createChallenge(run, EVERYTHING, T0))!;
+    const made = (await createChallenge(run, DATA, EVERYTHING, T0))!;
     const stored = (await store.readChallenge(run, made.id, T0))!;
     await submitChallenge(run, made.id, { nickname: "Anna", picks: stored.itemIds.map(() => -1), ms: 1 }, T0);
     assert.ok(await challengeToPlay(run, made.id, T0 + CHALLENGE_MS));
     assert.equal(await challengeToPlay(run, made.id, T0 + CHALLENGE_MS + 1), null);
     assert.equal((await run(`SELECT id FROM play_challenge_players WHERE challenge_id = $1`, [made.id])).length, 0);
 
-    const old = (await createChallenge(run, EVERYTHING, T0))!;
-    await createChallenge(run, EVERYTHING, T0 + CHALLENGE_MS + 60_000);
+    const old = (await createChallenge(run, DATA, EVERYTHING, T0))!;
+    await createChallenge(run, DATA, EVERYTHING, T0 + CHALLENGE_MS + 60_000);
     assert.equal((await run(`SELECT id FROM play_challenges WHERE id = $1`, [old.id])).length, 0);
     assert.deepEqual(await submitChallenge(run, old.id, { nickname: "Late", picks: [], ms: 1 }, T0 + CHALLENGE_MS + 61_000), { ok: false, error: "gone" });
   });
 
   test("the loop: the maker's own go is marked by their secret, the others are measured against it, and the maker is told", async () => {
-    const made = (await createChallenge(run, EVERYTHING, T0, "read", "actor-maker"))!;
+    const made = (await createChallenge(run, DATA, EVERYTHING, T0, "read", "actor-maker"))!;
     assert.match(made.creatorSecret, /^[A-Za-z0-9_-]{32}$/);
     const stored = (await store.readChallenge(run, made.id, T0))!;
     assert.equal(stored.creatorActor, "actor-maker");
     assert.notEqual(stored.creatorHash, made.creatorSecret, "only the hash is kept");
-    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id)!, stored.seed, i)));
+    const key = stored.itemIds.map((id, i) => answerOf(laidOut(playItem(id, DATA)!, stored.seed, i)));
     const wrong = (n: number) => key.map((k, i) => (i < n ? (k === 0 ? 1 : 0) : k));
 
     await run(`INSERT INTO push_subscriptions (endpoint, actor_id, p256dh, auth, locale) VALUES ('https://push.example/a', 'actor-maker', 'p', 'a', 'de'), ('https://push.example/gone', 'actor-maker', 'p', 'a', 'en')`, []);
@@ -307,7 +375,7 @@ describe("practising together, in the database", () => {
     assert.equal(await tellCreator(run, bo.ok ? bo.played : anna.played, broken, T0 + 6), 0);
 
     // A challenge made signed out has nobody to tell.
-    const anon = (await createChallenge(run, EVERYTHING, T0))!;
+    const anon = (await createChallenge(run, DATA, EVERYTHING, T0))!;
     const one = await submitChallenge(run, anon.id, { nickname: "Z", picks: key.map(() => -1), ms: 1, ranked: true }, T0 + 1);
     assert.ok(one.ok);
     if (one.ok) assert.equal(await tellCreator(run, one.played, send, T0 + 1), 0);

@@ -5,7 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Run } from "../../db/run.ts";
 import { eraseExchange } from "./erase.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { EARLY_REPLIES, optIn, read, remove, report, send, start } from "./service.ts";
 import { sendVoice, voiceAudio } from "./voice.ts";
 import { VOICE_NOTE_MAX_BYTES, VOICE_NOTE_RETENTION_MS } from "./voice-note.ts";
@@ -40,8 +40,8 @@ describe("exchange voice notes, in the database", () => {
   }
   /** Two people in a conversation in which `b` has answered enough for `a` to send a voice note. */
   async function pair() {
-    const a = await person("en", COURSE_LANG);
-    const b = await person(COURSE_LANG, "en");
+    const a = await person("en", VARIETY_LANG);
+    const b = await person(VARIETY_LANG, "en");
     const opened = await start(run, a.actorId, b.publicId, NOW);
     assert.ok(opened.ok);
     for (let i = 0; i < EARLY_REPLIES; i += 1) assert.ok((await send(run, b.actorId, opened.id, `Grüezi ${i}`, NOW)).ok);
@@ -60,7 +60,7 @@ describe("exchange voice notes, in the database", () => {
       const heard = await voiceAudio(run, who, id, sent.line.seq, NOW);
       assert.deepEqual(heard && [...heard.audio], [...AUDIO], who);
     }
-    const stranger = await person("en", COURSE_LANG);
+    const stranger = await person("en", VARIETY_LANG);
     assert.equal(await voiceAudio(run, stranger.actorId, id, sent.line.seq, NOW), null, "a stranger hears nothing");
     assert.equal(await voiceAudio(run, a.actorId, "AAAAAAAAAAAAAAAA", sent.line.seq, NOW), null);
 
@@ -69,8 +69,8 @@ describe("exchange voice notes, in the database", () => {
   });
 
   test("refused before the other person has answered, and for a wrong type, size or length", async () => {
-    const a = await person("en", COURSE_LANG);
-    const b = await person(COURSE_LANG, "en");
+    const a = await person("en", VARIETY_LANG);
+    const b = await person(VARIETY_LANG, "en");
     const opened = await start(run, a.actorId, b.publicId, NOW);
     assert.ok(opened.ok);
     assert.deepEqual(await sendVoice(run, a.actorId, opened.id, note(), NOW), { ok: false, error: "early" });

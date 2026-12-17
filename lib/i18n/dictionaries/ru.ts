@@ -5118,6 +5118,7 @@ export const ru: Dictionary = {
       readOnly: "К этой фразе нет вопроса. Просто прочитай её.",
       knownToday: "Эту фразу ты сегодня уже знаешь: ответ был верным. Прочитай её ещё раз и продолжай.",
       german: "По-немецки",
+      english: "По-английски",
       listen: "«{word}» значит «{means}»",
       convention: "Как здесь принято",
       conventions: {

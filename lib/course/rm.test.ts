@@ -123,3 +123,14 @@ describe("the guided path «Bainvegni»", () => {
     }
   });
 });
+
+describe("its runs", () => {
+  test("keep their word questions: a course this small is below the balancer's floor (`BALANCE_FLOOR`)", async () => {
+    const { courseData } = await import("./data.ts");
+    const { runAsks } = await import("../domain/situations/scene.ts");
+    const asks = courseData("rm").runScenes.flatMap((scene) => runAsks(scene));
+    // Measured 2026-12-17: five word questions and four «which line» questions before the balance, none and three after it.
+    assert.ok(asks.filter((a) => a.kind === "word").length >= 5, "the word questions stay");
+    assert.ok(asks.filter((a) => a.kind === "pick").length >= 4, "the line questions stay");
+  });
+});

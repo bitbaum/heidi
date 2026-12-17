@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseRunScene } from "@/lib/course/data";
 import { explained, roleById } from "@/lib/domain/exchange/activity";
 import { duoOf } from "@/lib/domain/play/duo";
-import { runScene } from "@/lib/domain/situations/scenes";
-import { activeGuided } from "@/lib/variety/guided";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { DuoGame } from "../../_components/play/duo-game";
 
@@ -15,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const t = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE).learning.duo;
+  const t = (await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE)).learning.duo;
   return pageMetadata(raw, null, { title: t.title, description: t.lead, noindex: true });
 }
 
@@ -34,13 +33,16 @@ export default async function DuoPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.learning.duo;
+  // The request's course: its own pair activities and the scenes they are played in (A06).
+  const data = await pageCourseData();
+  const runScene = (id: string) => courseRunScene(data, id);
   const query = await searchParams;
   const asked = Array.isArray(query.activity) ? query.activity[0] : query.activity;
-  const playable = (activeGuided().activities ?? []).filter((a) => a.solo && runScene(a.solo.situation));
+  const playable = (data.guided.activities ?? []).filter((a) => a.solo && runScene(a.solo.situation));
   const activity = playable.find((a) => a.id === asked) ?? playable[0];
-  const game = activity ? duoOf(activity, runScene(activity.solo!.situation)) : null;
+  const game = activity ? duoOf(activity, runScene(activity.solo!.situation), data.pack) : null;
 
   return (
     <Shell>

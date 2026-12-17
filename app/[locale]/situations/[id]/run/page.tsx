@@ -54,7 +54,7 @@ export default async function SituationRunPage({
   // The same moment as a text to read, when the shelf has it (`/reading`).
   const text = textForScene(data.reading.shelf, scene.id);
   // A round on the same situation's questions, when it has enough for one (G01).
-  const playable = playablePool({ kind: "scene", id: scene.id }, data.bank.asked, data.pool).length >= CHALLENGE_SIZE;
+  const playable = playablePool({ kind: "scene", id: scene.id }, data).length >= CHALLENGE_SIZE;
 
   return (
     <MeaningGate t={dict.meaning}>

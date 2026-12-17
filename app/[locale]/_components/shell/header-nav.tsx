@@ -80,7 +80,8 @@ export function HeaderNav({
             ))}
         </ul>
 
-        <span aria-hidden="true" className="mx-3 h-4 w-px bg-border-subtle" />
+        {/* `mx-2`: at 1280 the French bar ran 4px past the edge with `mx-3` (2026-12-17). */}
+        <span aria-hidden="true" className="mx-2 h-4 w-px bg-border-subtle" />
 
         {menuGroups.map((group) => {
           const isOpen = mega === group;

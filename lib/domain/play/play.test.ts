@@ -8,8 +8,12 @@ import { answerOf, blind, CHALLENGE_SIZE, chosenIndex, drawQuestions, isPlayable
 import { EVERYTHING, parseSubject, playablePool, playItem, scopeOf, subjectKey } from "./subject.ts";
 import { markableInTest } from "../practice/mode.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
+import { courseData } from "../../course/data.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
 import { decodePlayDevice, freshPlayers, madeChallenges, MADE_MAX, withMade, withNickname, withRoom, withSeen } from "./device.ts";
 import { rivalFor, standing } from "./loop.ts";
+
+const DATA = courseData(ACTIVE_COURSE.id);
 
 describe("nicknames", () => {
   test("are trimmed, one space between words, and cut to the cap by characters", () => {
@@ -139,7 +143,7 @@ describe("challenges", () => {
 
 describe("the questions", () => {
   test("only what a test may ask, and each has a closed set of answers with one right", () => {
-    const pool = playablePool(EVERYTHING);
+    const pool = playablePool(EVERYTHING, DATA);
     assert.ok(pool.length >= 100, `only ${pool.length} playable questions`);
     for (const item of pool) {
       assert.ok(markableInTest(item), `${item.kind} is not markable in a test`);
@@ -150,7 +154,7 @@ describe("the questions", () => {
   });
 
   test("the same seed gives the same questions, in the same order, with the same option order", () => {
-    const pool = playablePool(EVERYTHING);
+    const pool = playablePool(EVERYTHING, DATA);
     const a = drawQuestions(pool, 1234, CHALLENGE_SIZE).map((item, i) => laidOut(item, 1234, i));
     const b = drawQuestions(pool, 1234, CHALLENGE_SIZE).map((item, i) => laidOut(item, 1234, i));
     assert.equal(a.length, CHALLENGE_SIZE);
@@ -161,7 +165,7 @@ describe("the questions", () => {
   });
 
   test("a question without its answer: nothing on it says which option is right", () => {
-    const pool = playablePool(EVERYTHING);
+    const pool = playablePool(EVERYTHING, DATA);
     for (const kind of new Set(pool.map((i) => i.kind))) {
       const item = pool.find((i) => i.kind === kind)!;
       const hidden = blind(item);
@@ -186,23 +190,23 @@ describe("the questions", () => {
     assert.equal(chosenIndex(verify, "Stimmt nicht", words), 1);
     assert.equal(chosenIndex(verify, "?", words), -1);
     assert.deepEqual(optionLabels(verify, words), ["Stimmt", "Stimmt nicht"]);
-    const pick = playablePool(EVERYTHING).find((i) => i.kind === "pick")!;
+    const pick = playablePool(EVERYTHING, DATA).find((i) => i.kind === "pick")!;
     assert.equal(chosenIndex(pick, pick.options[1], words), 1);
   });
 
   test("subjects: everything, an area, a situation; anything else is refused", () => {
-    assert.deepEqual(parseSubject(undefined), EVERYTHING);
-    assert.deepEqual(parseSubject("area:care"), { kind: "area", id: "care" });
-    assert.equal(parseSubject("area:bakeries"), null);
-    assert.equal(parseSubject("topic:x"), null);
-    assert.equal(parseSubject({}), null);
+    assert.deepEqual(parseSubject(undefined, DATA.domains), EVERYTHING);
+    assert.deepEqual(parseSubject("area:care", DATA.domains), { kind: "area", id: "care" });
+    assert.equal(parseSubject("area:bakeries", DATA.domains), null);
+    assert.equal(parseSubject("topic:x", DATA.domains), null);
+    assert.equal(parseSubject({}, DATA.domains), null);
     assert.equal(subjectKey({ kind: "scene", id: "x" }), "scene:x");
-    assert.equal(scopeOf({ kind: "area", id: "care" }).kind, "module", "an area is the practice page's own area scope");
-    const care = playablePool({ kind: "area", id: "care" });
+    assert.equal(scopeOf({ kind: "area", id: "care" }, DATA).kind, "module", "an area is the practice page's own area scope");
+    const care = playablePool({ kind: "area", id: "care" }, DATA);
     assert.ok(care.length >= CHALLENGE_SIZE, `care has only ${care.length} questions to play`);
-    assert.ok(care.length < playablePool(EVERYTHING).length);
-    assert.equal(playItem(care[0]!.id)?.id, care[0]!.id);
-    assert.equal(playItem("no-such-question"), undefined);
+    assert.ok(care.length < playablePool(EVERYTHING, DATA).length);
+    assert.equal(playItem(care[0]!.id, DATA)?.id, care[0]!.id);
+    assert.equal(playItem("no-such-question", DATA), undefined);
   });
 });
 

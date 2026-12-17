@@ -11,7 +11,7 @@ import { bridgeGrammar } from "../../variety/pack.ts";
 /** The bridge grammar of the pack in scope (`variety/scope.ts`): the build's own course unless a course's data is being built. */
 const grammar = () => bridgeGrammar(packInScope());
 import { lookalikeSets, writtenWords, type Lookalike } from "../../variety/lookalike.ts";
-import { BALANCE_AIM, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, solversFor, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
+import { BALANCE_AIM, BALANCE_FLOOR, balance, failures, otherLines, provesMeaning, ruleOf, scoredOf, solversFor, transparent, type Choice, type CourseLine, type LookalikeNote } from "../questions/standard.ts";
 import { standardInScope } from "../questions/bank.ts";
 import type { BuildItem, LessonId, PracticeItem, QuestionItem, TranslateItem, VerifyItem } from "../practice/types.ts";
 import { sayTasks, type SpeakingTask } from "../speaking/tasks.ts";
@@ -588,8 +588,10 @@ export function runAsks(scene: RunScene): { kind: RunAskKind; line: number; word
 /**
  * Every scene's ways of asking, held to the standard TOGETHER: kind by kind
  * across all the scenes, the asks a solver wins most clearly are dropped
- * until none beats chance by more than the aim (`balance`). A line left with
- * no way to be asked is shown to be read. Deterministic.
+ * until none beats chance by more than the aim (`balance`), or until a kind
+ * is down to `BALANCE_FLOOR` questions, where its average stops meaning
+ * anything. A line left with no way to be asked is shown to be read.
+ * Deterministic.
  */
 export function standardRuns(given: readonly RunScene[]): RunScene[] {
   // A contrast ask (`WordAsk.contrast`) is only ever a transfer: kept where an
@@ -620,7 +622,7 @@ export function standardRuns(given: readonly RunScene[]): RunScene[] {
   const settled = new Map<string, number>();
   kinds.forEach((kind, k) => {
     const elsewhere = (key: string) => (settled.get(key) ?? 0) + kinds.slice(k + 1).reduce((n, later) => n + count(later, key), 0);
-    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q, solversFor(grammar())), BALANCE_AIM, { group: lineKey, elsewhere })) {
+    for (const ask of balance(all.filter((a) => a.kind === kind), (a) => scoredOf(a.q, solversFor(grammar())), BALANCE_AIM, { group: lineKey, elsewhere, floor: BALANCE_FLOOR })) {
       kept.add(keyOf(ask.s, ask.kind, ask.line, ask.word));
       settled.set(lineKey(ask), (settled.get(lineKey(ask)) ?? 0) + 1);
     }

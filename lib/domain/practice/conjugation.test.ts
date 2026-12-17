@@ -107,6 +107,12 @@ test("articles: typed «s Velo» needs the article; case and spacing do not coun
   assert.equal(normalised(" S  Velo. ", LOCALE), "s velo");
 });
 
+test("articles: an elided article is typed against its noun, and a space after its apostrophe is spacing", () => {
+  const item = { noun: "ura", options: ["il", "la", "l'"], answer: 2 };
+  for (const ok of ["l'ura", "L'Ura", "l' ura", "l’ura"]) assert.ok(acceptsArticle(item, ok, "rm"), ok);
+  for (const no of ["ura", "la ura", "lura"]) assert.ok(!acceptsArticle(item, no, "rm"), no);
+});
+
 test("the article drill answers with the article and its noun, from the pack's own articles", () => {
   const items = articleItems(PACK);
   assert.ok(items.length > 0);

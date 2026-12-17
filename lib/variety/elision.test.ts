@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { articlesBefore, elided, withItsArticle } from "./elision.ts";
+import { articleBefore, articlesBefore, elided, withItsArticle } from "./elision.ts";
 import { articleItems } from "../domain/practice/kinds/vocabulary.ts";
 import { ROMANSH } from "./packs/rm.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
@@ -25,6 +25,28 @@ test("the elided article is written against its noun", () => {
   assert.equal(elided("la"), false);
   assert.equal(withItsArticle("l'", "ura"), "l'ura");
   assert.equal(withItsArticle("la", "chasa"), "la chasa");
+  // A screen that sets the article apart keeps the space only after a full one: «l'œuf», never «l' œuf».
+  assert.equal(articleBefore("l'") + "œuf", "l'œuf");
+  assert.equal(articleBefore("le") + "pain", "le pain");
+  assert.equal(articleBefore("s") + "Velo", "s Velo", "the default course's articles read as before");
+});
+
+test("no screen writes an article and its noun with a bare space between them", async () => {
+  const { readFileSync } = await import("node:fs");
+  const files = [
+    "app/[locale]/_components/exercises/card.tsx",
+    "app/[locale]/_components/exercises/explanation.tsx",
+    "app/[locale]/_components/vocabulary/word-list.tsx",
+    "app/[locale]/_components/vocabulary/vocabulary-browser.tsx",
+    "app/[locale]/vocabulary/[word]/page.tsx",
+    "lib/domain/practice/kinds/vocabulary.ts",
+    "lib/domain/mastery/panel.ts",
+    "lib/variety/display.ts",
+  ];
+  for (const file of files) {
+    const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /\{\w+(\.\w+)*\.article\} <\/span>|\$\{[\w.]*article\} \$\{|\$\{[\w.]*\.article\} `/, file);
+  }
 });
 
 test("Romansh asks gender only where the article shows it: never «l'», never a noun it stands before", () => {

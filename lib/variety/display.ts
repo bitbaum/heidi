@@ -12,6 +12,7 @@ import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
 import { spokenVarieties } from "../domain/speaking/varieties.ts";
 import type { SpokenVarietyId } from "../domain/speaking/varieties.ts";
+import { withItsArticle } from "./elision.ts";
 
 /**
  * The pack, minus everything written in English for developers.
@@ -487,7 +488,7 @@ export function withArticle(target: string, display: DisplayVariety): string {
     ARTICLES.set(display, articles);
   }
   const article = articles.get(target.trim());
-  return article ? `${article} ${target.trim()}` : target;
+  return article ? withItsArticle(article, target.trim()) : target;
 }
 
 /**
@@ -503,4 +504,15 @@ export function preferredForms(text: string, course: Course): { form: string; su
   return check(text, pack, "dispreferred")
     .findings.filter((f) => f.suggest && f.suggest.toLocaleLowerCase(locale) !== f.form.toLocaleLowerCase(locale))
     .map((f) => ({ form: f.form, suggest: f.suggest ?? "", index: f.index }));
+}
+
+/**
+ * The heading over a line's meaning names the language the meaning is in:
+ * the course's bridge (`DisplayVariety.bridgeTag`), not always German. A
+ * course learnt from zero with an English bridge showed «По-немецки» over
+ * «Hi, you must be Ana!». A bridge the dictionaries have no heading for gets
+ * German's, the bridge every course had before.
+ */
+export function bridgeHeading(bridgeTag: string, t: { german: string; english: string }): string {
+  return bridgeTag.split("-")[0] === "en" ? t.english : t.german;
 }

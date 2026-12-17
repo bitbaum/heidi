@@ -5129,6 +5129,7 @@ export const gsw: Dictionary = {
       readOnly: "Zu dem Satz gits kei Frag. Lis en eifach.",
       knownToday: "De Satz häsch hüt scho richtig beantwortet. Lis en nomal und mach wiiter.",
       german: "Uf Dütsch",
+      english: "Uf Änglisch",
       listen: "«{word}» heisst «{means}»",
       convention: "Was da üblich isch",
       conventions: {

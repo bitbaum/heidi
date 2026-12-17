@@ -45,13 +45,17 @@ export async function POST(request: Request) {
   try {
     const { assist, isAssistMode, tableContext } = await import("../../../../lib/domain/exchange/assist.ts");
     if (!isAssistMode(given.mode)) return refuse("bad", 400);
-    const [{ assistDeps }, { tierOf }, { meteredOn, servedTier }] = await Promise.all([
+    const [{ assistDeps }, { tierOf }, { meteredOn, servedTier }, { routeCourse }, { courseData }] = await Promise.all([
       import("../../../../lib/domain/exchange/wired.ts"),
       import("../../../../lib/pay/tier.ts"),
       import("../../../../lib/domain/spend/gate.ts"),
+      import("../../../../lib/course/route.ts"),
+      import("../../../../lib/course/data.ts"),
     ]);
+    // In the request's course: «fix my …» rewrites in the language the learner is learning there (A06).
+    const course = routeCourse(request);
     // More taps a day with a plan (`writingCap`), while its franc meter has room (`servedTier`); the models are the same free ones.
-    const deps = assistDeps(request.signal, process.env, await servedTier({ actorId: me.actorId, tier: await tierOf(me.actorId) }));
+    const deps = assistDeps(courseData(course.id).pack, request.signal, process.env, await servedTier({ actorId: me.actorId, tier: await tierOf(me.actorId) }));
     const now = Date.now();
     let context: { mine: boolean; text: string }[] | undefined;
     if (given.mode === "reply") {
@@ -60,7 +64,7 @@ export async function POST(request: Request) {
         context = (await contextFor(deps.run, me.actorId, given.conversation, now)) ?? undefined;
       } else if (typeof given.table === "string") {
         const [{ isTableId, idleMs }, { currentRules }] = await Promise.all([import("../../../../lib/domain/stammtisch/table.ts"), import("../../../../lib/domain/stammtisch/wired.ts")]);
-        if (isTableId(given.table)) context = (await tableContext(deps.run, given.table, me.actorId, now, idleMs(await currentRules()))) ?? undefined;
+        if (isTableId(given.table)) context = (await tableContext(deps.run, given.table, me.actorId, now, idleMs(await currentRules(course.id)))) ?? undefined;
       }
       if (!context) return refuse("context", 404);
     }

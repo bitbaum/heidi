@@ -1,4 +1,4 @@
-import { ACTIVE_COURSE } from "../../course/registry.ts";
+import { DEFAULT_COURSE, type Course } from "../../course/registry.ts";
 
 /**
  * What a language-exchange profile says about languages, as data with no
@@ -10,8 +10,14 @@ import { ACTIVE_COURSE } from "../../course/registry.ts";
  * Pure.
  */
 
-/** The course this deployment teaches, as a language a person can speak or learn. */
-export const COURSE_LANG = ACTIVE_COURSE.id;
+/**
+ * The one variety the exchange lists by its course id rather than by a
+ * language code: the first course's, which no language code names on its own.
+ * Every other course teaches a language the list already has (`courseLang`).
+ * Profiles store this id, so it is the same in every deployment and course:
+ * the list of languages is about people, not about the page they are on.
+ */
+export const VARIETY_LANG = DEFAULT_COURSE.id;
 
 /**
  * The languages a profile may name. The course first, then the national
@@ -25,7 +31,7 @@ export const COURSE_LANG = ACTIVE_COURSE.id;
  * this list only when real demand shows up: the owner decides from how many
  * people list it under «I speak» and from requests. One line, on purpose.
  */
-export const LEARN_LANGS = [COURSE_LANG, "de", "en", "fr", "it", "es", "pt", "ja", "ko", "zh", "he", "ar", "ru", "tr", "uk", "pl", "rm", "sq", "sr", "hr", "ta", "nl"] as const;
+export const LEARN_LANGS = [VARIETY_LANG, "de", "en", "fr", "it", "es", "pt", "ja", "ko", "zh", "he", "ar", "ru", "tr", "uk", "pl", "rm", "sq", "sr", "hr", "ta", "nl"] as const;
 export type LearnLang = (typeof LEARN_LANGS)[number];
 
 /**
@@ -43,9 +49,29 @@ export type Lang = (typeof SPEAK_LANGS)[number];
 export const LANGS = SPEAK_LANGS;
 
 /** Shown first in the «I speak» picker; the rest follow by name in the reader's language. */
-export const SPEAK_FIRST: readonly Lang[] = [COURSE_LANG, "de", "en", "fr", "it"];
+export const SPEAK_FIRST: readonly Lang[] = [VARIETY_LANG, "de", "en", "fr", "it"];
 /** Three entries, one family of names: a search for any of them shows all three. */
 export const SEARCH_TOGETHER: readonly (readonly Lang[])[] = [["sr", "hr", "bs"]];
+
+/**
+ * The language a course teaches, as the exchange lists it: the course's own
+ * id where the list has it, else its pack's language («fr» for a pack tagged
+ * «fr-CH»): somebody learning Swiss French looks for people who speak French.
+ * Undefined for a course whose language the list lacks (a test holds that
+ * every course has one).
+ */
+export function courseLang(course: Pick<Course, "id" | "pack">): LearnLang | undefined {
+  const listed = LEARN_LANGS as readonly string[];
+  if (listed.includes(course.id)) return course.id;
+  const language = course.pack.split("-")[0]!.toLowerCase();
+  return listed.includes(language) ? language : undefined;
+}
+
+/** «I learn», for a learner in this course: the course's language first, as the first language they will add. */
+export function learnLangsFor(course: Pick<Course, "id" | "pack">): readonly LearnLang[] {
+  const first = courseLang(course);
+  return first ? [first, ...LEARN_LANGS.filter((code) => code !== first)] : LEARN_LANGS;
+}
 
 export const isLang = (value: unknown): value is Lang => typeof value === "string" && (SPEAK_LANGS as readonly string[]).includes(value);
 export const isLearnLang = (value: unknown): value is LearnLang => typeof value === "string" && (LEARN_LANGS as readonly string[]).includes(value);

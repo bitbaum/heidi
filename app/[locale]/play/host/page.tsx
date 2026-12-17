@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { ROUND_SIZES, isRoomCode } from "@/lib/domain/play/room";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "play/host", { title: dict.play.hostTitle, description: dict.play.hostLead });
 }
 
@@ -33,13 +33,13 @@ export default async function HostPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.play;
   const query = await searchParams;
   const code = Array.isArray(query.code) ? query.code[0] : query.code;
   const subject = Array.isArray(query.subject) ? query.subject[0] : query.subject;
-  // A subject is offered only when it has questions for every size there is.
-  const options = subjectOptions(dict, Math.max(...ROUND_SIZES));
+  // A subject of the request's course, offered only when it has questions for every size there is.
+  const options = subjectOptions(dict, Math.max(...ROUND_SIZES), await pageCourseData());
 
   return (
     <Shell>

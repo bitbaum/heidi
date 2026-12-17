@@ -12,6 +12,7 @@ import { SWISS_STANDARD_CONTENT } from "./packs/de-ch-content.ts";
 import { SWISS_ITALIAN_CONTENT } from "./packs/it-ch-content.ts";
 import { SWISS_FRENCH_CONTENT } from "./packs/fr-ch-content.ts";
 import { ROMANSH_CONTENT } from "./packs/rm-content.ts";
+import type { WarmupLadder } from "../domain/warmup/ladder.ts";
 
 /**
  * A course's CONTENT beyond its pack, by pack tag: the one place a new
@@ -45,6 +46,8 @@ export type PackContent = {
   bands?: readonly CourseBand[];
   /** Debate cards (I03, `domain/debate/cards.ts`): statements on the learner's interests, in the course's language. */
   debates?: DebateDeck;
+  /** The warm-up's questions from gentle to between-the-lines, by id of the course's bank (`domain/warmup/ladder.ts`). */
+  warmup?: WarmupLadder;
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */

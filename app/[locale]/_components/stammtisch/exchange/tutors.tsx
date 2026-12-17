@@ -7,11 +7,12 @@ import { fill } from "@/lib/i18n/fill";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { langEntries, langLabel } from "@/lib/domain/exchange/lang-search";
-import { LEARN_LANGS, type Lang } from "@/lib/domain/exchange/languages";
+import { courseLang, learnLangsFor, type Lang } from "@/lib/domain/exchange/languages";
 import type { MyTutoring, TutorCard, TutorTable } from "@/lib/domain/exchange/tutors";
 import { send } from "../api";
 import { LangPicker } from "./lang-picker";
 import { langName, ownName } from "./names";
+import { useCourse } from "../../course/course-provider";
 
 type Words = Dictionary["stammtisch"]["tutors"];
 
@@ -197,7 +198,10 @@ function MyTutorCard({
   act: (url: string, body: unknown) => Promise<unknown>;
 }) {
   const [title, setTitle] = useState("");
-  const [lang, setLang] = useState<Lang>(LEARN_LANGS[0]);
+  // A table opens in the page's course's language, first in the list (A06).
+  const course = useCourse();
+  const learnable = learnLangsFor(course);
+  const [lang, setLang] = useState<Lang>(courseLang(course) ?? learnable[0]!);
   const [picking, setPicking] = useState(false);
   const chosen = langLabel({ code: lang, name: name(lang), own: pick.own(lang) });
   const [at, setAt] = useState("");
@@ -293,7 +297,7 @@ function MyTutorCard({
           {picking && (
             <LangPicker
               title={t.tableLang}
-              entries={langEntries(LEARN_LANGS, name, pick.own)}
+              entries={langEntries(learnable, name, pick.own)}
               searchLabel={pick.xt.langSearch}
               noneLabel={pick.xt.langNone}
               closeLabel={pick.xt.cancel}

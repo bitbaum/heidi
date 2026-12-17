@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import * as stammtisch from "../stammtisch/store.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { moderationOf } from "./moderation.ts";
 import {
   DAY_MS,
@@ -60,7 +60,7 @@ describe("language exchange, in the database", () => {
         avatar: "🦉",
         city: "Zürich",
         speaks: [{ lang: "en", level: "native" }],
-        learns: [{ lang: COURSE_LANG, level: 1 }],
+        learns: [{ lang: VARIETY_LANG, level: 1 }],
         ...over,
       },
       NOW,
@@ -68,12 +68,12 @@ describe("language exchange, in the database", () => {
     assert.ok(result.ok, JSON.stringify(result));
     return { actorId, publicId: result.profile.publicId };
   }
-  const local = (over: Record<string, unknown> = {}) => person({ speaks: [{ lang: COURSE_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }], ...over });
+  const local = (over: Record<string, unknown> = {}) => person({ speaks: [{ lang: VARIETY_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }], ...over });
   const listed = async (viewer: string, publicId: string) => (await home(run, viewer, NOW)).partners.some((p) => p.publicId === publicId);
 
   describe("the age gate", () => {
     test("missing date of birth refused, under 18 refused, nothing stored", async () => {
-      const base = { adult: true, handle: "Kid", speaks: [{ lang: "en" }], learns: [{ lang: COURSE_LANG }] };
+      const base = { adult: true, handle: "Kid", speaks: [{ lang: "en" }], learns: [{ lang: VARIETY_LANG }] };
       assert.deepEqual(await optIn(run, "kid-1", base, NOW), { ok: false, error: "dob" });
       assert.deepEqual(await optIn(run, "kid-1", { ...base, born: "2010-01-01" }, NOW), { ok: false, error: "minor" });
       assert.deepEqual(await optIn(run, "kid-1", { ...base, born: "1990-01-01", adult: false }, NOW), { ok: false, error: "statement" });
@@ -100,7 +100,7 @@ describe("language exchange, in the database", () => {
       // A row the opt-in would never write: put there directly, as a bug or an edit would.
       await run(
         `INSERT INTO exchange_profiles (actor_id, public_id, handle, avatar, born, adult_at, speaks, learns) VALUES ('minor-1', 'MINORMINOR01', 'Minor', '🦊', '2012-01-01', now(), $1::jsonb, $2::jsonb)`,
-        [JSON.stringify([{ lang: COURSE_LANG, level: "native" }]), JSON.stringify([{ lang: "en", level: 1 }])],
+        [JSON.stringify([{ lang: VARIETY_LANG, level: "native" }]), JSON.stringify([{ lang: "en", level: 1 }])],
       );
       assert.equal(await listed(adult.actorId, "MINORMINOR01"), false);
       assert.deepEqual(await start(run, adult.actorId, "MINORMINOR01", NOW), { ok: false, error: "gone" });
@@ -297,7 +297,7 @@ describe("language exchange, in the database", () => {
       for (let i = 0; i < MAX_NEW_PER_DAY; i++) assert.ok((await start(run, busy.actorId, targets[i]!.publicId, NOW)).ok);
       await remove(run, busy.actorId, NOW);
       assert.equal(await store.profileOf(run, busy.actorId), null);
-      const again = await optIn(run, busy.actorId, { born: "1990-05-01", adult: true, handle: "Again", speaks: [{ lang: "en", level: "native" }], learns: [{ lang: COURSE_LANG, level: 1 }] }, NOW + 1000);
+      const again = await optIn(run, busy.actorId, { born: "1990-05-01", adult: true, handle: "Again", speaks: [{ lang: "en", level: "native" }], learns: [{ lang: VARIETY_LANG, level: 1 }] }, NOW + 1000);
       assert.ok(again.ok);
       assert.equal((await home(run, busy.actorId, NOW + 1000)).left, 0);
       assert.deepEqual(await start(run, busy.actorId, targets[MAX_NEW_PER_DAY]!.publicId, NOW + 2000), { ok: false, error: "limit" });
@@ -435,7 +435,7 @@ describe("language exchange, in the database", () => {
       assert.equal((await stammtisch.openReports(run)).filter((x) => x.reportedId === b.actorId).length, 0, "every open report about them is closed");
       assert.equal((await run(`SELECT 1 FROM stammtisch_reports WHERE reported_id = $1 AND resolution = 'removed'`, [b.actorId])).length, 2);
       // No way back: not the next minute, not after any suspension would have run out.
-      const again = { born: "1990-05-01", adult: true, handle: "Back again", speaks: [{ lang: COURSE_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }] };
+      const again = { born: "1990-05-01", adult: true, handle: "Back again", speaks: [{ lang: VARIETY_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }] };
       assert.deepEqual(await optIn(run, b.actorId, again, NOW + 1000), { ok: false, error: "suspended" });
       assert.deepEqual(await optIn(run, b.actorId, again, NOW + 400 * DAY_MS), { ok: false, error: "suspended" });
       assert.equal(await store.isBanned(run, b.actorId), true);
@@ -478,7 +478,7 @@ describe("language exchange, in the database", () => {
 
   describe("names and reads", () => {
     test("a handle that passes for Heidi, the team or support is not available", async () => {
-      const base = { born: "1990-01-01", adult: true, speaks: [{ lang: "en" }], learns: [{ lang: COURSE_LANG }] };
+      const base = { born: "1990-01-01", adult: true, speaks: [{ lang: "en" }], learns: [{ lang: VARIETY_LANG }] };
       for (const handle of ["Heidi", "HEIDI Support", "Adm1n", "Moderator", "bitbaum team"]) {
         assert.deepEqual(await optIn(run, "imp-1", { ...base, handle }, NOW), { ok: false, error: "handle" }, handle);
       }

@@ -19,6 +19,7 @@ import { useState } from "react";
 import { useAlwaysMeaning } from "../shared/dialect-first";
 import { useSaved } from "../vocabulary/use-saved";
 import { NotRight } from "../review/not-right";
+import { articleBefore } from "@/lib/variety/elision";
 
 /**
  * What a learner sees after answering: why, where it lives, and what next.
@@ -178,7 +179,7 @@ export function Explanation({
         <Part title={x.wordTitle}>
           <p className="text-sm">
             <span lang={display.tag} dir={display.dir} className="font-medium text-dialect">
-              {e.word.article ? `${e.word.article} ` : ""}
+              {e.word.article ? articleBefore(e.word.article) : ""}
               {e.word.target}
             </span>
             {meanings && (

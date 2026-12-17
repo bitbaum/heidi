@@ -131,7 +131,7 @@ export function NextStepCard({ kit, knowledge, allHref, headingId = "next-step",
 }
 
 /** The card where the page is not: the personal page. Reads the learner itself. */
-export function NextStep({ kit, situations, quiet = false }: { kit: KnowledgeKit; situations: Pick<SituationKit, "outlines" | "warmupScenes">; quiet?: boolean }) {
+export function NextStep({ kit, situations, quiet = false }: { kit: KnowledgeKit; situations: Pick<SituationKit, "outlines" | "warmupScenes" | "warmupLadder">; quiet?: boolean }) {
   const knowledge = useKnowledge(kit, situations);
   return <NextStepCard kit={kit} knowledge={knowledge} allHref={href(kit.locale, "progress")} quiet={quiet} />;
 }

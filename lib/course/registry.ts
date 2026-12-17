@@ -35,8 +35,14 @@ export type EntryMode = "sibling" | "zero";
  * (`theVariety` «lo zurighese», `ofTheVariety` «dello zurighese»). Every
  * course must give every form its locale's strings use; a test holds that.
  * Each token also exists capitalised (`{Variety}`, `{VarietyIn}` …).
+ *
+ * `short` is the name where the header has room for a word or two (the
+ * course switcher beside the menu and the account): the language without
+ * «Swiss», which every course here is («Französisch», «français»). Absent
+ * where `name` is short already. Never in a sentence: `name` and the forms
+ * are for those.
  */
-export type CourseNames = { name: string; in: string; forms?: Readonly<Record<string, string>> };
+export type CourseNames = { name: string; in: string; short?: string; forms?: Readonly<Record<string, string>> };
 
 export type Course = {
   id: CourseId;
@@ -71,6 +77,7 @@ export const COURSES: readonly Course[] = [
       ru: {
         name: "цюрихский немецкий",
         in: "по-цюрихски",
+        short: "цюрихский",
         forms: { varietyGen: "цюрихского немецкого", varietyDat: "цюрихскому немецкому", varietyPrep: "цюрихском немецком", varietyIns: "цюрихским немецким" },
       },
     },
@@ -82,19 +89,21 @@ export const COURSES: readonly Course[] = [
     entry: "zero",
     status: "building",
     names: {
-      en: { name: "Swiss Standard German", in: "in Swiss Standard German" },
-      de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch" },
-      gsw: { name: "Schwiizer Hochdütsch", in: "uf Schwiizer Hochdütsch" },
-      fr: { name: "allemand standard suisse", in: "en allemand standard suisse" },
+      en: { name: "Swiss Standard German", in: "in Swiss Standard German", short: "Standard German" },
+      de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch", short: "Hochdeutsch" },
+      gsw: { name: "Schwiizer Hochdütsch", in: "uf Schwiizer Hochdütsch", short: "Hochdütsch" },
+      fr: { name: "allemand standard suisse", in: "en allemand standard suisse", short: "allemand" },
       it: {
         name: "tedesco standard svizzero",
         in: "in tedesco standard svizzero",
+        short: "tedesco",
         forms: { theVariety: "il tedesco standard svizzero", ofTheVariety: "del tedesco standard svizzero" },
       },
-      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer" },
+      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer", short: "tudestg" },
       ru: {
         name: "швейцарский литературный немецкий",
         in: "на швейцарском литературном немецком",
+        short: "немецкий",
         forms: {
           varietyGen: "швейцарского литературного немецкого",
           varietyDat: "швейцарскому литературному немецкому",
@@ -112,18 +121,20 @@ export const COURSES: readonly Course[] = [
     status: "building",
     names: {
       en: { name: "Swiss Italian", in: "in Swiss Italian" },
-      de: { name: "Schweizer Italienisch", in: "auf Schweizer Italienisch" },
-      gsw: { name: "Schwiizer Italiänisch", in: "uf Schwiizer Italiänisch" },
-      fr: { name: "italien de Suisse", in: "en italien de Suisse" },
+      de: { name: "Schweizer Italienisch", in: "auf Schweizer Italienisch", short: "Italienisch" },
+      gsw: { name: "Schwiizer Italiänisch", in: "uf Schwiizer Italiänisch", short: "Italiänisch" },
+      fr: { name: "italien de Suisse", in: "en italien de Suisse", short: "italien" },
       it: {
         name: "italiano svizzero",
         in: "in italiano svizzero",
+        short: "italiano",
         forms: { theVariety: "l'italiano svizzero", ofTheVariety: "dell'italiano svizzero" },
       },
-      rm: { name: "talian svizzer", in: "en talian svizzer" },
+      rm: { name: "talian svizzer", in: "en talian svizzer", short: "talian" },
       ru: {
         name: "швейцарский итальянский",
         in: "на швейцарском итальянском",
+        short: "итальянский",
         forms: {
           varietyGen: "швейцарского итальянского",
           varietyDat: "швейцарскому итальянскому",
@@ -141,18 +152,20 @@ export const COURSES: readonly Course[] = [
     status: "building",
     names: {
       en: { name: "Swiss French", in: "in Swiss French" },
-      de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch" },
-      gsw: { name: "Schwiizer Französisch", in: "uf Schwiizer Französisch" },
-      fr: { name: "français de Suisse romande", in: "en français de Suisse romande" },
+      de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch", short: "Französisch" },
+      gsw: { name: "Schwiizer Französisch", in: "uf Schwiizer Französisch", short: "Französisch" },
+      fr: { name: "français de Suisse romande", in: "en français de Suisse romande", short: "français" },
       it: {
         name: "francese svizzero",
         in: "in francese svizzero",
+        short: "francese",
         forms: { theVariety: "il francese svizzero", ofTheVariety: "del francese svizzero" },
       },
-      rm: { name: "franzos svizzer", in: "en franzos svizzer" },
+      rm: { name: "franzos svizzer", in: "en franzos svizzer", short: "franzos" },
       ru: {
         name: "швейцарский французский",
         in: "на швейцарском французском",
+        short: "французский",
         forms: {
           varietyGen: "швейцарского французского",
           varietyDat: "швейцарскому французскому",

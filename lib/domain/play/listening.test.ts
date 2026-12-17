@@ -5,12 +5,16 @@ import { cueOf, drawListening, heardBy, hearable, isListenable, lineKey, parseSt
 import { EVERYTHING, playablePool, subjectKey } from "./subject.ts";
 import { heardCueOf } from "./service.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
+import { courseData } from "../../course/data.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
+
+const DATA = courseData(ACTIVE_COURSE.id);
 
 /**
  * G02, the asynchronous listening challenge: which questions can be heard,
  * how each is heard, and that hearing never plays the answer.
  */
-const POOL = playablePool(EVERYTHING);
+const POOL = playablePool(EVERYTHING, DATA);
 const LISTENABLE = POOL.filter(isListenable);
 
 test("the course has enough questions about one heard line each for a listening challenge", () => {
@@ -39,14 +43,14 @@ test("a line is heard in a person's recording when there is one; the machine rea
 
 test("what travels to the screen: the line for every question, the heard line's meaning only for a reply question", () => {
   for (const item of LISTENABLE) {
-    const cue = heardCueOf(item)!;
+    const cue = heardCueOf(item, DATA.scenes)!;
     assert.deepEqual({ scene: cue.scene, line: cue.line }, cueOf(item));
     if (item.kind === "reply") assert.ok(cue.bridge, `${item.id}: the cue's meaning for the machine voice`);
     else assert.equal(cue.bridge, undefined, `${item.id}: a meaning question must not carry its meaning`);
   }
   // And it is never the answer to a reply question: the options are replies in the variety.
   for (const item of LISTENABLE.filter((i) => i.kind === "reply")) {
-    const cue = heardCueOf(item)!;
+    const cue = heardCueOf(item, DATA.scenes)!;
     assert.ok(!("options" in item) || !item.options.includes(cue.bridge!), item.id);
   }
 });

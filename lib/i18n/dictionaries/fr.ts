@@ -5109,6 +5109,7 @@ export const fr: Dictionary = {
       readOnly: "Pas de question sur cette phrase. Lis-la simplement.",
       knownToday: "Tu as déjà bien répondu à cette phrase aujourd'hui. Relis-la et continue.",
       german: "En allemand",
+      english: "En anglais",
       listen: "«{word}» veut dire «{means}»",
       convention: "Ce qui se fait ici",
       conventions: {

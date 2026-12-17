@@ -9,7 +9,7 @@ import { testable } from "@/lib/domain/practice/mode";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
 import type { Locale } from "@/lib/i18n/locales";
 import { GuidedPath } from "./guided-path";
-import { warmupScenes } from "../../warmup/items";
+import { warmupLadder, warmupScenes } from "../../warmup/items";
 import { sameSkillAs } from "@/lib/situations/skills";
 
 export async function GuidedPathSection({ locale, titles, compact }: {
@@ -25,7 +25,7 @@ export async function GuidedPathSection({ locale, titles, compact }: {
   const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
   const dictionary = await pageDictionary(locale);
   const pair = { t: dictionary.stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
-  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
+  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes(data)} warmupLadder={warmupLadder(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
 }
 
 /**
@@ -50,7 +50,7 @@ export function pathScenes(guided: Guided, titles: Readonly<Record<string, { tit
       rolePlay: guided.rolePlays[id],
       lesson: guided.lessons[id],
       lines: [...(lines.get(id) ?? [])],
-      playable: playablePool({ kind: "scene", id }, data.bank.asked, data.pool).length >= CHALLENGE_SIZE,
+      playable: playablePool({ kind: "scene", id }, data).length >= CHALLENGE_SIZE,
       canTest: testable(data.pool.sittingPool({ kind: "scene", id })),
     },
   ]));

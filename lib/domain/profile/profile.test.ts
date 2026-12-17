@@ -24,7 +24,8 @@ import {
   readingLevel,
   type ProfileSources,
 } from "./profile.ts";
-import { REASONS, isReason, scenesFor, situationsAfter } from "./reasons.ts";
+import { REASONS, isReason, reasonsServed, scenesFor, situationsAfter } from "./reasons.ts";
+import { NO_LADDER } from "../warmup/ladder.ts";
 import { EMPTY_STREAK, withWeekGoal } from "../progress/streak.ts";
 import { PRACTISABLE } from "../practice/pool.ts";
 import { DOMAINS, SCENES } from "../../situations/display.ts";
@@ -193,6 +194,7 @@ describe("the profile is a view over the stores that already hold each answer", 
     difficulty: null,
     warmup: null,
     sceneOf,
+    ladder: NO_LADDER,
     reminders: { state: "unavailable" },
   };
 
@@ -286,6 +288,18 @@ describe("a reason starts with situations that exist", () => {
   test("care work starts with the whole care pack, then the hospital's, and nothing from outside them", () => {
     const of = (id: string) => DOMAINS.find((d) => d.id === id)!.scenes.filter((s) => PRACTISABLE.scene.includes(s.id)).map((s) => s.id);
     assert.deepEqual(scenesFor("care", available), [...of("care"), ...of("hospitals")]);
+  });
+
+  test("a course offers only the reasons its situations serve: every one here, no «care» where no scene is for it", async () => {
+    assert.deepEqual(reasonsServed(available), [...REASONS], "the default course serves all five");
+    const { courseData } = await import("../../course/data.ts");
+    for (const id of ["fr-ch", "it-ch", "de-ch", "rm"]) {
+      const scenes = courseData(id).scenes;
+      const served = reasonsServed(scenes);
+      for (const reason of REASONS) assert.equal(served.includes(reason), scenes.some((s) => s.reasons.includes(reason)), `${id}: ${reason}`);
+      assert.ok(!served.includes("care") || scenes.some((s) => s.reasons.includes("care")), `${id} offers care without a care scene`);
+    }
+    assert.deepEqual(reasonsServed([{ id: "x", reasons: ["family"] }]), ["family"]);
   });
 
   test("several reasons start with the situations of each, every one once, in the packs' order", () => {

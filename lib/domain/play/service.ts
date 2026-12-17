@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { ACTIVE_COURSE } from "../../course/registry.ts";
+import { servedCourseData, type CourseData } from "../../course/data.ts";
 import type { Run } from "../../db/run.ts";
 import { clampMs, challengeId, hashSecret, looksLikeSecret, newSecret, newSeed } from "./challenge.ts";
 import { rivalFor, type Rival } from "./loop.ts";
@@ -8,17 +8,31 @@ import { accepting, hostStep, idle, roomCode, timeUp, ROUND_SIZES, type HostActi
 import { points } from "./scoring.ts";
 import { assistOf, unaided } from "../mastery/assist.ts";
 import * as store from "./store.ts";
-import { playablePool, playItem, subjectKey, type Subject } from "./subject.ts";
+import { playablePool, playItem, subjectKey, type PlayCourse, type Subject } from "./subject.ts";
 import { roomView, type RoomView } from "./view.ts";
 import { cueOf, drawListening, lineKey, parseStored, storedSubject, type ChallengeFormat, type Cue } from "./listening.ts";
 import { voicesOf } from "../review/recordings.ts";
-import { sceneById } from "../../situations/display.ts";
+import { sceneById, type DisplayScene } from "../../situations/display.ts";
 
 /**
  * Practising together, as the routes call it: each function is one request's
  * work, given the database (`Run`) and the time. The routes add the rate
  * limits and the HTTP; `store.ts` holds the statements; this decides.
+ *
+ * IN WHICH COURSE (A06). A challenge or a round is made in the course of the
+ * request that makes it (the caller hands in its `CourseData`), and that
+ * course is written on the row. Everything after reads the row's course,
+ * never the reader's: a challenge made in one course plays, is marked and is
+ * heard in that course for everybody who opens the link, whatever course
+ * their own pages are in. A row whose course this deployment does not serve
+ * reads as gone (`servedCourseData`), never as another course's questions.
  */
+
+/** What a game needs of the course it is played in: the bank and pools, the situations, and the course's id for the row and the voices. */
+export type GameCourse = PlayCourse & Pick<CourseData, "course" | "scenes">;
+
+/** The course a stored challenge or round names, when this deployment serves it. */
+const courseOfRow = (row: { course: string }): GameCourse | null => servedCourseData(row.course);
 
 // ---------------------------------------------------------------- challenges
 
@@ -60,12 +74,12 @@ export const CHALLENGE_ASSIST = assistOf("choose");
  * The lines of these scenes a person has said and somebody here approved,
  * as `scene:line` keys: what a listening challenge can play in a voice.
  */
-async function recordedLines(run: Run, scenes: readonly string[]): Promise<Set<string>> {
+async function recordedLines(run: Run, data: GameCourse, scenes: readonly string[]): Promise<Set<string>> {
   const out = new Set<string>();
   for (const id of new Set(scenes)) {
-    const scene = sceneById(id);
+    const scene = sceneById(id, data.scenes);
     if (!scene) continue;
-    const voices = await voicesOf(run, ACTIVE_COURSE.id, scene.id, scene.phrases.map((phrase) => phrase.target));
+    const voices = await voicesOf(run, data.course.id, scene.id, scene.phrases.map((phrase) => phrase.target));
     for (const voice of voices) out.add(lineKey({ scene: scene.id, line: voice.line }));
   }
   return out;
@@ -78,6 +92,8 @@ async function recordedLines(run: Run, scenes: readonly string[]): Promise<Set<s
  */
 export async function createChallenge(
   run: Run,
+  /** The course of the request that makes it: the challenge is played in it, by everybody. */
+  data: GameCourse,
   subject: Subject,
   now: number,
   format: ChallengeFormat = "read",
@@ -87,11 +103,11 @@ export async function createChallenge(
   const seed = newSeed();
   let items: PlayItem[];
   if (format === "listen") {
-    const pool = playablePool(subject);
+    const pool = playablePool(subject, data);
     const scenes = pool.flatMap((item) => cueOf(item)?.scene ?? []);
-    items = drawListening(pool, seed, CHALLENGE_SIZE, await recordedLines(run, scenes));
+    items = drawListening(pool, seed, CHALLENGE_SIZE, await recordedLines(run, data, scenes));
   } else {
-    items = drawQuestions(playablePool(subject), seed, CHALLENGE_SIZE);
+    items = drawQuestions(playablePool(subject, data), seed, CHALLENGE_SIZE);
   }
   if (items.length < CHALLENGE_SIZE) return null;
   const id = challengeId();
@@ -102,7 +118,7 @@ export async function createChallenge(
     run,
     {
       id,
-      course: ACTIVE_COURSE.id,
+      course: data.course.id,
       subject: storedSubject(format, subjectKey(subject)),
       itemIds: items.map((i) => i.id),
       seed,
@@ -122,35 +138,40 @@ export async function createChallenge(
  */
 export type HeardCue = Cue & { bridge?: string };
 
-export function heardCueOf(item: PlayItem): HeardCue | null {
+export function heardCueOf(item: PlayItem, scenes: readonly DisplayScene[]): HeardCue | null {
   const cue = cueOf(item);
   if (!cue) return null;
   if (item.kind !== "reply") return cue;
-  const bridge = sceneById(cue.scene)?.phrases[cue.line]?.bridge;
+  const bridge = sceneById(cue.scene, scenes)?.phrases[cue.line]?.bridge;
   return bridge ? { ...cue, bridge } : cue;
 }
 
 /** The questions as everybody plays them, laid out by the challenge's seed. Missing ones (a pack changed) drop out. */
-function challengeQuestions(itemIds: readonly string[], seed: number): { index: number; item: PlayItem }[] {
+function challengeQuestions(data: GameCourse, itemIds: readonly string[], seed: number): { index: number; item: PlayItem }[] {
   return itemIds.flatMap((id, index) => {
-    const item = playItem(id);
+    const item = playItem(id, data);
     return item ? [{ index, item: laidOut(item, seed, index) }] : [];
   });
 }
 
-/** A challenge to play: its subject and its questions without their answers. */
+/**
+ * A challenge to play: the course it was made in, its subject and its
+ * questions without their answers. The page renders it in that course
+ * (`course`), so its lines carry that course's language and words.
+ */
 export async function challengeToPlay(run: Run, id: string, now: number) {
   const challenge = await store.readChallenge(run, id, now);
   if (!challenge) return null;
-  // Made for another course (a deployment that changed course): its questions
-  // and answer rules belong to that course's bank, not this one's (G01).
-  if (challenge.course !== ACTIVE_COURSE.id) return null;
-  const laid = challengeQuestions(challenge.itemIds, challenge.seed);
+  // Made in a course this deployment does not serve: its questions and answer
+  // rules belong to that course's bank, not to any served one (G01).
+  const data = courseOfRow(challenge);
+  if (!data) return null;
+  const laid = challengeQuestions(data, challenge.itemIds, challenge.seed);
   const questions = laid.map(({ item }) => blind(item));
   const { format, subject } = parseStored(challenge.subject);
   // A listening challenge: what each question plays (`listening.ts`).
-  const cues = format === "listen" ? laid.map(({ item }) => heardCueOf(item)) : undefined;
-  return { id: challenge.id, subject, format, createdAt: challenge.createdAt, questions, ...(cues ? { cues } : {}) };
+  const cues = format === "listen" ? laid.map(({ item }) => heardCueOf(item, data.scenes)) : undefined;
+  return { id: challenge.id, course: data.course.id, subject, format, createdAt: challenge.createdAt, questions, ...(cues ? { cues } : {}) };
 }
 
 export function boardOf(entries: readonly store.ChallengeEntry[], mine?: string | null): ChallengeBoard {
@@ -185,8 +206,9 @@ export async function submitChallenge(
   now: number,
 ): Promise<SubmitOutcome> {
   const challenge = await store.readChallenge(run, id, now);
-  if (!challenge || challenge.course !== ACTIVE_COURSE.id) return { ok: false, error: "gone" };
-  const questions = challengeQuestions(challenge.itemIds, challenge.seed);
+  const data = challenge ? courseOfRow(challenge) : null;
+  if (!challenge || !data) return { ok: false, error: "gone" };
+  const questions = challengeQuestions(data, challenge.itemIds, challenge.seed);
   const picks = given.picks;
   if (!Array.isArray(picks) || picks.length !== questions.length) return { ok: false, error: "bad-answers" };
   if (!picks.every((p, i) => p === -1 || isOption(questions[i]!.item, p))) return { ok: false, error: "bad-answers" };
@@ -219,11 +241,12 @@ export async function challengePlayers(run: Run, id: string, now: number): Promi
 
 // --------------------------------------------------------------------- rooms
 
-export async function createRoom(run: Run, subject: Subject, size: unknown, now: number): Promise<{ code: string; hostSecret: string } | null> {
+/** A live room in the course of the request that opens it: every phone that joins plays that course's questions. */
+export async function createRoom(run: Run, data: GameCourse, subject: Subject, size: unknown, now: number): Promise<{ code: string; hostSecret: string } | null> {
   const total = (ROUND_SIZES as readonly unknown[]).includes(size) ? (size as number) : null;
   if (total === null) return null;
   const seed = newSeed();
-  const items = drawQuestions(playablePool(subject), seed, total);
+  const items = drawQuestions(playablePool(subject, data), seed, total);
   if (items.length < total) return null;
   await store.sweepRooms(run, now);
   const hostSecret = newSecret();
@@ -231,7 +254,7 @@ export async function createRoom(run: Run, subject: Subject, size: unknown, now:
     const code = roomCode(() => randomInt(0, 1_000_000) / 1_000_000);
     const saved = await store.saveRoom(
       run,
-      { code, course: ACTIVE_COURSE.id, subject: subjectKey(subject), itemIds: items.map((i) => i.id), seed, hostHash: hashSecret(hostSecret) },
+      { code, course: data.course.id, subject: subjectKey(subject), itemIds: items.map((i) => i.id), seed, hostHash: hashSecret(hostSecret) },
       now,
     );
     if (saved) return { code, hostSecret };
@@ -258,7 +281,8 @@ export type PollOutcome =
  */
 export async function pollRoom(run: Run, code: string, ask: { v: number | null; token?: string | null; host?: string | null }, now: number): Promise<PollOutcome> {
   let room = await store.readRoom(run, code, now);
-  if (!room) return { kind: "gone" };
+  const data = room ? courseOfRow(room) : null;
+  if (!room || !data) return { kind: "gone" };
   if (timeUp(room, now)) {
     await store.closeQuestion(run, code, room.q);
     room = await store.readRoom(run, code, now);
@@ -274,7 +298,7 @@ export async function pollRoom(run: Run, code: string, ask: { v: number | null; 
     room.phase === "question" || room.phase === "reveal" ? store.answersTo(run, code, room.q) : Promise.resolve([]),
     ask.token ? store.playerByToken(run, code, hashSecret(ask.token)) : Promise.resolve(null),
   ]);
-  const item = room.itemIds[room.q] ? playItem(room.itemIds[room.q]!) : undefined;
+  const item = room.itemIds[room.q] ? playItem(room.itemIds[room.q]!, data) : undefined;
   return { kind: "view", host, view: roomView({ room, players, answers, item, meId: me?.id, now }) };
 }
 
@@ -312,11 +336,12 @@ export type AnswerResult = { ok: true; counted: boolean } | { ok: false; error: 
  */
 export async function answerRoom(run: Run, code: string, token: string, q: unknown, choice: unknown, now: number): Promise<AnswerResult> {
   const room = await store.readRoom(run, code, now);
-  if (!room || idle(room, now)) return { ok: false, error: "gone" };
+  const data = room ? courseOfRow(room) : null;
+  if (!room || !data || idle(room, now)) return { ok: false, error: "gone" };
   const player = await store.playerByToken(run, code, hashSecret(token));
   if (!player) return { ok: false, error: "forbidden" };
   if (q !== room.q || !accepting(room, now)) return { ok: false, error: "closed" };
-  const raw = room.itemIds[room.q] ? playItem(room.itemIds[room.q]!) : undefined;
+  const raw = room.itemIds[room.q] ? playItem(room.itemIds[room.q]!, data) : undefined;
   if (!raw) return { ok: false, error: "closed" };
   const item = laidOut(raw, room.seed, room.q);
   if (!isOption(item, choice)) return { ok: false, error: "bad-choice" };

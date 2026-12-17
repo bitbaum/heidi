@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { HARM_CODES, harmCodes, harmDetail } from "./harm.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { moderationOf } from "./moderation.ts";
 import { optIn, send, start } from "./service.ts";
 import { looksRude } from "./tone.ts";
@@ -81,7 +81,7 @@ describe("the harm code on a softened line", () => {
       const r = await optIn(
         run,
         actorId,
-        { born: "1990-05-01", adult: true, handle: `Harm ${n}`, speaks: [{ lang: local ? COURSE_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : COURSE_LANG, level: 1 }] },
+        { born: "1990-05-01", adult: true, handle: `Harm ${n}`, speaks: [{ lang: local ? VARIETY_LANG : "en", level: "native" }], learns: [{ lang: local ? "en" : VARIETY_LANG, level: 1 }] },
         NOW,
       );
       assert.ok(r.ok);

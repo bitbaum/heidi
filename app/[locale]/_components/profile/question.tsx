@@ -13,7 +13,7 @@ import { BACK_PARAM } from "@/lib/domain/practice/sitting";
 import { IMMEDIATE_GOALS, PRODUCTION } from "@/lib/domain/paths/placement";
 import { GOAL_KINDS, LABEL_MAX, ROLES, dayOf, isDay, type GoalKind } from "@/lib/domain/profile/goal";
 import { HEARS, NAME_MAX, withChat, withGoal, withRole, withDialect, withExplain, withHears, withImmediate, withKnown, withMeet, withName, withProduce, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
-import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
+import { reasonsServed, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
 import { SituationTiles, type SituationDomain } from "../situations/my-situations";
@@ -137,7 +137,8 @@ export function ProfileQuestion({
         <div>
           {head(t.reason.question, t.reason.help)}
           <div role="group" aria-label={t.reason.question} className="mt-5 grid grid-cols-safe gap-2">
-            {REASONS.map((reason) => (
+            {/* Only the reasons this course's situations serve (`reasonsServed`). */}
+            {reasonsServed(kit.domains.flatMap((d) => d.scenes)).map((reason) => (
               <button key={reason} type="button" aria-pressed={profile.reasons.includes(reason)} onClick={() => toggleReason(reason, kit)} className={TILE}>
                 <span className={TITLE}>{t.reason.options[reason].title}</span>
                 <span className="text-sm text-fg-secondary">{t.reason.options[reason].hint}</span>

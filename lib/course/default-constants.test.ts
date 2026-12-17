@@ -41,11 +41,9 @@ const ROOTS: readonly (readonly [string, string])[] = [
 const ATLAS =
   "The dialect atlas and its parts: the Swiss German family's areas, word grid and register (DISPLAY.areas, GRID, CELLS), which only the default course has. Open: a per-course atlas (docs/engineering/multi-course.md).";
 const CULTURE = "Culture records and their dialect map are the default course's content (contentFor(VARIETY).culture). Open: per-course culture.";
-const GAMES = "Games lane (claude/games owns play/** and the Stammtisch): to move to useDisplay()/pageCourseData() there.";
 const ADMIN = "Admin portal lane (another session owns app/[locale]/manage/**).";
 const SITE = "A page about the product and its flagship course, the same for every visitor: not a learner's course page.";
 const SECTORS = "Sectors for organisations: the B2B offer is built on the default course's situations (config/sectors.ts). Open: sectors per course.";
-const ROUTE = "API route still on the default course. Open: read routeCourse(request) (docs/engineering/multi-course.md, «What is left»).";
 const BUILD = "Built before any request exists (sitemap, default social card): the deployment's own course.";
 
 const ALLOWED: Readonly<Record<string, string>> = {
@@ -68,15 +66,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/[locale]/vocabulary/dialects/[area]/page.tsx": ATLAS,
   "app/[locale]/culture/[id]/page.tsx": CULTURE,
   "app/[locale]/culture/page.tsx": CULTURE,
-  "app/[locale]/_components/play/challenge-play.tsx": GAMES,
-  "app/[locale]/_components/play/duo-game.tsx": GAMES,
-  "app/[locale]/_components/play/heard-question.tsx": GAMES,
-  "app/[locale]/_components/stammtisch/exchange/exchange.tsx": GAMES,
-  "app/[locale]/_components/stammtisch/exchange/names.ts": GAMES,
-  "app/[locale]/_components/stammtisch/exchange/tutors.tsx": GAMES,
-  "app/[locale]/_components/stammtisch/table.tsx": GAMES,
-  "app/api/owner/stammtisch/rules/route.ts": GAMES,
-  "app/api/owner/stammtisch/try/route.ts": GAMES,
   "app/[locale]/manage/content/page.tsx": ADMIN,
   "app/[locale]/manage/orgs/page.tsx": ADMIN,
   "app/[locale]/manage/recordings.tsx": ADMIN,
@@ -95,12 +84,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/[locale]/organisations/[sector]/page.tsx": SECTORS,
   "app/[locale]/organisations/page.tsx": SECTORS,
   "app/api/organisations/request/route.ts": SECTORS,
-  "app/api/groups/[id]/team/route.ts": `${SECTORS} The team report's checks are the default course's sectors.`,
-  "app/api/usage/route.ts": "Usage counts for the owner: counted against the default course's questions and sectors.",
-  "app/api/coach/route.ts": ROUTE,
+  "app/api/usage/route.ts": `${SECTORS} Only for the sector pages' own keys (go:org:<sector>); questions and scenes are the request's course's.`,
   "app/api/cron/reading/route.ts": "Scheduled: retells the day's news in the deployment's own course; articles carry no course yet (the article page answers 404 in another course).",
-  "app/api/videos/[id]/questions/route.ts": ROUTE,
-  "app/api/videos/[id]/transcript/route.ts": ROUTE,
   "app/opengraph-image.tsx": BUILD,
   "app/sitemap.ts": BUILD,
 };

@@ -14,7 +14,7 @@ import { pickDecoys, rankDecoys, type Candidate } from "../match-decoys.ts";
 import { decoysOf, fieldOf } from "./field.ts";
 import { glossesOverlap } from "./question.ts";
 import { acceptedAlternatives } from "../../../variety/regional.ts";
-import { articlesBefore } from "../../../variety/elision.ts";
+import { articlesBefore, withItsArticle } from "../../../variety/elision.ts";
 
 /**
  * The four kinds the word list can ask, in one module.
@@ -243,7 +243,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
     // A noun is shown with its article («s Velo»): the pack's own, and none where nobody has checked one.
     bucket.push({
       target,
-      shown: entry.article ? `${entry.article} ${target}` : target,
+      shown: entry.article ? withItsArticle(entry.article, target) : target,
       bridge,
       guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1,
       field: fieldOf(pack, target),

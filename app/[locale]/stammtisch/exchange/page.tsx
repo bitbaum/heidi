@@ -5,11 +5,11 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { currentName } from "@/lib/domain/play/who";
 import { exchangeEnabled } from "@/lib/domain/exchange/enabled";
 import { tutorsEnabled } from "@/lib/domain/exchange/tutors";
-import { activeGuided } from "@/lib/variety/guided";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { Exchange } from "../../_components/stammtisch/exchange/exchange";
 import { ExchangeLegal } from "../../_components/stammtisch/exchange/legal";
@@ -48,7 +48,7 @@ export default async function ExchangePage({ params, searchParams }: { params: P
   const legal = <ExchangeLegal locale={locale} privacyLink={dict.stammtisch.privacyLink} />;
 
   if (dbConfigured() && signedIn) {
-    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} activities={activeGuided().activities ?? []} activity={typeof activity === "string" ? activity : null} speakingT={dict.speaking} calls={callsEnabled()} />;
+    return <Exchange t={dict.stammtisch} challengeLabel={dict.play.challengeCreate} chatT={dict.chat} locale={locale} dialect={dialectName(dict)} dialectOwn={dialectName(getDictionary(DIALECT_LOCALE))} tutors={tutorsEnabled()} header={header} legal={legal} activities={(await pageCourseData()).guided.activities ?? []} activity={typeof activity === "string" ? activity : null} speakingT={dict.speaking} calls={callsEnabled()} />;
   }
   return (
     <Shell>

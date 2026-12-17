@@ -39,7 +39,7 @@ export type Situations = {
  * learner said and what the warm-up found (`next.ts`), and the open run from
  * the run store.
  */
-export function useSituations(kit: Pick<SituationKit, "outlines" | "warmupScenes">): Situations {
+export function useSituations(kit: Pick<SituationKit, "outlines" | "warmupScenes" | "warmupLadder">): Situations {
   const ready = useStorageReady();
   const model = useModelView();
   const memory = useMemoryView();
@@ -52,7 +52,7 @@ export function useSituations(kit: Pick<SituationKit, "outlines" | "warmupScenes
   return useMemo(() => {
     const progress = progressAcross(kit.outlines, { model, memory }, now);
     const profile = { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [] };
-    const found = warmup ? portrait(warmup.answers, (id) => kit.warmupScenes[id]) : null;
+    const found = warmup ? portrait(warmup.answers, (id) => kit.warmupScenes[id], kit.warmupLadder) : null;
     const open =
       stored && !runOver(stored) && now.getTime() - Date.parse(stored.savedAt) <= RUN_RESUME_WITHIN_MS && stored.at > 0
         ? { scene: stored.scene, step: stored.at + 1, total: stored.steps.length }
@@ -65,7 +65,7 @@ export function useSituations(kit: Pick<SituationKit, "outlines" | "warmupScenes
       nextAfter: (scene: string) => nextSituation(profile, progress, found, { after: scene }),
       open,
     };
-  }, [kit.outlines, kit.warmupScenes, ready, model, memory, record, focus, warmup, stored, now]);
+  }, [kit.outlines, kit.warmupScenes, kit.warmupLadder, ready, model, memory, record, focus, warmup, stored, now]);
 }
 
 /** The reasons that are about THIS learner: what they began, what is due, what they said and what the warm-up found. */
