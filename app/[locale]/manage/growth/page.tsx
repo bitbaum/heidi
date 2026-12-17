@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatDate } from "@/lib/i18n/dates";
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { BUTTON, Frame, PRIMARY } from "../frame";
 import { CopyText } from "../copy-text";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
 }
 
-const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i;
 /** What a button on this screen may write to the log; anything else is refused. */
 const MARKS = new Set(["replied", "meeting", "pilot", "customer", "snoozed", "closed", "reopened", "posted", "sent"]);
 
@@ -79,29 +78,10 @@ export default async function Growth({ params, searchParams }: { params: Promise
     const to = String(form.get("to") ?? "").trim();
     const subject = String(form.get("subject") ?? "").trim().slice(0, 200);
     const body = String(form.get("body") ?? "").trim().slice(0, 6000);
-    const fail = () => redirect(`${here}?failed=${encodeURIComponent(id)}#p-${id}`);
-    if (!(await known(`prospect:${id}`)) || !EMAIL.test(to) || !Number.isInteger(step)) fail();
-    const { problemsOf } = await import("@/lib/domain/growth/compose");
-    if (problemsOf({ subject, body }).length > 0) fail();
-    const { allow, outreach } = await import("@/lib/domain/limits");
-    const { isMailConfigured, sendMail } = await import("@bitbaum/mail-kit");
-    if (!isMailConfigured() || !(await allow(outreach, null, "growth-send", who.actorId)).allowed) fail();
-    const { CONTACT_EMAIL } = await import("@/lib/config/site");
-    const { mailEnv } = await import("@/lib/auth/mail");
-    const { sender } = await import("@/lib/auth/sender");
-    await sender.resolve();
-    // Plain text, and the HTML part is the same text: no image, no pixel, no tracking.
-    const escaped = body.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-    const result = await sendMail(
-      { to, subject, text: body, html: `<div style="white-space:pre-wrap;font:16px/1.5 system-ui,sans-serif">${escaped}</div>`, replyTo: CONTACT_EMAIL },
-      { env: mailEnv(process.env), idempotencyKey: `growth:${id}:${step}` },
-    );
-    if (!result.sent) fail();
     const { run } = await import("@/lib/db/run");
-    const { record } = await import("@/lib/domain/growth/store");
-    const at = new Date().toISOString();
-    await record(run, { subject: `prospect:${id}`, kind: "address", at, data: { email: to } }, who.actorId);
-    await record(run, { subject: `prospect:${id}`, kind: "sent", at, data: { step, via: "here", subject, body } }, who.actorId);
+    const { sendOutreach } = await import("@/lib/domain/operator/outreach");
+    const sent = await sendOutreach(run, { id, step, to, subject, body }, who.actorId);
+    if (!sent) redirect(`${here}?failed=${encodeURIComponent(id)}#p-${id}`);
     redirect(`${here}?sent=${encodeURIComponent(id)}#p-${id}`);
   }
 
@@ -110,7 +90,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
       {async (who) => {
         const { run } = await import("@/lib/db/run");
         const { heidiGrowthToday } = await import("@/lib/domain/operator/growth");
-        const { CRM_SEGMENTS, POSITIONING } = await import("@/lib/config/growth");
+        const { POSITIONING } = await import("@/lib/config/growth");
         const { CADENCE, results, STAGES } = await import("@/lib/domain/growth/pipeline");
         const { recentOrgRequests } = await import("@/lib/domain/orgs/request");
         const { accountsIn } = await import("@/lib/domain/growth/accounts");
@@ -120,13 +100,21 @@ export default async function Growth({ params, searchParams }: { params: Promise
         const w = words.growth;
         const lang = wordsLocale(locale);
         const crm = crmWords(lang);
-        const [today, requests, accounts] = await Promise.all([
-          heidiGrowthToday(run, new Date(), who.name || "Heidi"),
+        const { heidiCallList, heidiProfiles } = await import("@/lib/domain/operator/sales");
+        const { salesWords } = await import("@/lib/i18n/dictionaries/sales");
+        const now = new Date();
+        const [today, requests, accounts, calls, profiles] = await Promise.all([
+          heidiGrowthToday(run, now, who.name || "Heidi"),
           recentOrgRequests(run).catch(() => []),
           accountsIn(run).catch(() => []),
+          heidiCallList(run, now, lang).catch(() => []),
+          heidiProfiles(run, lang),
         ]);
         const inMarket = market(accounts).length;
-        const segments = CRM_SEGMENTS.map((s) => ({ id: s.id, label: s.name[lang] }));
+        // Every customer type, the workspace's own included (`crm_segments`).
+        const segments = profiles.map((p) => ({ id: p.id, label: p.name }));
+        const c = salesWords(lang).calls;
+        const day = (iso?: string) => (iso ? formatDate(iso, locale) : "");
         const r = results(today.views.map((v) => v.state));
         const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((100 * part) / whole)} %` : "");
         const byCampaign = [...requests.filter((q) => q.campaign).reduce((m, q) => m.set(q.campaign!, (m.get(q.campaign!) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
@@ -211,6 +199,37 @@ export default async function Growth({ params, searchParams }: { params: Promise
                 {crm.inMarket}: {inMarket} {crm.stats.units} →
               </a>
             </p>
+
+            {/* Who to ring today (`growth/calls.ts`, `callList`): callbacks, retries, after a mail, first calls. */}
+            <section className="mt-10" aria-labelledby="growth-calls" data-growth-calls>
+              <h2 id="growth-calls" className="kicker">
+                {c.title}
+                {calls.length ? ` · ${calls.length}` : ""}
+              </h2>
+              {calls.length === 0 ? (
+                <p className="mb-0 mt-2 text-fg-secondary">{c.none}</p>
+              ) : (
+                <>
+                  <p className="mb-0 mt-2 max-w-prose text-sm text-fg-muted">{c.lead}</p>
+                  <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                    {calls.map((row) => (
+                      <li key={row.key} className="flex min-w-0 items-center gap-4 py-2.5" data-call={row.key}>
+                        <span className="min-w-0 flex-1">
+                          <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}`} className="block font-medium text-fg-primary underline-offset-4 wrap-anywhere hover:underline">{row.name}</a>
+                          <span className="block text-sm text-fg-muted">
+                            {[row.type, row.size ? `${row.size.value.toLocaleString(LOCALE_TAGS[lang])} ${crm.units[row.size.unit] ?? row.size.unit}` : "", c.reasons[row.reason](day(row.since))].filter(Boolean).join(" · ")}
+                          </span>
+                          <span className="block text-sm tabular-nums text-fg-secondary">{row.phone}</span>
+                        </span>
+                        <a href={`tel:${row.phone.replace(/[^+\d]/g, "")}`} className={`${BUTTON} shrink-0`} aria-label={`${c.call}: ${row.name}, ${row.phone}`}>
+                          {c.call}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
 
             <section className="mt-10" aria-labelledby="growth-today">
               <h2 id="growth-today" className="kicker">
