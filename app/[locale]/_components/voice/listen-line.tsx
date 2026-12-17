@@ -1,16 +1,23 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { readAloud } from "@/lib/voice/read-aloud";
 import { claimText, NO_VOICE } from "@/lib/voice/variety";
+import { audioFor } from "@/lib/voice/audio-files";
 import { useDisplay } from "../course/use-display";
+import { useCourse } from "../course/course-provider";
 import { useSpeech, type Speech } from "./use-speech";
 import { useVoiceSettings } from "./use-voice-settings";
 
 export type ListenWords = Pick<Dictionary["voice"], "listen" | "stop" | "machine" | "claim">;
 
-/** The course's voice for one line, on this device: the text it reads, and whether the device has a voice for it. */
-export type Listen = { text: string; speech: Speech; voiced: boolean };
+/**
+ * The course's voice for one line: the text it reads, a pre-generated file of
+ * it where one exists (`audioFor`), and whether it can be heard here — a file
+ * always can, the device's voice only where the device has one.
+ */
+export type Listen = { text: string; file: string | null; speech: Speech; voiced: boolean };
 
 /**
  * HEAR THE LINE, where the course has an honest voice for it.
@@ -28,11 +35,14 @@ export type Listen = { text: string; speech: Speech; voiced: boolean };
  */
 export function useListen(line: { target: string; bridge?: string }): Listen | null {
   const display = useDisplay();
+  const course = useCourse().id;
   const { settings } = useVoiceSettings();
   const speech = useSpeech(settings.rate);
   const reading = readAloud(line, display.voice);
-  if (!speech.supported || reading?.reads !== "target") return null;
-  return { text: reading.text, speech, voiced: speech.claim !== NO_VOICE };
+  if (reading?.reads !== "target") return null;
+  const file = audioFor(course, reading.text);
+  if (!file && !speech.supported) return null;
+  return { text: reading.text, file, speech, voiced: file !== null || speech.claim !== NO_VOICE };
 }
 
 /**
@@ -46,15 +56,41 @@ export function useListen(line: { target: string; bridge?: string }): Listen | n
  * says what it is speaking with while it speaks.
  */
 export function ListenButton({ listen, t, large = false, labelled = true }: { listen: Listen; t: ListenWords; large?: boolean; labelled?: boolean }) {
-  const { speech, text } = listen;
-  const speaking = speech.state === "speaking";
-  const trouble = speech.state === "no-voice" || speech.state === "failed";
-  const claim = speaking || trouble ? claimText(t.claim, speech.claim) : "";
+  const { speech, text, file } = listen;
+  const player = useRef<HTMLAudioElement | null>(null);
+  const [filePlaying, setFilePlaying] = useState(false);
+  // Silence on the way out, as the device voice does.
+  useEffect(() => () => player.current?.pause(), []);
+  const speaking = filePlaying || speech.state === "speaking";
+  const trouble = !file && (speech.state === "no-voice" || speech.state === "failed");
+  // The claim is about the device's voice; a file says only that it is a machine voice.
+  const claim = !file && (speaking || trouble) ? claimText(t.claim, speech.claim) : "";
+
+  function play() {
+    if (!file) return speech.speak(text);
+    const audio = new Audio(file);
+    player.current = audio;
+    setFilePlaying(true);
+    const end = () => setFilePlaying(false);
+    audio.addEventListener("ended", end);
+    // A file that will not play: the device's voice reads the line instead.
+    audio.addEventListener("error", () => {
+      end();
+      speech.speak(text);
+    });
+    void audio.play().catch(end);
+  }
+
+  function stop() {
+    player.current?.pause();
+    setFilePlaying(false);
+    speech.stop();
+  }
   return (
     <div className="mt-2 flex min-w-0 flex-col items-start gap-1" data-listen-line>
       <button
         type="button"
-        onClick={() => (speaking ? speech.stop() : speech.speak(text))}
+        onClick={() => (speaking ? stop() : play())}
         aria-pressed={speaking}
         data-listen-play
         className={`inline-flex items-center gap-2 rounded-control border border-border-strong font-medium text-fg-primary hover:bg-surface-raised ${large ? "min-h-12 px-4 text-base" : "min-h-11 px-3 text-sm"}`}
