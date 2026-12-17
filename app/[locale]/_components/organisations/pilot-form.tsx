@@ -8,6 +8,7 @@ import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
 import { TextField } from "../shared/text-field";
 import { count } from "@/lib/browser/count";
 import { campaignOf } from "@/lib/domain/growth/links";
+import { CTA } from "../shared/cta";
 
 type State = "idle" | "sending" | "sent" | "failed";
 
@@ -119,7 +120,7 @@ export function PilotForm({
         <TextField id="pilot-message" maxLength={MAX_MESSAGE} value={fields.message} onValueChange={set("message")} micT={micT} locale={locale} className="mt-1" />
       </details>
       <div>
-        <button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90 disabled:opacity-60">
+        <button type="submit" disabled={state === "sending"} className={`${CTA} disabled:opacity-60`}>
           {state === "sending" ? t.sending[lang] : t.send[lang]}
         </button>
         {state === "failed" && (

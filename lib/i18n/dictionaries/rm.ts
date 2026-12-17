@@ -142,7 +142,6 @@ export const rm: Dictionary = {
     },
     headline: "Chapir il tudestg svizzer. E lura scriver sco insatgi da qua.",
     sub: "Per tut quels che san tudestg e na chapeschan tuttina betg tge che vegn ditg a la lavur, tar il medi u en il chat da scola.",
-    forTeams: "Per chasas da tgira, ospitals e teams",
     dialectTitle: "In dialect per curs",
     dialectBody:
       "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Ulteriurs dialects èn planisads, mintgin cun sias atgnas frasas e sia atgna controlla.",
@@ -2468,7 +2467,6 @@ export const rm: Dictionary = {
       sent: "Per quai van cifras da tes exercizis ad in model da lingua: quant savens che mintga tema è vegnì dumandà e fallà. Naginas frasas, nagut che ti has scrit. Cun Heidi Max ina giada l’emna, uschiglio ina giada en 30 dis.",
       start: "Far la retrospectiva",
       working: "Heidi guarda …",
-      notYet: "Suenter var trenta respostas po Heidi ta dir qua tge ch’i vala la paina d’exercitar.",
       nothing: "Per il mument na dat nagut en egl: nagin tema na va pli savens fallà ch’ils auters.",
       next: "Proxima retrospectiva a partir dals {date}.",
       weakTopic: "Il tema il pli savens fallà, {missed} da {asked} respostas: {topic}.",
@@ -3525,10 +3523,8 @@ export const rm: Dictionary = {
       soloStart: "Giuga ina runda",
       friendTitle: "Sfida insatgi",
       friendLead: "Ti fas ina runda e tramettas il link: l’autra persuna giuga las medemas dumondas cura ch’ella vul.",
-      friendGo: "Far ina sfida",
       liveTitle: "Participar a ina runda live",
       liveLead: "Insatgi mussa in code, e tuts giogan il medem mument sin il telefonin.",
-      liveGo: "Endatar in code",
       mineTitle: "Tias sfidas",
       minePlayers: {
         one: "{n} persuna ha giugà",

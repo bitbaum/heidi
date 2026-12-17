@@ -11,6 +11,7 @@ import { RuleCheck } from "../_components/dialect/rule-check";
 import { DISPLAY } from "@/lib/variety/display";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { pageMetadata } from "@/lib/config/seo";
+import { CTA } from "../_components/shared/cta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -224,7 +225,7 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href={href(locale, "chat")}
-            className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90"
+            className={CTA}
           >
             {dict.home.ctaTry} →
           </Link>

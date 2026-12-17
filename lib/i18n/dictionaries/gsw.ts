@@ -149,7 +149,6 @@ export const gsw: Dictionary = {
     },
     headline: "Schwiizerdütsch verstaa. Dänn schriibe wie öpper vo do.",
     sub: "Für alli, wo Dütsch chönd und trotzdem nöd verstönd, was bi de Arbet, bim Dokter oder im Schuelchat gseit wird.",
-    forTeams: "Für Pflegheim, Spitäler und Teams",
     dialectTitle: "Ei Mundart pro Kurs",
     dialectBody:
       "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Wiiteri Mundarte sind planet, jedi mit eigene Sätz und eigener Prüefig.",
@@ -2472,7 +2471,6 @@ export const gsw: Dictionary = {
       sent: "Dezue gönd Zahle us dine Üebige a es Sprachmodäll: wie oft weles Thema gfröget und verfählt worde isch. Kei Sätz, nüt, wo du gschribe häsch. Mit Heidi Max eimal pro Wuche, susch eimal i 30 Täg.",
       start: "Rückblick mache",
       working: "D Heidi lueget s aa …",
-      notYet: "Nach öppe drissg Antworte cha dir d Heidi da säge, was sich z üebe lohnt.",
       nothing: "Im Momänt fallt nüt uf: Kei Thema gaht dir öfter denäbe als di andere.",
       next: "Nächschte Rückblick ab em {date}.",
       weakTopic: "Am öftischte denäbe gange isch das Thema, {missed} vo {asked} Antworte: {topic}.",
@@ -3529,10 +3527,8 @@ export const gsw: Dictionary = {
       soloStart: "Spil e Rundi",
       friendTitle: "Forder öpper use",
       friendLead: "Du machsch e Rundi, schicksch de Link, und ihr spiled di gliiche Frage, wänn s oi passt.",
-      friendGo: "Herusforderig mache",
       liveTitle: "Bi re Live-Rundi mitmache",
       liveLead: "Öpper zeigt en Code, alli spiled gliichziitig am Handy.",
-      liveGo: "Code iigä",
       mineTitle: "Dini Herusforderige",
       minePlayers: {
         one: "{n} Person hät gspilt",
