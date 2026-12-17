@@ -44,6 +44,83 @@
         1600
       ]
     },
+    "chur-bahnhof-postauto": {
+      "hash": "4a52e92a4500",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "guarda-plazetta": {
+      "hash": "8e9dd8075cfc",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lago-di-lugano-monte-bre": {
+      "hash": "261f9492f104",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lausanne-escaliers-du-marche": {
+      "hash": "2bbd15609f36",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lausanne-gare-nuit": {
+      "hash": "0dbc9cd32bea",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lausanne-metro-m2": {
+      "hash": "0219ddd88faf",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lausanne-ouchy-leman": {
+      "hash": "be5677381a43",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
     "lauterbrunnen-day": {
       "hash": "ae380aea1d16",
       "width": 1600,
@@ -57,6 +134,28 @@
     },
     "limmat-night": {
       "hash": "23d01071de8b",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lugano-stazione-binari": {
+      "hash": "12911ace14ad",
+      "width": 1600,
+      "height": 900,
+      "widths": [
+        640,
+        960,
+        1280,
+        1600
+      ]
+    },
+    "lugano-stazione-notte": {
+      "hash": "af9dd1499582",
       "width": 1600,
       "height": 900,
       "widths": [

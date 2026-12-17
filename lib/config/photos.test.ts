@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
-import { PHOTOS, PHOTO_IDS, type Photo } from "./photos.ts";
+import { COURSES, DEFAULT_COURSE } from "../course/registry.ts";
+import { situationsFor } from "../situations/active.ts";
+import { COURSE_PHOTOS, PHOTOS, PHOTO_IDS, coursePhotos, scenePhotos, type Photo, type PhotoId } from "./photos.ts";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 const ALLOWED = new Set(["Public domain", "CC0 1.0", "CC BY 2.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0"]);
@@ -70,5 +72,65 @@ test("every photo's width and height are its file's own, which next/image lays o
     const photo: Photo = PHOTOS[id];
     if (!photo.src.startsWith("/")) continue;
     assert.deepEqual(webpSize(readFileSync(`${PUBLIC}${photo.src}`)), [photo.width, photo.height], id);
+  }
+});
+
+/** Every picture a course's pages can open with. */
+function openersOf(course: string): Set<PhotoId> {
+  const photos = coursePhotos(course);
+  const places = [photos.place, photos.situations, ...Object.values(photos.domains ?? {}), ...Object.values(photos.scenes ?? {})];
+  return new Set(places.flatMap((place) => [place.light, place.dark]));
+}
+
+// The deployment's own course opened on these before courses had pictures of
+// their own (2026-12-17), and must still: scene, domain, light, dark, position.
+const ZURICH_OPENERS: readonly (readonly [string, string, PhotoId, PhotoId, string])[] = [
+  ["tram", "everyday", "tramEvening", "tramEvening", "38% 50%"],
+  ["municipality", "everyday", "townHallDay", "townHallDay", "50% 50%"],
+  ["asking-the-way", "everyday", "stationDay", "stationDim", "70% 50%"],
+  ["badi", "everyday", "badiDay", "badiDay", "50% 60%"],
+  ["bakery", "everyday", "bakeryDay", "bakeryDay", "30% 50%"],
+  ["restaurant", "everyday", "guildHousesDay", "guildHousesNight", "72% 50%"],
+  ["apero", "everyday", "lakeDay", "zurichNight", "50% 50%"],
+  ["small-talk", "everyday", "lakeDay", "zurichNight", "50% 50%"],
+  ["verein", "everyday", "clubDay", "clubDay", "30% 50%"],
+  ["post-office", "everyday", "postDay", "postDay", "88% 50%"],
+  ["neighbours", "everyday", "courtyardDay", "courtyardDay", "40% 50%"],
+  ["laundry-room", "everyday", "courtyardDay", "courtyardDay", "40% 50%"],
+  ["buenzli", "everyday", "courtyardDay", "courtyardDay", "40% 50%"],
+  ["handover", "care", "lakeDay", "zurichNight", "50% 50%"],
+  ["shopping", "everyday", "zurichDay", "limmatNight", "35% 50%"],
+  ["team-meeting", "employers", "zurichDay", "limmatNight", "35% 50%"],
+];
+
+test("the deployment's own course opens where it always has", () => {
+  const own = DEFAULT_COURSE.id;
+  for (const [scene, domain, light, dark, position] of ZURICH_OPENERS) {
+    const photo = scenePhotos(scene, domain, own);
+    assert.deepEqual([photo.light, photo.dark, photo.position], [light, dark, position], scene);
+  }
+  assert.equal(scenePhotos("tram", "everyday", own).night, true);
+  assert.deepEqual(coursePhotos(own).situations, { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" });
+});
+
+test("no other course opens on the deployment's own course's places, and one with no pictures opens on Switzerland's", () => {
+  const own = openersOf(DEFAULT_COURSE.id);
+  for (const course of [...Object.keys(COURSE_PHOTOS), "a-course-with-no-pictures"]) {
+    if (course === DEFAULT_COURSE.id) continue;
+    const borrowed = [...openersOf(course)].filter((id) => own.has(id));
+    assert.deepEqual(borrowed, [], `${course} opens on the default course's places`);
+  }
+  assert.deepEqual(coursePhotos("a-course-with-no-pictures"), coursePhotos("another-course-with-none"));
+});
+
+test("a course's pictures are keyed by its own id, scenes and domains", () => {
+  for (const [id, photos] of Object.entries(COURSE_PHOTOS)) {
+    const course = COURSES.find((c) => c.id === id);
+    assert.ok(course, `${id}: not a course (lib/course/registry.ts)`);
+    const packs = situationsFor({ tag: course.pack });
+    const domains = new Set(packs.map((pack) => pack.id));
+    const scenes = new Set(packs.flatMap((pack) => pack.situations.map((s) => s.id)));
+    for (const domain of Object.keys(photos.domains ?? {})) assert.ok(domains.has(domain), `${id}: no domain ${domain}`);
+    for (const scene of Object.keys(photos.scenes ?? {})) assert.ok(scenes.has(scene), `${id}: no scene ${scene}`);
   }
 });

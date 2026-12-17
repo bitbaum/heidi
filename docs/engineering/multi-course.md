@@ -118,13 +118,17 @@ locales, and every other course reads the shared sentence with its own name.
    `status: "building"`, its names in all seven locales, and every form the
    locales' strings use (Italian `theVariety`, `ofTheVariety`; Russian
    `varietyGen`, `varietyDat`, `varietyPrep`, `varietyIns`).
-5. **Its own sentences**, only where a shared one is not true of it:
+5. **Its places.** An entry in `COURSE_PHOTOS` (`lib/config/photos.ts`):
+   where its scenes, domains and situations page open, each photograph in
+   `PHOTOS` with its author and licence read on its Commons page. Without
+   one, its pages open on Switzerland's lakes and Alps, never on Zurich.
+6. **Its own sentences**, only where a shared one is not true of it:
    `lib/i18n/dictionaries/course-text.ts`, all seven locales.
-6. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
+7. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
    it in the header, and walk grammar, reading, listen, a check, the writing
    path, the warm-up and a situation at 360px. A preview course is never
    indexed (`noindex` in the layout).
-7. **The tests below**, then remove `status` to offer it.
+8. **The tests below**, then remove `status` to offer it.
 
 ## What each test guards
 
@@ -140,6 +144,7 @@ locales, and every other course reads the shared sentence with its own name.
 | `lib/i18n/course-words.test.ts` | an interface string names a course instead of `{variety}`, or a course lacks a form a locale uses |
 | `lib/domain/chat/everyday-course.test.ts` | the chat reads a letter with another course's greetings |
 | `lib/variety/leak.test.ts` | engine code names a variety |
+| `lib/config/photos.test.ts` | the default course opens on another picture than it did, another course opens on one of its places, or a course's pictures name a scene or domain it does not have |
 | `lib/variety/display.test.ts` | a component imports the full pack, or prose meant for maintainers reaches the projection |
 
 The default course must not change: the practice bank, checks, listening
