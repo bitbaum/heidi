@@ -10,7 +10,7 @@ export const en: Dictionary = {
   language: {
     notYet: "This text does not exist in English yet. You are reading it in",
     byDesign:
-      "This text is in German and English only: it addresses people who live here. You are reading it in",
+      "This text exists in German and English only. You are reading it in",
   },
 
   nav: {
@@ -132,7 +132,7 @@ export const en: Dictionary = {
       "Swiss German is not one language but a family. So a Heidi course teaches exactly one dialect and never mixes it with another: a check keeps out forms from other regions — not because they are wrong, but because they belong to a different course. The first course is Zurich German. Other dialects are planned, each with its own sentences and its own check.",
     dialectPlanned: "Planned",
     dialectOthers: "Other dialects",
-    correspondencesTitle: "A dozen rules unlock hundreds of words",
+    correspondencesTitle: "Sound rules to listen for",
     eyebrow: "{Variety} · for people who already know German",
     ctaSituations: "Explore the situations",
     ctaTry: "Paste a message and understand it",
@@ -152,7 +152,7 @@ export const en: Dictionary = {
       scenesBody: "Handover, the medication round, pain, the doctor's round, relatives on the phone, restlessness in the evening: what is really said there.",
       team: "A group for your team",
       teamBody: "You choose the situations. Everyone practises on their own phone and gets a certificate per situation that anyone can check through a link.",
-      review: "Your people check the lines",
+      review: "In a pilot, your people check the lines",
       reviewBody: "Whoever on your team speaks Zurich German checks the lines, one tap per line. What is wrong, we correct.",
     },
     trust: {
@@ -162,9 +162,9 @@ export const en: Dictionary = {
       checkBody: "A fixed list of rules, not a language model, reads every Zurich line before you see it. Standard German words and forms from other dialects are caught, and replaced where the rule is unambiguous.",
       caught: "Caught in the chat and replaced",
       checkCta: "How the check works",
-      nativeTitle: "People from here check the lines",
-      nativeBody: "Anyone who speaks Zurich German can check every line of the situations, one tap per line. What is wrong we correct by hand, and each situation says openly how much has been checked.",
-      nativeCta: "Check lines yourself",
+      nativeTitle: "Not yet checked by people from here",
+      nativeBody: "Each situation says so openly. Grew up with {variety}? Tap «Not right?» under any line and tell us; we correct by hand.",
+      nativeCta: "Open a situation",
       openTitle: "Measured in the open",
       openBody: "Which model is answering right now, and how often its lines pass the check first time, is on a public page. You can choose a model there yourself.",
       openCta: "See the models",
@@ -548,6 +548,8 @@ export const en: Dictionary = {
       lead: "Which models answer for Heidi, and how well they actually do here. Measured on every answer, not estimated.",
       live: "Since the last restart",
       stored: "Stored answers, last 30 days",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Since the last restart» counts every answer since the server last started, on {date}. «Stored answers» are the answers kept in signed-in chats over the last 30 days.",
       model: "Model",
       answers: "Answers",
       clean: "Dialect clean",
@@ -2560,7 +2562,7 @@ export const en: Dictionary = {
         round: "Practise a round",
         scene: "New: “{scene}”",
         situations: "Choose a situation",
-        listen: "Open a listening lesson",
+        listen: "Find something to listen to",
         speak: "Try speaking",
         lower: { one: "Lower the goal to {n} day a week", few: "Lower the goal to {n} days a week", many: "Lower the goal to {n} days a week", other: "Lower the goal to {n} days a week" },
         raise: { one: "Raise the goal to {n} day a week", few: "Raise the goal to {n} days a week", many: "Raise the goal to {n} days a week", other: "Raise the goal to {n} days a week" },
@@ -5261,12 +5263,13 @@ export const en: Dictionary = {
   languages: {
     title: "The languages of Switzerland and Liechtenstein",
     tagline: "Heidi. The language you live in.",
-    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there is one of them: Zurich German. The others are planned. We do not know when yet, so there is no date here.",
-    homeLead: "Today you learn Zurich German here. The country’s other languages are planned.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there is one of them: Zurich German. Standard German, French, Italian and Romansh are written and stay closed until people who speak them have checked the lines; the other dialects are planned. There are no dates here.",
+    homeLead: "Today you learn Zurich German here. Courses in four more of the country’s languages are written and being checked.",
     homeCta: "See all languages",
     builtBy: "Built in Zurich, by someone who moved here too.",
     status: {
       available: "Available now",
+      written: "Written — being checked",
       planned: "Planned",
     },
     items: {

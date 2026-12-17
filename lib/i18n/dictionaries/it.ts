@@ -10,7 +10,7 @@ export const it: Dictionary = {
   language: {
     notYet: "Questo testo non esiste ancora in italiano. Lo stai leggendo in",
     byDesign:
-      "Questo testo è solo in tedesco e in inglese: si rivolge a chi vive qui. Lo stai leggendo in",
+      "Questo testo esiste solo in tedesco e in inglese. Lo stai leggendo in",
   },
 
   nav: {
@@ -132,7 +132,7 @@ export const it: Dictionary = {
       "Lo svizzero tedesco non è una lingua ma una famiglia. Per questo un corso di Heidi insegna esattamente un dialetto e non lo mescola mai con un altro: una verifica tiene fuori le forme di altre regioni — non perché siano sbagliate, ma perché appartengono a un altro corso. Il primo corso è lo zurighese. Altri dialetti sono previsti, ciascuno con le proprie frasi e la propria verifica.",
     dialectPlanned: "Previsto",
     dialectOthers: "Altri dialetti",
-    correspondencesTitle: "Una dozzina di regole apre centinaia di parole",
+    correspondencesTitle: "Regole di suono da riconoscere a orecchio",
     eyebrow: "{Variety} · per chi sa già il tedesco",
     ctaSituations: "Scopri le situazioni",
     ctaTry: "Incolla un messaggio e capiscilo",
@@ -152,7 +152,7 @@ export const it: Dictionary = {
       scenesBody: "Il passaggio di consegne, il giro dei farmaci, il dolore, la visita medica, i familiari al telefono, l'agitazione serale: ciò che lì si dice davvero.",
       team: "Un gruppo per il tuo team",
       teamBody: "Scegli le situazioni. Ognuno si esercita sul proprio telefono e riceve per ogni situazione un certificato che chiunque può verificare tramite un link.",
-      review: "Le tue persone rileggono",
+      review: "In un progetto pilota, le tue persone rileggono",
       reviewBody: "Chi nel tuo team parla lo zurighese rilegge le frasi, un tocco per frase. Ciò che è sbagliato lo correggiamo.",
     },
     trust: {
@@ -162,9 +162,9 @@ export const it: Dictionary = {
       checkBody: "Un elenco fisso di regole, non un modello linguistico, legge ogni riga zurighese prima che tu la veda. Parole di tedesco standard e forme di altri dialetti vengono individuate e sostituite dove la regola è chiara.",
       caught: "Individuato nella chat e sostituito",
       checkCta: "Come funziona il controllo",
-      nativeTitle: "Persone di qui rileggono",
-      nativeBody: "Chi parla lo zurighese può verificare ogni frase delle situazioni, un tocco per frase. Ciò che è sbagliato lo correggiamo a mano, e ogni situazione dice apertamente quanto è già stato riletto.",
-      nativeCta: "Rileggi tu stesso",
+      nativeTitle: "Non ancora riletto da persone di qui",
+      nativeBody: "Ogni situazione lo dice apertamente. Parli {theVariety} da sempre? Tocca «Non è giusto?» sotto una frase e diccelo; correggiamo a mano.",
+      nativeCta: "Apri una situazione",
       openTitle: "Misurato apertamente",
       openBody: "Quale modello sta rispondendo e quanto spesso le sue righe superano il controllo al primo tentativo è su una pagina pubblica. Lì puoi anche scegliere tu un modello.",
       openCta: "Vedi i modelli",
@@ -548,6 +548,8 @@ export const it: Dictionary = {
       lead: "Quali modelli rispondono per Heidi, e come se la cavano davvero qui. Misurato su ogni risposta, non stimato.",
       live: "Dall'ultimo riavvio",
       stored: "Risposte salvate, ultimi 30 giorni",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Dall'ultimo riavvio» conta ogni risposta dall'ultimo avvio del server, il {date}. «Risposte salvate» sono le risposte conservate nelle chat con account degli ultimi 30 giorni.",
       model: "Modello",
       answers: "Risposte",
       clean: "Dialetto pulito",
@@ -2560,7 +2562,7 @@ export const it: Dictionary = {
         round: "Fai una serie",
         scene: "Nuovo: «{scene}»",
         situations: "Scegli una situazione",
-        listen: "Apri una lezione di ascolto",
+        listen: "Trova qualcosa da ascoltare",
         speak: "Prova a parlare",
         lower: { one: "Abbassa l’obiettivo a {n} giorno alla settimana", few: "Abbassa l’obiettivo a {n} giorni alla settimana", many: "Abbassa l’obiettivo a {n} giorni alla settimana", other: "Abbassa l’obiettivo a {n} giorni alla settimana" },
         raise: { one: "Alza l’obiettivo a {n} giorno alla settimana", few: "Alza l’obiettivo a {n} giorni alla settimana", many: "Alza l’obiettivo a {n} giorni alla settimana", other: "Alza l’obiettivo a {n} giorni alla settimana" },
@@ -5259,12 +5261,13 @@ export const it: Dictionary = {
   languages: {
     title: "Le lingue della Svizzera e del Liechtenstein",
     tagline: "Heidi. La lingua in cui vivi.",
-    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce n’è una: lo zurighese. Le altre sono previste. Non sappiamo ancora quando; per questo qui non c’è una data.",
-    homeLead: "Oggi qui si impara lo zurighese. Le altre lingue del Paese sono previste.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce n’è una: lo zurighese. Tedesco standard, francese, italiano e romancio sono scritti e restano chiusi finché persone che li parlano non avranno controllato le frasi; gli altri dialetti sono previsti. Qui non ci sono date.",
+    homeLead: "Oggi qui si impara lo zurighese. Corsi in altre quattro lingue del Paese sono scritti e in verifica.",
     homeCta: "Guarda tutte le lingue",
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {
       available: "Disponibile ora",
+      written: "Scritto — in verifica",
       planned: "Previsto",
     },
     items: {

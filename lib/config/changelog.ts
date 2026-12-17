@@ -41,6 +41,48 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-17",
+      tag: "feature",
+      title: "Vier weitere Kurse geschrieben; ein klarerer erster Besuch",
+      summary:
+        "Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind auf derselben Maschine geschrieben wie Zürichdeutsch. Sie bleiben zu, bis Menschen, die sie sprechen, die Sätze geprüft haben. Zürichdeutsch läuft genau wie vorher.",
+      items: [
+        "Schweizer Hochdeutsch: 16 Situationen und 7 Lernwege, einer davon für den fide-Test. Westschweizer Französisch: 21 Situationen und 5 Lernwege. Schweizer Italienisch: 17 Situationen und 4 Lernwege. Rätoromanisch (Rumantsch Grischun): 5 Situationen und 160 Wörter aus dem Pledari Grond. Noch hat keine Muttersprachlerin und kein Muttersprachler eine Zeile gelesen, und jeder Kurs sagt das.",
+        "Die Startseite zeigt einen nächsten Schritt statt drei, und unten auf jeder Seite steht eine Leiste mit Üben, Spielen und Frag Heidi.",
+        "Übungsrunden richten sich nach deinen Interessen, deiner Arbeit und einem Ziel mit Datum, und jede Runde sagt, warum sie so gewählt ist. Wiederholungen werden nie verdrängt. Neu im Profil: ein Ziel mit Datum und wo du arbeitest.",
+        "Spielen beginnt mit «Jetzt spielen»: einmal antippen, nichts schreiben. Herausforderungen nach Thema, Debattenkarten, die nie Partei ergreifen, und Stammtisch-Tische nach Thema.",
+        "Ohne Konto gibt der Chat zwei Antworten und bietet dann ein Gratis-Konto an, das das Gespräch behält.",
+        "Organisationen: /organisations sagt auf dem ersten Bildschirm, was ein Pilot ist, und hat ein Formular dafür; /plans hat einen Abschnitt für Teams; /organisations/brief ist eine druckbare Seite für die Geschäftsleitung.",
+        "Die Lernwege gibt es jetzt auch auf Französisch, Italienisch, Rätoromanisch und Russisch.",
+      ],
+    },
+    {
+      date: "2026-12-16",
+      tag: "feature",
+      title: "Geführte Lektionen, Schreiben wie in der Schweiz und Herausforderungen als Kreislauf",
+      summary:
+        "Eine Lektion hat jetzt vier Schritte: Aufwärmen, die Wörter lesen, üben und ein Test mit sechs neuen Fragen, fünf richtige bestehen. Wer besteht, kommt auf dem Lernweg weiter.",
+      items: [
+        "Eine Lektion, die du schon kannst, kannst du direkt testen; nichts ist gesperrt. Nach einem nicht bestandenen Test gibt es die Situation noch einmal und einen neuen Test mit anderen Fragen.",
+        "Üben → «Schreiben wie in der Schweiz»: vier Lektionen dazu, wie die Schweiz schreibt (ss, Zahlen, Zeiten, Daten, Briefe und Schweizer Wörter bei der Arbeit, unterwegs und zu Hause), jede mit ihrer Quelle bei der Bundeskanzlei.",
+        "Herausforderungen: «Ich bin nicht einverstanden» unter jeder falschen Antwort schickt eine Begründung an die Leute, die Heidi schreiben; wer eine Herausforderung gemacht hat, erfährt, wer gespielt hat; «Zurückfordern» startet eine Revanche zum selben Thema.",
+        "Fragen, die jemand ohne Zürichdeutsch durch Zählen gemeinsamer Wörter oder durch die auffällige Antwort lösen konnte, sind entfernt oder neu gebaut, vorher und nachher mit blinden Lösern gemessen. Das Aufwärmen ist aus den Fragen neu gebaut, die bestehen.",
+        "Der Hörcheck mit echten Stimmen ist gebaut und bleibt zu, bis 18 Pflegesätze freigegebene Aufnahmen haben. Heute gibt es keine, und die Seite sagt das.",
+        "Schweizer Hochdeutsch: 50 weitere Alltagswörter (Billett, Perron, Glace, Poulet, Abwart …) mit Quelle.",
+      ],
+    },
+    {
+      date: "2026-12-08",
+      tag: "improvement",
+      title: "Frag Heidi behält eine Nachricht und ihre Antwort im Blick",
+      summary:
+        "Wenn du eine Nachricht oder eine E-Mail einfügst und um eine Antwort bittest, behält Heidi die ursprüngliche Nachricht und deine früheren Wünsche und vertauscht Absender und Empfänger nicht mehr.",
+      items: [
+        "Erklären, Übersetzen oder Entwerfen wird aus deiner aktuellen Bitte gewählt.",
+        "Braucht eine Antwort deine Entscheidung, fragt Heidi, was du sagen willst, statt etwas zu erfinden.",
+      ],
+    },
+    {
       date: "2026-12-05",
       tag: "fix",
       title: "Heidi antwortet immer auf Züridütsch",
@@ -1429,6 +1471,48 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-17",
+      tag: "feature",
+      title: "Four more courses written; a clearer first visit",
+      summary:
+        "Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same engine as Zurich German. They stay closed until people who speak them have checked the lines. Zurich German plays exactly as before.",
+      items: [
+        "Swiss Standard German: 16 situations and 7 guided paths, one of them for the fide test. Swiss French: 21 situations and 5 paths. Swiss Italian: 17 situations and 4 paths. Romansh (Rumantsch Grischun): 5 situations and 160 words from the Pledari Grond. No line has been read by a native speaker yet, and each course says so.",
+        "Home shows one next step instead of three, and a bar with Practise, Play and Ask Heidi sits at the foot of every page.",
+        "Practice rounds lean toward your interests, your work and a goal with a date, and each round says why it was chosen. Reviews are never pushed out. New profile questions: a goal with a date, and where you work.",
+        "Play opens on «Play now»: one tap, no typing. Challenges by topic, debate cards that never take a side, and Stammtisch tables by topic.",
+        "Without an account the chat gives two answers, then offers a free account that keeps the conversation.",
+        "Organisations: /organisations says what a pilot is on its first screen and has one form to ask for one; /plans has a section for teams; /organisations/brief is a printable one-page brief.",
+        "Guided paths are written in French, Italian, Romansh and Russian too.",
+      ],
+    },
+    {
+      date: "2026-12-16",
+      tag: "feature",
+      title: "Guided lessons, writing the Swiss way, and challenges as a loop",
+      summary:
+        "A lesson is now four steps: a warm-up, the words to read, practice, and a test of six fresh questions where five right passes. Passing moves the path on.",
+      items: [
+        "A lesson you already know can be tested out of; nothing is locked. A failed test offers the situation again and a retake with new questions.",
+        "Practice → «Writing the Swiss way»: four lessons on how Switzerland writes (ss, numbers, times, dates, letters, and Swiss words at work, on the road and at home), each with its source at the Federal Chancellery.",
+        "Challenges: «I don't agree» under every wrong answer sends a reason to the people who write Heidi; the maker of a challenge learns who played; «Challenge back» starts a rematch on the same subject.",
+        "Questions that someone with no Zurich German could answer by counting shared words or picking the odd option out were removed or rebuilt, measured with blind solvers before and after. The warm-up was rebuilt from the questions that pass.",
+        "The listening check with real voices is built and stays closed until 18 care lines have approved recordings. Today there are none, and the page says so.",
+        "Swiss Standard German: 50 more everyday Swiss words (Billett, Perron, Glace, Poulet, Abwart …) with their source.",
+      ],
+    },
+    {
+      date: "2026-12-08",
+      tag: "improvement",
+      title: "Ask Heidi keeps track of a message and its reply",
+      summary:
+        "When you paste a message or an e-mail and ask for a reply, Heidi keeps the original message and what you asked for earlier, and no longer swaps sender and recipient.",
+      items: [
+        "Explaining, translating and drafting are chosen from your current request.",
+        "Before writing a reply that needs your decision, Heidi asks what you want to say instead of inventing it.",
+      ],
+    },
     {
       date: "2026-12-05",
       tag: "fix",

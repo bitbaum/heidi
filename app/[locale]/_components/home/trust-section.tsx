@@ -25,8 +25,8 @@ const CAUGHT = DISPLAY.caught;
 export function TrustSection({ locale, t }: { locale: Locale; t: Dictionary["home"]["trust"] }) {
   const cards = [
     { title: t.checkTitle, body: t.checkBody, cta: t.checkCta, href: href(locale, "method"), example: true },
-    // No link: the review page is reached only by an invitation sent from /manage.
-    { title: t.nativeTitle, body: t.nativeBody, cta: t.nativeCta, href: undefined, example: false },
+    // To the situations, where «Not right?» sits under every line: the line review itself is by invitation from /manage.
+    { title: t.nativeTitle, body: t.nativeBody, cta: t.nativeCta, href: href(locale, "situations"), example: false },
     { title: t.openTitle, body: t.openBody, cta: t.openCta, href: href(locale, "models"), example: false },
   ];
   return (

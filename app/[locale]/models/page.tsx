@@ -17,6 +17,7 @@ import { VARIETY_CASES } from "./bench-cases";
 import { fill } from "@/lib/i18n/fill";
 import { recentUnderstand, summariseUnderstand, type UnderstandRun } from "@/lib/domain/bench/understand";
 import { DISPLAY } from "@/lib/variety/display";
+import { describeModel, isModelStamp, modelName } from "@/lib/domain/model/describe";
 
 // The chain is the running server's, and the numbers move with every answer.
 export const dynamic = "force-dynamic";
@@ -60,7 +61,8 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
 
   // The chain first, in its order; then any model that answered and has since
   // left it (a pass model, a swapped one), so no measured answer disappears.
-  const names = [...chain, ...[...liveBy.keys(), ...storedBy.keys()].filter((m) => !chain.includes(m))];
+  // Only models: an answer made without one is stamped with what made it (`clarification`, `course`), never a row here.
+  const names = [...chain, ...[...liveBy.keys(), ...storedBy.keys()].filter((m) => !chain.includes(m) && isModelStamp(m, chain))];
   const unique = [...new Set(names)];
   const percent = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "percent", maximumFractionDigits: 0 });
   const seconds = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "unit", unit: "second", maximumFractionDigits: 1 });
@@ -78,7 +80,8 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
               <li key={model} data-model-row={model} className="rounded-control border border-border-subtle p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="mb-0 font-mono text-sm font-semibold text-fg-primary wrap-anywhere">{model}</p>
+                    {/* By maker and size, as /technology names them: an identifier is a vendor's product code. */}
+                    <p className="mb-0 text-base font-semibold text-fg-primary">{modelName(describeModel(model), dict.technology.rating, locale)}</p>
                     {chain.includes(model) && (
                       <p className="mb-0 font-mono text-caption text-fg-muted">
                         {t.order}: {chain.indexOf(model) + 1}
@@ -98,9 +101,8 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
             ))}
           </ol>
         )}
-        <p className="mt-4 font-mono text-caption text-fg-muted">
-          {t.live}: {formatDate(new Date(live.since).toISOString(), locale)}
-        </p>
+        {/* Two windows, said once and plainly: the live numbers since the server's last start, the stored ones over 30 days. */}
+        <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">{fill(t.windows, { date: formatDate(new Date(live.since).toISOString(), locale) })}</p>
       </Section>
       <Section>
         <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{t.bench.title}</h2>
@@ -135,12 +137,11 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
           </ol>
         )}
       </Section>
+      {/* Only once a run exists: «Does it understand? — No run yet.» was an empty state on a public page. */}
+      {understood && tally && (
       <Section>
         <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{t.understand.title}</h2>
         <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.understand.lead}</p>
-        {!understood || !tally ? (
-          <p className="mt-4 text-fg-muted" data-understand="none">{t.bench.none}</p>
-        ) : (
           <div className="mt-4" data-understand="run">
             <p className="mb-0 font-mono text-caption text-fg-muted">{formatDate(understood.ranAt, locale)}</p>
             <p className="mb-0 mt-1 text-fg-primary">
@@ -166,8 +167,8 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
               </ol>
             </details>
           </div>
-        )}
       </Section>
+      )}
       <Section>
         <p className="mb-2 text-fg-secondary">{t.own}</p>
         <Link

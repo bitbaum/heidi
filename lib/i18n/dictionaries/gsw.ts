@@ -33,7 +33,7 @@ export const gsw: Dictionary = {
   language: {
     notYet: "Dä Text git s no nöd uf Schwiizerdütsch. Du lisisch en uf",
     byDesign:
-      "Dä Text git s nu uf Dütsch und Änglisch: Er richtet sich a Lüt, wo da läbed. Du lisisch en uf",
+      "Dä Text git s nu uf Dütsch und Änglisch. Du lisisch en uf",
   },
 
   nav: {
@@ -155,7 +155,7 @@ export const gsw: Dictionary = {
       "Schwiizerdütsch isch kei Sprach, sondern e Familie. Drum unterrichtet en Kurs bi Heidi genau ei Mundart und mischt si nie mit ere andere: E Prüefig haltet Forme us andere Regione dusse — nöd wil si falsch wäred, sondern wil si in en andere Kurs ghöred. De erscht Kurs isch Züridütsch. Wiiteri Mundarte sind planet, jedi mit eigene Sätz und eigener Prüefig.",
     dialectPlanned: "Planet",
     dialectOthers: "Anderi Mundarte",
-    correspondencesTitle: "E Dotzed Regle öffned Hunderti Wörter",
+    correspondencesTitle: "Luutregle, uf die du chasch lose",
     eyebrow: "{Variety} · für alli, wo scho Dütsch chönd",
     ctaSituations: "Situatione entdecke",
     ctaTry: "Nachricht iifüege und verstah",
@@ -175,7 +175,7 @@ export const gsw: Dictionary = {
       scenesBody: "Übergab, Medikamäntenrundi, Schmärze, Visite, Aaghörigi am Telefon, Unrue am Aabig: was det würkli gseit wird.",
       team: "E Gruppe für dis Team",
       teamBody: "Du wählsch d Situatione. Jedi Person übt uf em eigene Handy und überchunnt pro Situation es Zertifikat, wo jede über en Link cha prüefe.",
-      review: "Dini Lüüt läsed gäge",
+      review: "Im Pilot läsed dini Lüüt gäge",
       reviewBody: "Wer i dim Team Züridütsch redt, prüeft d Sätz, ein Tipp pro Satz. Was nöd stimmt, korrigiered mir.",
     },
     trust: {
@@ -185,9 +185,9 @@ export const gsw: Dictionary = {
       checkBody: "E feschti Regelliste, kei Sprachmodäll, list jedi Zürcher Ziile, bevor du si gsehsch. Hochdütschi Wörter und Forme us andere Dialäkt falled uf und wärded ersetzt, wo d Regle klar isch.",
       caught: "Im Chat gfunde und ersetzt",
       checkCta: "Wie d Prüefig funktioniert",
-      nativeTitle: "Lüüt vo da läsed gäge",
-      nativeBody: "Wer Züridütsch redt, cha jede Satz vo de Situatione prüefe, ein Tipp pro Satz. Was nöd stimmt, korrigiered mir vo Hand, und jedi Situation seit offe, wie vil scho gägegläse isch.",
-      nativeCta: "Sälber gägeläse",
+      nativeTitle: "Na nöd vo Lüüt vo da gägegläse",
+      nativeBody: "Jedi Situation seit das offe. Mit {variety} ufgwachse? Tipp under eme Satz uf «Stimmt nöd?» und säg s ois; mir korrigiered vo Hand.",
+      nativeCta: "E Situation uftue",
       openTitle: "Offe gmässe",
       openBody: "Wels Modäll grad antwortet und wie oft sini Ziile d Prüefig s erscht Mal bestönd, staht uf ere öffentliche Siite. Det chasch au sälber es Modäll wähle.",
       openCta: "Lueg d Modäll aa",
@@ -571,6 +571,8 @@ export const gsw: Dictionary = {
       lead: "Weli Modell für d Heidi antworted, und wie guet si da würkli sind. Gmässe a jedere Antwort, nöd gschätzt.",
       live: "Sit em letschte Neustart",
       stored: "Gspeichereti Antworte, letschti 30 Täg",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Sit em letschte Neustart» zellt jedi Antwort, sit de Server s letscht Mal gstartet isch, am {date}. «Gspeichereti Antworte» sind d Antworte us Chats mit Konto vo de letschte 30 Täg.",
       model: "Modell",
       answers: "Antworte",
       clean: "Dialekt suuber",
@@ -2580,7 +2582,7 @@ export const gsw: Dictionary = {
         round: "E Rundi üebe",
         scene: "Nöi: «{scene}»",
         situations: "E Situation uussueche",
-        listen: "E Hörlektion ufmache",
+        listen: "Öppis zum Lose finde",
         speak: "S Rede uusprobiere",
         lower: { one: "Ziel uf {n} Tag pro Wuche abesetze", few: "Ziel uf {n} Täg pro Wuche abesetze", many: "Ziel uf {n} Täg pro Wuche abesetze", other: "Ziel uf {n} Täg pro Wuche abesetze" },
         raise: { one: "Ziel uf {n} Tag pro Wuche ufesetze", few: "Ziel uf {n} Täg pro Wuche ufesetze", many: "Ziel uf {n} Täg pro Wuche ufesetze", other: "Ziel uf {n} Täg pro Wuche ufesetze" },
@@ -5279,12 +5281,13 @@ export const gsw: Dictionary = {
   languages: {
     title: "D Sprache vo de Schwiiz und vo Liechtenstein",
     tagline: "Heidi. D Sprach, i dere du läbsch.",
-    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s eini devo: Züridütsch. Di andere sind planet. Wänn, wüssed mir na nöd; drum staht da kes Datum.",
-    homeLead: "Hüt lernsch du da Züridütsch. Di andere Sprache vom Land sind planet.",
+    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s eini devo: Züridütsch. Hochdütsch, Französisch, Italiänisch und Rätoromanisch sind gschribe und bliibed zue, bis Lüüt, wo si redet, d Sätz prüeft händ; di andere Mundarte sind planet. Datum staht da keis.",
+    homeLead: "Hüt lernsch du da Züridütsch. Kürs i vier wiitere Sprache vom Land sind gschribe und werdet prüeft.",
     homeCta: "Lueg alli Sprache aa",
     builtBy: "Bout z Züri, vo öpperem, wo sälber da ane zoge isch.",
     status: {
       available: "Jetzt verfüegbar",
+      written: "Gschribe — wird prüeft",
       planned: "Planet",
     },
     items: {

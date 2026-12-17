@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fill } from "@/lib/i18n/fill";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -192,7 +193,12 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
             ))}
           </dl>
           <div className="mt-6 flex max-w-measure flex-col gap-2 text-base leading-relaxed text-fg-secondary">
-            {mod.status.own < mod.status.situations && <p className="m-0">{p.ownNext[lang]}</p>}
+            {/* Counted, not claimed: the hospital module has four of its own and six from care and everyday, and said «we write them next». */}
+            {mod.status.own < mod.status.situations && (
+              <p className="m-0">
+                {mod.status.own === 0 ? p.ownNone[lang] : fill(p.ownNext[lang], { own: String(mod.status.own), rest: String(mod.status.situations - mod.status.own) })}
+              </p>
+            )}
             {mod.status.reviewed === 0 ? (
               <p className="m-0" data-pilot-brings>{p.pilotBrings[lang]}</p>
             ) : (

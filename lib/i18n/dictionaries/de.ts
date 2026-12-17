@@ -35,7 +35,7 @@ export const de = {
   language: {
     notYet: "Diesen Text gibt es noch nicht auf Deutsch. Du liest ihn auf",
     byDesign:
-      "Dieser Text steht nur auf Deutsch und Englisch: Er richtet sich an Menschen, die hier leben. Du liest ihn auf",
+      "Diesen Text gibt es nur auf Deutsch und Englisch. Du liest ihn auf",
   },
 
   nav: {
@@ -157,7 +157,7 @@ export const de = {
       "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Darum unterrichtet ein Kurs bei Heidi genau eine Mundart und mischt sie nie mit einer anderen: Eine Prüfung hält Formen aus anderen Regionen fern — nicht weil sie falsch wären, sondern weil sie in einen anderen Kurs gehören. Der erste Kurs ist Zürichdeutsch. Weitere Mundarten sind geplant, jede mit eigenen Sätzen und eigener Prüfung.",
     dialectPlanned: "Geplant",
     dialectOthers: "Weitere Mundarten",
-    correspondencesTitle: "Ein Dutzend Regeln öffnen Hunderte Wörter",
+    correspondencesTitle: "Lautregeln, auf die du hören kannst",
     eyebrow: "{Variety} · für alle, die schon Deutsch können",
     ctaSituations: "Entdecke die Situationen",
     ctaTry: "Füg eine Nachricht ein und versteh sie",
@@ -177,7 +177,7 @@ export const de = {
       scenesBody: "Übergabe, Medikamentenrunde, Schmerzen, Visite, Angehörige am Telefon, Unruhe am Abend: was dort wirklich gesagt wird.",
       team: "Eine Gruppe für dein Team",
       teamBody: "Du wählst die Situationen. Jede Person übt auf dem eigenen Handy und bekommt pro Situation ein Zertifikat, das jeder über einen Link prüfen kann.",
-      review: "Deine Leute lesen gegen",
+      review: "Im Pilot lesen deine Leute gegen",
       reviewBody: "Wer in deinem Team Zürichdeutsch spricht, prüft die Sätze, ein Tipp pro Satz. Was nicht stimmt, korrigieren wir.",
     },
     trust: {
@@ -187,9 +187,9 @@ export const de = {
       checkBody: "Eine feste Regelliste, kein Sprachmodell, liest jede Zürcher Zeile, bevor du sie siehst. Hochdeutsche Wörter und Formen aus anderen Dialekten fallen auf und werden ersetzt, wo die Regel eindeutig ist.",
       caught: "Im Chat erkannt und ersetzt",
       checkCta: "Wie die Prüfung funktioniert",
-      nativeTitle: "Menschen von hier lesen gegen",
-      nativeBody: "Wer Zürichdeutsch spricht, kann jeden Satz der Situationen prüfen, mit einem Tipp pro Satz. Was nicht stimmt, korrigieren wir von Hand, und jede Situation sagt offen, wie viel schon gegengelesen ist.",
-      nativeCta: "Lies selbst gegen",
+      nativeTitle: "Noch nicht von Menschen von hier gegengelesen",
+      nativeBody: "Jede Situation sagt das offen. Mit {variety} aufgewachsen? Tipp unter einem Satz auf «Stimmt nicht?» und sag es uns; wir korrigieren von Hand.",
+      nativeCta: "Eine Situation öffnen",
       openTitle: "Offen gemessen",
       openBody: "Welches Modell gerade antwortet und wie oft seine Zeilen die Prüfung beim ersten Mal bestehen, steht auf einer öffentlichen Seite. Du kannst dort auch selbst ein Modell wählen.",
       openCta: "Sieh dir die Modelle an",
@@ -593,6 +593,8 @@ export const de = {
       lead: "Welche Modelle Heidi antworten, und wie gut sie hier tatsächlich sind. Gemessen an jeder Antwort, nicht geschätzt.",
       live: "Seit dem letzten Neustart",
       stored: "Gespeicherte Antworten, letzte 30 Tage",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Seit dem letzten Neustart» zählt jede Antwort, seit der Server zuletzt gestartet ist, am {date}. «Gespeicherte Antworten» sind die Antworten aus Chats mit Konto der letzten 30 Tage.",
       model: "Modell",
       answers: "Antworten",
       clean: "Dialekt sauber",
@@ -2694,7 +2696,7 @@ export const de = {
         round: "Üb eine Runde",
         scene: "Neu: «{scene}»",
         situations: "Wähl eine Situation",
-        listen: "Öffne eine Hörlektion",
+        listen: "Finde etwas zum Hören",
         speak: "Probier das Sprechen aus",
         lower: { one: "Ziel auf {n} Tag pro Woche senken", few: "Ziel auf {n} Tage pro Woche senken", many: "Ziel auf {n} Tage pro Woche senken", other: "Ziel auf {n} Tage pro Woche senken" },
         raise: { one: "Ziel auf {n} Tag pro Woche erhöhen", few: "Ziel auf {n} Tage pro Woche erhöhen", many: "Ziel auf {n} Tage pro Woche erhöhen", other: "Ziel auf {n} Tage pro Woche erhöhen" },
@@ -5514,12 +5516,13 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es eine davon: Zürichdeutsch. Die anderen sind geplant. Wann, wissen wir noch nicht; darum steht hier kein Datum.",
-    homeLead: "Heute lernst du hier Zürichdeutsch. Die anderen Sprachen des Landes sind geplant.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es eine davon: Zürichdeutsch. Hochdeutsch, Französisch, Italienisch und Rätoromanisch sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, die Sätze geprüft haben; die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Heute lernst du hier Zürichdeutsch. Kurse in vier weiteren Sprachen des Landes sind geschrieben und werden geprüft.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {
       available: "Jetzt verfügbar",
+      written: "Geschrieben — wird geprüft",
       planned: "Geplant",
     },
     items: {

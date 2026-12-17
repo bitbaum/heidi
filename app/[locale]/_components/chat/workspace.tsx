@@ -338,7 +338,10 @@ export function ChatWorkspace({
           // word in their header and meant nothing to them (chat audit,
           // 2026-12-16). Their model is the free one either way; the sheet is
           // still in Settings, and the chip comes back with a key or a pick.
-          byok.ready && (signedIn || byok.config || prefs.model) ? (
+          // The same for a signed-in newcomer who never chose a model: the
+          // chip read «GPT-OSS-120B» on their first screen (content audit,
+          // 2026-12-17).
+          byok.ready && (byok.config || prefs.model) ? (
             <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" />
           ) : null
         }

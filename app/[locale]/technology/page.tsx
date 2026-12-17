@@ -6,9 +6,8 @@ import { ASR_RESULTS, CORPORA, SPEAKING, TEXT_MODELS, techSources } from "@/lib/
 import { MEASURES, sourceUrl } from "@/lib/speech/capability";
 import { DISPLAY } from "@/lib/variety/display";
 import { courseRating, engineOrder } from "@/lib/research/engine";
-import { describeModel, type ModelDescription } from "@/lib/domain/model/describe";
+import { describeModel, modelName } from "@/lib/domain/model/describe";
 import { fill } from "@/lib/i18n/fill";
-import type { Dictionary } from "@/lib/i18n";
 import { BandHeader, Section, Shell } from "../_components/shell/page-shell";
 import { SourceList } from "../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
@@ -438,12 +437,6 @@ export default async function TechnologyPage({ params }: { params: Promise<{ loc
   );
 }
 
-/** A model as a reader sees it: its maker and its size, never its identifier. */
-function modelName(model: ModelDescription, t: Dictionary["technology"]["rating"], locale: string): string {
-  const maker = model.maker ? fill(t.maker, { maker: model.maker }) : t.makerUnknown;
-  if (model.billions === null) return maker;
-  return `${maker} · ${fill(t.size, { n: model.billions.toLocaleString(locale) })}`;
-}
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (

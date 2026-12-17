@@ -26,7 +26,7 @@ export const rm: Dictionary = {
   language: {
     notYet: "Quest text n\u2019exista anc betg per rumantsch. Ti al legias en",
     byDesign:
-      "Quest text exista mo per tudestg ed englais: el sa drizza a persunas che vivan qua. Ti al legias en",
+      "Quest text exista mo per tudestg ed englais. Ti al legias en",
   },
 
   nav: {
@@ -148,7 +148,7 @@ export const rm: Dictionary = {
       "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Ulteriurs dialects èn planisads, mintgin cun sias atgnas frasas e sia atgna controlla.",
     dialectPlanned: "Planisà",
     dialectOthers: "Auters idioms",
-    correspondencesTitle: "Ina dozena da reglas avran tschientinas da pleds",
+    correspondencesTitle: "Reglas da tun per tadlar",
     eyebrow: "{Variety} · per tuts che san gia tudestg",
     ctaSituations: "Scuvra las situaziuns",
     ctaTry: "Encollescha in messadi e chapescha el",
@@ -168,7 +168,7 @@ export const rm: Dictionary = {
       scenesBody: "La surdada, la runda da medicaments, las dolurs, la visita, ils parents al telefon, la malpasch la saira: quai che vegn propi ditg là.",
       team: "Ina gruppa per tes team",
       teamBody: "Ti tschernas las situaziuns. Mintga persuna s'exercitescha sin ses agen telefonin e survegn per mintga situaziun in certificat che mintgin po controllar cun ina colliaziun.",
-      review: "Tias persunas controlleschan",
+      review: "En in pilot controlleschan tias persunas",
       reviewBody: "Tgi che discurra en tes team tudestg da Turitg controllescha las frasas, in tip per frasa. Quai ch'è fallà curregin nus.",
     },
     trust: {
@@ -178,9 +178,9 @@ export const rm: Dictionary = {
       checkBody: "Ina glista fixa da reglas, betg in model da lingua, legia mintga lingia da Turitg avant che ti la vesas. Pleds dal tudestg da standard e furmas d'auters dialects vegnan scuverts e remplazzads, nua che la regla è clera.",
       caught: "Scuvert en il chat e remplazzà",
       checkCta: "Co che la controlla funcziuna",
-      nativeTitle: "Persunas da qua controlleschan",
-      nativeBody: "Tgi che discurra tudestg da Turitg po controllar mintga frasa da las situaziuns, in tip per frasa. Quai ch'è fallà curregin nus a maun, e mintga situaziun di avertamain quant ch'è gia controllà.",
-      nativeCta: "Controllescha tez",
+      nativeTitle: "Anc betg controllà da persunas da qua",
+      nativeBody: "Mintga situaziun di quai avertamain. Discurras ti {variety} dapi adina? Tippa «Betg endretg?» sut ina frasa e di nus; nus curregin a maun.",
+      nativeCta: "Avrir ina situaziun",
       openTitle: "Mesirà avertamain",
       openBody: "Tge model che respunda gist ussa e quant savens che sias lingias passan la controlla da l'emprima giada, stat sin ina pagina publica. Là pos ti er tscherner tez in model.",
       openCta: "Guarda ils models",
@@ -564,6 +564,8 @@ export const rm: Dictionary = {
       lead: "Tge models che respundan per Heidi e quant bain ch'els funcziunan propi qua. Mesirà a mintga resposta, betg stimà.",
       live: "Dapi l'ultim reniv",
       stored: "Respostas memorisadas, ultims 30 dis",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Dapi l'ultim reniv» quinta mintga resposta dapi l'ultima partenza dal server, ils {date}. «Respostas memorisadas» èn las respostas dals chats cun conto dals ultims 30 dis.",
       model: "Model",
       answers: "Respostas",
       clean: "Dialect net",
@@ -2576,7 +2578,7 @@ export const rm: Dictionary = {
         round: "Exercitescha ina runda",
         scene: "Nov: «{scene}»",
         situations: "Tscherna ina situaziun",
-        listen: "Avra ina lecziun da tadlar",
+        listen: "Chatta insatge da tadlar",
         speak: "Emprova da discurrer",
         lower: { one: "Sbassar la finamira sin {n} di per emna", few: "Sbassar la finamira sin {n} dis per emna", many: "Sbassar la finamira sin {n} dis per emna", other: "Sbassar la finamira sin {n} dis per emna" },
         raise: { one: "Auzar la finamira sin {n} di per emna", few: "Auzar la finamira sin {n} dis per emna", many: "Auzar la finamira sin {n} dis per emna", other: "Auzar la finamira sin {n} dis per emna" },
@@ -5275,12 +5277,13 @@ export const rm: Dictionary = {
   languages: {
     title: "Las linguas da la Svizra e dal Liechtenstein",
     tagline: "Heidi. La lingua, en la quala ti vivas.",
-    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti ina da quellas: il tudestg da Turitg. Las autras èn planisadas. Cura, na savain nus anc betg; perquai na stat qua nagina data.",
-    homeLead: "Oz emprendas ti qua il tudestg da Turitg. Las autras linguas dal pajais èn planisadas.",
+    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti ina da quellas: il tudestg da Turitg. Il tudestg standard, il franzos, il talian ed il rumantsch èn scrits e restan serrads fin che persunas che als discurran han controllà las frasas; ils auters dialects èn planisads. Qua na stattan naginas datas.",
+    homeLead: "Oz emprendas ti qua il tudestg da Turitg. Curs en quatter ulteriuras linguas dal pajais èn scrits e vegnan controllads.",
     homeCta: "Guarda tut las linguas",
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {
       available: "Disponibel ussa",
+      written: "Scrit — vegn controllà",
       planned: "Planisà",
     },
     items: {
