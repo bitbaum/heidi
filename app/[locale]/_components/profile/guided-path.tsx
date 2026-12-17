@@ -12,10 +12,10 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
+import { textIn, type Texts } from "@/lib/i18n/hand-written";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
 import { explained, type Activity } from "@/lib/domain/exchange/activity";
-import { authored, authoredLang, type Authored } from "@/lib/i18n/authored";
 import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
 import { profileStore } from "./profile-store";
@@ -50,9 +50,8 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * Compact (the personal start page) is three lines: the path, how far, and a
  * link to the list.
  *
- * The lesson texts are the pack's (`variety/guided`), in German, English and
- * whichever interface languages it has them in (`authored`); the words around
- * them are the dictionaries' (`learning.path`).
+ * The lesson texts are the course's, in the reader's language where it wrote
+ * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
  */
 export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, skills, pathT }: {
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
@@ -67,9 +66,9 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   pair?: { t: Dictionary["stammtisch"]["exchange"]["activity"]; byLesson: Readonly<Record<string, readonly Activity[]>>; exchange: boolean };
   course: string;
   compact?: boolean;
-  checkpoints: Readonly<Record<string, Authored>>;
+  checkpoints: Readonly<Record<string, Texts>>;
   paths: readonly LearningPath[];
-  scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: Authored; lesson: GuidedLesson & Authored }>;
+  scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: Texts; lesson: GuidedLesson & Texts }>;
 }) {
   const profile = useBrowserStore(profileStore);
   const saved = useBrowserStore(sessionStore);
@@ -92,8 +91,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   if (!ready || !plan) return null;
   const { path, focus, next } = plan;
   const resumeRun = plan.resumeRun;
-  // A pack's own words (path names, lesson goals) in the reader's language where it has them (`authored`).
-  const say = (text: Authored) => ({ lang: authoredLang(text, locale), children: authored(text, locale) });
+  const say = (texts: Texts) => textIn(texts, locale);
   const lessons = plan.lessons.map((row) => ({
     ...row,
     scene: scenes[row.id]!,
@@ -113,7 +111,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
     return (
       <section aria-labelledby="guided-path" className="mb-6 min-w-0" data-guided-path="compact">
         <h2 id="guided-path" className="mb-0 text-sm font-medium text-fg-secondary">{lt.title}</h2>
-        <p className="mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" {...say(path.title)} />
+        <p className="mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" lang={say(path.title).lang}>{say(path.title).text}</p>
         <p className="mb-0 mt-1 text-sm text-fg-secondary">{progress}</p>
         <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-border-subtle" aria-hidden="true">
           <div className="h-full bg-fg-primary" style={{ width: `${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}%` }} />
@@ -129,7 +127,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
     <section aria-labelledby="guided-path" className="border-b border-border-subtle py-10" data-guided-path>
       <h2 id="guided-path" className="scroll-mt-anchor font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{lt.title}</h2>
       <p className="mb-0 mt-1 text-sm text-fg-secondary">
-        <span {...say(path.title)} /> · {progress}
+        <span lang={say(path.title).lang}>{say(path.title).text}</span> · {progress}
       </p>
 
       <ol className="m-0 mt-5 max-w-2xl list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
@@ -151,7 +149,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
                 <div className="min-w-0 flex-1">
                   <p className="m-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{status}</p>
                   <h3 className="m-0 font-heading text-base font-semibold leading-snug text-fg-primary">{scene.title}</h3>
-                  <p className="mb-0 mt-0.5 text-sm leading-snug text-fg-secondary" {...say(scene.lesson)} />
+                  <p className="mb-0 mt-0.5 text-sm leading-snug text-fg-secondary" lang={say(scene.lesson).lang}>{say(scene.lesson).text}</p>
                   <p className="mb-0 mt-0.5 text-caption text-fg-muted">
                     {evidence.askable > 0 ? fill(lt.held, { held: String(evidence.held), askable: String(evidence.askable) }) : lt.noExercises}
                     {skipped && <> · {lt.skipped}</>}
@@ -182,8 +180,8 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
                   </summary>
                   <div className="pb-2">
                     {scene.lesson.after && scene.lesson.why && scenes[scene.lesson.after] && (
-                      <p className="mb-2 mt-0 text-fg-secondary" data-lesson-follows={scene.lesson.after} lang={authoredLang(scene.lesson.why, locale)}>
-                        {fill(lt.follows, { lesson: title(scene.lesson.after) })} {authored(scene.lesson.why, locale)}
+                      <p className="mb-2 mt-0 text-fg-secondary" data-lesson-follows={scene.lesson.after}>
+                        {fill(lt.follows, { lesson: title(scene.lesson.after) })} <span lang={say(scene.lesson.why).lang}>{say(scene.lesson.why).text}</span>
                       </p>
                     )}
                     {pathT && skills?.[id]?.map(({ skill, titles }) => (
@@ -227,7 +225,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
       {checkpoint && lessons.some(({ evidence }) => evidence.askable > 0) && (
         <div className={next ? "mt-5 max-w-2xl" : "mt-5 max-w-2xl rounded-card border border-border-subtle p-4"} data-path-checkpoint>
           <p className="m-0 font-medium text-fg-primary">{next ? lt.checkpointAsk : lt.checkpointTitle}</p>
-          <p className="mb-0 mt-1 text-sm text-fg-secondary" {...say(checkpoint)} />
+          <p className="mb-0 mt-1 text-sm text-fg-secondary" lang={say(checkpoint).lang}>{say(checkpoint).text}</p>
           <Link className={`${next ? QUIET : OUTLINED} mt-2`} href={checkpointHref}>
             {lt.checkpointGo}
           </Link>
@@ -247,7 +245,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
               {lt.choosePath}
               <select value={path.id} onChange={(event) => write({ guidedPath: event.target.value })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary">
                 {choosable.map((entry) => (
-                  <option key={entry.id} value={entry.id}>{authored(entry.title, locale)}</option>
+                  <option key={entry.id} value={entry.id}>{say(entry.title).text}</option>
                 ))}
               </select>
             </label>

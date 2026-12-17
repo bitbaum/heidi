@@ -1,4 +1,3 @@
-import type { Authored } from "../../i18n/authored.ts";
 import type { LearnerModel } from "../practice/model.ts";
 import { strengthOf, type SituationStrength } from "../practice/situation-strength.ts";
 import type { ProfileRecord } from "../profile/profile.ts";
@@ -6,8 +5,9 @@ import type { CourseId } from "../../course/registry.ts";
 import type { Placement } from "./placement.ts";
 import { goalAhead } from "../profile/goal.ts";
 import { nextLesson, orderLessons, recommendPath, startingFocus, withPrerequisites, type LearningPath, type LessonFocus, type StartingFocus } from "./path.ts";
+import type { Texts } from "../../i18n/hand-written.ts";
 
-export type GuidedLesson = { focus: LessonFocus; after?: string; why?: Authored };
+export type GuidedLesson = { focus: LessonFocus; after?: string; why?: Texts };
 
 export type GuidedLessonRow = { id: string; evidence: SituationStrength; skipped: boolean; passed?: true; after?: string };
 

@@ -1,5 +1,6 @@
 import type { Dictionary } from "./de.ts";
 import type { Locale } from "../locales.ts";
+import { FR_CH_TEXT, IT_CH_TEXT, RM_TEXT } from "./course-text-from-zero.ts";
 
 /**
  * A COURSE'S OWN WORDS, WHERE ONLY IT CAN SAY THEM (A06).
@@ -254,4 +255,8 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
     },
   },
+  // The courses entered from zero (`course-text-from-zero.ts`).
+  "fr-ch": FR_CH_TEXT,
+  "it-ch": IT_CH_TEXT,
+  rm: RM_TEXT,
 };

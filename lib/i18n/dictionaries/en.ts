@@ -4510,7 +4510,7 @@ export const en: Dictionary = {
         lead: "Kindergarten in the canton of Zurich is held in dialect. Parents meet the school at four doors: pickup, the parents’ evening, the phone and the playground.",
       },
       relocation: {
-        title: "New in Zurich: the first weeks",
+        title: "New here: the first weeks",
         lead: "In the first weeks people meet Switzerland at doors no course practises: the apartment viewing, the handover, the health insurer, the search for a family doctor.",
       },
     },

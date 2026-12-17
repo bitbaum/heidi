@@ -1561,6 +1561,18 @@ export function registerMarks(pack: Pick<VarietyPack, "bridges" | "orthography">
   return { ...(pack.orthography.polite ? { polite: pack.orthography.polite } : {}), ...(familiar ? { familiar } : {}) };
 }
 
+/**
+ * Whether the vocabulary's meanings are written in a standard of the taught
+ * language (a `sibling` or `roof` bridge), so that a meaning can stand in a
+ * line as the word a learner must not use (`lookalike.ts`, `purity.ts`). A
+ * `gloss` bridge only explains: «Jau hai fever.» is not Romansh with one
+ * standard word, it is English in a Romansh line.
+ */
+export function standardPairs(pack: Pick<VarietyPack, "bridges">): boolean {
+  const first = pack.bridges[0];
+  return first !== undefined && first.relation !== "gloss";
+}
+
 export function bridgeLanguageTag(pack: Pick<VarietyPack, "bridges">): string {
   const bridge = pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0];
   return bridge?.tag.split("-")[0] ?? "";

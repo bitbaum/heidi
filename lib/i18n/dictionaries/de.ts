@@ -4733,7 +4733,7 @@ export const de = {
         lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
       },
       relocation: {
-        title: "Neu in Zürich: die ersten Wochen",
+        title: "Neu hier: die ersten Wochen",
         lead: "In den ersten Wochen trifft man die Schweiz an Türen, die kein Kurs übt: die Wohnungsbesichtigung, die Übergabe, die Krankenkasse, die Suche nach einer Hausärztin.",
       },
     },

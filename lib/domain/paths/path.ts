@@ -1,4 +1,3 @@
-import type { Authored } from "../../i18n/authored.ts";
 import type { Interest } from "../../listening/interests.ts";
 import type { Trace } from "../practice/model.ts";
 import type { CourseId } from "../../course/registry.ts";
@@ -6,13 +5,14 @@ import type { Hears } from "../profile/profile.ts";
 import type { Reason } from "../profile/reasons.ts";
 import { placementReplies, type ImmediateGoal, type Placement } from "./placement.ts";
 import type { GoalKind } from "../profile/goal.ts";
+import type { Texts } from "../../i18n/hand-written.ts";
 
 export type LearningPath = {
   id: string;
   course: CourseId;
   reasons: readonly Reason[];
   interests?: readonly Interest[];
-  title: Authored;
+  title: Texts;
   lessons: readonly string[];
   /**
    * The immediate goals (`placement.ts`) this path prepares for. A current

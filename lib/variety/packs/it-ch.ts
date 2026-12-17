@@ -1,5 +1,7 @@
 import type { VarietyPack, VocabularyEntry } from "../pack.ts";
 import { IT_CH_RULES, IT_CH_WRITTEN } from "./it-ch-conventions.ts";
+import { ENGLISH_GLOSS } from "./english-gloss.ts";
+import { IT_CH_FIELD_DECOYS, IT_CH_SEMANTIC_FIELDS } from "./it-ch-semantic.ts";
 
 /**
  * SWISS ITALIAN («italiano svizzero») as a course of its own, from zero:
@@ -127,7 +129,7 @@ export const SWISS_ITALIAN: VarietyPack = {
   region: "Ticino and Italian-speaking Graubünden",
 
   // English to explain meanings, nothing more: no grammar of it is assumed.
-  bridges: [{ tag: "en", name: "English", relation: "gloss" }],
+  bridges: [ENGLISH_GLOSS],
 
   learner: {
     who: "An adult who has no Italian yet and has moved to Ticino or the Italian-speaking valleys of Graubünden for work or family.",
@@ -140,6 +142,8 @@ export const SWISS_ITALIAN: VarietyPack = {
 
   vocabularyGroups: ["greetings", "helvetisms", "everyday", "verbs", "function"],
   vocabulary: IT_CH_VOCABULARY,
+  semanticFields: IT_CH_SEMANTIC_FIELDS,
+  fieldDecoys: IT_CH_FIELD_DECOYS,
   vocabularySources: ["treccani-vocabolario", "pandolfi-casoni-2009", "moretti-2011", "wikipedia-italiano-svizzera", "ch-licenza-di-condurre", "lugano-controllo-abitanti", "co-art-257a"],
 
   showcase: {

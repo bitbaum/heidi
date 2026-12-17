@@ -4528,7 +4528,7 @@ export const gsw: Dictionary = {
         lead: "De Chindsgi im Kanton Züri isch uf Mundart. Elteren träffed d Schuel a vier Türe: bim Abhole, am Elteraabig, am Telefon und uf em Spielplatz.",
       },
       relocation: {
-        title: "Nöi in Züri: di erschte Wuche",
+        title: "Nöi da: di erschte Wuche",
         lead: "I de erschte Wuche trifft mer d Schwiiz a Türe, wo kein Kurs übt: d Wohnigsbsichtigig, d Übergab, d Krankekasse, d Suechi nach ere Huusärztin.",
       },
     },

@@ -12,7 +12,8 @@ import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { entitlementOf } from "@/lib/pay/store";
-import { activeGuided } from "@/lib/variety/guided";
+import { guidedFor } from "@/lib/variety/guided";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { pageMetadata } from "@/lib/config/seo";
 
 export const dynamic = "force-dynamic";
@@ -36,8 +37,9 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   const { locale: raw } = await params;
   const { pass: arrived, talk, lesson, checkpoint } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
-  const initialDraft = activeGuided().conversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
+  // The request's course (A06): its words (the chat's examples are its own lines) and its role plays.
+  const dict = await pageDictionary(locale);
+  const initialDraft = guidedFor((await pageCourseData()).pack).conversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId;

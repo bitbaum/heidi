@@ -1,5 +1,5 @@
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
-import type { Authored } from "../../i18n/authored.ts";
+import type { Texts } from "../../i18n/hand-written.ts";
 
 /**
  * The guided paths of the Swiss Standard German course (A09): what a learner
@@ -114,7 +114,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
   },
 ];
 
-type Lesson = { focus: LessonFocus; after?: string; why?: Authored } & Authored;
+type Lesson = { focus: LessonFocus; after?: string; why?: Texts } & Texts;
 
 /**
  * Each scene as a lesson: its goal as a task (fide's «Handlungsschritte»),
@@ -198,7 +198,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
 };
 
 /** What to play with a partner, or with the chat, for each lesson. */
-export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Authored>> = {
+export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
   "registration-office": {
     de: "Du meldest dich bei der Gemeinde an. Dein Gegenüber fragt nach Pass, Adresse und Familie und lässt dich deinen Namen buchstabieren. Tauscht danach die Rollen.",
     en: "You register at the municipality. Your partner asks for your passport, address and family and has you spell your name. Then swap roles.",
@@ -266,7 +266,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Authored>> = {
 };
 
 /** One new situation per path, played without help and judged at the end (L10). */
-export const SWISS_STANDARD_CHECKPOINTS: Readonly<Record<string, Authored>> = {
+export const SWISS_STANDARD_CHECKPOINTS: Readonly<Record<string, Texts>> = {
   ankommen: {
     de: "Du bist neu in der Gemeinde und willst ein Abonnement für den Bus kaufen. Frag am Schalter nach Preis und Gültigkeit und wiederhole, was du verstanden hast.",
     en: "You are new in town and want to buy a bus pass. Ask at the counter about the price and how long it is valid, and repeat what you understood.",

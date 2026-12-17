@@ -9,9 +9,14 @@ import type { VocabularyEntry } from "../pack.ts";
  * it was read in (`source`, an id in `lib/research/sources.ts`), and the
  * comment says where. The examples are written for this product.
  *
- * NO ARTICLES. French gender is checkable, but nobody has checked these
- * rows against a dictionary entry by entry yet, and an absent article is
- * honest where a guessed one is not (`VocabularyEntry.article`).
+ * ARTICLES. A noun's article is the one its headword was first written
+ * with («la boulangerie»), kept in `article` so the word itself can be asked
+ * (2026-12-16). The Swiss nouns' genders were read in their Wiktionnaire
+ * entries ({{m}}, {{f}}); the general ones are the TLFi's. A noun whose
+ * article follows the person («le collègue», «la collègue») and a plural
+ * keep the article in the headword and are never asked about it.
+ * `mistakenFor` is the France sense a learner brings, as a bare meaning: an
+ * option that said «as in France» would give itself away.
  *
  * LEVELS are declared because the course is entered from zero: A1 for what
  * a newcomer needs in the first week, A2 for the first months.
@@ -103,24 +108,24 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
 
   // Everyday things
-  { target: "la boulangerie", bridge: "bakery", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "le pain", bridge: "bread", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "l'œuf", bridge: "egg", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "le gâteau", bridge: "cake", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "la caisse", bridge: "checkout, till", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "le billet", bridge: "ticket; banknote", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "la gare", bridge: "railway station", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "l'arrêt", bridge: "stop (bus, tram)", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "la pharmacie", bridge: "pharmacy", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "l'ordonnance", bridge: "prescription", group: "everyday", wordClass: "noun", level: "A2" },
-  { target: "le rendez-vous", bridge: "appointment", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "le médecin", bridge: "doctor", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "l'appartement", bridge: "flat, apartment", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "le loyer", bridge: "rent", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "boulangerie", article: "la", bridge: "bakery", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "pain", article: "le", bridge: "bread", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "œuf", article: "l'", bridge: "egg", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "gâteau", article: "le", bridge: "cake", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "caisse", article: "la", bridge: "checkout, till", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "billet", article: "le", bridge: "ticket; banknote", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "gare", article: "la", bridge: "railway station", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "arrêt", article: "l'", bridge: "stop (bus, tram)", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "pharmacie", article: "la", bridge: "pharmacy", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "ordonnance", article: "l'", bridge: "prescription", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "rendez-vous", article: "le", bridge: "appointment", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "médecin", article: "le", bridge: "doctor", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "appartement", article: "l'", bridge: "flat, apartment", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "loyer", article: "le", bridge: "rent", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "les charges", bridge: "service charges (on top of the rent)", group: "everyday", wordClass: "noun", level: "A2" },
-  { target: "le bail", bridge: "lease, tenancy agreement", group: "everyday", wordClass: "noun", level: "A2" },
-  { target: "la commune", bridge: "municipality", group: "everyday", wordClass: "noun", level: "A2" },
-  { target: "la séance", bridge: "meeting", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "bail", article: "le", bridge: "lease, tenancy agreement", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "commune", article: "la", bridge: "municipality", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "séance", article: "la", bridge: "meeting", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "le collègue", bridge: "colleague", group: "everyday", wordClass: "noun", level: "A1" },
 
   // Words of Romandie
@@ -156,27 +161,27 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // TLFi «déjeuner» history; Wiktionnaire «déjeuner»: Suisse, «Repas du matin».
-    target: "le déjeuner",
+    target: "déjeuner", article: "le",
     bridge: "breakfast",
     group: "helvetisms",
     wordClass: "noun",
     level: "A1",
-    mistakenFor: "lunch, as in France",
+    mistakenFor: "lunch",
     source: TLFI,
   },
   {
     // TLFi «dîner»: «Prendre le repas du milieu de la journée […] conservée en Belgique, en Suisse».
-    target: "le dîner",
+    target: "dîner", article: "le",
     bridge: "lunch, the midday meal",
     group: "helvetisms",
     wordClass: "noun",
     level: "A1",
-    mistakenFor: "dinner, as in France",
+    mistakenFor: "dinner",
     source: TLFI,
   },
   {
     // TLFi «souper»: «Le sens 1 s'est maintenu dans les parlers de la Belgique, du Canada et de la Suisse romande».
-    target: "le souper",
+    target: "souper", article: "le",
     bridge: "dinner, the evening meal",
     group: "helvetisms",
     wordClass: "noun",
@@ -185,7 +190,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «natel» (Suisse): «Téléphone portable»; a Swisscom brand name.
-    target: "le natel",
+    target: "natel", article: "le",
     bridge: "mobile phone",
     group: "helvetisms",
     wordClass: "noun",
@@ -195,7 +200,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // TLFi «panosse»: «Région. (Suisse romande). Serpillière».
-    target: "la panosse",
+    target: "panosse", article: "la",
     bridge: "floor cloth, mop",
     group: "helvetisms",
     wordClass: "noun",
@@ -205,18 +210,18 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «cornet», sense 8 (Lorraine, Suisse, Franche-Comté, Savoie): «Sac en plastique ou en papier».
-    target: "le cornet",
+    target: "cornet", article: "le",
     bridge: "carrier bag (plastic or paper)",
     group: "helvetisms",
     wordClass: "noun",
     level: "A1",
     example: { target: "Vous voulez un cornet ?", bridge: "Would you like a bag?" },
-    mistakenFor: "ice-cream cone only",
+    mistakenFor: "ice-cream cone",
     source: WIKT,
   },
   {
     // TLFi «foehn»: «Région. (Suisse romande), p. anal. Sèche-cheveux électrique».
-    target: "le foehn",
+    target: "foehn", article: "le",
     bridge: "hairdryer",
     group: "helvetisms",
     wordClass: "noun",
@@ -226,7 +231,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «galetas» (Suisse): «Grenier».
-    target: "le galetas",
+    target: "galetas", article: "le",
     bridge: "attic, loft",
     group: "helvetisms",
     wordClass: "noun",
@@ -235,7 +240,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «chambre à lessive» (Suisse): «Local aménagé pour faire la lessive».
-    target: "la chambre à lessive",
+    target: "chambre à lessive", article: "la",
     bridge: "laundry room",
     group: "helvetisms",
     wordClass: "noun",
@@ -244,7 +249,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «bancomat» (Suisse): «Guichet automatique bancaire».
-    target: "le bancomat",
+    target: "bancomat", article: "le",
     bridge: "cash machine",
     group: "helvetisms",
     wordClass: "noun",
@@ -253,7 +258,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «bonne-main» (Suisse): «Pourboire».
-    target: "la bonne-main",
+    target: "bonne-main", article: "la",
     bridge: "tip (money)",
     group: "helvetisms",
     wordClass: "noun",
@@ -262,7 +267,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «fourre», sense 2 (Suisse): a plastic folder for A4 documents.
-    target: "la fourre",
+    target: "fourre", article: "la",
     bridge: "plastic folder",
     group: "helvetisms",
     wordClass: "noun",
@@ -271,7 +276,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «lavette» (Suisse, Alsace, …): «Gant de toilette».
-    target: "la lavette",
+    target: "lavette", article: "la",
     bridge: "washcloth",
     group: "helvetisms",
     wordClass: "noun",
@@ -280,7 +285,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «votation» (Suisse): «Scrutin, vote».
-    target: "la votation",
+    target: "votation", article: "la",
     bridge: "popular vote, ballot",
     group: "helvetisms",
     wordClass: "noun",
@@ -298,7 +303,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   },
   {
     // Wiktionnaire «cheni» (Suisse, Savoie, Franche-Comté): «Désordre», also rubbish, dust.
-    target: "le cheni",
+    target: "cheni", article: "le",
     bridge: "mess, clutter",
     group: "helvetisms",
     wordClass: "noun",

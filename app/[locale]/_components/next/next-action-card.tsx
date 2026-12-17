@@ -16,7 +16,6 @@ import { sessionSize } from "@/lib/domain/practice/mode";
 import { effortOf, lastAnswered, nextAcrossCourses, nextAction, type CourseNext } from "@/lib/domain/progress/next-action";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { authored } from "@/lib/i18n/authored";
 import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
 import { ActionLink, actionLabel } from "../knowledge/drill-link";
@@ -32,10 +31,11 @@ import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
 import { startWhy } from "../practice/start-why";
 import { countdown } from "@/lib/domain/profile/goal";
 import { plural } from "@/lib/i18n/plural";
+import { textIn, type Texts } from "@/lib/i18n/hand-written";
 import { useLean } from "../practice/use-lean";
 import type { LeanTable } from "@/lib/domain/practice/lean";
 
-type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & { de: string; en: string } }>>;
+type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & Texts }>>;
 
 /**
  * The one next action, as a card: what it helps you do, about how long, and
@@ -138,10 +138,10 @@ export function NextActionCard({
 
   const sitting = sessionSize("mixed", profile?.sessionLength);
   const linesOf = (scene: string) => scenes[scene]?.lines.length ?? situations.outlines.find((o) => o.id === scene)?.askable.length ?? sitting;
-  // The pack's lesson goal in the reader's language where it has one (`authored`); else the dictionary's line.
+  // The lesson's goal in the reader's language where the course wrote one (`textIn`).
   const aim = (scene: string) => {
     const lesson = scenes[scene]?.lesson;
-    return lesson ? authored(lesson, locale) : undefined;
+    return lesson ? textIn(lesson, locale).text : undefined;
   };
   const sceneTitle = (scene: string) => scenes[scene]?.title ?? kit.names[`scene:${scene}`]?.title ?? scene;
 
