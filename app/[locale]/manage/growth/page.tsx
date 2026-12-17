@@ -9,6 +9,7 @@ import { CopyText } from "../copy-text";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
 import { QuickAdd } from "./market/quick-add";
 import { ReplyIn } from "./reply-in";
+import { admin } from "../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -28,28 +29,24 @@ const MARKS = new Set(["replied", "meeting", "pilot", "customer", "snoozed", "cl
  * person. Nothing here runs on a timer; a model is asked only when the
  * owner presses a button (quick add, replies), and only a free one.
  */
+/** Whether a log subject names one of Heidi's prospects or posts. Module scope: see `../admin-only.ts`. */
+async function known(subject: string): Promise<boolean> {
+  const { posts } = await import("@/lib/config/growth");
+  if (subject.startsWith("prospect:")) {
+    const { run } = await import("@/lib/db/run");
+    const { heidiProspects } = await import("@/lib/domain/operator/growth");
+    return (await heidiProspects(run)).some((p) => `prospect:${p.id}` === subject);
+  }
+  if (subject.startsWith("post:")) return posts().some((p) => `post:${p.id}` === subject);
+  return false;
+}
+
 export default async function Growth({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ sent?: string; failed?: string; open?: string }> }) {
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
   const here = `/${locale}/manage/growth`;
 
-  async function admin() {
-    const { caller } = await import("@/lib/domain/admin/access");
-    const who = await caller();
-    return who && who.role === "admin" ? who : null;
-  }
-
-  async function known(subject: string): Promise<boolean> {
-    const { posts } = await import("@/lib/config/growth");
-    if (subject.startsWith("prospect:")) {
-      const { run } = await import("@/lib/db/run");
-      const { heidiProspects } = await import("@/lib/domain/operator/growth");
-      return (await heidiProspects(run)).some((p) => `prospect:${p.id}` === subject);
-    }
-    if (subject.startsWith("post:")) return posts().some((p) => `post:${p.id}` === subject);
-    return false;
-  }
 
   async function mark(form: FormData) {
     "use server";
