@@ -231,8 +231,10 @@ test("the owner's page lists what Plus and Max need and points at «Stripe einri
   assert.equal(off?.on, false);
   assert.deepEqual(
     off?.checks.filter((c) => !c.set && !c.optional).map((c) => c.name),
-    ["HEIDI_SALES_ENABLED=1", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "HEIDI_PLUS_MONTH_CHF"],
+    ["HEIDI_SALES_ENABLED=1", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
   );
+  // An unset price is the owner's default, which is on sale: the line names it instead of reading as missing.
+  assert.match(off?.checks.find((c) => c.name === "HEIDI_PLUS_MONTH_CHF")?.note ?? "", /Unset: CHF 9\./);
   // No price is proposed in code: the owner decides them.
   assert.equal(off?.checks.some((c) => c.proposal), false);
   assert.ok(off?.checks.some((c) => c.name === "HEIDI_MAX_MONTH_CHF" && c.optional));

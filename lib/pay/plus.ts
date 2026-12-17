@@ -171,10 +171,14 @@ export type Overlap =
   | { kind: "pass"; until: string }
   | null;
 
+/** A subscription that still renews, or still gives access: what a second plan of one's own would overlap. */
+export const holdsSubscription = (standing: SubscriptionStanding): standing is Extract<SubscriptionStanding, { state: "renews" | "ends" | "payment_failed" }> =>
+  standing.state === "renews" || standing.state === "ends" || standing.state === "payment_failed";
+
 export async function overlapFor(actorId: string, now: Date = new Date()): Promise<Overlap> {
   const record = await subscriptionOf(actorId);
   const standing = subscriptionStanding(record, now);
-  if (standing.state === "renews" || standing.state === "ends" || standing.state === "payment_failed") {
+  if (holdsSubscription(standing)) {
     return {
       kind: "subscription",
       until: standing.date,

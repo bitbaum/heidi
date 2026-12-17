@@ -17,10 +17,10 @@ import { LanguageLink } from "../_components/shell/language-link";
 import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
 import { formatDate } from "@/lib/i18n/dates";
-import { fill } from "@/lib/i18n/fill";
 import { withGuestLimit } from "@/lib/i18n/allowance";
 import { chatAllowance } from "@/lib/domain/chat/allowance";
 import { plusStanding } from "@/lib/pay/plus";
+import { standingLine } from "@/lib/pay/standing-line";
 import { ManageSubscription } from "./subscription-section";
 import { CourseSection } from "./course-section";
 import { PreviewSection } from "./preview-section";
@@ -58,20 +58,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const m = dict.plans.plus.manage;
   // The status line in the tier's own words; the title and the button are the same for both.
   const lines = plus?.tier === "max" ? dict.plans.max.manage : m;
-  const plusLine =
-    !plus || plus.standing.state === "none"
-      ? null
-      : plus.standing.state === "renews"
-        ? fill(lines.renews, { date: formatDate(plus.standing.date, locale) })
-        : plus.standing.state === "ends"
-          ? fill(lines.ends, { date: formatDate(plus.standing.date, locale) })
-          : plus.standing.state === "payment_failed"
-            ? plus.standing.date
-              ? fill(lines.failedUntil, { date: formatDate(plus.standing.date, locale) })
-              : lines.failed
-            : plus.standing.date
-              ? fill(lines.ended, { date: formatDate(plus.standing.date, locale) })
-              : null;
+  const plusLine = plus ? standingLine(lines, plus.standing, (date) => formatDate(date, locale)) : null;
 
   /**
    * The sections, once — used to build the index AND to title each one.
