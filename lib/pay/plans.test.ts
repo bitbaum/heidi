@@ -10,6 +10,7 @@ import { plansOffer, savingsPercent } from "./plans.ts";
 import { freeBenefits, paidBenefits } from "./plan-cards.ts";
 import { keepNotify, readNotify } from "./pass-notify.ts";
 import { countPlans } from "./plans-count.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
 import { GO, usageKey, type Known } from "../domain/usage/keys.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
@@ -123,22 +124,23 @@ test("the free card says Heidi's own voice is not part of it", () => {
   }
 });
 
-test("the plans page's counts are on the closed list, and nothing else is let in", () => {
+test("the plans page's steps are funnel steps now: the old path keys are refused", () => {
   const known: Known = { scenes: new Map(), items: new Set(), sectors: new Set() };
   for (const step of ["plans:view", "plans:signup", "plans:checkout", "plans:paid"]) {
-    assert.ok((GO as readonly string[]).includes(step), step);
-    assert.equal(usageKey(`go:${step}`, known), `go:${step}`);
+    assert.ok(!(GO as readonly string[]).includes(step), step);
+    assert.equal(usageKey(`go:${step}`, known), null);
   }
-  assert.equal(usageKey("go:plans:anything", known), null);
 });
 
-test("a count that cannot be written does not fail a payment", async () => {
-  const seen: string[] = [];
-  await countPlans("paid", async (key) => void seen.push(key));
-  await countPlans("checkout", async () => {
+test("a checkout and a payment are funnel steps under the pass bought, and a count that cannot be written does not fail a payment", async () => {
+  const steps: string[] = [];
+  await countPlans("paid", "max-year", async (step, course, audience) => void steps.push(`${step}:${course}:${audience}`));
+  await countPlans("checkout", "month", async (step, course, audience) => void steps.push(`${step}:${course}:${audience}`));
+  await countPlans("checkout", "plus-month", async () => {
     throw new Error("no database");
   });
-  assert.deepEqual(seen, ["go:plans:paid"]);
+  // A Max plan is Max; a one-time pass is Plus.
+  assert.deepEqual(steps, [`paid:${ACTIVE_COURSE.id}:max`, `checkout_start:${ACTIVE_COURSE.id}:plus`]);
 });
 
 test("the sign-in choice: saved with the account by default, an earlier choice kept as it is", () => {

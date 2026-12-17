@@ -1,5 +1,7 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { routeCourse } from "../../../../lib/course/route.ts";
+import { noteActivity } from "../../../../lib/domain/metrics/activity.ts";
+import { signedInActor } from "../../../../lib/domain/play/who.ts";
 import { courseData } from "../../../../lib/course/data.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { allow, playCreate, tooMany } from "../../../../lib/domain/limits.ts";
@@ -33,6 +35,8 @@ export async function POST(request: Request) {
   try {
     const room = await createRoom(run, data, subject, body?.size, Date.now());
     if (!room) return Response.json({ error: "too-few" }, { status: 400 });
+    // The host's day of play, when they are signed in; the players join by code and have no account here.
+    noteActivity(await signedInActor(request), "play", data.course.id);
     return Response.json(room);
   } catch (error) {
     console.error("[play/rooms] could not be made", error instanceof Error ? error.name : "unknown");

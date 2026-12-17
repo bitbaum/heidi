@@ -1036,6 +1036,70 @@ export const aiUsage = pgTable(
 );
 
 /**
+ * WHO WAS ACTIVE, a day at a time (`lib/domain/metrics/activity.ts`): one row
+ * per signed-in person, UTC day, surface and course, written where a
+ * signed-in action already reaches the server (a practice answer synced, a
+ * chat turn, a speaking check, a game, the Stammtisch). Daily, weekly and
+ * monthly active people across every surface, not only the chat. A guest
+ * gets no row. No content, no time of day, no address. Deleted with the
+ * account (`eraseActorData`); a row older than `ACTIVITY_KEEP_DAYS` is
+ * removed by the next write.
+ */
+export const activityDays = pgTable(
+  "activity_days",
+  {
+    day: date("day").notNull(),
+    actorId: text("actor_id").notNull(),
+    surface: text("surface").notNull(),
+    course: course(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.actorId, t.surface] }), index("activity_days_actor_idx").on(t.actorId)],
+);
+
+/**
+ * HOW FAR VISITORS GOT, as counts (`lib/domain/metrics/funnel.ts`): per UTC
+ * day, step of a closed list, course and audience (`guest`, `free`, `plus`,
+ * `max`), how many times the step was reached. No identity at all: two
+ * people cannot be told apart in it, so nothing here is erased with an
+ * account. `course` and `audience` are plain text so a reader slices them
+ * without a join; every write names its course.
+ */
+export const funnelCounts = pgTable(
+  "funnel_counts",
+  {
+    day: date("day").notNull(),
+    step: text("step").notNull(),
+    course: course(),
+    audience: text("audience").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.step, t.course, t.audience] })],
+);
+
+/**
+ * WHICH MODEL ANSWERED, a day at a time (`lib/domain/metrics/model-days.ts`,
+ * fed from the one listener on every model call in `spend/usage.ts`): per
+ * UTC day, feature, tier and the model that served, how many calls it
+ * served, and of those how many it served as the FIRST link of the chain the
+ * call started with (`served_first`) and how many after a link before it
+ * failed or was refused (`fell_back`). `calls = served_first + fell_back`.
+ * A model id and counts; nobody's, so nothing is erased with an account.
+ */
+export const aiModelDays = pgTable(
+  "ai_model_days",
+  {
+    day: date("day").notNull(),
+    feature: text("feature").notNull(),
+    tier: text("tier").notNull(),
+    model: text("model").notNull(),
+    calls: integer("calls").notNull().default(0),
+    servedFirst: integer("served_first").notNull().default(0),
+    fellBack: integer("fell_back").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.feature, t.tier, t.model] })],
+);
+
+/**
  * Public phrase pages (`lib/domain/share/store.ts`, PRD §11): a phrase Heidi
  * gave, its meaning in one language, the site language it was shared from.
  * Nothing about who shared it (SH06). `status` is `published` until a page is

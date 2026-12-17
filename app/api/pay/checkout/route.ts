@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     productName: (plan) => `Heidi · ${fill(words.days, { days: String(plan.days) })}`,
   });
   if (!started.ok) return Response.json({ error: started.error, message: started.message }, { status: started.status });
-  await countPlans("checkout");
+  await countPlans("checkout", body.plan);
   const { id, invoice, payUrl } = started.checkout;
   return Response.json({ id, ...(!invoice && payUrl ? { redirect: payUrl } : {}) }, { status: 201 });
 }

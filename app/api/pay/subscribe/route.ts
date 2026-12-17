@@ -76,6 +76,6 @@ export async function POST(request: Request) {
   if (body.reminders === true) {
     await setReminders(who.actorId, true, typeof body.tz === "string" ? body.tz.slice(0, 64) : null).catch(() => undefined);
   }
-  await countPlans("checkout");
+  await countPlans("checkout", plan);
   return Response.json({ redirect: started.redirect }, { status: 201 });
 }

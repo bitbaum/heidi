@@ -1,6 +1,8 @@
 import { exchangeRead, stammtischSay } from "../../../../../../lib/domain/limits.ts";
 import { body, exchangeGate, failed, PRIVATE, refuse, who } from "../../../../../../lib/domain/exchange/http.ts";
 import { isConversationId } from "../../../../../../lib/domain/exchange/store.ts";
+import { routeCourse } from "../../../../../../lib/course/route.ts";
+import { noteActivity } from "../../../../../../lib/domain/metrics/activity.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +64,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     ]);
     // The one model call a private message meets without a tap: the tone gate (`exchange/tone.ts`).
     const result = await send(run, me.actorId, id, text, Date.now(), { rewrite: toneRewriter(request.signal), pick, edited: edited === true, clientId, replyTo });
-    if (result.ok) return Response.json({ status: "sent", ...result }, { headers: PRIVATE });
+    if (result.ok) {
+      noteActivity(me.actorId, "stammtisch", routeCourse(request).id);
+      return Response.json({ status: "sent", ...result }, { headers: PRIVATE });
+    }
     if (result.error === "nicer") return Response.json({ status: "nicer", original: result.original, options: result.options }, { headers: PRIVATE });
     if (result.error === "held") return refuse("held", result.code === "cap" ? 409 : 503, { code: result.code });
     if (result.error === "contact") return refuse("contact", 422, { kinds: result.kinds });

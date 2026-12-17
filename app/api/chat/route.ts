@@ -27,6 +27,7 @@ import { teaserPaused } from "../../../lib/domain/spend/teaser.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { inRequestCourse } from "../../../lib/variety/request-pack.ts";
 import { routeCourse } from "../../../lib/course/route.ts";
+import { noteActivity } from "../../../lib/domain/metrics/activity.ts";
 import { withShareSeal } from "../../../lib/domain/share/seal.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -241,6 +242,8 @@ async function answerTurn(request: Request) {
    */
   // `actorId` and `guestId` also name whose use this is (`spend/usage.ts`); a free account's turn is never held.
   const who: Who = { actorId: account, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey, byok, guestId: guest.kind === "taken" ? guest.id : null };
+  // A signed-in person's day in the chat (`metrics/activity.ts`); a guest has no row. Never awaited.
+  noteActivity(account, "chat", course);
 
   /**
    * The same turn, reported as it happens.

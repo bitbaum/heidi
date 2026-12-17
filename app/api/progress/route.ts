@@ -14,6 +14,7 @@ import { decodeBridgeLevel } from "../../../lib/domain/meaning/meaning.ts";
 import { decodeProfile } from "../../../lib/domain/profile/profile.ts";
 import { allow, progressSync, tooMany } from "../../../lib/domain/limits.ts";
 import { invites, invitesEnabled, isQualifyingHistory } from "../../../lib/pay/invites.ts";
+import { answeredToday, noteActivity } from "../../../lib/domain/metrics/activity.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -110,6 +111,9 @@ export async function PUT(request: Request) {
     values[key] = decoded;
   }
   await putRecords(who.actorId, device, course, values);
+  // A day of practice (`metrics/activity.ts`): only when the answer record holds an answer from today, since
+  // every page load sends the whole record and a page view is no practice. Never awaited.
+  if (answeredToday(values.stats, new Date())) noteActivity(who.actorId, "practice", course.id);
   // An invited friend's first whole sitting is what the invite reward waits for (`lib/pay/invites.ts`). Asked only
   // while the programme is on and only when this sync carries a sitting; never a reason for the sync to fail.
   if (invitesEnabled() && isQualifyingHistory(values.history)) await invites.qualify(who.actorId).catch(() => undefined);
