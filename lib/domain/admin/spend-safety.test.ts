@@ -9,7 +9,7 @@ test("nothing set: nothing can bill, the kill switch is on", () => {
   assert.equal(s.killSwitch, true);
   assert.equal(s.optedIn, false);
   assert.equal(s.safe, true);
-  assert.deepEqual(verdicts({}), { models: "blocked", fallback: "blocked", voice: "blocked", dictation: "blocked", mail: "blocked", "own-key": "never", stripe: "blocked" });
+  assert.deepEqual(verdicts({}), { models: "blocked", fallback: "blocked", "pass-route": "blocked", voice: "blocked", dictation: "blocked", mail: "blocked", "own-key": "never", stripe: "blocked" });
 });
 
 test("keys and models alone do not open paid calls while the switch is on", () => {
@@ -45,4 +45,12 @@ test("caps come from ai-kit and follow HEIDI_DAILY_PAID_CALLS", () => {
   const s = spendSafety({ HEIDI_DAILY_PAID_CALLS: "3" });
   assert.equal(s.caps.heidi.calls, 3);
   assert.ok(s.caps.fleet.calls > 0);
+});
+
+test("the pass route's own key is not behind the paid switches: it depends on the account", () => {
+  const s = spendSafety({ HEIDI_PASS_GROQ_API_KEY: "x", HEIDI_PASS_OPENROUTER_API_KEY: "y" });
+  const row = s.paths.find((p) => p.id === "pass-route");
+  assert.equal(row?.verdict, "account");
+  assert.deepEqual(row?.switches.map((x) => x.name), ["HEIDI_PASS_GROQ_API_KEY", "HEIDI_PASS_OPENROUTER_API_KEY"]);
+  assert.equal(s.safe, true);
 });

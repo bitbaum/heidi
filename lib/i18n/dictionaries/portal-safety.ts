@@ -13,6 +13,8 @@ export type SafetyWords = {
   verdicts: Record<SpendVerdict, string>;
   set: string;
   unset: string;
+  zero: string;
+  zeroItems: string[];
   caps: string;
   capsLead: string;
   heidi: string;
@@ -39,7 +41,8 @@ const en: SafetyWords = {
   paths: {
     models: { name: "Stronger models for Plus and Max", what: "Paid models a subscription buys, at OpenRouter." },
     fallback: { name: "Paid fallback model", what: "Answers paying people when the free models are busy. Never for the free tier." },
-    voice: { name: "Server voice", what: "Read-aloud made on the server (Gemini), billed per call." },
+    "pass-route": { name: "Own keys for the Plus and Max route", what: "Keys used only for paying people's chat (HEIDI_PASS_<VENDOR>_API_KEY). Not behind the paid switches: they cost money only if that account is on a paid plan, which the code cannot see." },
+    voice: { name: "Server voice", what: "Read-aloud made on the server (Gemini), billed per call. The key's Google project has billing: about $567 on 10–11 Nov 2026 when it sat in the free chain. It is never in the free chain again." },
     dictation: { name: "Dictation", what: "Speech to text at Groq, billed per audio second on a paid Groq plan." },
     mail: { name: "Email", what: "Sign-in and notice mails through Resend." },
     "own-key": { name: "A learner's own key", what: "Billed to the learner by their provider, never to Heidi." },
@@ -54,6 +57,14 @@ const en: SafetyWords = {
   },
   set: "set",
   unset: "not set",
+  zero: "Costs nothing",
+  zeroItems: [
+    "Guests and free accounts: free models only (Groq and OpenRouter free tiers); a test keeps every paid model out of their chain.",
+    "Read-aloud of course audio: pre-recorded files with open voices, no call to any vendor.",
+    "Speech measuring on the device: runs in the browser.",
+    "The free tiers' daily ceiling (HEIDI_TEASER_DAILY_CEILING_CHF, default 1) only bites if a free provider starts billing.",
+    "The scheduled reading job runs on the free chain: no money, but it uses the shared free quota.",
+  ],
   caps: "Daily caps on paid calls (UTC day)",
   capsLead: "Both must have room before a paid call is made. A call over a cap is not made; the free models answer instead.",
   heidi: "Heidi",
@@ -84,7 +95,8 @@ const de: SafetyWords = {
   paths: {
     models: { name: "Stärkere Modelle für Plus und Max", what: "Bezahlte Modelle, die ein Abo kauft, bei OpenRouter." },
     fallback: { name: "Bezahltes Ersatzmodell", what: "Antwortet Zahlenden, wenn die Gratismodelle besetzt sind. Nie für die Gratisstufe." },
-    voice: { name: "Server-Stimme", what: "Vorlesen auf dem Server (Gemini), pro Aufruf verrechnet." },
+    "pass-route": { name: "Eigene Schlüssel für den Plus- und Max-Weg", what: "Schlüssel nur für den Chat zahlender Personen (HEIDI_PASS_<VENDOR>_API_KEY). Nicht hinter den Bezahl-Schaltern: Sie kosten nur, wenn dieses Konto einen bezahlten Plan hat, und das sieht der Code nicht." },
+    voice: { name: "Server-Stimme", what: "Vorlesen auf dem Server (Gemini), pro Aufruf verrechnet. Das Google-Projekt des Schlüssels verrechnet: rund 567 USD am 10.–11. Nov. 2026, als er in der Gratiskette stand. In die Gratiskette kommt er nie mehr." },
     dictation: { name: "Diktat", what: "Sprache zu Text bei Groq, mit einem bezahlten Groq-Plan pro Audiosekunde verrechnet." },
     mail: { name: "E-Mail", what: "Anmelde- und Hinweis-Mails über Resend." },
     "own-key": { name: "Eigener Schlüssel einer Person", what: "Ihr Anbieter verrechnet es ihr, nie Heidi." },
@@ -99,6 +111,14 @@ const de: SafetyWords = {
   },
   set: "gesetzt",
   unset: "nicht gesetzt",
+  zero: "Kostet nichts",
+  zeroItems: [
+    "Gäste und Gratiskonten: nur Gratismodelle (Gratisstufen von Groq und OpenRouter); ein Test hält jedes bezahlte Modell aus ihrer Kette.",
+    "Vorlesen der Kurs-Audios: vorab aufgenommene Dateien mit offenen Stimmen, kein Aufruf bei einem Anbieter.",
+    "Sprachmessung auf dem Gerät: läuft im Browser.",
+    "Die Tagesobergrenze der Gratisstufen (HEIDI_TEASER_DAILY_CEILING_CHF, Standard 1) greift nur, wenn ein Gratisanbieter zu verrechnen beginnt.",
+    "Der geplante Lese-Job läuft auf der Gratiskette: kein Geld, aber er braucht das geteilte Gratiskontingent.",
+  ],
   caps: "Tageslimiten für bezahlte Aufrufe (UTC-Tag)",
   capsLead: "Beide müssen Platz haben, bevor ein bezahlter Aufruf gemacht wird. Ein Aufruf über der Limite wird nicht gemacht; dann antworten die Gratismodelle.",
   heidi: "Heidi",
@@ -137,7 +157,8 @@ const fr: SafetyWords = {
   paths: {
     models: { name: "Modèles plus puissants pour Plus et Max", what: "Modèles payants qu’un abonnement achète, chez OpenRouter." },
     fallback: { name: "Modèle de secours payant", what: "Répond aux personnes qui paient quand les modèles gratuits sont occupés. Jamais pour l’offre gratuite." },
-    voice: { name: "Voix du serveur", what: "Lecture à voix haute faite sur le serveur (Gemini), facturée par appel." },
+    "pass-route": { name: "Clés propres de la voie Plus et Max", what: "Clés utilisées seulement pour le chat des personnes qui paient (HEIDI_PASS_<VENDOR>_API_KEY). Pas derrière les interrupteurs payants : elles ne coûtent que si ce compte a un forfait payant, ce que le code ne voit pas." },
+    voice: { name: "Voix du serveur", what: "Lecture à voix haute faite sur le serveur (Gemini), facturée par appel. Le projet Google de la clé facture : environ 567 USD les 10–11 nov. 2026, quand elle était dans la chaîne gratuite. Elle n’y revient jamais." },
     dictation: { name: "Dictée", what: "Parole en texte chez Groq, facturée à la seconde d’audio avec un forfait Groq payant." },
     mail: { name: "E-mail", what: "Mails de connexion et d’avis via Resend." },
     "own-key": { name: "Clé propre d’un apprenant", what: "Facturée à l’apprenant par son fournisseur, jamais à Heidi." },
@@ -152,6 +173,14 @@ const fr: SafetyWords = {
   },
   set: "défini",
   unset: "non défini",
+  zero: "Ne coûte rien",
+  zeroItems: [
+    "Invités et comptes gratuits : modèles gratuits seulement (offres gratuites de Groq et OpenRouter) ; un test tient tout modèle payant hors de leur chaîne.",
+    "Lecture des audios du cours : fichiers préenregistrés avec des voix ouvertes, aucun appel à un fournisseur.",
+    "Mesure de la parole sur l’appareil : tourne dans le navigateur.",
+    "Le plafond journalier des offres gratuites (HEIDI_TEASER_DAILY_CEILING_CHF, 1 par défaut) n’agit que si un fournisseur gratuit commence à facturer.",
+    "La tâche de lecture planifiée tourne sur la chaîne gratuite : pas d’argent, mais elle consomme le quota gratuit partagé.",
+  ],
   caps: "Plafonds journaliers des appels payants (jour UTC)",
   capsLead: "Les deux doivent avoir de la marge avant un appel payant. Un appel au-delà d’un plafond n’est pas fait ; les modèles gratuits répondent à la place.",
   heidi: "Heidi",
@@ -182,7 +211,8 @@ const it: SafetyWords = {
   paths: {
     models: { name: "Modelli più forti per Plus e Max", what: "Modelli a pagamento che un abbonamento acquista, su OpenRouter." },
     fallback: { name: "Modello di riserva a pagamento", what: "Risponde a chi paga quando i modelli gratuiti sono occupati. Mai per il livello gratuito." },
-    voice: { name: "Voce del server", what: "Lettura ad alta voce fatta sul server (Gemini), addebitata per chiamata." },
+    "pass-route": { name: "Chiavi proprie della via Plus e Max", what: "Chiavi usate solo per la chat di chi paga (HEIDI_PASS_<VENDOR>_API_KEY). Non dietro gli interruttori a pagamento: costano solo se quel conto ha un piano a pagamento, cosa che il codice non vede." },
+    voice: { name: "Voce del server", what: "Lettura ad alta voce fatta sul server (Gemini), addebitata per chiamata. Il progetto Google della chiave fattura: circa 567 USD il 10–11 nov. 2026, quando era nella catena gratuita. Non ci torna mai più." },
     dictation: { name: "Dettatura", what: "Voce in testo su Groq, addebitata al secondo di audio con un piano Groq a pagamento." },
     mail: { name: "E-mail", what: "Mail di accesso e di avviso tramite Resend." },
     "own-key": { name: "Chiave propria di chi impara", what: "Addebitata a chi impara dal suo fornitore, mai a Heidi." },
@@ -197,6 +227,14 @@ const it: SafetyWords = {
   },
   set: "impostato",
   unset: "non impostato",
+  zero: "Non costa nulla",
+  zeroItems: [
+    "Ospiti e conti gratuiti: solo modelli gratuiti (livelli gratuiti di Groq e OpenRouter); un test tiene ogni modello a pagamento fuori dalla loro catena.",
+    "Lettura degli audio del corso: file preregistrati con voci aperte, nessuna chiamata a un fornitore.",
+    "Misura della voce sul dispositivo: gira nel browser.",
+    "Il tetto giornaliero dei livelli gratuiti (HEIDI_TEASER_DAILY_CEILING_CHF, predefinito 1) agisce solo se un fornitore gratuito inizia a fatturare.",
+    "Il lavoro di lettura pianificato gira sulla catena gratuita: nessun denaro, ma usa la quota gratuita condivisa.",
+  ],
   caps: "Limiti giornalieri delle chiamate a pagamento (giorno UTC)",
   capsLead: "Entrambi devono avere margine prima di una chiamata a pagamento. Una chiamata oltre il limite non viene fatta; rispondono i modelli gratuiti.",
   heidi: "Heidi",
@@ -227,7 +265,8 @@ const rm: SafetyWords = {
   paths: {
     models: { name: "Models pli ferms per Plus e Max", what: "Models cun pajament ch’in abunament cumpra, tar OpenRouter." },
     fallback: { name: "Model da reserva cun pajament", what: "Respunda a persunas che pajan, cura ch’ils models gratuits èn occupads. Mai per il stgalim gratuit." },
-    voice: { name: "Vusch dal server", what: "Leger ad auta vusch sin il server (Gemini), mess a quint per clom." },
+    "pass-route": { name: "Clavs atgnas da la via Plus e Max", what: "Clavs duvradas mo per il chat da persunas che pajan (HEIDI_PASS_<VENDOR>_API_KEY). Betg davos ils interruptors da pajament: ellas custan mo sche quest conto ha in plan cun pajament, quai ch’il code na vesa betg." },
+    voice: { name: "Vusch dal server", what: "Leger ad auta vusch sin il server (Gemini), mess a quint per clom. Il project Google da la clav metta a quint: var 567 USD ils 10–11 nov. 2026, cura ch’ella era en la chadaina gratuita. Ella na turna mai pli là." },
     dictation: { name: "Dictat", what: "Lingua en text tar Groq, messa a quint per secunda d’audio cun in plan Groq cun pajament." },
     mail: { name: "E-mail", what: "Mails d’annunzia e d’avis via Resend." },
     "own-key": { name: "Clav atgna d’ina persuna", what: "Ses purschider la metta a quint a la persuna, mai a Heidi." },
@@ -242,6 +281,14 @@ const rm: SafetyWords = {
   },
   set: "definì",
   unset: "betg definì",
+  zero: "Na custa nagut",
+  zeroItems: [
+    "Giasts e contos gratuits: mo models gratuits (stgalims gratuits da Groq ed OpenRouter); in test tegna mintga model cun pajament ordaifer lur chadaina.",
+    "Leger ils audios dal curs: datotecas preregistradas cun vuschs avertas, nagin clom tar in purschider.",
+    "Mesirar la lingua sin l’apparat: funcziuna en il navigatur.",
+    "Il limit dal di dals stgalims gratuits (HEIDI_TEASER_DAILY_CEILING_CHF, standard 1) agescha mo sch’in purschider gratuit cumenza a metter a quint.",
+    "La lavur da leger planisada funcziuna sin la chadaina gratuita: nagins daners, ma ella dovra il contingent gratuit cuminaivel.",
+  ],
   caps: "Limits dal di per cloms cun pajament (di UTC)",
   capsLead: "Omadus ston avair plaz avant ch’in clom cun pajament vegn fatg. In clom sur il limit na vegn betg fatg; lura respundan ils models gratuits.",
   heidi: "Heidi",
@@ -272,7 +319,8 @@ const ru: SafetyWords = {
   paths: {
     models: { name: "Сильные модели для Plus и Max", what: "Платные модели, которые покупает подписка, в OpenRouter." },
     fallback: { name: "Платная резервная модель", what: "Отвечает платящим, когда бесплатные модели заняты. Никогда для бесплатного уровня." },
-    voice: { name: "Голос сервера", what: "Чтение вслух на сервере (Gemini), оплата за каждый вызов." },
+    "pass-route": { name: "Собственные ключи маршрута Plus и Max", what: "Ключи только для чата платящих (HEIDI_PASS_<VENDOR>_API_KEY). Не за платными выключателями: стоят денег только если у этого аккаунта платный тариф, а код этого не видит." },
+    voice: { name: "Голос сервера", what: "Чтение вслух на сервере (Gemini), оплата за каждый вызов. Google-проект ключа выставляет счета: около 567 USD 10–11 нояб. 2026, когда ключ был в бесплатной цепочке. Туда он больше не попадёт." },
     dictation: { name: "Диктовка", what: "Речь в текст в Groq, оплата за секунду аудио на платном тарифе Groq." },
     mail: { name: "Почта", what: "Письма для входа и уведомления через Resend." },
     "own-key": { name: "Собственный ключ ученика", what: "Оплачивает сам ученик у своего провайдера, никогда Heidi." },
@@ -287,6 +335,14 @@ const ru: SafetyWords = {
   },
   set: "задано",
   unset: "не задано",
+  zero: "Ничего не стоит",
+  zeroItems: [
+    "Гости и бесплатные аккаунты: только бесплатные модели (бесплатные уровни Groq и OpenRouter); тест не пускает платные модели в их цепочку.",
+    "Озвучка аудио курса: заранее записанные файлы с открытыми голосами, без вызова провайдера.",
+    "Измерение речи на устройстве: работает в браузере.",
+    "Дневной потолок бесплатных уровней (HEIDI_TEASER_DAILY_CEILING_CHF, по умолчанию 1) срабатывает, только если бесплатный провайдер начнёт выставлять счета.",
+    "Плановая задача чтения работает на бесплатной цепочке: денег не стоит, но расходует общую бесплатную квоту.",
+  ],
   caps: "Дневные лимиты платных вызовов (день UTC)",
   capsLead: "Оба должны иметь запас, прежде чем платный вызов будет сделан. Вызов сверх лимита не делается; отвечают бесплатные модели.",
   heidi: "Heidi",

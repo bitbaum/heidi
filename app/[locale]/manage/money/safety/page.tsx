@@ -105,6 +105,15 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
               <p className="mb-0 mt-2 font-mono text-caption text-fg-muted">HEIDI_DAILY_PAID_CALLS · _INPUT_TOKENS · _OUTPUT_TOKENS</p>
             </section>
 
+            <section aria-labelledby="safety-zero" data-zero>
+              <h3 id="safety-zero" className="kicker">{w.zero}</h3>
+              <ul className="m-0 mt-3 grid gap-2 pl-5 text-sm leading-relaxed text-fg-secondary">
+                {w.zeroItems.map((item) => (
+                  <li key={item} className="break-words">{item}</li>
+                ))}
+              </ul>
+            </section>
+
             <section aria-labelledby="safety-pay" data-pay-ready>
               <h3 id="safety-pay" className="m-0 font-heading text-xl font-semibold text-fg-primary">{w.pay}</h3>
               <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{w.payLead}</p>

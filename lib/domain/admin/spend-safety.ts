@@ -15,6 +15,10 @@ import { stripeKeyMode } from "../../config/payments.ts";
  *     (`HEIDI_AI_PAID_OK` or `AI_PAID_OK`). Then Heidi's and the fleet's
  *     daily caps bind (`appPaidCaps`, `fleetPaidCaps`).
  *   - the free tier's chain holds no paid link at all (`chainFor("free")`).
+ *   - the pass route's own keys (`HEIDI_PASS_<VENDOR>_API_KEY`, `chain.ts`
+ *     `passFreeProviders`) are free providers read through other names: they
+ *     are NOT behind the paid switches, so they cost money exactly when that
+ *     account is on a paid plan.
  *   - dictation (Groq) and mail (Resend) are not marked paid: whether they
  *     cost anything is the provider account's plan, which no setting shows.
  *   - a reader's own key bills the reader.
@@ -23,7 +27,7 @@ import { stripeKeyMode } from "../../config/payments.ts";
 
 type Env = Record<string, string | undefined>;
 
-export type SpendPathId = "models" | "fallback" | "voice" | "dictation" | "mail" | "own-key" | "stripe";
+export type SpendPathId = "models" | "fallback" | "pass-route" | "voice" | "dictation" | "mail" | "own-key" | "stripe";
 
 /**
  *   blocked   cannot cost anything today: a switch or a missing setting stops it
@@ -79,9 +83,15 @@ export function spendSafety(env: Env): SpendSafety {
   const gemini = sw(env, "GEMINI_API_KEY");
   const stripe = stripeKeyMode(env.STRIPE_SECRET_KEY);
 
+  const passKeys = Object.keys(env)
+    .filter((name) => /^HEIDI_PASS_[A-Z0-9_]+_API_KEY$/.test(name) && has(env, name))
+    .sort();
+  const passSwitches = passKeys.length ? passKeys.map((name) => sw(env, name)) : [sw(env, "HEIDI_PASS_GROQ_API_KEY")];
+
   const paths: SpendPath[] = [
     { id: "models", verdict: paid(modelNames, key), switches: [...modelNames.map((n) => sw(env, n)), key, ...gate] },
     { id: "fallback", verdict: paid(["HEIDI_FALLBACK_MODELS"], key), switches: [sw(env, "HEIDI_FALLBACK_MODELS"), key, ...gate] },
+    { id: "pass-route", verdict: passKeys.length ? "account" : "blocked", switches: passSwitches },
     { id: "voice", verdict: paidOk && gemini.on ? "capped" : "blocked", switches: [gemini, ...gate] },
     { id: "dictation", verdict: has(env, "GROQ_API_KEY") ? "account" : "blocked", switches: [sw(env, "GROQ_API_KEY")] },
     { id: "mail", verdict: has(env, "RESEND_API_KEY") ? "account" : "blocked", switches: [sw(env, "RESEND_API_KEY")] },
