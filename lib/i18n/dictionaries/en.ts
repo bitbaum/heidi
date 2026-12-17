@@ -2513,7 +2513,7 @@ export const en: Dictionary = {
       listening: { one: "{n} listening lesson done", few: "{n} listening lessons done", many: "{n} listening lessons done", other: "{n} listening lessons done" },
       listeningBegun: { one: "{n} listening lesson started", few: "{n} listening lessons started", many: "{n} listening lessons started", other: "{n} listening lessons started" },
       speaking: { one: "{n} speaking take", few: "{n} speaking takes", many: "{n} speaking takes", other: "{n} speaking takes" },
-      holding: { one: "{n} holds", few: "{n} hold", many: "{n} hold", other: "{n} hold" },
+      holding: { one: "{n} learnt", few: "{n} learnt", many: "{n} learnt", other: "{n} learnt" },
     },
     usage: {
       title: "Am I using Heidi well?",
@@ -3372,7 +3372,7 @@ export const en: Dictionary = {
     patternsEmpty:
       "Nothing to show yet. Once you have kept a few words, this is where the sound correspondences that keep turning up in them appear — that a German k becomes ch, for instance. Read off your own list; nothing is measured about you.",
     masteredTitle: "What you can do now",
-    masteredCount: "{n} things hold",
+    masteredCount: "{n} things learnt",
     masteredLead:
       "Not a count of how often you have been here — a count of what you now get right. Asked at least four times, and almost always answered.",
     masteredTopics: "Grammar",
@@ -4479,8 +4479,8 @@ export const en: Dictionary = {
       met: "Started",
       steady: "Most of it holds",
       sure: "You can follow this situation",
-      claim: "You understand {variety} in this situation — checked against all {total} lines that come up here.",
-      progress: "{held} of {total} lines hold",
+      claim: "You understand {variety} in this situation — checked against all {total} phrases that come up here.",
+      progress: "{held} of {total} phrases learnt",
       stuckNote: "{stuck} of them came back after a gap and still held.",
       remainingTitle: "Still to go",
       drill: "Practise this situation",
@@ -5984,7 +5984,7 @@ export const en: Dictionary = {
       passed: "Test passed",
       done: "Done",
       next: "Next",
-      held: "{held} of {askable} sentences hold",
+      held: "{held} of {askable} phrases learnt",
       noExercises: "No exercises yet",
       start: "Start",
       resume: "Continue",

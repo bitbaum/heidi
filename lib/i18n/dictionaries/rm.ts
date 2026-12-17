@@ -5998,7 +5998,7 @@ export const rm: Dictionary = {
       passed: "Test reussì",
       done: "Fatg",
       next: "Sco proxim",
-      held: "{held} da {askable} frasas sesan",
+      held: "{held} da {askable} frasas emprendidas",
       noExercises: "Anc nagins exercizis",
       start: "Cumenzar",
       resume: "Cuntinuar",
