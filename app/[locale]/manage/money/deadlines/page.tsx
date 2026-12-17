@@ -10,6 +10,7 @@ import { TextField } from "../../../_components/shared/text-field";
 import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import { FillFromText } from "../../fill-from-text";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
+import { admin } from "../../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -29,12 +30,6 @@ export default async function Deadlines({ params, searchParams }: { params: Prom
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
   const here = `/${locale}/manage/money/deadlines`;
-
-  async function admin() {
-    const { caller } = await import("@/lib/domain/admin/access");
-    const who = await caller();
-    return who && who.role === "admin" ? who : null;
-  }
 
   async function add(form: FormData) {
     "use server";
