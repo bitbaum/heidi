@@ -73,3 +73,16 @@ test("every care lesson has a reading: words of its own lines, with their meanin
     }
   }
 });
+
+test("a reading prints each line once, with every word it carries", async () => {
+  const { byLine } = await import("./reading.ts");
+  const line = { target: "Isch no öppis Bsunders?", bridge: "Gibt es noch etwas Besonderes?" };
+  const lines = byLine([
+    { word: "mir", means: "wir", target: "Mir händ …", bridge: "Wir haben …" },
+    { word: "no", means: "noch", ...line },
+    { word: "öppis", means: "etwas", ...line },
+  ]);
+  assert.equal(lines.length, 2);
+  assert.deepEqual(lines[1]!.words.map((w) => w.word), ["no", "öppis"]);
+});
+

@@ -2456,6 +2456,11 @@ export const fr: Dictionary = {
       harder: "Un cran plus difficile",
       applied: "Réglé",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Tu as déjà configuré ton profil pour {course} : pourquoi tu apprends, ce qui t’intéresse, ton travail et ton objectif.",
+      button: "Reprendre ici",
+    },
     summary: {
       title: "Tout est prêt !",
       titleNamed: "Tout est prêt, {name} !",

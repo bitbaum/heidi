@@ -2476,6 +2476,11 @@ export const gsw: Dictionary = {
       harder: "E Stufe schwieriger",
       applied: "Iigstellt",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Du häsch dis Profil scho für {course} iigrichtet: wofür du lernsch, was di interessiert, dini Arbet und dis Ziil.",
+      button: "Da übernäh",
+    },
     summary: {
       title: "Alles parat!",
       titleNamed: "Alles parat, {name}!",

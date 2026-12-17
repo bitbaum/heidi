@@ -2590,6 +2590,11 @@ export const de = {
       harder: "Eine Stufe schwieriger",
       applied: "Eingestellt",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Du hast dein Profil schon für {course} eingerichtet: wofür du lernst, deine Interessen, deine Arbeit und dein Ziel.",
+      button: "Hier übernehmen",
+    },
     summary: {
       title: "Alles bereit!",
       titleNamed: "Alles bereit, {name}!",

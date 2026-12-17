@@ -2472,6 +2472,11 @@ export const rm: Dictionary = {
       harder: "In stgalim pli difficil",
       applied: "Reglà",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Ti has gia endrizzà tes profil per {course}: per tge che ti emprendas, tge che t’interessescha, tia lavur e tia finamira.",
+      button: "Surpigliar qua",
+    },
     summary: {
       title: "Tut è pront!",
       titleNamed: "Tut è pront, {name}!",

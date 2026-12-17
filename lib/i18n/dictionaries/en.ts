@@ -2456,6 +2456,11 @@ export const en: Dictionary = {
       harder: "One step harder",
       applied: "Set",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "You have already set up your profile for {course}: what you learn for, what interests you, your work and your goal.",
+      button: "Use it here",
+    },
     summary: {
       title: "You are all set!",
       titleNamed: "You are all set, {name}!",

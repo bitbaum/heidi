@@ -2464,6 +2464,11 @@ export const ru: Dictionary = {
       harder: "На ступень сложнее",
       applied: "Установлено",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Профиль для курса «{course}» уже настроен: для чего ты учишься, что тебе интересно, работа и цель.",
+      button: "Перенести сюда",
+    },
     summary: {
       title: "Всё готово!",
       titleNamed: "Всё готово, {name}!",

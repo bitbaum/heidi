@@ -6,6 +6,9 @@ import { EditableProfileRows } from "./editable-rows";
 import { headline, profileRows } from "./rows";
 import { SyncLine } from "./sync-line";
 import { useProfile, type ProfileKit } from "./use-profile";
+import { useBrowserStore } from "@/lib/browser/store";
+import { profileStore } from "./profile-store";
+import { CarryOver, useProfileElsewhere } from "./carry-over";
 
 /**
  * «Dein Profil» on the personal page: the answers in plain words, each
@@ -26,6 +29,7 @@ import { useProfile, type ProfileKit } from "./use-profile";
 export function ProfileCard({ kit }: { kit: ProfileKit }) {
   const { t } = kit;
   const { profile, ready, bridgeOffered } = useProfile(kit);
+  const elsewhere = useProfileElsewhere(useBrowserStore(profileStore));
 
   // Nothing is drawn until the stores are read: «Noch offen» must not flash
   // over answers that are there.
@@ -51,7 +55,7 @@ export function ProfileCard({ kit }: { kit: ProfileKit }) {
           </Link>
         )}
       </div>
-      {!started && <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.cardLead}</p>}
+      {!started && (elsewhere ? <CarryOver from={elsewhere} t={t.carry} locale={kit.locale} className="mt-3" /> : <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.cardLead}</p>)}
 
       {started && (
         <>
