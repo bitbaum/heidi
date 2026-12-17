@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { clock, type Transcript } from "@/lib/channels/transcript";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 
 type T = Dictionary["channels"]["lesson"];
 
@@ -19,6 +19,7 @@ type T = Dictionary["channels"]["lesson"];
  * one place a learner would otherwise take a recogniser's guess for a fact.
  */
 export function TranscriptView({ t, transcript, missed, onSeek, lang }: { t: T; transcript: Transcript; missed: ReadonlySet<number>; onSeek: (seconds: number) => void; lang?: string }) {
+  const display = useDisplay();
   return (
     <section aria-labelledby="transcript-heading">
       <h2 id="transcript-heading" className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
@@ -33,7 +34,7 @@ export function TranscriptView({ t, transcript, missed, onSeek, lang }: { t: T; 
       </p>
       <p className="mt-2 text-sm text-fg-secondary">{t.transcriptHint}</p>
       {/* A rendering is German, whatever the episode speaks: say so to the page too. */}
-      <ol className="mt-4 flex flex-col" lang={transcript.source === "rendering" ? DISPLAY.bridgeTag : lang}>
+      <ol className="mt-4 flex flex-col" lang={transcript.source === "rendering" ? display.bridgeTag : lang}>
         {transcript.lines.map((line, i) => {
           const hit = missed.has(i);
           return (

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { Actions, PRIMARY } from "../exercises/actions";
 import { OptionMark, PROMPT_TEXT, VerdictLine, ignoreKey, optionClass } from "../exercises/chrome";
 import { useExerciseWords } from "../exercises/words";
@@ -20,6 +20,7 @@ import type { ShownQuestion } from "./reading-kit";
  * under the options that a machine wrote it.
  */
 export function QuestionView({ question, t, onAnswer }: { question: ShownQuestion; t: Dictionary["reading"]; onAnswer: (right: boolean) => void }) {
+  const display = useDisplay();
   const { t: practiceT } = useExerciseWords();
   const [chose, setChose] = useState<number | null>(null);
   const right = chose === question.answer;
@@ -52,11 +53,11 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
         <>
           <p className="mb-0 text-sm font-medium leading-snug text-fg-secondary">{question.ask}</p>
           {question.said && (
-            <p lang={DISPLAY.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
+            <p lang={display.tag} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
               «{at >= 0 ? question.said.slice(0, at) : question.said}
               {at >= 0 && (
                 <>
-                  <mark lang={DISPLAY.tag} className="rounded-sm bg-surface-sunk px-1 text-dialect underline decoration-2 underline-offset-4">
+                  <mark lang={display.tag} className="rounded-sm bg-surface-sunk px-1 text-dialect underline decoration-2 underline-offset-4">
                     {question.focus}
                   </mark>
                   {question.said.slice(at + question.focus!.length)}
@@ -79,7 +80,7 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
               )}
               <OptionMark index={index} chose={chose} answer={question.answer} />
               {question.meanings ? (
-                <span lang={DISPLAY.bridgeTag}>
+                <span lang={display.bridgeTag}>
                   <Meaning text={option} />
                 </span>
               ) : (

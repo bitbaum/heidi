@@ -42,12 +42,12 @@ export function subjectKey(subject: Subject): string {
 }
 
 /** The practice scope a subject is. */
-export function scopeOf(subject: Subject): Scope {
+export function scopeOf(subject: Subject, data?: CourseData): Scope {
   if (subject.kind === "all") return ALL;
   if (subject.kind === "scene") return { kind: "scene", id: subject.id };
-  if (subject.kind === "topic") return topicScope(subject.id);
+  if (subject.kind === "topic") return topicScope(subject.id, data);
   // An area is the practice page's own area scope, so a round on «care» asks what «Bis es sitzt» on care asks.
-  return DOMAINS.some((d) => d.id === subject.id) ? { kind: "module", id: subject.id } : ALL;
+  return (data?.domains ?? DOMAINS).some((d) => d.id === subject.id) ? { kind: "module", id: subject.id } : ALL;
 }
 
 /**

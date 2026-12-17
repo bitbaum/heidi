@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { currentCourse } from "@/lib/course/current";
 import { pickClip } from "@/lib/channels/clip";
 import { keyWords } from "@/lib/channels/keywords";
@@ -44,6 +44,7 @@ type T = Dictionary["channels"]["lesson"];
  * piece is where it was left tomorrow.
  */
 export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail; t: T; locale: Locale; videoUrl: string }) {
+  const display = useDisplay();
   const storageReady = useStorageReady();
   const { config: byok } = useByok();
   const isEpisode = video.kind === "podcast";
@@ -105,8 +106,8 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
   const words = useMemo(() => {
     // Named only where the speaker is not known to use the bridge itself.
     if (!clip || video.channelSpoken === "standard") return [];
-    return keyWords(lines.slice(clip.from, clip.to), DISPLAY.vocabulary);
-  }, [clip, lines, video.channelSpoken]);
+    return keyWords(lines.slice(clip.from, clip.to), display.vocabulary);
+  }, [clip, lines, video.channelSpoken, display]);
 
   const fetchQuestions = useCallback(async (): Promise<QuestionSet | null> => {
     const res = await fetch(`/api/videos/${video.id}/questions`, {
@@ -233,7 +234,7 @@ export function VideoLesson({ video, t, locale, videoUrl }: { video: VideoDetail
 
       {questions && stage === "gist" && (
         <Stage title={t.gistTitle} hint={t.gistHint}>
-          {!gistAnswered && <KeyWords t={t} words={words} lang={DISPLAY.tag} dir={DISPLAY.dir} />}
+          {!gistAnswered && <KeyWords t={t} words={words} lang={display.tag} dir={display.dir} />}
           <QuestionBlock q={questions.gist} chosen={state.chosen[0] ?? null} onPick={(o) => dispatch({ type: "answer", index: 0, option: o })} t={t} lines={lines} onReplay={replayLine} />
           {notes.map((note) => (
             <p key={note} className="mt-4 mb-0 max-w-measure text-sm leading-relaxed text-fg-secondary">

@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
 import { href } from "@/lib/i18n/routes";
 import { GRAMMAR_BANDS } from "@/lib/variety/bands";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { BandHeader, Shell } from "../_components/shell/page-shell";
 import { Meaning } from "../_components/shared/meaning";
+import { PracticeInstead } from "../_components/shared/practice-instead";
 import { SessionLink } from "../_components/session/links";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "grammar", { title: dict.grammar.title, description: dict.grammar.lead });
 }
 
@@ -41,13 +40,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * click at all. That is a success rather than a lost pageview.
  */
 export default async function GrammarPage({ params }: { params: Promise<{ locale: string }> }) {
+  const course = await pageCourseData();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const t = getDictionary(locale).grammar;
+  const dict = await pageDictionary(locale);
+  const t = dict.grammar;
 
   // A pack that has written no topics renders no topics, rather than a page
-  // promising grammar it does not have.
-  const topics = DISPLAY.grammar.filter((topic) => topic.id in t.topics);
+  // promising grammar it does not have: its heading, and practice instead.
+  const topics = course.display.grammar.filter((topic) => topic.id in t.topics);
+  if (topics.length === 0) {
+    return (
+      <Shell>
+        <BandHeader tone="sky" title={t.title} />
+        <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
+      </Shell>
+    );
+  }
 
   return (
     <Shell>
@@ -77,7 +86,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                   const topicWords = t.topics[topic.id as keyof typeof t.topics];
                   const first = topic.examples[0];
 
-                  const askable = PRACTISABLE.topic.includes(topic.id);
+                  const askable = course.pool.practisable.topic.includes(topic.id);
 
                   return (
                     /*
@@ -105,11 +114,11 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
 
                       {first && (
                         <p className="mb-0 mt-3 text-base leading-snug">
-                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
+                          <span lang={course.display.tag} dir={course.display.dir} className="font-medium text-dialect">
                             {first.target}
                           </span>
                           <br />
-                          <span lang={DISPLAY.bridgeTag} className="text-fg-muted">
+                          <span lang={course.display.bridgeTag} className="text-fg-muted">
                             <Meaning text={first.bridge} />
                           </span>
                         </p>

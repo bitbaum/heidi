@@ -2,15 +2,11 @@ import type { Metadata } from "next";
 import { NotRight } from "../../../_components/review/not-right";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
-import { SCENES, domainOf, sceneById } from "@/lib/situations/display";
+import { domainOf, sceneById } from "@/lib/situations/display";
 import { SOURCES, shortCitation, type SourceId } from "@/lib/research/sources";
 import { conventionOf } from "@/lib/situations/conventions";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
 import { askableLines as askableLinesOf } from "@/lib/domain/practice/situation-strength";
 import { SituationStrength } from "../../../_components/situations/situation-strength";
 import { SessionLink } from "../../../_components/session/links";
@@ -19,13 +15,15 @@ import { SourceList } from "../../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { Meaning } from "../../../_components/shared/meaning";
 import { LineVoices, PlayLine } from "../../../_components/situations/line-voices";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { defaultCourseData } from "@/lib/course/data";
 
 /**
  * Every scene, in every language, at build time. There are six of them and
  * they change when a pack changes, which is to say rarely.
  */
 export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => SCENES.map((scene) => ({ locale, id: scene.id })));
+  return LOCALES.flatMap((locale) => defaultCourseData().scenes.map((scene) => ({ locale, id: scene.id })));
 }
 
 export async function generateMetadata({
@@ -34,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
   const { locale: raw, id } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
   if (!words) return pageMetadata(raw, `situations/${id}/lines`, { title: dict.situations.title, noindex: true });
 
@@ -70,19 +68,20 @@ export async function generateMetadata({
  * imposed on it.
  */
 export default async function SceneLinesPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const course = await pageCourseData();
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.situations;
 
-  const scene = sceneById(id);
+  const scene = sceneById(id, course.scenes);
   const words = scene ? t.scenes[scene.id as keyof typeof t.scenes] : undefined;
   // Both halves of the join, because either one missing is a page with a
   // heading and nothing under it — the failure the contract test also catches,
   // but a build-time test cannot help a request for a scene that never existed.
   if (!scene || !words) notFound();
 
-  const domain = domainOf(scene);
+  const domain = domainOf(scene, course.domains);
   const domainWords = domain ? t.domains[domain.id as keyof typeof t.domains] : undefined;
 
   // Cited per scene rather than per line: every line in a pack currently names
@@ -102,7 +101,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
    * words said in it (`pool.ts`); a scene with neither would produce none,
    * and a button leading to an empty session is worse than no button.
    */
-  const askable = PRACTISABLE.scene.includes(scene.id);
+  const askable = course.pool.practisable.scene.includes(scene.id);
 
   /**
    * WHICH lines can be asked, for the strength panel's denominator.
@@ -112,7 +111,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
    * build can put to them. Counting lines that never become a question would
    * put a ceiling under 100% on every scene and silently call it their fault.
    */
-  const askableLines = [...(askableLinesOf(PACK_ITEMS).get(scene.id) ?? [])].sort((a, b) => a - b);
+  const askableLines = [...(askableLinesOf(course.bank.items).get(scene.id) ?? [])].sort((a, b) => a - b);
 
   return (
     <Shell>
@@ -160,12 +159,12 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
 
                 <div className="min-w-0">
                   <p
-                    lang={DISPLAY.tag} dir={DISPLAY.dir}
+                    lang={course.display.tag} dir={course.display.dir}
                     className="wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect"
                   >
                     {phrase.target}
                   </p>
-                  <p lang={DISPLAY.bridgeTag} className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
+                  <p lang={course.display.bridgeTag} className="mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
                     <Meaning text={phrase.bridge} />
                   </p>
                   <PlayLine line={index} label={t.voice} />

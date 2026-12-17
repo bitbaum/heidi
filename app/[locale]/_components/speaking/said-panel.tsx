@@ -3,7 +3,7 @@
 
 import { usable } from "@bitbaum/speechkit";
 import type { Dictionary } from "@/lib/i18n";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
 import { HeardAnalysis } from "./heard-analysis";
 import { renderNote } from "./take-figures";
@@ -17,6 +17,7 @@ type T = Dictionary["speaking"];
  * recording was worth keeping.
  */
 export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: SpeakingTask }) {
+  const display = useDisplay();
   const { recorder, transcribes, varietyId, said, saveSaid, hearing, heardFailed, unreadable, grammar, hesitated, language, ask, asking, suggestion, askedOnce, asked, num } = take;
   if (!recorder.delivery || !usable(recorder.delivery)) return null;
   return (
@@ -37,7 +38,7 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
       {transcribes ? (
         <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-muted">{t.heardWhy}</p>
       ) : (
-        !DISPLAY.capabilities.asr && (
+        !display.capabilities.asr && (
           <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-muted">{t.saidWhy}</p>
         )
       )}

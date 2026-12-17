@@ -9,7 +9,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { explainedInLabel, type ExplanationsInLabels } from "@/lib/i18n/explained-in";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useByok } from "../byok/use-byok";
 import { useChatPrefs } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
@@ -108,6 +108,7 @@ export function ChatWorkspace({
   /** `/chat/<id>`: the saved conversation the page was opened on. */
   conversationId?: string | null;
 }) {
+  const display = useDisplay();
   const t = dict.chat;
   const f = t.full;
   const router = useRouter();
@@ -172,7 +173,7 @@ export function ChatWorkspace({
   /** The word pick asks, in one tap, like a move chip. */
   const ask = useCallback((say: string) => void chatRef.current?.send(say), []);
 
-  const defaultStarters = useMemo(() => chatStarters(t.examples, DISPLAY.showcase?.line, DISPLAY.tag), [t.examples]);
+  const defaultStarters = useMemo(() => chatStarters(t.examples, display.showcase?.line, display.tag), [t.examples, display]);
   // «Talk with Heidi»: openers for a conversation, in the reader's language; Heidi answers in Züridütsch.
   const starters = useMemo(
     () => (converse ? [...t.talk.starters] : defaultStarters),

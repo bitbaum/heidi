@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { plural } from "@/lib/i18n/plural";
 import { href } from "@/lib/i18n/routes";
 import type { RunEnding as Ended } from "@/lib/domain/situations/run";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { CloseLink } from "../../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../../shared/ending";
 import { Meaning } from "../../shared/meaning";
@@ -71,6 +71,7 @@ export function RunEnding({
   /** Starts the named part of this situation, counted from 0. */
   onNextPart: (part: number) => void;
 }) {
+  const display = useDisplay();
   const e = t.ending;
   const base = href(locale, "situations");
   const facts = [
@@ -132,10 +133,10 @@ export function RunEnding({
           <ul className="flex flex-col gap-4">
             {ended.revisit.map((line) => (
               <li key={line.line} className="min-w-0">
-                <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
+                <p lang={display.tag} dir={display.dir} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
                   {line.said}
                 </p>
-                <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
+                <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
                   <Meaning text={line.german} />
                 </p>
               </li>

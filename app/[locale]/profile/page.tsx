@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { auth, authEnabled } from "@/lib/auth";
-import { getDictionary } from "@/lib/i18n";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
@@ -10,7 +10,7 @@ import { ProfileSetup } from "../_components/profile/setup";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "profile", { title: dict.profile.setupTitle, noindex: true });
 }
 
@@ -31,13 +31,13 @@ export default async function ProfilePage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const session = authEnabled ? await auth() : null;
   const kit = profileKit(locale, {
     signedIn: Boolean(session?.actorId),
     canMail: Boolean(session?.user?.email),
     accounts: authEnabled,
-  });
+  }, await pageCourseData());
 
   return <ProfileSetup kit={kit} sessionT={dict.session} closeHref={closeTarget((await searchParams)[BACK_PARAM], href(locale, ""))} />;
 }

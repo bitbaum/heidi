@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { debateDeck } from "@/lib/domain/debate/deck";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "play", { title: dict.play.front.title, description: dict.play.front.lead });
 }
 
@@ -45,9 +46,10 @@ export default async function PlayPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.play;
   const f = t.front;
+  const course = await pageCourseData();
   const query = await searchParams;
   const rawCode = Array.isArray(query.code) ? query.code[0] : query.code;
   const code = rawCode?.replace(/\D/g, "").slice(0, 6) ?? null;
@@ -76,11 +78,14 @@ export default async function PlayPage({
         {f.moreTitle}
       </h2>
       <ul className="m-0 flex list-none flex-col p-0">
-        <li>
-          <Link href={href(locale, "play/debate")} className={link}>
-            {t.debate.door}
-          </Link>
-        </li>
+        {/* Debate cards are a course's content (`PackContent.debates`): no door where the course has none. */}
+        {debateDeck(course).cards.length > 0 && (
+          <li>
+            <Link href={href(locale, "play/debate")} className={link}>
+              {t.debate.door}
+            </Link>
+          </li>
+        )}
         <li>
           <Link href={href(locale, "play/host")} className={link}>
             {t.liveHost}

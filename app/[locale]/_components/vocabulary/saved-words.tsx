@@ -7,7 +7,8 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { useSaved } from "./use-saved";
 import { CowMark } from "../shell/cow-mark";
-import { DISPLAY, withArticle } from "@/lib/variety/display";
+import { withArticle } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { Meaning } from "../shared/meaning";
 
 /**
@@ -24,6 +25,7 @@ import { Meaning } from "../shared/meaning";
  * same words follow the learner to their other devices.
  */
 export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Locale }) {
+  const display = useDisplay();
   const saved = useSaved();
   const [confirming, setConfirming] = useState(false);
 
@@ -95,10 +97,10 @@ export function SavedWords({ t, locale }: { t: Dictionary["saved"]; locale: Loca
             <div className="min-w-0">
               {/* The near-identical `word-list.tsx` marks both sides; this
                   file rendered the same pair with neither. */}
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-xl leading-tight tracking-display text-dialect">
-                {withArticle(w.target)}
+              <p lang={display.tag} dir={display.dir} className="font-heading text-xl leading-tight tracking-display text-dialect">
+                {withArticle(w.target, display)}
               </p>
-              <p lang={DISPLAY.bridgeTag} className="mt-0.5 text-base leading-snug text-fg-secondary">
+              <p lang={display.bridgeTag} className="mt-0.5 text-base leading-snug text-fg-secondary">
                 <Meaning text={w.bridge} />
               </p>
               {/* CLAMPED, NOT TRUNCATED. `truncate` is one line and an

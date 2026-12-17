@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { measureSpoken, usable } from "@bitbaum/speechkit";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { nextAction, type Advice } from "@/lib/domain/speaking/advice";
 import { ladderView, type LadderTake } from "@/lib/domain/speaking/ladder";
 import { judgeable } from "@/lib/domain/speaking/meaning";
@@ -47,6 +47,7 @@ function sentence(t: T, advice: Advice, num: (n: number) => string, bridge: bool
  * number (`ladder.ts`). No mark, no score.
  */
 export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan }) {
+  const display = useDisplay();
   const { recorder, feedback, spokenFeedback, said, takes, varietyId, num, busy } = take;
   const { task, ladder: tag, meaning } = plan;
   const { text } = useMeaning();
@@ -56,11 +57,11 @@ export function NextStep({ t, take, plan }: { t: T; take: TakeState; plan: Plan 
     if (!tag) return null;
     const run: LadderTake[] = takes.flatMap((stored) =>
       stored.ladder
-        ? [{ delivery: stored.delivery, ladder: stored.ladder, spoken: stored.said.trim() ? measureSpoken(stored.delivery, stored.said, DISPLAY.speechRule, DISPLAY.fillers) : null }]
+        ? [{ delivery: stored.delivery, ladder: stored.ladder, spoken: stored.said.trim() ? measureSpoken(stored.delivery, stored.said, display.speechRule, display.fillers) : null }]
         : [],
     );
     return ladderView(run, tag.runId);
-  }, [takes, tag]);
+  }, [takes, tag, display]);
 
   if (!delivery || recorder.state !== "done") return null;
   const about = meaning ?? (task.kind === "say" ? judgeable(task.points, said) : "no-task");

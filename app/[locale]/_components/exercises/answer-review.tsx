@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { DISPLAY } from "@/lib/variety/display";
 import type { Outcome } from "@/lib/domain/practice/resume";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { answerOf, explainingTopic, Trace } from "./chrome";
 import { Explanation } from "./explanation";
 import { useExerciseWords } from "./words";
+import { useDisplay } from "../course/use-display";
 
 /** One question of a test, as it was answered. */
 export type Given = { item: PracticeItem; outcome: Outcome; chose?: string };
@@ -26,6 +26,8 @@ export type Given = { item: PracticeItem; outcome: Outcome; chose?: string };
  * thirteen correct answers to reach the four that matter.
  */
 export function AnswerReview({ given }: { given: readonly Given[] }) {
+  // The page's course (`CourseProvider`), so the server and the browser tag the same language.
+  const display = useDisplay();
   const { t, grammarT } = useExerciseWords();
   const ordered = useMemo(() => [...given].sort((a, b) => rank(a.outcome) - rank(b.outcome)), [given]);
 
@@ -47,7 +49,7 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
             {outcome === "wrong" && chose && (
               <p className="mt-1 text-base text-fg-secondary">
                 <span className="text-fg-muted">{t.testYourAnswer}: </span>
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="line-through">
+                <span lang={display.tag} dir={display.dir} className="line-through">
                   {chose}
                 </span>
               </p>
@@ -55,7 +57,7 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
 
             <p className="mt-1 text-base text-fg-primary">
               <span className="text-fg-muted">{t.testCorrectAnswer}: </span>
-              <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading font-semibold tracking-display">
+              <span lang={display.tag} dir={display.dir} className="font-heading font-semibold tracking-display">
                 {answerOf(item)}
               </span>
             </p>

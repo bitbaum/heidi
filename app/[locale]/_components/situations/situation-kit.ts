@@ -3,8 +3,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { CourseData } from "@/lib/course/data";
 import { courseDictionary } from "@/lib/course/words";
 import type { SceneOutline } from "@/lib/domain/situations/scene";
-import { sceneLookup } from "@/lib/domain/warmup/run";
-import { WARMUP_ITEMS } from "../../warmup/items";
+import { warmupScenes } from "../../warmup/items";
 
 /**
  * What a screen needs to say where a learner stands across the situations,
@@ -27,7 +26,6 @@ export function situationKit(locale: Locale, data: CourseData): SituationKit {
   const { outlines: OUTLINES, scenes: SCENES, domains: DOMAINS } = data;
   const dict = courseDictionary(locale, data.course, data.situations);
   const words = dict.situations;
-  const sceneOf = sceneLookup(WARMUP_ITEMS);
   return {
     locale,
     outlines: OUTLINES,
@@ -38,7 +36,7 @@ export function situationKit(locale: Locale, data: CourseData): SituationKit {
       scenes: domain.scenes.map((scene) => scene.id),
       reviewed: domain.nativeReviewed,
     })),
-    warmupScenes: Object.fromEntries(WARMUP_ITEMS.flatMap((item) => (sceneOf(item.id) ? [[item.id, sceneOf(item.id)!]] : []))),
+    warmupScenes: warmupScenes(data),
     t: dict.situationRun,
   };
 }

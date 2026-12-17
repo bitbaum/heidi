@@ -7,7 +7,7 @@ import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
-import { DISPLAY } from "@/lib/variety/display";
+import { defaultCourseData } from "@/lib/course/data";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -39,7 +39,7 @@ import { vocabRows } from "../rows";
  */
 export function generateStaticParams() {
   // German and English at build time; the other five render on first visit.
-  return (["de", "en"] as const).flatMap((locale) => DISPLAY.vocabulary.map((word) => ({ locale, word: wordPath(word.target) })));
+  return (["de", "en"] as const).flatMap((locale) => defaultCourseData().display.vocabulary.map((word) => ({ locale, word: wordPath(word.target) })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; word: string }> }): Promise<Metadata> {

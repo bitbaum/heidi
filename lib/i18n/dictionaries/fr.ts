@@ -105,8 +105,8 @@ export const fr: Dictionary = {
   },
 
   footer: {
-    tagline: "Comprendre le suisse allemand, puis participer.",
-    place: "Canton de Zurich, Suisse",
+    tagline: "Comprendre ce qui se dit {varietyIn}, puis participer.",
+    place: "Suisse",
     builtOn: "Fait en Suisse.",
     sections: "Pages",
     projectTitle: "Projet",
@@ -1229,7 +1229,7 @@ export const fr: Dictionary = {
       target: "Une voix qui lit {varietyIn}.",
       swissStandard: "Voix en allemand standard suisse — pas en dialecte {variety}.",
       german: "Une voix d'Allemagne. Ton appareil n'en a pas de suisse.",
-      none: "Cet appareil n'a aucune voix allemande. Heidi préfère se taire plutôt que de lire de l'allemand avec une bouche anglaise.",
+      none: "Cet appareil n’a aucune voix qui sache lire {varietyIn}. Heidi préfère se taire plutôt que de le lire avec une bouche anglaise.",
     },
     dialectCaveat:
       "Une machine lit une orthographe dialectale avec une voix d'allemand standard. Utile pour repérer le mot dans la phrase, jamais pour copier la prononciation.",
@@ -3197,7 +3197,7 @@ export const fr: Dictionary = {
     practiseLabel: "Plus d'exemples",
     practiseSay: "Donne-moi deux phrases pour m'exercer à « {word} » — puis interroge-moi sur l'une d'elles.",
     title: "Grammaire",
-    lead: "Ce qui rend le zurichois difficile à suivre pour quelqu'un qui lit déjà l'allemand — d'abord ce sur quoi une phrase échoue complètement, ensuite ce que tu comprendras sans jamais le dire toi-même.",
+    lead: "Ce qui est difficile à suivre {varietyIn} — d’abord ce sur quoi une phrase échoue complètement, ensuite ce que tu comprendras sans jamais le dire toi-même.",
     ruleLabel: "La règle",
     watchLabel: "Où ça coince",
     bands: {
@@ -5520,7 +5520,7 @@ export const fr: Dictionary = {
     },
     written: {
       title: "Sur tes thèmes",
-      lead: "Les mots du cours sur ce qui t’intéresse et, sur demande, un court texte en suisse allemand de Zurich : sur ton thème ou l’actualité du jour racontée à nouveau. Heidi ne l’écrit que quand tu appuies, et chaque phrase passe le même contrôle que celles du cours.",
+      lead: "Les mots du cours sur ce qui t’intéresse et, sur demande, un court texte {varietyIn} : sur ton thème ou l’actualité du jour racontée à nouveau. Heidi ne l’écrit que quand tu appuies, et chaque phrase passe le même contrôle que celles du cours.",
       choose: "Sur quoi ?",
       write: "Faire écrire un texte",
       news: "Raconter l’actualité du jour",
@@ -5536,9 +5536,9 @@ export const fr: Dictionary = {
       practise: "Exerce-toi sur ces mots",
       readIt: { one: "Lire, avec {n} question", few: "Lire, avec {n} questions", many: "Lire, avec {n} questions", other: "Lire, avec {n} questions" },
     },
-    title: "Lire le zurichois",
-    lead: "De courts textes qui ne mélangent rien. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
-    note: "Le zurichois n’a pas d’orthographe officielle, et beaucoup de ce qu’on trouve en ligne est un mélange. Heidi vérifie donc chaque texte phrase par phrase selon une règle fixe : aucune forme de l’allemand standard, aucune forme de Berne, de Bâle ou du Valais, et une seule orthographe. La règle n’attrape que ce qu’elle connaît. Personne qui parle le zurichois n’a encore lu ces textes pour Heidi.",
+    title: "Lire {varietyIn}",
+    lead: "De courts textes {varietyIn}. Les plus simples d’abord, chacun avec quelques questions.",
+    note: "Heidi vérifie chaque texte phrase par phrase selon les règles fixes du cours avant qu’il n’apparaisse ici. Les règles n’attrapent que ce qu’elles connaissent.",
     listTitle: "Les textes, du plus facile au plus difficile",
     facts: "{words} mots · {minutes} min",
     state: {
@@ -5593,16 +5593,16 @@ export const fr: Dictionary = {
       licence: "Licence {licence}",
       excerpt: "Extrait : des phrases intermédiaires sont omises, aucune n’est modifiée.",
       verbatim: "Repris tel quel.",
-      unreviewed: "Personne qui parle le zurichois n’a encore lu ce texte pour Heidi.",
+      unreviewed: "Personne qui parle {varietyIn} n’a encore lu ce texte pour Heidi.",
     },
     ending: {
       kicker: "Lu",
       score: "{right} bonnes réponses sur {of}",
       words: {
-        one: "{n} mot de zurichois lu.",
-        few: "{n} mots de zurichois lus.",
-        many: "{n} mots de zurichois lus.",
-        other: "{n} mots de zurichois lus.",
+        one: "{n} mot lu {varietyIn}.",
+        few: "{n} mots lus {varietyIn}.",
+        many: "{n} mots lus {varietyIn}.",
+        other: "{n} mots lus {varietyIn}.",
       },
       comeBack: {
         one: "Le texte revient dans {n} jour.",

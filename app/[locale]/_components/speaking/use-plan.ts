@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { SCENES } from "@/lib/situations/display";
 import { nextStep, startLadder, type LadderTag } from "@/lib/domain/speaking/ladder";
 import type { Meaning } from "@/lib/domain/speaking/meaning";
 import { FREE_TASK_ID, nextTask, taskById, tasksFrom } from "@/lib/domain/speaking/tasks";
+import { useScenes } from "../course/use-display";
 
 /**
  * What the learner is working on: the task, the place on the ladder, and the
@@ -23,7 +23,8 @@ import { FREE_TASK_ID, nextTask, taskById, tasksFrom } from "@/lib/domain/speaki
  * over the one it is at.
  */
 export function usePlan({ scene, task: first }: { scene?: string | null; task?: string } = {}) {
-  const tasks = useMemo(() => tasksFrom(SCENES, scene), [scene]);
+  const scenes = useScenes();
+  const tasks = useMemo(() => tasksFrom(scenes, scene), [scenes, scene]);
   const [taskId, setTaskId] = useState<string>(first ?? FREE_TASK_ID);
   const [ladder, setLadder] = useState<LadderTag | null>(null);
   const [meaning, setMeaning] = useState<Meaning | null>(null);

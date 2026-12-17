@@ -2,7 +2,7 @@
 
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { recapOf } from "@/lib/domain/practice/answer";
 import { nailSummary } from "@/lib/domain/practice/nail";
 import type { SavedSession } from "@/lib/domain/practice/resume";
@@ -38,6 +38,7 @@ export function NailSummary({
   closeHref: string;
   onRestart: () => void;
 }) {
+  const display = useDisplay();
   const summary = nailSummary(targets, outcomes, once);
   const hardest = summary.hardest.map((id) => pool.get(id)).filter((item): item is PracticeItem => Boolean(item));
   return (
@@ -60,11 +61,11 @@ export function NailSummary({
           <ul className="flex flex-col gap-3">
             {hardest.map((item) => (
               <li key={item.id} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+                <span lang={display.tag} dir={display.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
                   {recapOf(item).dialect}
                 </span>
                 {recapOf(item).german && (
-                  <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
+                  <span lang={display.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
                     <Meaning text={recapOf(item).german!} />
                   </span>
                 )}

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SHELF } from "@/lib/domain/reading/shelf";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -144,7 +143,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           askable={askableByScene}
           t={dict.profile.map}
           resume={dict.shell.resumeOpen}
-          reading={{ texts: SHELF.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
+          reading={{ texts: data.reading.shelf.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
           locale={locale}
           overall={<CourseMastery t={dict.mastery} />}
         />
@@ -165,7 +164,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
             options: dict.profile.interests.options,
             channelsT: dict.channels,
             spokenT: dict.listening.spoken,
-            candidates: suggested().map(({ candidate, source }) => ({ ...candidate, name: source.name, publisher: source.publisher, url: source.url, spoken: source.spoken })),
+            candidates: suggested(data.pack).map(({ candidate, source }) => ({ ...candidate, name: source.name, publisher: source.publisher, url: source.url, spoken: source.spoken })),
           }}
         />
         <CoachPanel
@@ -176,7 +175,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
           scenes={Object.fromEntries(scenes.map((scene) => [scene.id, scene.title]))}
           skills={dict.progressBy.skills}
         />
-        <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled })} />
+        <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled }, data)} />
 
         {/* TOGETHER, and the way back to the public home page: the two things
             a signed-in person could not reach from here (G, 2026-12-06). */}

@@ -2,7 +2,6 @@ import { GuidedPathSection } from "../_components/profile/guided-path-section";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
@@ -37,7 +36,7 @@ import { builderTargets } from "../_components/practice/builder-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "practice", { title: dict.practice.title, description: dict.practice.lead });
 }
 
@@ -293,7 +292,7 @@ export default async function PracticePage({
         {/* One thing on end: every verb form, every article, every sound
             rule (`Scope` kind `skill`). Offered here to anybody; the weak
             points below and Heidi's review offer the one this learner needs. */}
-      {scope.kind === "all" && flow === "practice" && writingPoolFor(WRITING_LESSONS[0]!.id).length > 0 && (
+      {scope.kind === "all" && flow === "practice" && writingPoolFor(WRITING_LESSONS[0]!.id, data).length > 0 && (
           // The writing path (`lessons/writing.ts`): how Switzerland writes, lesson by lesson.
           <section aria-labelledby="writing-heading" className="mb-8 border-t border-border-subtle pt-8" data-writing-entry>
             <h2 id="writing-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">

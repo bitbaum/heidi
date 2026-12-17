@@ -191,6 +191,15 @@ export const FORMS_BASELINE: Record<string, number> = {
   "domain/exchange/handle.ts": 1,
   "kits/metrics/catalog.ts": 3,
   "kits/metrics/types.ts": 1,
+  // The admin portal (main, #541), not the learner's screens: the column
+  // names a pasted contact list may use («telefon», «natel»), the camt.054
+  // bank statement's own XML element («Document») and a cost line's
+  // English category («service»). They match a course's words only because
+  // Swiss Italian, French and Romansh are taught languages now.
+  "kits/crm/columns.ts": 2,
+  "kits/bank/camt.ts": 1,
+  "kits/bank/costs.ts": 1,
+  "domain/owner/forms.ts": 1,
 };
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;

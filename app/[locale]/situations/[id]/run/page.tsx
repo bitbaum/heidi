@@ -2,13 +2,10 @@ import type { Metadata } from "next";
 import { MeaningGate } from "../../../_components/shared/meaning";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
-import { RUN_SCENES } from "@/lib/domain/situations/scenes";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseRunScene } from "@/lib/course/data";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { SHELF } from "@/lib/domain/reading/shelf";
 import { textForScene } from "@/lib/domain/reading/text";
 import { fill } from "@/lib/i18n/fill";
 import { exerciseWords } from "../../../_components/exercises/words-of";
@@ -16,14 +13,15 @@ import { SituationRun } from "../../../_components/situations/run/situation-run"
 import { situationKit } from "../../../_components/situations/situation-kit";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
+import { defaultCourseData } from "@/lib/course/data";
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => RUN_SCENES.map((scene) => ({ locale, id: scene.id })));
+  return LOCALES.flatMap((locale) => defaultCourseData().runScenes.map((scene) => ({ locale, id: scene.id })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: raw, id } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   const words = dict.situations.scenes[id as keyof typeof dict.situations.scenes];
   // A run, not a page: the situation's opener is the one to find.
   return pageMetadata(raw, `situations/${id}/run`, { title: words?.title ?? dict.situations.title, noindex: true });
@@ -54,7 +52,7 @@ export default async function SituationRunPage({
   const scene = courseRunScene(data, id);
   if (!scene || !(scene.id in dict.situations.scenes)) notFound();
   // The same moment as a text to read, when the shelf has it (`/reading`).
-  const text = textForScene(SHELF, scene.id);
+  const text = textForScene(data.reading.shelf, scene.id);
   // A round on the same situation's questions, when it has enough for one (G01).
   const playable = playablePool({ kind: "scene", id: scene.id }, data.bank.asked, data.pool).length >= CHALLENGE_SIZE;
 

@@ -1,5 +1,6 @@
-import { VARIETY } from "./active.ts";
+import { VARIETY, packOf } from "./active.ts";
 import type { VarietyPack } from "./pack.ts";
+import type { Course } from "../course/registry.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
 import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
@@ -441,34 +442,65 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
   };
 }
 
-/** The course this build teaches, projected (`displayOf`). */
+/**
+ * The default course, projected (`displayOf`): in the browser, the course the
+ * page was rendered in. A page or a component never reads it directly
+ * (`course/default-constants.test.ts`): a server page reads its request's
+ * (`pageCourseData().display`), a client component `useDisplay()`, so the
+ * server renders the course the browser will show.
+ */
 export const DISPLAY: DisplayVariety = displayOf(VARIETY);
 
+/**
+ * Each course's projection, built the first time a page in that course asks
+ * for it and kept: one per course for the life of the process, never one per
+ * request. The default course's IS `DISPLAY`, the same object.
+ *
+ * Client-safe, unlike `course/data.ts` (which builds practice banks): the
+ * packs are already in the browser bundle, behind `active.ts`.
+ */
+const DISPLAYS = new Map<string, DisplayVariety>([[VARIETY.tag, DISPLAY]]);
+
+export function displayFor(course: Course): DisplayVariety {
+  let display = DISPLAYS.get(course.pack);
+  if (!display) {
+    display = displayOf(packOf(course));
+    DISPLAYS.set(course.pack, display);
+  }
+  return display;
+}
 
 /**
- * A word of the course with its Zurich article, the way a German dictionary
- * prints `der` beside a noun: «s Velo», «de Strähl». Only the pack's own
- * articles (`vocabulary[].article`, each with its source); anything else —
- * a verb, a phrase, a noun with no checked article, a word saved from a chat
- * — comes back as it was. QA on 9f8de40: the word list, the saved words and
- * the review cards printed the bare noun where the pack had its article.
+ * A word of the course with its article, the way a German dictionary prints
+ * `der` beside a noun: «s Velo», «de Strähl». Only the pack's own articles
+ * (`vocabulary[].article`, each with its source); anything else — a verb, a
+ * phrase, a noun with no checked article, a word saved from a chat — comes
+ * back as it was. QA on 9f8de40: the word list, the saved words and the
+ * review cards printed the bare noun where the pack had its article.
  */
-const ARTICLE_OF = new Map(DISPLAY.vocabulary.flatMap((w) => (w.article ? [[w.target, w.article] as const] : [])));
+const ARTICLES = new WeakMap<DisplayVariety, ReadonlyMap<string, string>>();
 
-export function withArticle(target: string): string {
-  const article = ARTICLE_OF.get(target.trim());
+export function withArticle(target: string, display: DisplayVariety): string {
+  let articles = ARTICLES.get(display);
+  if (!articles) {
+    articles = new Map(display.vocabulary.flatMap((w) => (w.article ? [[w.target, w.article] as const] : [])));
+    ARTICLES.set(display, articles);
+  }
+  const article = articles.get(target.trim());
   return article ? `${article} ${target.trim()}` : target;
 }
 
 /**
- * The words of a learner's sentence the pack would say differently here —
+ * The words of a learner's sentence the course would say differently here —
  * «nid» where the house form is «nöd» — each with the form it uses. Form and
  * suggestion only: the pack's reason is English prose and never reaches a
  * reader; the reader's own dictionary words the sentence around them.
  */
-export function preferredForms(text: string): { form: string; suggest: string; index: number }[] {
+export function preferredForms(text: string, course: Course): { form: string; suggest: string; index: number }[] {
   if (!text.trim()) return [];
-  return check(text, VARIETY, "dispreferred")
-    .findings.filter((f) => f.suggest && f.suggest.toLocaleLowerCase(VARIETY.orthography.locale) !== f.form.toLocaleLowerCase(VARIETY.orthography.locale))
+  const pack = packOf(course);
+  const locale = pack.orthography.locale;
+  return check(text, pack, "dispreferred")
+    .findings.filter((f) => f.suggest && f.suggest.toLocaleLowerCase(locale) !== f.form.toLocaleLowerCase(locale))
     .map((f) => ({ form: f.form, suggest: f.suggest ?? "", index: f.index }));
 }

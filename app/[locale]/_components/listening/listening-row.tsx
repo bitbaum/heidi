@@ -2,8 +2,8 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import type { ListeningSource } from "@/lib/listening/sources";
 import { hasFeed } from "@/lib/listening/feed";
-import { DISPLAY } from "@/lib/variety/display";
 import { FollowButton } from "./follow-button";
+import { pageCourseData } from "@/lib/course/request";
 
 type T = Dictionary["listening"];
 
@@ -57,7 +57,8 @@ type ListeningRowProps = {
  * The row without its list item: for a list that says something of its own
  * above each row («Für dich, weil …») and so brings its own `<li>`.
  */
-export function ListeningRowBody({ source, t, areaNames, follow }: ListeningRowProps) {
+export async function ListeningRowBody({ source, t, areaNames, follow }: ListeningRowProps) {
+  const course = await pageCourseData();
   const chips = [
     t.voices[source.voices],
     source.scripted ? t.scripted : t.spontaneous,
@@ -121,7 +122,7 @@ export function ListeningRowBody({ source, t, areaNames, follow }: ListeningRowP
         {/* Beside the variety and before the mechanics: "which dialect" is the
             second question a reader has, and for a film it is often the first. */}
         {area && (
-          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-mono text-caption uppercase tracking-caps text-dialect">
+          <span lang={course.display.tag} dir={course.display.dir} className="font-mono text-caption uppercase tracking-caps text-dialect">
             {area}
           </span>
         )}

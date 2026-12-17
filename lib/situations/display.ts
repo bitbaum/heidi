@@ -1,4 +1,4 @@
-import { SITUATIONS } from "./active.ts";
+import { SITUATIONS, situationsFor } from "./active.ts";
 import { topicsOf, type SituationPack, type Direction, type DomainId, type Reason, type Register, type Role } from "./pack.ts";
 import {
   addresseeOf,
@@ -14,7 +14,8 @@ import {
   type TurnPair,
 } from "./lines.ts";
 import { saysWord } from "../text/words.ts";
-import { VARIETY } from "../variety/active.ts";
+import { VARIETY, packOf } from "../variety/active.ts";
+import type { Course } from "../course/registry.ts";
 import { authoredFor } from "../variety/authored.ts";
 import { registerMarks, type VarietyPack } from "../variety/pack.ts";
 
@@ -151,20 +152,52 @@ export function domainsOf(variety: VarietyPack, situations: readonly SituationPa
   }));
 }
 
-/** The build's own course's, as everything imported them before courses were per request. */
+/**
+ * The default course's, as everything imported them before courses were per
+ * request. A page or a component reads its own course's instead
+ * (`domainsFor`, `pageCourseData().domains`, `useScenes()`;
+ * `course/default-constants.test.ts`).
+ */
 export const DOMAINS: readonly DisplayDomain[] = domainsOf(VARIETY, SITUATIONS);
 
 /** Every scene, flattened — what the index page iterates. */
 export const SCENES: readonly DisplayScene[] = DOMAINS.flatMap((d) => d.scenes);
 
+/**
+ * Each course's situations as a page may see them, built the first time a
+ * page in that course asks and kept, one per course (the default course's IS
+ * `DOMAINS`). Client-safe: the situation packs are in the browser bundle
+ * already, behind `active.ts`.
+ */
+const BY_PACK = new Map<string, { domains: readonly DisplayDomain[]; scenes: readonly DisplayScene[] }>([[VARIETY.tag, { domains: DOMAINS, scenes: SCENES }]]);
+
+function projected(course: Course): { domains: readonly DisplayDomain[]; scenes: readonly DisplayScene[] } {
+  let known = BY_PACK.get(course.pack);
+  if (!known) {
+    const pack = packOf(course);
+    const domains = domainsOf(pack, situationsFor(pack));
+    known = { domains, scenes: domains.flatMap((d) => d.scenes) };
+    BY_PACK.set(course.pack, known);
+  }
+  return known;
+}
+
+export function domainsFor(course: Course): readonly DisplayDomain[] {
+  return projected(course).domains;
+}
+
+export function scenesFor(course: Course): readonly DisplayScene[] {
+  return projected(course).scenes;
+}
+
 /** One scene by its id, or undefined so a route can answer 404 honestly. */
-export function sceneById(id: string): DisplayScene | undefined {
-  return SCENES.find((scene) => scene.id === id);
+export function sceneById(id: string, scenes: readonly DisplayScene[] = SCENES): DisplayScene | undefined {
+  return scenes.find((scene) => scene.id === id);
 }
 
 /** The domain a scene belongs to. Present whenever the scene is. */
-export function domainOf(scene: DisplayScene): DisplayDomain | undefined {
-  return DOMAINS.find((d) => d.id === scene.domain);
+export function domainOf(scene: DisplayScene, domains: readonly DisplayDomain[] = DOMAINS): DisplayDomain | undefined {
+  return domains.find((d) => d.id === scene.domain);
 }
 
 /**

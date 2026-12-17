@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { Actions, PRIMARY, QUIET } from "../exercises/actions";
 
@@ -20,6 +20,7 @@ type Line = { audio: string; options: string[] };
 type Marked = { score: number; total: number; correct: boolean[]; answers: number[]; said: string[]; counted: boolean };
 
 export function ListeningRun({ domain, form, t, failedText }: { domain: string; form: CheckForm; t: Dictionary["progressCheck"]["listen"]; failedText: string }) {
+  const display = useDisplay();
   const [lines, setLines] = useState<Line[] | null>(null);
   const [at, setAt] = useState(0);
   const [plays, setPlays] = useState(0);
@@ -77,7 +78,7 @@ export function ListeningRun({ domain, form, t, failedText }: { domain: string; 
               {/* The line and what it meant: the right answer after every question is what
                   turns a check into learning (Butler & Roediger 2008). */}
               <span className="flex flex-col">
-                <span lang={DISPLAY.tag} className="font-medium text-dialect">
+                <span lang={display.tag} className="font-medium text-dialect">
                   {said}
                 </span>
                 {lines?.[i] && <span className="text-sm text-fg-secondary">{lines[i]!.options[done.answers[i]!]}</span>}

@@ -13,6 +13,7 @@ import { HeaderNav } from "./header-nav";
 import { MenuSheet } from "./menu-sheet";
 import { ThemeRow } from "./theme-control";
 import { CourseSwitcher } from "../course/course-switcher";
+import { CourseMenuRow } from "../course/course-menu-row";
 import type { CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
 
@@ -126,7 +127,8 @@ export function SiteHeader({
           {/* Language, then the account: a setting of the page sits before
               the corner control. Wide screens only; on a phone it is in the
               sheet below, with the same links. */}
-          {/* Which language is being taught, when the site teaches more than one. */}
+          {/* Which language is being taught, when the site teaches more than one:
+              its name, from 640px; below that, the first row of the menu. */}
           {courses && courses.options.length > 1 && (
             <CourseSwitcher current={courses.current} courses={courses.options} t={dict.settings.course} />
           )}
@@ -183,6 +185,11 @@ export function SiteHeader({
             aboutCurrent={aboutCurrent}
             groupLabel={groupLabel}
             onPick={dismiss}
+            course={
+              courses && courses.options.length > 1 ? (
+                <CourseMenuRow current={courses.current} courses={courses.options} t={dict.settings.course} />
+              ) : undefined
+            }
           />
         </div>
       )}

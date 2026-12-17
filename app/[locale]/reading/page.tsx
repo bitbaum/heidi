@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/config/seo";
-import { getDictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { formatDate } from "@/lib/i18n/dates";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { HARVEST } from "@/lib/domain/reading/shelf";
 import { ReadingList } from "../_components/reading/reading-list";
 import { Written } from "../_components/reading/written";
 import { feedRows, shelfRows } from "../_components/reading/reading-kit";
 import { ForYou } from "../_components/reading/for-you";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { Shell } from "../_components/shell/page-shell";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "reading", { title: dict.reading.title, description: dict.reading.lead });
 }
 
@@ -37,7 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ReadingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
+  const course = await pageCourseData();
+  const HARVEST = course.reading.harvest;
   const t = dict.reading;
   const [first, rest] = leadParts(t.lead);
   const count = (n: number) => new Intl.NumberFormat(LOCALE_TAGS[locale]).format(n);
@@ -61,21 +62,24 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
       </Scene>
       <Shell>
         <div className="max-w-measure pt-12 sm:pt-16">
-          {rest && <p className="mb-0 font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{rest}</p>}
+          {rest && course.reading.shelf.length > 0 && <p className="mb-0 font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">{rest}</p>}
           <p className="mb-0 mt-5 text-lead leading-relaxed text-fg-secondary">{t.note}</p>
         </div>
         <section id="for-you" aria-labelledby="reading-for-you" className="scroll-mt-anchor pt-12 sm:pt-16">
           <h2 id="reading-for-you" className="kicker mb-3 font-normal">
             {t.forYou.title}
           </h2>
-          <ForYou rows={feedRows(locale)} base={href(locale, "reading")} setupHref={href(locale, "profile")} t={t} options={dict.profile.interests.options} />
+          <ForYou rows={feedRows(locale, course)} base={href(locale, "reading")} setupHref={href(locale, "profile")} t={t} options={dict.profile.interests.options} />
         </section>
-        <section id="list" aria-labelledby="reading-list" className="scroll-mt-anchor pt-12 sm:pt-16">
-          <h2 id="reading-list" className="kicker mb-3 font-normal">
-            {t.listTitle}
-          </h2>
-          <ReadingList rows={shelfRows(locale)} base={href(locale, "reading")} t={t} />
-        </section>
+        {/* A course whose texts all wait off the shelf (`shelfOf`) has no list, not an empty heading. */}
+        {course.reading.shelf.length > 0 && (
+          <section id="list" aria-labelledby="reading-list" className="scroll-mt-anchor pt-12 sm:pt-16">
+            <h2 id="reading-list" className="kicker mb-3 font-normal">
+              {t.listTitle}
+            </h2>
+            <ReadingList rows={shelfRows(locale, course)} base={href(locale, "reading")} t={t} />
+          </section>
+        )}
         <section id="written" aria-labelledby="reading-written" className="scroll-mt-anchor pt-12 sm:pt-16">
           <h2 id="reading-written" className="kicker mb-3 font-normal">
             {t.written.title}

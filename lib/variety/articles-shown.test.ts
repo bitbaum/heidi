@@ -26,14 +26,14 @@ test("the nouns QA listed: five with their cited article, Kafi and Charte bare a
 });
 
 test("a noun is shown with its article wherever it stands alone; nothing else is touched", () => {
-  assert.equal(withArticle("Strähl"), "de Strähl");
-  assert.equal(withArticle("Nastuech"), "s Nastuech");
-  assert.equal(withArticle("Velo"), "s Velo");
-  assert.equal(withArticle("Kafi"), "Kafi", "no checked article: none");
-  assert.equal(withArticle("gah"), "gah", "a verb");
-  assert.equal(withArticle("s Velo"), "s Velo", "already with its article: not twice");
-  assert.equal(withArticle("Wo isch min Strähl?"), "Wo isch min Strähl?", "a sentence");
-  for (const w of DISPLAY.vocabulary) if (w.article) assert.equal(withArticle(w.target), `${w.article} ${w.target}`);
+  assert.equal(withArticle("Strähl", DISPLAY), "de Strähl");
+  assert.equal(withArticle("Nastuech", DISPLAY), "s Nastuech");
+  assert.equal(withArticle("Velo", DISPLAY), "s Velo");
+  assert.equal(withArticle("Kafi", DISPLAY), "Kafi", "no checked article: none");
+  assert.equal(withArticle("gah", DISPLAY), "gah", "a verb");
+  assert.equal(withArticle("s Velo", DISPLAY), "s Velo", "already with its article: not twice");
+  assert.equal(withArticle("Wo isch min Strähl?", DISPLAY), "Wo isch min Strähl?", "a sentence");
+  for (const w of DISPLAY.vocabulary) if (w.article) assert.equal(withArticle(w.target, DISPLAY), `${w.article} ${w.target}`);
 });
 
 test("no article shown contradicts the pack's own lines (en = de, es = s, e = d before the noun)", () => {

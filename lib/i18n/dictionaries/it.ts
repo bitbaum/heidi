@@ -105,8 +105,8 @@ export const it: Dictionary = {
   },
 
   footer: {
-    tagline: "Capire lo svizzero tedesco, e poi partecipare.",
-    place: "Canton Zurigo, Svizzera",
+    tagline: "Capire {theVariety}, e poi partecipare.",
+    place: "Svizzera",
     builtOn: "Fatto in Svizzera.",
     sections: "Pagine",
     projectTitle: "Progetto",
@@ -1229,7 +1229,7 @@ export const it: Dictionary = {
       target: "Una voce che legge {varietyIn}.",
       swissStandard: "Voce in tedesco standard svizzero — non {varietyIn}.",
       german: "Una voce dalla Germania. Il tuo apparecchio non ne ha una svizzera.",
-      none: "Questo apparecchio non ha alcuna voce tedesca. Heidi preferisce tacere piuttosto che leggere il tedesco con una bocca inglese.",
+      none: "Questo apparecchio non ha alcuna voce che sappia leggere {theVariety}. Heidi preferisce tacere piuttosto che leggerlo con una bocca inglese.",
     },
     dialectCaveat:
       "Una macchina legge una grafia dialettale con una voce di tedesco standard. Utile per individuare la parola nella frase, mai per copiarne la pronuncia.",
@@ -3197,7 +3197,7 @@ export const it: Dictionary = {
     practiseLabel: "Altri esempi",
     practiseSay: "Dammi due frasi per esercitarmi con «{word}» — poi interrogami su una.",
     title: "Grammatica",
-    lead: "Che cosa rende lo zurighese difficile da seguire per chi già legge il tedesco — prima ciò su cui una frase si blocca del tutto, poi ciò che capirai senza però dirlo mai tu.",
+    lead: "Che cosa rende {theVariety} difficile da seguire — prima ciò su cui una frase si blocca del tutto, poi ciò che capirai senza però dirlo mai tu.",
     ruleLabel: "La regola",
     watchLabel: "Dove ci si blocca",
     bands: {
@@ -5520,7 +5520,7 @@ export const it: Dictionary = {
     },
     written: {
       title: "Sui tuoi temi",
-      lead: "Le parole del corso su ciò che ti interessa e, se lo chiedi, un breve testo in svizzero tedesco di Zurigo: sul tuo tema o raccontando la notizia del giorno. Heidi lo scrive solo quando premi, e ogni frase passa lo stesso controllo di quelle del corso.",
+      lead: "Le parole del corso su ciò che ti interessa e, se lo chiedi, un breve testo {varietyIn}: sul tuo tema o raccontando la notizia del giorno. Heidi lo scrive solo quando premi, e ogni frase passa lo stesso controllo di quelle del corso.",
       choose: "Su che cosa?",
       write: "Fai scrivere un testo",
       news: "Racconta la notizia del giorno",
@@ -5536,9 +5536,9 @@ export const it: Dictionary = {
       practise: "Esercita queste parole",
       readIt: { one: "Leggi, con {n} domanda", few: "Leggi, con {n} domande", many: "Leggi, con {n} domande", other: "Leggi, con {n} domande" },
     },
-    title: "Leggere lo zurighese",
-    lead: "Testi brevi che non mescolano niente. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
-    note: "Lo zurighese non ha un’ortografia ufficiale, e molto di ciò che si trova in rete è un miscuglio. Per questo Heidi controlla ogni testo frase per frase con una regola fissa: nessuna forma del tedesco standard, nessuna forma di Berna, Basilea o del Vallese, e una sola grafia. La regola coglie solo ciò che conosce. Nessuno che parla lo zurighese ha ancora letto questi testi per Heidi.",
+    title: "Leggere {theVariety}",
+    lead: "Testi brevi {varietyIn}. Prima i più facili, ognuno con qualche domanda.",
+    note: "Heidi controlla ogni testo frase per frase con le regole fisse del corso prima che compaia qui. Le regole colgono solo ciò che conoscono.",
     listTitle: "I testi, dal più facile",
     facts: "{words} parole · {minutes} min",
     state: {
@@ -5593,16 +5593,16 @@ export const it: Dictionary = {
       licence: "Licenza {licence}",
       excerpt: "Estratto: alcune frasi intermedie sono omesse, nessuna è modificata.",
       verbatim: "Ripreso senza modifiche.",
-      unreviewed: "Nessuno che parla lo zurighese ha ancora letto questo testo per Heidi.",
+      unreviewed: "Nessuno che parla {theVariety} ha ancora letto questo testo per Heidi.",
     },
     ending: {
       kicker: "Letto",
       score: "{right} risposte giuste su {of}",
       words: {
-        one: "{n} parola di zurighese letta.",
-        few: "{n} parole di zurighese lette.",
-        many: "{n} parole di zurighese lette.",
-        other: "{n} parole di zurighese lette.",
+        one: "{n} parola letta {varietyIn}.",
+        few: "{n} parole lette {varietyIn}.",
+        many: "{n} parole lette {varietyIn}.",
+        other: "{n} parole lette {varietyIn}.",
       },
       comeBack: {
         one: "Il testo torna tra {n} giorno.",

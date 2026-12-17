@@ -8,7 +8,7 @@ import type { RunLine } from "@/lib/domain/situations/scene";
 import { understood } from "@/lib/domain/speaking/understood";
 import { TURN_START, turn, turnLines } from "@/lib/domain/situations/turn-loop";
 import { voicesOfLine } from "@/lib/domain/situations/hearing";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "../../exercises/actions";
 import { PROMPT_TEXT } from "../../exercises/chrome";
 import { Meaning } from "../../shared/meaning";
@@ -38,6 +38,7 @@ type T = Dictionary["situationRun"];
  * «I didn't catch that», the task stays, and the run records done or skipped.
  */
 export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readonly RunLine[]; t: T; onDone: (outcome: "done" | "skipped") => void }) {
+  const display = useDisplay();
   const [state, send] = useReducer(turn, TURN_START);
   const { cue, reply } = turnLines(lines, step.line);
   const { text } = useMeaning();
@@ -161,10 +162,10 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
   const heardLine = (line: RunLine, who: string) => (
     <div className="min-w-0">
       <p className="kicker mb-1">{who}</p>
-      <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+      <p lang={display.tag} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
         «{line.target}»
       </p>
-      <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base text-fg-secondary">
+      <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base text-fg-secondary">
         <Meaning text={line.bridge} />
       </p>
       <p className="mb-0 mt-1 text-caption text-fg-muted">{recordingOf(line) ? tl.voicePerson : machineReads(line) ? tl.voiceMachine : tl.voiceNone}</p>
@@ -178,7 +179,7 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
       {cue && <div className="mt-4">{heardLine(cue, t.speakers.other)}</div>}
 
       <p className="mb-0 mt-6 font-heading text-lg font-semibold text-fg-primary">{t.turn.speakIn}</p>
-      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
+      <p lang={display.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
         «{text(step.task.meaning)}»
       </p>
 
@@ -200,7 +201,7 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
           <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{tl.why[state.why]}</p>
           <p className="mb-0 mt-2 text-sm text-fg-muted">{tl.noScore}</p>
           {state.shown ? (
-            <p lang={DISPLAY.tag} className="mb-0 mt-4 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+            <p lang={display.tag} className="mb-0 mt-4 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
               {step.task.model}
             </p>
           ) : (
@@ -214,7 +215,7 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
       {state.at === "reply" && (
         <div role="status" className="oc-verdict mt-6 border-t border-border-subtle pt-5">
           <p className="kicker mb-0">{t.turn.understoodHeard}</p>
-          <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base text-fg-secondary">
+          <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base text-fg-secondary">
             «{state.heard}»
           </p>
           <div className="mt-5">{reply ? heardLine(reply, t.speakers.other) : <p className="mb-0 text-base text-fg-secondary">{tl.noReply}</p>}</div>

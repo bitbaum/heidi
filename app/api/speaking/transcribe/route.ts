@@ -1,5 +1,6 @@
 import { transcribe, createHealthTracker, ChainExhaustedError } from "@bitbaum/ai-kit";
-import { VARIETY } from "@/lib/variety/active";
+import { packOf } from "@/lib/variety/active";
+import { routeCourse } from "@/lib/course/route";
 import { checkGrammar, isFaithfulRendering, markerVerdict, mayJudgeForm } from "@bitbaum/speechkit";
 import { looksLikeSilence } from "@/lib/domain/chat/transcription";
 import { speechChain, speechConfigured } from "@/lib/domain/model/speech";
@@ -88,7 +89,9 @@ export async function POST(request: Request) {
    * said" is a false statement in the one place they cannot check it.
    */
   const askedFor = form.get("variety");
-  const available = spokenVarieties(VARIETY);
+  // The request's course decides (A06): its varieties, and its recogniser's markers below.
+  const pack = packOf(routeCourse(request));
+  const available = spokenVarieties(pack);
   const chosen = available.find((v) => v.id === (askedFor as SpokenVarietyId));
 
   if (!chosen) return bad("no such practice variety", 400);
@@ -135,7 +138,7 @@ export async function POST(request: Request) {
      *    `returnsSpokenVariety` is wrong and this is the evidence for editing
      *    it. Reported, never acted on automatically — see §3.
      */
-    const markers = VARIETY.speech.markers;
+    const markers = pack.speech.markers;
     const verdict = markers && text ? markerVerdict(text, markers) : null;
 
     /**

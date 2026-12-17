@@ -7,7 +7,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { CowMark } from "../shell/cow-mark";
@@ -47,6 +47,7 @@ export function DockPanel({
   onAskHandled: () => void;
   onClose: () => void;
 }) {
+  const display = useDisplay();
   const t = dict.chat;
   const { chat, byok, reset, started, ready, earlier, touch, modelSheet } = useDraftChat({ locale, dict });
   useKeyboardViewport();
@@ -194,7 +195,7 @@ export function DockPanel({
             <EmptyChat
               t={t}
               locale={locale}
-              dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }}
+              dialect={{ tag: display.tag, showcase: display.showcase?.line }}
               onPick={chat.send}
               earlier={earlier}
               heading="h2"

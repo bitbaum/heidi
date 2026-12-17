@@ -13,7 +13,7 @@ import { fill } from "@/lib/i18n/fill";
 import { partAfter, situationProgress } from "@/lib/domain/situations/progress";
 import { answerRun, beginRun, endRun, ledgerItem, openRun, planRun, runOver, type RunOutcome, type RunPlan, type StoredRun } from "@/lib/domain/situations/run";
 import { outlineOf, type RunScene } from "@/lib/domain/situations/scene";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { QuestionCard } from "../../exercises/question-card";
 import { AnswerHow } from "../../exercises/answer-how";
 import { wayFor } from "@/lib/domain/practice/ladder";
@@ -77,6 +77,7 @@ export function SituationRun(props: Props) {
 }
 
 function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, lesson, freshT }: Props) {
+  const display = useDisplay();
   const { t } = kit;
   const [{ plan, run, fresh }, setState] = useState<{ plan: RunPlan; run: StoredRun; fresh?: "stale" | "changed" | null }>(() => {
     const now = new Date();
@@ -161,7 +162,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
           {step.after && (
             <div className="mb-6">
               <p className="kicker mb-1">{t.turn.after}</p>
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+              <p lang={display.tag} dir={display.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
                 «{step.after.said}»
               </p>
             </div>

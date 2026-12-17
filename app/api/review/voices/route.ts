@@ -1,5 +1,6 @@
 import { dbConfigured } from "../../../../lib/db/index.ts";
-import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../lib/course/route.ts";
+import { courseData } from "../../../../lib/course/data.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { voicesOf } from "../../../../lib/domain/review/recordings.ts";
 import { sceneById } from "../../../../lib/situations/display.ts";
@@ -18,11 +19,13 @@ export const dynamic = "force-dynamic";
  * shows the lines as it always has.
  */
 export async function GET(request: Request) {
+  const course = routeCourse(request);
+  const data = courseData(course.id);
   const none = () => Response.json({ voices: [] }, { headers: { "cache-control": "no-store" } });
-  const scene = sceneById(new URL(request.url).searchParams.get("scene") ?? "");
+  const scene = sceneById(new URL(request.url).searchParams.get("scene") ?? "", data.scenes);
   if (!scene || !dbConfigured()) return none();
   try {
-    const voices = await voicesOf(run, ACTIVE_COURSE.id, scene.id, scene.phrases.map((phrase) => phrase.target));
+    const voices = await voicesOf(run, course.id, scene.id, scene.phrases.map((phrase) => phrase.target));
     return Response.json({ voices }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     console.error("[review] the voices of a scene could not be read", error instanceof Error ? error.name : "unknown");
