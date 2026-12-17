@@ -40,9 +40,12 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const aw = aiCostWords(locale);
         const { safetyWords } = await import("@/lib/i18n/dictionaries/portal-safety");
         const sfw = safetyWords(locale);
+        const { productWords } = await import("@/lib/i18n/dictionaries/portal-product");
+        const pf = productWords(locale).funnel;
         const links = [
           { href: "manage/money/safety", title: sfw.link, body: sfw.linkBody },
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
+          { href: "manage/money/funnel", title: pf.link, body: pf.linkBody },
           { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
           { href: "manage/money/update", title: uw.link, body: uw.linkBody },
           { href: "manage/money/foundation", title: fw.link, body: fw.linkBody },
