@@ -34,7 +34,7 @@ import type { Authored } from "../../i18n/authored.ts";
  * goals and the checkpoints: the course serves newcomers who read the site in
  * Russian, and they saw these in English (walked 2026-12-16). Translated from
  * the German and English here; not yet read by a native speaker [unverified].
- * The role plays and the «why it follows» lines are still German and English.
+ * The role plays are still German and English.
  *
  * The writing lessons on Switzerland's conventions (`domain/lessons/writing.ts`:
  * times, francs, letters, the Swiss words) sit beside «Schreiben» and are
@@ -134,7 +134,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Open an account and clarify what it costs and when the card and PIN arrive.",
     ru: "Открой счёт и выясни, сколько он стоит и когда придут карта и PIN.",
     after: "registration-office",
-    why: { de: "Bei der Gemeinde meldest du dich mit Pass und Adresse an; mit denselben Angaben eröffnest du jetzt ein Konto.", en: "At the municipality you register with your passport and address; with the same details you now open an account." },
+    why: { de: "Bei der Gemeinde meldest du dich mit Pass und Adresse an; mit denselben Angaben eröffnest du jetzt ein Konto.", en: "At the municipality you register with your passport and address; with the same details you now open an account.", ru: "В общине ты регистрируешься с паспортом и адресом; с теми же данными теперь открываешь счёт." },
   },
   "doctor-by-phone": { focus: "respond", de: "Bitte am Telefon um einen Termin und sag, was dir fehlt und seit wann.", en: "Ask for an appointment on the phone and say what is wrong and since when.", ru: "Попроси по телефону о приёме и скажи, что тебя беспокоит и с каких пор." },
   "pharmacy-counter": {
@@ -143,7 +143,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Understand at the pharmacy how to take a medicine and what the pharmacist needs to know.",
     ru: "Пойми в аптеке, как принимать лекарство и что хочет знать фармацевт.",
     after: "doctor-by-phone",
-    why: { de: "Nach dem Arzt kommst du mit dem Rezept in die Apotheke.", en: "After the doctor, you take the prescription to the pharmacy." },
+    why: { de: "Nach dem Arzt kommst du mit dem Rezept in die Apotheke.", en: "After the doctor, you take the prescription to the pharmacy.", ru: "После врача ты идёшь с рецептом в аптеку." },
   },
   "insurer-letter": {
     focus: "transfer",
@@ -151,7 +151,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Read the health insurer's letter and ask on the phone about what you don't understand.",
     ru: "Прочитай письмо больничной кассы и спроси по телефону о том, что непонятно.",
     after: "pharmacy-counter",
-    why: { de: "In der Apotheke zeigst du die Versichertenkarte; jetzt verstehst du, was die Krankenkasse bezahlt und was du.", en: "At the pharmacy you show your insurance card; now you understand what the insurer pays and what you pay." },
+    why: { de: "In der Apotheke zeigst du die Versichertenkarte; jetzt verstehst du, was die Krankenkasse bezahlt und was du.", en: "At the pharmacy you show your insurance card; now you understand what the insurer pays and what you pay.", ru: "В аптеке ты показываешь страховую карточку; теперь ты понимаешь, что платит больничная касса, а что ты." },
   },
   "flat-viewing": { focus: "understand", de: "Verstehe bei einer Besichtigung Miete, Nebenkosten und was der Vermieter braucht.", en: "Understand the rent, the service charges and what the landlord needs at a viewing.", ru: "Пойми на просмотре квартиры аренду, дополнительные расходы и что нужно арендодателю." },
   "landlord-letter": {
@@ -160,7 +160,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Write to the property management about what is broken in the flat, and understand the reply.",
     ru: "Напиши управляющей компании, что в квартире сломано, и пойми ответ.",
     after: "flat-viewing",
-    why: { de: "Bei der Besichtigung lernst du die Wörter der Wohnung; im Brief brauchst du sie, wenn etwas kaputt ist.", en: "At the viewing you learn the words for the flat; in the letter you need them when something breaks." },
+    why: { de: "Bei der Besichtigung lernst du die Wörter der Wohnung; im Brief brauchst du sie, wenn etwas kaputt ist.", en: "At the viewing you learn the words for the flat; in the letter you need them when something breaks.", ru: "На просмотре ты узнаёшь слова о квартире; в письме они нужны, когда что-то сломалось." },
   },
   "first-workday": {
     focus: "understand",
@@ -168,7 +168,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Understand the times, the rules and a task on your first day at work, and ask again.",
     ru: "Пойми в первый рабочий день время, правила и задание и переспроси.",
     after: "job-interview",
-    why: { de: "Nach dem Vorstellungsgespräch kommt der erste Tag.", en: "After the interview comes the first day." },
+    why: { de: "Nach dem Vorstellungsgespräch kommt der erste Tag.", en: "After the interview comes the first day.", ru: "После собеседования наступает первый рабочий день." },
   },
   "email-to-manager": {
     focus: "transfer",
@@ -176,7 +176,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Write to your manager that you are ill, and ask for holidays.",
     ru: "Напиши начальнице, что ты болеешь, и попроси отпуск.",
     after: "first-workday",
-    why: { de: "Am ersten Tag lernst du das Team kennen; dann schreibst du deiner Chefin selbst.", en: "On the first day you get to know the team; then you write to your manager yourself." },
+    why: { de: "Am ersten Tag lernst du das Team kennen; dann schreibst du deiner Chefin selbst.", en: "On the first day you get to know the team; then you write to your manager yourself.", ru: "В первый день ты знакомишься с командой; потом пишешь начальнице без чужой помощи." },
   },
   "job-interview": { focus: "respond", de: "Antworte im Vorstellungsgespräch auf Fragen zu dir, deiner Arbeit und deinen Sprachen.", en: "Answer questions about yourself, your work and your languages in a job interview.", ru: "Ответь на собеседовании на вопросы о себе, своей работе и своих языках." },
   "parent-teacher-talk": {
@@ -185,7 +185,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Understand at the parent–teacher talk how your child is doing, and ask how you can help.",
     ru: "Пойми на встрече с учительницей, как дела у твоего ребёнка, и спроси, чем ты можешь помочь.",
     after: "new-neighbours",
-    why: { de: "Mit der Nachbarin führst du ein erstes kurzes Gespräch; mit der Lehrerin hörst du länger zu und fragst nach.", en: "With the neighbour you have a first short conversation; with the teacher you listen for longer and ask questions." },
+    why: { de: "Mit der Nachbarin führst du ein erstes kurzes Gespräch; mit der Lehrerin hörst du länger zu und fragst nach.", en: "With the neighbour you have a first short conversation; with the teacher you listen for longer and ask questions.", ru: "С соседкой у тебя первый короткий разговор; с учительницей ты дольше слушаешь и задаёшь вопросы." },
   },
   "appointment-email": {
     focus: "transfer",
@@ -193,7 +193,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     en: "Read an invitation to an appointment and answer in writing with another suggestion.",
     ru: "Прочитай приглашение на встречу и ответь письменно, предложив другое время.",
     after: "registration-office",
-    why: { de: "Am Schalter füllst du ein Formular aus; jetzt schreibst du selbst eine Antwort.", en: "At the counter you fill in a form; now you write a reply yourself." },
+    why: { de: "Am Schalter füllst du ein Formular aus; jetzt schreibst du selbst eine Antwort.", en: "At the counter you fill in a form; now you write a reply yourself.", ru: "У окошка ты заполняешь анкету; теперь пишешь ответ без посторонней помощи." },
   },
 };
 
