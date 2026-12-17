@@ -40,7 +40,7 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
   return (
     <Frame locale={locale} current="money" lead="">
       {async () => {
-        const { spendSafety } = await import("@/lib/domain/admin/spend-safety");
+        const { spendSafety, fundedBudget } = await import("@/lib/domain/admin/spend-safety");
         const { safetyWords } = await import("@/lib/i18n/dictionaries/portal-safety");
         const { payEnv } = await import("@/lib/pay/settings");
         const { readiness } = await import("@/lib/pay/readiness");
@@ -50,6 +50,12 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
         const s = spendSafety(env);
         const ready = readiness(env);
         const num = (v: number) => v.toLocaleString(tag);
+        const { run } = await import("@/lib/db/run");
+        const { marginReport } = await import("@/lib/domain/owner/margin");
+        const { capFromPaid } = await import("@/lib/domain/spend/cap");
+        const { francs } = await import("@/lib/domain/admin/ai-costs");
+        const margin = await marginReport(run).catch(() => null);
+        const funded = margin ? fundedBudget(margin.all, capFromPaid) : null;
 
         return (
           <div lang={tag} className="grid max-w-measure grid-cols-[minmax(0,1fr)] gap-12" data-spend-safety>
@@ -103,6 +109,26 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
                 ))}
               </dl>
               <p className="mb-0 mt-2 font-mono text-caption text-fg-muted">HEIDI_DAILY_PAID_CALLS · _INPUT_TOKENS · _OUTPUT_TOKENS</p>
+            </section>
+
+            <section aria-labelledby="safety-funded" data-funded={funded ? "read" : "unreadable"}>
+              <h3 id="safety-funded" className="kicker">{w.funded}</h3>
+              <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{w.fundedLead}</p>
+              {!funded ? (
+                <p role="status" className="mb-0 mt-3 text-sm text-fg-secondary">{w.fundedUnreadable}</p>
+              ) : (
+                <>
+                  <dl className="m-0 mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                    {([["revenue", funded.revenueMicro], ["budget", funded.fundedMicro], ["spent", funded.spentMicro]] as const).map(([k, v]) => (
+                      <div key={k} className="min-w-0">
+                        <dd className="m-0 font-heading text-2xl font-semibold leading-none tabular-nums text-fg-primary">{francs(v, tag)}</dd>
+                        <dt className="mt-1 text-sm leading-snug text-fg-secondary">{w.fundedRows[k]}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mb-0 mt-3 text-sm text-fg-secondary">{funded.payers ? w.payers(funded.payers) : w.fundedNone}</p>
+                </>
+              )}
             </section>
 
             <section aria-labelledby="safety-zero" data-zero>

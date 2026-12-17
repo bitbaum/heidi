@@ -111,3 +111,30 @@ export function spendSafety(env: Env): SpendSafety {
     safe: paths.every((path) => path.verdict !== "capped"),
   };
 }
+
+/**
+ * WHAT CUSTOMERS' PAYMENTS ALLOW FOR AI (the owner's rule, 2026-12-17:
+ * spend customers' money, never Heidi's). Each paying person's franc cap is
+ * the smaller of their tier's ceiling and `MODEL_SHARE` of what they paid
+ * in the window (`spend/cap.ts` `capFromPaid`); their sum is the most a paid
+ * model could cost in thirty days without Heidi paying for it. A paid key
+ * fits when its monthly cost stays under `fundedMicro`: the decision is the
+ * owner's, this only gives the number. `spentMicro` is what paid calls
+ * really cost in the window (`owner/margin.ts`).
+ */
+export type Funded = { payers: number; revenueMicro: number; fundedMicro: number; spentMicro: number };
+
+export function fundedBudget(people: readonly { tier: string | null; revenueMicro: number; costMicro: number }[], capOf: (tier: "plus" | "max", paidMicro: number) => number): Funded {
+  let payers = 0;
+  let revenueMicro = 0;
+  let fundedMicro = 0;
+  let spentMicro = 0;
+  for (const p of people) {
+    spentMicro += p.costMicro;
+    if (p.revenueMicro <= 0) continue;
+    payers += 1;
+    revenueMicro += p.revenueMicro;
+    fundedMicro += capOf(p.tier === "max" ? "max" : "plus", p.revenueMicro);
+  }
+  return { payers, revenueMicro, fundedMicro, spentMicro };
+}

@@ -14,6 +14,12 @@ export type SafetyWords = {
   set: string;
   unset: string;
   zero: string;
+  funded: string;
+  fundedLead: string;
+  fundedRows: Record<"revenue" | "budget" | "spent", string>;
+  payers: (n: number) => string;
+  fundedNone: string;
+  fundedUnreadable: string;
   zeroItems: string[];
   caps: string;
   capsLead: string;
@@ -58,6 +64,12 @@ const en: SafetyWords = {
   set: "set",
   unset: "not set",
   zero: "Costs nothing",
+  funded: "What customers' payments allow for AI (last 30 days)",
+  fundedLead: "Heidi spends customers' money on AI, never its own: each paying person allows 12% of what they paid, up to their plan's cap. A paid key fits when its monthly cost stays under the middle number. The decision is the owner's.",
+  fundedRows: { revenue: "Paid by customers", budget: "Allowed for AI", spent: "Spent on paid AI" },
+  payers: (n) => `${n} paying`,
+  fundedNone: "Nobody has paid yet, so nothing is allowed for a paid model.",
+  fundedUnreadable: "The payments could not be read.",
   zeroItems: [
     "Guests and free accounts: free models only (Groq and OpenRouter free tiers); a test keeps every paid model out of their chain.",
     "Read-aloud of course audio: pre-recorded files with open voices, no call to any vendor.",
@@ -112,6 +124,12 @@ const de: SafetyWords = {
   set: "gesetzt",
   unset: "nicht gesetzt",
   zero: "Kostet nichts",
+  funded: "Was die Zahlungen der Kundschaft für KI erlauben (letzte 30 Tage)",
+  fundedLead: "Heidi gibt für KI das Geld der Kundschaft aus, nie das eigene: Jede zahlende Person erlaubt 12 % dessen, was sie bezahlt hat, bis zur Limite ihres Plans. Ein bezahlter Schlüssel passt, wenn seine Monatskosten unter der mittleren Zahl bleiben. Entscheiden tut der Inhaber.",
+  fundedRows: { revenue: "Von der Kundschaft bezahlt", budget: "Für KI erlaubt", spent: "Für bezahlte KI ausgegeben" },
+  payers: (n) => `${n} zahlend`,
+  fundedNone: "Noch hat niemand bezahlt, also ist nichts für ein bezahltes Modell erlaubt.",
+  fundedUnreadable: "Die Zahlungen konnten nicht gelesen werden.",
   zeroItems: [
     "Gäste und Gratiskonten: nur Gratismodelle (Gratisstufen von Groq und OpenRouter); ein Test hält jedes bezahlte Modell aus ihrer Kette.",
     "Vorlesen der Kurs-Audios: vorab aufgenommene Dateien mit offenen Stimmen, kein Aufruf bei einem Anbieter.",
@@ -174,6 +192,12 @@ const fr: SafetyWords = {
   set: "défini",
   unset: "non défini",
   zero: "Ne coûte rien",
+  funded: "Ce que les paiements des clients permettent pour l’IA (30 derniers jours)",
+  fundedLead: "Heidi dépense l’argent des clients pour l’IA, jamais le sien : chaque personne qui paie permet 12 % de ce qu’elle a payé, jusqu’au plafond de son offre. Une clé payante convient si son coût mensuel reste sous le nombre du milieu. La décision revient au propriétaire.",
+  fundedRows: { revenue: "Payé par les clients", budget: "Permis pour l’IA", spent: "Dépensé en IA payante" },
+  payers: (n) => `${n} payants`,
+  fundedNone: "Personne n’a encore payé, donc rien n’est permis pour un modèle payant.",
+  fundedUnreadable: "Les paiements n’ont pas pu être lus.",
   zeroItems: [
     "Invités et comptes gratuits : modèles gratuits seulement (offres gratuites de Groq et OpenRouter) ; un test tient tout modèle payant hors de leur chaîne.",
     "Lecture des audios du cours : fichiers préenregistrés avec des voix ouvertes, aucun appel à un fournisseur.",
@@ -228,6 +252,12 @@ const it: SafetyWords = {
   set: "impostato",
   unset: "non impostato",
   zero: "Non costa nulla",
+  funded: "Cosa permettono per l’IA i pagamenti dei clienti (ultimi 30 giorni)",
+  fundedLead: "Heidi spende per l’IA i soldi dei clienti, mai i propri: ogni persona che paga permette il 12 % di quanto ha pagato, fino al tetto del suo piano. Una chiave a pagamento va bene se il suo costo mensile resta sotto il numero centrale. La decisione spetta al proprietario.",
+  fundedRows: { revenue: "Pagato dai clienti", budget: "Permesso per l’IA", spent: "Speso in IA a pagamento" },
+  payers: (n) => `${n} paganti`,
+  fundedNone: "Nessuno ha ancora pagato, quindi nulla è permesso per un modello a pagamento.",
+  fundedUnreadable: "Non è stato possibile leggere i pagamenti.",
   zeroItems: [
     "Ospiti e conti gratuiti: solo modelli gratuiti (livelli gratuiti di Groq e OpenRouter); un test tiene ogni modello a pagamento fuori dalla loro catena.",
     "Lettura degli audio del corso: file preregistrati con voci aperte, nessuna chiamata a un fornitore.",
@@ -282,6 +312,12 @@ const rm: SafetyWords = {
   set: "definì",
   unset: "betg definì",
   zero: "Na custa nagut",
+  funded: "Quai che ils pajaments da la clientella permettan per IA (ultims 30 dis)",
+  fundedLead: "Heidi dat or per IA ils daners da la clientella, mai ils agens: mintga persuna che paja permetta 12 % da quai ch’ella ha pajà, fin al limit da ses plan. Ina clav cun pajament va bain, sch’ses custs al mais restan sut il numer dal mez. Decider fa il possessur.",
+  fundedRows: { revenue: "Pajà da la clientella", budget: "Permess per IA", spent: "Dà or per IA cun pajament" },
+  payers: (n) => `${n} pajants`,
+  fundedNone: "Anc nagin n’ha pajà, pia n’è nagut permess per in model cun pajament.",
+  fundedUnreadable: "Ils pajaments n’han betg pudì vegnir legids.",
   zeroItems: [
     "Giasts e contos gratuits: mo models gratuits (stgalims gratuits da Groq ed OpenRouter); in test tegna mintga model cun pajament ordaifer lur chadaina.",
     "Leger ils audios dal curs: datotecas preregistradas cun vuschs avertas, nagin clom tar in purschider.",
@@ -336,6 +372,12 @@ const ru: SafetyWords = {
   set: "задано",
   unset: "не задано",
   zero: "Ничего не стоит",
+  funded: "Что платежи клиентов позволяют на ИИ (последние 30 дней)",
+  fundedLead: "Heidi тратит на ИИ деньги клиентов, никогда свои: каждый платящий позволяет 12 % от того, что заплатил, но не больше лимита своего плана. Платный ключ подходит, если его месячная стоимость меньше среднего числа. Решает владелец.",
+  fundedRows: { revenue: "Оплачено клиентами", budget: "Разрешено на ИИ", spent: "Потрачено на платный ИИ" },
+  payers: (n) => `платящих: ${n}`,
+  fundedNone: "Пока никто не заплатил, поэтому на платную модель ничего не разрешено.",
+  fundedUnreadable: "Платежи не удалось прочитать.",
   zeroItems: [
     "Гости и бесплатные аккаунты: только бесплатные модели (бесплатные уровни Groq и OpenRouter); тест не пускает платные модели в их цепочку.",
     "Озвучка аудио курса: заранее записанные файлы с открытыми голосами, без вызова провайдера.",

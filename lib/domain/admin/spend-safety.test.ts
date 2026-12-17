@@ -54,3 +54,22 @@ test("the pass route's own key is not behind the paid switches: it depends on th
   assert.deepEqual(row?.switches.map((x) => x.name), ["HEIDI_PASS_GROQ_API_KEY", "HEIDI_PASS_OPENROUTER_API_KEY"]);
   assert.equal(s.safe, true);
 });
+
+test("the AI budget customers fund: 12% of what each paid, capped per plan; non-payers add nothing", async () => {
+  const { fundedBudget } = await import("./spend-safety.ts");
+  const { capFromPaid } = await import("../spend/cap.ts");
+  const f = fundedBudget(
+    [
+      { tier: "plus", revenueMicro: 15_000_000, costMicro: 200_000 },
+      { tier: "max", revenueMicro: 100_000_000, costMicro: 0 },
+      { tier: "plus", revenueMicro: 5_000_000, costMicro: 0 },
+      { tier: null, revenueMicro: 0, costMicro: 50_000 },
+    ],
+    capFromPaid,
+  );
+  assert.equal(f.payers, 3);
+  assert.equal(f.revenueMicro, 120_000_000);
+  // 1.80 (12% of 15) + 2.95 (Max ceiling) + 0.60 (12% of 5)
+  assert.equal(f.fundedMicro, 1_800_000 + 2_950_000 + 600_000);
+  assert.equal(f.spentMicro, 250_000);
+});
