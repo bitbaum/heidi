@@ -6,6 +6,7 @@ import type { Interest } from "../listening/interests.ts";
 import type { WordField } from "../domain/interests/fields.ts";
 import type { CultureRecord } from "../culture/records.ts";
 import type { CourseBand } from "../course/bands.ts";
+import type { DebateDeck } from "../domain/debate/cards.ts";
 import { ZURICH_CONTENT } from "./packs/gsw-zh-content.ts";
 import { SWISS_STANDARD_CONTENT } from "./packs/de-ch-content.ts";
 import { SWISS_ITALIAN_CONTENT } from "./packs/it-ch-content.ts";
@@ -42,6 +43,8 @@ export type PackContent = {
   culture?: readonly CultureRecord[];
   /** The course's level bands, as capabilities with their scenes (`lib/course/bands.ts`, L10). */
   bands?: readonly CourseBand[];
+  /** Debate cards (I03, `domain/debate/cards.ts`): statements on the learner's interests, in the course's language. */
+  debates?: DebateDeck;
 };
 
 /** Every pack's content this build ships. A test holds it to `SHIPPED_PACKS`. */

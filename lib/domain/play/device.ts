@@ -37,6 +37,8 @@ export type MadeChallenge = {
   seen: number;
   /** When it was made. */
   at: number;
+  /** Made for a solo round on the Play page («Play now»), not sent to anybody yet: not listed under «Your challenges». */
+  solo?: true;
 };
 
 export const HIDDEN_MAX = 200;
@@ -86,13 +88,14 @@ export function decodePlayDevice(raw: string): PlayDevice | null {
     const kept: Record<string, MadeChallenge> = {};
     for (const [id, entry] of Object.entries(made as Record<string, unknown>)) {
       if (!isChallengeId(id) || !entry || typeof entry !== "object") continue;
-      const { secret, subject, seen, at } = entry as Record<string, unknown>;
+      const { secret, subject, seen, at, solo } = entry as Record<string, unknown>;
       if (typeof at !== "number" || !Number.isFinite(at) || typeof subject !== "string" || !SUBJECT.test(subject)) continue;
       kept[id] = {
         ...(typeof secret === "string" && SECRET.test(secret) ? { secret } : {}),
         subject,
         seen: typeof seen === "number" && Number.isInteger(seen) && seen >= 0 ? seen : 0,
         at,
+        ...(solo === true ? { solo: true as const } : {}),
       };
     }
     if (Object.keys(kept).length) out.made = kept;
@@ -101,7 +104,7 @@ export function decodePlayDevice(raw: string): PlayDevice | null {
 }
 
 /** The device record with one more challenge it made, and challenges past their thirty days dropped. */
-export function withMade(device: PlayDevice | null, id: string, made: { secret?: string; subject: string }, now: number): PlayDevice {
+export function withMade(device: PlayDevice | null, id: string, made: { secret?: string; subject: string; solo?: true }, now: number): PlayDevice {
   const kept = Object.entries(device?.made ?? {})
     .filter(([other, entry]) => other !== id && now - entry.at <= CHALLENGE_MS)
     .sort(([, a], [, b]) => b.at - a.at)

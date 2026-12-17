@@ -11,8 +11,11 @@ import { send, type Sent } from "./api";
  * and the subject, for «N new players finished your challenge» on the Play
  * page. One function for «Create a challenge» and «Challenge back».
  */
-export async function makeChallenge(subject: string, format: ChallengeFormat): Promise<Sent<{ id: string; creatorSecret?: string }>> {
+export async function makeChallenge(subject: string, format: ChallengeFormat, solo = false): Promise<Sent<{ id: string; creatorSecret?: string }>> {
   const sent = await send<{ id: string; creatorSecret?: string }>("/api/play/challenges", { subject, format });
-  if (sent.ok) playStore.write(withMade(playStore.read(), sent.body.id, { subject, ...(sent.body.creatorSecret ? { secret: sent.body.creatorSecret } : {}) }, Date.now()));
+  if (sent.ok)
+    playStore.write(
+      withMade(playStore.read(), sent.body.id, { subject, ...(sent.body.creatorSecret ? { secret: sent.body.creatorSecret } : {}), ...(solo ? { solo: true as const } : {}) }, Date.now()),
+    );
   return sent;
 }
