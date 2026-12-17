@@ -93,7 +93,7 @@ export default async function SpeakingPage({
     <>
       {/* A valley, the page's name, one line and one thing to do: speak, now.
           The recorder is the next screen. See `shared/scene.tsx`. */}
-      <Scene
+      <Scene size="band"
         light="lauterbrunnenDay"
         dark="alpsStars"
         photos={dict.photos}

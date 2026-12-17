@@ -177,12 +177,31 @@ export function Scene({
   kicker?: React.ReactNode;
   title: string;
   lead?: string;
-  size?: "full" | "calm";
+  /** `band`: a learner's page — its words and action first, the photograph a short band under them. */
+  size?: "full" | "calm" | "band";
   position?: string;
   /** One night photograph for both themes: the scene wears the dark theme in either (`scene-night`). */
   night?: boolean;
   children?: React.ReactNode;
 }) {
+  // A LEARNER'S PAGE OPENS ON ITS WORK. The page's name, one line and the
+  // action are the first screen; the place is a short band under them. The
+  // full-screen photograph put the action at the foot of a phone's screen,
+  // and the owner took it off «Mein Bereich» and «Üben» (2026-12-16/17).
+  if (size === "band") {
+    return (
+      <section data-scene="band" className="mx-auto w-full max-w-shell px-5 pb-2 pt-8 sm:px-8 sm:pt-12">
+        {typeof kicker === "string" ? <p className="kicker mb-0">{kicker}</p> : kicker}
+        <h1 className={`headline text-title ${kicker ? "mt-3" : ""}`}>{title}</h1>
+        {lead && <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{lead}</p>}
+        {children && <div className="mt-6">{children}</div>}
+        <div className="relative isolate mt-8 h-24 overflow-hidden rounded-control sm:h-36">
+          <ScenePhoto light={light} dark={dark} alt={null} position={position} night={night} />
+        </div>
+        <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} className="mt-1 text-right" />
+      </section>
+    );
+  }
   const full = size === "full";
   return (
     <section data-scene={size} className={`scene-ink ${night ? "scene-night" : ""} relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
@@ -201,20 +220,27 @@ export function Scene({
       {/* The credit the licence asks for, small in the corner of the picture.
           Under the title, at caption size, it read as the page's subtitle
           (owner, from a phone, 2026-12-16). */}
-      <p className="absolute bottom-0 right-0 z-10 m-0 px-3 text-caption leading-none text-fg-muted sm:px-5">
-        <Link href={creditHref} className="inline-flex min-h-6 items-center underline-offset-4 hover:text-fg-primary hover:underline">
-          {light === dark ? (
-            fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
-          ) : (
-            ([light, dark] as const).map((id, i) => (
-              <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
-                {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
-              </span>
-            ))
-          )}
-        </Link>
-      </p>
+      <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} className="absolute bottom-0 right-0 z-10 px-3 sm:px-5" />
     </section>
+  );
+}
+
+/** Whoever took the picture the theme is showing, linked to the Impressum's list: what the licence asks for. */
+function SceneCredit({ light, dark, photos, creditHref, className }: { light: PhotoId; dark: PhotoId; photos: Dictionary["photos"]; creditHref: string; className: string }) {
+  return (
+    <p className={`m-0 text-caption leading-none text-fg-muted ${className}`}>
+      <Link href={creditHref} className="inline-flex min-h-6 items-center underline-offset-4 hover:text-fg-primary hover:underline">
+        {light === dark ? (
+          fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
+        ) : (
+          ([light, dark] as const).map((id, i) => (
+            <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
+              {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
+            </span>
+          ))
+        )}
+      </Link>
+    </p>
   );
 }
 
