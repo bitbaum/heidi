@@ -50,7 +50,8 @@ export default async function WritingLessonPage({ params }: { params: Promise<{ 
         reading={<WritingReading points={writingReadingFor(lesson.id, course)} t={t} lang={course.display.bridgeTag} />}
         readLead={t.readLead}
         lessonHref={`${href(locale, "lessons")}/writing/{id}`}
-        t={dict.lesson}
+        // A writing lesson has no situation to practise: its own words for the practice step.
+        t={{ ...dict.lesson, practiceLead: t.practiceLead, noTest: t.noTest }}
         words={exerciseWords(dict, locale)}
       />
     </Shell>

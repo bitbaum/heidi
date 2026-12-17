@@ -3418,7 +3418,7 @@ export const fr: Dictionary = {
     again: "Refaire le test",
     next: "Leçon suivante : {title}",
     pathDone: "C’était la dernière leçon de ce parcours.",
-    noTest: "Pour l’instant, cette leçon a trop peu de questions justes pour un test : tu la termines en t’exerçant sur la situation.",
+    noTest: "Pour l’instant, cette leçon a trop peu de questions pour un vrai test : tu la termines en t’exerçant sur la situation.",
     complete: "Marquer comme fait",
     testOut: "Tu connais déjà ? Fais le test",
     passedMark: "Réussi",
@@ -3426,13 +3426,16 @@ export const fr: Dictionary = {
     skipWarmup: "Passer",
   },
   writing: {
-    readLead: "Comment on l’écrit ici, comment on l’écrit ailleurs, et la source dans ses propres mots.",
+    readLead: "Comment on l’écrit ici, l’autre façon de l’écrire, et la source dans ses propres mots.",
     title: "Écrire à la suisse",
     lead: "Comment la Suisse écrit l’allemand standard : ss au lieu du « s dur », « », 14.30 Uhr et les mots suisses. Ce qu’attendent les lettres, les e-mails et la partie écrite du test fide. Chaque règle cite sa source.",
     swiss: "En Suisse",
     other: "Ailleurs",
     source: "Source",
     open: "Ouvrir la leçon",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Maintenant quelques questions : comment l’écrit-on ici ?",
+    noTest: "Pour l’instant, cette leçon a trop peu de questions pour un vrai test : tu la termines en répondant à celles-ci.",
     lessons: {
       "writing-forms": "ss, nombres, francs, heures, dates et lettres",
       "writing-transport": "Les mots de la route et du train",

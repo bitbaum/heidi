@@ -3449,6 +3449,9 @@ export const rm: Dictionary = {
     other: "Autrò",
     source: "Funtauna",
     open: "Avrir la lecziun",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Ussa in pèr dumondas: co vegn quai scrit qua?",
+    noTest: "Questa lecziun ha anc memia paucas dumondas per in test. Sche ti respundas a questas, è ella terminada.",
     lessons: {
       "writing-forms": "ss, dumbers, francs, uras, datas e brevs",
       "writing-transport": "Pleds sin via e en il tren",

@@ -3433,6 +3433,9 @@ export const it: Dictionary = {
     other: "Altrove",
     source: "Fonte",
     open: "Apri la lezione",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Ora qualche domanda: come si scrive qui?",
+    noTest: "Questa lezione non ha ancora abbastanza domande per un vero test. Rispondendo a queste la completi.",
     lessons: {
       "writing-forms": "ss, numeri, franchi, orari, date e lettere",
       "writing-transport": "Le parole della strada e del treno",

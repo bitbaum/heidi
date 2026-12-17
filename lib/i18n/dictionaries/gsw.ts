@@ -3453,6 +3453,9 @@ export const gsw: Dictionary = {
     other: "Andersch",
     source: "Quelle",
     open: "Zur Lektion",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Jetzt es paar Frage: Wie schriibt mer s do?",
+    noTest: "Für en Test hät die Lektion no z wenig fairi Frage. Wänn du die beantwortisch, isch si abgschlosse.",
     lessons: {
       "writing-forms": "ss, Zahle, Franke, Uhrziit, Datum und Brief",
       "writing-transport": "Wörter uf de Strass und im Zug",

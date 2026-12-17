@@ -135,6 +135,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "How Romandie writes French: numbers, francs, times and the words of Romandie. Every rule names its source.",
         lessons: { "writing-forms": "Numbers, francs and times" },
+        other: "Otherwise",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -147,6 +148,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Wie die Romandie Französisch schreibt: Zahlen, Franken, Uhrzeiten und die Wörter der Romandie. Jede Regel nennt ihre Quelle.",
         lessons: { "writing-forms": "Zahlen, Franken und Uhrzeiten" },
+        other: "Anders",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -159,6 +161,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Wie d Romandie Französisch schriibt: Zahle, Franke, Uhrziite und d Wörter vo de Romandie. Jedi Regle seit, wohär si chunnt.",
         lessons: { "writing-forms": "Zahle, Franke und Uhrziite" },
+        other: "Andersch",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -171,6 +174,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Comment la Suisse romande écrit le français : les nombres, les francs, les heures et les mots romands. Chaque règle cite sa source.",
         lessons: { "writing-forms": "Nombres, francs et heures" },
+        other: "Autrement",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -183,6 +187,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Come la Romandia scrive il francese: i numeri, i franchi, gli orari e le parole romande. Ogni regola cita la sua fonte.",
         lessons: { "writing-forms": "Numeri, franchi e orari" },
+        other: "Altrimenti",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -195,6 +200,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Co che la Romandia scriva franzos: ils dumbers, ils francs, las uras ed ils pleds romands. Mintga regla numna sia funtauna.",
         lessons: { "writing-forms": "Dumbers, francs ed uras" },
+        other: "Autramain",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -207,6 +213,7 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Как в Романдии пишут по-французски: числа, франки, время и романдские слова. У каждого правила указан источник.",
         lessons: { "writing-forms": "Числа, франки и время" },
+        other: "Иначе",
       },
       chat: { examples: [{ text: FR_NEIGHBOUR }, {}, { text: FR_COLLEAGUE }] },
     },
@@ -237,6 +244,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "How Switzerland writes Italian: times, francs and thousands, quotation marks, letters and the Swiss words. Every rule names its source.",
         lessons: { "writing-forms": "Numbers, francs, times, quotation marks and letters" },
+        other: "Otherwise",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },
@@ -249,6 +257,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Wie die Schweiz Italienisch schreibt: Uhrzeiten, Franken und Tausender, Anführungszeichen, Briefe und die Schweizer Wörter. Jede Regel nennt ihre Quelle.",
         lessons: { "writing-forms": "Zahlen, Franken, Uhrzeiten, Anführungszeichen und Briefe" },
+        other: "Anders",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },
@@ -261,6 +270,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Wie d Schwiiz Italiänisch schriibt: Uhrziite, Franke und Tuusiger, Aafüehrigszeiche, Brief und d Schwiizer Wörter. Jedi Regle seit, wohär si chunnt.",
         lessons: { "writing-forms": "Zahle, Franke, Uhrziite, Aafüehrigszeiche und Brief" },
+        other: "Andersch",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },
@@ -273,6 +283,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Comment la Suisse écrit l’italien : les heures, les francs et les milliers, les guillemets, les lettres et les mots suisses. Chaque règle cite sa source.",
         lessons: { "writing-forms": "Nombres, francs, heures, guillemets et lettres" },
+        other: "Autrement",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },
@@ -285,6 +296,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Come la Svizzera scrive l’italiano: gli orari, i franchi e le migliaia, le virgolette, le lettere e le parole svizzere. Ogni regola cita la sua fonte.",
         lessons: { "writing-forms": "Numeri, franchi, orari, virgolette e lettere" },
+        other: "Altrimenti",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },
@@ -297,6 +309,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Co che la Svizra scriva talian: las uras, ils francs ed ils milli, las virgulettas, las brevs ed ils pleds svizzers. Mintga regla numna sia funtauna.",
         lessons: { "writing-forms": "Dumbers, francs, uras, virgulettas e brevs" },
+        other: "Autramain",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },
@@ -309,6 +322,7 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       writing: {
         lead: "Как в Швейцарии пишут по-итальянски: время, франки и тысячи, кавычки, письма и швейцарские слова. У каждого правила указан источник.",
         lessons: { "writing-forms": "Числа, франки, время, кавычки и письма" },
+        other: "Иначе",
       },
       chat: { examples: [{ text: IT_NEIGHBOUR }, {}, { text: IT_COLLEAGUE }] },
     },

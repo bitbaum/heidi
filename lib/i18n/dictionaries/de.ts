@@ -3628,6 +3628,9 @@ export const de = {
     other: "Anderswo",
     source: "Quelle",
     open: "Zur Lektion",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Jetzt ein paar Fragen: Wie schreibt man es hier?",
+    noTest: "Für einen Test hat diese Lektion noch zu wenige faire Fragen. Wenn du diese beantwortest, ist sie abgeschlossen.",
     lessons: {
       "writing-forms": "ss, Zahlen, Franken, Uhrzeit, Datum und Briefe",
       "writing-transport": "Wörter auf der Strasse und im Zug",
