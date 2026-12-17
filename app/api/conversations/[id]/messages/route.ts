@@ -23,6 +23,7 @@ import { tierOf } from "../../../../../lib/pay/tier.ts";
 import { metered } from "../../../../../lib/domain/spend/gate.ts";
 import { inRequestCourse } from "../../../../../lib/variety/request-pack.ts";
 import { routeCourse } from "../../../../../lib/course/route.ts";
+import { noteActivity } from "../../../../../lib/domain/metrics/activity.ts";
 import { withShareSeal } from "../../../../../lib/domain/share/seal.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
@@ -133,6 +134,7 @@ async function post(request: Request, { params }: { params: Promise<{ id: string
     body: checked.body,
     imageCount: pictures.length,
   });
+  noteActivity(who.actorId, "chat", routeCourse(request).id);
 
   // The language of the page the reader is writing from. The locale is in the
   // URL, so it is a choice, not a negotiation. Pinning it to the thread's first

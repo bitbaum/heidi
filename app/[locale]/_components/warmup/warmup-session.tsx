@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
@@ -10,6 +10,7 @@ import { LENGTH, nextQuestion, sceneLookup, type WarmupAnswer } from "@/lib/doma
 import { QuestionCard } from "../exercises/question-card";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { commitAnswer } from "@/lib/browser/record-answer";
+import { funnelStep } from "@/lib/browser/funnel";
 import { warmupStore } from "@/lib/browser/warmup-store";
 import { useSetupDoor } from "../profile/use-setup-door";
 import type { SituationKit } from "../situations/situation-kit";
@@ -85,6 +86,12 @@ export function WarmupSession({
   /** The result shown on the session screen is this run's, never an older one. */
   const [finishedHere, setFinishedHere] = useState(false);
 
+  // A run has begun (the session screen opens running, «again» restarts it): the funnel's first step, once per tab session.
+  const begun = answers?.length === 0;
+  useEffect(() => {
+    if (begun) funnelStep("warmup_start");
+  }, [begun]);
+
   function start() {
     setAnswers([]);
     setCurrent(nextQuestion([], sceneOf, kit.warmupLadder));
@@ -116,6 +123,7 @@ export function WarmupSession({
     setAnswers(null);
     setCurrent(null);
     setFinishedHere(true);
+    funnelStep("warmup_finish");
   }
 
   const result = record ? (

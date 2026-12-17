@@ -6,6 +6,8 @@ import { dbConfigured, getDb } from "../db/index.ts";
 import { authSite, heidiAuthMailer } from "./mail.ts";
 import { signInPath } from "./paths.ts";
 import { PREVIEW_COOKIE } from "../course/preview-pass.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
+import { routeCourse } from "../course/route.ts";
 
 /**
  * Accounts for Heidi — the same account system as every fleet product
@@ -29,7 +31,21 @@ export const { GET, POST, getSession, requireUser, authStatus, getAuth } =
     isDatabaseConfigured: () => dbConfigured(),
     getDatabase: () => getDb(),
     legacyIdentityProvider: "orangecat",
+    // The funnel's `signup_done` (`domain/metrics/sign-up.ts`): counted once per person, never blocking the sign-in.
+    onAccountCreated: async (account) => {
+      const { countSignUp } = await import("../domain/metrics/sign-up.ts");
+      await countSignUp(account, await signUpCourse());
+    },
   });
+
+/** The course the account was made in: the sign-up request's own, as any route reads it (`routeCourse`). */
+async function signUpCourse(): Promise<string> {
+  try {
+    return routeCourse({ headers: await headers() }).id;
+  } catch {
+    return ACTIVE_COURSE.id;
+  }
+}
 
 /** Kept for the route file: `export const { GET, POST } = handlers`. */
 export const handlers = { GET, POST };

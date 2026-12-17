@@ -1,5 +1,6 @@
 import { complete } from "@bitbaum/ai-kit";
 import { routeCourse } from "../../../../lib/course/route.ts";
+import { noteActivity } from "../../../../lib/domain/metrics/activity.ts";
 import { courseData } from "../../../../lib/course/data.ts";
 import { firstItem, writeText, writtenKey, type Ask, type NewsItem, type WrittenAsk } from "../../../../lib/domain/reading/written.ts";
 import { FIELDS } from "../../../../lib/domain/interests/fields.ts";
@@ -95,6 +96,8 @@ const realDeps: Deps = {
     const spent = await allowToday(request, { tier, ownKey });
     // A guest's daily count is their address's: the way on is an account, which has a count of its own.
     if (spent) return { refused: accountId ? dailyLimitReached(spent) : teaserRefused("guest", "reading", true), pass: tier };
+    // A signed-in reader's day of reading (`metrics/activity.ts`): a text asked for and let through.
+    noteActivity(accountId, "reading", routeCourse(request).id);
     return { refused: null, pass: tier, actor: teaser.actor, seal: teaser.seal };
   },
 };

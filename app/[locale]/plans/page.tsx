@@ -31,7 +31,7 @@ import { payEnv } from "@/lib/pay/settings";
 import { remindersOn } from "@/lib/mail/store";
 import { entitlementOf } from "@/lib/pay/store";
 import { HeidiSignUp } from "../_components/auth/auth-screens";
-import { CountView } from "../_components/shared/count-view";
+import { FunnelView } from "../_components/shared/funnel-view";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { RedeemCode } from "../pass/redeem-code";
 import { BuyPass } from "../pass/buy-pass";
@@ -347,7 +347,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
     <Shell>
       {/* globals.css hides the phone's bottom bar here: this page is read card by card. */}
       <span data-chrome="plans" hidden />
-      <CountView step="plans:view" />
+      <FunnelView step="plans_view" />
       {!reviewData && <PageHeader title={t.headline} lead={t.lead} measure="24ch" />}
 
       {reviewData && review ? (
@@ -588,7 +588,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
 
       {join && (
         <Section id="join">
-          <CountView step="plans:signup" />
+          {/* A sign-up form is on screen: the funnel's `signup_view`, as on the sign-up page. */}
+          <FunnelView step="signup_view" />
           <div className="mx-auto max-w-md">
             <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">
               {join === "free" ? authLabels(locale).createAccount : joinPlan ? (joinPlan.startsWith("max-") ? m.joinTitle : p.joinTitle) : t.joinTitle}

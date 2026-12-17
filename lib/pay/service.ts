@@ -241,8 +241,12 @@ export function settle(
   paidAt: Date = new Date(),
 ): Promise<SettlementOutcome> {
   return applySettlement({ event, plans, store: entitlementStore, paidAt }).then(async (outcome) => {
-    // One more paid pass on the owner's path (`go:plans:paid`): a total, never a person.
-    if (outcome.outcome === "granted") await countPlans("paid");
+    // One more paid pass on the owner's path (`go:plans:paid`, the funnel's `paid`): a total, never a person.
+    // Counted under the plan the checkout sold, not the pass it extended (a gift leaves the buyer's own as it was).
+    if (outcome.outcome === "granted") {
+      const sold = await entitlementStore.findCheckout(event.externalId).catch(() => null);
+      await countPlans("paid", sold?.planId ?? "");
+    }
     return outcome;
   });
 }

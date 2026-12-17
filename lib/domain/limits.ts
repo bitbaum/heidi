@@ -408,6 +408,13 @@ export const chatFeedback = limit({ limit: 30, windowMs: 5 * 60_000 });
 export const usage = limit({ limit: 240, windowMs: 5 * 60_000 });
 
 /**
+ * Funnel steps (`/api/funnel`): a browser sends each of five steps at most
+ * once per tab session. 30 in five minutes per address leaves room for a
+ * household or an office behind one address, and none for a script.
+ */
+export const funnel = limit({ limit: 30, windowMs: 5 * 60_000 });
+
+/**
  * A native speaker's verdicts (`/api/review`): one small row per line read,
  * no account. A scene has about twenty lines and a careful reader takes a
  * few seconds on each; 200 in five minutes is several scenes at a run.

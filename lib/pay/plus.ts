@@ -263,7 +263,7 @@ async function startFromCheckout(
     .set({ settledAt: new Date() })
     .where(and(eq(payCheckouts.id, checkout.id), isNull(payCheckouts.settledAt)))
     .returning({ id: payCheckouts.id });
-  if (claimed.length) await countPlans("paid");
+  if (claimed.length) await countPlans("paid", checkout.planId);
   return started;
 }
 

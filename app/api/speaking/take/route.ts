@@ -8,6 +8,7 @@ import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/
 import { mayRewrite, spokenVarieties } from "@/lib/domain/speaking/varieties";
 import { courseData } from "@/lib/course/data";
 import { routeCourse } from "@/lib/course/route";
+import { noteActivity } from "@/lib/domain/metrics/activity";
 import { packOf } from "@/lib/variety/active";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
   // The plan's franc meter (`spend/gate.ts`): a judgement on a billed model is held first, and at a spent meter the
   // take is judged on the free route, which every free learner's take is.
   const who: Who = { actorId: accountId, tier, ownKey, byok: take.byok, guestId: teaser?.ok ? teaser.guestId : null };
+  noteActivity(accountId, "speaking", course.id);
   const judge = () => metered(who, "speaking", (served, own) =>
     judgeTake({ ...take, byok: own }, {
       pack,

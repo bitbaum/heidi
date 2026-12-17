@@ -1,18 +1,20 @@
-import { run } from "../db/run.ts";
-import { countUsage } from "../domain/usage/count.ts";
+import { countFunnel } from "../domain/metrics/funnel.ts";
+import { ACTIVE_COURSE } from "../course/registry.ts";
+import { tierOfPlan } from "./tier.ts";
 
 /**
- * The two counts on the plans page's path that only the server can see: a
- * checkout was started and a pass was paid. The other two (the page was shown,
- * a sign-up was started from it) come from the browser through `/api/usage`.
+ * The two funnel steps of the plans page's path that only the server can
+ * see (`domain/metrics/funnel.ts`): a checkout was started (`checkout_start`)
+ * and a pass was paid (`paid`). The audience is the pass being bought and
+ * the course is the one a checkout sells (`store.ts`), so checkouts and
+ * payments of one pass divide. The browser's steps (the page shown, a
+ * sign-up form shown) come through `/api/funnel`.
  *
- * A total in `usage_counts`, no account and no address. A count that could
- * not be written is one short and must never fail a payment.
+ * A count, no account and no address. One that could not be written is one
+ * short and must never fail a payment (`countFunnel` never throws).
  */
-export async function countPlans(step: "checkout" | "paid", write: (key: string, now: Date) => Promise<void> = (key, now) => countUsage(run, key, now)): Promise<void> {
-  try {
-    await write(`go:plans:${step}`, new Date());
-  } catch {
-    // one short
-  }
+const FUNNEL_STEP = { checkout: "checkout_start", paid: "paid" } as const;
+
+export async function countPlans(step: "checkout" | "paid", planId: string, count: typeof countFunnel = countFunnel): Promise<void> {
+  await count(FUNNEL_STEP[step], ACTIVE_COURSE.id, tierOfPlan(planId)).catch(() => undefined);
 }

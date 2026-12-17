@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     gift: readWishes(body),
   });
   if (!started.ok) return Response.json({ error: started.error, message: started.message }, { status: started.status });
-  await countPlans("checkout");
+  await countPlans("checkout", body.plan);
   const { id, invoice, payUrl } = started.checkout;
   return Response.json({ id, ...(!invoice && payUrl ? { redirect: payUrl } : {}) }, { status: 201 });
 }

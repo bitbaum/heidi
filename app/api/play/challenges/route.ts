@@ -7,6 +7,7 @@ import { createChallenge } from "../../../../lib/domain/play/service.ts";
 import { parseSubject } from "../../../../lib/domain/play/subject.ts";
 import { isFormat } from "../../../../lib/domain/play/listening.ts";
 import { signedInActor } from "../../../../lib/domain/play/who.ts";
+import { noteActivity } from "../../../../lib/domain/metrics/activity.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,10 @@ export async function POST(request: Request) {
   if (!subject) return Response.json({ error: "unknown-subject" }, { status: 400 });
   try {
     const format = body?.format;
-    const made = await createChallenge(run, data, subject, Date.now(), isFormat(format) ? format : "read", await signedInActor(request));
+    const maker = await signedInActor(request);
+    const made = await createChallenge(run, data, subject, Date.now(), isFormat(format) ? format : "read", maker);
     if (!made) return Response.json({ error: "too-few" }, { status: 422 });
+    noteActivity(maker, "play", data.course.id);
     return Response.json(made);
   } catch (error) {
     console.error("[play/challenges] could not be made", error instanceof Error ? error.name : "unknown");
