@@ -1,5 +1,14 @@
 import { caps } from "../config/caps.ts";
-import { cardConfig, paymentsConfig, priceNames, stripeKeyMode, subscriptionConfig, subscriptionPlans, SUBSCRIPTION_TIERS } from "../config/payments.ts";
+import {
+  cardConfig,
+  paymentsConfig,
+  priceNames,
+  stripeKeyMode,
+  subscriptionConfig,
+  subscriptionPlans,
+  SUBSCRIPTION_PRICE_DEFAULTS,
+  SUBSCRIPTION_TIERS,
+} from "../config/payments.ts";
 import { WEBHOOK_EVENTS } from "./stripe-setup.ts";
 import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
@@ -100,8 +109,9 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
             const n = priceNames(tier);
             const name = tier === "max" ? "Max" : "Plus";
             return [
-              { name: n.month, set: has(env, n.month), optional: tier === "max", note: `${name}: the monthly price in francs, e.g. 15 or 15.50.` },
-              { name: n.year, set: has(env, n.year), optional: true, note: `${name}: the yearly price in francs. The page computes the saving against twelve months.` },
+              // Unset, the owner's default of 2026-12-06 is sold (`SUBSCRIPTION_PRICE_DEFAULTS`): the line says which, rather than «not set» beside a price on sale.
+              { name: n.month, set: has(env, n.month), optional: true, note: `${name}: the monthly price in francs, e.g. 15 or 15.50. Unset: CHF ${SUBSCRIPTION_PRICE_DEFAULTS[tier].month}.` },
+              { name: n.year, set: has(env, n.year), optional: true, note: `${name}: the yearly price in francs. The page computes the saving against twelve months. Unset: CHF ${SUBSCRIPTION_PRICE_DEFAULTS[tier].year}.` },
               { name: n.intro, set: has(env, n.intro), optional: true, note: `${name}: the monthly price during the intro; lower than the monthly price. Needs ${n.introMonths}.` },
               { name: n.introMonths, set: has(env, n.introMonths), optional: true, note: `${name}: how many months the intro lasts, 1 to 12.` },
             ];
@@ -117,11 +127,15 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
       {
         id: "card",
         title: "Francs, one-time pass: card, TWINT, wallets (Stripe)",
-        on: database && card !== null,
-        summary: card
-          ? `On. ${card.plans.map((p) => `${p.days} days for CHF ${(p.price.amount / 100).toFixed(2)}`).join(", ")}.`
-          : "Off until a Stripe key and at least one franc price are set.",
+        // The master switch gates this rail too (`paymentsState`): «On» while it is off told the owner a pass was on sale that was not.
+        on: database && card !== null && selling,
+        summary: !card
+          ? "Off until a Stripe key and at least one franc price are set."
+          : selling
+            ? `On. ${card.plans.map((p) => `${p.days} days for CHF ${(p.price.amount / 100).toFixed(2)}`).join(", ")}.`
+            : "Off: prices and key are set, but HEIDI_SALES_ENABLED is not on, so no checkout is opened.",
         checks: [
+          { name: "HEIDI_SALES_ENABLED=1", set: selling, note: "The master switch, the same as for every rail. «Zahlungen» → Verkauf." },
           { name: "STRIPE_SECRET_KEY", set: has(env, "STRIPE_SECRET_KEY"), note: "Secret or restricted key; it may write and read Checkout Sessions." },
           { name: "HEIDI_PASS_30_CHF", set: has(env, "HEIDI_PASS_30_CHF"), note: "Price of 30 days in francs, e.g. 12 or 12.50." },
           { name: "HEIDI_PASS_365_CHF", set: has(env, "HEIDI_PASS_365_CHF"), optional: true, note: "Price of 365 days in francs." },
@@ -217,7 +231,7 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
         on: serverVoiceConfigured(env),
         summary: serverVoiceConfigured(env)
           ? "On. Devices without a voice of their own are read to by the server, inside the paid caps."
-          : "Off: read-aloud uses the browser's own voice, and nothing is billed.",
+          : "Off: course lines are read by the synthetic voice recorded for the course (public/audio) where there is a file, else by the browser's own voice, and nothing is billed. Plus and Max are promised server-voice minutes on /plans that this rail gives; while it is off they get none.",
         checks: [
           { name: "GEMINI_API_KEY", set: has(env, "GEMINI_API_KEY"), note: "Pays for every server-read line: it bills per call." },
           { name: "AI_PAID_DISABLED=0", set: env.AI_PAID_DISABLED?.trim() === "0", note: "The fleet's kill switch for paid calls, off." },

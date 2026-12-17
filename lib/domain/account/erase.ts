@@ -42,6 +42,7 @@ import {
   rateLimits,
   spendLedger,
   aiUsage,
+  activityDays,
   usageMeter,
   roundAttendance,
   speakingTopics,
@@ -73,6 +74,7 @@ export const ERASED = {
   usage_meter: "deleted: what they had used of a pass period goes with the pass",
   spend_ledger: "deleted: what their plan's model calls cost, an amount and a time, goes with the pass",
   ai_usage: "deleted: what their use of each AI feature cost, a day at a time (the totals lose it)",
+  activity_days: "deleted: which days they used Heidi and where (the active-people counts lose them)",
   cost_entries: "kept: the company's costs and cash stay in its books, no longer attributed to whoever entered them",
   metric_shares: "kept: the keys outside readers hold keep working until revoked, no longer attributed to whoever made them",
   portal_deadlines: "kept: the company's deadlines stay, no longer attributed to whoever entered them",
@@ -218,6 +220,7 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.delete(usageMeter).where(eq(usageMeter.actorId, actorId));
     await tx.delete(spendLedger).where(eq(spendLedger.actorId, actorId));
     await tx.delete(aiUsage).where(eq(aiUsage.actorId, actorId));
+    await tx.delete(activityDays).where(eq(activityDays.actorId, actorId));
     await tx.delete(payCheckouts).where(eq(payCheckouts.actorId, actorId));
     await tx.delete(paySubscriptions).where(eq(paySubscriptions.actorId, actorId));
     // A redeemed code stays redeemed (deleting the row would make it look

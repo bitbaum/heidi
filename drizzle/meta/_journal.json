@@ -484,6 +484,13 @@
       "when": 1797492694473,
       "tag": "0078_ai_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797521050308,
+      "tag": "0079_product_metrics",
+      "breakpoints": true
     }
   ]
 }

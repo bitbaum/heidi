@@ -26,13 +26,18 @@ test("a rail is on exactly when what it needs is set, and says what is missing o
   assert.equal(off?.on, false);
   assert.deepEqual(
     off?.checks.filter((c) => !c.set && !c.optional).map((c) => c.name),
-    ["STRIPE_SECRET_KEY", "HEIDI_PASS_30_CHF"],
+    ["HEIDI_SALES_ENABLED=1", "STRIPE_SECRET_KEY", "HEIDI_PASS_30_CHF"],
   );
   // The provider's own steps are always written out, with the address to paste.
   assert.ok(off?.steps.some((s) => s.includes("/api/pay/webhook/stripe") && s.includes("checkout.session.completed")));
   assert.ok(off?.steps.some((s) => s.includes("TWINT")));
 
-  const on = card(ENV);
+  // Key and price without the master switch sell nothing (`paymentsState`), and the checklist says so.
+  const unsold = card(ENV);
+  assert.equal(unsold?.on, false);
+  assert.match(unsold?.summary ?? "", /HEIDI_SALES_ENABLED/);
+
+  const on = card({ ...ENV, HEIDI_SALES_ENABLED: "1" });
   assert.equal(on?.summary, "On. 30 days for CHF 12.00.");
   assert.equal(on?.checks.find((c) => c.name === "STRIPE_SECRET_KEY")?.set, true);
 });

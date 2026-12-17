@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COMPARE_ROWS, compareRows, yearSaving, type Deployment } from "./plan-compare.ts";
 
-const OFF: Deployment = { plusModel: false, maxModel: false, recordings: false, freeDictationDaily: 10, stammtischFactor: 3 };
+const OFF: Deployment = { plusModel: false, maxModel: false, recordings: false, serverVoice: true, freeDictationDaily: 10, stammtischFactor: 3 };
 const row = (rows: ReturnType<typeof compareRows>, id: (typeof COMPARE_ROWS)[number]) => rows.find((r) => r.id === id)!.cells;
 
 test("every number in the table is read from the caps: 100 / 300 / 900 questions, 20 and 60 minutes, a weekly review on Max", () => {
@@ -11,6 +11,8 @@ test("every number in the table is read from the caps: 100 / 300 / 900 questions
   assert.deepEqual(rows.map((r) => r.id), [...COMPARE_ROWS]);
   assert.deepEqual(row(rows, "questions"), { free: { kind: "perDay", n: 100 }, plus: { kind: "perDay", n: 300 }, max: { kind: "perDay", n: 900 } });
   assert.deepEqual(row(rows, "voice"), { free: { kind: "browserVoice" }, plus: { kind: "minutes", n: 20 }, max: { kind: "minutes", n: 60 } });
+  // With the paid server voice switched off (the owner's no-spend rule), its minutes are promised, not there.
+  assert.deepEqual(row(compareRows({}, { ...OFF, serverVoice: false }), "voice"), { free: { kind: "browserVoice" }, plus: { kind: "soon" }, max: { kind: "soon" } });
   // Plus never gets fewer dictations in 30 days than Free does (10 a day): 300, not 200 (`caps.ts`).
   assert.deepEqual(row(rows, "dictation"), { free: { kind: "perDay", n: 10 }, plus: { kind: "perBlock", n: 300 }, max: { kind: "perBlock", n: 600 } });
   assert.deepEqual(row(rows, "review"), { free: { kind: "everyDays", days: 30 }, plus: { kind: "everyDays", days: 30 }, max: { kind: "everyDays", days: 7 } });

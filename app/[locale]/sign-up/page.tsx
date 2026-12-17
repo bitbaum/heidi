@@ -14,6 +14,7 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { HeidiSignUp } from "../_components/auth/auth-screens";
 import { pageMetadata } from "@/lib/config/seo";
 import { SyncInformed } from "../_components/profile/sync-informed";
+import { FunnelView } from "../_components/shared/funnel-view";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -41,6 +42,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   const gains = allowance ? [allowanceWords(dict.auth, locale, allowance).gain, ...dict.auth.gains] : dict.auth.gains;
   return (
     <Shell>
+      <FunnelView step="signup_view" />
       <PageHeader title={labels.createAccount} lead={methods.signin ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody} />
       {/* WHY, BEFORE HOW. The lead says what an account costs (an address,
           nothing else); this says what it is for, each line a thing the

@@ -24,6 +24,7 @@ import type { Order } from "@/lib/domain/practice/order";
 import type { Goal } from "@/lib/domain/practice/sitting";
 import { harderAhead, nailNext, pickNail } from "@/lib/domain/practice/nail";
 import { count } from "@/lib/browser/count";
+import { funnelStep } from "@/lib/browser/funnel";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
 import { tailorToKnown } from "@/lib/domain/practice/known";
@@ -369,6 +370,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       if (session.length > 0 && !ended.current) {
         ended.current = true;
         count(`sit:end:${scopeWord}`);
+        // The visit got as far as a finished round (`metrics/funnel.ts`): once per tab session.
+        funnelStep("first_round");
       }
       return;
     }

@@ -7,7 +7,9 @@ import { after } from "next/server";
 import { challengeBoard, challengePlayers, submitChallenge } from "../../../../../lib/domain/play/service.ts";
 import { tellCreator } from "../../../../../lib/domain/play/notify.ts";
 import { sendPush } from "../../../../../lib/push/send.ts";
-import { signedInName } from "../../../../../lib/domain/play/who.ts";
+import { signedInActor, signedInName } from "../../../../../lib/domain/play/who.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { noteActivity } from "../../../../../lib/domain/metrics/activity.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +59,8 @@ export async function POST(request: Request, context: Context) {
     const outcome = await submitChallenge(run, id, { nickname, picks: body?.picks, ms: body?.ms, ranked: body?.ranked, creatorSecret: body?.creatorSecret }, Date.now());
     if (outcome.ok) {
       const played = outcome.played;
+      // A signed-in player's day of play (`metrics/activity.ts`); someone playing under a nickname has no row.
+      noteActivity(await signedInActor(request), "play", routeCourse(request).id);
       after(() => tellCreator(run, played, sendPush, Date.now()));
       return Response.json({ entry: outcome.entry, result: outcome.result, board: outcome.board, rival: outcome.rival });
     }

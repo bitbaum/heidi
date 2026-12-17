@@ -183,6 +183,7 @@ describe("every stored record type names its course", () => {
     "heidi.prepare.v1": "events a person is preparing for, in their own words: about their week, not a course",
     "heidi.progress.streak.v1": "days practised, whichever course it was",
     "heidi.sync.v1": "this device's sync switch and id",
+    "heidi.funnel.v1": "which funnel steps this tab already sent; the server reads the course from the request",
     "heidi.byok.v1": "the learner's own model key",
     "heidi.theme.v1": "light or dark",
     "heidi.practice.move-on.v1": "whether a right answer moves on by itself: how this person likes to read, in any course",
@@ -349,7 +350,9 @@ describe("every stored record type names its course", () => {
     // course (`lib/course/readiness.ts`), so the line it names is only one course's with the course beside it.
     "line_reviews", "line_recordings",
     // A public phrase page is a phrase of one course (`domain/share/store.ts`).
-    "shared_phrases"];
+    "shared_phrases",
+    // A day a person was active, and how far visitors got, are each counted in the course they were in (`domain/metrics/`).
+    "activity_days", "funnel_counts"];
   /** Tables that are about a person, a group, a conversation or the site. */
   const NOT_COURSE_TABLES = [
     "study_groups", "group_members", "group_messages", "group_challenges", "conversations", "conversation_messages",
@@ -361,6 +364,8 @@ describe("every stored record type names its course", () => {
     "guest_usage",
     // What AI work a person or guest used, per day and feature, whatever the course (`domain/spend/usage.ts`).
     "ai_usage",
+    // Which model served a feature's calls, per day (`domain/metrics/model-days.ts`): a chain is the same on every course.
+    "ai_model_days",
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",

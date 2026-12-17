@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { UsageEvent } from "@bitbaum/ai-kit";
 import type { AiFeature, CeilingBasis } from "../../config/ai-allowances.ts";
 import type { Run } from "../../db/run.ts";
+import { FRESH_WALK, recordModelDays, walkStep, type ModelTally, type WalkState } from "../metrics/model-days.ts";
 import { costMicro, microOf, rateOf } from "./price.ts";
 import { listenToUsage } from "./sink.ts";
 
@@ -134,7 +135,8 @@ export async function appUsageStore(): Promise<UsageStore> {
   return postgresUsageStore(run);
 }
 
-export type UsageDeps = { store?: UsageStore; now?: Date; env?: Env };
+/** `modelRun`: where the models that served are written (`metrics/model-days.ts`); the app's database by default. */
+export type UsageDeps = { store?: UsageStore; now?: Date; env?: Env; modelRun?: Run };
 
 /** Add one cost to the store, never throwing. */
 export async function recordUsage(actor: Actor | null, feature: AiFeature, cost: Partial<UsageCost>, deps: UsageDeps = {}): Promise<void> {
@@ -150,10 +152,43 @@ export async function recordUsage(actor: Actor | null, feature: AiFeature, cost:
 type Open = { cost: UsageCost; env: Env };
 const scope = new AsyncLocalStorage<Open>();
 
+/**
+ * WHICH MODELS SERVED THIS USE (`metrics/model-days.ts`). A scope of its own,
+ * opened by EVERY recorded use, the innermost one counting: a use with
+ * nobody to bill (no actor, or nested in another) still has models, and
+ * the innermost feature is the most precise. A use without its own actor
+ * takes the tier of the one around it.
+ */
+type Models = { feature: string; tier: string; tally: ModelTally; walk: WalkState };
+const models = new AsyncLocalStorage<Models>();
+
+/**
+ * Calls made outside any recorded use (an owner's tool, a check run by
+ * hand): counted under ai-kit's own feature tag, tier unknown, one write per
+ * served call. Their walks share one state, so two of them at once can
+ * blur which one fell back; they are few, and every learner-facing feature
+ * is inside a use.
+ */
+let looseWalk: WalkState = FRESH_WALK;
+
 function countInto(open: Open, event: Pick<UsageEvent, "provider" | "model" | "paid" | "byok" | "inputTokens" | "outputTokens">) {
   const { billed, list } = priceCall(event, open.env);
   const c = open.cost;
   open.cost = { ...c, calls: c.calls + 1, input: c.input + (event.inputTokens ?? 0), output: c.output + (event.outputTokens ?? 0), billed: c.billed + billed, list: c.list + list };
+}
+
+/** What the one listener does with each link ai-kit reports. */
+function hear(event: Pick<UsageEvent, "outcome" | "feature" | "provider" | "model" | "paid" | "byok" | "inputTokens" | "outputTokens">): void {
+  const open = scope.getStore();
+  if (open && event.outcome === "served") countInto(open, event);
+  const counting = models.getStore();
+  if (counting) {
+    counting.walk = walkStep(counting.walk, counting.tally, event);
+    return;
+  }
+  const tally: ModelTally = new Map();
+  looseWalk = walkStep(looseWalk, tally, event);
+  void recordModelDays(dayOf(new Date()), event.feature ?? "other", "unknown", tally);
 }
 
 /**
@@ -166,6 +201,8 @@ function countInto(open: Open, event: Pick<UsageEvent, "provider" | "model" | "p
  * The USE is counted only when the work brought something (`used`, by
  * default anything that did not throw), so a guest whose one text failed
  * still has it.
+ *
+ * Which models served is written for every use, actor or not (`Models`).
  */
 export async function recordingUsage<T>(
   actor: Actor | null,
@@ -173,20 +210,28 @@ export async function recordingUsage<T>(
   work: () => Promise<T>,
   deps: UsageDeps & { used?: (result: T) => boolean } = {},
 ): Promise<T> {
-  if (!actor || scope.getStore()) return work();
-  listenToUsage("heidi.usage.sink", (event) => {
-    const open = scope.getStore();
-    if (open && event.outcome === "served") countInto(open, event);
-  });
-  const open: Open = { cost: { ...ZERO }, env: deps.env ?? process.env };
-  let uses = 0;
+  listenToUsage("heidi.usage.sink", hear);
+  const counting: Models = { feature, tier: actor?.tier ?? models.getStore()?.tier ?? "unknown", tally: new Map(), walk: FRESH_WALK };
+  const counted = () => models.run(counting, work);
   try {
-    const result = await scope.run(open, work);
-    uses = (deps.used ?? (() => true))(result) ? 1 : 0;
-    return result;
+    if (!actor || scope.getStore()) return await counted();
+    const open: Open = { cost: { ...ZERO }, env: deps.env ?? process.env };
+    let uses = 0;
+    try {
+      const result = await scope.run(open, counted);
+      uses = (deps.used ?? (() => true))(result) ? 1 : 0;
+      return result;
+    } finally {
+      await recordUsage(actor, feature, { ...open.cost, uses }, deps);
+    }
   } finally {
-    await recordUsage(actor, feature, { ...open.cost, uses }, deps);
+    await recordModelDays(dayOf(deps.now ?? new Date()), feature, counting.tier, counting.tally, { run: deps.modelRun });
   }
+}
+
+/** For a test: report one link as ai-kit's sink does (cost and model both). */
+export function reportLinkForTest(event: Pick<UsageEvent, "outcome" | "feature" | "provider" | "model" | "paid" | "byok" | "inputTokens" | "outputTokens">): void {
+  hear(event);
 }
 
 /** For a test: count a call into the open scope, as the sink does. */

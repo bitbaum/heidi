@@ -79,6 +79,8 @@ export type Deployment = {
   maxModel: boolean;
   /** Recordings by native speakers exist (`NATIVE_RECORDINGS_EXIST`). */
   recordings: boolean;
+  /** The paid server voice is switched on (`serverVoiceConfigured`); off, its minutes are «soon». */
+  serverVoice: boolean;
   /** The free dictation count a day (`caps().freeDictationDaily`). */
   freeDictationDaily: number;
   /** How many times the free Stammtisch allowance a paid tier gets (`rules.unlock.paidFactor`). */
@@ -96,7 +98,7 @@ export function compareRows(env: Env, on: Deployment): CompareRow[] {
   const max = capsFor("max", env);
   const daily = (n: number): Cell => (n > 0 ? { kind: "perDay", n } : { kind: "uncounted" });
   const block = (n: number | null): Cell => (n ? { kind: "perBlock", n } : NO);
-  const voice = (seconds: number): Cell => (seconds >= 60 ? { kind: "minutes", n: Math.floor(seconds / 60) } : { kind: "browserVoice" });
+  const voice = (seconds: number): Cell => (seconds < 60 ? { kind: "browserVoice" } : on.serverVoice ? { kind: "minutes", n: Math.floor(seconds / 60) } : SOON);
   const paidTalk: Cell = on.stammtischFactor > 1 ? { kind: "times", factor: on.stammtischFactor } : { kind: "dailyAllowance" };
   const everyday: Cell = on.plusModel ? YES : SOON;
   return [

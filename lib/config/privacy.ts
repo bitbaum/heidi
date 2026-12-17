@@ -513,6 +513,40 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Signed in only: that the account used Heidi on a day, and where
+    // (`lib/domain/metrics/activity.ts`): practice, reading, speaking, chat,
+    // play, the Stammtisch. A day, a surface and the course; no content, no
+    // time, no address. For how many people are active, across every part of
+    // Heidi rather than the chat alone. Deleted with the account, and after
+    // 400 days (a year and a month, so a month compares with the same month
+    // a year before) whatever happens.
+    id: "activityDays",
+    place: "server",
+    where: "activity_days",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    // How many visitors reached each step from a first look to a payment
+    // (`lib/domain/metrics/funnel.ts`): a day, a step from a closed list, the
+    // course, guest or which pass, and a count. No account, no visitor id,
+    // no address: nothing to erase with an account.
+    id: "funnelCounts",
+    place: "server",
+    where: "funnel_counts · /api/funnel",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
+    // Which funnel steps this tab has already sent (`lib/browser/funnel.ts`),
+    // so a reload is not counted twice. Gone when the tab closes.
+    id: "funnelSent",
+    place: "device",
+    where: "sessionStorage · heidi.funnel.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // Only when somebody presses Share on a phrase and confirms the preview
     // (`lib/domain/share/`, off unless HEIDI_SHARE_PAGES=1): a public page.
     id: "sharedPhrases",

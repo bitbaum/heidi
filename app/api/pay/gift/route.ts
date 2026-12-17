@@ -7,6 +7,7 @@ import { billingCountryOf, billingRefusal } from "../../../../lib/pay/billing-co
 import { gifts, readWishes } from "../../../../lib/pay/gifts.ts";
 import { countPlans } from "../../../../lib/pay/plans-count.ts";
 import { paymentsState, startCheckout } from "../../../../lib/pay/service.ts";
+import { payEnv } from "../../../../lib/pay/settings.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,8 @@ const FEATURE = { name: "Gifts", toDo: "to give Heidi to somebody" };
 export async function POST(request: Request) {
   const who = await requireActor(FEATURE);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
-  if (paymentsState().state === "off") return Response.json({ error: "off" }, { status: 503 });
+  const env = await payEnv();
+  if (paymentsState(env).state === "off") return Response.json({ error: "off" }, { status: 503 });
 
   const allowed = await allow(payCheckout, request, "pay");
   if (!allowed.allowed) return tooMany(allowed);
@@ -42,6 +44,7 @@ export async function POST(request: Request) {
   const words = getDictionary(locale);
 
   const started = await startCheckout(who.actorId, body.plan, {
+    env,
     rail: body.rail ?? "card",
     locale,
     // The line on Stripe's page, in the buyer's language: "Heidi Pass as a gift · 30 days".
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
     gift: readWishes(body),
   });
   if (!started.ok) return Response.json({ error: started.error, message: started.message }, { status: started.status });
-  await countPlans("checkout");
+  await countPlans("checkout", body.plan);
   const { id, invoice, payUrl } = started.checkout;
   return Response.json({ id, ...(!invoice && payUrl ? { redirect: payUrl } : {}) }, { status: 201 });
 }

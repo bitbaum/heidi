@@ -1,7 +1,8 @@
 import { applySettlement, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
 import { OrangeCatError, orangeCatProvider } from "@bitbaum/paykit/orangecat";
 import { cardConfig, isSubscriptionPlan, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
-import { plusCheckoutState } from "./plus.ts";
+import { overlapFor, plusCheckoutState } from "./plus.ts";
+import { payEnv } from "./settings.ts";
 import { holderOf, type Holder, type Tier } from "./tier.ts";
 import { salesEnabled } from "../config/sales.ts";
 import { SITE_URL } from "../config/site.ts";
@@ -78,7 +79,15 @@ export function cardProviderFor(config: CardConfig, opts: { locale?: string; pro
  */
 export type PaymentsState = { state: "off" } | { state: "on"; rails: RailOffer[]; config: PaymentsConfig | null; card: CardConfig | null };
 
-export function paymentsState(env: Record<string, string | undefined> = process.env): PaymentsState {
+type Env = Record<string, string | undefined>;
+
+/**
+ * `env` is the owner's settings over the environment (`payEnv`), as /plans
+ * reads them: the master switch and the Stripe key can be set in «Zahlungen»
+ * alone, and a route that read `process.env` instead sold while the page
+ * said «coming soon», or refused while the page offered a button.
+ */
+export function paymentsState(env: Env = process.env): PaymentsState {
   // The master switch (`lib/config/sales.ts`) comes first: off beats a price.
   if (!dbConfigured() || !salesEnabled(env)) return { state: "off" };
   const config = paymentsConfig(env);
@@ -91,14 +100,14 @@ export function paymentsState(env: Record<string, string | undefined> = process.
 }
 
 /** The plans a stored checkout's provider sells, for settling it. Empty when that rail has been switched off since. */
-function plansOf(provider: string): Plan[] {
-  if (provider === STRIPE_PROVIDER_ID) return cardConfig()?.plans ?? [];
-  return paymentsConfig()?.plans ?? [];
+function plansOf(provider: string, env: Env): Plan[] {
+  if (provider === STRIPE_PROVIDER_ID) return cardConfig(env)?.plans ?? [];
+  return paymentsConfig(env)?.plans ?? [];
 }
 
 export type StartResult =
   | { ok: true; checkout: CheckoutRow }
-  | { ok: false; status: 400 | 502 | 503; error: "off" | "unknown-plan" | "provider"; message?: string };
+  | { ok: false; status: 400 | 409 | 502 | 503; error: "off" | "unknown-plan" | "overlap" | "provider"; message?: string };
 
 /**
  * Something this person can pay for this plan on this rail: the one still
@@ -114,17 +123,33 @@ export type StartResult =
 export async function startCheckout(
   actorId: string,
   planId: string,
-  opts: { rail?: RailId; locale?: string; productName?: (plan: Plan) => string; /** A gift: a pass for somebody else (`gifts.ts`). Paying it gives the buyer nothing and mints one code. */ gift?: GiftWishes } = {},
+  opts: {
+    rail?: RailId;
+    locale?: string;
+    productName?: (plan: Plan) => string;
+    /** A gift: a pass for somebody else (`gifts.ts`). Paying it gives the buyer nothing and mints one code. */
+    gift?: GiftWishes;
+    /** The owner's settings over the environment; read here when not given. */
+    env?: Env;
+  } = {},
 ): Promise<StartResult> {
+  if (!dbConfigured()) return { ok: false, status: 503, error: "off" };
+  const env = opts.env ?? (await payEnv());
   // No invoice is made while sales are off, whatever is configured.
-  if (!dbConfigured() || !salesEnabled()) return { ok: false, status: 503, error: "off" };
+  if (!salesEnabled(env)) return { ok: false, status: 503, error: "off" };
   const rail = opts.rail ?? "bitcoin";
-  const config = rail === "bitcoin" ? paymentsConfig() : null;
-  const card = rail === "card" ? cardConfig() : null;
+  const config = rail === "bitcoin" ? paymentsConfig(env) : null;
+  const card = rail === "card" ? cardConfig(env) : null;
   const plans = config?.plans ?? card?.plans;
   if (!plans) return { ok: false, status: 503, error: "off" };
   const plan = plans.find((p) => p.id === planId);
   if (!plan) return { ok: false, status: 400, error: "unknown-plan" };
+  // A pass for oneself on top of a subscription would be paid twice for the
+  // same days, and its plan id would replace the subscription's on the
+  // entitlement row (Max read as Plus until the next renewal). The
+  // subscription is managed in Stripe's portal instead, as /api/pay/subscribe
+  // already says for a second subscription. A gift is for somebody else.
+  if (!opts.gift && (await overlapFor(actorId))?.kind === "subscription") return { ok: false, status: 409, error: "overlap" };
 
   const providerId = card ? STRIPE_PROVIDER_ID : ORANGECAT_PROVIDER;
   // A gift is always its own checkout: two gifts are two codes, and each carries its own wishes.
@@ -210,8 +235,9 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
     return { ...base, state, entitlement: state === "paid" ? await entitlementOf(actorId) : null };
   }
 
-  const card = isCard ? cardConfig() : null;
-  const config = isCard ? null : paymentsConfig();
+  const env = await payEnv();
+  const card = isCard ? cardConfig(env) : null;
+  const config = isCard ? null : paymentsConfig(env);
   const provider = card ? cardProviderFor(card) : config ? providerFor(config) : null;
   // The rail was switched off after this checkout was made: nothing can be asked.
   if (!provider) return { ...base, state: "pending", entitlement: null };
@@ -223,7 +249,7 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
     if (status.state === "paid") {
       await settle(
         { provider: row.provider, externalId: row.id, amount: null, providerRef: null, eventId: null },
-        plansOf(row.provider),
+        plansOf(row.provider, env),
         status.paidAt ? new Date(status.paidAt) : new Date(),
       );
     }
@@ -241,8 +267,12 @@ export function settle(
   paidAt: Date = new Date(),
 ): Promise<SettlementOutcome> {
   return applySettlement({ event, plans, store: entitlementStore, paidAt }).then(async (outcome) => {
-    // One more paid pass on the owner's path (`go:plans:paid`): a total, never a person.
-    if (outcome.outcome === "granted") await countPlans("paid");
+    // One more paid pass on the owner's path (`go:plans:paid`, the funnel's `paid`): a total, never a person.
+    // Counted under the plan the checkout sold, not the pass it extended (a gift leaves the buyer's own as it was).
+    if (outcome.outcome === "granted") {
+      const sold = await entitlementStore.findCheckout(event.externalId).catch(() => null);
+      await countPlans("paid", sold?.planId ?? "");
+    }
     return outcome;
   });
 }
