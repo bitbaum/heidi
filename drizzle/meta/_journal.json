@@ -470,6 +470,20 @@
       "when": 1797465665444,
       "tag": "0076_guest_usage_and_shared_phrases",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797484381350,
+      "tag": "0077_crm_segments",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797492694473,
+      "tag": "0078_ai_usage",
+      "breakpoints": true
     }
   ]
 }

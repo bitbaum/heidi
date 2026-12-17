@@ -4,8 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AccountPanel,
+  OidcButtons,
   SignInForm,
   SignUpForm,
+  authErrorText,
   type AuthClasses,
   type AuthLabels,
 } from "@bitbaum/accountkit/auth/react";
@@ -74,35 +76,87 @@ export function HeidiSignIn(props: {
   );
 }
 
+/**
+ * The way in for somebody new, in the order a newcomer reaches for:
+ *
+ *   1. an email address and a password (the package's form, with the OIDC
+ *      buttons and Lightning taken out of it);
+ *   2. Google or GitHub, through the shared sign-in;
+ *   3. everything else (OrangeCat, a Lightning wallet) folded under one
+ *      «More ways».
+ *
+ * The package's `SignUpForm` puts OrangeCat, the shared sign-in and Lightning
+ * above the email form, and live that read «Continue with OrangeCat» first: a
+ * word that means nothing to a care assistant, with email fourth (content
+ * audit, 2026-12-17). It takes no order, so the order is composed here from
+ * its own parts (`OidcButtons`). Lightning's own screen is not exported: it is
+ * reached on the sign-in page, whose Lightning sign-in also makes an account,
+ * exactly as the sign-up form's did. Upstream wish: an `order` on
+ * `SignUpForm`, after which this goes back to one component.
+ */
 export function HeidiSignUp(props: {
   labels: AuthLabels;
   methods: SignInMethods;
   next: string;
   signUpPath: string;
+  /** The sign-in page, with `?next=` already on it: the «Sign in» link. */
   signInPath: string;
+  /** What the fold over the less common ways is called. */
+  moreWays: string;
 }) {
   // The address a code was mailed to, once the link request says there is one.
   const [codeFor, setCodeFor] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const client = useMemo(() => signUpClient(authClient, setCodeFor), []);
+  const { methods, labels } = props;
+  const emailOnly: SignInMethods = { ...methods, orangecat: false, signin: false, github: false, lightning: false };
+  const quick: SignInMethods = { ...emailOnly, signin: methods.signin, github: methods.github };
+  const others: SignInMethods = { ...emailOnly, orangecat: methods.orangecat };
+  // Where a failed OIDC round trip comes back to: the sign-in page itself, as the package sends it.
+  const errorCallbackURL = `${props.signInPath.split("?")[0]}?error=oidc&next=${encodeURIComponent(props.next)}`;
+  const onError = (e: Parameters<typeof authErrorText>[1]) => setError(authErrorText(labels, e) ?? labels.errors.generic);
+  const oidc = (which: SignInMethods) => (
+    <OidcButtons client={authClient} classes={CLASSES} labels={labels} methods={which} callbackURL={props.next} errorCallbackURL={errorCallbackURL} onError={onError} />
+  );
   return (
     <div data-chrome="account" className="flex flex-col gap-4">
       <SignUpForm
         client={client}
         classes={CLASSES}
-        labels={props.labels}
-        methods={props.methods}
+        labels={labels}
+        methods={emailOnly}
         next={props.next}
         signUpPath={props.signUpPath}
         signInLink={
           <Link prefetch={false} href={props.signInPath} className={textLink}>
-            {props.labels.signIn}
+            {labels.signIn}
           </Link>
         }
       />
       {/* After sending: the same code field as Sign in, under «we sent a link». */}
       {codeFor && (
-        <SignUpCode client={authClient} email={codeFor} labels={props.labels} classes={CLASSES} next={props.next} signInPath={props.signInPath} />
+        <SignUpCode client={authClient} email={codeFor} labels={labels} classes={CLASSES} next={props.next} signInPath={props.signInPath} />
       )}
+      {(methods.signin || methods.github) && (
+        <div className="flex flex-col gap-4" data-sign-up="quick">
+          <p className={`m-0 ${CLASSES.divider}`}>{labels.listOr}</p>
+          {oidc(quick)}
+        </div>
+      )}
+      {(methods.orangecat || methods.lightning) && (
+        <details className="group" data-sign-up="more">
+          <summary className={`${textLink} cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden`}>{props.moreWays}</summary>
+          <div className="mt-3 flex flex-col gap-4">
+            {methods.orangecat && oidc(others)}
+            {methods.lightning && (
+              <Link prefetch={false} href={props.signInPath} className={CLASSES.buttonQuiet}>
+                {labels.lightning?.withLightning}
+              </Link>
+            )}
+          </div>
+        </details>
+      )}
+      {error && <p className={`m-0 ${CLASSES.error}`} role="alert">{error}</p>}
     </div>
   );
 }

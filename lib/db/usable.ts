@@ -65,6 +65,7 @@ export const APP_TABLES = [
   "admin_events",
   "crm_accounts",
   "crm_contacts",
+  "crm_segments",
 ] as const;
 
 export type SchemaProblem = { table: string; problem: string };

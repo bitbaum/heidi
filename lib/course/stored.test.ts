@@ -359,6 +359,8 @@ describe("every stored record type names its course", () => {
     "push_subscriptions", "chat_feedback", "pay_checkouts",
     // A signed-out visitor's answers used, whichever course they asked about (`domain/chat/guest.ts`).
     "guest_usage",
+    // What AI work a person or guest used, per day and feature, whatever the course (`domain/spend/usage.ts`).
+    "ai_usage",
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",
@@ -398,7 +400,7 @@ describe("every stored record type names its course", () => {
     // The owner's outreach log (`growth/`): about an organisation the product writes to, not a learner's course.
     "growth_events",
     // The market (`kits/crm`): organisations the product sells to and the people there, not a learner's course.
-    "crm_accounts", "crm_contacts",
+    "crm_accounts", "crm_contacts", "crm_segments",
     // An address that asked to be told when passes are on sale: about a person, not a course.
     "pass_interest",
     // Who played a challenge or a room, and their answers: the challenge or room names the course.

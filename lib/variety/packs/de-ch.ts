@@ -2,6 +2,8 @@ import type { VarietyPack } from "../pack.ts";
 import { ZURICH_GERMAN } from "./gsw-zh.ts";
 import { CONVENTION_RULES, DE_CH_WRITTEN } from "./de-ch-conventions.ts";
 import { DE_CH_VOCABULARY } from "./de-ch-vocabulary.ts";
+import { DE_CH_FIELD_DECOYS, DE_CH_SEMANTIC_FIELDS } from "./de-ch-semantic.ts";
+import { ENGLISH_GLOSS } from "./english-gloss.ts";
 
 /**
  * Swiss Standard German («Schweizer Hochdeutsch») as a course of its own:
@@ -10,9 +12,10 @@ import { DE_CH_VOCABULARY } from "./de-ch-vocabulary.ts";
  * FOR A LEARNER WITH NO GERMAN (`entry: "zero"` in the registry), who needs
  * it for work, for the authorities and for the fide test, whose written part
  * must be Swiss Standard German (speaking may be dialect: that is the Zurich
- * course, which this one is paired with). English is a gloss, so the bridge
- * declares no grammar and none of the German-bridge heuristics run
- * (`BridgeGrammar`).
+ * course, which this one is paired with). English is a gloss
+ * (`ENGLISH_GLOSS`): none of the German-bridge heuristics run, and what the
+ * engine knows of English is only what a near miss of a meaning and an odd
+ * one out among meanings need.
  *
  * WHAT IS WRITTEN FOR IT: sixteen scenes from the fide fields, A1 to B1, with
  * a level on every line (`situations/packs/de-ch-*.ts`); seven guided paths
@@ -35,8 +38,10 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
   endonym: "Schweizer Hochdeutsch",
   region: "German-speaking Switzerland",
 
-  // English to explain meanings, nothing more: no grammar of it is assumed.
-  bridges: [{ tag: "en", name: "English", relation: "gloss" }],
+  // English to explain meanings, as the other courses from zero: the near
+  // misses of a line's meaning («on Tuesday» against «on Thursday») are what
+  // its heard lines are asked with, in a run, a reading text and by ear.
+  bridges: [ENGLISH_GLOSS],
 
   learner: {
     who: "An adult who has no German yet and needs Swiss Standard German at work and in daily life in German-speaking Switzerland.",
@@ -68,12 +73,16 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
 
   vocabularyGroups: ["greetings", "function", "verbs", "everyday"],
   vocabulary: DE_CH_VOCABULARY,
+  semanticFields: DE_CH_SEMANTIC_FIELDS,
+  fieldDecoys: DE_CH_FIELD_DECOYS,
   vocabularySources: ["duden-online"],
 
   orthography: {
     standardised: true,
     locale: "de-CH",
     convention: "Swiss Standard German spelling (no ß)",
+    // «Sie» and «du», for a register label (`situations/lines.ts`), as `subjects` above prints the persons.
+    address: { polite: "Sie", familiar: "du" },
     note: "Swiss Standard German has a standard spelling; Switzerland writes ss where Germany writes ß.",
   },
 
@@ -86,6 +95,23 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
     fillers: ZURICH_GERMAN.speech.fillers,
     grammarCode: "de-CH",
     bridgeGrammarCode: null,
+    /**
+     * The Swiss written forms a German voice misreads (`SpokenForm`). Francs
+     * and Rappen, and hours and minutes, are parted by a point
+     * (`schreibweisungen` Rz. 543 and 533); eSpeak NG's German voice read
+     * «Fr. 3.20» as «F R, drei Punkt zwanzig», «Fr. 4.–» as «vierte» and
+     * «10.02 Uhr» as «zehn Punkt null zwei Uhr». Said in the order the
+     * course's own glosses give («3 francs 20»), the zeros a written form
+     * needs left out. A phone number is said in its groups: written with
+     * spaces, a voice took «079 123» for seventy-nine thousand.
+     */
+    readAs: [
+      { written: /(?:\bFr\.|\bCHF)\s?(\d+)\.(?:–|-|00\b)/gu, said: "$1 Franken" },
+      { written: /(?:\bFr\.|\bCHF)\s?(\d+)\.0?(\d{1,2})\b/gu, said: "$1 Franken $2" },
+      { written: /\b(\d{1,2})\.00 Uhr\b/gu, said: "$1 Uhr" },
+      { written: /\b(\d{1,2})\.0?(\d{1,2}) Uhr\b/gu, said: "$1 Uhr $2" },
+      { written: /\b(0\d{2}) (\d{3}) (\d{2}) (\d{2})\b/gu, said: "$1, $2, $3, $4" },
+    ],
   },
 
   capabilities: {

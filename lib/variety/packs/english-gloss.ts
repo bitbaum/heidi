@@ -1,17 +1,20 @@
 import type { Bridge, BridgeGrammar } from "../pack.ts";
 
 /**
- * ENGLISH AS THE GLOSS BRIDGE of a course entered from zero (Swiss French,
- * Swiss Italian, Romansh): what the question engine needs to know about the
- * language the meanings are written in. Language data, so it lives with the
- * packs (`leak.test.ts`), like `near-miss-de.ts` for German.
+ * ENGLISH AS THE GLOSS BRIDGE of a course entered from zero (Swiss Standard
+ * German, Swiss French, Swiss Italian, Romansh): what the question engine
+ * needs to know about the language the meanings are written in. Language
+ * data, so it lives with the packs (`leak.test.ts`), like `near-miss-de.ts`
+ * for German.
  *
  * WHY. A course glossed in English declared a bare `{ tag: "en", relation:
  * "gloss" }`, so the engine knew no English: no near miss could be made of a
  * line's meaning («I can offer you Thursday» against «… Tuesday»), and a
  * heard line could be asked only through one of its words. Counted on
  * 2026-12-16 with the word fields in place: 25 of 188 Swiss French heard
- * lines, 15 of 156 Swiss Italian, 3 of 24 Romansh had a question.
+ * lines, 15 of 156 Swiss Italian, 3 of 24 Romansh had a question. Swiss
+ * Standard German, which had no word fields either, had 0 of 154 until both
+ * were added (66 of 154, 2026-12-17).
  *
  * WHAT A NEAR MISS IS. The line's own English with ONE thing turned: a day,
  * a number word, a word for its opposite, a modal verb. It has to read as a

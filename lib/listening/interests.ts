@@ -93,7 +93,11 @@ export type Suggestable = {
   interests: readonly Interest[];
   /** `full`: text that can be trusted line by line. `gist`: one question about the whole. */
   scope: "full" | "gist";
-  /** Swiss Standard German rather than dialect. */
+  /**
+   * Heard only in the language the learner already has, not the one they
+   * learn: Swiss Standard German for a dialect course (`course.ts`,
+   * `inTarget`). For a Swiss Standard German course it is never set.
+   */
   standard: boolean;
 };
 

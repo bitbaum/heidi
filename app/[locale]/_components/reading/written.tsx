@@ -18,6 +18,8 @@ import Link from "next/link";
 import { profileStore } from "../profile/profile-store";
 import { useByok } from "../byok/use-byok";
 import { SessionLink } from "../session/links";
+import { CapNotice } from "../teaser/cap-notice";
+import { capKindOf, type CapKind } from "@/lib/domain/spend/cap-kind";
 
 const QUIET =
   "inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-raised disabled:opacity-60";
@@ -26,7 +28,9 @@ type Result =
   | { state: "idle" }
   | { state: "writing"; kind: "interest" | "news" }
   | { state: "shown"; text: MineText }
-  | { state: "error"; message: string };
+  | { state: "error"; message: string }
+  /** A free share used up (`cap-kind.ts`): the card with the way on, not an error. */
+  | { state: "capped"; kind: CapKind };
 
 /**
  * «Zu deinen Themen» on the reading page (practice plan §6).
@@ -65,6 +69,8 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
         // At the level the learner said they follow (`hears`), in their language.
         body: JSON.stringify({ kind, interest: topic, locale, byok, level: readingLevel(profile?.hears) }),
       });
+      const cap = capKindOf(response.status, response.headers.get("x-heidi-limit"));
+      if (cap) return setResult({ state: "capped", kind: cap });
       if (response.status === 429) return setResult({ state: "error", message: t.limit });
       const body = (await response.json()) as { ok: boolean; reason?: string };
       const text = body.ok ? mineText(body, new Date().toISOString()) : null;
@@ -120,6 +126,7 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
       <div aria-live="polite" className="mt-6">
         {busy && <p className="mb-0 text-sm text-fg-muted">{t.writing}</p>}
         {result.state === "error" && <p className="mb-0 text-sm text-fg-secondary">{result.message}</p>}
+        {result.state === "capped" && <CapNotice kind={result.kind} t={t.caps} locale={locale} />}
         {result.state === "shown" && (
           <article className="rounded-control border border-border-subtle bg-surface-base p-4 sm:p-5">
             <p className="kicker mb-3 font-normal">{result.text.label}</p>

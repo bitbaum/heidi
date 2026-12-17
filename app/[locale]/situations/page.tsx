@@ -52,7 +52,7 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
     <>
       {/* The place the course is spoken in, the page's name, one line, and
           the way into the list. See `shared/scene.tsx`. */}
-      <Scene
+      <Scene size="band"
         light={photo.light}
         dark={photo.dark}
         photos={dict.photos}

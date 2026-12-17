@@ -59,7 +59,7 @@ export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "untranslated" };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated" };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -126,6 +126,8 @@ function errorFor(res: Response): SendResult {
   if (status === 429 && res.headers.get("x-heidi-limit") === "daily") return { status: "error", kind: "limit" };
   // A visitor without an account has had their answers (`chat/guest.ts`): the sign-up prompt, not an error.
   if (status === 429 && res.headers.get("x-heidi-limit") === "guest") return { status: "error", kind: "guest" };
+  // The owner's daily ceiling on the free side (`spend/teaser.ts`): until tomorrow, said so, and Retry cannot help.
+  if (status === 429 && res.headers.get("x-heidi-limit") === "paused") return { status: "error", kind: "paused" };
   // A translation came back in the wrong language twice (`translate-guard.ts`): not shown, not stored.
   if (status === 422) return { status: "error", kind: "untranslated" };
   return { status: "error", kind: status === 503 ? "unconfigured" : "failed" };

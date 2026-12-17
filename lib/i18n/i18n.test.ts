@@ -454,14 +454,19 @@ test("the home page shows one sentence as the title and a button under it", () =
   // sentence, the promise, opens the section with the chat (2026-11-28).
   assert.match(page, /lead=\{t\.sub\}/);
   assert.match(page, /\{subheadline\}/);
-  // ONE button for a new visitor, and since 2026-12-02 it is the plans page
-  // (what it costs, where an account is made). Trying the chat is the quiet
-  // link under it; the warm-up one more.
-  assert.match(page, /<Link href=\{href\(locale, "plans"\)\} className=\{SCENE_ACTION\}/);
+  // ONE button for a new visitor, and since 2026-12-17 it is the warm-up
+  // (eight lines, two minutes, no account), with what it costs under it.
+  // Talking to Heidi and pasting a message are the quiet links under that;
+  // the plans are in the header and the footer.
+  // Where the course has no warm-up ladder (`course/offers.ts`), the same
+  // button starts a practice round: never a link to an empty page.
+  assert.match(page, /href=\{offers\.warmup \? `\$\{href\(locale, "warmup"\)\}\/session` : `\$\{href\(locale, "practice"\)\}\/session`\}/);
+  assert.match(page, /className=\{SCENE_ACTION\}/);
+  assert.match(page, /\{offers\.warmup \? t\.ctaWarmup : dict\.chat\.dock\.practise\}/);
+  assert.match(page, /\{t\.trustLine\}/);
   assert.match(page, /<a href="#try"[^>]*data-hero-try>/);
   assert.equal((page.match(/className=\{SCENE_ACTION\}/g) ?? []).length, 1, "a second button on the opener: the scene has one action");
-  assert.match(page, /href=\{`\$\{href\(locale, "warmup"\)\}\/session`\}/);
-  assert.match(page, /\{dict\.warmup\.inviteTitle\}/);
+  assert.doesNotMatch(page, /href=\{href\(locale, "plans"\)\}/, "the plans page is not a door on the opener");
   // The chat's own invitation must not say "testen": «Test» is a mode of
   // practice elsewhere, and a button with that word is read as it.
   for (const locale of ["de", "gsw"] as const) {

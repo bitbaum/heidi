@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseRunScene } from "@/lib/course/data";
 import { explained, roleById } from "@/lib/domain/exchange/activity";
-import { duoOf } from "@/lib/domain/play/duo";
+import { duoOf, playableDuos } from "@/lib/domain/play/duo";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { DuoGame } from "../../_components/play/duo-game";
 
@@ -40,7 +40,7 @@ export default async function DuoPage({
   const runScene = (id: string) => courseRunScene(data, id);
   const query = await searchParams;
   const asked = Array.isArray(query.activity) ? query.activity[0] : query.activity;
-  const playable = (data.guided.activities ?? []).filter((a) => a.solo && runScene(a.solo.situation));
+  const playable = playableDuos(data);
   const activity = playable.find((a) => a.id === asked) ?? playable[0];
   const game = activity ? duoOf(activity, runScene(activity.solo!.situation), data.pack) : null;
 

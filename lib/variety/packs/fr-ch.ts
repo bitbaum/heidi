@@ -72,6 +72,8 @@ export const SWISS_FRENCH: VarietyPack = {
     convention: "French spelling (the same standard in Switzerland and France)",
     note: "French has a standard spelling, so a spelling can be wrong. Romandie writes it like France; the differences are words and numbers, not spelling.",
     polite: /(?<!\p{L})(?:vous|votre|vos)(?!\p{L})/iu,
+    // What `polite` finds, and the second person singular, for a register label.
+    address: { polite: "vous", familiar: "tu" },
   },
 
   speech: {

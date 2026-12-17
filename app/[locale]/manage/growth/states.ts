@@ -56,3 +56,37 @@ export type ReplyState =
   | { status: "error"; why: "empty" | "nobody" | "failed" | "denied" };
 
 export const REPLY_IDLE: ReplyState = { status: "idle" };
+
+// ---------------------------------------------------------------- the organisation workbench (`org/[key]`)
+
+export type WebsiteState =
+  | { status: "idle" }
+  | { status: "found"; website: string; page: string; quote: string }
+  | { status: "error"; why: "no-search" | "not-found" | "busy" | "failed" | "denied" };
+
+export type FoundPersonView = { name: string; role: string; email?: string; phone?: string; quote: string; page: string };
+
+export type PeopleState =
+  | { status: "idle" }
+  | { status: "found"; people: FoundPersonView[]; emails: string[] }
+  | { status: "error"; why: "no-website" | "unreachable" | "busy" | "failed" | "denied" };
+
+export type ScriptView = { opening: string; askFor: string; questions: string[]; objections: { they: string; you: string }[]; close: string; voicemail: string };
+
+export type ScriptState = { status: "idle" } | { status: "done"; script: ScriptView; plain: boolean } | { status: "error"; why: "failed" | "denied" };
+
+export type MailState =
+  | { status: "idle" }
+  | { status: "draft"; to: string; subject: string; body: string; template: boolean; failed?: boolean }
+  | { status: "sent"; to: string }
+  | { status: "error"; why: "failed" | "denied" };
+
+export type CallState = { status: "idle" } | { status: "logged"; at: string } | { status: "error"; why: "outcome" | "failed" | "denied" };
+
+export type TypeState =
+  | { status: "idle" }
+  | { status: "draft"; name: string; about: string; audience: string; roles: string; pain: string; promise: string; offer: string; avoid: string }
+  | { status: "saved"; id: string; name: string }
+  | { status: "error"; why: "name" | "failed" | "denied" | "exists"; name?: string; about?: string };
+
+export const ORG_IDLE = { status: "idle" } as const;

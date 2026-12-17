@@ -18,11 +18,14 @@ import { PushCard } from "../_components/channels/push-card";
 import { pageMetadata } from "@/lib/config/seo";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
+import { withGuestLimit } from "@/lib/i18n/allowance";
+import { chatAllowance } from "@/lib/domain/chat/allowance";
 import { plusStanding } from "@/lib/pay/plus";
 import { ManageSubscription } from "./subscription-section";
 import { CourseSection } from "./course-section";
-import { multiCourse, selectableCourses } from "@/lib/course/choice";
-import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { PreviewSection } from "./preview-section";
+import { pageCourseData, pageDictionary, requestAccess } from "@/lib/course/request";
+import { caller } from "@/lib/domain/admin/access";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { DifficultyControl } from "../_components/session/difficulty";
 import { PracticePreferences } from "../_components/session/preferences";
@@ -85,15 +88,17 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
    * headings, which is the same information twice and drifts the first time a
    * heading is renamed. Its key order is the page order.
    */
-  // A06/A13: only with HEIDI_MULTI_COURSE on; off (the default), the page is as it was.
-  const courses = multiCourse()
-    ? selectableCourses(true).map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name, status: c.status }))
-    : null;
+  // A06/A13: only with several courses to choose from (HEIDI_MULTI_COURSE, or
+  // this device's preview pass); otherwise the page is as it was.
+  const access = await requestAccess();
+  const courses = access.multi ? access.courses.map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name, status: c.status })) : null;
+  // The preview pass's switch, for an admin only (the route checks the role again).
+  const admin = session?.actorId ? (await caller().catch(() => null))?.role === "admin" : false;
   // The request's course: its level names for «How hard» (A06).
   const data = await pageCourseData();
   const sections = {
     language: t.languageTitle,
-    ...(courses ? { course: t.course.title } : {}),
+    ...(courses || admin ? { course: t.course.title } : {}),
     practice: t.practiceTitle,
     appearance: t.appearanceTitle,
     voice: dict.voice.settingsTitle,
@@ -159,9 +164,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         </p>
       </Section>
 
-      {courses && (
+      {(courses || admin) && (
         <Section id="course" title={t.course.title}>
-          <CourseSection t={t.course} courses={courses} />
+          <div className="flex flex-col gap-6">
+            {courses && <CourseSection t={t.course} courses={courses} />}
+            {admin && <PreviewSection on={access.pass} t={t.course.previewPass} />}
+          </div>
         </Section>
       )}
 
@@ -206,7 +214,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       </Section>
 
       <Section id="account" title={sections.account}>
-        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.accountBody}</p>
+        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{withGuestLimit(t.accountBody, dict.auth, locale, chatAllowance())}</p>
         <div className="mt-4">
           {!authEnabled ? (
             <p className="font-mono text-sm text-fg-muted">{dict.auth.unavailable}</p>

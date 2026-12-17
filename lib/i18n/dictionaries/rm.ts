@@ -16,17 +16,33 @@ import type { Dictionary } from "./de.ts";
  * explanations would be inventing, at exactly the audience least willing to
  * forgive it.
  */
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Ta plascha quai? Cuntinuescha gratuitamain.",
+  guestBody: "Quai era quai che ti pos empruvar senza conto. Cun in conto gratuit cuntinueschas ti, e tes progress vegnan cun tai.",
+  signUp: "Crear in conto gratuit",
+  signIn: "Jau hai gia in conto",
+  daily: "Quai era la part gratuita dad oz. Damaun è ella puspè qua, e cun Plus has ti dapli.",
+  plus: "Guardar Plus",
+  paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
+};
+
 export const rm: Dictionary = {
+  teaser,
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. L’emprim curs è il tudestg da Turitg; ulteriurs dialects èn planisads.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg è avert; quatter ulteriurs curs en las linguas da la Svizra èn scrits e vegnan averts uschespert che persunas che las discurran als han controllà.",
   },
 
   language: {
     notYet: "Quest text n\u2019exista anc betg per rumantsch. Ti al legias en",
     byDesign:
-      "Quest text exista mo per tudestg ed englais: el sa drizza a persunas che vivan qua. Ti al legias en",
+      "Quest text exista mo per tudestg ed englais. Ti al legias en",
   },
 
   nav: {
@@ -97,14 +113,14 @@ export const rm: Dictionary = {
       welcome: "La pagina che vesan visitaders",
       home: "La pagina da partenza",
       chat: "Tschentar en in messadi, laschar explitgar, respunder",
-      situations: "Frasas vairas dal mintgadi, da la lavur e da la tgira",
-      reading: "Texts che na maschaidan nagut",
+      situations: "Frasas veras da mintgadi",
+      reading: "Texts curts, cun dumondas",
       grammar: "Las reglas ch’ins auda, ma na enconuscha betg",
-      dialect: "Turitg, Berna, Basilea, Vallais e las autras",
-      vocabulary: "Ils pleds ch’ins auda a maisa",
+      dialect: "Il tudestg svizzer, regiun per regiun",
+      vocabulary: "Ils pleds per emprender l’emprim, diesch a la giada",
       speaking: "Dir sez, cun resuns",
       practice: "Curts exercizis cun explicaziun",
-      listen: "Podcasts, emissiuns e serias en dialect",
+      listen: "Emissiuns da tadlar, chanals da suandar",
       essays: "Fundaments ed istorgias",
       paper: "Co che Heidi è construida, en detagl",
       roadmap: "Tge che vegn sco proxim",
@@ -148,12 +164,12 @@ export const rm: Dictionary = {
       "Il tudestg svizzer n'è betg ina lingua, mabain ina famiglia. Perquai instruescha in curs da Heidi exact in dialect e na l'maschaida mai cun in auter: ina controlla tegna davent furmas d'autras regiuns — betg perquai ch'ellas fissan falladas, mabain perquai ch'ellas tutgan tar in auter curs. L'emprim curs è il tudestg da Turitg. Ulteriurs dialects èn planisads, mintgin cun sias atgnas frasas e sia atgna controlla.",
     dialectPlanned: "Planisà",
     dialectOthers: "Auters idioms",
-    correspondencesTitle: "Ina dozena da reglas avran tschientinas da pleds",
-    eyebrow: "Tudestg svizzer · per tuts che san gia tudestg",
+    correspondencesTitle: "Reglas da tun per tadlar",
+    eyebrow: "{Variety} · per tuts che san gia tudestg",
     ctaSituations: "Scuvra las situaziuns",
     ctaTry: "Encollescha in messadi e chapescha el",
-    ctaPlans: "Guarda ils plans",
-    trustLine: "Gratuit, senza conto — mintga lingia controllada tenor las furmas da ses dialect.",
+    ctaWarmup: "Scuvra quant che ti chapeschas gia — 2 minutas, gratuit",
+    trustLine: "Gratuit per cumenzar. Il test senza conto.",
     dialectLead: "In dialect per curs, mai maschadà — e Heidi enconuscha gia oz danunder ch’in messadi vegn.",
     orgTitle: "Per chasas da tgira, ospitals e patrunas",
     orgCta: "Per organisaziuns",
@@ -168,7 +184,7 @@ export const rm: Dictionary = {
       scenesBody: "La surdada, la runda da medicaments, las dolurs, la visita, ils parents al telefon, la malpasch la saira: quai che vegn propi ditg là.",
       team: "Ina gruppa per tes team",
       teamBody: "Ti tschernas las situaziuns. Mintga persuna s'exercitescha sin ses agen telefonin e survegn per mintga situaziun in certificat che mintgin po controllar cun ina colliaziun.",
-      review: "Tias persunas controlleschan",
+      review: "En in pilot controlleschan tias persunas",
       reviewBody: "Tgi che discurra en tes team tudestg da Turitg controllescha las frasas, in tip per frasa. Quai ch'è fallà curregin nus.",
     },
     trust: {
@@ -178,9 +194,9 @@ export const rm: Dictionary = {
       checkBody: "Ina glista fixa da reglas, betg in model da lingua, legia mintga lingia da Turitg avant che ti la vesas. Pleds dal tudestg da standard e furmas d'auters dialects vegnan scuverts e remplazzads, nua che la regla è clera.",
       caught: "Scuvert en il chat e remplazzà",
       checkCta: "Co che la controlla funcziuna",
-      nativeTitle: "Persunas da qua controlleschan",
-      nativeBody: "Tgi che discurra tudestg da Turitg po controllar mintga frasa da las situaziuns, in tip per frasa. Quai ch'è fallà curregin nus a maun, e mintga situaziun di avertamain quant ch'è gia controllà.",
-      nativeCta: "Controllescha tez",
+      nativeTitle: "Anc betg controllà da persunas da qua",
+      nativeBody: "Mintga situaziun di quai avertamain. Discurras ti {variety} dapi adina? Tippa «Betg endretg?» sut ina frasa e di nus; nus curregin a maun.",
+      nativeCta: "Avrir ina situaziun",
       openTitle: "Mesirà avertamain",
       openBody: "Tge model che respunda gist ussa e quant savens che sias lingias passan la controlla da l'emprima giada, stat sin ina pagina publica. Là pos ti er tscherner tez in model.",
       openCta: "Guarda ils models",
@@ -244,6 +260,7 @@ export const rm: Dictionary = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Discurrer cun Heidi",
@@ -566,6 +583,8 @@ export const rm: Dictionary = {
       lead: "Tge models che respundan per Heidi e quant bain ch'els funcziunan propi qua. Mesirà a mintga resposta, betg stimà.",
       live: "Dapi l'ultim reniv",
       stored: "Respostas memorisadas, ultims 30 dis",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Dapi l'ultim reniv» quinta mintga resposta dapi l'ultima partenza dal server, ils {date}. «Respostas memorisadas» èn las respostas dals chats cun conto dals ultims 30 dis.",
       model: "Model",
       answers: "Respostas",
       clean: "Dialect net",
@@ -641,7 +660,7 @@ export const rm: Dictionary = {
       },
       {
         title: "L'exposiziun surpassa las reglas",
-        body: "En il pli grond studi davart co che las glieud chapescha linguas datiers, contava la pura quantitad d'exposiziun dapli che mintga mesira da distanza linguistica. I na decida betg la gramatica, mabain quant che ti has udì. Heidi n'è pia betg ina seria da lecziuns, mabain in lieu nua che arriva cuntinuadamain dialect ver.",
+        body: "En il pli grond studi davart co che las glieud chapescha linguas datiers, contava la pura quantitad d'exposiziun dapli che mintga mesira da distanza linguistica. I na decida betg la gramatica, mabain quant che ti has udì. Heidi porscha pia lecziuns guidadas e dialect ver che arriva cuntinuadamain.",
       },
       {
         title: "Las reglas tutgan en la pratica, betg avant",
@@ -659,7 +678,7 @@ export const rm: Dictionary = {
     loopTitle: "Il ciclus",
     loopSteps: [
       "Ti retschaivas insatge che ti na chapeschas betg.",
-      "Heidi al declera immediatamain — cumplettamain, betg sco engiavinaditsch.",
+      "Heidi al declera immediatamain e cumplettamain.",
       "In u dus pleds restan, perquai ch'els èn vegnids declerads cur ch'els fageva basegns.",
       "Ils medems pleds turnan pli tard, en in'autra frasa.",
       "Ina giada als scuntras ti ordadora, e Heidi n'è betg là.",
@@ -744,7 +763,7 @@ export const rm: Dictionary = {
     ],
     decisions: [
       "Tadlar avant scriver avant discurrer — motivà da la situaziun linguistica, betg mo da las cumprovas.",
-      "Mesirà enstagl da gamificà. Nagins puncts, naginas cifras inventadas.",
+      "Quintà vegn quai che ti sas, sco gudogn, mai sco perdita. Ils gieus quintan puncts; tes progress na ta chastian mai.",
       "La vusch da test è adina ina che ti n'has betg udì.",
       "Registraziuns turitgaisas veras, perquai che mintga corpus turitgais disponibel è licenzià mo per la perscrutaziun.",
       "Il model na giuditgescha mai ses agen dialect.",
@@ -763,6 +782,8 @@ export const rm: Dictionary = {
     ok: "Naginas furmas estras chattadas. Quai po passar sco {variety}.",
     okShort: "Net",
     suggests: "meglier",
+    /** Method page: the fold over the check's whole list of forms. */
+    showForms: "Mussar tut las {n} furmas",
     whyTitle: "Pertge che quai n'è betg ina bagatella",
     whyBody:
       "Furmas bernaisas, basilaisas e da la Svizra orientala èn pleds perfetgamain correct — mo betg qua. Tgi che emprenda il {variety} na po, per definiziun, betg udir la differenza. Gist perquai na dastga quella decisiun betg esser tar in model da lingua.",
@@ -919,6 +940,7 @@ export const rm: Dictionary = {
       videoEmbed: "YouTube vesa tia adressa IP durant la reproducziun, sco sin YouTube sez",
       requestCounts: "Mo cun in conto: in dumber per funcziun (chat, leger ad auta vusch, registraziun …) — quantas dumondas en las ultimas minutas. Nagin cuntegn, nagina adressa. Stizzà suenter in di, e immediat cun il conto.",
       guestUsage: "Ina identificaziun casuala en in cookie, per che Heidi possia dumbrar las respostas gratuitas senza conto: quantas che quest navigatur ha survegnì, cura, e quanta lavur dal model ch'ellas han duvrà. Nagin text, nagina adressa, nagin conto; l'identificaziun na vegn betg colliada cun in conto che ti creeschas pli tard.",
+      aiUsage: "Tge che mintga utilisaziun d'ina funcziun d'IA ha custà Heidi, di per di: tge funcziun (chat, ina controlla dal discurrer, in text scrit per tai …), quantas utilisaziuns, clamadas dal model e tokens, ed il pretsch. Sut tes conto, u senza conto sut la medema identificaziun casuala sco las respostas gratuitas. Nagin text, nagina adressa. Cun in conto vegn quai stizzà cun el.",
       sharedPhrases: "Mo sche ti smatgas sin Parter tar ina frasa e confermas la survista: ina pagina publica che tuts cun il link pon avrir, cun la frasa, sia muntada, la lingua da la muntada e la lingua da la website. Nagut davart tai, nagin num, nagina conversaziun. Ella n'è betg colliada cun tes conto, perquai na la stizza il stizzar dal conto betg; scriva a nus, lura la prendain nus giu.",
       pilotChecks: "Per test: il sectur, avant u suenter, legì u tadlà, tes puncts e cura. Tar il test d’udida er tgenina da sias duas seria che ti has tadlà e quantas frasas che ti has tadlà duas giadas, e mo sche ti has marcà la chascetta, endretg u fallà per frasa. Mai tge resposta che ti has tschernì. Ina direcziun da team vesa tes dus resultats mo sche ti partas tes progress.",
     },
@@ -996,6 +1018,7 @@ export const rm: Dictionary = {
       videoEmbed: "Reproducziun d’in video integrà",
       requestCounts: "Dumbraders cunter l’abus",
       guestUsage: "Chat senza conto: quantas respostas",
+      aiUsage: "Tge che funcziuns d'IA custan, per di",
       sharedPhrases: "Ina frasa che ti has partì sco pagina",
       practiceTest: "In test cumenzà, per cuntinuar suenter in rechargiar",
       situationRun: "Ina situaziun cumenzada, per cuntinuar là nua che ti has chalà",
@@ -1111,7 +1134,7 @@ export const rm: Dictionary = {
       },
       {
         title: "Co che nus lavurain",
-        body: "Nus avain l'emprim legì tge che di la perscrutaziun, e mo lura construì. Trais resultats han ruinà il plan che nus avessan uschiglio realisà. Quai che nus avain emprendì sa chatta sin la pagina da perscrutaziun — cumpigliads ils lieus nua che nus ans avain stuì curreger publicamain.",
+        body: "Nus avain l'emprim legì tge che di la perscrutaziun, e mo lura construì. Trais resultats han ruinà il plan che nus avessan uschiglio realisà. Quai che nus avain emprendì sa chatta sin la pagina da la metoda — cumpigliads ils lieus nua che nus ans avain stuì curreger publicamain.",
       },
       {
         title: "Nua che nus essan",
@@ -1142,7 +1165,7 @@ export const rm: Dictionary = {
     ownCapSave: "Memorisar il limit",
     ownCapSaved: "Memorisà.",
     accountTitle: "Conto",
-    accountBody: "Per il progress sin tut ils apparats, attestats, conversaziuns memorisadas e gruppas da studi. Per translatar ed exercitar na dovras ti nagin conto.",
+    accountBody: "Per il progress sin tut ils apparats, attestats, conversaziuns memorisadas e gruppas da studi. Ils exercizis, il test da duas minutas e la controlla dal dialect na dovran nagin conto.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
     course: {
       title: "Curs",
@@ -1156,6 +1179,11 @@ export const rm: Dictionary = {
       askBody: "Ti pos midar quai da tut temp en las configuraziuns. Mintga curs tegna ses agen progress.",
       preview: "prevista",
       close: "Serrar",
+      previewPass: {
+        label: "Mussar ils curs en construcziun",
+        body: "Quai vesan mo admins. Sin quest apparat porscha il menu dals curs lura mintga curs, er quels en construcziun, per 30 dis u fin che ti ta deconnecteschas. Per tut ils auters na sa mida nagut.",
+        failed: "Quai n'ha betg funcziunà. Emprova danovamain en in mument.",
+      },
     },
     dataTitle: "Tge che resta sin quest apparat",
     privacyTitle: "Protecziun da datas",
@@ -1204,13 +1232,28 @@ export const rm: Dictionary = {
     manage: "Administrar",
     manageHint: "Cifras, dumondas e tgi che gida ad administrar",
     notSignedInBody:
-      "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. La translaziun, ils exercizis e la controlla dal dialect funcziunan er senza conto.",
+      "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. Ils exercizis, il test da duas minutas e la controlla dal dialect funcziunan er senza conto.",
     whyTitle: "Tes conto",
     whyBody:
       "In conto tar Heidi dovra mo ina adressa d'e-mail ed in pled-clav u ina passkey — nagin num vair e nagin auter product.",
     whyShared: "Tgi che ha gia in conto OrangeCat, s'annunzia cun in clic.",
     emailOnly: "L’annunzia cun e-mail funcziunescha era senza OrangeCat: ti na dovras nagin conto OrangeCat.",
     gainsTitle: "Tge che in conto ta dat",
+    /** On the sign-up form: the fold over OrangeCat and a Lightning wallet, under email and Google or GitHub. */
+    moreWays: "Autras vias",
+    /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
+    gainsAnswers: "Dumonda vinavant Heidi: {daily} respostas al di empè da {guest}.",
+    /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
+    guestLimit: { one: "Senza conto respunda il chat ina giada; cun in conto fin a {daily} giadas al di.", few: "Senza conto respunda il chat {n} giadas; cun in conto fin a {daily} giadas al di.", many: "Senza conto respunda il chat {n} giadas; cun in conto fin a {daily} giadas al di.", other: "Senza conto respunda il chat {n} giadas; cun in conto fin a {daily} giadas al di." },
+    /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
+    welcome: {
+      title: "Tes conto è pront",
+      lead: "Quai ta dat tes conto gratuit:",
+      answers: "{daily} respostas da Heidi al di (senza conto: {guest})",
+      items: ["Tia via d'emprender e tes progress, sin mintga apparat", "Tes discurs memorisads, per als avrir pli tard", "In attestat per mintga situaziun che ti domineschas"],
+      firstStep: "Tes emprim pass è gist sutvart.",
+      close: "Chapì",
+    },
     gains: ["Tes discurs restan memorisads, e ti pos als avrir pli tard.", "Tes progress ta accumpognan sin mintga apparat: telefon, laptop, tablet.", "Sche ti vuls, ina memoria la saira, maximalmain mintga segund di, e mo sch'insatge spetga propi.", "In attestat per mintga situaziun che ti domineschas, cun ina colliaziun che ti pos dar vinavant."],
     unavailable: "L'annunzia n'è anc betg configurada sin questa installaziun.",
     errorTitle: "L'annunzia n'ha betg funcziunà",
@@ -1236,7 +1279,7 @@ export const rm: Dictionary = {
       },
     ],
     closing:
-      "Concretamain: l'emprim ulteriurs dialects tudestg-svizzers, lura ina lingua ordaifer la Svizra — la medema maschina, in’autra lingua. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
+      "Concretamain: l'emprim las linguas da quest pajais. Curs da tudestg standard svizzer, franzos da la Svizra romanda, talian svizzer e rumantsch èn scrits cun la medema maschina; els vegnan averts uschespert che persunas che als discurran han controllà las frasas. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
   },
 
   meaning: {
@@ -1251,6 +1294,8 @@ export const rm: Dictionary = {
   voice: {
     speak: "Leger ad auta vusch",
     stop: "Fermar",
+    listen: "Tadlar",
+    machine: "Quai è ina vusch da maschina, betg in uman.",
     unsupported: "Quest navigatur na po leger nagut ad auta vusch.",
     claim: {
       target: "Ina vusch che legia {varietyIn}.",
@@ -1290,7 +1335,8 @@ export const rm: Dictionary = {
 
   listening: {
     title: "Nua udir quai",
-    lead: "La Svizra fa fitg bler radio, televisiun e film en dialect, la gronda part gratuitamain. Mo nagin di ad in emprendider tge ch'è propi dialect — perquai è quai qua la emprima chaussa che mintga endataziun di.",
+    lead: "Nua che ti pos tadlar {variety} oz, la gronda part gratuitamain. Mintga endataziun di l’emprim tge ch’ins discurra lien.",
+    none: "Qua n’exista anc nagina glista d’emissiuns {varietyIn}. Fin ch’ina exista, suonda podcasts e chanals che ti tschernas tez.",
     todayTitle: "Sche ti has ventg minutas",
     todayShort: "Trais per oz",
     todayBody:
@@ -1579,7 +1625,7 @@ export const rm: Dictionary = {
     perYear: "per onn",
     freeName: "Gratuit",
     freeTagline: "Tut ils basegns per cumenzar",
-    freeQuestions: "{n} dumondas per di",
+    freeQuestions: "{n} respostas da Heidi per di",
     freeNoLimit: "Nagina limita da dumondas per di",
     freeLessons: "Tut las situaziuns, exercizis e la controlla dal dialect",
     freeVoice: "Leger ad ault cun la vusch da tes navigatur; ina vusch dal server en tudestg da standard vegn cun Plus e Max",
@@ -1593,7 +1639,7 @@ export const rm: Dictionary = {
     passModel: "In model da lingua pli ferm cura che i dat in",
     passFree: "Tut ce che è en Gratuit",
     paidVoice: "Vusch dal server en tudestg da standard (betg {variety}): {n} minutas mintga 30 dis",
-    paidDictation: "{n} dictats mintga 30 dis",
+    paidDictation: "{n} dictats per 30 dis, cura che ti vuls (Gratuit: {free} per di)",
     paidReview: "La retrospectiva da Heidi mintga {n} dis",
     paidReviewWeekly: "La retrospectiva da Heidi mintga emna",
     payBitcoin: "In pajament en Bitcoin (Lightning), senza renovaziun automatica",
@@ -1674,7 +1720,7 @@ export const rm: Dictionary = {
         reading: "Leger, cun la novitad dal di raquintada sin tia dumonda",
         speaking: "Exercitar da discurrer",
         stammtisch: "Messadis al Stammtisch",
-        questions: "Dumondas a Heidi en il chat",
+        questions: "Respostas da Heidi en il chat",
         dictation: "Clips da dictat",
         voice: "Vusch per preleger",
         review: "Retrospectiva da tes progress",
@@ -1688,7 +1734,7 @@ export const rm: Dictionary = {
     onceLead: "Heidi Pass è in sulet pajament per 30 dis u per in onn. El dat il medem sco Plus e na vegn mai renovà da sasez.",
     plus: {
       name: "Heidi Plus",
-      tagline: "Dapli dumondas e dapli dictar, per mais u per onn. Da desdir da tut temp.",
+      tagline: "Dapli respostas da Heidi e dictar cura che ti vuls, per mais u per onn. Da desdir da tut temp.",
       periodsLabel: "Facturaziun",
       benefitsLabel: "Inclus",
       monthly: "Mensil",
@@ -1788,6 +1834,8 @@ export const rm: Dictionary = {
     keyLink: "Colliar la clav",
     joinTitle: "Crea tes conto per prender Heidi Pass",
     joinLead: "In conto, nagin num real necessari. Lura turnas ti qua per pajar.",
+    /** The free account's sign-up on /plans: nothing is paid there. */
+    joinLeadFree: "Gratuit. In conto, nagin num real necessari — nagut da pajar.",
     starting: "Preparar il pajament…",
     toChat: "Al chat",
     welcome: "Tes Heidi Pass è activ fin ils {date}. Bainvegni.",
@@ -1912,8 +1960,8 @@ export const rm: Dictionary = {
     allWords: "Tut ils {count} pleds",
     askSay: "Mussa a mai «{word}» en duas frasas curtas dal mintgadi.",
     title: "Ils pleds ils pli utils",
-    lead: "Ils pleds, vi dals quals ina frasa resta pendida — ordinads tenor quant savens ch'ins als auda e sch'ins als po engiavinar dal tudestg. Emprenda els diesch a la giada.",
-    note: "Direcziun: idiom → tudestg. Qua sa tracti da chapir, betg da scriver — quai che ti duessas scriver stat tar ils idioms.",
+    lead: "Ils pleds, vi dals quals ina frasa resta pendida, ordinads tenor quant savens ch’ins als auda en las situaziuns. Emprenda els diesch a la giada.",
+    note: "{Variety} → senn: per chapir quai ch’è vegnì ditg.",
     groups: {
       function: "Pleds pitschens, grond effect",
       verbs: "Verbs che returnan adina",
@@ -1935,7 +1983,7 @@ export const rm: Dictionary = {
       lastWrong: "l'ultima giada sbaglià: «{gave}»",
     },
     filterLabel: "Filtrar ils pleds",
-    filterPlaceholder: "Tippa en dialect u en tudestg …",
+    filterPlaceholder: "Tippa in pled u ses senn …",
     noMatches: "Nagin pled na correspunda.",
     clearFilter: "Stizzar",
     practiseGroup: "Exercitescha quest grupp",
@@ -1953,7 +2001,7 @@ export const rm: Dictionary = {
     learnNextHint: "In curt exercizi mo cun quests pleds. Tge che ti sas segir vegn marcà qua sco «emprendì», ed ils proxims suondan.",
     reviewKept: "Repeter ils pleds tegnids ({count})",
     allTitle: "Tut ils {count} pleds",
-    orderNote: "L'emprim quels ch'ins auda il pli savens en las situaziuns e ch'ins na po betg engiavinar dal tudestg.",
+    orderNote: "L’emprim quels ch’ins auda il pli savens en las situaziuns.",
     groupLabel: "Gener",
     statusLabel: "Stadi",
     filterAll: "Tuts",
@@ -2119,6 +2167,7 @@ export const rm: Dictionary = {
   },
   warmup: {
     title: "Quant {variety} chapeschas ti gia?",
+    none: "Quest curs n’ha anc nagin scaldar. Cumenza empè cun ina curta runda d’exercizis; quant grev ch’ella è, tschernas ti tez.",
     lead: "Otg frasas, sco ch\u2019ins las auda a Turitg. Nagina nota, nagin nivel — suenter sas ti nua ch\u2019i vala la paina da cumenzar.",
     facts: "8 frasas · 2 minutas · senza conto",
     start: "Andain",
@@ -2559,7 +2608,7 @@ export const rm: Dictionary = {
         round: "Exercitescha ina runda",
         scene: "Nov: «{scene}»",
         situations: "Tscherna ina situaziun",
-        listen: "Avra ina lecziun da tadlar",
+        listen: "Chatta insatge da tadlar",
         speak: "Emprova da discurrer",
         lower: { one: "Sbassar la finamira sin {n} di per emna", few: "Sbassar la finamira sin {n} dis per emna", many: "Sbassar la finamira sin {n} dis per emna", other: "Sbassar la finamira sin {n} dis per emna" },
         raise: { one: "Auzar la finamira sin {n} di per emna", few: "Auzar la finamira sin {n} dis per emna", many: "Auzar la finamira sin {n} dis per emna", other: "Auzar la finamira sin {n} dis per emna" },
@@ -2803,9 +2852,9 @@ export const rm: Dictionary = {
      * `{trap}` are filled from the pack.
      */
     lessons: {
-      "false-friend": "«{word}» para in pled tudestg che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
+      "false-friend": "«{word}» para in pled che ti enconuschas — ma el na munta betg «{trap}», el munta «{means}». Quai èn ils pleds ch'ins chapescha fallà senza s'accorscher.",
       "word": "«{word}» munta «{means}».",
-      "word-close": "«{word}» è «{means}», quasi sco en tudestg: mo in tun u la terminaziun è different. Taidla il pled tudestg davostiers, lura chapeschas ti tals pleds en il discurs.",
+      "word-close": "«{word}» è «{means}», quasi in pled che ti enconuschas gia: mo in tun u la terminaziun è different. Taidla il pled davostiers, lura chapeschas ti tals pleds en il discurs.",
       "convention-rule": "En Svizra scriva ins «{right}». {source}: «{quote}»",
       "convention-word": "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en la Germania. Funtauna: {source}.",
       "word-rule": "«{word}» è «{means}» tenor ina regla da tun: {rule}, sco en {example}. Tgi che enconuscha la regla, chapescha blers pleds a la giada.",
@@ -2877,8 +2926,8 @@ export const rm: Dictionary = {
     packSays: "Uschia stat quai tar Heidi",
     spellingNote:
       "Il turitgais n’ha nagina ortografia fixa. Scrit auter n’è betg scrit fauss — cumpareglia e decida ti.",
-    cardRecognise: "Dialect → senn",
-    cardProduce: "Senn → dialect",
+    cardRecognise: "{Variety} → senn",
+    cardProduce: "Senn → {variety}",
     cardTurn: "Voltar",
 
     quickTitle: "Per la runda curta",
@@ -3225,6 +3274,7 @@ export const rm: Dictionary = {
     practiseSay: "Dà a mai duas frasas per exercitar «{word}» — lura ma dumonda davart ina.",
     title: "Grammatica",
     lead: "Quai ch’è difficil da suandar {varietyIn} — l’emprim quai vi da quai ch’ina frasa faglia dal tut, lura quai che ti chapeschas ma na dissas mai.",
+    none: { lead: "Quest curs n’ha anc naginas paginas da grammatica.", drills: "Fin ch’i dat ellas, exercitescha mintga exercizi in muster, ina dumonda suenter l’autra, fin ch’el tegna:" },
     ruleLabel: "La regla",
     watchLabel: "Nua ch'igl impedescha",
     bands: {
@@ -3498,6 +3548,7 @@ export const rm: Dictionary = {
       door: "Di tia opiniun: chartas cun duas varts",
       title: "Di tia opiniun",
       lead: "Ina constataziun, duas varts. Ti tschernas ina, dis ina u duas frasas, e Heidi respunda da l’autra vart.",
+      none: "Quest curs n’ha anc naginas cartas da debatta. Fin ch’i dat ellas, sesa cun auters emprendiders a la Stammtisch u giogia ina runda da dumondas.",
       allTopics: "Tut ils temas",
       topics: "Tema",
       pick: "Tge manegias ti?",
@@ -4136,7 +4187,7 @@ export const rm: Dictionary = {
     suggestSend: "Trametter uschia",
     suggestEdit: "Midar",
     suggestOwn: "Trametter mes pleds",
-    nudge: "Quai n'era anc betg {variety}. Emprova la proxima frasa en dialect.",
+    nudge: "Quai n’era anc betg {variety}. Emprova la proxima frasa {varietyIn}.",
     mouth: "Heidi ma gida a scriver",
     mouthHint: "Serrà: tias frasas van ora sco che ti las scrivas, en mintga lingua.",
     ears: "Heidi filtrescha quai che jau legel",
@@ -4166,7 +4217,7 @@ export const rm: Dictionary = {
       tooLong: "Quai è memia lung. Maximalmain {max} segns.",
       spent: "Tes messadis per oz èn duvrads. Emprenda ina situaziun, lura has ti damaun dapli.",
       retry: "Heidi n'ha betg pudì leger tia frasa. Trametta ella anc ina giada.",
-      refused: "Quai n'era betg {variety}. Emprova en dialect.",
+      refused: "Quai n’era betg {variety}. Emprova anc ina giada.",
       muted: "Ina curta pausa: en {s} secundas pos ti puspè scriver.",
       tooMany: "Memia svelt. Spetga in mument.",
       signIn: "S'annunzia per vegnir a la Stammtisch.",
@@ -4246,8 +4297,9 @@ export const rm: Dictionary = {
     back: "Enavos a mes sectur",
   },
   speaking: {
+    caps: teaser,
     title: "Discurrer",
-    lead: "Discurra ad auta vusch, per tai, uss — e lascha mesirar quai che sa lascha mesirar. Pli sut: webinars e rundas da discurs davart temas che ti proponas.",
+    lead: "Di quai ad auta vusch: Heidi mesira tes ritem e tias pausas e na dat nagina nota per co ch’i tuna. Pli sut: webinars e rundas da discurs davart temas che ti proponas.",
     signInFirst: "S’annunziar per proponer in tema e far cun.",
     roundFull: "Questa runda è plaina.",
     notConfigured: "Las rundas da discurs n’èn betg installadas sin questa installaziun.",
@@ -4990,8 +5042,8 @@ export const rm: Dictionary = {
     title: "Din ins quai uschia?",
     lead: "Ti discurras {variety}? Lura legia questas frasas e di a nus, sch'ins di propi uschia. Mintga resposta vegn memorisada immediat; chala cura che ti vuls. Tscherna ina che ti enconuschas da tia vita u da tia lavur.",
     kept: "I na dovra nagin conto. Tias respostas van a las persunas che scrivan Heidi; ellas curregian suenter las frasas a maun. Memorisà vegn quai che ti respundas, cun in identificatur casual da quest navigatur, senza num.",
-    origin: "Per finir, sche ti vuls: danunder vegn tes dialect?",
-    originExample: "p. ex. Zürcher Oberland",
+    origin: "Per finir, sche ti vuls: danunder vegns ti?",
+    originExample: "p. ex. in lieu u ina regiun",
     progress: "{done} da {total} frasas",
     meant: "Senn:",
     ok: "Uschia din ins",
@@ -5010,13 +5062,13 @@ export const rm: Dictionary = {
     orgBody: "Tgi che discurra en tes team {variety} po controllar mintga situaziun frasa per frasa: in tip per frasa, senza conto, e chalar è adina pussaivel. Quai ch'è fallà curregin nus, e la situaziun di suenter avertamain quantas da sias frasas èn controlladas.",
     orgLink: "Controllar las frasas",
     hello: "Bel che ti es qua.",
-    intro: "Ti has survegnì questa colliaziun perquai che ti discurras {variety}. Cun Heidi emprendan persunas ch'èn novas qua da chapir il dialect, per exempel per lavurar en ina chasa da tgira. Nagin ch'è creschì si cun el n'ha anc controllà las frasas. Quai pos be ti: i na dat naginas respostas fallidas, be tes sentiment per la lingua.",
+    intro: "Ti has survegnì questa colliaziun perquai che ti discurras {variety}. Cun Heidi emprendan persunas ch’èn novas qua da chapir questa lingua. Nagin ch’è creschì si cun ella n’ha anc controllà las frasas. Quai pos be ti: i na dat naginas respostas fallidas, be tes sentiment per la lingua.",
     partial: "In tip per frasa. Ti na stos betg far tuttas: mintga resposta vegn memorisada immediat e gida.",
     other: "Va bain, ma jau di quai auter",
-    originWhy: "En l'Oberland din ins tschertas chaussas auter ch'en la citad. Uschia chapin nus pertge che duas persunas respundan different.",
+    originWhy: "Da lieu a lieu din ins tschertas chaussas auter. Uschia chapin nus pertge che duas persunas respundan different.",
     share: "Enconuschas ti anc insatgi che discurra {variety}?",
     shareButton: "Trametter vinavant la colliaziun",
-    shareText: "Discurras ti {variety}? In tip per frasa: controllescha frasas per persunas che emprendan il dialect.",
+    shareText: "Discurras ti {variety}? In tip per frasa: controllescha frasas per persunas che emprendan questa lingua.",
     invitation: "Allegra! Jau construesch Heidi, ina app che gida a persunas novas qua a chapir {variety}. Avant ch’insatgi emprenda questas frasas, duess ina persuna ch’è creschida si cun la lingua las guardar. Controllassas ti in pèr? In tip per frasa: è endretg, ins di auter u è fallà. Senza conto, e ti pos chalar cura che ti vuls; la pagina ta di dalunga quantas frasas ch’i dat.{topic}\n{url}",
     topicLine: " Tema: {topic}.",
     start: {
@@ -5092,8 +5144,8 @@ export const rm: Dictionary = {
       interrupt: "Interrumper",
       replay: "Tadlar anc ina giada",
       replayCue: "Tadlar anc ina giada",
-      voicePerson: "Ditg d’ina persuna che discurra il dialect.",
-      voiceMachine: "Prelegì d’ina vusch sintetica, en tudestg da scrittira: uschia na tuna il dialect betg.",
+      voicePerson: "Ditg d’ina persuna che discurra {variety}.",
+      voiceMachine: "Prelegì d’ina vusch sintetica, betg d’ina persuna.",
       voiceNone: "Per questa frasa n’existi anc nagina vusch.",
       why: {
         take: "La registraziun era memia curta u memia quieta.",
@@ -5152,15 +5204,15 @@ export const rm: Dictionary = {
       build: "Metta ensemen la frasa",
       after: "La resposta",
       speak: "Di quai dad aut",
-      speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota: nagina maschina po giuditgar co ch'il dialect tuna.",
+      speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota.",
       speakIn: "Di quai {varietyIn}:",
       understoodAsk: "M'ha ina maschina chapì?",
-      understoodNote: "Trametta be questa registraziun per la transcriver; ella na vegn betg conservada. La renconuschientscha da la lingua scriva tudestg da standard, er sche ti discurras {variety}.",
+      understoodNote: "Trametta be questa registraziun per la transcriver; ella na vegn betg conservada.",
       understoodBusy: "Taidla …",
       understoodHeard: "Quai ha la maschina chapì",
       understoodYes: "Quai è quai che ti vulevas dir.",
-      understoodPart: "Ti vulevas dir: «{meaning}». Ina maschina chapescha savens mal il dialect. Taidla tia registraziun e cumpareglia tez.",
-      understoodNone: "La maschina n'ha renconuschì nagins pleds. Cun ina frasa curta en dialect capita quai savens e di pauc davart tai.",
+      understoodPart: "Ti vulevas dir: «{meaning}». Ina maschina po udir mal. Taidla tia registraziun e cumpareglia tez.",
+      understoodNone: "La maschina n’ha renconuschì nagins pleds. Cun ina frasa curta capita quai savens e di pauc davart tai.",
       understoodFailed: "La transcripziun n'è betg disponibla per il mument.",
       understoodStandard: "La maschina scriva tudestg da standard, betg tes pleds sco che ti als has ditg.",
       understoodWhy: "Pertge betg {variety}?",
@@ -5211,7 +5263,7 @@ export const rm: Dictionary = {
     },
     groups: { yours: "Tias situaziuns", near: "En il medem lieu", rest: "Tut las autras" },
     speakers: { learner: "Ti", other: "L’autra persuna" },
-    registers: { formal: "cun «Vus»", informal: "cun «ti»" },
+    registers: { formal: "cun «{polite}»", informal: "cun «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
   shell: {
@@ -5258,12 +5310,13 @@ export const rm: Dictionary = {
   languages: {
     title: "Las linguas da la Svizra e dal Liechtenstein",
     tagline: "Heidi. La lingua, en la quala ti vivas.",
-    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti ina da quellas: il tudestg da Turitg. Las autras èn planisadas. Cura, na savain nus anc betg; perquai na stat qua nagina data.",
-    homeLead: "Oz emprendas ti qua il tudestg da Turitg. Las autras linguas dal pajais èn planisadas.",
+    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti ina da quellas: il tudestg da Turitg. Il tudestg standard, il franzos, il talian ed il rumantsch èn scrits e restan serrads fin che persunas che als discurran han controllà las frasas; ils auters dialects èn planisads. Qua na stattan naginas datas.",
+    homeLead: "Oz emprendas ti qua il tudestg da Turitg. Curs en quatter ulteriuras linguas dal pajais èn scrits e vegnan controllads.",
     homeCta: "Guarda tut las linguas",
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {
       available: "Disponibel ussa",
+      written: "Scrit — vegn controllà",
       planned: "Planisà",
     },
     items: {
@@ -5565,6 +5618,7 @@ export const rm: Dictionary = {
       next: "Vinavant",
     },
     written: {
+      caps: teaser,
       title: "Davart tes temas",
       lead: "Ils pleds dal curs davart quai che t’interessa e, sin dumonda, in curt text {varietyIn}: davart tes tema u la novitad dal di raquintada danovamain. Heidi al scriva pir cura che ti smatgas, e mintga frasa passa la medema controlla sco quellas dal curs.",
       choose: "Davart tge?",
@@ -5583,7 +5637,7 @@ export const rm: Dictionary = {
       readIt: { one: "Leger, cun {n} dumonda", few: "Leger, cun {n} dumondas", many: "Leger, cun {n} dumondas", other: "Leger, cun {n} dumondas" },
     },
     title: "Leger {variety}",
-    lead: "Texts curts {varietyIn}. Ils pli simpels l’emprim, mintgin cun intginas dumondas.",
+    lead: "Texts curts {varietyIn}, mintgin cun dumondas che controllan sche ti has chapì.",
     note: "Heidi controllescha mintga text frasa per frasa cun las reglas fixas dal curs, avant ch’el cumpara qua. Las reglas tschiffan mo quai ch’ellas enconuschan.",
     listTitle: "Ils texts, ils pli simpels l’emprim",
     facts: "{words} pleds · {minutes} min",
@@ -5631,6 +5685,10 @@ export const rm: Dictionary = {
       word: "Tge vul dir il pled qua?",
     },
     machineQuestions: "Las dumondas ha scrit ina maschina.",
+    instead: {
+      word: "«{meaning}» è in auter pled: «{target}».",
+      line: "«{meaning}» di in’autra frasa: «{target}».",
+    },
     next: "Vinavant",
     provenance: {
       situation: "Lingias da la situaziun «{title}» da Heidi.",

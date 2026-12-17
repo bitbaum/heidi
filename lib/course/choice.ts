@@ -10,12 +10,14 @@ export type ChoiceStorage = { getItem(key: string): string | null; setItem(key: 
  * #5). Behind `HEIDI_MULTI_COURSE` (off by default) the course of a request
  * comes from the learner's stored choice instead, checked against the courses
  * this build ships; with the switch off nothing here changes what anybody
- * sees, and a stored choice naming another course is ignored.
+ * sees, and a stored choice naming another course is ignored. An admin's
+ * device with a preview pass is the one exception (`courseAccess`).
  *
- * DO NOT SWITCH IT ON before the progress contract step is live on the box
- * (`docs/plumbing-architecture.md` §3, "Progress keyed by course"): until
- * then one device holds one row per record kind, and a second course's sync
- * would collide with the first's.
+ * The switch and the pass needed the progress contract step live on the box
+ * (`docs/plumbing-architecture.md` §3, "Progress keyed by course"): before
+ * it one device held one row per record kind, and a second course's sync
+ * would have collided with the first's. It is: `0065_course_keys.sql`
+ * (#525) is in the live build (`/api/health`: c630620, schema ok, 2026-12-17).
  *
  * THE PAIRED PATH (A13). «Learn another language alongside this one» is a
  * learning-path setting, off by default and never asked in onboarding.
@@ -75,6 +77,38 @@ export function selectableCourses(
 ): readonly Course[] {
   if (!multi) return [ACTIVE_COURSE];
   return courses.filter((c) => c.id === ACTIVE_COURSE.id || offered(c) || preview.has(c.id));
+}
+
+/**
+ * What one request may choose from: whether it has a course menu at all
+ * (`multi`) and which courses the menu, the cookie and the API accept.
+ *
+ * The server's switches decide it for everybody (`multiCourse`,
+ * `previewCourses`). A valid preview pass (`preview-pass.ts`, an admin's
+ * device) decides it for that request alone: a menu, and every registered
+ * course in it, the ones still being written included. Without a pass this
+ * is exactly what the switches alone gave before the pass existed.
+ */
+export type CourseAccess = {
+  multi: boolean;
+  courses: readonly Course[];
+  /** Whether a preview pass decided it: settings shows the admin their switch as on. */
+  pass: boolean;
+};
+
+export function courseAccess(
+  pass: boolean,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  courses: readonly Course[] = COURSES,
+): CourseAccess {
+  if (pass) return { multi: true, courses, pass };
+  const multi = multiCourse(env);
+  return { multi, courses: selectableCourses(multi, courses, previewCourses(env)), pass };
+}
+
+/** The course a request with this access is in, given its `heidi-course` cookie: `resolveCourse` over what it may choose. */
+export function accessCourse(access: CourseAccess, stored: unknown): Course {
+  return access.multi ? resolveCourse(stored, true, access.courses) : resolveCourse(null, false);
 }
 
 /**
@@ -156,13 +190,27 @@ export function hasChosen(storage: ChoiceStorage): boolean {
   }
 }
 
-/** The cookie value in a `Cookie` header, or null. */
-export function courseCookieOf(header: string | null): string | null {
+/**
+ * A cookie's value in a `Cookie` header, or null. A value that does not
+ * decode is no value: a request with `heidi-course=%` is in the
+ * deployment's own course, not a 500.
+ */
+export function cookieOf(header: string | null, name: string): string | null {
   for (const part of (header ?? "").split(";")) {
-    const [name, ...rest] = part.trim().split("=");
-    if (name === COURSE_COOKIE) return decodeURIComponent(rest.join("="));
+    const [key, ...rest] = part.trim().split("=");
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join("="));
+    } catch {
+      return null;
+    }
   }
   return null;
+}
+
+/** The course cookie's value in a `Cookie` header, or null. */
+export function courseCookieOf(header: string | null): string | null {
+  return cookieOf(header, COURSE_COOKIE);
 }
 
 /** The second course offered beside `primary`, when a pair exists and both are shipped. */

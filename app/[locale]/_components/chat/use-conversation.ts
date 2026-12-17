@@ -53,6 +53,7 @@ export function useConversation({
       notConfigured: t.notConfigured,
       dailyLimit: t.dailyLimit,
       guestLimit: t.guest.limit,
+      paused: t.caps.paused,
       cannotSeePicture: t.cannotSeePicture,
       untranslated: t.untranslated,
       stopped: t.stopped,

@@ -75,7 +75,7 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
 
   return (
     <>
-      <Scene
+      <Scene size="band"
         light={photo.light}
         dark={photo.dark}
         photos={dict.photos}

@@ -9,6 +9,10 @@ import { PracticeInstead } from "../_components/shared/practice-instead";
 import { SessionLink } from "../_components/session/links";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { itemsInScope, type DRILL_SKILLS } from "@/lib/domain/practice/scope";
+
+/** The drills that ask a grammar pattern (`DRILL_SKILLS`): what a course without grammar pages still offers. */
+const GRAMMAR_DRILLS = ["articles", "forms"] as const satisfies readonly (typeof DRILL_SKILLS)[number][];
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -47,13 +51,38 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
   const t = dict.grammar;
 
   // A pack that has written no topics renders no topics, rather than a page
-  // promising grammar it does not have: its heading, and practice instead.
+  // promising grammar it does not have. It says so, and offers what the course
+  // does ask about grammar: the drills on one pattern (articles, verb forms),
+  // counted from its own bank, or practice where it has none of them. The
+  // menu does not offer the page (`course/offers.ts`); a link from elsewhere
+  // still lands somewhere honest.
   const topics = course.display.grammar.filter((topic) => topic.id in t.topics);
   if (topics.length === 0) {
+    const drills = GRAMMAR_DRILLS.map((id) => ({ id, count: itemsInScope(course.bank.asked, { kind: "skill", id }).length })).filter((drill) => drill.count > 0);
     return (
       <Shell>
-        <BandHeader tone="sky" title={t.title} />
-        <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
+        <BandHeader tone="sky" title={t.title} lead={t.none.lead} />
+        {drills.length > 0 ? (
+          <section aria-labelledby="grammar-drills" className="pb-16 pt-8" data-grammar-none>
+            <p id="grammar-drills" className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.none.drills}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {drills.map(({ id, count }) => (
+                <li key={id}>
+                  <SessionLink
+                    locale={locale}
+                    scope={{ kind: "skill", id }}
+                    className="inline-flex min-h-12 items-center gap-2 rounded-control border border-border-strong px-5 font-medium text-fg-primary transition-colors hover:bg-surface-raised"
+                  >
+                    {dict.progressBy.skills[id]}
+                    <span className="tabular-nums text-fg-muted">{count}</span>
+                  </SessionLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
+        )}
       </Shell>
     );
   }

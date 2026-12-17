@@ -55,3 +55,17 @@ test("the rating's words are in every language", () => {
     assert.match(r.rank, /\{n\}/, locale);
   }
 });
+
+test("a model is named by maker and size, never by its identifier", async () => {
+  const { describeModel, modelName } = await import("./describe.ts");
+  const words = { maker: "Model by {maker}", makerUnknown: "Maker not named by the host", size: "{n} billion parameters" };
+  assert.equal(modelName(describeModel("openai/x-120b"), words, "en"), "Model by OpenAI · 120 billion parameters");
+  assert.equal(modelName(describeModel("unnamed-model"), words, "en"), "Maker not named by the host");
+});
+
+test("what made an answer without a model is not listed as a model", async () => {
+  const { isModelStamp } = await import("./describe.ts");
+  for (const stamp of ["clarification", "course", "listings"]) assert.equal(isModelStamp(stamp, ["openai/x-120b"]), false, stamp);
+  assert.equal(isModelStamp("openai/x-120b", []), true);
+  assert.equal(isModelStamp("bare-model-70b", ["bare-model-70b"]), true);
+});

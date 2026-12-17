@@ -737,6 +737,12 @@ export type Orthography = {
   /** The polite address as this variety writes it («Sie», «Ihne»): a line's register (`situations/lines.ts`). */
   polite?: RegExp;
   /**
+   * The polite and the familiar «you» as a register label prints them
+   * («formal, with «vous»»): the words, where `polite` is the pattern that
+   * finds them. A label that named German's «Sie» stood over French lines.
+   */
+  address?: { polite: string; familiar: string };
+  /**
    * Words that differ only in a length mark or a respelling and are NOT one
    * word: «das» and «dass», «si» and «Sie». The purity gate treats two
    * spellings that fold alike as one word written two ways; each group here
@@ -888,6 +894,32 @@ export type SpeechProfile = {
     target: readonly string[];
     bridge: readonly string[];
   };
+  /**
+   * How written forms of what this pack's voice reads are SAID, for a
+   * synthesiser that would otherwise read them as letters (`SpokenForm`).
+   * Applied in order by `lib/voice/read-aloud.ts`, to the text the voice is
+   * handed and never to what the screen shows.
+   */
+  readAs?: readonly SpokenForm[];
+};
+
+/**
+ * One written form and how a voice should say it.
+ *
+ * WHY. A synthesiser guesses at abbreviations and number formats, and its
+ * guess is the general one for the language, not the one a country writes.
+ * Measured with eSpeak NG's German voice (the voice Chromium on Linux
+ * speaks with): «Fr. 3.20» came out as «F R, drei Punkt zwanzig» and
+ * «10.02 Uhr» as «zehn Punkt null zwei Uhr». A learner who hears that learns
+ * a price and a time nobody says. The rewrite is data because which forms
+ * need one is a fact about how the language is written, and the engine
+ * names no language.
+ */
+export type SpokenForm = {
+  /** The written form, global so every occurrence is rewritten. */
+  written: RegExp;
+  /** What the voice is handed instead; `$1` and on are the form's groups. */
+  said: string;
 };
 
 /**
@@ -1540,7 +1572,7 @@ export function ruleLabel(rule: VarietyRule): string {
 }
 
 /** The sibling bridge a pack teaches from, if it has one. */
-export function siblingOf(pack: VarietyPack): Bridge | undefined {
+export function siblingOf(pack: Pick<VarietyPack, "bridges">): Bridge | undefined {
   return pack.bridges.find((b) => b.relation === "sibling");
 }
 

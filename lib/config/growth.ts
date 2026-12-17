@@ -14,7 +14,7 @@
  *   the page it was read on; the owner confirms it before writing.
  */
 
-import { SECTORS } from "./sectors.ts";
+import { segmentDefaults, wordsOf } from "./segments.ts";
 import { SITE_URL } from "./site.ts";
 import { fill, type MailDraft } from "../domain/growth/compose.ts";
 import { tracked } from "../domain/growth/links.ts";
@@ -33,10 +33,12 @@ import { shortCitation, type SourceId } from "../research/sources.ts";
 /**
  * POSITIONING, one record per segment, that every draft reads. The research
  * we learned from (2026-12-13) puts this first for a reason: a mail or post
- * written without it drifts into whatever sounds good that day.
+ * written without it drifts into whatever sounds good that day. The words
+ * live with the customer types (`segments.ts`, one place for the market,
+ * the drafts and the writer); this is their shape for the drafts.
  */
 export type Positioning = {
-  segment: "care" | "hospitals" | "partners";
+  segment: string;
   /** Who reads what we write. */
   audience: string;
   /** Their problem, in their room. */
@@ -51,43 +53,16 @@ export type Positioning = {
   proof: string;
 };
 
-const sectorPilot = (id: "care" | "hospitals") => SECTORS.find((s) => s.id === id)!.pilot.de;
-const sectorPage = (id: "care" | "hospitals") => `${SITE_URL}/de/organisations/${id}`;
+function positioningFrom(segment: string): Positioning | null {
+  const w = wordsOf(segment);
+  if (!w?.pain || !w.promise) return null;
+  return { segment, audience: w.audience ?? "", pain: w.pain, promise: w.promise, avoid: w.avoid ?? [], offer: w.offer ?? "", proof: w.proof ?? SITE_URL };
+}
 
-export const POSITIONING: readonly Positioning[] = [
-  {
-    segment: "care",
-    audience: "Bildungsverantwortliche, Pflegedienstleitungen und Heimleitungen von Alters- und Pflegeheimen und der Spitex im Kanton Zürich",
-    pain: "Neue Mitarbeitende sprechen Hochdeutsch, aber Bewohnerinnen, Bewohner und das Team sprechen Mundart: im Rapport, bei Schmerzen, am Telefon mit Angehörigen.",
-    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende genau diese Situationen auf Zürichdeutsch verstehen lernen.",
-    avoid: ["Kunden, Referenzen oder Pilotbetriebe nennen (es gibt keine)", "Wirkung in Zahlen versprechen", "einen Preis nennen, bevor das Gespräch stattfand", "Dialekt als Einstellungsbedingung darstellen"],
-    offer: sectorPilot("care"),
-    proof: sectorPage("care"),
-  },
-  {
-    segment: "hospitals",
-    audience: "Bildung Pflege, Pflegedirektionen und Personalentwicklung von Spitälern und Kliniken im Kanton Zürich",
-    pain: "Ausländische Fachpersonen verstehen Hochdeutsch, aber Übergabe, Patientengespräch und Notfall laufen oft in Mundart.",
-    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall.",
-    avoid: ["Kunden, Referenzen oder Pilotbetriebe nennen (es gibt keine)", "Wirkung in Zahlen versprechen", "einen Preis nennen, bevor das Gespräch stattfand"],
-    offer: sectorPilot("hospitals"),
-    proof: sectorPage("hospitals"),
-  },
-  {
-    // Not customers: the people who document the dialects. Asked for by the
-    // owner on 2026-12-14; sources in docs/research/swiss-dialect-landscape-2026-12-14.md
-    // and docs/research/liechtenstein-german-2026-12-14.md §7-8.
-    segment: "partners",
-    audience: "Forschende, Wörterbücher und Projekte, die Schweizer und Liechtensteiner Mundarten dokumentieren",
-    pain: "Ihre Daten erreichen selten die Menschen, die Mundart lernen, und wer Mundart lernt, findet kaum Material mit Quellen.",
-    promise: "Heidi ist eine Web-App, mit der Menschen, die neu hier sind, Mundart verstehen lernen. Jede Mundartform nennt ihre Quelle, und wer sie liest, meldet Fehler mit einem Tipp.",
-    avoid: ["Nutzerzahlen, Kunden oder Partner nennen (es gibt keine)", "Daten verwenden, bevor eine Erlaubnis da ist", "eine Gegenleistung versprechen, die wir nicht halten können"],
-    offer: "Lernende erreichen Ihre Arbeit mit Quellenangabe und Link, und was sie als falsch melden, geben wir Ihnen weiter.",
-    proof: `${SITE_URL}/de/dialect/how-we-know`,
-  },
-];
+/** The three the drafts were written for first; every other type reads its words the same way (`positioningOf`). */
+export const POSITIONING: readonly Positioning[] = (["care", "hospitals", "partners"] as const).map((id) => positioningFrom(id)!);
 
-export const positioningOf = (segment: string) => POSITIONING.find((p) => p.segment === segment) ?? POSITIONING[0]!;
+export const positioningOf = (segment: string): Positioning => positioningFrom(segment) ?? POSITIONING[0]!;
 
 const SEEN = "2026-12-13";
 
@@ -324,9 +299,9 @@ const PARTNER_PROSPECTS: readonly Prospect[] = [
  * its source, the third the offer, the fourth closes the file. Formal, Swiss
  * spelling (ss), plain text, one link each.
  */
-const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals", string>; body: string }[] = [
+const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals" | "other", string>; body: string; healthOnly?: true }[] = [
   {
-    subject: { care: "Mundart im Pflegealltag", hospitals: "Mundart auf der Station" },
+    subject: { care: "Mundart im Pflegealltag", hospitals: "Mundart auf der Station", other: "Mundart verstehen" },
     body: [
       "{greeting}",
       "",
@@ -341,7 +316,8 @@ const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals", string>; bod
     ].join("\n"),
   },
   {
-    subject: { care: "Mundart und Notfälle", hospitals: "Mundart und Notfälle" },
+    subject: { care: "Mundart und Notfälle", hospitals: "Mundart und Notfälle", other: "Mundart und Notfälle" },
+    healthOnly: true,
     body: [
       "{greeting}",
       "",
@@ -354,7 +330,7 @@ const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals", string>; bod
     ].join("\n"),
   },
   {
-    subject: { care: "Ein kostenloser Pilot", hospitals: "Ein kostenloser Pilot" },
+    subject: { care: "Ein kostenloser Pilot", hospitals: "Ein kostenloser Pilot", other: "Ein kostenloser Pilot" },
     body: [
       "{greeting}",
       "",
@@ -369,7 +345,7 @@ const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals", string>; bod
     ].join("\n"),
   },
   {
-    subject: { care: "Ich lege es ab", hospitals: "Ich lege es ab" },
+    subject: { care: "Ich lege es ab", hospitals: "Ich lege es ab", other: "Ich lege es ab" },
     body: [
       "{greeting}",
       "",
@@ -426,8 +402,15 @@ export function draftFor(prospect: Prospect, step: number, who: { from: string; 
     const t = PARTNER_SEQUENCE_DE[Math.min(step, PARTNER_SEQUENCE_DE.length - 1)]!;
     return { subject: t.subject ?? prospect.subject ?? "Heidi", body: fill(t.body, values) };
   }
+  // The second touch cites a survey of hospital staff: it is written only to health care. Others get the pain in their own room.
+  const health = ["care", "spitex", "hospitals"].includes(p.segment);
   const template = SEQUENCE_DE[Math.min(step, SEQUENCE_DE.length - 1)]!;
-  return { subject: template.subject[p.segment], body: fill(template.body, values) };
+  const kind = p.segment === "care" || p.segment === "spitex" ? "care" : p.segment === "hospitals" ? "hospitals" : "other";
+  if (template.healthOnly && !health) {
+    const body = ["{greeting}", "", "Eine Ergänzung zu meiner letzten Nachricht. {pain}", "", "Passt das zu dem, was Sie bei {organisation} sehen? Wie es aussieht: {link}", "", "Freundliche Grüsse", "{from}"].join("\n");
+    return { subject: "Eine kurze Ergänzung", body: fill(body, { ...values, pain: p.pain }) };
+  }
+  return { subject: template.subject[kind], body: fill(template.body, values) };
 }
 
 /**
@@ -549,14 +532,11 @@ export function posts(): Post[] {
 /* ------------------------------------------------------------------------ */
 
 /**
- * The customer groups an imported list can belong to: Heidi's sectors
- * (`config/sectors.ts`) and research partners. Adding a sector there adds it
- * here; nothing in the CRM names them.
+ * The customer types an imported list can belong to, as the product ships
+ * them (`segments.ts`); a workspace's own types come from the database
+ * (`domain/growth/segments.ts`). Nothing in the CRM names them.
  */
-export const CRM_SEGMENTS: readonly { id: string; name: { de: string; en: string } }[] = [
-  ...SECTORS.map((s) => ({ id: s.id, name: { de: s.name.de, en: s.name.en } })),
-  { id: "partners", name: { de: "Forschung und Partner", en: "Research and partners" } },
-];
+export const CRM_SEGMENTS: readonly { id: string; name: { de: string; en: string } }[] = segmentDefaults("de").map((p, i) => ({ id: p.id, name: { de: p.name, en: segmentDefaults("en")[i]!.name } }));
 
 /** Where Heidi starts: the city of Zurich, where the course's dialect is spoken. */
 export const crmFocus = (site: Account) => site.place.town?.trim() === "Zürich";
@@ -569,29 +549,40 @@ export const prospectIdOf = (unitKey: string) => `crm.${unitKey.replace(/[^a-z0-
 const sizeDe = (unit: string) => ({ beds: "Betten", staff: "Mitarbeitende", places: "Plätze" })[unit] ?? unit;
 
 /**
+ * What the imported list says about a unit, as one German sentence (sites,
+ * size, town): a fact with a source, never a claim. "im Kanton Zürich" only
+ * where every site has a Zurich postcode: a list from elsewhere says nothing
+ * about Zurich.
+ */
+export function unitFact(unit: MarketUnit): string {
+  const town = unit.sites[0]?.place.town;
+  const size = unit.size ? `${new Intl.NumberFormat("de-CH").format(unit.size.value)} ${sizeDe(unit.size.unit)}` : "";
+  const zurich = unit.sites.length > 0 && unit.sites.every((s) => /^8\d{3}$/.test(s.place.postcode ?? ""));
+  return unit.sites.length > 1
+    ? `${unit.name} führt${zurich ? " im Kanton Zürich" : ""} ${unit.sites.length} Standorte${size ? ` mit zusammen ${size}` : ""}.`
+    : `${unit.name}${town ? ` in ${town}` : ""}${size ? ` hat ${size}` : ""}.`;
+}
+
+/**
  * A market unit someone chose to work on, as a prospect for the outreach
- * engine. Its first sentence is made only of what the imported list says
- * (sites, size, town): a fact about them with a source, not a claim. It has
- * no signal yet, so it grades cold until one is added.
+ * engine. Its first sentence is the list's own (`unitFact`); the second is
+ * the segment's agreed pain (`POSITIONING`), so nothing new is claimed here.
+ * It has no signal yet, so it grades cold until one is added.
  */
 export function prospectFromUnit(unit: MarketUnit, contacts: readonly CrmContact[], order: number): Prospect {
   const first = unit.sites[0];
   const town = first?.place.town;
   const person = contacts.find((c) => c.email) ?? contacts[0];
   const size = unit.size ? `${new Intl.NumberFormat("de-CH").format(unit.size.value)} ${sizeDe(unit.size.unit)}` : "";
-  // The fact comes from the list; the second sentence is the segment's own
-  // agreed pain (`POSITIONING`), so nothing new is claimed here.
-  const fact =
-    unit.sites.length > 1
-      ? `${unit.name} führt im Kanton Zürich ${unit.sites.length} Standorte${size ? ` mit zusammen ${size}` : ""}.`
-      : `${unit.name}${town ? ` in ${town}` : ""}${size ? ` hat ${size}` : ""}.`;
+  const zurich = unit.sites.length > 0 && unit.sites.every((s) => /^8\d{3}$/.test(s.place.postcode ?? ""));
+  const fact = unitFact(unit);
   const hook = `${fact} ${positioningOf(first?.segment ?? "care").pain}`;
   const source = person?.provenance[0]?.url;
   return {
     id: prospectIdOf(unit.key),
     organisation: unit.name,
     segment: (first ?? unit.group)?.segment ?? "care",
-    region: town ?? "ZH",
+    region: town ?? (zurich ? "ZH" : ""),
     language: "de",
     contact: {
       role: person?.role || positioningOf(first?.segment ?? "care").audience.split(",")[0]!,
@@ -602,7 +593,9 @@ export function prospectFromUnit(unit: MarketUnit, contacts: readonly CrmContact
     signals: [],
     why: [`${unit.sites.length} ${unit.sites.length === 1 ? "Standort" : "Standorte"}`, size, unit.inFocus ? `${unit.inFocus} in der Stadt Zürich` : ""].filter(Boolean).join(" · "),
     hook,
-    ask: "Wer ist bei Ihnen für die Einarbeitung neuer Pflegemitarbeitender zuständig, und wäre ein kurzes Gespräch dazu sinnvoll?",
+    ask: ["care", "spitex", "hospitals"].includes(first?.segment ?? "care")
+      ? "Wer ist bei Ihnen für die Einarbeitung neuer Pflegemitarbeitender zuständig, und wäre ein kurzes Gespräch dazu sinnvoll?"
+      : "Wer wäre bei Ihnen die richtige Person dafür, und wäre ein kurzes Gespräch dazu sinnvoll?",
     order,
   };
 }

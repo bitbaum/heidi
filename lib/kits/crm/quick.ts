@@ -45,6 +45,14 @@ const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24}/gi;
 const PHONE = /(?:\+|00)\d{2,3}[\s./-]?\(?0?\)?\d{2}(?:[\s./-]?\d{2,3}){3}|\b0\d{2}[\s./-]?\d{3}[\s./-]?\d{2}[\s./-]?\d{2}\b/g;
 const LINK = /\bhttps?:\/\/[^\s<>"')]+|\bwww\.[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>"')]*/gi;
 
+/** Each phone number written in a text, as written and in international form. */
+export function phoneMentions(text: string, country = "CH"): { raw: string; phone: string }[] {
+  return [...text.matchAll(PHONE)].flatMap((m) => {
+    const phone = phoneOf(m[0], country);
+    return phone ? [{ raw: m[0], phone }] : [];
+  });
+}
+
 /** Addresses, numbers and links written in a text, each once, in order. */
 export function found(text: string, country = "CH"): Found {
   const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))];
@@ -91,4 +99,33 @@ export function readPage(html: string, country = "CH", host = ""): Page {
     .trim();
   const f = found(`${text}\n${links.join("\n")}`, country);
   return { name, text: text.slice(0, 12_000), found: f };
+}
+
+export type PageLink = { url: string; text: string };
+
+/** The links of a page to other pages of the same site, absolute, each once, with their text. */
+export function pageLinks(html: string, base: string): PageLink[] {
+  let origin: URL;
+  try {
+    origin = new URL(base);
+  } catch {
+    return [];
+  }
+  const seen = new Set<string>();
+  const out: PageLink[] = [];
+  for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    let url: URL;
+    try {
+      url = new URL(decode(m[1]!.trim()), origin);
+    } catch {
+      continue;
+    }
+    if (!/^https?:$/.test(url.protocol) || url.hostname.replace(/^www\./, "") !== origin.hostname.replace(/^www\./, "")) continue;
+    url.hash = "";
+    const key = url.toString().replace(/\/$/, "");
+    if (seen.has(key) || key === origin.toString().replace(/\/$/, "")) continue;
+    seen.add(key);
+    out.push({ url: url.toString(), text: decode(m[2]!.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 80) });
+  }
+  return out;
 }

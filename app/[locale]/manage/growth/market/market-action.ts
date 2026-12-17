@@ -29,14 +29,14 @@ export async function marketImport(prev: ImportState, form: FormData): Promise<I
   const { caller } = await import("@/lib/domain/admin/access");
   const who = await caller();
   if (!who || who.role !== "admin") return { ...prev, error: "denied" };
-  const { CRM_SEGMENTS } = await import("@/lib/config/growth");
+  const { heidiProfiles } = await import("@/lib/domain/operator/sales");
   const { guessColumns, headerRow } = await import("@/lib/kits/crm/columns");
   const { planImport } = await import("@/lib/kits/crm/importing");
   const { run } = await import("@/lib/db/run");
   const { accountsIn, applyPlan, SPACE } = await import("@/lib/domain/growth/accounts");
   const step = String(form.get("do") ?? "read");
   const segment = String(form.get("segment") ?? "");
-  if (!CRM_SEGMENTS.some((s) => s.id === segment)) return { ...prev, error: "segment" };
+  if (!(await heidiProfiles(run, "de")).some((s) => s.id === segment)) return { ...prev, error: "segment" };
   const meta = {
     segment,
     kind: String(form.get("kind") ?? "").trim().slice(0, 40),

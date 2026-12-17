@@ -19,11 +19,27 @@ import type { SourceId } from "../../research/sources.ts";
  */
 const cite = (...ids: SourceId[]): readonly SourceId[] => ids;
 
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Gefällt dir das? Mach kostenlos weiter.",
+  guestBody: "Das war, was du ohne Konto ausprobieren kannst. Mit einem kostenlosen Konto machst du weiter, und dein Fortschritt kommt mit.",
+  signUp: "Kostenloses Konto erstellen",
+  signIn: "Ich habe schon ein Konto",
+  daily: "Das war der kostenlose Teil für heute. Morgen ist er wieder da, und mit Plus hast du mehr.",
+  plus: "Plus ansehen",
+  paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
+};
+
 export const de = {
+  teaser,
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Der erste Kurs ist Zürichdeutsch; weitere Mundarten sind geplant.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch ist offen; vier weitere Kurse in den Sprachen der Schweiz sind geschrieben und gehen auf, sobald Menschen, die sie sprechen, sie geprüft haben.",
   },
 
   /**
@@ -35,7 +51,7 @@ export const de = {
   language: {
     notYet: "Diesen Text gibt es noch nicht auf Deutsch. Du liest ihn auf",
     byDesign:
-      "Dieser Text steht nur auf Deutsch und Englisch: Er richtet sich an Menschen, die hier leben. Du liest ihn auf",
+      "Diesen Text gibt es nur auf Deutsch und Englisch. Du liest ihn auf",
   },
 
   nav: {
@@ -106,14 +122,14 @@ export const de = {
       welcome: "Die Seite, die Gäste sehen",
       home: "Die Startseite",
       chat: "Nachricht einfügen, erklären lassen, antworten",
-      situations: "Echte Sätze aus Alltag, Arbeit und Pflege",
-      reading: "Texte, die nichts mischen",
+      situations: "Echte Sätze aus dem Alltag",
+      reading: "Kurze Texte, mit Fragen",
       grammar: "Die Regeln, die man hört, aber nicht kennt",
-      dialect: "Zürich, Bern, Basel, Wallis und die anderen",
-      vocabulary: "Die Wörter, die am Mittagstisch fallen",
+      dialect: "Schweizerdeutsch, Region für Region",
+      vocabulary: "Die Wörter, die du zuerst lernst, zehn auf einmal",
       speaking: "Selber sagen, mit Rückmeldung",
       practice: "Kurze Übungen mit Erklärung",
-      listen: "Podcasts, Sendungen und Serien in Mundart",
+      listen: "Sendungen zum Hören, Kanäle zum Folgen",
       essays: "Hintergründe und Geschichten",
       paper: "Wie Heidi gebaut ist, im Detail",
       roadmap: "Was als Nächstes kommt",
@@ -150,19 +166,19 @@ export const de = {
       cta: "Jemanden herausfordern",
     },
     headline: "Schweizerdeutsch verstehen. Dann schreiben wie jemand von hier.",
-    sub: "Folge einem Lernweg, verstehe eine Nachricht oder übe, was du bei der Arbeit und im Alltag sagen möchtest.",
+    sub: "Für alle, die Deutsch können und trotzdem nicht verstehen, was bei der Arbeit, beim Arzt oder im Schulchat gesagt wird.",
     forTeams: "Für Pflegeheime, Spitäler und Teams",
     dialectTitle: "Eine Mundart pro Kurs",
     dialectBody:
       "Schweizerdeutsch ist keine Sprache, sondern eine Familie. Darum unterrichtet ein Kurs bei Heidi genau eine Mundart und mischt sie nie mit einer anderen: Eine Prüfung hält Formen aus anderen Regionen fern — nicht weil sie falsch wären, sondern weil sie in einen anderen Kurs gehören. Der erste Kurs ist Zürichdeutsch. Weitere Mundarten sind geplant, jede mit eigenen Sätzen und eigener Prüfung.",
     dialectPlanned: "Geplant",
     dialectOthers: "Weitere Mundarten",
-    correspondencesTitle: "Ein Dutzend Regeln öffnen Hunderte Wörter",
-    eyebrow: "Schweizerdeutsch · für alle, die schon Deutsch können",
+    correspondencesTitle: "Lautregeln, auf die du hören kannst",
+    eyebrow: "{Variety} · für alle, die schon Deutsch können",
     ctaSituations: "Entdecke die Situationen",
     ctaTry: "Füg eine Nachricht ein und versteh sie",
-    ctaPlans: "Sieh dir die Pläne an",
-    trustLine: "Gratis, ohne Konto — jede Zeile auf die Formen ihrer Mundart geprüft.",
+    ctaWarmup: "Finde heraus, wie viel du schon verstehst — 2 Minuten, gratis",
+    trustLine: "Gratis starten. Der Check geht ohne Konto.",
     dialectLead: "Eine Mundart pro Kurs, nie gemischt — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
     orgTitle: "Für Pflegeheime, Spitäler und Arbeitgeber",
     orgCta: "Für Organisationen",
@@ -177,7 +193,7 @@ export const de = {
       scenesBody: "Übergabe, Medikamentenrunde, Schmerzen, Visite, Angehörige am Telefon, Unruhe am Abend: was dort wirklich gesagt wird.",
       team: "Eine Gruppe für dein Team",
       teamBody: "Du wählst die Situationen. Jede Person übt auf dem eigenen Handy und bekommt pro Situation ein Zertifikat, das jeder über einen Link prüfen kann.",
-      review: "Deine Leute lesen gegen",
+      review: "Im Pilot lesen deine Leute gegen",
       reviewBody: "Wer in deinem Team Zürichdeutsch spricht, prüft die Sätze, ein Tipp pro Satz. Was nicht stimmt, korrigieren wir.",
     },
     trust: {
@@ -187,9 +203,9 @@ export const de = {
       checkBody: "Eine feste Regelliste, kein Sprachmodell, liest jede Zürcher Zeile, bevor du sie siehst. Hochdeutsche Wörter und Formen aus anderen Dialekten fallen auf und werden ersetzt, wo die Regel eindeutig ist.",
       caught: "Im Chat erkannt und ersetzt",
       checkCta: "Wie die Prüfung funktioniert",
-      nativeTitle: "Menschen von hier lesen gegen",
-      nativeBody: "Wer Zürichdeutsch spricht, kann jeden Satz der Situationen prüfen, mit einem Tipp pro Satz. Was nicht stimmt, korrigieren wir von Hand, und jede Situation sagt offen, wie viel schon gegengelesen ist.",
-      nativeCta: "Lies selbst gegen",
+      nativeTitle: "Noch nicht von Menschen von hier gegengelesen",
+      nativeBody: "Jede Situation sagt das offen. Mit {variety} aufgewachsen? Tipp unter einem Satz auf «Stimmt nicht?» und sag es uns; wir korrigieren von Hand.",
+      nativeCta: "Eine Situation öffnen",
       openTitle: "Offen gemessen",
       openBody: "Welches Modell gerade antwortet und wie oft seine Zeilen die Prüfung beim ersten Mal bestehen, steht auf einer öffentlichen Seite. Du kannst dort auch selbst ein Modell wählen.",
       openCta: "Sieh dir die Modelle an",
@@ -259,6 +275,7 @@ export const de = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Mit Heidi reden",
@@ -595,6 +612,8 @@ export const de = {
       lead: "Welche Modelle Heidi antworten, und wie gut sie hier tatsächlich sind. Gemessen an jeder Antwort, nicht geschätzt.",
       live: "Seit dem letzten Neustart",
       stored: "Gespeicherte Antworten, letzte 30 Tage",
+      /** Under the list: what each window counts (`models/page.tsx`). */
+      windows: "«Seit dem letzten Neustart» zählt jede Antwort, seit der Server zuletzt gestartet ist, am {date}. «Gespeicherte Antworten» sind die Antworten aus Chats mit Konto der letzten 30 Tage.",
       model: "Modell",
       answers: "Antworten",
       clean: "Dialekt sauber",
@@ -670,7 +689,7 @@ export const de = {
       },
       {
         title: "Kontakt schlägt Regeln",
-        body: "In der grössten Untersuchung dazu, wie Menschen nah verwandte Sprachen verstehen, war die blosse Menge an Kontakt wichtiger als jedes Mass für sprachliche Distanz. Nicht die Grammatik entscheidet, sondern wie viel du gehört hast. Deshalb ist Heidi keine Lektionsreihe, sondern ein Ort, an dem ständig echter Dialekt vorbeikommt.",
+        body: "In der grössten Untersuchung dazu, wie Menschen nah verwandte Sprachen verstehen, war die blosse Menge an Kontakt wichtiger als jedes Mass für sprachliche Distanz. Nicht die Grammatik entscheidet, sondern wie viel du gehört hast. Deshalb hat Heidi geführte Lektionen und echten Dialekt, der ständig vorbeikommt.",
       },
       {
         title: "Regeln gehören in die Übung, nicht davor",
@@ -688,7 +707,7 @@ export const de = {
     loopTitle: "Die Schleife",
     loopSteps: [
       "Du bekommst etwas, das du nicht verstehst.",
-      "Heidi erklärt es sofort — vollständig, nicht als Rätsel.",
+      "Heidi erklärt es sofort und vollständig.",
       "Ein oder zwei Wörter bleiben hängen, weil sie dir erklärt wurden, als du sie brauchtest.",
       "Dieselben Wörter tauchen später wieder auf, in einem anderen Satz.",
       "Irgendwann begegnest du ihnen draussen, und Heidi war nicht dabei.",
@@ -774,7 +793,7 @@ export const de = {
     ],
     decisions: [
       "Hören vor Schreiben vor Sprechen — begründet durch die Sprachsituation, nicht nur durch Evidenz.",
-      "Gemessen statt vergoldet. Keine Punkte, keine erfundenen Zahlen.",
+      "Gezählt wird, was du kannst — als Gewinn, nie als Verlust. Spiele zählen Punkte; dein Fortschritt bestraft dich nie.",
       "Die Prüfstimme ist immer eine, die du nicht gehört hast.",
       "Echte Zürcher Aufnahmen, weil jedes verfügbare Zürcher Korpus nur für die Forschung lizenziert ist.",
       "Das Modell urteilt nie über den eigenen Dialekt.",
@@ -793,6 +812,8 @@ export const de = {
     ok: "Keine fremden Formen gefunden. Das kann als {variety} durchgehen.",
     okShort: "Sauber",
     suggests: "besser",
+    /** Method page: the fold over the check's whole list of forms. */
+    showForms: "Alle {n} Formen zeigen",
     whyTitle: "Warum das keine Kleinigkeit ist",
     whyBody:
       "Berndeutsch, Baseldeutsch und Ostschweizer Formen sind vollkommen korrekte Wörter — einfach nicht hier. Wer {variety} lernt, kann den Unterschied per Definition nicht hören. Genau deshalb darf diese Entscheidung nicht bei einem Sprachmodell liegen.",
@@ -966,6 +987,7 @@ export const de = {
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
       guestUsage: "Eine zufällige Kennung in einem Cookie, damit Heidi die kostenlosen Antworten ohne Konto zählen kann: wie viele dieser Browser bekommen hat, wann, und wie viel Modellarbeit sie gebraucht haben. Kein Text, keine Adresse, kein Konto; die Kennung wird nicht mit einem Konto verknüpft, das du später erstellst.",
+      aiUsage: "Was jede Nutzung einer KI-Funktion Heidi gekostet hat, Tag für Tag: welche Funktion (Chat, eine Sprechprüfung, ein für dich geschriebener Text …), wie viele Nutzungen, Modellaufrufe und Tokens, und der Preis. Unter deinem Konto, oder ohne Konto unter derselben zufälligen Kennung wie die kostenlosen Antworten. Kein Text, keine Adresse. Mit einem Konto wird es mit ihm gelöscht.",
       sharedPhrases: "Nur wenn du bei einem Satz auf Teilen drückst und die Vorschau bestätigst: eine öffentliche Seite, die alle mit dem Link öffnen können, mit dem Satz, seiner Bedeutung, der Sprache der Bedeutung und der Sprache der Website. Nichts über dich, kein Name, kein Gespräch. Die Seite ist nicht mit deinem Konto verknüpft und bleibt darum stehen, wenn du dein Konto löschst; schreib uns, dann nehmen wir die Seite herunter.",
       pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
@@ -1043,6 +1065,7 @@ export const de = {
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
       guestUsage: "Chat ohne Konto: wie viele Antworten",
+      aiUsage: "Was KI-Funktionen kosten, pro Tag",
       sharedPhrases: "Ein Satz, den du als Seite geteilt hast",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
@@ -1151,7 +1174,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Der erste Kurs ist Zürichdeutsch; weitere Mundarten sind auf demselben System geplant.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch ist offen; Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen auf, sobald Menschen, die sie sprechen, die Sätze geprüft haben.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1159,7 +1182,7 @@ export const de = {
       },
       {
         title: "Wie wir arbeiten",
-        body: "Wir haben zuerst gelesen, was die Forschung sagt, und erst danach gebaut. Drei Befunde haben den Plan umgeworfen, den wir sonst umgesetzt hätten. Was wir dabei gelernt haben, steht auf der Forschungsseite — samt den Stellen, an denen wir uns öffentlich korrigieren mussten.",
+        body: "Wir haben zuerst gelesen, was die Forschung sagt, und erst danach gebaut. Drei Befunde haben den Plan umgeworfen, den wir sonst umgesetzt hätten. Was wir dabei gelernt haben, steht auf der Seite «Methode» — samt den Stellen, an denen wir uns öffentlich korrigieren mussten.",
       },
       {
         title: "Wo es steht",
@@ -1198,7 +1221,7 @@ export const de = {
     ownCapSave: "Limit speichern",
     ownCapSaved: "Gespeichert.",
     accountTitle: "Konto",
-    accountBody: "Für deinen Fortschritt auf allen Geräten, Nachweise, gespeicherte Gespräche und Lerngruppen. Zum Übersetzen und Üben brauchst du kein Konto.",
+    accountBody: "Für deinen Fortschritt auf allen Geräten, Nachweise, gespeicherte Gespräche und Lerngruppen. Üben, der Zwei-Minuten-Check und die Dialektprüfung gehen ohne Konto.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
     course: {
       title: "Kurse",
@@ -1212,6 +1235,11 @@ export const de = {
       askBody: "Du kannst das jederzeit in den Einstellungen ändern. Jeder Kurs behält seinen eigenen Fortschritt.",
       preview: "Vorschau",
       close: "Schliessen",
+      previewPass: {
+        label: "Kurse im Aufbau ansehen",
+        body: "Das sehen nur Admins. Auf diesem Gerät bietet das Kursmenü dann jeden Kurs an, auch die im Aufbau, für 30 Tage oder bis du dich abmeldest. Für alle anderen ändert sich nichts.",
+        failed: "Das hat nicht geklappt. Versuch es gleich nochmals.",
+      },
     },
     dataTitle: "Was auf diesem Gerät liegt",
     privacyTitle: "Datenschutz",
@@ -1268,13 +1296,28 @@ export const de = {
     manage: "Verwalten",
     manageHint: "Zahlen, Anfragen und wer mitverwaltet",
     notSignedInBody:
-      "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Übersetzen, Üben und die Dialektprüfung gehen auch ohne Konto.",
+      "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Üben, der Zwei-Minuten-Check und die Dialektprüfung gehen auch ohne Konto.",
     whyTitle: "Dein Konto",
     whyBody:
       "Ein Konto bei Heidi braucht nur eine E-Mail-Adresse und ein Passwort oder einen Passkey — keinen echten Namen und kein anderes Produkt.",
     whyShared: "Wer schon ein OrangeCat-Konto hat, meldet sich mit einem Klick an.",
     emailOnly: "Die Anmeldung per E-Mail funktioniert für sich allein: du brauchst kein OrangeCat-Konto.",
     gainsTitle: "Was du mit einem Konto bekommst",
+    /** On the sign-up form: the fold over OrangeCat and a Lightning wallet, under email and Google or GitHub. */
+    moreWays: "Weitere Wege",
+    /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
+    gainsAnswers: "Frag Heidi weiter: {daily} Antworten am Tag statt {guest}.",
+    /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
+    guestLimit: { one: "Ohne Konto antwortet der Chat einmal, mit Konto bis zu {daily}-mal am Tag.", few: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", many: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", other: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag." },
+    /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
+    welcome: {
+      title: "Dein Konto ist bereit",
+      lead: "Das gibt dir dein Gratis-Konto:",
+      answers: "{daily} Antworten von Heidi am Tag (ohne Konto: {guest})",
+      items: ["Dein Lernweg und dein Fortschritt, auf jedem Gerät", "Deine Gespräche, gespeichert zum späteren Öffnen", "Ein Nachweis für jede Situation, die du beherrschst"],
+      firstStep: "Dein erster Schritt steht gleich darunter.",
+      close: "Verstanden",
+    },
     gains: ["Deine Gespräche bleiben gespeichert und du kannst sie später wieder öffnen.", "Dein Fortschritt kommt auf jedes Gerät mit: Handy, Laptop, Tablet.", "Wenn du willst, eine Erinnerung am Abend, höchstens jeden zweiten Tag, und nur, wenn wirklich etwas wartet.", "Ein Nachweis für jede Situation, die du beherrschst, mit einem Link, den du weitergeben kannst."],
     unavailable: "Die Anmeldung ist auf dieser Installation noch nicht eingerichtet.",
     errorTitle: "Die Anmeldung hat nicht geklappt",
@@ -1300,7 +1343,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst weitere Deutschschweizer Dialekte, danach eine Sprache ausserhalb der Schweiz — dieselbe Maschine, ein anderer Sprachsatz. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes. Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind auf derselben Maschine geschrieben; sie gehen auf, sobald Menschen, die sie sprechen, die Sätze geprüft haben. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -1327,6 +1370,9 @@ export const de = {
   voice: {
     speak: "Vorlesen",
     stop: "Stopp",
+    // A line of the course read by the device's voice (`voice/listen-line.tsx`).
+    listen: "Anhören",
+    machine: "Das ist eine Maschinenstimme, kein Mensch.",
     unsupported: "Dieser Browser kann nichts vorlesen.",
     claim: {
       target: "Eine Stimme, die {varietyIn} vorliest.",
@@ -1366,7 +1412,8 @@ export const de = {
 
   listening: {
     title: "Wo du es hörst",
-    lead: "Die Schweiz macht sehr viel Radio, Fernsehen und Film auf Mundart, das meiste davon gratis. Nur sagt niemand einem Lernenden, was davon überhaupt Mundart ist — deshalb steht das hier bei jedem Eintrag zuerst.",
+    lead: "Wo du {variety} heute hören kannst, das meiste davon gratis. Jeder Eintrag sagt zuerst, was darin gesprochen wird.",
+    none: "Hier gibt es noch keine Liste mit Sendungen {varietyIn}. Bis es eine gibt, folge Podcasts und Kanälen, die du selbst auswählst.",
     todayTitle: "Wenn du zwanzig Minuten hast",
     todayShort: "Drei für heute",
     todayBody:
@@ -1655,7 +1702,7 @@ export const de = {
     perYear: "pro Jahr",
     freeName: "Gratis",
     freeTagline: "Alles, was du zum Start brauchst",
-    freeQuestions: "{n} Fragen pro Tag",
+    freeQuestions: "{n} Antworten von Heidi pro Tag",
     freeNoLimit: "Keine Tagesgrenze für Fragen",
     freeLessons: "Alle Situationen, Üben und die Dialektprüfung",
     freeVoice: "Vorlesen mit der Stimme deines Browsers; eine Server-Stimme auf Hochdeutsch gibt es mit Plus und Max",
@@ -1669,7 +1716,7 @@ export const de = {
     passModel: "Ein stärkeres Sprachmodell, wann immer eines verfügbar ist",
     passFree: "Alles aus Gratis",
     paidVoice: "Server-Stimme auf Hochdeutsch (nicht {variety}): {n} Minuten alle 30 Tage",
-    paidDictation: "{n} Diktate alle 30 Tage",
+    paidDictation: "{n} Diktate pro 30 Tage, wann du willst (Gratis: {free} pro Tag)",
     paidReview: "Heidis Rückblick alle {n} Tage",
     paidReviewWeekly: "Heidis Rückblick jede Woche",
     payBitcoin: "Eine Zahlung in Bitcoin (Lightning), keine automatische Verlängerung",
@@ -1750,7 +1797,7 @@ export const de = {
         reading: "Lesen, dazu die Nachricht des Tages nacherzählt, wenn du sie verlangst",
         speaking: "Sprechen üben",
         stammtisch: "Nachrichten am Stammtisch",
-        questions: "Fragen an Heidi im Chat",
+        questions: "Antworten von Heidi im Chat",
         dictation: "Diktat-Aufnahmen",
         voice: "Stimme zum Vorlesen",
         review: "Rückblick auf deinen Fortschritt",
@@ -1764,7 +1811,7 @@ export const de = {
     onceLead: "Der Heidi Pass ist eine einzige Zahlung für 30 Tage oder ein Jahr. Er gibt dasselbe wie Plus und verlängert sich nie von selbst.",
     plus: {
       name: "Heidi Plus",
-      tagline: "Mehr Fragen und mehr Diktieren, monatlich oder jährlich. Jederzeit kündbar.",
+      tagline: "Mehr Antworten von Heidi und Diktieren, wann du willst, monatlich oder jährlich. Jederzeit kündbar.",
       periodsLabel: "Abrechnung",
       benefitsLabel: "Inbegriffen",
       monthly: "Monatlich",
@@ -1864,6 +1911,8 @@ export const de = {
     keyLink: "Schlüssel verbinden",
     joinTitle: "Erstelle dein Konto, um den Heidi Pass zu holen",
     joinLead: "Ein Konto, kein echter Name nötig. Danach kommst du direkt hierher zum Bezahlen zurück.",
+    /** The free account's sign-up on /plans: nothing is paid there. */
+    joinLeadFree: "Gratis. Ein Konto, kein echter Name nötig — nichts zu bezahlen.",
     starting: "Zahlung wird vorbereitet …",
     toChat: "Zum Chat",
     welcome: "Dein Heidi Pass ist aktiv bis {date}. Willkommen.",
@@ -1996,8 +2045,8 @@ export const de = {
     allWords: "Alle {count} Wörter",
     askSay: "Zeig mir «{word}» in zwei kurzen Sätzen aus dem Alltag.",
     title: "Die wichtigsten Wörter",
-    lead: "Die Wörter, an denen ein Satz hängen bleibt — geordnet danach, wie oft man sie hört und ob man sie vom Deutschen her erraten kann. Lern sie zehn auf einmal.",
-    note: "Richtung: Mundart → Deutsch. Hier geht es ums Verstehen, nicht ums Schreiben — was du selbst schreiben solltest, steht bei den Mundarten.",
+    lead: "Die Wörter, an denen ein Satz hängen bleibt, geordnet danach, wie oft man sie in den Situationen hört. Lern sie zehn auf einmal.",
+    note: "{Variety} → Bedeutung: zum Verstehen, was gesagt wurde.",
     groups: {
       function: "Kleine Wörter, grosse Wirkung",
       verbs: "Verben, die ständig vorkommen",
@@ -2028,7 +2077,7 @@ export const de = {
      * weil beide Richtungen vorkommen.
      */
     filterLabel: "Wörter filtern",
-    filterPlaceholder: "Mundart oder Deutsch tippen …",
+    filterPlaceholder: "Wort oder Bedeutung tippen …",
     noMatches: "Dazu passt kein Wort.",
     clearFilter: "Zurücksetzen",
     practiseGroup: "Üb diese Gruppe",
@@ -2046,7 +2095,7 @@ export const de = {
     learnNextHint: "Eine kurze Übung nur mit diesen Wörtern. Was du sicher weisst, wird hier als «sitzt» markiert, und die nächsten rücken nach.",
     reviewKept: "Gemerkte wiederholen ({count})",
     allTitle: "Alle {count} Wörter",
-    orderNote: "Zuerst die, die man in den Situationen am häufigsten hört und vom Deutschen her nicht erraten kann.",
+    orderNote: "Zuerst die, die man in den Situationen am häufigsten hört.",
     groupLabel: "Art",
     statusLabel: "Stand",
     filterAll: "Alle",
@@ -2230,6 +2279,7 @@ export const de = {
    */
   warmup: {
     title: "Wie viel {variety} verstehst du schon?",
+    none: "Dieser Kurs hat noch kein Aufwärmen. Fang stattdessen mit einer kurzen Übungsrunde an; wie schwer sie ist, wählst du selbst.",
     lead: "Acht Sätze, wie man sie in Zürich hört. Keine Note, kein Niveau — danach weisst du, wo sich der Anfang für dich lohnt.",
     facts: "8 Sätze · 2 Minuten · ohne Konto",
     start: "Los geht\u2019s",
@@ -2677,7 +2727,7 @@ export const de = {
         round: "Üb eine Runde",
         scene: "Neu: «{scene}»",
         situations: "Wähl eine Situation",
-        listen: "Öffne eine Hörlektion",
+        listen: "Finde etwas zum Hören",
         speak: "Probier das Sprechen aus",
         lower: { one: "Ziel auf {n} Tag pro Woche senken", few: "Ziel auf {n} Tage pro Woche senken", many: "Ziel auf {n} Tage pro Woche senken", other: "Ziel auf {n} Tage pro Woche senken" },
         raise: { one: "Ziel auf {n} Tag pro Woche erhöhen", few: "Ziel auf {n} Tage pro Woche erhöhen", many: "Ziel auf {n} Tage pro Woche erhöhen", other: "Ziel auf {n} Tage pro Woche erhöhen" },
@@ -2922,9 +2972,9 @@ export const de = {
      * Wörterbüchern — der Typprüfer nennt jedes, das fehlt.
      */
     lessons: {
-      "false-friend": "«{word}» sieht aus wie ein Wort, das du kennst — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
+      "false-friend": "«{word}» sieht aus wie ein bekanntes Wort — aber es heisst nicht «{trap}», sondern «{means}». Genau solche Wörter versteht man falsch, ohne es zu merken.",
       "word": "«{word}» heisst «{means}».",
-      "word-close": "«{word}» ist «{means}», fast wie im Deutschen: nur ein Laut oder die Endung ist anders. Hör auf das deutsche Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
+      "word-close": "«{word}» ist «{means}», fast ein Wort, das du schon kennst: nur ein Laut oder die Endung ist anders. Hör auf das Wort dahinter, dann verstehst du solche Wörter im Gespräch.",
       "convention-rule": "In der Schweiz schreibt man «{right}». {source}: «{quote}»",
       "convention-word": "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Deutschland braucht. Quelle: {source}.",
       "word-rule": "«{word}» ist «{means}» nach einer Lautregel: {rule}, wie bei {example}. Wer die Regel kennt, versteht viele Wörter auf einmal.",
@@ -3005,8 +3055,8 @@ export const de = {
     packSays: "So steht es bei Heidi",
     spellingNote:
       "{variety} hat keine festgelegte Rechtschreibung. Anders geschrieben heisst nicht falsch geschrieben — vergleich selbst und entscheide.",
-    cardRecognise: "Mundart → Bedeutung",
-    cardProduce: "Bedeutung → Mundart",
+    cardRecognise: "{Variety} → Bedeutung",
+    cardProduce: "Bedeutung → {variety}",
     cardTurn: "Umdrehen",
 
     /**
@@ -3395,6 +3445,7 @@ export const de = {
      * niemand pflegt. Ein Test verbietet sie jetzt.
      */
     lead: "Was {variety} schwer verständlich macht — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
+    none: { lead: "Dieser Kurs hat noch keine Grammatikseiten.", drills: "Bis es sie gibt, übt jeder dieser Drills ein Muster, eine Frage nach der anderen, bis es sitzt:" },
     ruleLabel: "Die Regel",
     watchLabel: "Wo es hakt",
     /**
@@ -3677,6 +3728,7 @@ export const de = {
       door: "Sag deine Meinung: Karten mit zwei Seiten",
       title: "Sag deine Meinung",
       lead: "Eine Aussage, zwei Seiten. Du wählst eine, sagst ein, zwei Sätze, und Heidi hält dagegen.",
+      none: "Dieser Kurs hat noch keine Karten zum Diskutieren. Bis es sie gibt, setz dich mit anderen Lernenden an den Stammtisch oder spiel eine Fragerunde.",
       allTopics: "Alle Themen",
       topics: "Thema",
       pick: "Was meinst du?",
@@ -4315,7 +4367,7 @@ export const de = {
     suggestSend: "So senden",
     suggestEdit: "Ändern",
     suggestOwn: "Meine Worte senden",
-    nudge: "Das war noch nicht {variety}. Versuch den nächsten Satz im Dialekt.",
+    nudge: "Das war noch nicht {variety}. Versuch den nächsten Satz {varietyIn}.",
     mouth: "Heidi hilft mir beim Schreiben",
     mouthHint: "Aus: Deine Sätze gehen hinaus, wie du sie schreibst, in jeder Sprache.",
     ears: "Heidi filtert, was ich lese",
@@ -4345,7 +4397,7 @@ export const de = {
       tooLong: "Das ist zu lang. Höchstens {max} Zeichen.",
       spent: "Deine Nachrichten für heute sind aufgebraucht. Lern eine Situation, dann hast du morgen mehr.",
       retry: "Heidi konnte deinen Satz gerade nicht lesen. Send ihn nochmals.",
-      refused: "Das war nicht {variety}. Versuch es im Dialekt.",
+      refused: "Das war nicht {variety}. Versuch es noch einmal.",
       muted: "Kurze Pause: In {s} Sekunden kannst du wieder schreiben.",
       tooMany: "Zu schnell. Warte einen Moment.",
       signIn: "Melde dich an, um an den Stammtisch zu kommen.",
@@ -4425,8 +4477,9 @@ export const de = {
     back: "Zurück zu Mein Bereich",
   },
   speaking: {
+    caps: teaser,
     title: "Sprechen",
-    lead: "Sprich laut, allein, jetzt — und lass messen, was sich messen lässt. Weiter unten: Webinare und Gesprächsrunden zu Themen, die du selbst vorschlägst.",
+    lead: "Sag es laut: Heidi misst dein Tempo und deine Pausen und gibt keine Note dafür, wie es klingt. Weiter unten: Webinare und Gesprächsrunden zu Themen, die du selbst vorschlägst.",
     signInFirst: "Melde dich an, um Themen vorzuschlagen und mitzumachen.",
     roundFull: "Diese Runde ist voll.",
     notConfigured: "Sprechrunden sind auf dieser Installation noch nicht eingerichtet.",
@@ -5212,8 +5265,8 @@ export const de = {
     title: "Sagt man das so?",
     lead: "Du sprichst {variety}? Dann lies diese Sätze und sag uns, ob man es wirklich so sagt. Jede Antwort wird sofort gespeichert; hör auf, wann du willst. Nimm eine, die du aus deinem eigenen Alltag oder Beruf kennst.",
     kept: "Kein Konto nötig. Deine Antworten gehen an die Menschen, die Heidi schreiben; sie korrigieren die Sätze danach von Hand. Gespeichert wird, was du antwortest, mit einer zufälligen Kennung aus diesem Browser, ohne Namen.",
-    origin: "Zum Schluss, wenn du magst: Woher kommt dein Dialekt?",
-    originExample: "z. B. Zürcher Oberland",
+    origin: "Zum Schluss, wenn du magst: Woher kommst du?",
+    originExample: "z. B. ein Ort oder eine Region",
     progress: "{done} von {total} Sätzen",
     meant: "Gemeint:",
     ok: "So sagt man es",
@@ -5232,13 +5285,13 @@ export const de = {
     orgBody: "Wer in deinem Team {variety} spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto, aufhören jederzeit möglich. Was nicht stimmt, korrigieren wir, und die Situation sagt danach offen, wie viele Sätze gegengelesen sind.",
     orgLink: "Sätze gegenlesen",
     hello: "Schön, dass du da bist.",
-    intro: "Du hast diesen Link bekommen, weil du {variety} sprichst. Mit Heidi lernen Menschen, die neu hier sind, den Dialekt zu verstehen, zum Beispiel für die Arbeit im Pflegeheim. Die Sätze dafür hat noch niemand geprüft, der damit aufgewachsen ist. Das kannst nur du: Es gibt keine falschen Antworten, nur dein Sprachgefühl.",
+    intro: "Du hast diesen Link bekommen, weil du {variety} sprichst. Mit Heidi lernen Menschen, die neu hier sind, es zu verstehen. Die Sätze dafür hat noch niemand geprüft, der damit aufgewachsen ist. Das kannst nur du: Es gibt keine falschen Antworten, nur dein Sprachgefühl.",
     partial: "Ein Tipp pro Satz. Du musst nicht alle machen: Jede Antwort ist sofort gespeichert und hilft.",
     other: "Geht, ich sag’s anders",
-    originWhy: "Im Oberland sagt man manches anders als in der Stadt. So verstehen wir, warum zwei Menschen verschieden antworten.",
+    originWhy: "Von Ort zu Ort sagt man manches anders. So verstehen wir, warum zwei Menschen verschieden antworten.",
     share: "Kennst du noch jemanden, der {variety} spricht?",
     shareButton: "Link weiterschicken",
-    shareText: "Sprichst du {variety}? Ein Tipp pro Satz: Lies Sätze gegen für Menschen, die den Dialekt lernen.",
+    shareText: "Sprichst du {variety}? Ein Tipp pro Satz: Lies Sätze gegen für Menschen, die es lernen.",
     invitation: "Hoi! Ich baue Heidi, eine App, mit der Menschen, die neu hier sind, {variety} verstehen lernen. Bevor jemand diese Sätze lernt, sollte sie jemand ansehen, der mit der Sprache aufgewachsen ist. Würdest du ein paar prüfen? Ein Tipp pro Satz: stimmt, sagt man anders oder falsch. Ohne Konto, und du kannst aufhören, wann du willst; die Seite zeigt dir gleich, wie viele Sätze es sind.{topic}\n{url}",
     topicLine: " Thema: {topic}.",
     start: {
@@ -5319,8 +5372,8 @@ export const de = {
       interrupt: "Unterbrechen",
       replay: "Nochmals hören",
       replayCue: "Nochmals hören",
-      voicePerson: "Gesprochen von einer Person, die den Dialekt spricht.",
-      voiceMachine: "Vorgelesen von einer Maschinenstimme, auf Hochdeutsch: so klingt der Dialekt nicht.",
+      voicePerson: "Gesprochen von einer Person, die {variety} spricht.",
+      voiceMachine: "Vorgelesen von einer Maschinenstimme, nicht von einem Menschen.",
       voiceNone: "Für diesen Satz gibt es noch keine Stimme.",
       why: {
         take: "Die Aufnahme war zu kurz oder zu leise.",
@@ -5391,15 +5444,15 @@ export const de = {
       build: "Setz den Satz zusammen",
       after: "Die Antwort",
       speak: "Sag es laut",
-      speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht: Keine Maschine kann beurteilen, wie Mundart klingt.",
+      speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht.",
       speakIn: "Sag das {varietyIn}:",
       understoodAsk: "Hat mich eine Maschine verstanden?",
-      understoodNote: "Schickt diese eine Aufnahme zum Mitschreiben; gespeichert wird sie nicht. Spracherkennung schreibt Hochdeutsch, auch wenn du {variety} sprichst.",
+      understoodNote: "Schickt diese eine Aufnahme zum Mitschreiben; gespeichert wird sie nicht.",
       understoodBusy: "Hört zu …",
       understoodHeard: "Das hat die Maschine verstanden",
       understoodYes: "Das ist, was du sagen wolltest.",
-      understoodPart: "Du wolltest sagen: «{meaning}». Bei Mundart verhört sich eine Maschine oft. Hör dir deine Aufnahme an und vergleiche selbst.",
-      understoodNone: "Die Maschine hat keine Wörter erkannt. Bei einem kurzen Satz in Mundart passiert das oft und sagt wenig über dich.",
+      understoodPart: "Du wolltest sagen: «{meaning}». Eine Maschine kann sich verhören. Hör dir deine Aufnahme an und vergleiche selbst.",
+      understoodNone: "Die Maschine hat keine Wörter erkannt. Bei einem kurzen Satz passiert das oft und sagt wenig über dich.",
       understoodFailed: "Das Mitschreiben ist gerade nicht erreichbar.",
       understoodStandard: "Die Maschine schreibt Hochdeutsch, nicht was du wörtlich gesagt hast.",
       understoodWhy: "Warum kein {variety}?",
@@ -5450,7 +5503,7 @@ export const de = {
     },
     groups: { yours: "Deine Situationen", near: "Am selben Ort", rest: "Alle anderen" },
     speakers: { learner: "Du", other: "Die andere Person" },
-    registers: { formal: "mit «Sie»", informal: "mit «du»" },
+    registers: { formal: "mit «{polite}»", informal: "mit «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
   shell: {
@@ -5497,12 +5550,13 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es eine davon: Zürichdeutsch. Die anderen sind geplant. Wann, wissen wir noch nicht; darum steht hier kein Datum.",
-    homeLead: "Heute lernst du hier Zürichdeutsch. Die anderen Sprachen des Landes sind geplant.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es eine davon: Zürichdeutsch. Hochdeutsch, Französisch, Italienisch und Rätoromanisch sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, die Sätze geprüft haben; die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Heute lernst du hier Zürichdeutsch. Kurse in vier weiteren Sprachen des Landes sind geschrieben und werden geprüft.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {
       available: "Jetzt verfügbar",
+      written: "Geschrieben — wird geprüft",
       planned: "Geplant",
     },
     items: {
@@ -5811,6 +5865,7 @@ export const de = {
       next: "Weiter",
     },
     written: {
+      caps: teaser,
       title: "Zu deinen Themen",
       lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text {varietyIn}: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
       choose: "Worüber?",
@@ -5829,7 +5884,7 @@ export const de = {
       readIt: { one: "Lesen, mit {n} Frage", few: "Lesen, mit {n} Fragen", many: "Lesen, mit {n} Fragen", other: "Lesen, mit {n} Fragen" },
     },
     title: "{Variety} lesen",
-    lead: "Kurze Texte {varietyIn}. Die einfachsten zuerst, zu jedem ein paar Fragen.",
+    lead: "Kurze Texte {varietyIn}, zu jedem Fragen, die prüfen, ob du es verstanden hast.",
     note: "Heidi prüft jeden Text Satz für Satz mit den festen Regeln des Kurses, bevor er hier steht. Die Regeln fangen nur, was sie kennen.",
     listTitle: "Die Texte, die leichtesten zuerst",
     facts: "{words} Wörter · {minutes} Min.",
@@ -5877,6 +5932,10 @@ export const de = {
       word: "Was heisst das Wort hier?",
     },
     machineQuestions: "Die Fragen hat eine Maschine geschrieben.",
+    instead: {
+      word: "«{meaning}» ist ein anderes Wort: «{target}».",
+      line: "«{meaning}» sagt ein anderer Satz: «{target}».",
+    },
     next: "Weiter",
     provenance: {
       situation: "Zeilen aus Heidis Situation «{title}».",

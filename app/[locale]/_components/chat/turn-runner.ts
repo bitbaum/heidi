@@ -45,6 +45,8 @@ export type Words = {
   dailyLimit: string;
   /** A visitor without an account has had their answers (`chat/guest.ts`). Absent: the daily sentence. */
   guestLimit?: string;
+  /** The free side resting until tomorrow (`spend/teaser.ts`). */
+  paused?: string;
   cannotSeePicture: string;
   /** A translation that came back in the wrong language twice (`translate-guard.ts`). */
   untranslated?: string;
@@ -101,6 +103,8 @@ export function createTurnRunner({
       ? (w.guestLimit ?? w.dailyLimit)
       : result.kind === "limit"
       ? w.dailyLimit
+      : result.kind === "paused"
+      ? (w.paused ?? w.dailyLimit)
       : result.kind === "unconfigured"
         ? w.notConfigured
         : result.kind === "unreachable"

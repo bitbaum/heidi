@@ -93,7 +93,7 @@ export default async function SpeakingPage({
     <>
       {/* A valley, the page's name, one line and one thing to do: speak, now.
           The recorder is the next screen. See `shared/scene.tsx`. */}
-      <Scene
+      <Scene size="band"
         light="lauterbrunnenDay"
         dark="alpsStars"
         photos={dict.photos}
@@ -113,6 +113,7 @@ export default async function SpeakingPage({
         <div id="speak" className="scroll-mt-anchor">
           <SpeakingPractice
             t={t}
+            voiceT={dict.voice}
             locale={locale}
             scene={scene}
             about={scene ? dict.situations.scenes[scene as keyof typeof dict.situations.scenes]?.title : undefined}

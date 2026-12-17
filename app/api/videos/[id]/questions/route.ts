@@ -11,6 +11,9 @@ import { isItemId } from "../../../../../lib/channels/rss.ts";
 import { routeCourse } from "../../../../../lib/course/route.ts";
 import { courseData } from "../../../../../lib/course/data.ts";
 import { llmHealth, modelChain } from "../../../../../lib/domain/model/chain.ts";
+import { tierOf } from "../../../../../lib/pay/tier.ts";
+import { teaserPaused } from "../../../../../lib/domain/spend/teaser.ts";
+import { actorOf, recordingUsage } from "../../../../../lib/domain/spend/usage.ts";
 import { FEATURE } from "../../../channels/route.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 
@@ -63,8 +66,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!allowed.allowed) return tooMany(allowed);
 
   const body = (await request.json().catch(() => ({}))) as { byok?: unknown };
-  const { chain, env } = modelChain(body?.byok);
+  const { chain, env, own } = modelChain(body?.byok);
   if (chain.length === 0) return Response.json({ error: "unconfigured" }, { status: 503 });
+  // On the free chain whatever the tier: a free account's set is a teaser, paused with the day's ceiling (`spend/teaser.ts`).
+  const tier = await tierOf(who.actorId);
+  const paused = await teaserPaused({ tier, ownKey: own, signedIn: true }, "video");
+  if (paused) return paused;
+  const actor = actorOf({ accountId: who.actorId, tier, ownKey: own });
 
   const clip = pickClip(video.transcript.lines);
   const prompt = questionsPrompt({
@@ -80,7 +88,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   let kept: QuestionSet | null = null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const { text, id: model } = await complete({
+      const { text, id: model } = await recordingUsage(actor, "video", () => complete({
         chain,
         env,
         health: llmHealth,
@@ -92,7 +100,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           { role: "system", content: prompt.system },
           { role: "user", content: prompt.user },
         ],
-      });
+      }));
       const parsed = parseQuestions(text, { lineCount, linesUsed: prompt.linesUsed, truncated: prompt.truncated, model, scope, variety: course.id, clip });
       // Questions that give themselves away by their wording are not asked:
       // one more attempt while any did, then whatever is left of the better one.

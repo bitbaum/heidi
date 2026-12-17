@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { href, navGroups, type MenuGroup } from "@/lib/i18n/routes";
+import { href, navGroups, type MenuGroup, type RouteKey } from "@/lib/i18n/routes";
 import { useDisplay } from "../course/use-display";
 import { NavCard } from "./nav-card";
 
@@ -27,15 +27,18 @@ export function MegaGroup({
   dict,
   isCurrent,
   onPick,
+  hidden,
 }: {
   group: MenuGroup;
   locale: Locale;
   dict: Dictionary;
   isCurrent: (segment: string) => boolean;
   onPick: () => void;
+  /** The menu's pages the request's course has nothing on (`course/offers.ts`). */
+  hidden: readonly RouteKey[];
 }) {
   const display = useDisplay();
-  const routes = navGroups().find((g) => g.group === group)?.routes ?? [];
+  const routes = navGroups(hidden).find((g) => g.group === group)?.routes ?? [];
 
   return (
     <div>
@@ -46,7 +49,8 @@ export function MegaGroup({
           </li>
         ))}
       </ul>
-      {group === "learn" && (
+      {/* Only a course with dialect areas has a line of them; the others had the heading over nothing. */}
+      {group === "learn" && display.areas.length > 0 && (
         <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border-subtle pt-4">
           <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{dict.dialect.areasTitle}</span>
           {display.areas.map((area) => (

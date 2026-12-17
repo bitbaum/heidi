@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { byMedium, flow } from "@/lib/listening/flow";
 import { suggested } from "@/lib/listening/suggested";
+import { earOf, inTarget, sourcesFor, teachesStandard } from "@/lib/listening/course";
 import { dayCursor } from "@/lib/listening/today";
 import { ForYou } from "../_components/listening/for-you";
 import { ListeningRow, ListeningRowBody } from "../_components/listening/listening-row";
@@ -47,7 +48,12 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dictionary = await pageDictionary(locale);
   const t = dictionary.listening;
-  const groups = byMedium();
+  // Only the rows this course's learner can use (`listening/course.ts`): every
+  // row for Zurich German, the Standard German ones for Swiss Standard German,
+  // none yet for a course in another language, which gets the honest page below.
+  const ear = earOf(course.pack);
+  const sources = sourcesFor(ear);
+  const groups = byMedium(sources);
   const [leadFirst, leadRest] = leadParts(t.lead);
 
   /**
@@ -68,7 +74,7 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
    * the same for everyone today — which keeps the page cacheable and keeps
    * server and client from disagreeing about what today picked.
    */
-  const today = flow({ inSwitzerland: false }, { take: 3, cursor: dayCursor() });
+  const today = flow({ inSwitzerland: false, includeStandard: teachesStandard(ear) }, { take: 3, cursor: dayCursor(), sources });
   // id -> endonym, built once, from the DISPLAY projection rather than the
   // pack. A page that imports `variety/active` pulls the whole pack — English
   // maintainer prose included — into what a reader is served, and there is a
@@ -87,11 +93,26 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
     suggestions.map(({ source }) => [source.id, <ListeningRowBody key={source.id} source={source} t={t} areaNames={areaNames} follow={{ t: dictionary.channels, locale }} />]),
   );
 
+  // Nothing in the register for this course: the page says so, and offers
+  // what works in any language, the channels a learner picks themselves.
+  if (sources.length === 0) {
+    return (
+      <>
+        <Scene size="band" light="luzernDay" dark="luzernNight" photos={dictionary.photos} creditHref={`${href(locale, "impressum")}#photos`} kicker={dictionary.nav.listen} title={t.title} lead={t.none} position="52% 50%" />
+        <Shell>
+          <div className="pb-16" data-listen-none>
+            <ChannelsInvite t={dictionary.channels.invite} locale={locale} />
+          </div>
+        </Shell>
+      </>
+    );
+  }
+
   return (
     <>
       {/* One place, the page's name, one line — and the one thing to do with
           twenty minutes. The catalogue is under it. See `shared/scene.tsx`. */}
-      <Scene
+      <Scene size="band"
         light="luzernDay"
         dark="luzernNight"
         photos={dictionary.photos}
@@ -148,11 +169,18 @@ export default async function ListenPage({ params }: { params: Promise<{ locale:
         {/* The diglossia warning sits ABOVE the list, because a reader who
             scrolls straight to the links and picks the name they recognise
             picks the Tagesschau. */}
-        <section id="diglossia" className="max-w-measure scroll-mt-anchor">
-          <h2 className="subhead">{t.diglossiaTitle}</h2>
-          <p className="mt-3 text-base leading-relaxed text-fg-secondary">{t.diglossiaBody}</p>
-          <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t.basisNote}</p>
-        </section>
+        {/* The warning is for a learner whose rows split between the language
+            they learn and the one they already have; a Swiss Standard German
+            learner's rows are all their own. */}
+        {sources.some((source) => !inTarget(ear, source)) ? (
+          <section id="diglossia" className="max-w-measure scroll-mt-anchor">
+            <h2 className="subhead">{t.diglossiaTitle}</h2>
+            <p className="mt-3 text-base leading-relaxed text-fg-secondary">{t.diglossiaBody}</p>
+            <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t.basisNote}</p>
+          </section>
+        ) : (
+          <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-muted">{t.basisNote}</p>
+        )}
 
         {/* The one thing on this page that is yours: channels Heidi watches
             for you. Between the warning and the picks, because it is what

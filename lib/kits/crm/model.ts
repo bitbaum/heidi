@@ -32,6 +32,9 @@ export type Provenance = {
   seen: string;
 };
 
+/** Something known about an account beyond its list row (its own words, a job ad), with where it was read. */
+export type Fact = { text: string } & Provenance;
+
 export type Place = { street?: string; postcode?: string; town?: string; district?: string; country?: string };
 
 export type Size = { value: number; unit: string };
@@ -54,6 +57,8 @@ export type Account = {
   size?: Size;
   tags: string[];
   provenance: Provenance[];
+  /** What is known beyond the list, each with its source: what a first message may say about them. */
+  facts?: Fact[];
   /** listed: in the market, nobody chose it yet; working: someone works on it; parked: not now. */
   status: AccountStatus;
 };
@@ -110,7 +115,8 @@ export function accountKey(name: string, place: Place = {}, level: Account["leve
  * anything else stays as it was typed rather than being guessed.
  */
 export function phoneOf(raw: string, country = "CH"): string | null {
-  const digits = raw.replace(/[^\d+]/g, "");
+  // "+41 (0)44 …": the bracketed trunk zero is dialled at home only.
+  const digits = raw.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
   if (!digits) return null;
   if (digits.startsWith("+")) return digits.length >= 8 ? digits : null;
   if (digits.startsWith("00")) return `+${digits.slice(2)}`;

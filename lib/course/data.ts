@@ -122,7 +122,7 @@ export function courseData(id: CourseId): CourseData {
   lazy(base, "mastery", () =>
     own ? DEFAULT_MASTERY : masteryOf({ vocabulary: pack.vocabulary, sittingPool: base.pool.sittingPool, runScene: (sid) => base.runScenes.find((scene) => scene.id === sid) }),
   );
-  lazy(base, "reading", () => (own ? DEFAULT_SHELF : inPack(pack, () => shelfOf(pack, base.situations, base.bank.asked, base.runScenes))));
+  lazy(base, "reading", () => (own ? DEFAULT_SHELF : inPack(pack, () => shelfOf(pack, base.situations, base.bank.asked, base.runScenes, course.entry))));
   const data: CourseData = base;
   built.set(id, data);
   return data;

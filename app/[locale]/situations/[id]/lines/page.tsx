@@ -15,6 +15,7 @@ import { SourceList } from "../../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { Meaning } from "../../../_components/shared/meaning";
 import { LineVoices, PlayLine } from "../../../_components/situations/line-voices";
+import { ListenLine } from "../../../_components/voice/listen-line";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { defaultCourseData } from "@/lib/course/data";
 
@@ -168,6 +169,8 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
                     <Meaning text={phrase.bridge} />
                   </p>
                   <PlayLine line={index} label={t.voice} />
+                  {/* The course's voice, where it speaks the course's language: every line, said and heard, since a line to say is one to hear first. */}
+                  <ListenLine line={{ target: phrase.target, bridge: phrase.bridge }} t={dict.voice} labelled={index === 0} />
                   <NotRight target={{ kind: "line", scene: scene.id, line: index }} t={dict.notRight} whyHref={`${href(locale, "dialect")}/how-we-know`} />
 
                   {habit && (

@@ -75,7 +75,7 @@ export default async function LessonPage({
       header={{ eyebrow: dict.lesson.kicker, title, lead: titles[id]?.scene }}
       paths={lessonPaths}
       pool={poolOf(id)}
-      reading={<SceneReading points={readingOf(run, data.bank.asked, data.pack.vocabulary ?? [])} tag={data.display.tag} bridgeTag={data.display.bridgeTag} />}
+      reading={<SceneReading points={readingOf(run, data.bank.asked, data.pack.vocabulary ?? [])} tag={data.display.tag} bridgeTag={data.display.bridgeTag} voiceT={dict.voice} />}
       runHref={href(locale, `situations/${id}/run`)}
       lessonHref={(href(locale, "situations") + "/{id}/lesson")}
       pathHref={`${href(locale, "practice")}#guided-path`}

@@ -2,7 +2,8 @@ import { capsFor, passBlock } from "../config/caps.ts";
 import { run as appRun, type Run } from "../db/run.ts";
 import { add, used } from "../domain/usage-meter.ts";
 import { callerPassHolder, type PassHolder } from "../pay/service.ts";
-import { holdUnits, settleUnits } from "../domain/spend/units.ts";
+import { holdUnits, settleUnits, unitRateMicro } from "../domain/spend/units.ts";
+import { recordUsage } from "../domain/spend/usage.ts";
 import type { SpendMeter } from "../domain/spend/meter.ts";
 
 /**
@@ -69,6 +70,9 @@ export function wavSeconds(wav: Uint8Array): number {
 export async function chargeVoice(access: Extract<VoiceAccess, { ok: true }>, wav: Uint8Array, run: Run = appRun, deps: Pick<Deps, "meter" | "env" | "now"> = {}): Promise<void> {
   // The franc hold becomes what the clip's length costs; without a clip (`releaseVoice`) it is given back.
   await settleUnits(access.hold ?? null, "voice", wavSeconds(wav) / 60, deps);
+  // Per person and feature for the admin side (`spend/usage.ts`): the seconds, and their price where one is set.
+  const price = Math.ceil((unitRateMicro("voice", deps.env) * wavSeconds(wav)) / 60);
+  await recordUsage({ kind: "account", id: access.holder.actorId, tier: access.holder.tier }, "voice", { uses: 1, units: wavSeconds(wav), billed: price, list: price }, deps);
   try {
     await add(run, access.holder.actorId, "voice-seconds", access.block, wavSeconds(wav));
   } catch (error) {
