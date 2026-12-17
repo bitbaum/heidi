@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { analyse, percent } from "./analysis.ts";
-import { confirms, distinctiveWords, peoplePages } from "./confirm.ts";
+import { confirms, distinctiveWords, guessDomains, hostCarries, peoplePages } from "./confirm.ts";
 import { market } from "./market.ts";
 import type { Account, Contact } from "./model.ts";
 import { checkPeople, findPeople, looksLikeName, rankPeople } from "./people.ts";
@@ -110,6 +110,26 @@ test("without the phone, the postcode and a distinctive word of the name confirm
   assert.equal(confirms(account, "Testwiese, 18000 Bern", common), null, "the postcode must stand alone");
 });
 
+test("an address match needs a name word that is not the town, and on someone else's host it proves nothing", () => {
+  const account = { name: "Regionales Zentrum Testtal", place: { postcode: "8999", town: "Testtal" } };
+  const common = new Set(["regionales", "zentrum"]);
+  assert.equal(confirms(account, "Laden am Platz, 8999 Testtal", common), null, "the town's own name is everyone's in that town");
+  const home = { name: "Haus Wiesengrund", place: { postcode: "8999", town: "Testdorf" } };
+  const page = "Haus Wiesengrund, Dorfweg 2, 8999 Testdorf";
+  assert.equal(confirms(home, page, new Set(["haus"]), "www.wiesengrund-testdorf.ch")?.kind, "address");
+  assert.equal(confirms(home, page, new Set(["haus"]), "www.agentur.example"), null, "a postcode and a word on another site");
+  assert.ok(hostCarries("www.wiesen-grund.ch", ["wiesengrund"]));
+});
+
+test("guessDomains tries the name joined, its distinctive words, and the word with the town", () => {
+  const guesses = guessDomains("Alters- und Pflegeheim Wiesengrund", "Testdorf", "ch", new Set(["alters", "pflegeheim"]));
+  assert.equal(guesses[0], "alters-pflegeheim-wiesengrund.ch");
+  assert.ok(guesses.includes("wiesengrund.ch"));
+  assert.ok(guesses.includes("wiesengrund-testdorf.ch"));
+  assert.ok(guesses.every((g) => !g.split(/[-.]/).includes("und")), "short words are left out");
+  assert.ok(guesses.length <= 8);
+});
+
 test("peoplePages reads team pages first, then contact, about and imprint; never files", () => {
   const html = `<a href="/impressum">Impressum</a><a href="/kontakt">Kontakt</a><a href="/ueber-uns/team/">Unser Team</a><a href="/jahresbericht.pdf">Leitung (PDF)</a><a href="https://elsewhere.example/team">Team</a><a href="/angebot">Angebot</a>`;
   const links = pageLinks(html, "https://heim.example/");
@@ -148,6 +168,12 @@ test("checkPeople keeps a person only when the page says their name and role tog
     dropped.map((d) => d.why),
     ["the name is not on the page", "the passage is not on the page", "the role is not in the passage", "not a person's name"],
   );
+});
+
+test("findPeople says so when no model answered at all, rather than reporting nobody", async () => {
+  await assert.rejects(findPeople("Anna Muster, Leiterin", "Heim Example", async () => {
+    throw new Error("429 daily");
+  }), /429 daily/);
 });
 
 test("looksLikeName accepts names with particles and titles, refuses the organisation and things that are not names", () => {

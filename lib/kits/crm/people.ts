@@ -134,13 +134,17 @@ export function rankPeople(people: readonly FoundPerson[], roles: readonly strin
 export async function findPeople(text: string, organisation: string, ask: Ask, roles: readonly string[] = [], attempts = 2): Promise<People> {
   const messages = peopleMessages(text, organisation, roles);
   let best: People = { people: [], dropped: [], model: null };
+  let failure: unknown = null;
+  let answered = false;
   for (let attempt = 0; attempt < attempts; attempt++) {
     let reply: { text: string; model: string };
     try {
       reply = await ask(messages, attempt);
-    } catch {
+    } catch (error) {
+      failure = error;
       continue;
     }
+    answered = true;
     const parsed = firstJson(reply.text);
     if (parsed === null) continue;
     const checked = checkPeople(parsed, text, organisation);
@@ -148,5 +152,7 @@ export async function findPeople(text: string, organisation: string, ask: Ask, r
     // A clean answer (nothing dropped) is believed; a messy one gets one more try.
     if (checked.dropped.length === 0) break;
   }
+  // No model answered at all: that is not "the page names nobody", so say so.
+  if (!answered && failure !== null) throw failure;
   return best;
 }

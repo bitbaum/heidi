@@ -112,7 +112,7 @@ scheduled or background job. Only free models are asked
 
 | Button | What the model does | What is checked before anything shows |
 |---|---|---|
-| Website finden | searches the web (Groq browser search on GPT-OSS, free on Groq's free plan) and names candidate sites | the site is opened; it must show the list's phone number or postcode and a distinctive word of the name (`kits/crm/confirm.ts`). Only then it is saved, with the quote |
+| Website finden | first tries the addresses the name suggests (`alterszentrum-neuhof.ch`, `grueneck-gossau.ch`), no model; only if none fits, a web search (Groq browser search on GPT-OSS, the smaller model first) | the page must show the list's phone number; or the postcode with every distinctive word of the name (not the town's name), one of them in the site's own address. On an operator's site the home's own page is saved, not the operator's home page |
 | Personen finden | reads the home page and up to four pages like Team, Kontakt, Impressum | each name and role must stand verbatim on the page, the role outside the name; it must look like a person's name; a general address goes in its own list. Nothing is saved until "Hinzufügen" |
 | Gesprächsleitfaden | writes opening, who to ask for, questions, objections with answers, close, voicemail | every number must be in the facts; no forbidden claim; Swiss spelling. After three failed attempts a plain script without the model is shown |
 | Anruf festhalten (from notes) | fills the call form from pasted notes | every value quoted from the notes |
@@ -122,6 +122,24 @@ scheduled or background job. Only free models are asked
 Facts given to the models come from the lists and from pages opened by the
 tools, each with its source (`crm_accounts.facts`, §5). The model never
 sends anything: the owner sends, one mail at a time.
+
+Measured live on 2026-12-17 against the canton's list:
+
+- **Address guessing alone found 9 of 20 homes** (random sample), every one
+  confirmed by the list's phone number or full name and postcode, with no
+  model call. Two false matches seen in a first run (a place name on an
+  unrelated site; a neighbourhood centre) led to the stricter rule above.
+- **The search shares a free allowance with learners.** Groq gives each free
+  model a daily token allowance, and learners' chat runs on the same models.
+  A browser search counts its results as input and is token-heavy; during
+  the test the allowance ran out. So the search is the last resort, uses the
+  model learners lean on least, and when the allowance is used up the
+  button says so ("busy") instead of "failed".
+- **People finder** read four pages of one site and kept six people, each
+  quoted from the page, the head of nursing first.
+- **Call script**, after the test: the caller now introduces themself by
+  name and company, the reason to call is their problem (not the list they
+  are on), and nothing is claimed about Heidi beyond the agreed words.
 
 ## 5. Database
 
