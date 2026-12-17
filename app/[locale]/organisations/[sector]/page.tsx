@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fill } from "@/lib/i18n/fill";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -20,6 +21,7 @@ import { CountView } from "../../_components/shared/count-view";
 import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
 import { DISPLAY } from "@/lib/variety/display";
 import { wordPath } from "@/lib/domain/practice/slug";
+import { CTA } from "../../_components/shared/cta";
 
 /**
  * Where each sector's page opens: a place its people know, from the catalogue
@@ -95,7 +97,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
               before the photo: one screen, one door to the form, and a second,
               smaller one for whoever wants to see the product first. */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-sector-cta>
+            <a href="#pilot" className={CTA} data-sector-cta>
               {p.formTitle[lang]} ↓
             </a>
             {scenes[0] && (
@@ -192,7 +194,12 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
             ))}
           </dl>
           <div className="mt-6 flex max-w-measure flex-col gap-2 text-base leading-relaxed text-fg-secondary">
-            {mod.status.own < mod.status.situations && <p className="m-0">{p.ownNext[lang]}</p>}
+            {/* Counted, not claimed: the hospital module has four of its own and six from care and everyday, and said «we write them next». */}
+            {mod.status.own < mod.status.situations && (
+              <p className="m-0">
+                {mod.status.own === 0 ? p.ownNone[lang] : fill(p.ownNext[lang], { own: String(mod.status.own), rest: String(mod.status.situations - mod.status.own) })}
+              </p>
+            )}
             {mod.status.reviewed === 0 ? (
               <p className="m-0" data-pilot-brings>{p.pilotBrings[lang]}</p>
             ) : (
@@ -252,7 +259,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
 
         <Section>
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
-          <a href="#pilot" className="mt-8 inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
+          <a href="#pilot" className={`mt-8 ${CTA}`}>
             {p.formTitle[lang]} ↑
           </a>
         </Section>

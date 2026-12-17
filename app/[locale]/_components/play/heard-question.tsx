@@ -13,7 +13,10 @@ import { optionClass, ASK_TEXT } from "../exercises/chrome";
 import { QUIET, SECONDARY } from "../exercises/actions";
 import { useExerciseWords } from "../exercises/words";
 import { useSpeech } from "../voice/use-speech";
+import { playFile, useAudioIndex } from "../voice/listen-line";
+import { audioFor } from "@/lib/voice/audio-files";
 import { useVoiceSettings } from "../voice/use-voice-settings";
+import { readAloud } from "@/lib/voice/read-aloud";
 
 /**
  * Each scene's approved voices, asked once per page. In the course the
@@ -61,6 +64,7 @@ export function HeardQuestion({
   const words = useExerciseWords();
   const display = useDisplay();
   const course = useCourse().id;
+  useAudioIndex(course);
   const voice = useVoiceSettings();
   const speech = useSpeech(voice.settings.rate);
   const [voices, setVoices] = useState<Voice[] | null>(null);
@@ -78,8 +82,13 @@ export function HeardQuestion({
     };
   }, [cue.scene, cue.line, course]);
 
-  const mode: HeardBy | null = voices === null ? null : heardBy(item, voices.length > 0, speech.supported && Boolean(cue.bridge));
   const said = "said" in item && typeof item.said === "string" ? item.said : "";
+  // The line where the course's voice speaks it, a reply question's meaning where it speaks only that (`readAloud`).
+  const read = readAloud({ target: said, bridge: cue.bridge }, display.voice);
+  // Its pre-generated file where there is one (`audio-files.ts`): then the device needs no voice of its own.
+  const file = read ? audioFor(course, read.text) : null;
+  const reading = read && (file || speech.supported) ? read : null;
+  const mode: HeardBy | null = voices === null ? null : heardBy(item, voices.length > 0, reading?.reads ?? null);
   const textVisible = mode === "text" || shown;
 
   function play() {
@@ -89,8 +98,9 @@ export function HeardQuestion({
       const audio = new Audio(`/api/review/recording/${voices[0].id}`);
       player.current = audio;
       void audio.play().catch(() => setShown(true));
-    } else if (mode === "machine" && cue.bridge) {
-      speech.speak(cue.bridge);
+    } else if (mode === "machine" && reading) {
+      if (file) player.current = playFile(file, voice.settings.rate, (played) => !played && speech.speak(reading.text));
+      else speech.speak(reading.text);
     }
   }
 

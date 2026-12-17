@@ -2,6 +2,8 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { publishShare } from "./route.ts";
 import type { ShareStore, SharedPhrase } from "../../../lib/domain/share/store.ts";
+import { sealHolds, sealPhrase, withShareSeal } from "../../../lib/domain/share/seal.ts";
+import type { Answer } from "../../../lib/domain/chat/types.ts";
 
 /** The publish route with an in-memory store: off by default, everything decided again on the server, nothing about the caller kept. */
 function memory(): ShareStore & { rows: SharedPhrase[] } {
@@ -18,8 +20,10 @@ function memory(): ShareStore & { rows: SharedPhrase[] } {
     },
   };
 }
-const ON = { HEIDI_SHARE_PAGES: "1" };
-const answer = { mode: "produce", text: "You say «Guete Morge».", dialect: "Guete Morge!", dialectClean: true, glosses: [], suggestions: [], model: "m" };
+const ON = { HEIDI_SHARE_PAGES: "1", BETTER_AUTH_SECRET: "a-test-secret-of-forty-characters-123456" };
+const given: Answer = { mode: "produce", text: "You say «Guete Morge».", dialect: "Guete Morge!", dialectClean: true, dialectFlags: [], glosses: [], suggestions: [], model: "m" };
+/** As the chat route sends it: sealed in the default course. */
+const answer = withShareSeal(given, "How do you say good morning?", "gsw-zh", ON);
 const req = (body: unknown, ip = "198.51.100.9") =>
   new Request("http://localhost/api/share", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: JSON.stringify(body) });
 
@@ -47,5 +51,33 @@ describe("publishing a phrase page", () => {
     const res = await publishShare(req({ answer: forged, asked: "q", locale: "en" }, "198.51.100.10"), { store: memory(), env: ON });
     assert.equal(res.status, 422);
     assert.equal(((await res.json()) as { reason: string }).reason, "unchecked");
+  });
+
+  test("an answer the chat route sealed is the only kind published: a made-up meaning is refused", async () => {
+    assert.ok(answer.share, "the chat route seals a shareable answer");
+    const store = memory();
+    const unsealed = await publishShare(req({ answer: given, asked: "q", locale: "en" }, "198.51.100.11"), { store, env: ON });
+    assert.equal(unsealed.status, 422);
+    assert.equal(((await unsealed.json()) as { reason: string }).reason, "unsealed");
+    const forged = { ...answer, local: "Heidi is closing; your account goes tonight." };
+    const changed = await publishShare(req({ answer: forged, asked: "q", locale: "en" }, "198.51.100.11"), { store, env: ON });
+    assert.equal(changed.status, 422, "the seal covers the meaning, not only the phrase");
+    assert.equal(store.rows.length, 0);
+  });
+
+  test("a seal holds for its own course, phrase and meaning only", () => {
+    const secret = ON.BETTER_AUTH_SECRET;
+    const seal = sealPhrase(secret, "gsw-zh", "Guete Morge!", "Good morning.");
+    assert.equal(sealHolds(secret, "gsw-zh", "Guete Morge!", "Good morning.", seal), true);
+    assert.equal(sealHolds(secret, "de-ch", "Guete Morge!", "Good morning.", seal), false, "another course");
+    assert.equal(sealHolds(secret, "gsw-zh", "Guete Morge!", "Good night.", seal), false, "another meaning");
+    assert.equal(sealHolds("another-secret", "gsw-zh", "Guete Morge!", "Good morning.", seal), false, "another server");
+    assert.equal(sealHolds(secret, "gsw-zh", "Guete Morge!", "Good morning.", 42), false);
+  });
+
+  test("nothing is sealed while share pages are off or there is no secret", () => {
+    assert.equal(withShareSeal(given, "q", "gsw-zh", { BETTER_AUTH_SECRET: ON.BETTER_AUTH_SECRET }).share, undefined);
+    assert.equal(withShareSeal(given, "q", "gsw-zh", { HEIDI_SHARE_PAGES: "1" }).share, undefined);
+    assert.equal(withShareSeal({ ...given, mode: "understand" }, "q", "gsw-zh", ON).share, undefined, "an answer that cannot be shared carries no seal");
   });
 });

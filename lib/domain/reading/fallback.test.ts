@@ -12,18 +12,20 @@ import { inPack } from "../../variety/scope.ts";
  * card and translation), so its texts waited off the shelf: Swiss Italian
  * showed 4 of 17, Swiss French 14 of 21, Romansh 3 of 5 (2026-12-17). A text
  * no practised question can end now asks one of the course's other meaning
- * questions (`Shelf.fallbackMeanings`), held to the same standard.
+ * questions (`Shelf.fallbackMeanings`), held to the same standard. Swiss
+ * Standard German had no meaning question at all, for want of word fields,
+ * and showed 0 of 16 until it had them (`de-ch-semantic.ts`).
  */
 
 test("a course learnt from zero shows the texts its own meaning questions can end", () => {
-  for (const [id, before] of [["it-ch", 4], ["fr-ch", 14], ["rm", 3]] as const) {
+  for (const [id, before] of [["it-ch", 4], ["fr-ch", 14], ["rm", 3], ["de-ch", 0]] as const) {
     const shelf = courseData(id).reading;
     assert.ok(shelf.shelf.length > before, `${id}: ${shelf.shelf.length} texts, ${before} before`);
   }
 });
 
 test("every text on such a shelf ends on a word question that meets the standard and explains its wrong answers", () => {
-  for (const id of ["it-ch", "fr-ch", "rm"]) {
+  for (const id of ["it-ch", "fr-ch", "rm", "de-ch"]) {
     const data = courseData(id);
     const { reading } = data;
     for (const text of reading.shelf) {

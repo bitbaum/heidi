@@ -502,6 +502,17 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // What each use of an AI feature cost, per day (`lib/domain/spend/usage.ts`):
+    // under the account, or under the guest's random id. A feature, counts,
+    // tokens and two prices; no text, no address. The admin side reads totals
+    // for the cost of a sign-up (`spend/cac.ts`). Deleted with the account.
+    id: "aiUsage",
+    place: "server",
+    where: "ai_usage",
+    leavesDevice: true,
+    recipients: [],
+  },
+  {
     // Only when somebody presses Share on a phrase and confirms the preview
     // (`lib/domain/share/`, off unless HEIDI_SHARE_PAGES=1): a public page.
     id: "sharedPhrases",
@@ -951,7 +962,9 @@ export const FLOWS: readonly Flow[] = [
      * A dialect line said aloud in a situation, sent to be written down —
      * ONLY when the learner taps «Did a machine understand me?» under their
      * take (`understood-check.tsx`). One recording, one request, not kept;
-     * what comes back is Standard German and is shown as such.
+     * what comes back is the course's language where the recogniser writes
+     * it, the standard language where it translates a dialect, and is shown
+     * as the machine's either way (`understoodPlan`).
      */
     id: "spokenLineHeard",
     place: "vendor",

@@ -477,11 +477,14 @@ function decodeAsked(value: unknown): Partial<Record<SittingAsk, string>> | unde
 }
 
 /**
- * The questions the setup asks, in order. All four for everyone: each is one
- * tap or none, and each changes what the learner sees next.
+ * The questions the setup asks, in order. All of them for everyone, each one
+ * tap or none and each changing what the learner sees next, except «which
+ * dialect do you hear around you?»: only a course with dialect areas has any
+ * to name (`dialects`), and a Swiss French learner was offered none but
+ * «several / don't know».
  */
-export function stepsFor(): StepId[] {
-  return [...STEP_ORDER];
+export function stepsFor(course: { dialects: boolean } = { dialects: true }): StepId[] {
+  return STEP_ORDER.filter((step) => step !== "dialect" || course.dialects);
 }
 
 /** Where a setup opens: the step it was left at when that is still asked, otherwise the first. */

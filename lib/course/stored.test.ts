@@ -359,6 +359,8 @@ describe("every stored record type names its course", () => {
     "push_subscriptions", "chat_feedback", "pay_checkouts",
     // A signed-out visitor's answers used, whichever course they asked about (`domain/chat/guest.ts`).
     "guest_usage",
+    // What AI work a person or guest used, per day and feature, whatever the course (`domain/spend/usage.ts`).
+    "ai_usage",
     // Heidi Plus: a person's subscription at Stripe and the Stripe events
     // already handled. What it grants is an `entitlements` row, which has the course.
     "pay_subscriptions", "pay_events",

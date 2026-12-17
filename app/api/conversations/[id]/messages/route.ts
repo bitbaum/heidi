@@ -15,11 +15,15 @@ import { MAX_IMAGES, readImage } from "../../../../../lib/domain/chat/image.ts";
 import { HEIDI_ID } from "../../../../../lib/domain/chat/types.ts";
 import { readByok, redact } from "../../../../../lib/domain/model/byok.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../../lib/i18n/locales.ts";
+import { teaserPaused } from "../../../../../lib/domain/spend/teaser.ts";
 import { allow, allowToday, conversationMessage, conversationMessageWithPass, dailyLimitReached, tooMany } from "../../../../../lib/domain/limits.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
 import { tierOf } from "../../../../../lib/pay/tier.ts";
 import { metered } from "../../../../../lib/domain/spend/gate.ts";
+import { inRequestCourse } from "../../../../../lib/variety/request-pack.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { withShareSeal } from "../../../../../lib/domain/share/seal.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -37,7 +41,12 @@ const chatFeature = { name: "The chat history", toDo: "to keep your conversation
  * succeeds. Failing the whole request would make a message that is safely in
  * the database look like one that was lost.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+/** The turn is answered in the request's course (A06), like `/api/chat`'s: its pack is the one `respondInThread` reads. */
+export function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  return inRequestCourse(request, () => post(request, context));
+}
+
+async function post(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const who = await requireActor(chatFeature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
 
@@ -64,7 +73,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Could not read that request." }, { status: 400 });
   }
 
-  const { text, byok, images, locale: asked, intent, prefer, learner, level, correctionStyle, retry, converse } = (body ?? {}) as {
+  const { text, byok, images, locale: asked, intent, prefer, learner, level, correctionStyle, retry, converse, explain } = (body ?? {}) as {
+    explain?: unknown;
     correctionStyle?: unknown;
     converse?: unknown;
     retry?: unknown;
@@ -85,6 +95,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // The day's allowance of free turns, counted with `/api/chat`'s (`allowToday`).
   const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok, actorId: who.actorId });
   if (spent) return dailyLimitReached(spent);
+  // The day's teaser ceiling, for a free account (`spend/teaser.ts`).
+  const paused = await teaserPaused({ tier, ownKey: readByok(byok).ok, signedIn: true }, "chat");
+  if (paused) return paused;
 
   const room = mayAppend(await countMessages(conversation.id));
   if (!room.ok) return Response.json({ error: room.problem }, { status: 409 });
@@ -167,6 +180,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       level,
       // How the learner wants to be corrected (`profile/preferences.ts`); checked in respond.
       correctionStyle,
+      // The language the learner asked to be explained to in (`explain.ts`); checked in respond.
+      explain,
       // «Talk with Heidi»: only `true` counts, and only on a talk turn (`respond.ts`).
       converse,
       signal: request.signal,
@@ -180,7 +195,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         conversationId: conversation.id,
         authorId: HEIDI_ID,
         body: turn.answer.text,
-        answer: meter ? { ...turn.answer, meter } : turn.answer,
+        // Sealed when it could become a share page (`share/seal.ts`); the seal is stored with it, so Share works on reload.
+        answer: withShareSeal(meter ? { ...turn.answer, meter } : turn.answer, checked.body, routeCourse(request).id),
       });
     }
   } catch (error) {

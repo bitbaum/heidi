@@ -71,6 +71,17 @@ export function isTaught(pack: VarietyPack, area: DialectArea): boolean {
 }
 
 /**
+ * Does this course's gate place forms in OTHER DIALECT AREAS of its family
+ * (`marksFor`)? True of a dialect course with a map of its neighbours, whose
+ * take check says «that word is Bernese»; false of a standard language,
+ * whose few `foreign` rules are typography (quotation marks, number format)
+ * or letters, never another dialect's words.
+ */
+export function gatesDialects(pack: VarietyPack): boolean {
+  return areasOf(pack).some((area) => !isTaught(pack, area) && marksFor(pack, area).length > 0);
+}
+
+/**
  * What an area's page cites: its own literature, then every source its marks
  * rest on — each once, in that order. The page renders one reference list, so
  * a form shown under "how to recognise it" is always one click from where it

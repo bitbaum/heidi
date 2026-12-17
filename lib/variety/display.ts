@@ -3,16 +3,17 @@ import type { VarietyPack } from "./pack.ts";
 import type { Course } from "../course/registry.ts";
 import { check } from "./check.ts";
 import { repairLine } from "./repair.ts";
-import { areasOf, isTaught, marksFor, sourcesFor } from "./family.ts";
+import { areasOf, gatesDialects, isTaught, marksFor, sourcesFor } from "./family.ts";
 import { bridgeGrammar, bridgeLanguageTag, frontDoor, type BridgeGrammar, ruleLabel, spellingOf, writingDirectionOf, type Severity, type Skill, type Spelling, type WordClass, type WritingDirection } from "./pack.ts";
 import { yardstickOf, type KinOf, type Yardstick } from "../domain/vocabulary/distance.ts";
 import { wordClassOf } from "../domain/vocabulary/word-class.ts";
 import type { Atlas } from "./pack.ts";
 import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
-import { spokenVarieties } from "../domain/speaking/varieties.ts";
+import { mayRewrite, spokenVarieties } from "../domain/speaking/varieties.ts";
 import type { SpokenVarietyId } from "../domain/speaking/varieties.ts";
 import { withItsArticle } from "./elision.ts";
+import { courseVoice, type CourseVoice } from "../voice/read-aloud.ts";
 
 /**
  * The pack, minus everything written in English for developers.
@@ -231,6 +232,12 @@ export type DisplayVariety = {
   kinLanguages: readonly string[];
   /** `note` is deliberately absent — it is a paragraph of English. */
   orthography: { convention: string };
+  /**
+   * The polite and the familiar «you» (`Orthography.address`): words of the
+   * variety, so they project. A register label prints them («formal, with
+   * «vous»»); absent where the pack names none.
+   */
+  address?: { polite: string; familiar: string };
   /** How two spellings are compared, for the exercises that read what was typed. */
   spelling: Spelling;
   /** What "close to the sibling" is measured by, for the word list's ranking. */
@@ -249,6 +256,13 @@ export type DisplayVariety = {
    */
   capabilities: { asr: boolean; tts: boolean; licensedAudio: boolean };
   /**
+   * What the course's machine voice may read aloud — the line, its meaning,
+   * or nothing — and how it must be told to say written forms
+   * (`lib/voice/read-aloud.ts`). A closed word and patterns, no prose: every
+   * control that speaks asks `readAloud` with this, so none decides it alone.
+   */
+  voice: CourseVoice;
+  /**
    * What the speaking evaluation can honestly offer for THIS variety.
    *
    * Ids and verdicts — enum values, not prose, so they project like everything
@@ -266,6 +280,13 @@ export type DisplayVariety = {
     wer: { target?: number; bridge?: number };
     /** The rate above which no form is judged — a decision, stated. */
     formMaxWer: number;
+    /**
+     * Whether the take check names forms of OTHER DIALECTS (`gatesDialects`).
+     * The speaking page's "and which words come from another dialect" is
+     * true of a course whose gate places forms in dialect areas, and false of
+     * a standard language with no such map.
+     */
+    dialectGate: boolean;
   };
   /**
    * How to count a syllable in this variety, and what it hesitates with.
@@ -298,6 +319,15 @@ export type DisplayVariety = {
     transcribable: boolean;
     /** Whether a grammar service covers it, WITHOUT naming the vendor code. */
     grammar: boolean;
+    /**
+     * The language a recogniser is asked for (`de`, `fr`): a tag, not prose.
+     * What the situation run's «did a machine understand me?» sends.
+     */
+    recognitionLang: string;
+    /** Whether any recogniser hears it at all, even one that writes another variety (`transcribable` says which). */
+    recognised: boolean;
+    /** May «Check it» rewrite the words on screen (`mayRewrite`)? Else it asks only whether the meaning got across. */
+    rewrites: boolean;
   }[];
   /**
    * One line of the variety itself, for the hero to show and then answer.
@@ -402,6 +432,7 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
         : {}),
     })),
     orthography: { convention: pack.orthography.convention },
+    ...(pack.orthography.address ? { address: { polite: pack.orthography.address.polite, familiar: pack.orthography.address.familiar } } : {}),
     spelling: spellingOf(pack),
     yardstick: yardstickOf(pack),
     vocabularyGroups: pack.vocabularyGroups ?? [],
@@ -410,6 +441,7 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
       tts: pack.capabilities.tts,
       licensedAudio: pack.capabilities.licensedAudio,
     },
+    voice: courseVoice(pack),
     speech: {
       measures: verdicts({
         recognition: pack.capabilities.recognition,
@@ -422,6 +454,7 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
         bridge: pack.capabilities.bridgeRecognition?.wer,
       },
       formMaxWer: FORM_JUDGEMENT_MAX_WER,
+      dialectGate: gatesDialects(pack),
     },
     speechRule: {
       vowels: pack.speech.vowels,
@@ -436,6 +469,9 @@ export function displayOf(pack: VarietyPack): DisplayVariety {
       // The CODE is a vendor string and belongs in the route; a page only ever
       // needs to know whether the row exists.
       grammar: v.grammarCode !== null,
+      recognitionLang: v.recognitionLang,
+      recognised: Boolean(v.recognition?.available),
+      rewrites: mayRewrite(v),
     })),
     showcase: pack.showcase ? { line: pack.showcase.line } : undefined,
     caught: (pack.caught ?? []).map((from) => ({ from, to: repairLine(from, pack).line })).filter((pair) => pair.to !== pair.from),

@@ -31,11 +31,11 @@ export default async function WarmupPage({ params }: { params: Promise<{ locale:
   const course = await pageCourseData();
   const items = warmupItems(course);
 
-  // A course whose bank has none of the warm-up's lines has no warm-up (`items.ts`): practice instead.
+  // A course whose bank has none of the warm-up's lines has no warm-up (`items.ts`): it says so, and offers practice.
   if (items.length === 0) {
     return (
       <Shell>
-        <PageHeader eyebrow={dict.nav.warmup} title={t.title} measure="24ch" />
+        <PageHeader eyebrow={dict.nav.warmup} title={t.title} lead={t.none} measure="24ch" />
         <PracticeInstead practiceHref={href(locale, "practice")} label={dict.nav.quickPractice} />
       </Shell>
     );

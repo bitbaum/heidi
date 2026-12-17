@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { debateDeck } from "@/lib/domain/debate/deck";
+import { playableDuos } from "@/lib/domain/play/duo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -15,6 +16,8 @@ import { YourChallenges } from "../_components/play/your-challenges";
 import { SoloStart, SoloTopics } from "../_components/play/solo-start";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { subjectOptions } from "./subjects";
+import { canListen } from "@/lib/domain/play/service";
+import { EVERYTHING } from "@/lib/domain/play/subject";
 
 export const dynamic = "force-dynamic";
 
@@ -91,16 +94,22 @@ export default async function PlayPage({
             {t.liveHost}
           </Link>
         </li>
-        <li>
-          <Link href={`${href(locale, "play/new")}?format=listen`} className={link}>
-            {dict.learning.listen.door}
-          </Link>
-        </li>
-        <li>
-          <Link href={href(locale, "play/duo")} className={link}>
-            {dict.learning.duo.door}
-          </Link>
-        </li>
+        {/* No door where nothing can be heard: a course with no voice and no recordings (`canListen`). */}
+        {canListen(EVERYTHING, course) && (
+          <li>
+            <Link href={`${href(locale, "play/new")}?format=listen`} className={link}>
+              {dict.learning.listen.door}
+            </Link>
+          </li>
+        )}
+        {/* A conversation for two is a course's guided activity (`duoOf`): no door where the course has none. */}
+        {playableDuos(course).length > 0 && (
+          <li>
+            <Link href={href(locale, "play/duo")} className={link}>
+              {dict.learning.duo.door}
+            </Link>
+          </li>
+        )}
         <li>
           <Link href={href(locale, "stammtisch")} className={link}>
             {dict.stammtisch.door}

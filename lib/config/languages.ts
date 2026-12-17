@@ -7,17 +7,19 @@ import type { SourceId } from "../research/sources.ts";
  * takes an address and the route that stores it all read this list, so a
  * language cannot be "available" on one screen and "planned" on another.
  *
- * TWO STATES, AND NO THIRD. `available` means a learner can start today.
- * `planned` means it is intended and nothing more: no date, no "soon", no
- * progress bar. A date we do not have is a promise we would break, and "in
- * development" is a claim about work somebody would have to be doing.
- * `languages.test.ts` holds the copy to that.
+ * THREE STATES. `available` means a learner can start today. `written`
+ * means its course exists in this repository (`course`, a `building` course
+ * of `lib/course/registry.ts`) and stays closed until people who speak the
+ * language have checked its lines: a fact about work that is done, not a
+ * promise. `planned` means it is intended and nothing more: no date, no
+ * "soon", no progress bar. A date we do not have is a promise we would
+ * break. `languages.test.ts` holds a `written` language to its course.
  *
  * Names are endonyms — what the speakers call it — so they need no
  * translation and read the same on all seven interfaces. The sentence about
  * each language is translated and lives in the dictionaries, keyed by `id`.
  */
-export type LanguageStatus = "available" | "planned";
+export type LanguageStatus = "available" | "written" | "planned";
 
 export type SwissLanguage = {
   id: string;
@@ -27,20 +29,22 @@ export type SwissLanguage = {
   status: LanguageStatus;
   /** Where a learner starts, below the locale — only when `available`. */
   start?: string;
+  /** The course that teaches it — only when `written`: a `building` course of the registry. */
+  course?: string;
 };
 
 export const SWISS_LANGUAGES = [
   { id: "gsw-zh", tag: "gsw", endonym: "Züridütsch", status: "available", start: "situations" },
   { id: "gsw", tag: "gsw", endonym: "Schwiizerdütsch", status: "planned" },
-  { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "planned" },
-  { id: "fr", tag: "fr-CH", endonym: "Français", status: "planned" },
-  { id: "it", tag: "it-CH", endonym: "Italiano", status: "planned" },
-  { id: "rm", tag: "rm", endonym: "Rumantsch", status: "planned" },
+  { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "written", course: "de-ch" },
+  { id: "fr", tag: "fr-CH", endonym: "Français", status: "written", course: "fr-ch" },
+  { id: "it", tag: "it-CH", endonym: "Italiano", status: "written", course: "it-ch" },
+  { id: "rm", tag: "rm", endonym: "Rumantsch", status: "written", course: "rm" },
 ] as const satisfies readonly SwissLanguage[];
 
 
-/** The ones a person can ask to be told about: everything not yet taught. */
-export const PLANNED_LANGUAGES = SWISS_LANGUAGES.filter((l) => l.status === "planned");
+/** The ones a person can ask to be told about: everything not yet taught, written or planned. */
+export const PLANNED_LANGUAGES = SWISS_LANGUAGES.filter((l) => l.status !== "available");
 export type PlannedLanguageId = (typeof PLANNED_LANGUAGES)[number]["id"];
 
 export function isPlannedLanguage(value: unknown): value is PlannedLanguageId {

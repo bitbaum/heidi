@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import { NumberedList, PageHeader, Section, Shell } from "../_components/shell/page-shell";
 import { PathSteps } from "../_components/shared/path-steps";
@@ -11,6 +12,7 @@ import { RuleCheck } from "../_components/dialect/rule-check";
 import { DISPLAY } from "@/lib/variety/display";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { pageMetadata } from "@/lib/config/seo";
+import { CTA } from "../_components/shared/cta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -135,26 +137,32 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
       <Section id="gate" title={dict.check.whyTitle}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{dict.check.whyBody}</p>
 
-        {/* IN COLUMNS. As one column this list stood eleven hundred pixels
-            tall on a desktop, a grey strip a reader scrolled past to find the
-            box where a sentence can be tried. Columns keep every rule on the
-            page and put that box back within a screen of the heading. */}
-        <ul className="mt-6 columns-1 gap-x-8 rounded-control border border-border-subtle bg-surface-raised p-4 font-mono text-sm sm:columns-2 xl:columns-3">
-          {DISPLAY.rules.map((rule) => (
-            <li key={rule.label} className="flex break-inside-avoid flex-wrap items-baseline gap-x-3 gap-y-1 py-1">
-              <span className="text-fg-primary">{rule.label}</span>
-              {rule.origin && (
-                <span className="text-caption uppercase tracking-caps text-fg-muted">{rule.origin}</span>
-              )}
-              {rule.suggest && <span className="text-ok">→ {rule.suggest}</span>}
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-8 max-w-measure text-base leading-relaxed text-fg-secondary">{dict.check.intro}</p>
+        <p className="mt-6 max-w-measure text-base leading-relaxed text-fg-secondary">{dict.check.intro}</p>
         <div className="mt-4">
           <RuleCheck t={dict.check} />
         </div>
+
+        {/* FOLDED, AFTER THE BOX. About seventy raw forms («d'Le … …öu…»,
+            BERN, WALLIS) stood here before a word explained them, and read
+            as a wall to anybody but a reviewer (content audit, 2026-12-17).
+            Every rule stays on the page, one tap away; in columns once
+            opened, so the list is not eleven hundred pixels tall. */}
+        <details className="group mt-6" data-method-forms>
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-base font-medium text-link underline underline-offset-4 hover:text-accent [&::-webkit-details-marker]:hidden">
+            {fill(dict.check.showForms, { n: String(DISPLAY.rules.length) })}
+          </summary>
+          <ul className="mt-3 columns-1 gap-x-8 rounded-control border border-border-subtle bg-surface-raised p-4 font-mono text-sm sm:columns-2 xl:columns-3">
+            {DISPLAY.rules.map((rule) => (
+              <li key={rule.label} className="flex break-inside-avoid flex-wrap items-baseline gap-x-3 gap-y-1 py-1">
+                <span className="text-fg-primary">{rule.label}</span>
+                {rule.origin && (
+                  <span className="text-caption uppercase tracking-caps text-fg-muted">{rule.origin}</span>
+                )}
+                {rule.suggest && <span className="text-ok">→ {rule.suggest}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
 
         <p className="mt-8 max-w-measure text-sm leading-relaxed text-fg-muted">{dict.check.noteBody}</p>
       </Section>
@@ -224,7 +232,7 @@ export default async function MethodPage({ params }: { params: Promise<{ locale:
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href={href(locale, "chat")}
-            className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90"
+            className={CTA}
           >
             {dict.home.ctaTry} →
           </Link>

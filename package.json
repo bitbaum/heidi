@@ -28,6 +28,7 @@
     "atlas:grid": "node --no-warnings --experimental-strip-types scripts/atlas-grid.ts",
     "model:eval": "node --no-warnings --experimental-strip-types scripts/model-eval.ts",
     "chat:eval": "node --no-warnings --experimental-strip-types scripts/chat-eval.ts",
+    "chat:quality": "node --no-warnings --experimental-strip-types scripts/chat-quality-eval.ts",
     "course:scorecard": "node --no-warnings --experimental-strip-types scripts/course-scorecard.ts",
     "dialect:pipeline": "node --no-warnings --experimental-strip-types scripts/dialect-pipeline.ts",
     "speech:eval": "node --no-warnings --experimental-strip-types scripts/speech-eval.ts"

@@ -68,8 +68,8 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
     <Shell>
       <BandHeader tone="sky" title={t.title} lead={t.lead} note={t.note} />
 
-      {/* The same words as other dialects say them (`vocabulary/dialects/<area>`). */}
-      <DialectSwitch locale={locale} title={t.dialects.switchLabel} lead={t.dialects.switchLead} />
+      {/* The same words as other dialects say them (`vocabulary/dialects/<area>`): only a course with dialect areas has other dialects. */}
+      {DISPLAY.areas.length > 0 && <DialectSwitch locale={locale} title={t.dialects.switchLabel} lead={t.dialects.switchLead} />}
 
       {/* How well each group holds, by the same measure as a situation page (`docs/mastery.md`). */}
       <div className="mt-8">

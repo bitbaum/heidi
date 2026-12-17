@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VARIETY } from "../../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../../variety/active.ts";
+import { gatesDialects } from "../../variety/family.ts";
 import { deliveryNotes, languageNotes, NOTE_IDS, recordingNotes, type Note } from "./feedback.ts";
 import type { Delivery } from "@bitbaum/speechkit";
 
@@ -140,4 +141,12 @@ test("every note id a learner can meet is one of the closed set", () => {
     assert.ok((NOTE_IDS as readonly string[]).includes(id), `${id} is not in NOTE_IDS`);
   }
   assert.ok(produced.size >= 8, `expected most of the vocabulary exercised, saw ${produced.size}`);
+});
+
+test("«no forms from another dialect» is said only where the gate knows other dialects", () => {
+  // On Swiss French it was a sentence about nothing: that pack maps no dialects.
+  const french = SHIPPED_PACKS.find((p) => !gatesDialects(p))!;
+  assert.ok(french, "every shipped pack now gates dialects; pick another probe");
+  assert.deepEqual(languageNotes("Bonjour, je voudrais une baguette.", french), []);
+  assert.ok(gatesDialects(VARIETY));
 });

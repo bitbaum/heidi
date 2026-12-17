@@ -86,3 +86,17 @@ test("another course offers its own subjects: its situations, and only topics wi
   assert.ok(playablePool(EVERYTHING, fr).every((item) => item.id.startsWith("fr-ch/")), "every question is fr-ch's");
   assert.equal(parseSubject("area:no-such-area", fr.domains), null);
 });
+
+test("a topic round asks no word three times while the pool has others", () => {
+  // «Sport» drew «er ___ (cho)», «si ___ (cho)», «du ___ (cho)» in one round of ten (2026-12-17).
+  for (const id of ["sport", "food", "work", "family"] as const) {
+    const pool = playablePool({ kind: "topic", id }, data);
+    if (pool.length < CHALLENGE_SIZE) continue;
+    const wordOf = (item: (typeof pool)[number]) => (item.source.kind === "word" ? item.source.word : item.id);
+    for (let seed = 1; seed <= 100; seed++) {
+      const counts = new Map<string, number>();
+      for (const item of drawQuestions(pool, seed, CHALLENGE_SIZE)) counts.set(wordOf(item), (counts.get(wordOf(item)) ?? 0) + 1);
+      assert.ok(Math.max(...counts.values()) <= 2, `${id} seed ${seed}: ${[...counts].join(" ")}`);
+    }
+  }
+});

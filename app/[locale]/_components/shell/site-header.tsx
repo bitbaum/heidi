@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { href, navGroups, type NavGroup } from "@/lib/i18n/routes";
+import { href, navGroups, type NavGroup, type RouteKey } from "@/lib/i18n/routes";
 import { LanguageSwitcher } from "./language-switcher";
 import { CowMark } from "./cow-mark";
 import { useDismiss } from "../shared/use-dismiss";
@@ -50,6 +50,7 @@ export function SiteHeader({
   dict,
   account,
   courses,
+  hidden = [],
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -58,6 +59,8 @@ export function SiteHeader({
   account?: React.ReactNode;
   /** The courses this site offers, when it offers more than one (`courseOptions`); else none and no switcher. */
   courses?: { current: CourseId; options: readonly CourseOption[] };
+  /** The menu's pages the request's course has nothing on (`course/offers.ts`). */
+  hidden?: readonly RouteKey[];
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -118,7 +121,7 @@ export function SiteHeader({
           <span className="font-heading text-xl font-bold tracking-display sm:text-2xl">Heidi</span>
         </Link>
 
-        <HeaderNav locale={locale} dict={dict} isCurrent={isCurrent} groupLabel={groupLabel} barRef={bar} />
+        <HeaderNav locale={locale} dict={dict} isCurrent={isCurrent} groupLabel={groupLabel} barRef={bar} hidden={hidden} />
 
         {/* `relative` is the anchor every control in this row hangs its panel
             from; anchored to its own button a dropdown is right only for the
@@ -190,6 +193,7 @@ export function SiteHeader({
             aboutCurrent={aboutCurrent}
             groupLabel={groupLabel}
             onPick={dismiss}
+            hidden={hidden}
             course={
               courses && courses.options.length > 1 ? (
                 <CourseMenuRow current={courses.current} courses={courses.options} t={dict.settings.course} />

@@ -1,6 +1,7 @@
 import type { SourceId } from "../research/sources.ts";
 import type { SectorLocale } from "./sectors.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
+import { COURSES } from "../course/registry.ts";
 
 /**
  * Counted from the packs, not typed: this page said "nineteen scenes" and
@@ -10,6 +11,9 @@ const SCENE_COUNT = INVENTORY.situations.scenes;
 const QUESTION_COUNT = INVENTORY.questions;
 const WORD_COUNT = INVENTORY.vocabulary.words;
 const TOPIC_COUNT = INVENTORY.grammar.topics;
+// Counted from the registry, so «one active course» cannot outlive the day a course is added.
+const COURSE_COUNT = COURSES.length;
+const OPEN_COURSES = COURSES.filter((course) => course.status !== "building").length;
 
 /**
  * The white paper: what Heidi does, how it is built, and how to check it.
@@ -87,7 +91,7 @@ const EN: Paper = {
       short: "What it does",
       title: "Lessons, real messages and conversation",
       body: [
-        "The same learner can follow a guided path, use chat for a real message, or rehearse a situation with a partner. The path ranks goals before interests, respects an explicit choice, and resumes an unfinished session before advancing. A conversation checkpoint offers feedback without recording mastery.",
+        "The same learner can follow a guided path, use chat for a real message, or rehearse a situation with a partner. The path puts what you are learning for ahead of what you find interesting, keeps to a lesson you chose yourself, and finishes a session you left before it starts a new one. Feedback in a conversation is never counted as something you have mastered.",
         "Paste something a Zurich speaker actually sent you. Heidi explains it — what was said, which words did the work, and why the sentence is shaped the way it is. Then it offers the words worth keeping, and brings them back later on a schedule built from the spacing research rather than from a marketing calendar.",
         `Around that sit the things a learner needs next: a grammar section of ${TOPIC_COUNT} topics, ${WORD_COUNT} words chosen because they block sentences rather than because they are common, ${SCENE_COUNT} scenes of what is actually said — at the Gemeinde, in the laundry room, at the doctor's and during a working shift — and ${QUESTION_COUNT} practice questions built from that same checked material and held to the same gate.`,
         "Authored course material supplies the exercise bank. Conversational responses and drafts are generated, and the variety checks can catch some errors. They do not establish that every generated claim is correct.",
@@ -117,9 +121,9 @@ const EN: Paper = {
       short: "The variety is data",
       title: "Course records and variety packs",
       body: [
-        "The course registry gives each course a stable identifier and a variety pack. The pack holds language data, including vocabulary, grammar, spelling conventions and speech capabilities. Situation packs hold exchanges used to generate exercises. The builder checks that the variety matches the course and filters situations before assembling the question bank.",
+        "The course registry gives each course a permanent name and a language pack: its words, its grammar, its spelling and what speech technology can do for it. The exercises are built from situations written for that course, and the builder refuses a situation written for another language.",
         "That is what makes the product reviewable by the people qualified to review it. A native speaker can read the whole of what Heidi asserts about Zurich German in an afternoon and mark what is wrong, without reading a line of code. A linguist can check a rule against an atlas. Neither has to take our word for anything.",
-        "A Ukrainian test fixture exercises the same question builder. The deployed app still has one active course. Before learners can switch between full courses, course selection and synced progress need end-to-end isolation. A regional listening lesson is the next test of that boundary.",
+        `${COURSE_COUNT} courses run on this engine, from Zurich German to Romansh, and ${OPEN_COURSES} of them can be learnt here today. The others are written and stay closed until people who speak them have checked their lines. Progress is kept per course, on the device and on the server, and the choice between courses exists behind a setting that is off on this site. A Ukrainian test pack exercises the same question builder from a language outside Switzerland.`,
       ],
       check: [{ label: "The twenty-one grammar topics", segment: "grammar" }],
     },
@@ -223,7 +227,7 @@ const DE: Paper = {
       body: [
         "Die Kursregistrierung verbindet eine feste Kurskennung mit einem Sprachpaket. Das Paket enthält Wortschatz, Grammatik, Schreibweisen und Angaben zur Sprachtechnik. Aus den passenden Situationspaketen erzeugt Heidi die Übungen. Beim Aufbau der Aufgabenbank prüft Heidi die Zuordnung von Kurs und Mundart.",
         "Genau das macht das Produkt für die Leute prüfbar, die es prüfen können. Eine Muttersprachlerin liest an einem Nachmittag alles, was Heidi über Zürichdeutsch behauptet, und streicht an, was nicht stimmt — ohne eine Zeile Code zu lesen. Eine Linguistin hält eine Regel gegen einen Atlas. Keine von beiden muss uns etwas glauben.",
-        "Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator. In der laufenden Anwendung gibt es weiterhin einen aktiven Kurs. Vor der Freigabe mehrerer vollständiger Kurse müssen Kurswahl und synchronisierter Lernfortschritt durchgehend getrennt funktionieren.",
+        `Auf dieser Maschine laufen ${COURSE_COUNT} Kurse, von Zürichdeutsch bis Rätoromanisch; ${OPEN_COURSES} davon kann man hier heute lernen. Die anderen sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, ihre Sätze geprüft haben. Der Fortschritt wird pro Kurs gespeichert, auf dem Gerät und auf dem Server, und die Wahl zwischen Kursen gibt es hinter einer Einstellung, die auf dieser Seite aus ist. Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator mit einer Sprache von ausserhalb der Schweiz.`,
       ],
       check: [{ label: "Die einundzwanzig Grammatikthemen", segment: "grammar" }],
     },

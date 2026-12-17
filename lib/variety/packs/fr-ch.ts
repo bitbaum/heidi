@@ -72,6 +72,8 @@ export const SWISS_FRENCH: VarietyPack = {
     convention: "French spelling (the same standard in Switzerland and France)",
     note: "French has a standard spelling, so a spelling can be wrong. Romandie writes it like France; the differences are words and numbers, not spelling.",
     polite: /(?<!\p{L})(?:vous|votre|vos)(?!\p{L})/iu,
+    // What `polite` finds, and the second person singular, for a register label.
+    address: { polite: "vous", familiar: "tu" },
   },
 
   speech: {
@@ -87,11 +89,19 @@ export const SWISS_FRENCH: VarietyPack = {
     fillers: ["euh", "ben", "bah", "hein", "bon"],
     grammarCode: "fr",
     bridgeGrammarCode: null,
+    // The full recogniser first: 8.3 % against 9.5 % on the same 100 French
+    // utterances (`lib/speech/measured.json`, set fr-ch, 2026-12-17).
+    recogniser: "accurate",
   },
 
   capabilities: {
-    // French recognition returns French. No error rate is quoted: none was measured for this course.
-    recognition: { available: true, returnsSpokenVariety: true },
+    // French recognition returns French. 8.3 % word error rate, MEASURED on
+    // 2026-12-17 with `pnpm run speech:eval` (`lib/speech/measured.json`,
+    // set fr-ch, recogniser groq#2): 100 utterances of the FLEURS fr_fr test
+    // set (CC BY 4.0), the first in archive order, read by native speakers
+    // of France French, numerals and spelling not normalised. Not Swiss
+    // speakers and not learners: a learner's take will do worse.
+    recognition: { available: true, returnsSpokenVariety: true, wer: 8.3 },
     tts: true,
     licensedAudio: false,
   },

@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { speechChain, speechConfigured } from "./speech.ts";
+import { recogniserName, speechChain, speechConfigured, withSegments } from "./speech.ts";
 
 describe("where dictation goes", () => {
   test("it is a chain, not a vendor", () => {
@@ -19,7 +19,7 @@ describe("where dictation goes", () => {
     }
   });
 
-  test("turbo leads", () => {
+  test("turbo leads by default", () => {
     // Measured as strong on German and the cheapest option that is — which is
     // the pairing dictation needs, since the learner is speaking the language
     // they already have rather than the one they are learning.
@@ -52,5 +52,37 @@ describe("where dictation goes", () => {
     // silently edits another's.
     const chain = speechChain();
     assert.notEqual(chain[0].provider, chain[1].provider);
+  });
+
+  test("a course measured more accurate on the full model leads with it, and keeps the other as its fallback", () => {
+    const accurate = speechChain("accurate");
+    assert.equal(accurate[0]!.model, "whisper-large-v3");
+    assert.deepEqual(new Set(accurate.map((l) => l.model)), new Set(speechChain().map((l) => l.model)), "the same two recognisers, in the other order");
+  });
+
+  test("a recogniser's name in a measurement is its place in the vendor's list, whatever lead the course takes", () => {
+    // `measured.json` names no model, and a figure must mean the same recogniser on every course.
+    const byModel = (chain: ReturnType<typeof speechChain>) => Object.fromEntries(chain.map((l) => [l.model, recogniserName(l)]));
+    assert.deepEqual(byModel(speechChain("accurate")), byModel(speechChain("fast")));
+    assert.deepEqual(speechChain().map(recogniserName), ["groq#1", "groq#2"]);
+  });
+
+  test("the segments are asked for beside whatever the caller asked, so the recogniser's confidence comes back", async () => {
+    // Groq answers `segments: null` to a request for word timings alone (seen 2026-12-17).
+    const seen: FormData[] = [];
+    const fake: typeof fetch = async (_input, init) => {
+      seen.push(init!.body as FormData);
+      return new Response("{}");
+    };
+    const plain = new FormData();
+    plain.set("response_format", "json");
+    await withSegments(fake)("https://x", { method: "POST", body: plain });
+    const timed = new FormData();
+    timed.set("response_format", "verbose_json");
+    timed.append("timestamp_granularities[]", "word");
+    await withSegments(fake)("https://x", { method: "POST", body: timed });
+    assert.equal(seen[0]!.get("response_format"), "verbose_json");
+    assert.deepEqual(seen[0]!.getAll("timestamp_granularities[]"), ["segment"]);
+    assert.deepEqual(seen[1]!.getAll("timestamp_granularities[]"), ["word", "segment"], "the words are kept");
   });
 });

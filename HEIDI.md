@@ -939,6 +939,29 @@ wrong ending, word order, a German that does not say what the line says, and
 a sentence that is pure and still not what anybody says. That is a reader's
 work, and `nativeReviewed` still says nobody has done it.
 
+**A chat answer shows nothing in the variety that the gates did not pass**
+(`lib/domain/chat/shown-lines.ts`, 2026-12-17). Live, one answer to «How do I
+say "I'm running ten minutes late"?» showed three versions of one sentence: an
+unchecked one in the explanation, the checked line, and glosses of the
+unchecked one's words. Now the line, its suggestions, its glossed words, the
+suggested replies and Heidi's own prose in the variety all get the purity
+gate's no-judgement fixes; a sentence of the explanation that restates the
+line in another version is taken out; a gloss is kept only for a word a shown
+line (or the learner's own message) holds; a reply still not in the house
+spelling is not offered; a «written standard» suggestion that is the dialect
+(`readsAsVariety` in `bridge.ts`) is dropped; and a line the gate still refuses
+after repair and a second look is not shown at all, marked or not: the reader
+reads `chat.notSure` instead. The prompt names the house spelling it is held
+to (`houseGuide` in `prompt.ts`: the house marks' reasons, the standard →
+variety pairs, the house respellings, the course's thirty most frequent words),
+where it used to say only "Follow Heidi house spelling". Heidi explains in the
+variety by default; a learner whose profile says they follow «hardly a word» or
+«bits and pieces», or who chose an explanation language, is explained to in
+that language (`lib/domain/chat/explain.ts`), and the footer names the language
+the explanation is in, in the interface's words. The newcomer evaluation
+(`scripts/chat-quality-eval.ts`, 25 questions, run by hand only) scores all of
+this on real answers.
+
 Known limit: the regional judgements in `gsw-zh.ts` are inherited and have not
 been reviewed by a native Zurich speaker. An LLM must not be the sole grader of
 another LLM's dialect. A native panel is required before any generated dialect
@@ -998,6 +1021,16 @@ because being wrong in public is expensive and quiet correction is cheap.
    tested and did not work" implied more than one 50-minute study supports, and
    implied our alternative is the evidence-backed one when it is the untested
    one. Corrected in `lib/config/landing.ts`.
+
+6. **The 6.4% Standard German recognition rate had no source.** Measured on
+   2026-12-17 with `pnpm run speech:eval` (`lib/speech/measured.json`, method,
+   sample and date in each run): Standard German 3.7% (FLEURS de_de, 100
+   utterances), French 8.3% (FLEURS fr_fr, 100), Italian 3.1–3.2% (FLEURS
+   it_it, 100), Zurich German 22.6% (the 104 ZH clips among the first 600 of
+   FHNW's All Swiss German Dialects Test Set, every answer Standard German).
+   Read speech by native speakers, not Swiss and not learners, numerals not
+   normalised: a learner's take on a phone will do worse. The packs quote
+   these figures, and a test holds them to the file.
 
 ---
 

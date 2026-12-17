@@ -7,6 +7,8 @@ import { useDisplay } from "../course/use-display";
 import { Actions, PRIMARY } from "../exercises/actions";
 import { Meaning } from "../shared/meaning";
 import { useSaved } from "../vocabulary/use-saved";
+import { useExerciseWords } from "../exercises/words";
+import { ListenLine } from "../voice/listen-line";
 import type { ShownText } from "./reading-kit";
 
 type Picked = { sentence: number; piece: number; word: string };
@@ -28,6 +30,7 @@ type Picked = { sentence: number; piece: number; word: string };
  */
 export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["reading"]; onDone: () => void }) {
   const display = useDisplay();
+  const { voiceT } = useExerciseWords();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [whole, setWhole] = useState(false);
   const saved = useSaved();
@@ -48,6 +51,8 @@ export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["
         {text.title}
       </h1>
       <p className="mb-0 mt-2 text-sm text-fg-muted">{text.facts}</p>
+      {/* The whole text in the course's voice, where it speaks the course's language (`ListenLine`). */}
+      <ListenLine line={{ target: text.sentences.map((s) => s.target).join(" ") }} t={voiceT} />
 
       <div lang={display.tag} className={`mt-8 flex flex-col ${text.exchange ? "gap-4" : "gap-6"}`}>
         {groups.map((group) => (

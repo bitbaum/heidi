@@ -1,5 +1,6 @@
 import { RESUME_WITHIN_MS, type Outcome } from "./resume.ts";
 import { permutation, type Random } from "./random.ts";
+import type { PracticeItem } from "./types.ts";
 
 /**
  * A test run: which questions it asks, and how it survives a reload.
@@ -44,6 +45,26 @@ export function drawTest<T extends { kind: string }>(items: readonly T[], size: 
     round += 1;
   }
   return drawn;
+}
+
+/**
+ * ONE QUESTION PER WORD BEFORE A SECOND ONE ON ANY. A ten-question round on
+ * «Sport» asked «er ___ (cho)», «si ___ (cho)» and «du ___ (cho)» (played at
+ * 390px, 2026-12-17): the form queue of a small topic is mostly one verb's
+ * persons, and taking turns by kind does nothing about that. A stable
+ * reorder: every word's first question in the order given, then the rest.
+ * Items not about one word (`source.kind !== "word"`) are their own key.
+ */
+export function oneWordFirst<T extends Pick<PracticeItem, "id" | "source">>(items: readonly T[]): T[] {
+  const met = new Set<string>();
+  const first: T[] = [];
+  const again: T[] = [];
+  for (const item of items) {
+    const key = item.source.kind === "word" ? `word:${item.source.word}` : item.id;
+    (met.has(key) ? again : first).push(item);
+    met.add(key);
+  }
+  return [...first, ...again];
 }
 
 /**

@@ -2,12 +2,12 @@ import { transcribe, createHealthTracker, ChainExhaustedError } from "@bitbaum/a
 import { packOf } from "@/lib/variety/active";
 import { routeCourse } from "@/lib/course/route";
 import { checkGrammar, isFaithfulRendering, markerVerdict, mayJudgeForm } from "@bitbaum/speechkit";
-import { looksLikeSilence } from "@/lib/domain/chat/transcription";
-import { speechChain, speechConfigured } from "@/lib/domain/model/speech";
+import { confidenceOf, looksLikeSilence, machineUnsure } from "@/lib/domain/chat/transcription";
+import { speechChain, speechConfigured, withSegments } from "@/lib/domain/model/speech";
 import { redact } from "@/lib/domain/model/byok";
 import { allow, speakingTake, tooMany } from "@/lib/domain/limits";
 import { MAX_SAID_LENGTH } from "@/lib/domain/speaking/take";
-import { spokenVarieties, type SpokenVarietyId } from "@/lib/domain/speaking/varieties";
+import { grammarSkipped, spokenVarieties, type SpokenVarietyId } from "@/lib/domain/speaking/varieties";
 import { dictationGate } from "../../../../lib/domain/dictation-cap.ts";
 import { readAudioUpload } from "../../../../lib/http/audio-upload.ts";
 
@@ -28,8 +28,8 @@ export const dynamic = "force-dynamic";
  *
  * What nothing had noticed is that the SAME rule, applied to the same pack,
  * says yes to the bridge. `packs/gsw-zh.ts` has declared
- * `bridgeRecognition: { available: true, returnsSpokenVariety: true, wer: 6.4 }`
- * all along: Standard German recognition returns Standard German, 6.4 is well
+ * `bridgeRecognition: { available: true, returnsSpokenVariety: true, wer: … }`
+ * all along: Standard German recognition returns Standard German, its rate (3.7 %, measured 2026-12-17) is well
  * inside `FORM_JUDGEMENT_MAX_WER`, and Zurich is diglossic — the German spoken
  * at a doctor's desk, a Verwaltung counter or an insurer's phone line is Swiss
  * Standard German, and §9 already makes producing it a product output. So for
@@ -108,13 +108,17 @@ export async function POST(request: Request) {
       // to detect it from — and getting it wrong returns a fluent, confident
       // sentence in the wrong language.
       language: chosen.recognitionLang,
-      chain: speechChain(),
+      // The course's recogniser first (`SpeechProfile.recogniser`): the one
+      // measured to make fewer errors on it, where anybody measured.
+      chain: speechChain(pack.speech.recogniser),
       health: takeSpeechHealth,
       timeoutMs: TIMEOUT_MS,
       signal: request.signal,
       // Word timings, for speech rate and length of run. Only this route asks:
       // dictation needs the text and nothing else.
       words: true,
+      // And the segments, for the recogniser's own confidence (below).
+      fetchImpl: withSegments(),
     });
 
     // Whisper never answers "silence" — it answers with the likeliest sentence
@@ -122,6 +126,10 @@ export async function POST(request: Request) {
     // would hand somebody a sentence they never said and then measure it.
     const said = result.text.trim();
     const text = looksLikeSilence(said) ? "" : said.slice(0, MAX_SAID_LENGTH);
+    // The recogniser's own doubt about its words (`machineUnsure`). Said on
+    // screen, and it stops the words being judged below: a grammar finding
+    // in a sentence the machine was not sure of is likely about its guess.
+    const unsure = text !== "" && machineUnsure(confidenceOf(result.raw));
 
     /**
      * AND THEN CHECK THE VENDOR'S WORK.
@@ -163,11 +171,15 @@ export async function POST(request: Request) {
      * because too many of its words would be its own.
      *
      * Each is null when it could not be computed and the page says "not
-     * checked" for null. A vendor that ignored the timing request, or a checker
+     * checked" for null, and WHY (`grammarSkipped`): not checked for this
+     * language, the machine unsure of its words, or the checker not
+     * answering are three different facts, and one sentence for all three
+     * told a French learner the checker was down on the day it was never
+     * going to run. A vendor that ignored the timing request, or a checker
      * that is down, never turns into an empty list — that would read as "you
      * did not hesitate" or "your grammar was fine" on the day we did not look.
      */
-    const formsJudged = text !== "" && !!chosen.recognition && mayJudgeForm(chosen.recognition);
+    const formsJudged = text !== "" && !unsure && !!chosen.recognition && mayJudgeForm(chosen.recognition);
 
     const words = formsJudged && result.words ? result.words : null;
     const grammar = formsJudged && chosen.grammarCode ? await checkGrammar(text, chosen.grammarCode, { url: process.env.LANGUAGETOOL_URL }) : null;
@@ -180,6 +192,8 @@ export async function POST(request: Request) {
       spoke: verdict?.variety ?? "unclear",
       words,
       grammar,
+      grammarSkipped: text === "" ? null : grammarSkipped(chosen, { unsure, checked: grammar !== null }),
+      unsure,
     });
   } catch (error) {
     const detail =

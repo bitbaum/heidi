@@ -11,11 +11,17 @@ import type { ExerciseKind } from "./kind.ts";
  * - a CONVENTION: the region's form beside the one(s) the source names as
  *   another country's or outdated, writing the same thing («14.30 Uhr» /
  *   «14:30 Uhr»): the question is only HOW it is written, never which time;
- * - a WORD: the region's word for a thing, beside the word used elsewhere
- *   and two other words of the region from the same field. The word used
- *   elsewhere is not called wrong — sources say such words also occur — the
- *   question is which one is the region's, and the feedback says where the
- *   other is used.
+ * - a WORD: the region's word for a thing, beside the word used elsewhere,
+ *   and nothing else. The word used elsewhere is not called wrong — sources
+ *   say such words also occur — the question is which one is the region's,
+ *   and the feedback says where the other is used.
+ *
+ *   NOT FOUR OPTIONS, AND NOT THE OTHER WORD AS THE PROMPT. The word question
+ *   showed «Schlafanzug» and offered «Pyjama», «Estrich», «Abwart» and
+ *   «Schlafanzug» (played at 390px, 2026-12-17): «Estrich» is an attic and
+ *   «Abwart» a caretaker, so any reader of German struck both, then struck
+ *   the prompt, and was right without knowing a Swiss word. Two words for
+ *   the same thing, neither of them printed above, is the question itself.
  *
  * Nothing here names a region or a course: a pack that has conventions gets
  * the questions (and the writing lessons, `lessons/writing.ts`).
@@ -69,17 +75,13 @@ function ruleItems(written: WrittenConventions, c: WrittenConvention): QuestionI
 function wordItems(written: WrittenConventions, words: readonly RegionalWord[]): QuestionItem[] {
   const items: QuestionItem[] = [];
   for (const w of words) {
-    // Two other words of the region from the same field: knowing the region's
-    // words in general is not enough, only knowing this one.
-    const others = words.filter((o) => o !== w && o.category === w.category && o.regional !== w.regional && !o.regional.includes(" ")).slice(0, 2);
-    if (others.length < 2 || w.regional.includes(" ") || w.elsewhere.includes(" ")) continue;
+    if (w.regional.includes(" ") || w.elsewhere.includes(" ")) continue;
     const id = `convention:word:${w.regional.toLowerCase()}`;
     items.push({
       id,
       kind: "convention",
       marking: "objective",
-      german: w.elsewhere,
-      ...placed(id, w.regional, [w.elsewhere, ...others.map((o) => o.regional)]),
+      ...placed(id, w.regional, [w.elsewhere]),
       optionsIn: "plain",
       lesson: "convention-word",
       slots: { right: w.regional, other: w.elsewhere, source: citation(written, w.source, w.at) },

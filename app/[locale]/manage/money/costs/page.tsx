@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import { FillFromText } from "../../fill-from-text";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
+import { admin } from "../../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -15,6 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const FIELD = "mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
 const ERRORS = new Set(["amount", "preset", "date", "team", "loan"]);
+
+// A date field's value is a day; a month field's (older phones) a month. Either is read as UTC midnight.
+const day = (value: FormDataEntryValue | null) => {
+  const text = String(value ?? "");
+  const d = new Date(`${/^\d{4}-\d{2}$/.test(text) ? `${text}-01` : text}T00:00:00.000Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
 
 /**
  * «Kosten und Kasse»: the costs no table records by itself and the cash in
@@ -27,18 +35,6 @@ export default async function Costs({ params, searchParams }: { params: Promise<
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
   const here = `/${locale}/manage/money/costs`;
-
-  async function admin() {
-    const { caller } = await import("@/lib/domain/admin/access");
-    const who = await caller();
-    return who && who.role === "admin" ? who : null;
-  }
-  // A date field's value is a day; a month field's (older phones) a month. Either is read as UTC midnight.
-  const day = (value: FormDataEntryValue | null) => {
-    const text = String(value ?? "");
-    const d = new Date(`${/^\d{4}-\d{2}$/.test(text) ? `${text}-01` : text}T00:00:00.000Z`);
-    return Number.isNaN(d.getTime()) ? null : d;
-  };
 
   async function add(form: FormData) {
     "use server";

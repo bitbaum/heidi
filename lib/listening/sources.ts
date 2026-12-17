@@ -73,6 +73,21 @@ export type Spoken =
   | "mixed";
 
 /**
+ * The languages heard in a row, by what is spoken in it, as the primary
+ * subtag of a language tag: Swiss German dialect is `gsw`, Swiss Standard
+ * German `de`, a row with both is both. This is what tags every row with
+ * the language it serves: a course lists a row only when it teaches, or
+ * already explains in, everything heard there (`course.ts`), so the Zurich
+ * course keeps every row, Swiss Standard German gets the Standard German
+ * ones, and a course in another language gets none of this register.
+ */
+export const HEARD: Readonly<Record<Spoken, readonly string[]>> = {
+  dialect: ["gsw"],
+  standard: ["de"],
+  mixed: ["gsw", "de"],
+};
+
+/**
  * How we know what is spoken. Required on every row, because a variety label
  * with no provenance is the thing §8 exists to stop.
  */

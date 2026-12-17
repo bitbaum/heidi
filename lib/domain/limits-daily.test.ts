@@ -90,13 +90,16 @@ test("both chat routes apply it after reading which key the turn brings, and the
   }
   const transport = read("../../app/[locale]/_components/chat/transports.ts");
   assert.match(transport, /status === 429 && res\.headers\.get\("x-heidi-limit"\) === "daily"\) return \{ status: "error", kind: "limit" \}/);
+  // A capped turn is a calm card (`ChatCap`), and the day's cap leads to the plans.
   const workspace = read("../../app/[locale]/_components/chat/workspace.tsx");
-  assert.match(workspace, /m\.failure\?\.kind === "limit"[\s\S]{0,200}href=\{href\(locale, "plans"\)\}/);
+  assert.match(workspace, /if \(cap\) return <ChatCap kind=\{cap\}/);
+  const card = read("../../app/[locale]/_components/chat/chat-cap.tsx");
+  assert.match(card, /kind === "guest" \?[\s\S]{0,400}href=\{href\(locale, "plans"\)\}/);
 });
 
 test("the speaking judgement draws on the same daily count as the chat", () => {
   const src = readFileSync(new URL("../../app/api/speaking/take/route.ts", import.meta.url), "utf8");
-  assert.match(src, /const ownKey = readByok\(take\.byok\)\.ok;[\s\S]{0,120}allowToday\(request, \{ tier, ownKey \}\)/);
+  assert.match(src, /const ownKey = readByok\(take\.byok\)\.ok;[\s\S]{0,600}allowToday\(request, \{ tier, ownKey \}\)/);
   assert.match(src, /dailyLimitReached\(spent\)/);
   // One key for both, so they are one count.
   const limits = readFileSync(new URL("./limits.ts", import.meta.url), "utf8");

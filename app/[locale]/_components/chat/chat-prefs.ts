@@ -9,6 +9,8 @@ import { bridgeLevelStore } from "../shared/use-meaning";
 import { difficultyStore } from "@/lib/browser/practice-stores";
 import { levelOfDifficulty } from "@/lib/domain/chat/level";
 import type { CorrectionStyle } from "@/lib/domain/profile/preferences";
+import { explainFor } from "@/lib/domain/chat/explain";
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * Translate or talk, and which free model answers — the two choices the chat
@@ -83,6 +85,17 @@ export function levelPayload(): { level: string; correctionStyle?: CorrectionSty
   // style setting: it goes with every message too. Absent: the default, corrections inline.
   const correctionStyle = profileStore.read()?.correctionStyle;
   return { level: levelOfDifficulty(difficultyStore.read()), ...(correctionStyle ? { correctionStyle } : {}) };
+}
+
+/**
+ * The language Heidi explains in, from the profile (`lib/domain/chat/explain.ts`):
+ * its «explain» choice, or the page's language for somebody who follows
+ * little of the variety. Like the level, a style setting sent with every
+ * message. Nothing chosen: nothing sent, and Heidi explains in the variety.
+ */
+export function explainPayload(locale: Locale): { explain?: string } {
+  const explain = explainFor(profileStore.read(), locale);
+  return explain ? { explain } : {};
 }
 
 /**

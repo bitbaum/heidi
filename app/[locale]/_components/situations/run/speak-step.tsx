@@ -13,6 +13,7 @@ import { renderNote } from "../../speaking/take-figures";
 import { TakePlayback } from "../../speaking/take-playback";
 import { usePlan } from "../../speaking/use-plan";
 import { useTake } from "../../speaking/use-take";
+import { understoodPlan } from "@/lib/domain/speaking/understood";
 import { UnderstoodCheck } from "./understood-check";
 import { TurnLoop } from "./turn-loop";
 import type { RunLine } from "@/lib/domain/situations/scene";
@@ -58,7 +59,11 @@ export function SpeakStep({
   const heard = recorder.state === "done" && recorder.delivery !== null && usable(recorder.delivery);
   /** After a take that worked on its own: the same line as a spoken turn with the other side (S08). */
   const [talking, setTalking] = useState(false);
-  if (talking) return <TurnLoop step={step} lines={lines} t={t} onDone={onDone} />;
+  /** What a recogniser is asked, and the line it is held to; null where none hears this course (`understoodPlan`). */
+  const target = display.practice.find((v) => v.id === "target");
+  const heardAs = target ? understoodPlan(target, display.bridgeTag) : null;
+  // The spoken turn checks each take with a recogniser: no plan, no turn.
+  if (talking && heardAs) return <TurnLoop step={step} lines={lines} plan={heardAs} t={t} onDone={onDone} />;
 
   return (
     <div data-run-step="speak">
@@ -86,7 +91,7 @@ export function SpeakStep({
           </p>
         </div>
       )}
-      {heard && (
+      {heard && heardAs && (
         <div className="mt-6 border-t border-border-subtle pt-5" data-turn-offer>
           <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.turnLoop.offer}</p>
           <button
@@ -98,8 +103,8 @@ export function SpeakStep({
           </button>
         </div>
       )}
-      {heard && recorder.playbackUrl && (
-        <UnderstoodCheck key={`heard-${recorder.playbackUrl}`} url={recorder.playbackUrl} meant={step.task.meaning} t={t.turn} locale={locale} />
+      {heard && recorder.playbackUrl && heardAs && (
+        <UnderstoodCheck key={`heard-${recorder.playbackUrl}`} url={recorder.playbackUrl} line={step.task} plan={heardAs} t={t.turn} locale={locale} />
       )}
 
       {/* A take that cannot be used says why, in the speaking screen's own words. */}

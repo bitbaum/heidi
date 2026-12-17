@@ -14,6 +14,7 @@ import { RowLink, RowList } from "./_components/shared/rows";
 import { SectionHeading } from "./_components/shared/section-heading";
 import { PathSteps } from "./_components/shared/path-steps";
 import { auth, authEnabled } from "@/lib/auth";
+import { JOINED_PARAM } from "@/lib/auth/paths";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
@@ -22,6 +23,7 @@ import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
 import { SECTORS, sectorLocale } from "@/lib/config/sectors";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseOffers } from "@/lib/course/offers";
 
 /**
  * The tool is the page. Not a marketing page with the product behind a button:
@@ -60,13 +62,14 @@ import { pageCourseData, pageDictionary } from "@/lib/course/request";
  */
 export type HomeProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ via?: string | string[] }>;
+  searchParams: Promise<{ via?: string | string[]; joined?: string | string[] }>;
 };
 
 /** The welcome route can show the public home to signed-in learners. */
 export async function Home({ params, searchParams, tour = false }: HomeProps & { tour?: boolean }) {
   // Arrived from an answer somebody shared (`chat/share-target.ts`): counted, so sharing is measured.
-  const shared = (await searchParams).via === "share";
+  const query = await searchParams;
+  const shared = query.via === "share";
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
@@ -79,7 +82,10 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   // the dashboard reads their words and their conversations. A forged cookie
   // must get the public page, not somebody else's page shaped like theirs.
   const session = authEnabled ? await auth() : null;
-  if (session?.actorId && !tour) return <Dashboard locale={locale} />;
+  // Just signed up (`joinedHome`): the dashboard greets the account once.
+  if (session?.actorId && !tour) return <Dashboard locale={locale} joined={query[JOINED_PARAM] === "1"} />;
+  const course = await pageCourseData();
+  const offers = courseOffers(course);
 
   // The care scenes, counted from the pack: the figure on the page is the figure in the product.
   const care = DOMAINS.find((domain) => domain.id === "care");
@@ -117,13 +123,15 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         dark="zurichNight"
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
-        // The variety alone: the whole eyebrow ran to two lines on a phone.
+        // The course alone, by name («Zurich German»): the whole eyebrow ran
+        // to two lines on a phone, and the H1 says «Swiss German», which is
+        // the family, not what is taught.
         kicker={t.eyebrow.split(" · ")[0]}
         title={headline}
         lead={t.sub}
         position="35% 50%"
       >
-        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale, await pageCourseData())} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
+        <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale, course)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
         {/* «Talk with Heidi» for somebody who has been here before: their next
             step is the button above, and the conversation is the line under
             it. Drawn only beside `WelcomeBack` (the first-visit block below
@@ -133,10 +141,6 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
           </Link>
         </p>
-        {/* ONE BUTTON, AND IT IS THE CHAT. Until 2026-11-28 it was the warm-up
-            quiz; the plan for launch put the thing people come for first —
-            "paste the message you got, understand it, answer it" — and the
-            warm-up became the quiet line under it. */}
         <div data-first-visit>
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
               real message somebody gets, and what it means. The line is the
@@ -150,35 +154,43 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
               </p>
             </div>
           )}
-          {/* ONE PRIMARY, and it is the plans page: what Heidi costs (free to
-              start) and where an account is made. Trying the chat is the quiet
-              link under it, one screen down. */}
-          <Link href={href(locale, "plans")} className={SCENE_ACTION} data-hero-plans>
-            {t.ctaPlans}
+          {/* ONE PRIMARY, and it is the warm-up: eight lines, two minutes, no
+              account, ending on the situation to begin with and «Create
+              account». It was the plans page (2026-12-06 to 12-17), where
+              three of the four offers said «coming soon»; a first visit read
+              «See plans» as «pay first» (content audit, 2026-12-17). Plans
+              stays in the header and the footer. */}
+          {/* A course without a warm-up ladder (`course/offers.ts`) starts on a
+              practice round instead: the warm-up would be an empty page. */}
+          <Link
+            href={offers.warmup ? `${href(locale, "warmup")}/session` : `${href(locale, "practice")}/session`}
+            prefetch={false}
+            className={SCENE_ACTION}
+            data-hero-warmup={offers.warmup ? "" : undefined}
+          >
+            {offers.warmup ? t.ctaWarmup : dict.chat.dock.practise}
+            <span aria-hidden="true">→</span>
           </Link>
+          {/* What it costs, under the button and on a phone's first screen:
+              nothing said it was free until the third screen. */}
+          <p className="mb-0 mt-2 text-sm text-fg-secondary" data-hero-free>{t.trustLine}</p>
           {/* «Talk with Heidi», on the FIRST screen (QA, 2026-12-06: it sat one
-              screen down, in the rows). Directly under the one filled button,
-              as a link: the button stays the only primary. */}
-          <p className="mb-0 mt-2 text-base font-semibold">
+              screen down, in the rows). Under the one filled button, as a
+              link: the button stays the only primary. */}
+          <p className="mb-0 mt-1 text-base font-semibold">
             <Link href={`${href(locale, "chat")}?talk=1`} prefetch={false} className="inline-flex min-h-11 items-center text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-talk>
               {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
             </Link>
           </p>
-          {/* FEWER DOORS UNDER THE BUTTON. «Practice» (it is in the bar at
-              the foot of every screen) and «For teams» (in the header on every
-              page, phone included) were second doors to rooms one tap away.
-              What stays: talking, pasting a message, the two-minute check. */}
-          <p className="mb-0 mt-1 text-sm font-medium">
+          {/* FEWER DOORS UNDER THE BUTTON. «Practice» (in the bar at the foot
+              of every screen) and «For teams» (in the header on every page)
+              were second doors to rooms one tap away; the warm-up is the
+              button now. What stays: talking, and pasting a message. */}
+          <p className="mb-0 text-sm font-medium">
             <a href="#try" className="inline-flex min-h-11 items-center text-fg-primary underline underline-offset-4 hover:text-accent" data-hero-try>
               {t.ctaTry} <span aria-hidden="true" className="ml-1">↓</span>
             </a>
           </p>
-          <p className="mb-0 text-sm text-fg-secondary">
-            <Link href={`${href(locale, "warmup")}/session`} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-fg-primary underline underline-offset-4 hover:text-accent">
-              {dict.warmup.inviteTitle}
-            </Link>
-          </p>
-          <p className="mb-0 mt-1 text-sm text-fg-secondary">{t.trustLine}</p>
         </div>
       </Scene>
 

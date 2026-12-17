@@ -70,14 +70,13 @@ test("both paid cards have one shape, with their allowances computed from the ef
   assert.deepEqual(plus, [
     { id: "questions", n: 300 },
     { id: "voice", minutes: 20 },
-    { id: "dictation", n: 300 },
-    { id: "review", days: 30 },
+    { id: "dictation", n: 300, freeDaily: 10 },
     { id: "below" },
   ]);
   assert.deepEqual(max, [
     { id: "questions", n: 900 },
     { id: "voice", minutes: 60 },
-    { id: "dictation", n: 600 },
+    { id: "dictation", n: 600, freeDaily: 10 },
     { id: "review", days: 7 },
     { id: "model", soon: true },
     { id: "recordings", soon: true },
@@ -99,8 +98,8 @@ test("a paid card never shows less than the tier below, whatever the environment
   assert.equal(paidBenefits("plus", { HEIDI_CAP_PASS_DAILY: "0" }, { model: false })[0]?.id, "noLimit");
   // Plus dictation per 30 days is never below Free's 10 a day over the same 30.
   const dictation = (env: Record<string, string>) => paidBenefits("plus", env, { model: false }).find((b) => b.id === "dictation");
-  assert.deepEqual(dictation({ HEIDI_CAP_PASS_DICTATION: "50" }), { id: "dictation", n: 300 });
-  assert.deepEqual(dictation({ HEIDI_CAP_PASS_DICTATION: "500" }), { id: "dictation", n: 500 });
+  assert.deepEqual(dictation({ HEIDI_CAP_PASS_DICTATION: "50" }), { id: "dictation", n: 300, freeDaily: 10 });
+  assert.deepEqual(dictation({ HEIDI_CAP_PASS_DICTATION: "500" }), { id: "dictation", n: 500, freeDaily: 10 });
   // No server voice: no voice line.
   assert.ok(!paidBenefits("plus", { HEIDI_CAP_PASS_VOICE_SECONDS: "0" }, { model: false }).some((b) => b.id === "voice"));
 });
@@ -251,4 +250,10 @@ test("the pass's question line is plain words in every language, with the count 
     assert.doesNotMatch(t.passQuestions, jargon, `${locale}: ${t.passQuestions}`);
     assert.doesNotMatch(t.passNoLimit, jargon, `${locale}: ${t.passNoLimit}`);
   }
+});
+
+test("a paid card lists nothing the tier below already has", () => {
+  // Plus's review comes as often as Free's: not a Plus line. Max's comes weekly: a Max line.
+  assert.ok(!paidBenefits("plus", {}, { model: false }).some((b) => b.id === "review"));
+  assert.deepEqual(paidBenefits("max", {}, { model: false }).find((b) => b.id === "review"), { id: "review", days: 7 });
 });

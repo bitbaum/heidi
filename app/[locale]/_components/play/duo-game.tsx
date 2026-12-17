@@ -15,7 +15,10 @@ import { PRIMARY, QUIET, SECONDARY } from "../exercises/actions";
 import { optionClass } from "../exercises/chrome";
 import { SessionLink } from "../session/links";
 import { useSpeech } from "../voice/use-speech";
+import { playFile, useAudioIndex } from "../voice/listen-line";
+import { audioFor } from "@/lib/voice/audio-files";
 import { useVoiceSettings } from "../voice/use-voice-settings";
+import { readAloud } from "@/lib/voice/read-aloud";
 import { voicesOfScene } from "./heard-question";
 
 type VoiceT = Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
@@ -176,6 +179,7 @@ function PersonTurn({
 function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; scene: string; who: string; t: Dictionary["learning"]["duo"]; voiceT: VoiceT; onNext: () => void }) {
   const display = useDisplay();
   const course = useCourse().id;
+  useAudioIndex(course);
   const voice = useVoiceSettings();
   const speech = useSpeech(voice.settings.rate);
   const [voices, setVoices] = useState<Voice[] | null>(null);
@@ -193,7 +197,11 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
     };
   }, [scene, turn.line, course]);
 
-  const by = voices === null ? null : voices.length > 0 ? "person" : speech.supported ? "machine" : "none";
+  // What the machine voice may read for this turn: the line, its meaning, or nothing (`readAloud`).
+  const reading = readAloud({ target: line, bridge: turn.bridge }, display.voice);
+  // Its pre-generated file where there is one (`audio-files.ts`): then the device needs no voice of its own.
+  const file = reading ? audioFor(course, reading.text) : null;
+  const by = voices === null ? null : voices.length > 0 ? "person" : reading && (file || speech.supported) ? "machine" : "none";
 
   function play() {
     player.current?.pause();
@@ -202,8 +210,9 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
       const audio = new Audio(`/api/review/recording/${voices[0].id}`);
       player.current = audio;
       void audio.play().catch(() => undefined);
-    } else if (by === "machine") {
-      speech.speak(turn.bridge);
+    } else if (by === "machine" && reading) {
+      if (file) player.current = playFile(file, voice.settings.rate, (played) => !played && speech.speak(reading.text));
+      else speech.speak(reading.text);
     }
   }
 

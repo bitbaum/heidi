@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
-import { href, navGroups, WELCOME, type NavGroup, type Route } from "@/lib/i18n/routes";
+import { href, navGroups, WELCOME, type NavGroup, type Route, type RouteKey } from "@/lib/i18n/routes";
 import { FeedbackLink } from "./feedback-link";
 import { LanguageLink } from "./language-link";
 
@@ -33,10 +33,13 @@ const HEADING = "font-mono text-caption uppercase tracking-caps text-fg-muted";
  *
  * A server component: nothing here reacts to anything.
  */
-/** `endonym`: the request's course's own name for itself (`DisplayVariety.endonym`), handed down by the layout. */
-export function SiteFooter({ locale, dict, endonym }: { locale: Locale; dict: Dictionary; endonym: string }) {
+/**
+ * `endonym`: the request's course's own name for itself (`DisplayVariety.endonym`), handed down by the layout.
+ * `hidden`: the menu's pages that course has nothing on (`course/offers.ts`).
+ */
+export function SiteFooter({ locale, dict, endonym, hidden = [] }: { locale: Locale; dict: Dictionary; endonym: string; hidden?: readonly RouteKey[] }) {
   const year = new Date().getFullYear();
-  const groups = navGroups();
+  const groups = navGroups(hidden);
   const of = (group: NavGroup) => groups.find((g) => g.group === group)?.routes ?? [];
   // The chat is something you do: first under «Üben». Start is the wordmark.
   const practise = [...of("use").filter((r) => r.key !== "home"), ...of("practise")];

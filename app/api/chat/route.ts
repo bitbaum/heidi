@@ -4,7 +4,7 @@ import type { StreamEvent } from "../../../lib/domain/chat/events.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
 import { soloThread } from "../../../lib/domain/chat/thread.ts";
 import { respondInThread } from "../../../lib/domain/chat/respond.ts";
-import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "../../../lib/domain/chat/types.ts";
+import { HEIDI_ID, LEARNER_ID, type Answer, type ChatMessage } from "../../../lib/domain/chat/types.ts";
 import { readByok, redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer, readAnswerTask } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
@@ -23,10 +23,11 @@ import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { callerPassHolder } from "../../../lib/pay/service.ts";
 import { metered, type Who } from "../../../lib/domain/spend/gate.ts";
+import { teaserPaused } from "../../../lib/domain/spend/teaser.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
+import { inRequestCourse } from "../../../lib/variety/request-pack.ts";
 import { routeCourse } from "../../../lib/course/route.ts";
-import { packOf } from "../../../lib/variety/active.ts";
-import { withRequestPack } from "../../../lib/variety/request-pack.ts";
+import { withShareSeal } from "../../../lib/domain/share/seal.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // this handler directly, and the alias only resolves inside Next's build. Same
@@ -101,7 +102,7 @@ export function sanitise(raw: unknown): ChatMessage[] {
  * With `HEIDI_MULTI_COURSE` off that is the deployment's own, as before.
  */
 export async function POST(request: Request) {
-  return withRequestPack(packOf(routeCourse(request)), () => answerTurn(request));
+  return inRequestCourse(request, () => answerTurn(request));
 }
 
 async function answerTurn(request: Request) {
@@ -123,7 +124,8 @@ async function answerTurn(request: Request) {
     return bad("Could not read that request.", 400);
   }
 
-  const { input, history, locale, byok, images, stream, intent, prefer, learner, level, correctionStyle, converse } = (body ?? {}) as {
+  const { input, history, locale, byok, images, stream, intent, prefer, learner, level, correctionStyle, converse, explain } = (body ?? {}) as {
+    explain?: unknown;
     level?: unknown;
     correctionStyle?: unknown;
     converse?: unknown;
@@ -150,23 +152,6 @@ async function answerTurn(request: Request) {
   const spent = await allowToday(request, { tier, ownKey });
   if (spent) return dailyLimitReached(spent);
 
-  /*
-    THE GUEST TEASER (`lib/domain/chat/guest.ts`): without an account, two
-    answers, then the chat asks for a free account. Taken here, after every
-    check that could refuse the turn for another reason, so a refused turn
-    never uses one up. A brought key spends nothing of ours and is not a
-    guest turn.
-  */
-  const guests = guestStore();
-  const account = holder?.actorId ?? (await signedIn(request).catch(() => null));
-  const guest = await takeGuestTurn(request, guests, { signedIn: Boolean(account), ownKey });
-  if (guest.kind === "full") return guestLimitReached();
-  if (guest.kind === "taken" && !(await allow(guestPerAddress, request, "chat-guest")).allowed) {
-    await guests.refund(guest.id).catch(() => undefined);
-    return guestLimitReached();
-  }
-  const secure = new URL(request.url).protocol === "https:";
-
   /**
    * Pictures are VALIDATED here and routed downstream. They are no longer
    * REFUSED here.
@@ -192,6 +177,29 @@ async function answerTurn(request: Request) {
     pictures.push(checked.dataUrl);
   }
 
+  /*
+    THE GUEST TEASER (`lib/domain/chat/guest.ts`): without an account, two
+    answers, then the chat asks for a free account. Taken here, after every
+    check that could refuse the turn for another reason, so a refused turn
+    never uses one up. A brought key spends nothing of ours and is not a
+    guest turn.
+  */
+  const guests = guestStore();
+  const account = holder?.actorId ?? (await signedIn(request).catch(() => null));
+  // The day's teaser ceiling (`spend/teaser.ts`), before a guest's turn is taken, so a paused turn uses none up.
+  const paused = await teaserPaused({ tier, ownKey, signedIn: Boolean(account) }, "chat");
+  if (paused) return paused;
+  const guest = await takeGuestTurn(request, guests, {
+    signedIn: Boolean(account),
+    ownKey,
+    admit: async () => (await allow(guestPerAddress, request, "chat-guest")).allowed,
+  });
+  if (guest.kind === "full") return guestLimitReached();
+  const secure = new URL(request.url).protocol === "https:";
+  // An answer that could become a share page carries the server's seal on it (`share/seal.ts`).
+  const course = routeCourse(request).id;
+  const sealed = <A extends Answer>(answer: A): A => withShareSeal(answer, text, course);
+
   const now = new Date();
   const messages: ChatMessage[] = [
     ...sanitise(history),
@@ -214,6 +222,8 @@ async function answerTurn(request: Request) {
     level,
     // How the learner wants to be corrected, checked downstream (`profile/preferences.ts`).
     correctionStyle,
+    // The language the learner asked to be explained to in, checked downstream (`explain.ts`).
+    explain,
     // «Talk with Heidi»: only `true` counts, and only on a talk turn (`respond.ts`).
     converse,
     health: llmHealth,
@@ -229,7 +239,8 @@ async function answerTurn(request: Request) {
    * is room again, and the two ways on (Max, a key of one's own). A turn that
    * bills nothing (free, a brought key, no billed link) is not counted.
    */
-  const who: Who = { actorId: holder?.actorId, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey, byok };
+  // `actorId` and `guestId` also name whose use this is (`spend/usage.ts`); a free account's turn is never held.
+  const who: Who = { actorId: account, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey, byok, guestId: guest.kind === "taken" ? guest.id : null };
 
   /**
    * The same turn, reported as it happens.
@@ -267,7 +278,7 @@ async function answerTurn(request: Request) {
         // A translation in the wrong language twice (`translate-guard.ts`): nothing was streamed, nothing is shown.
         else if (result.status === "untranslated") emit({ type: "error", kind: "untranslated" });
         else if (result.status === "silent") emit({ type: "silent" });
-        else emit({ type: "answer", answer: meter ? { ...result.answer, meter } : result.answer });
+        else emit({ type: "answer", answer: sealed(meter ? { ...result.answer, meter } : result.answer) });
       },
       {
         signal: request.signal,
@@ -316,7 +327,7 @@ async function answerTurn(request: Request) {
       return Response.json({ skipped: true, reason: result.reason });
     }
 
-    return withGuest(Response.json(meter ? { ...result.answer, meter } : result.answer), guest, secure);
+    return withGuest(Response.json(sealed(meter ? { ...result.answer, meter } : result.answer)), guest, secure);
   } catch (error) {
     if (request.signal.aborted) return bad("Cancelled.", 499);
     // redact(): a vendor error can echo the request, and the request carried

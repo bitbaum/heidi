@@ -45,7 +45,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <Scene
+      <Scene size="band"
         light="lakeDay"
         dark="limmatNight"
         photos={dict.photos}
