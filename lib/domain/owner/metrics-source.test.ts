@@ -55,6 +55,29 @@ test("Heidi's tables become the kit's facts: invoices are MRR, model calls are c
   assert.equal(report.metrics.mau.value, 1);
 });
 
+test("sign-ups are accounts made, under the id Heidi's rows use; an account that never chatted still counts", async () => {
+  const { pg, run } = await database();
+  const user = (id: string, when: string) => pg.query(`insert into users (id, email, created_at, updated_at) values ($1, $2, $3, $3)`, [id, `${id}@example.invalid`, when]);
+  const way = (user: string, provider: string, account: string, when: string) =>
+    pg.query(`insert into accounts (id, account_id, provider_id, user_id, created_at, updated_at) values ($1, $2, $3, $4, $5, $5)`, [`${user}-${provider}`, account, provider, user, when]);
+  await user("u-practice", ago(5));
+  await way("u-practice", "credential", "u-practice", ago(5));
+  await user("u-legacy", ago(3));
+  await way("u-legacy", "orangecat", "oc-sub-1", ago(3));
+  await way("u-legacy", "credential", "u-legacy", ago(2));
+  await user("u-old", ago(400));
+  // Wrote before the account existed: counts from the first message.
+  const conv = (await pg.query(`insert into conversations (actor_id, title, locale) values ('early-writer', '', 'en') returning id`)).rows[0] as { id: string };
+  await pg.query(`insert into conversation_messages (conversation_id, author_id, body, created_at) values ($1, 'early-writer', 'x', $2)`, [conv.id, ago(10)]);
+  await user("early-writer", ago(1));
+
+  const facts = await heidiFacts(run, NOW, 3, {});
+  const got = Object.fromEntries(facts.signups.map((s) => [s.actor, s.at.toISOString()]));
+  assert.deepEqual(Object.keys(got).sort(), ["early-writer", "oc-sub-1", "u-practice"]);
+  assert.equal(got["early-writer"], ago(10));
+  assert.equal(got["oc-sub-1"], ago(3));
+});
+
 test("costs and cash the owner enters reach the board: entered once, counted every month, stopped and removed", async () => {
   const { run } = await database();
   const { addEntry, entries, removeEntry, stopEntry } = await import("./costs.ts");
