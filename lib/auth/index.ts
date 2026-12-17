@@ -1,10 +1,11 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAuthRuntime } from "@bitbaum/accountkit/auth/next";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import { dbConfigured, getDb } from "../db/index.ts";
 import { authSite, heidiAuthMailer } from "./mail.ts";
 import { signInPath } from "./paths.ts";
+import { PREVIEW_COOKIE } from "../course/preview-pass.ts";
 
 /**
  * Accounts for Heidi — the same account system as every fleet product
@@ -92,12 +93,17 @@ export async function signIn(
   redirect(signInPath(options.redirectTo));
 }
 
-/** End the session and go where the caller asked. */
+/**
+ * End the session and go where the caller asked. An admin's preview pass
+ * (`course/preview-pass.ts`) ends with it: the next person on this device
+ * sees the site everybody sees.
+ */
 export async function signOut(options: { redirectTo: string }): Promise<never> {
   try {
     await getAuth().api.signOut({ headers: await headers() });
   } catch {
     // Already signed out, or accounts unavailable: either way, go on.
   }
+  (await cookies()).delete({ name: PREVIEW_COOKIE, path: "/" });
   redirect(options.redirectTo);
 }

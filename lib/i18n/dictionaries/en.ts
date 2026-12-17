@@ -1124,7 +1124,7 @@ export const en: Dictionary = {
     ownCapSaved: "Saved.",
     accountTitle: "Account",
     accountBody: "For progress on every device, certificates, saved conversations and study groups. Translating and practising need no account.",
-    /** The course and the optional paired one (`lib/course/choice.ts`); shown only with HEIDI_MULTI_COURSE on. */
+    /** The course and the optional paired one (`lib/course/choice.ts`); shown with HEIDI_MULTI_COURSE on or an admin's preview pass. */
     course: {
       title: "Courses",
       body: "Which course you practise, and whether you learn a second one alongside it. Each keeps its own progress.",
@@ -1137,6 +1137,12 @@ export const en: Dictionary = {
       askBody: "You can change it any time in Settings. Each course keeps its own progress.",
       preview: "preview",
       close: "Close",
+      /** An admin's preview pass (`lib/course/preview-pass.ts`): the switch in settings, shown to admins only. */
+      previewPass: {
+        label: "Preview courses being written",
+        body: "Only admins see this. On this device the course menu then offers every course, including those still being written, for 30 days or until you sign out. Nobody else sees a change.",
+        failed: "That did not work. Try again in a moment.",
+      },
     },
     dataTitle: "What is held on this device",
     privacyTitle: "Privacy",
@@ -5619,6 +5625,10 @@ export const en: Dictionary = {
       word: "What does the word mean here?",
     },
     machineQuestions: "The questions were written by a machine.",
+    instead: {
+      word: "«{meaning}» is another word: «{target}».",
+      line: "«{meaning}» is what another sentence says: «{target}».",
+    },
     next: "Next",
     provenance: {
       situation: "Lines from Heidi's situation “{title}”.",

@@ -97,6 +97,8 @@ test("A06: when a course was last answered in is read from its own stats", () =>
 
 test("A06: Home's card reads the switch on the server and passes nothing when it is off", () => {
   const section = readFileSync(new URL("../../../app/[locale]/_components/next/next-action-section.tsx", import.meta.url), "utf8");
-  assert.match(section, /multiCourse\(\)\s*\?/);
+  // The switch, or this device's preview pass: the request's access (`requestAccess`, lib/course/request.ts).
+  assert.match(section, /await requestAccess\(\)/);
+  assert.match(section, /access\.multi\s*\?/);
   assert.match(section, /multi=\{multi\}/);
 });

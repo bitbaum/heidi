@@ -1138,6 +1138,11 @@ export const fr: Dictionary = {
       askBody: "Tu peux la changer à tout moment dans les réglages. Chaque cours garde sa propre progression.",
       preview: "aperçu",
       close: "Fermer",
+      previewPass: {
+        label: "Voir les cours en construction",
+        body: "Seuls les admins voient ceci. Sur cet appareil, le menu des cours propose alors tous les cours, y compris ceux en construction, pendant 30 jours ou jusqu’à ce que tu te déconnectes. Pour tous les autres, rien ne change.",
+        failed: "Ça n'a pas marché. Réessaie dans un instant.",
+      },
     },
     dataTitle: "Ce qui est gardé sur cet appareil",
     privacyTitle: "Confidentialité",
@@ -5617,6 +5622,10 @@ export const fr: Dictionary = {
       word: "Que veut dire le mot ici ?",
     },
     machineQuestions: "Les questions ont été écrites par une machine.",
+    instead: {
+      word: "«{meaning}», c’est un autre mot : «{target}».",
+      line: "«{meaning}», c’est une autre phrase qui le dit : «{target}».",
+    },
     next: "Suivant",
     provenance: {
       situation: "Lignes de la situation « {title} » de Heidi.",

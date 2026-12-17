@@ -1210,6 +1210,11 @@ export const de = {
       askBody: "Du kannst das jederzeit in den Einstellungen ändern. Jeder Kurs behält seinen eigenen Fortschritt.",
       preview: "Vorschau",
       close: "Schliessen",
+      previewPass: {
+        label: "Kurse im Aufbau ansehen",
+        body: "Das sehen nur Admins. Auf diesem Gerät bietet das Kursmenü dann jeden Kurs an, auch die im Aufbau, für 30 Tage oder bis du dich abmeldest. Für alle anderen ändert sich nichts.",
+        failed: "Das hat nicht geklappt. Versuch es gleich nochmals.",
+      },
     },
     dataTitle: "Was auf diesem Gerät liegt",
     privacyTitle: "Datenschutz",
@@ -5879,6 +5884,10 @@ export const de = {
       word: "Was heisst das Wort hier?",
     },
     machineQuestions: "Die Fragen hat eine Maschine geschrieben.",
+    instead: {
+      word: "«{meaning}» ist ein anderes Wort: «{target}».",
+      line: "«{meaning}» sagt ein anderer Satz: «{target}».",
+    },
     next: "Weiter",
     provenance: {
       situation: "Zeilen aus Heidis Situation «{title}».",

@@ -1154,6 +1154,11 @@ export const rm: Dictionary = {
       askBody: "Ti pos midar quai da tut temp en las configuraziuns. Mintga curs tegna ses agen progress.",
       preview: "prevista",
       close: "Serrar",
+      previewPass: {
+        label: "Mussar ils curs en construcziun",
+        body: "Quai vesan mo admins. Sin quest apparat porscha il menu dals curs lura mintga curs, er quels en construcziun, per 30 dis u fin che ti ta deconnecteschas. Per tut ils auters na sa mida nagut.",
+        failed: "Quai n'ha betg funcziunà. Emprova danovamain en in mument.",
+      },
     },
     dataTitle: "Tge che resta sin quest apparat",
     privacyTitle: "Protecziun da datas",
@@ -5633,6 +5638,10 @@ export const rm: Dictionary = {
       word: "Tge vul dir il pled qua?",
     },
     machineQuestions: "Las dumondas ha scrit ina maschina.",
+    instead: {
+      word: "«{meaning}» è in auter pled: «{target}».",
+      line: "«{meaning}» di in’autra frasa: «{target}».",
+    },
     next: "Vinavant",
     provenance: {
       situation: "Lingias da la situaziun «{title}» da Heidi.",

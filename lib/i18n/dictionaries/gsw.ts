@@ -671,6 +671,11 @@ export const gsw: Dictionary = {
       askBody: "Du chasch das jederziit i de Iistellige ändere. Jede Kurs bhaltet sin eigete Fortschritt.",
       preview: "Vorschau",
       close: "Zuemache",
+      previewPass: {
+        label: "Kürs im Ufbau aaluege",
+        body: "Das gsehnd nur Admins. Uf dem Grät büütet s Kursmenü dänn jede Kurs aa, au die im Ufbau, für 30 Täg oder bis du dich abmäldisch. Für alli andere änderet sich nüüt.",
+        failed: "Das hät nöd klappet. Probier s grad nomal.",
+      },
     },
     dataTitle: "Was uf dem Grät liit",
     privacyTitle: "Dateschutz",
@@ -5567,6 +5572,10 @@ export const gsw: Dictionary = {
       word: "Was heisst das Wort da?",
     },
     machineQuestions: "D Frage hät e Maschine gschribe.",
+    instead: {
+      word: "«{meaning}» isch es anders Wort: «{target}».",
+      line: "«{meaning}» seit en andere Satz: «{target}».",
+    },
     next: "Wiiter",
     provenance: {
       situation: "Ziile us de Situation «{title}».",

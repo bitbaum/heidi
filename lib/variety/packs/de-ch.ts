@@ -2,6 +2,8 @@ import type { VarietyPack } from "../pack.ts";
 import { ZURICH_GERMAN } from "./gsw-zh.ts";
 import { CONVENTION_RULES, DE_CH_WRITTEN } from "./de-ch-conventions.ts";
 import { DE_CH_VOCABULARY } from "./de-ch-vocabulary.ts";
+import { DE_CH_FIELD_DECOYS, DE_CH_SEMANTIC_FIELDS } from "./de-ch-semantic.ts";
+import { ENGLISH_GLOSS } from "./english-gloss.ts";
 
 /**
  * Swiss Standard German («Schweizer Hochdeutsch») as a course of its own:
@@ -10,9 +12,10 @@ import { DE_CH_VOCABULARY } from "./de-ch-vocabulary.ts";
  * FOR A LEARNER WITH NO GERMAN (`entry: "zero"` in the registry), who needs
  * it for work, for the authorities and for the fide test, whose written part
  * must be Swiss Standard German (speaking may be dialect: that is the Zurich
- * course, which this one is paired with). English is a gloss, so the bridge
- * declares no grammar and none of the German-bridge heuristics run
- * (`BridgeGrammar`).
+ * course, which this one is paired with). English is a gloss
+ * (`ENGLISH_GLOSS`): none of the German-bridge heuristics run, and what the
+ * engine knows of English is only what a near miss of a meaning and an odd
+ * one out among meanings need.
  *
  * WHAT IS WRITTEN FOR IT: sixteen scenes from the fide fields, A1 to B1, with
  * a level on every line (`situations/packs/de-ch-*.ts`); seven guided paths
@@ -35,8 +38,10 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
   endonym: "Schweizer Hochdeutsch",
   region: "German-speaking Switzerland",
 
-  // English to explain meanings, nothing more: no grammar of it is assumed.
-  bridges: [{ tag: "en", name: "English", relation: "gloss" }],
+  // English to explain meanings, as the other courses from zero: the near
+  // misses of a line's meaning («on Tuesday» against «on Thursday») are what
+  // its heard lines are asked with, in a run, a reading text and by ear.
+  bridges: [ENGLISH_GLOSS],
 
   learner: {
     who: "An adult who has no German yet and needs Swiss Standard German at work and in daily life in German-speaking Switzerland.",
@@ -68,6 +73,8 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
 
   vocabularyGroups: ["greetings", "function", "verbs", "everyday"],
   vocabulary: DE_CH_VOCABULARY,
+  semanticFields: DE_CH_SEMANTIC_FIELDS,
+  fieldDecoys: DE_CH_FIELD_DECOYS,
   vocabularySources: ["duden-online"],
 
   orthography: {
