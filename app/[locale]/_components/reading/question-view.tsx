@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { useDisplay } from "../course/use-display";
 import { Actions, PRIMARY } from "../exercises/actions";
@@ -34,6 +34,19 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
   const { t: practiceT } = useExerciseWords();
   const [chose, setChose] = useState<number | null>(null);
   const right = chose === question.answer;
+  /**
+   * ALL THE OPTIONS IN ONE LANGUAGE, as a run shows them (`follow-step.tsx`):
+   * a near miss is made from the right meaning, so the course has no gloss
+   * for it, and an English reader saw the right meaning in English beside a
+   * wrong one in German. When any option has no gloss, all show as written.
+   */
+  const { show, text } = useMeaning();
+  const glossAll = question.meanings && question.options.every((option) => show(option).gloss !== undefined);
+  // The reason sits under the options; on a phone it starts below the fold.
+  const why = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (chose !== null && chose !== question.answer) why.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chose, question.answer]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -90,9 +103,7 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
               )}
               <OptionMark index={index} chose={chose} answer={question.answer} />
               {question.meanings ? (
-                <span lang={display.bridgeTag}>
-                  <Meaning text={option} />
-                </span>
+                <span lang={display.bridgeTag}>{glossAll ? <Meaning text={option} /> : option}</span>
               ) : (
                 <span>{option}</span>
               )}
@@ -103,8 +114,8 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
       {question.authored && <p className="mb-0 mt-4 text-caption text-fg-muted">{t.machineQuestions}</p>}
 
       {chose !== null && !right && (
-        <div data-feedback>
-          <WhyWrong question={question} chose={chose} t={t} />
+        <div data-feedback ref={why}>
+          <WhyWrong question={question} chose={chose} t={t} show={glossAll ? text : (meaning) => meaning} />
           {question.item && <Explanation item={question.item} missed mine={question.options[chose]} />}
         </div>
       )}
@@ -122,14 +133,14 @@ export function QuestionView({ question, t, onAnswer }: { question: ShownQuestio
 
 /**
  * The meaning that settles it, its deciding words in bold, and what the
- * chosen option means instead, where that is known (`whyNot`). Nothing for a
- * question nothing honest can be said about.
+ * chosen option means instead, where that is known (`whyNot`), in the
+ * language the options are shown in (`show`). Nothing for a question nothing
+ * honest can be said about.
  */
-function WhyWrong({ question, chose, t }: { question: ShownQuestion; chose: number; t: Dictionary["reading"] }) {
+function WhyWrong({ question, chose, t, show }: { question: ShownQuestion; chose: number; t: Dictionary["reading"]; show: (meaning: string) => string }) {
   const display = useDisplay();
   const { t: practiceT } = useExerciseWords();
-  const { text } = useMeaning();
-  const why = whyNot({ ...question, ...question.why }, chose, text);
+  const why = whyNot({ ...question, ...question.why }, chose, show);
   if (!why) return null;
   const marked = new Set(why.marked);
   const [before, after] = fill(practiceT.verifyMeans, { meaning: "\u0000" }).split("\u0000");
@@ -147,7 +158,7 @@ function WhyWrong({ question, chose, t }: { question: ShownQuestion; chose: numb
       </p>
       {why.instead && (
         <p data-reading-instead className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">
-          {fill(why.instead.kind === "word" ? t.instead.word : t.instead.line, { meaning: text(question.options[chose]!), target: why.instead.target })}
+          {fill(why.instead.kind === "word" ? t.instead.word : t.instead.line, { meaning: show(question.options[chose]!), target: why.instead.target })}
         </p>
       )}
     </div>
