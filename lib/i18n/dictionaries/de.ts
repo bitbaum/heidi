@@ -1158,6 +1158,8 @@ export const de = {
   },
 
   settings: {
+    practiceTitle: "Üben",
+    practiceBody: "Wie schwer, wie lang eine Runde ist und wie Heidi im Gespräch korrigiert. Es gilt für die nächste Runde und das nächste Gespräch.",
     learningMoved: "Wie du lernst (dein Deutsch, dein Wochenziel, deine Situationen, die Schwierigkeit), stellst du in deinem Profil ein.",
     remindersMoved: "Erinnerungen per E-Mail schaltest du in deinem Profil ein und aus.",
     /**
@@ -2588,6 +2590,11 @@ export const de = {
       harder: "Eine Stufe schwieriger",
       applied: "Eingestellt",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Du hast dein Profil schon für {course} eingerichtet: wofür du lernst, deine Interessen, deine Arbeit und dein Ziel.",
+      button: "Hier übernehmen",
+    },
     summary: {
       title: "Alles bereit!",
       titleNamed: "Alles bereit, {name}!",
@@ -3619,6 +3626,9 @@ export const de = {
     passedMark: "Bestanden",
     start: "Lektion beginnen",
     skipWarmup: "Überspringen",
+    failedRead: "{score} von {total}. Zum Bestehen brauchst du {pass}: Lies die Lektion noch einmal und mach den Test dann neu.",
+    readAgain: "Noch einmal lesen",
+    reviewTitle: "Deine Antworten, mit Erklärung",
   },
   writing: {
     readLead: "Wie man es hier schreibt, wie es anderswo steht, und die Quelle in ihren eigenen Worten.",
@@ -3628,6 +3638,9 @@ export const de = {
     other: "Anderswo",
     source: "Quelle",
     open: "Zur Lektion",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Jetzt ein paar Fragen: Wie schreibt man es hier?",
+    noTest: "Für einen Test hat diese Lektion noch zu wenige faire Fragen. Wenn du diese beantwortest, ist sie abgeschlossen.",
     lessons: {
       "writing-forms": "ss, Zahlen, Franken, Uhrzeit, Datum und Briefe",
       "writing-transport": "Wörter auf der Strasse und im Zug",
@@ -4714,7 +4727,7 @@ export const de = {
         lead: "Wer in die Notaufnahme kommt, hat Angst und spricht die Sprache von zuhause. Wer am Schalter steht, hat eine Minute.",
       },
       employers: {
-        title: "Arbeitgeber mit internationalen Teams",
+        title: "Im internationalen Team",
         lead: "Die Sitzung läuft auf Englisch. Sobald sie informell wird, kippt sie in den Dialekt — und informell ist der Moment, in dem entschieden wird.",
       },
       schools: {
@@ -4722,7 +4735,7 @@ export const de = {
         lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
       },
       relocation: {
-        title: "Relocation-Dienste für Fachkräfte",
+        title: "Neu hier: die ersten Wochen",
         lead: "In den ersten Wochen trifft man die Schweiz an Türen, die kein Kurs übt: die Wohnungsbesichtigung, die Übergabe, die Krankenkasse, die Suche nach einer Hausärztin.",
       },
     },

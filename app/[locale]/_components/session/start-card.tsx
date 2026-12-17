@@ -44,9 +44,6 @@ function resumeAt(ids: readonly string[], at: number): { n: string; total: strin
  * and one line under the button says which of the two it is, so nobody has to
  * choose anything to start and nobody is surprised by what they get.
  */
-const QUIET_START =
-  "flex min-h-12 w-full items-center justify-between gap-4 rounded-control border border-border-strong px-6 py-3 text-base font-semibold leading-tight text-fg-primary hover:bg-surface-page sm:inline-flex sm:w-auto sm:min-w-72";
-
 export function StartCard({
   scope,
   mode,
@@ -55,11 +52,8 @@ export function StartCard({
   sessionT,
   locale,
   ids,
-  quiet = false,
   lean: leanTable,
 }: {
-  /** Under the one next action (L01, the unscoped page): outlined, not a second filled button. */
-  quiet?: boolean;
   /** What the URL asks for. `all` means "whatever this learner practises". */
   scope: Scope;
   mode: Mode;
@@ -101,7 +95,7 @@ export function StartCard({
     <div className="max-w-measure">
       <Link
         href={sessionPath(locale, { scope: start.scope, mode, flow })}
-        className={quiet ? QUIET_START : SCENE_ACTION}
+        className={SCENE_ACTION}
       >
         {label}
         <span aria-hidden="true">→</span>

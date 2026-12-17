@@ -25,7 +25,7 @@ test("a learner of Swiss French reads English meanings labelled so, no dialect e
   assert.doesNotMatch(fr.situationRun.turn.speakNote, /dialecte/);
   assert.match(fr.chat.examples[0]!.text, /apéro/);
   assert.equal(fr.chat.examples[1]!.kind, "compose", "the shared request stays between the two");
-  assert.match(getDictionary("en", french).footer.tagline, /Swiss French/);
+  assert.match(getDictionary("en", french).home.headline, /Swiss French/);
   assert.equal(getDictionary("en", DEFAULT_COURSE).situationRun.follow.german, "In German");
 });
 
@@ -41,4 +41,16 @@ test("the Swiss German words of the courses from zero pass Heidi's own dialect g
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test("the writing path of Swiss French and Swiss Italian says how its own language is written, not German", () => {
+  // Walked 2026-12-17: «ss instead of the sharp s, « », 14.30 Uhr» over Swiss French convention questions.
+  const german = /(?<!\p{L})ss(?!\p{L})|Uhr(?!\p{L})|Standard German|Hochdeutsch|Hochdütsch|allemand standard|tedesco standard|tudestg standard|литературн/iu;
+  for (const id of ["fr-ch", "it-ch"]) {
+    const course = COURSES.find((c) => c.id === id)!;
+    for (const locale of ["en", "de", "gsw", "fr", "it", "rm", "ru"] as const) {
+      const t = getDictionary(locale, course).writing;
+      for (const text of [t.title, t.lead, ...Object.values(t.lessons)]) assert.doesNotMatch(text, german, `${id} ${locale}: ${text}`);
+    }
+  }
 });

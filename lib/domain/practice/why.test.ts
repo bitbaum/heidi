@@ -61,6 +61,13 @@ test("the sentence, in German and English, from the counts", () => {
   );
 });
 
+test("an answer named twice is said once, and the next one takes its place", () => {
+  const de = getDictionary("de").practice.roundWhy;
+  const why: RoundWhy = { from: { kind: "focus" }, counts: { size: 8, missed: 0, due: 0, fresh: 8, lean: 6 }, tags: ["role:care", "reason:care", "interest:family"] };
+  assert.equal(whyText(why, de, "de"), "8 Fragen aus deinen Situationen: 8 neu, 6 rund um Pflege und Familie.");
+  assert.equal(whyText({ ...why, tags: ["role:care", "reason:care"] }, de, "de"), "8 Fragen aus deinen Situationen: 8 neu, 6 rund um Pflege.");
+});
+
 test("before the round: no counts, and a tag only where the scope has something for it", () => {
   const l = lean({ badi: ["interest:sport"], doctor: ["reason:everyday"] });
   const en = getDictionary("en").practice.roundWhy;

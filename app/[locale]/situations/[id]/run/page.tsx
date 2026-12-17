@@ -35,8 +35,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Only this scene travels to the browser: its lines and the questions the
  * practice engine already has about them (`runScene`), never the packs.
  */
-export default async function SituationRunPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function SituationRunPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale: raw, id } = await params;
+  // Opened from the situation's lesson (`?lesson=1`): closing and the end go back to it.
+  const fromLesson = (await searchParams).lesson === "1";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
   // The request's course (A06): its run of this scene, or 404 where it has none.
@@ -57,7 +65,8 @@ export default async function SituationRunPage({ params }: { params: Promise<{ l
       words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       speakingT={dict.speaking}
-      closeHref={`${href(locale, "situations")}/${scene.id}`}
+      closeHref={fromLesson ? `${href(locale, "situations")}/${scene.id}/lesson` : `${href(locale, "situations")}/${scene.id}`}
+      lesson={fromLesson ? { href: `${href(locale, "situations")}/${scene.id}/lesson?step=test`, label: dict.lesson.toTest } : undefined}
       freshT={dict.learning.resume}
       play={
         playable

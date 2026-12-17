@@ -7,8 +7,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import { testStore } from "@/lib/browser/practice-stores";
 import { readHistoryView } from "../sync/sync-stores";
 import { commitAnswer } from "@/lib/browser/record-answer";
-
-export type Given = { item: PracticeItem; outcome: Outcome; chose?: string };
+import type { Given } from "../exercises/answer-review";
 
 /**
  * A test run's state and its clock.

@@ -460,9 +460,6 @@ const SCENE_PHOTOS: Readonly<Record<string, ScenePhotos>> = {
   buenzli: COURTYARD,
 };
 
-/** The opener of the practice page: the station everybody in these scenes passes through. */
-export const PRACTICE_PHOTOS: ScenePhotos = { light: "stationDay", dark: "stationDim", position: "70% 50%" };
-
 /**
  * A dialect area's page opens with a picture of its place, where the list
  * has one: Bern's old town, the Valais (the Aletsch glacier by day, the

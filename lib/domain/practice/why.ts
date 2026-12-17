@@ -37,7 +37,11 @@ export type RoundWhy = {
   from: RoundFrom;
   /** Absent before the round is planned: nothing is counted that is not yet chosen. */
   counts?: { size: number; missed: number; due: number; fresh: number; lean: number };
-  /** At most two, the ones covering most of the round (or, before it, in the order they are named). */
+  /**
+   * Every tag behind the round, the ones covering most of it first (or, before
+   * it, in the order they are named). The sentence names the first
+   * `TAGS_NAMED` distinct names (`topics`).
+   */
   tags: readonly LeanTag[];
 };
 
@@ -87,7 +91,6 @@ export function whyOfPlan({
   }
   const tags = [...byTag.entries()]
     .sort((a, b) => b[1] - a[1] || tagRank(a[0]) - tagRank(b[0]) || a[0].localeCompare(b[0]))
-    .slice(0, TAGS_NAMED)
     .map(([tag]) => tag);
   return { from, counts: { size: unique.length, missed, due: reviews, fresh: news, lean: leaning }, tags };
 }
@@ -98,7 +101,7 @@ export function whyOfPlan({
  * scene or topic does not lean at all (`leans` false), and names no tag.
  */
 export function whyOfStart({ from, lean, scenes, leans }: { from: RoundFrom; lean: Lean | null; scenes: readonly string[] | null; leans: boolean }): RoundWhy {
-  return { from, tags: leans ? tagsWithin(lean, scenes).slice(0, TAGS_NAMED) : [] };
+  return { from, tags: leans ? tagsWithin(lean, scenes) : [] };
 }
 
 /** The words the sentence is built from: `practice.roundWhy` in every dictionary. */
@@ -129,8 +132,14 @@ export function tagName(tag: LeanTag, words: WhyWords): string {
   return words.tags[kind]?.[id] ?? id;
 }
 
+/**
+ * The topics, by name, each once. Two answers can share a name: care as a
+ * reason and care as the work («Pflege und Pflege», seen on a care
+ * assistant's round), work as a reason and as an interest. A name already
+ * said gives way to the next tag's.
+ */
 function topics(tags: readonly LeanTag[], words: WhyWords): string {
-  const names = tags.map((tag) => tagName(tag, words));
+  const names = [...new Set(tags.map((tag) => tagName(tag, words)))].slice(0, TAGS_NAMED);
   return names.length === 2 ? fill(words.and, { a: names[0]!, b: names[1]! }) : (names[0] ?? "");
 }
 

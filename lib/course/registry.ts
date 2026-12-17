@@ -71,10 +71,13 @@ export const COURSES: readonly Course[] = [
       fr: { name: "zurichois", in: "en zurichois" },
       it: { name: "zurighese", in: "in zurighese", forms: { theVariety: "lo zurighese", ofTheVariety: "dello zurighese" } },
       rm: { name: "tudestg da Turitg", in: "en tudestg da Turitg" },
+      // The whole name, noun included: strings say «на {varietyPrep}», never
+      // «на {varietyPrep} немецком», which doubled the noun for every other
+      // course («на швейцарском литературном немецком немецком»).
       ru: {
-        name: "цюрихский",
+        name: "цюрихский немецкий",
         in: "по-цюрихски",
-        forms: { varietyGen: "цюрихского", varietyDat: "цюрихскому", varietyPrep: "цюрихском", varietyIns: "цюрихским" },
+        forms: { varietyGen: "цюрихского немецкого", varietyDat: "цюрихскому немецкому", varietyPrep: "цюрихском немецком", varietyIns: "цюрихским немецким" },
       },
     },
   },

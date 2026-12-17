@@ -635,6 +635,8 @@ export const gsw: Dictionary = {
   },
 
   settings: {
+    practiceTitle: "Üebe",
+    practiceBody: "Wie schwär, wie lang e Rundi isch und wie d Heidi im Gspröch korrigiert. Es gilt für di nächscht Rundi und s nächscht Gspröch.",
     learningMoved: "Wie du lernsch (dis Dütsch, dis Wucheziel, dini Situatione, d Schwierigkeit), stellsch du i dim Profil ii.",
     remindersMoved: "D Erinnerige per E-Mail schaltisch du i dim Profil ii und uus.",
     appearanceTitle: "Darstellig",
@@ -2474,6 +2476,11 @@ export const gsw: Dictionary = {
       harder: "E Stufe schwieriger",
       applied: "Iigstellt",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Du häsch dis Profil scho für {course} iigrichtet: wofür du lernsch, was di interessiert, dini Arbet und dis Ziil.",
+      button: "Da übernäh",
+    },
     summary: {
       title: "Alles parat!",
       titleNamed: "Alles parat, {name}!",
@@ -3444,6 +3451,9 @@ export const gsw: Dictionary = {
     passedMark: "Bestande",
     start: "Lektion afange",
     skipWarmup: "Überspringe",
+    failedRead: "{score} vo {total}. Zum Bestah bruuchsch {pass}: Lies d Lektion nomal und mach dänn de Test vo vorne.",
+    readAgain: "Nomal läse",
+    reviewTitle: "Dini Antworte, mit Erklärig",
   },
   writing: {
     readLead: "Wie mer s da schriibt, wie s andersch staht, und d Quelle i ihrne eigete Wörter.",
@@ -3453,6 +3463,9 @@ export const gsw: Dictionary = {
     other: "Andersch",
     source: "Quelle",
     open: "Zur Lektion",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Jetzt es paar Frage: Wie schriibt mer s do?",
+    noTest: "Für en Test hät die Lektion no z wenig fairi Frage. Wänn du die beantwortisch, isch si abgschlosse.",
     lessons: {
       "writing-forms": "ss, Zahle, Franke, Uhrziit, Datum und Brief",
       "writing-transport": "Wörter uf de Strass und im Zug",
@@ -4509,7 +4522,7 @@ export const gsw: Dictionary = {
         lead: "Wer in Notfall chunt, hät Angscht und redt d Sprooch vo deheim. Wer am Schalter staht, hät e Minute.",
       },
       employers: {
-        title: "Arbetgeber mit internationale Teams",
+        title: "Im internationale Team",
         lead: "D Sitzig lauft uf Änglisch. Sobald si locker wird, chippt si in Dialäkt, und locker isch de Momänt, wo entschiede wird.",
       },
       schools: {
@@ -4517,7 +4530,7 @@ export const gsw: Dictionary = {
         lead: "De Chindsgi im Kanton Züri isch uf Mundart. Elteren träffed d Schuel a vier Türe: bim Abhole, am Elteraabig, am Telefon und uf em Spielplatz.",
       },
       relocation: {
-        title: "Relocation-Dienscht für Fachlüüt",
+        title: "Nöi da: di erschte Wuche",
         lead: "I de erschte Wuche trifft mer d Schwiiz a Türe, wo kein Kurs übt: d Wohnigsbsichtigig, d Übergab, d Krankekasse, d Suechi nach ere Huusärztin.",
       },
     },
