@@ -3700,7 +3700,7 @@ export const de = {
       title: "Spielen",
       lead: "Allein, zu zweit oder mit vielen. Nach jeder Runde siehst du, warum eine Antwort falsch war.",
       soloTitle: "Jetzt spielen",
-      soloLead: "Zehn Fragen, allein. Nach jeder Antwort siehst du, warum.",
+      soloLead: "Zehn Fragen, allein. Am Schluss siehst du zu jeder Antwort, warum.",
       soloStart: "Spiel eine Runde",
       friendTitle: "Fordere jemanden heraus",
       friendLead: "Du machst eine Runde, schickst den Link, und ihr spielt dieselben Fragen, wann es euch passt.",

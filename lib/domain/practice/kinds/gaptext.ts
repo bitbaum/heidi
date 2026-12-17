@@ -172,3 +172,20 @@ export const GAPTEXT: ExerciseKind = {
   fromPack: true,
   generate: (material: Material) => gapTextItems(material.situations),
 };
+
+/**
+ * What each gap shows once the passage is checked: the word placed, the word
+ * that belongs there, and whether they are the same.
+ *
+ * WHY BOTH WORDS. A wrong gap used to show only the placed word, struck
+ * through: «Ja, ab vieri ~~Händ~~ es da» told the learner the word was wrong
+ * and not which one was right, with nothing else on the screen to say so
+ * (played at 390px, 2026-12-17). With the right word beside the struck one,
+ * the German line printed under it («ab vier ist es da») is the reason.
+ */
+export function gapMarks(item: Pick<GapTextItem, "bank" | "answer">, filled: readonly (number | null)[]): { placed: string | null; right: string; correct: boolean }[] {
+  return item.answer.map((bankIndex, gap) => {
+    const at = filled[gap] ?? null;
+    return { placed: at === null ? null : (item.bank[at] ?? null), right: item.bank[bankIndex] ?? "", correct: at === bankIndex };
+  });
+}

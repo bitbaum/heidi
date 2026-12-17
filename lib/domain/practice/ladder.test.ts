@@ -380,18 +380,24 @@ test("live: a miss on the tiles brings the tiles back, steps the word down a run
   const walk = seats.map((s) => `${s.shown}@${s.rung}`);
   // Reviews of the card in between are allowed (measured 2026-12-16: d6 tiles
   // missed, d6 tiles again, d8 choose, d11 tiles, d14 flash, d17 type).
+  const climbs = walk.slice(1).filter((w) => !/^(flash|recognise)@/.test(w));
   assert.deepEqual(
-    walk.slice(1).filter((w) => !/^(flash|recognise)@/.test(w)),
+    climbs.slice(0, 3),
     [
       "choose@1",
       "tiles@2", // missed
       "tiles@1", // back in the same sitting, as tiles again: never typed, never left out
-      "choose@1", // the next day, one rung down
-      "tiles@2",
-      "type@3",
     ],
     walk.join(" > "),
   );
+  // The next sitting meets the word one rung down. Which way it is shown at
+  // rung 1 depends on the draw: the productive choice, or its card when the
+  // choice is resting (`withLadder`) — measured both ways (2026-12-16:
+  // choose@1; 2026-12-17, after the regional-word questions changed the
+  // pool: flash@1). Either way it is built again before it is typed.
+  const missedAt = walk.indexOf("tiles@1");
+  assert.match(walk[missedAt + 1]!, /@1$/, walk.join(" > "));
+  assert.deepEqual(climbs.slice(-2), ["tiles@2", "type@3"], walk.join(" > "));
   const tiles = seats.filter((s) => s.shown === "tiles");
   assert.equal(tiles[0]!.day, tiles[1]!.day, "the missed tiles come back before the sitting ends");
   assert.ok(seats.findIndex((s) => s.shown === "type") > seats.findLastIndex((s) => s.shown === "tiles"));

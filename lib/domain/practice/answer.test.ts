@@ -28,3 +28,12 @@ test("the recap names the Zurich side and the German side, never one for the oth
   assert.notEqual(recap.dialect, recap.german);
   assert.deepEqual(recapOf(kept[0]), { dialect: "däm", german: "diesem" });
 });
+
+test("an article question is carried away as the article with its noun, the noun said once", async () => {
+  const { recapOf } = await import("./answer.ts");
+  const article = PACK_ITEMS.find((item) => item.kind === "article");
+  assert.ok(article && article.kind === "article");
+  const { dialect } = recapOf(article);
+  assert.equal(dialect, `${article.options[article.answer]} ${article.noun}`);
+  assert.equal(dialect.split(article.noun).length - 1, 1, `${dialect}: the noun twice`);
+});

@@ -3521,7 +3521,7 @@ export const rm: Dictionary = {
       title: "Giugar",
       lead: "Senza auters, a dus u cun blers. Suenter mintga runda vesas ti pertge che ina resposta era fallida.",
       soloTitle: "Giugar ussa",
-      soloLead: "Diesch dumondas, senza auters. Suenter mintga resposta vesas ti pertge.",
+      soloLead: "Diesch dumondas, senza auters. A la fin vesas ti per mintga resposta pertge.",
       soloStart: "Giuga ina runda",
       friendTitle: "Sfida insatgi",
       friendLead: "Ti fas ina runda e tramettas il link: l’autra persuna giuga las medemas dumondas cura ch’ella vul.",

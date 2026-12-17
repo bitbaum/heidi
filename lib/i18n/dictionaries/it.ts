@@ -3505,7 +3505,7 @@ export const it: Dictionary = {
       title: "Gioca",
       lead: "In solitaria, in due o in tanti. Dopo ogni partita vedi perché una risposta era sbagliata.",
       soloTitle: "Gioca ora",
-      soloLead: "Dieci domande, in solitaria. Dopo ogni risposta vedi perché.",
+      soloLead: "Dieci domande, in solitaria. Alla fine vedi perché, risposta per risposta.",
       soloStart: "Gioca una partita",
       friendTitle: "Sfida qualcuno",
       friendLead: "Fai una partita, mandi il link e giocate le stesse domande quando vi va.",

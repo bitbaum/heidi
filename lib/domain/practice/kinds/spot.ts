@@ -90,7 +90,12 @@ export function spotItems(pack: VarietyPack, situations: readonly SituationPack[
           right: bare(tiles[at]!),
           line: phrase.target,
           bridge: phrase.bridge,
-          source: { kind: "situation", scene: scene.id, line: index, ...(phrase.grammar ? { topic: phrase.grammar } : {}) },
+          // NOT THE LINE'S GRAMMAR TOPIC. The line's topic is what the line
+          // teaches, and the word planted in it is any look-alike: «noch» in
+          // «Was bruuched Sie no vo mir?» was explained under «THE RULE:
+          // question words» (played at 390px, 2026-12-17). The look-alike's
+          // own note («noch» is Standard German, «no» here) is the reason.
+          source: { kind: "situation", scene: scene.id, line: index },
         });
       }
     }
