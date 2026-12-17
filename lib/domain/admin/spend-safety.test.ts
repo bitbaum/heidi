@@ -9,7 +9,7 @@ test("nothing set: nothing can bill, the kill switch is on", () => {
   assert.equal(s.killSwitch, true);
   assert.equal(s.optedIn, false);
   assert.equal(s.safe, true);
-  assert.deepEqual(verdicts({}), { models: "blocked", fallback: "blocked", "pass-route": "blocked", voice: "blocked", dictation: "blocked", mail: "blocked", "own-key": "never", stripe: "blocked" });
+  assert.deepEqual(verdicts({}), { models: "blocked", fallback: "blocked", "pass-route": "blocked", voice: "blocked", groq: "blocked", mail: "blocked", "own-key": "never", stripe: "blocked" });
 });
 
 test("keys and models alone do not open paid calls while the switch is on", () => {
@@ -34,7 +34,7 @@ test("switch off but not opted in: still blocked", () => {
 });
 
 test("dictation and mail depend on the account; a test Stripe key moves no money, a live one takes fees", () => {
-  assert.equal(verdicts({ GROQ_API_KEY: "x", RESEND_API_KEY: "x" }).dictation, "account");
+  assert.equal(verdicts({ GROQ_API_KEY: "x", RESEND_API_KEY: "x" }).groq, "account");
   assert.equal(verdicts({ RESEND_API_KEY: "x" }).mail, "account");
   assert.equal(verdicts({ STRIPE_SECRET_KEY: "sk_test_abc" }).stripe, "never");
   assert.equal(verdicts({ STRIPE_SECRET_KEY: "sk_live_abc" }).stripe, "fees");
