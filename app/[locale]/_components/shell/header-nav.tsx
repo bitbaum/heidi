@@ -61,7 +61,10 @@ export function HeaderNav({
             .filter(({ group }) => group === "use")
             .flatMap(({ routes }) => routes)
             .map((route) => (
-              <li key={route.key} className={route.key === "home" ? "hidden xl:block" : undefined}>
+              // «Start» only from 1536px: the logo is the way home, and at
+              // 1280 the course switcher left no room (German overflowed by
+              // 31px and clipped «Anmelden», 2026-12-17).
+              <li key={route.key} className={route.key === "home" ? "hidden 2xl:block" : undefined}>
                 {/* Prefetch on intent, not on arrival: six nav routes fired
                     thirteen requests before the page a visitor opened had
                     finished. `prefetch={false}` keeps the hover prefetch. */}
