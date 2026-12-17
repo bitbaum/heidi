@@ -143,11 +143,21 @@ export function HeidiSignUp(props: {
           {oidc(quick)}
         </div>
       )}
-      {(methods.orangecat || methods.lightning) && (
+      {/* With no Google or GitHub, OrangeCat is the only button besides email:
+          folded away, a deployment that offers only it showed no sign-in
+          button at all (CI account lifecycle, 2026-12-17). Fold only when
+          the quick ways are there to come first. */}
+      {methods.orangecat && !(methods.signin || methods.github) && (
+        <div className="flex flex-col gap-4" data-sign-up="quick">
+          <p className={`m-0 ${CLASSES.divider}`}>{labels.listOr}</p>
+          {oidc(others)}
+        </div>
+      )}
+      {(methods.lightning || (methods.orangecat && (methods.signin || methods.github))) && (
         <details className="group" data-sign-up="more">
           <summary className={`${textLink} cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden`}>{props.moreWays}</summary>
           <div className="mt-3 flex flex-col gap-4">
-            {methods.orangecat && oidc(others)}
+            {methods.orangecat && (methods.signin || methods.github) && oidc(others)}
             {methods.lightning && (
               <Link prefetch={false} href={props.signInPath} className={CLASSES.buttonQuiet}>
                 {labels.lightning?.withLightning}
