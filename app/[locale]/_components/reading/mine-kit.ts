@@ -3,7 +3,6 @@ import { fill } from "@/lib/i18n/fill";
 import type { Comprehension } from "@/lib/domain/reading/comprehension";
 import type { MineText } from "@/lib/domain/reading/mine";
 import { lineFor } from "@/lib/domain/reading/reader";
-import { DISPLAY } from "@/lib/variety/display";
 import type { ShownQuestion, ShownText } from "./reading-kit";
 
 /**
@@ -27,11 +26,12 @@ export function shownQuestion(q: Comprehension, t: Dictionary["reading"]): Shown
   };
 }
 
-export function mineShown(text: MineText, t: Dictionary["reading"], locale: string): ShownText {
+/** `lang`: the course's tag, for a title written in it. */
+export function mineShown(text: MineText, t: Dictionary["reading"], locale: string, lang: string): ShownText {
   return {
     id: text.id,
     title: text.title ?? t.written.label,
-    ...(text.title ? { lang: DISPLAY.tag } : {}),
+    ...(text.title ? { lang } : {}),
     origin: t.origin.machine,
     facts: fill(t.facts, { words: String(text.words), minutes: String(text.minutes) }),
     sentences: text.sentences.map((s) => {

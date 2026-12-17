@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import { inSentence } from "@/lib/i18n/in-sentence";
 import { useBrowserStore } from "@/lib/browser/store";
 import {
   firstSession,
@@ -25,6 +26,7 @@ import { SessionLink } from "../session/links";
 import { profileStore } from "./profile-store";
 import { ProfileQuestion } from "./question";
 import { useProfile, type ProfileKit } from "./use-profile";
+import { CarryOver, useProfileElsewhere } from "./carry-over";
 
 /** How long a chosen tile stays in view before the next question replaces it. */
 const SEEN_MS = 280;
@@ -53,6 +55,7 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
   const { t } = kit;
   const { profile, ready, bridgeOffered } = useProfile(kit);
   const record = useBrowserStore(profileStore);
+  const elsewhere = useProfileElsewhere(record);
   const steps = stepsFor();
   /** Where the learner has moved to on this visit; null until they move. */
   const [moved, setMoved] = useState<StepId | "summary" | null>(null);
@@ -97,6 +100,8 @@ export function ProfileSetup({ kit, sessionT, closeHref }: { kit: ProfileKit; se
     <SessionFrame t={sessionT} closeHref={closeHref} scrollKey={view}>
       <Dots at={at} total={steps.length} label={fill(t.progress, { n: String(n), total: String(steps.length) })} />
       <p className="mb-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.setupTitle}</p>
+      {/* Set up in another course already: one tap instead of these questions. */}
+      {at === 0 && elsewhere && <CarryOver from={elsewhere} t={t.carry} locale={kit.locale} onDone={() => setView("summary")} className="mb-6" />}
       <ProfileQuestion key={view} step={view} kit={kit} profile={profile} heading="h1" onAnswered={oneTap ? () => window.setTimeout(forward, SEEN_MS) : undefined} />
       <Actions>
         {before && (
@@ -145,7 +150,7 @@ function Summary({ kit, profile, bridgeOffered, onBack }: { kit: ProfileKit; pro
   const t = kit.t.summary;
   const first = firstSession(profile);
   const scene = first.kind === "scene" ? (kit.sceneTitles[first.id] ?? first.id) : null;
-  const topics = profile.interests.slice(0, 3).map((interest) => kit.t.interests.options[interest]);
+  const topics = profile.interests.slice(0, 3).map((interest) => inSentence(kit.t.interests.options[interest], kit.locale));
 
   return (
     <div>

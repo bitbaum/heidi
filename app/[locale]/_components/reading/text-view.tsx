@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { pieces } from "@/lib/domain/reading/gloss";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { Actions, PRIMARY } from "../exercises/actions";
 import { Meaning } from "../shared/meaning";
 import { useSaved } from "../vocabulary/use-saved";
@@ -27,6 +27,7 @@ type Picked = { sentence: number; piece: number; word: string };
  * move under the finger when a word is pressed.
  */
 export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["reading"]; onDone: () => void }) {
+  const display = useDisplay();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [whole, setWhole] = useState(false);
   const saved = useSaved();
@@ -48,7 +49,7 @@ export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["
       </h1>
       <p className="mb-0 mt-2 text-sm text-fg-muted">{text.facts}</p>
 
-      <div lang={DISPLAY.tag} className={`mt-8 flex flex-col ${text.exchange ? "gap-4" : "gap-6"}`}>
+      <div lang={display.tag} className={`mt-8 flex flex-col ${text.exchange ? "gap-4" : "gap-6"}`}>
         {groups.map((group) => (
           <p
             key={group[0]}
@@ -115,11 +116,11 @@ export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["
             ) : (
               <>
                 <p className="mb-0 flex min-w-0 flex-wrap items-baseline gap-x-3">
-                  <span lang={DISPLAY.tag} className="font-heading text-lg font-semibold tracking-display text-dialect">
+                  <span lang={display.tag} className="font-heading text-lg font-semibold tracking-display text-dialect">
                     {picked.word}
                   </span>
                   {meaning ? (
-                    <span lang={DISPLAY.bridgeTag} className="min-w-0 text-base text-fg-primary">
+                    <span lang={display.bridgeTag} className="min-w-0 text-base text-fg-primary">
                       <Meaning text={meaning} />
                     </span>
                   ) : (
@@ -145,7 +146,7 @@ export function TextView({ text, t, onDone }: { text: ShownText; t: Dictionary["
                     sentence.meaning ? (
                       <p className="mb-0 mt-1 max-w-measure text-base leading-snug text-fg-secondary">{sentence.meaning}</p>
                     ) : (
-                      <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 max-w-measure text-base leading-snug text-fg-secondary">
+                      <p lang={display.bridgeTag} className="mb-0 mt-1 max-w-measure text-base leading-snug text-fg-secondary">
                         <Meaning text={sentence.bridge!} />
                       </p>
                     )

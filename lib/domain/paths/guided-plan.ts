@@ -3,9 +3,11 @@ import { strengthOf, type SituationStrength } from "../practice/situation-streng
 import type { ProfileRecord } from "../profile/profile.ts";
 import type { CourseId } from "../../course/registry.ts";
 import type { Placement } from "./placement.ts";
+import { goalAhead } from "../profile/goal.ts";
 import { nextLesson, orderLessons, recommendPath, startingFocus, withPrerequisites, type LearningPath, type LessonFocus, type StartingFocus } from "./path.ts";
+import type { Texts } from "../../i18n/hand-written.ts";
 
-export type GuidedLesson = { focus: LessonFocus; after?: string; why?: { de: string; en: string } };
+export type GuidedLesson = { focus: LessonFocus; after?: string; why?: Texts };
 
 export type GuidedLessonRow = { id: string; evidence: SituationStrength; skipped: boolean; passed?: true; after?: string };
 
@@ -38,9 +40,12 @@ export function guidedPlan(input: {
   sitting?: { of: (id: string) => boolean; savedAt: number } | null;
   run?: { scene: string; savedAt: number } | null;
   placement?: Placement;
+  /** Today, for whether a dated goal is still ahead. Default: the clock. */
+  now?: Date;
 }): GuidedPlan | null {
   const { paths, course, profile, model, scenes, placement } = input;
-  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate);
+  const goal = profile?.goal && goalAhead(profile.goal, input.now ?? new Date()) ? profile.goal.kind : null;
+  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate, goal);
   const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
   if (!path) return null;
   const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills, placement);

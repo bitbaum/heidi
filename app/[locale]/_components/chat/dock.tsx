@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { href } from "@/lib/i18n/routes";
 
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -10,6 +12,10 @@ import { useBrowserStore } from "@/lib/browser/store";
 import { pageOrFocus } from "@/lib/domain/practice/focus";
 import { quickScope } from "@/lib/domain/practice/sitting";
 import { focusStore } from "@/lib/browser/focus-store";
+import { startWhy } from "../practice/start-why";
+import { scopeName } from "../../practice/scope-name";
+import { useLean } from "../practice/use-lean";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 import { SessionLink } from "../session/links";
 import { useDismiss } from "../shared/use-dismiss";
 import { DockPanel } from "./dock-panel";
@@ -58,11 +64,14 @@ export function ChatDock({
   locale,
   dict,
   practisable,
+  lean: leanTable,
 }: {
   locale: Locale;
   dict: Dictionary;
   /** Scenes and topics with questions, from `pool.ts` — so "Üben" never opens an empty sitting. */
   practisable: { scene: readonly string[]; topic: readonly string[] };
+  /** What a free round leans toward in this course (`course/lean.ts`), for the why-line. */
+  lean?: LeanTable;
 }) {
   const t = dict.chat;
   const pathname = usePathname();
@@ -78,6 +87,11 @@ export function ChatDock({
    */
   const [asked, setAsked] = useState<{ id: number; text: string } | null>(null);
   const panelId = useId();
+  const whyId = useId();
+  // What one tap practises, and «why this round» in one sentence (`why.ts`).
+  const practiseScope = pageOrFocus(quickScope(pathname, practisable), focus);
+  const lean = useLean(leanTable);
+  const why = startWhy(dict.practice.roundWhy, locale, practiseScope, focus, lean, (scope) => scopeName(dict, scope));
   const wrap = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const pill = useRef<HTMLDivElement>(null);
@@ -180,23 +194,50 @@ export function ChatDock({
         // bar the page ends above, so it never lies on a control.
         data-covering={coversControl ? "true" : undefined}
         // Where it sits (bottom edge, safe area) is in globals.css, per width.
-        className={`fixed inset-x-0 z-40 flex overflow-hidden border-t border-border-strong bg-float text-on-float sm:inset-x-auto sm:right-4 sm:inline-flex sm:rounded-control sm:border sm:shadow-lg ${ open ? "hidden sm:inline-flex" : "" }`}
+        // On a phone a light bar, not a second black block under the page's
+        // one black button (owner, from a phone, 2026-12-16); the floating
+        // pill from 640px keeps its ink.
+        className={`fixed inset-x-0 z-40 flex overflow-hidden border-t border-border-strong bg-surface-raised text-fg-primary sm:inset-x-auto sm:right-4 sm:inline-flex sm:rounded-control sm:border sm:bg-float sm:text-on-float sm:shadow-lg ${ open ? "hidden sm:inline-flex" : "" }`}
       >
+      {/* Below 360px the three icons step aside: at 320 «Demande à Heidi» and
+          «Спроси Heidi» ran 19 and 37px past the edge (site layout audit);
+          the words are what a reader needs. */}
+      {/* Three doors, on every page: practise (a round chosen for this
+          learner), play (games and challenges with others), ask Heidi. The
+          page's own button is the guided next step; the bar is the learner's
+          free choice, so it stays (owner, 2026-12-16: people often want to
+          practise, not only ask). */}
+      {/* The bar has no room for a sentence on a phone: it is the button's
+          description and its tooltip, and the session screen says the counted
+          line above the first question. */}
+      <span id={whyId} className="sr-only" data-round-why>
+        {why}
+      </span>
       <SessionLink
         locale={locale}
-        scope={pageOrFocus(quickScope(pathname, practisable), focus)}
-        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border-r border-on-float/25 px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none"
+        scope={practiseScope}
+        describedBy={whyId}
+        title={why}
+        className="inline-flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap [&>svg]:hidden min-[360px]:[&>svg]:inline-block border-r border-border-strong px-2 sm:gap-2 sm:px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
       >
         <PlayIcon />
         {t.dock.practise}
       </SessionLink>
+      <Link
+        href={href(locale, "play")}
+        prefetch={false}
+        className="inline-flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap [&>svg]:hidden min-[360px]:[&>svg]:inline-block border-r border-border-strong px-2 sm:gap-2 sm:px-4 text-sm font-medium transition-opacity hover:opacity-90 sm:flex-none sm:border-on-float/25"
+      >
+        <DiceIcon />
+        {t.dock.play}
+      </Link>
       <button
         ref={launcher}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 px-4 transition-opacity hover:opacity-90 sm:flex-none"
+        className="inline-flex min-h-12 flex-auto items-center justify-center gap-1.5 whitespace-nowrap [&>svg]:hidden min-[360px]:[&>svg]:inline-block px-2 sm:gap-2 sm:px-4 transition-opacity hover:opacity-90 sm:flex-none"
       >
         <ChatIcon />
         {/*
@@ -211,6 +252,18 @@ export function ChatDock({
       </button>
       </div>
     </div>
+  );
+}
+
+function DiceIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 

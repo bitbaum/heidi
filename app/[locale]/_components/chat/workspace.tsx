@@ -1,6 +1,5 @@
 "use client";
 
-import { shareTarget } from "./share-target";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +9,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { explainedInLabel, type ExplanationsInLabels } from "@/lib/i18n/explained-in";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useByok } from "../byok/use-byok";
 import { useChatPrefs } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
@@ -24,6 +23,7 @@ import { WordPick } from "./word-pick";
 import { EarlierRow } from "./earlier-row";
 import { postFeedback } from "./feedback";
 import { AdoptPrompt } from "./adopt-prompt";
+import { GuestPrompt } from "./guest-prompt";
 import type { HeidiMessage } from "./chat-app";
 import { useWorkspaceTransport } from "./use-workspace-transport";
 import { chatAppLabels, chatStarters, threadLabels } from "./workspace-words";
@@ -45,7 +45,9 @@ import { useAdoptOffer, useDraftHandoff } from "./use-earlier-writing";
  * Two modes, and the difference is still only where things go:
  *
  *   SIGNED OUT — the stateless `/api/chat`, streamed; conversations kept in
- *     this browser (`deviceStore`). Nothing anonymous reaches the database.
+ *     this browser (`deviceStore`). No conversation reaches the database; only
+ *     a guest's count of answers does (`chat/guest.ts`), and after the second
+ *     answer the footer offers a free account that keeps the conversation.
  *   SIGNED IN  — the server remembers (`serverStore`). The conversation row is
  *     created on the FIRST MESSAGE, so pressing New chat and changing your mind
  *     leaves nothing behind. A temporary chat goes to the stateless route and
@@ -86,7 +88,10 @@ export function ChatWorkspace({
   conversationId: opened = null,
   converse = false,
   initialDraft = "",
+  sharePages = false,
 }: {
+  /** Share makes a public phrase page after a preview (`HEIDI_SHARE_PAGES=1`, read by the server page). */
+  sharePages?: boolean;
   /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`useWorkspaceTransport`). */
   converse?: boolean;
   initialDraft?: string;
@@ -103,6 +108,7 @@ export function ChatWorkspace({
   /** `/chat/<id>`: the saved conversation the page was opened on. */
   conversationId?: string | null;
 }) {
+  const display = useDisplay();
   const t = dict.chat;
   const f = t.full;
   const router = useRouter();
@@ -167,7 +173,7 @@ export function ChatWorkspace({
   /** The word pick asks, in one tap, like a move chip. */
   const ask = useCallback((say: string) => void chatRef.current?.send(say), []);
 
-  const defaultStarters = useMemo(() => chatStarters(t.examples, DISPLAY.showcase?.line, DISPLAY.tag), [t.examples]);
+  const defaultStarters = useMemo(() => chatStarters(t.examples, display.showcase?.line, display.tag), [t.examples, display]);
   // «Talk with Heidi»: openers for a conversation, in the reader's language; Heidi answers in Züridütsch.
   const starters = useMemo(
     () => (converse ? [...t.talk.starters] : defaultStarters),
@@ -223,7 +229,11 @@ export function ChatWorkspace({
         startersTitle={
           <div className="flex flex-col gap-3 text-left">
             <h1 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{converse ? t.talk.title : t.emptyTitle}</h1>
-            {converse && <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary" data-talk-lead>{t.talk.lead}</p>}
+            {/* What to do here, in one sentence: the examples below are lines a
+                newcomer may never have seen, and nothing said what they were for. */}
+            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary" data-talk-lead={converse ? "" : undefined} data-empty-lead={converse ? undefined : ""}>
+              {converse ? t.talk.lead : t.emptyLead}
+            </p>
             {earlier && (
               <EarlierRow t={t.earlier} locale={locale} line={earlier.line} when={earlier.when} onResume={earlier.resume} />
             )}
@@ -271,8 +281,10 @@ export function ChatWorkspace({
               </>
             );
           },
-          // The explanation and a link to Heidi, from the person's own phone (`shareTarget`).
-          share: shareTarget(locale),
+          // No Share in the row under every answer: it shared ANY answer, a
+          // received letter's explanation included. Share sits on the dialect
+          // line, and only where the answer is a phrase (`SharePhrase`).
+          share: false,
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
@@ -294,16 +306,21 @@ export function ChatWorkspace({
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (
-              <AnswerFooter
-                answer={answer}
-                asked={typeof m.asked === "string" ? m.asked : undefined}
-                t={t}
-                voiceT={dict.voice}
-                navT={dict.nav}
-                scenesT={dict.situations.scenes}
-                onMove={(say) => send(say)}
-                locale={locale}
-              />
+              <>
+                <AnswerFooter
+                  answer={answer}
+                  asked={typeof m.asked === "string" ? m.asked : undefined}
+                  t={t}
+                  voiceT={dict.voice}
+                  navT={dict.nav}
+                  scenesT={dict.situations.scenes}
+                  onMove={(say) => send(say)}
+                  locale={locale}
+                  sharePages={sharePages}
+                />
+                {/* A visitor's last answer without an account: one card, one button (`chat/guest.ts`). */}
+                {m.guestDone && !signedIn && <GuestPrompt t={t.guest} locale={locale} />}
+              </>
             );
           },
           // A thumb goes to the conversation it was given in — or to `draft`
@@ -315,7 +332,15 @@ export function ChatWorkspace({
           // For everybody, not only once a key is connected: with no key this
           // was nowhere in the chat, and the only way to the sheet was
           // through Settings. It names the model that answers (`ModelChip`).
-          byok.ready ? <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" /> : null
+          //
+          // Not for a visitor without an account who has chosen nothing: a
+          // chip reading «AUTOMATIC», then a model's code name, was the first
+          // word in their header and meant nothing to them (chat audit,
+          // 2026-12-16). Their model is the free one either way; the sheet is
+          // still in Settings, and the chip comes back with a key or a pick.
+          byok.ready && (signedIn || byok.config || prefs.model) ? (
+            <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" />
+          ) : null
         }
         footnote={explainedInLabel(explainedIn, t.explanationsIn, explanationsIn)}
       />

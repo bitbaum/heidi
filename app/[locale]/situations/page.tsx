@@ -7,6 +7,8 @@ import { Scene, SCENE_ACTION } from "../_components/shared/scene";
 import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
 import { pageMetadata } from "@/lib/config/seo";
+import { coursePhotos } from "@/lib/config/photos";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -41,22 +43,24 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SituationsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.situations;
+  const data = await pageCourseData();
+  const photo = coursePhotos(data.course.id).situations;
 
   return (
     <>
-      {/* The city it is spoken in, the page's name, one line, and the way
-          into the list. See `shared/scene.tsx`. */}
+      {/* The place the course is spoken in, the page's name, one line, and
+          the way into the list. See `shared/scene.tsx`. */}
       <Scene
-        light="guildHousesDay"
-        dark="guildHousesNight"
+        light={photo.light}
+        dark={photo.dark}
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         kicker={dict.nav.situations}
         title={t.title}
         lead={t.lead}
-        position="72% 50%"
+        position={photo.position}
       >
         <a href="#list" className={SCENE_ACTION}>
           {dict.shell.courseOpen}
@@ -67,7 +71,7 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
         <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{t.note}</p>
         <div id="list" className="scroll-mt-anchor pb-8 pt-12 sm:pt-16">
           <SituationList
-            kit={situationKit(locale)}
+            kit={situationKit(locale, data)}
             linesLabel={t.linesLabel}
             changeHref={`${href(locale, "profile")}`}
             changeLabel={dict.mySituations.change}

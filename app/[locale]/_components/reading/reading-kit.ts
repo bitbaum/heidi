@@ -1,13 +1,12 @@
-import { getDictionary, type Dictionary } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { meaningsIn } from "@/lib/domain/reading/gloss";
 import { placed, questionsFor } from "@/lib/domain/reading/questions";
-import { MEANING_ITEMS, SHELF, WORD_MEANINGS } from "@/lib/domain/reading/shelf";
 import type { ReadingText } from "@/lib/domain/reading/text";
-import { RUN_SCENES } from "@/lib/domain/situations/scenes";
-import { DISPLAY } from "@/lib/variety/display";
+import type { CourseData } from "@/lib/course/data";
+import { courseDictionary } from "@/lib/course/words";
 import { FIELDS } from "@/lib/domain/interests/fields";
 import { interestsOfText } from "@/lib/domain/reading/feed";
 import type { Interest } from "@/lib/listening/interests";
@@ -21,8 +20,9 @@ import type { Original } from "@/lib/domain/reading/core-point";
 
 /**
  * What the reading pages hand the browser: a text as it is shown, with its
- * words resolved in this reader's language. Assembled on the server, so the
- * packs, the gate and the six other dictionaries never travel.
+ * words resolved in this reader's language. Assembled on the server for the
+ * request's course (`pageCourseData`), so the packs, the gate and the six
+ * other dictionaries never travel.
  */
 export type ShelfRow = {
   id: string;
@@ -36,8 +36,8 @@ export type ShelfRow = {
 
 type Authored = Dictionary["reading"]["texts"];
 
-function titleOf(text: ReadingText, dict: Dictionary): { title: string; lang?: string } {
-  if (text.title) return { title: text.title, lang: DISPLAY.tag };
+function titleOf(text: ReadingText, dict: Dictionary, lang: string): { title: string; lang?: string } {
+  if (text.title) return { title: text.title, lang };
   const scenes: Record<string, { title: string } | undefined> = dict.situations.scenes;
   return { title: scenes[text.scene ?? ""]?.title ?? text.id };
 }
@@ -47,11 +47,13 @@ function originOf(text: ReadingText, t: Dictionary["reading"]): string {
   return t.origin[text.origin.kind];
 }
 
-export function shelfRows(locale: Locale): ShelfRow[] {
-  const dict = getDictionary(locale);
-  return SHELF.map((text) => ({
+const dictOf = (locale: Locale, course: CourseData) => courseDictionary(locale, course.course, course.situations);
+
+export function shelfRows(locale: Locale, course: CourseData): ShelfRow[] {
+  const dict = dictOf(locale, course);
+  return course.reading.shelf.map((text) => ({
     id: text.id,
-    ...titleOf(text, dict),
+    ...titleOf(text, dict, course.display.tag),
     origin: originOf(text, dict.reading),
     facts: fill(dict.reading.facts, { words: String(text.words), minutes: String(text.minutes) }),
     ...(text.scene ? { scene: text.scene } : {}),
@@ -61,9 +63,9 @@ export function shelfRows(locale: Locale): ShelfRow[] {
 /** A shelf row with what the feed orders it by: its level and the interests its words belong to. */
 export type FeedRow = ShelfRow & { level: 1 | 2 | 3; interests: Interest[] };
 
-export function feedRows(locale: Locale): FeedRow[] {
-  const rows = shelfRows(locale);
-  return SHELF.map((text, i) => ({ ...rows[i]!, level: text.level, interests: interestsOfText(text.sentences, FIELDS) }));
+export function feedRows(locale: Locale, course: CourseData): FeedRow[] {
+  const rows = shelfRows(locale, course);
+  return course.reading.shelf.map((text, i) => ({ ...rows[i]!, level: text.level, interests: interestsOfText(text.sentences, FIELDS) }));
 }
 
 export type ShownQuestion = {
@@ -117,11 +119,11 @@ function provenanceOf(text: ReadingText, title: string, t: Dictionary["reading"]
   return { line: t.origin.machine, links: [] };
 }
 
-function questionsOf(text: ReadingText, dict: Dictionary): ShownQuestion[] {
+function questionsOf(text: ReadingText, dict: Dictionary, course: CourseData): ShownQuestion[] {
   const t = dict.reading;
   const authored: Authored[keyof Authored]["questions"] | undefined = (t.texts as Record<string, Authored[keyof Authored] | undefined>)[text.id]?.questions;
   const scenes: Record<string, { title: string } | undefined> = dict.situations.scenes;
-  return questionsFor(text, { scenes: RUN_SCENES, meanings: MEANING_ITEMS, authored: () => authored?.length ?? 0 }).flatMap((q): ShownQuestion[] => {
+  return questionsFor(text, { scenes: course.runScenes, meanings: course.reading.meaningItems, fallback: course.reading.fallbackMeanings, authored: () => authored?.length ?? 0 }).flatMap((q): ShownQuestion[] => {
     if (q.kind === "authored") {
       const written = authored?.[Number(q.options[0])];
       if (!written) return [];
@@ -136,9 +138,9 @@ function questionsOf(text: ReadingText, dict: Dictionary): ShownQuestion[] {
   });
 }
 
-export function shownText(text: ReadingText, locale: Locale): ShownText {
-  const dict = getDictionary(locale);
-  const row = shelfRows(locale).find((r) => r.id === text.id)!;
+export function shownText(text: ReadingText, locale: Locale, course: CourseData): ShownText {
+  const dict = dictOf(locale, course);
+  const row = shelfRows(locale, course).find((r) => r.id === text.id)!;
   return {
     ...row,
     sentences: text.sentences.map((s) => ({ target: s.target, ...(s.bridge ? { bridge: s.bridge } : {}), mine: s.speaker === "learner" })),
@@ -146,8 +148,8 @@ export function shownText(text: ReadingText, locale: Locale): ShownText {
     exchange: text.origin.kind === "situation",
     words: text.words,
     provenance: provenanceOf(text, row.title, dict.reading),
-    meanings: meaningsIn(text.sentences, WORD_MEANINGS),
-    questions: questionsOf(text, dict),
+    meanings: meaningsIn(text.sentences, course.reading.wordMeanings),
+    questions: questionsOf(text, dict, course),
   };
 }
 
@@ -158,8 +160,8 @@ export function shownText(text: ReadingText, locale: Locale): ShownText {
  * under it what the licence asks for: the source, a link to the original,
  * that it was changed, and the licence with its link.
  */
-export function articleShown(article: RetoldArticle, locale: Locale): ShownText {
-  const t = getDictionary(locale).reading;
+export function articleShown(article: RetoldArticle, locale: Locale, course: CourseData): ShownText {
+  const t = dictOf(locale, course).reading;
   const words = wordCount(article.sentences);
   const view = machineView({ id: `${article.id}-${article.level}`, sentences: article.sentences }, locale, article.interests[0]);
   const source = NEWS.sourceOf(article.source)?.name ?? article.source;
@@ -169,7 +171,7 @@ export function articleShown(article: RetoldArticle, locale: Locale): ShownText 
   return {
     id: article.id,
     title: article.retoldTitle,
-    lang: DISPLAY.tag,
+    lang: course.display.tag,
     // «Nacherzählt aus SRF News · veröffentlicht am 5. Dezember 2026»: the source and its date, together.
     origin: published ? `${fill(t.article.origin, { source })} · ${published}` : fill(t.article.origin, { source }),
     facts: fill(t.facts, { words: String(words), minutes: String(minutesFor(words)) }),

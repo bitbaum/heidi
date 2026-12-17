@@ -71,11 +71,12 @@ test("the note reaches every model path: Talk, Translate, streamed, plain, every
   const end = respond.indexOf("complete: async", start);
   assert.ok(start >= 0 && end > start, "the common model-call prompt boundaries exist");
   const prompts = respond.slice(start, end);
+  // The pack is the one in scope (`variety/scope.ts`): the request's course, A06.
   // `factsAnchor`: what the learner and the model agreed earlier (C02-C08); it follows the note.
   assert.match(prompts, /everydayPrompt\([^\n]+, known, (factsAnchor\(agreed\), )?extra/, "Everyday prompt lacks the note");
-  assert.match(prompts, /conversePrompt\(VARIETY, level, correctionStyle\), known,/, "Practice prompt lacks the note");
+  assert.match(prompts, /conversePrompt\((?:VARIETY|packInScope\(\)), level, correctionStyle\), known,/, "Practice prompt lacks the note");
   // `onOffer`: the situations a suggestion may name, part of the answer format (`prompt.ts`).
-  assert.match(prompts, /translatePrompt\(VARIETY, explainIn, onOffer\), known,/, "Translate prompt lacks the note");
+  assert.match(prompts, /translatePrompt\((?:VARIETY|packInScope\(\)), explainIn, onOffer\), known,/, "Translate prompt lacks the note");
   assert.match(prompts, /pasted, hasTranslatedTexts\(args\.messages\) \? TEXTS_IN_HISTORY : "", known,/, "Talk prompt lacks the note");
   // Three system messages in the file: the answer's, `meaningPrompt`'s check of a finished translation,
   // and `live.ts`'s extraction of events from listing pages (neither of the last two is an answer).

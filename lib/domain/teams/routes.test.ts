@@ -7,6 +7,7 @@ import { EMPTY_MODEL, lineKey } from "../practice/model.ts";
 import { askableLines } from "../practice/situation-strength.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
 import { DOMAINS } from "../../situations/display.ts";
+import { courseData } from "../../course/data.ts";
 
 /**
  * Teams against the real database, as whichever member we like — the group
@@ -113,5 +114,29 @@ describe("team routes", { skip: HAS_DB ? false : "DATABASE_URL unset" }, () => {
     const g = await team();
     be("lea", "Lea");
     assert.equal((await r.team.PUT(json("PUT", { focus: "nonsense" }), at(g.id))).status, 400);
+  });
+
+  test("the focus and the overview are the organiser's course's (A06)", async () => {
+    const flags = { multi: process.env.HEIDI_MULTI_COURSE, preview: process.env.HEIDI_COURSES_PREVIEW };
+    process.env.HEIDI_MULTI_COURSE = "1";
+    process.env.HEIDI_COURSES_PREVIEW = "de-ch";
+    try {
+      const g = await team();
+      be("lea", "Lea");
+      const inCourse = (method: string, body?: unknown) =>
+        new Request("https://x", { method, headers: { "content-type": "application/json", cookie: "heidi-course=de-ch" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      // An area only Swiss Standard German has: refused in the default course, taken in that one.
+      const own = courseData("de-ch").domains.find((d) => !DOMAINS.some((x) => x.id === d.id))!;
+      assert.equal((await r.team.PUT(json("PUT", { focus: own.id }), at(g.id))).status, 400);
+      assert.equal((await r.team.PUT(inCourse("PUT", { focus: own.id }), at(g.id))).status, 200);
+      const body = await (await r.team.GET(inCourse("GET"), at(g.id))).json();
+      assert.equal(body.focus, own.id);
+      assert.deepEqual(body.scenes, own.scenes.map((s) => s.id));
+    } finally {
+      for (const [name, value] of [["HEIDI_MULTI_COURSE", flags.multi], ["HEIDI_COURSES_PREVIEW", flags.preview]] as const) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
   });
 });

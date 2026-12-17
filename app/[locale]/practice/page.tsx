@@ -2,14 +2,11 @@ import { GuidedPathSection } from "../_components/profile/guided-path-section";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { CATALOG, sittingPool } from "@/lib/domain/practice/pool";
 import { DRILL_SKILLS, itemsInScope, parseScope } from "@/lib/domain/practice/scope";
 import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
 import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
-import { ASKED_ITEMS } from "@/lib/domain/practice/published";
 import { SessionLink } from "../_components/session/links";
 import { MODES, itemsFor, parseFlow, parseMode, testable } from "@/lib/domain/practice/mode";
 import { sittingQuery } from "@/lib/domain/practice/sitting";
@@ -17,14 +14,13 @@ import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
 import { Shell } from "../_components/shell/page-shell";
-import { Scene, leadParts } from "../_components/shared/scene";
+import { leadParts } from "../_components/shared/scene";
 import { MeaningQuestion } from "../_components/shared/meaning";
 import { FocusPanel } from "../_components/dashboard/focus-panel";
 import { PracticeChooser } from "../_components/practice/practice-chooser";
 import { StartCard } from "../_components/session/start-card";
 import { DifficultyControl } from "../_components/session/difficulty";
 import { PracticePreferences } from "../_components/session/preferences";
-import { NextActionSection } from "../_components/next/next-action-section";
 import { CourseProgress } from "../_components/session/course-progress";
 import { StreakLine } from "../_components/practice/streak-card";
 import { WarmupInvite } from "../_components/warmup/warmup-invite";
@@ -32,15 +28,15 @@ import { SituationList } from "../_components/situations/situation-list";
 import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
-import { PRACTICE_PHOTOS } from "@/lib/config/photos";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { PracticeBuilder } from "../_components/practice/practice-builder";
 import { builderTargets } from "../_components/practice/builder-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "practice", { title: dict.practice.title, description: dict.practice.lead });
 }
 
@@ -70,8 +66,10 @@ export default async function PracticePage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.practice;
+  // The request's course (A06): the deployment's own unless HEIDI_MULTI_COURSE is on.
+  const data = await pageCourseData();
 
   /**
    * WHAT THIS SITTING IS ABOUT, read from the URL.
@@ -100,7 +98,7 @@ export default async function PracticePage({
   const flow = parseFlow(query);
   const showPath = scope.kind === "all" && flow === "practice";
 
-  const pool = sittingPool(scope);
+  const pool = data.pool.sittingPool(scope);
   // A test of this scope would be two or three taps: offer it as practice.
   if (flow === "test" && !testable(pool)) {
     const practice = sittingQuery({ scope, mode: "mixed", flow: "practice" });
@@ -121,62 +119,69 @@ export default async function PracticePage({
   const [leadFirst, leadRest] = leadParts(t.lead);
 
   return (
-    <>
-      {/*
-        THE START IS THE FIRST SCREEN: one place, the page's name, one line
-        and the button that starts a sitting.
-
-        It was under the header, a streak line, a seventeen-tile form and two
-        rows of options; then it was the last thing in a card that held all of
-        them. Now the button stands alone on the picture (`shared/scene.tsx`),
-        and what tailors a sitting — practise or test, how, how hard — is the
-        first thing under it, for the learner who wants to change it.
-      */}
-      <Scene
-        light={PRACTICE_PHOTOS.light}
-        dark={PRACTICE_PHOTOS.dark}
-        photos={dict.photos}
-        creditHref={`${href(locale, "impressum")}#photos`}
-        kicker={<StreakLine t={dict.streak} locale={locale} />}
-        title={t.title}
-        // The subject of a scoped sitting, named: a drill that has silently
-        // been narrowed is worse than one that has not.
-        lead={scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}
-        position={PRACTICE_PHOTOS.position}
-      >
-        {/* The questions are on the session screen, not on this page — see
-            `session/frame.tsx`. This is the button the chooser configures. */}
-        {empty ? (
-          <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
-        ) : (
-          <StartCard
-            scope={scope}
-            mode={mode}
-            flow={flow}
-            t={t}
-            sessionT={dict.session}
-            locale={locale}
-            ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
-            quiet={showPath}
-          />
-        )}
-      </Scene>
-
     <Shell>
+      {/*
+        THE START IS THE FIRST SCREEN: the page's name, one line, one filled
+        button and the line that says what the round holds.
+
+        It was a photograph as tall as the phone with the words at its foot
+        and the button outlined on the picture, then the next step's card
+        with a second filled button for the lesson the path list below
+        offers again (owner, from a phone, 2026-12-16; the same pattern was
+        taken off «Mein Bereich»). What tailors a round is folded under it.
+      */}
+      <section className="border-b border-border-subtle pb-10 pt-8 sm:pb-12 sm:pt-12" data-practice-start>
+        <StreakLine t={dict.streak} locale={locale} />
+        <h1 className="headline mt-3 text-title">{t.title}</h1>
+        {/* The subject of a scoped sitting, named: a drill that has silently
+            been narrowed is worse than one that has not. */}
+        <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}</p>
+        <div className="mt-6">
+          {/* The questions are on the session screen, not on this page — see
+              `session/frame.tsx`. This is the button the chooser configures. */}
+          {empty ? (
+            <p className="mb-0 max-w-measure text-base leading-relaxed text-fg-secondary">{t.scopeEmpty}</p>
+          ) : (
+            <StartCard
+              scope={scope}
+              mode={mode}
+              flow={flow}
+              t={t}
+              sessionT={dict.session}
+              locale={locale}
+              ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
+              lean={startLean(courseLean(data))}
+            />
+          )}
+        </div>
+      </section>
+
       <div className="pb-2">
-        {/* The one next action (L01): the same card, from the same selector, as Home. */}
-        {showPath && (
-          <div className="border-b border-border-subtle py-10">
-            <NextActionSection locale={locale} />
-          </div>
-        )}
+        {/* The path, its next lesson first: the one next action (L01) lives
+            there on this page, so it is not a second card above it. */}
         {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
-        <section aria-label={t.title} className="reveal flex flex-col gap-8 py-12 sm:py-16">
+        {/* EVERYTHING THAT TAILORS A ROUND, behind one closed row. It was
+            the first thing under the path, open: a search, three rows of
+            tiles, three of options and nine skill buttons, read on every visit
+            by a learner who wanted the button above. Folded, the page reads:
+            start, your path, your situations. A scoped sitting opens it, since
+            there the learner came to choose. */}
+        <details className="group border-b border-border-subtle" open={scope.kind !== "all"} data-practice-customise>
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0">
+              <span className="block font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{t.customise.title}</span>
+              <span className="mt-1 block text-sm text-fg-secondary">{t.customise.lead}</span>
+            </span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+              <path d="M2 4.5 6 8.5 10 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+        <section aria-label={t.customise.title} className="flex flex-col gap-8 pb-12 pt-4">
           {/* «Was willst du üben?»: words, a topic, a situation, an area or
               the weak spots — a quick round, until it sticks, or a test. */}
           {scope.kind === "all" && (
             <div id="builder" className="scroll-mt-anchor border-b border-border-subtle pb-10">
-              <PracticeBuilder t={t.builder} targets={builderTargets(locale)} locale={locale} back={href(locale, "practice")} />
+              <PracticeBuilder t={t.builder} targets={builderTargets(locale, data)} locale={locale} back={href(locale, "practice")} />
             </div>
           )}
           {scope.kind !== "all" ? (
@@ -205,13 +210,37 @@ export default async function PracticePage({
           {/* How hard, in one row of three — the learner's own lever, kept
               per course in this browser. A test is not levelled: it asks what
               it asks. */}
-          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, ACTIVE_COURSE.entry)} />}
+          {flow === "practice" && <DifficultyControl t={t.fresh} levels={levelNames(dict.progressBy, data.course.entry)} />}
           {/* How long a sitting is, and how the conversation partner corrects (L07). */}
           {flow === "practice" && <PracticePreferences t={dict.learning.prefs} />}
+        {scope.kind === "all" && flow === "practice" && (
+          <section aria-labelledby="drills-heading" className="border-t border-border-subtle pt-8">
+            <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+              {t.drills.title}
+            </h2>
+            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.drills.lead}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {DRILL_SKILLS.map((id) => (
+                <li key={id}>
+                  <SessionLink
+                    locale={locale}
+                    scope={{ kind: "skill", id }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
+                  >
+                    {dict.progressBy.skills[id]}
+                    <span className="tabular-nums text-fg-muted">{itemsInScope(data.bank.asked, { kind: "skill", id }).length}</span>
+                  </SessionLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         </section>
+        </details>
+        <div className="h-10" aria-hidden="true" />
 
         {/* How far through the course, from the learner's own answers. */}
-        {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={CATALOG} className="mb-8" />}
+        {scope.kind === "all" && <CourseProgress t={t.fresh} catalog={data.pool.catalog} className="mb-8" />}
 
         {/* What you know and what you do not, on one map (`/progress`). */}
         {scope.kind === "all" && (
@@ -237,7 +266,7 @@ export default async function PracticePage({
         {scope.kind === "all" && (
           <div className="mb-10 border-t border-border-subtle pt-10">
             <SituationList
-              kit={situationKit(locale)}
+              kit={situationKit(locale, data)}
               variant="yours"
               fallbackTitle={dict.nav.situations}
               linesLabel={dict.situations.linesLabel}
@@ -263,7 +292,7 @@ export default async function PracticePage({
         {/* One thing on end: every verb form, every article, every sound
             rule (`Scope` kind `skill`). Offered here to anybody; the weak
             points below and Heidi's review offer the one this learner needs. */}
-      {scope.kind === "all" && flow === "practice" && writingPoolFor(WRITING_LESSONS[0]!.id).length > 0 && (
+      {scope.kind === "all" && flow === "practice" && writingPoolFor(WRITING_LESSONS[0]!.id, data).length > 0 && (
           // The writing path (`lessons/writing.ts`): how Switzerland writes, lesson by lesson.
           <section aria-labelledby="writing-heading" className="mb-8 border-t border-border-subtle pt-8" data-writing-entry>
             <h2 id="writing-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
@@ -273,28 +302,6 @@ export default async function PracticePage({
             <Link href={`${href(locale, "lessons")}/writing`} className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-page">
               {dict.lesson.start}
             </Link>
-          </section>
-        )}
-        {scope.kind === "all" && flow === "practice" && (
-          <section aria-labelledby="drills-heading" className="mb-8 border-t border-border-subtle pt-8">
-            <h2 id="drills-heading" className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-              {t.drills.title}
-            </h2>
-            <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.drills.lead}</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {DRILL_SKILLS.map((id) => (
-                <li key={id}>
-                  <SessionLink
-                    locale={locale}
-                    scope={{ kind: "skill", id }}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-surface-page"
-                  >
-                    {dict.progressBy.skills[id]}
-                    <span className="tabular-nums text-fg-muted">{itemsInScope(ASKED_ITEMS, { kind: "skill", id }).length}</span>
-                  </SessionLink>
-                </li>
-              ))}
-            </ul>
           </section>
         )}
         {scope.kind === "all" && flow === "practice" && (
@@ -373,6 +380,5 @@ export default async function PracticePage({
         </Link>
       </nav>
     </Shell>
-    </>
   );
 }

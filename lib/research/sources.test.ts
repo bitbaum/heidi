@@ -6,7 +6,9 @@ import { techSources } from "./language-tech.ts";
 import { paperSources } from "../config/paper.ts";
 import { ESSAYS } from "../essays/registry.ts";
 import { areasOf, sourcesFor } from "../variety/family.ts";
-import { VARIETY } from "../variety/active.ts";
+import { SHIPPED_PACKS, VARIETY } from "../variety/active.ts";
+import { ALL_SITUATION_PACKS } from "../situations/active.ts";
+import { phrasesOf } from "../situations/pack.ts";
 import { PROFILE_SOURCES, registerSources } from "../dialects/register.ts";
 import { mapSources } from "../geo/language-areas.ts";
 import { conventionSources } from "../situations/conventions.ts";
@@ -126,6 +128,13 @@ test("no source is defined but never cited", () => {
   // used, not orphaned.
   for (const area of areasOf(VARIETY)) for (const id of sourcesFor(VARIETY, area)) used.add(id);
   for (const id of VARIETY.vocabularySources ?? []) used.add(id);
+  // Every course this build ships vouches for its words and its lines the same
+  // way, served in this deployment or not (a building course is still cited).
+  for (const pack of SHIPPED_PACKS) {
+    for (const id of pack.vocabularySources ?? []) used.add(id);
+    for (const entry of pack.vocabulary ?? []) if (entry.source) used.add(entry.source);
+  }
+  for (const pack of ALL_SITUATION_PACKS) for (const phrase of phrasesOf(pack)) used.add(phrase.source);
   // The kin of a word cites the dictionary of the language it is a word of.
   for (const by of Object.values(VARIETY.kin?.words ?? {})) for (const k of Object.values(by)) used.add(k.source);
   // The technology page vouches for every figure it prints the same way, and
@@ -159,6 +168,18 @@ test("no source is defined but never cited", () => {
   // A dialect area's facts name their source, and the word atlas names its own.
   for (const list of Object.values(VARIETY.family?.facts ?? {})) for (const fact of list) used.add(fact.source);
   if (VARIETY.family?.wordAtlas) used.add(VARIETY.family.wordAtlas.data.source);
+
+  // Every course the build ships cites too, not only the one it teaches: a
+  // course's words, its rules and its lines name what they were read in.
+  for (const pack of SHIPPED_PACKS) {
+    for (const id of pack.vocabularySources ?? []) used.add(id);
+    for (const entry of pack.vocabulary ?? []) if (entry.source) used.add(entry.source);
+    for (const rule of pack.rules) for (const id of rule.sources ?? []) used.add(id);
+  }
+  for (const pack of ALL_SITUATION_PACKS) {
+    for (const phrase of pack.situations.flatMap((s) => s.phrases)) for (const c of phrase.citations ?? []) used.add(c.source);
+  }
+  for (const pack of ALL_SITUATION_PACKS) for (const situation of pack.situations) for (const phrase of situation.phrases) used.add(phrase.source);
 
   const orphans = Object.keys(SOURCES).filter((id) => !used.has(id));
   assert.deepEqual(orphans, [], `defined but never cited: ${orphans.join(", ")}`);

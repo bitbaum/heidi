@@ -11,6 +11,8 @@ import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { situationKit } from "../_components/situations/situation-kit";
 import { Lobby } from "../_components/stammtisch/lobby";
 import { SignInGate } from "./gate";
+import { debateDeck, promptsToday } from "@/lib/domain/debate/deck";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +34,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function StammtischPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.stammtisch;
-  const kit = situationKit(locale);
+  const data = await pageCourseData();
+  const kit = situationKit(locale, data);
+  // I02: one prompt card per topic, the deck's card of the day for it.
+  const prompts = promptsToday(debateDeck(data));
   const signedIn = dbConfigured() ? await currentName() : null;
 
   return (
@@ -44,7 +49,7 @@ export default async function StammtischPage({ params }: { params: Promise<{ loc
         {!dbConfigured() ? (
           <p className="text-base text-fg-secondary">{t.unavailable}</p>
         ) : signedIn ? (
-          <Lobby t={t} locale={locale} outlines={kit.outlines} titles={kit.titles} interestNames={dict.profile.interests.options} exchange={exchangeEnabled()} />
+          <Lobby t={t} locale={locale} outlines={kit.outlines} titles={kit.titles} interestNames={dict.profile.interests.options} exchange={exchangeEnabled()} prompts={prompts} lang={data.display.tag} />
         ) : (
           <SignInGate dict={dict} back={href(locale, "stammtisch")} />
         )}

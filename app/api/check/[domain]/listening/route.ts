@@ -1,4 +1,5 @@
-import { ACTIVE_COURSE } from "../../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
+import { courseData } from "../../../../../lib/course/data.ts";
 import { dbConfigured } from "../../../../../lib/db/index.ts";
 import { run } from "../../../../../lib/db/run.ts";
 import { requireActor } from "../../../../../lib/domain/actor.ts";
@@ -6,7 +7,6 @@ import { isCheckForm, type CheckForm } from "../../../../../lib/domain/check/for
 import { markListening, setFor, voicedSet } from "../../../../../lib/domain/check/listening.ts";
 import { checksOf, saveCheck } from "../../../../../lib/domain/check/store.ts";
 import { allow, progressSync, tooMany } from "../../../../../lib/domain/limits.ts";
-import { LISTENING } from "../../../../../lib/domain/practice/published.ts";
 import { listeningStatus } from "../../../../../lib/domain/check/listening-voices.ts";
 
 /**
@@ -28,11 +28,13 @@ const noStore = { "cache-control": "no-store" };
 
 export async function GET(request: Request, context: { params: Promise<{ domain: string }> }) {
   const { domain } = await context.params;
-  const forms = LISTENING.get(domain);
+  // The request's course (A06): its own sector checks, stored under its id.
+  const course = routeCourse(request);
+  const forms = courseData(course.id).bank.listening.get(domain);
   if (!forms) return Response.json({ available: false }, { status: 404, headers: noStore });
   const needed = forms.A.length + forms.B.length;
   if (!dbConfigured()) return Response.json({ available: true, ready: false, recorded: 0, needed }, { headers: noStore });
-  const status = await listeningStatus(run, ACTIVE_COURSE.id, forms).catch(() => null);
+  const status = await listeningStatus(run, course.id, forms).catch(() => null);
   if (!status) return Response.json({ available: true, ready: false, recorded: 0, needed }, { headers: noStore });
   const { ready: both, recorded, voices } = status;
   const form = new URL(request.url).searchParams.get("form");
@@ -64,7 +66,9 @@ export async function POST(request: Request, context: { params: Promise<{ domain
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status, headers: noStore });
 
   const { domain } = await context.params;
-  const forms = LISTENING.get(domain);
+  // The request's course (A06): its own sector checks, stored under its id.
+  const course = routeCourse(request);
+  const forms = courseData(course.id).bank.listening.get(domain);
   if (!forms) return Response.json({ error: "no listening check for this sector" }, { status: 404, headers: noStore });
   const body = (await request.json().catch(() => null)) as { form?: unknown; picks?: unknown; replays?: unknown; share?: unknown } | null;
   if (!isCheckForm(body?.form) || !Array.isArray(body?.picks) || body.picks.length > 50) return Response.json({ error: "bad form" }, { status: 400, headers: noStore });
@@ -74,12 +78,12 @@ export async function POST(request: Request, context: { params: Promise<{ domain
   const marked = markListening(items, body.picks);
   const replays = typeof body.replays === "number" && Number.isInteger(body.replays) ? Math.max(0, Math.min(items.length, body.replays)) : 0;
 
-  const before = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain)).get(who.actorId) ?? [];
+  const before = (await checksOf(run, course.id, [who.actorId], domain)).get(who.actorId) ?? [];
   const counted = !before.some((s) => s.kind === "listen" && s.form === form);
   if (counted)
     await saveCheck(run, {
       actorId: who.actorId,
-      course: ACTIVE_COURSE.id,
+      course: course.id,
       domain,
       form,
       score: marked.right,

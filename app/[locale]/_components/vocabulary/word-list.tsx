@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { Highlight } from "@bitbaum/searchkit/react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { askHeidi } from "@/lib/browser/ask";
@@ -21,6 +21,7 @@ import { useDismiss } from "../shared/use-dismiss";
 import type { VocabRow } from "./vocabulary-browser";
 import { ForBridgeReaders, Meaning } from "../shared/meaning";
 import { PICKED } from "../shared/picked";
+import { articleBefore } from "@/lib/variety/elision";
 
 /** Scene links shown before "+ n more": enough to picture it, not a wall. */
 const SCENES_SHOWN = 3;
@@ -72,6 +73,7 @@ export function WordRow({
   persons: Dictionary["practice"]["persons"];
   locale: Locale;
 }) {
+  const display = useDisplay();
   const saved = useSaved();
   // Forwarded so the example sentences are generated on the key they brought.
   const byok = useByok();
@@ -99,13 +101,13 @@ export function WordRow({
           className="grid min-h-12 min-w-0 flex-1 grid-cols-[1rem_minmax(0,1fr)] items-baseline gap-x-3 sm:grid-cols-[1rem_minmax(0,1fr)_minmax(0,1.3fr)] py-2.5 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span className="row-span-2 self-center sm:row-span-1">{status && <StatusMark status={status} label={t.status[status]} />}</span>
-          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-base font-semibold leading-snug tracking-display text-dialect">
+          <span lang={display.tag} dir={display.dir} className="font-heading text-base font-semibold leading-snug tracking-display text-dialect">
             {/* The article is part of the noun, as `der` is in a German
                 dictionary; muted, because the noun is still the entry. */}
-            {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+            {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
             <Highlight text={row.target} ranges={match?.target ?? []} markClassName={MATCH_MARK} />
           </span>
-          <span lang={DISPLAY.bridgeTag} className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
+          <span lang={display.bridgeTag} className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
             <Meaning
               text={row.bridge}
               bridge={<Highlight text={row.bridge} ranges={match?.bridge ?? []} markClassName={MATCH_MARK} />}
@@ -178,14 +180,15 @@ export function WordDetail({
   /** Offer the link to the word's own page (in the list, not on the page itself). */
   page?: boolean;
 }) {
+  const display = useDisplay();
   return (
     <div id={id} className={`flex flex-col gap-3 ${className ?? ""}`}>
       {row.example && (
         <p className="text-base leading-relaxed">
-          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-fg-primary">
+          <span lang={display.tag} dir={display.dir} className="text-fg-primary">
             «{row.example.target}»
           </span>
-          <span lang={DISPLAY.bridgeTag} className="mt-0.5 block text-sm text-fg-secondary">
+          <span lang={display.bridgeTag} className="mt-0.5 block text-sm text-fg-secondary">
             <Meaning text={row.example.bridge} optional />
             {row.example.scene && (
               <>
@@ -204,10 +207,10 @@ export function WordDetail({
           {row.forms.map((form) => (
             <div key={form.label} className="contents">
               <dt className="text-fg-muted">{persons[form.label as keyof typeof persons] ?? form.label}</dt>
-              <dd lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-medium text-dialect">
+              <dd lang={display.tag} dir={display.dir} className="font-medium text-dialect">
                 {form.target}
               </dd>
-              <dd lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+              <dd lang={display.bridgeTag} className="text-fg-secondary">
                 <Meaning text={form.bridge} optional />
               </dd>
             </div>

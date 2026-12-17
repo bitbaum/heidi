@@ -545,6 +545,13 @@ export type VocabularyEntry = {
    * bare target/bridge pair inherits the pack's `vocabularySources` as before.
    */
   source?: string;
+  /**
+   * WHERE in `source` the entry was read: a dictionary entry's id, a
+   * paragraph. For a course whose every word must be looked up rather than
+   * remembered (Romansh, `packs/rm.ts`), so a reviewer can open the same
+   * entry instead of trusting the row.
+   */
+  locator?: string;
 };
 
 /**
@@ -1552,6 +1559,18 @@ export function bridgeGrammar(pack: Pick<VarietyPack, "bridges">): BridgeGrammar
 export function registerMarks(pack: Pick<VarietyPack, "bridges" | "orthography">): { polite?: RegExp; familiar?: RegExp } {
   const familiar = bridgeGrammar(pack)?.familiar;
   return { ...(pack.orthography.polite ? { polite: pack.orthography.polite } : {}), ...(familiar ? { familiar } : {}) };
+}
+
+/**
+ * Whether the vocabulary's meanings are written in a standard of the taught
+ * language (a `sibling` or `roof` bridge), so that a meaning can stand in a
+ * line as the word a learner must not use (`lookalike.ts`, `purity.ts`). A
+ * `gloss` bridge only explains: «Jau hai fever.» is not Romansh with one
+ * standard word, it is English in a Romansh line.
+ */
+export function standardPairs(pack: Pick<VarietyPack, "bridges">): boolean {
+  const first = pack.bridges[0];
+  return first !== undefined && first.relation !== "gloss";
 }
 
 export function bridgeLanguageTag(pack: Pick<VarietyPack, "bridges">): string {

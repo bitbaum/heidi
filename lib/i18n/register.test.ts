@@ -49,7 +49,7 @@ type Register = {
 };
 
 /** «wir / ihr / sie» as a verb table, and the rule that names the three persons. */
-const PLURAL_PERSONS = ["practice.persons.mir", "practice.persons.ihr", "grammar.topics.unified-plural.rule"];
+const PLURAL_PERSONS = ["practice.persons.mir", "practice.persons.ihr", "practice.persons.sie", "grammar.topics.unified-plural.rule"];
 
 const REGISTERS: Record<string, Register> = {
   gsw: {
@@ -114,3 +114,19 @@ for (const [locale, register] of Object.entries(REGISTERS)) {
     for (const path of register.notTheReader) assert.ok(paths.has(path), `${path} is no longer in the dictionary`);
   });
 }
+
+/**
+ * «ты сказал», «пока ты не вошёл», «где ты остановился»: a past tense right
+ * after «ты» names the reader's gender. Found on a newcomer's practice page
+ * and progress page (walked 2026-12-16); the pattern holds the plain form of
+ * the mistake, the one that comes back with every new string.
+ */
+test("ru: no past tense right after «ты», which would guess the reader's gender", () => {
+  const pastAfterTy = /(?<![а-яё])ты (не )?[а-яё]+(л|лся|ёл|ёлся)(?![а-яё])/iu;
+  assert.match("Сохранённое остаётся здесь, пока ты не вошёл.", pastAfterTy);
+  const found = strings(getDictionary("ru"), "", [])
+    .filter(([, text]) => pastAfterTy.test(own(text)))
+    .map(([path, text]) => `${path}: ${text.slice(0, 90)}`);
+  assert.deepEqual(found, []);
+});
+

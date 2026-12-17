@@ -1,5 +1,5 @@
 import { check } from "./check.ts";
-import { bridgeGrammar, type VarietyPack, type VarietyRule } from "./pack.ts";
+import { bridgeGrammar, standardPairs, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { resembles } from "../text/look-alike.ts";
 
 const NOTHING: ReadonlySet<string> = new Set();
@@ -188,7 +188,10 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
 
   // 2. The course's own word pairs: one Zurich word in its standard form,
   //    where the course never writes that standard word in the variety.
-  const written = context.written;
+  //    Only where the pairs' other half IS a standard of the language: a
+  //    course from zero glosses in English, and «Jau hai fever.» planted an
+  //    English word for the learner to find (77 such questions, 2026-12-16).
+  const written = standardPairs(pack) ? context.written : undefined;
   if (written) {
     const shared = new Set((pack.sharedWithBridge ?? []).map((w) => w.toLowerCase()));
     for (const [target, bridge] of lexicon(pack)) {

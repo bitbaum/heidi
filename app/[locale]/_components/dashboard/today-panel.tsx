@@ -94,12 +94,35 @@ export function TodayPanel({
           ? plural(t.dueWords, words, locale)
           : t.nothingDue;
 
+  const cells = (
+    <ul aria-hidden="true" className="flex gap-1">
+      {Array.from({ length: v.weekGoal }, (_, i) => (
+        <li key={i} className={`h-1.5 w-6 rounded-full ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
+      ))}
+    </ul>
+  );
+
+  // Quiet, with no run, nothing due and no streak, the block had only filler
+  // to say («start today — a few questions are enough», «nothing is due»)
+  // under a next action that already says what to do. The week stays.
+  if (quiet && !open && questions === 0 && words === 0 && v.current === 0) {
+    return (
+      <section aria-labelledby="today-heading" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 id="today-heading" className="sr-only">{t.today}</h2>
+        {cells}
+        <p className="mb-0 text-sm text-fg-muted">{v.weekReached ? t.weekReached : week}</p>
+      </section>
+    );
+  }
+
   return (
     <section aria-labelledby="today-heading">
       {/* No card: it is the first thing under the page's name, and the one
           filled button on the screen says which thing here is to be done. */}
       <p className="kicker mb-0">{t.today}</p>
-      <h2 id="today-heading" className="headline mt-2 text-title">
+      {/* Quiet, under the one next action: a heading the size of the
+          others, not a second headline competing with it. */}
+      <h2 id="today-heading" className={quiet ? "mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" : "headline mt-2 text-title"}>
         {v.current > 0 ? plural(t.days, v.current, locale) : t.start}
       </h2>
       <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">
@@ -119,6 +142,10 @@ export function TodayPanel({
           {plural(s.reviewWords, words, locale)}
           <span aria-hidden="true">↓</span>
         </button>
+      ) : quiet && questions === 0 ? (
+        // Nothing due, under the one next action: «start a round» here was a
+        // second start button for the same thing. The next action is it.
+        null
       ) : (
         <SessionLink locale={locale} scope={practiseScope} className={button}>
           {questions > 0 ? plural(s.reviewQuestions, questions, locale) : s.startRound}
@@ -129,11 +156,7 @@ export function TodayPanel({
       {/* The week, as cells: filled for days practised, up to the goal. The
           goal itself is set under «Mehr» — chosen once, not read every day. */}
       <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ul aria-hidden="true" className="flex gap-1">
-          {Array.from({ length: v.weekGoal }, (_, i) => (
-            <li key={i} className={`h-1.5 w-6 rounded-full ${i < v.weekDays ? "bg-fg-primary" : "bg-border-subtle"}`} />
-          ))}
-        </ul>
+        {cells}
         <p className="mb-0 text-sm text-fg-muted">{v.weekReached ? t.weekReached : week}</p>
       </div>
     </section>

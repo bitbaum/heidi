@@ -5,6 +5,7 @@ import type { ByokConfig } from "@/lib/domain/model/byok";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { signUpToKeep } from "./guest";
 import { failureSentence, fromWire, toAnswer, toThread } from "./chat-app";
 import { savedConversationTransport, streamingDraftTransport } from "./transports";
 import { fileInto } from "@/lib/domain/saved/corrections";
@@ -55,13 +56,14 @@ export function useWorkspaceTransport({
       });
 
       if (result.status === "ok") {
-        const answer = result.messages.find((m) => m.authorId === HEIDI_ID)?.answer;
+        const reply = result.messages.find((m) => m.authorId === HEIDI_ID);
+        const answer = reply?.answer;
         if (answer) {
           // «Talk with Heidi»: the mistakes Heidi fixed go into the review NOW,
           // as the answer arrives, whatever the page then draws (`corrections.ts`).
           if (answer.corrections?.length) fileInto(savedStore, answer.corrections, new Date().toISOString());
           onAnswer(answer.text);
-          return toAnswer(answer, turn.text);
+          return toAnswer(answer, turn.text, Boolean(reply?.guestDone));
         }
       }
       // A private conversation has no "silence": the reader asked her.
@@ -69,9 +71,15 @@ export function useWorkspaceTransport({
       // The day's free questions are used up: the way on is a pass, on the
       // same screen (fleet AGENTS.md, "No dead ends"), and Retry cannot help
       // before tomorrow. chatkit draws the link beside the failure.
+      // A guest's answers are used up: the way on is a free account, which
+      // keeps this conversation (`signUpToKeep`).
       throw new ChatTurnError(
         failureSentence(kind, t),
-        kind === "limit" ? { kind, action: { label: t.getPass, href: href(locale, "plans") }, retry: false } : { kind },
+        kind === "limit"
+          ? { kind, action: { label: t.getPass, href: href(locale, "plans") }, retry: false }
+          : kind === "guest"
+            ? { kind, action: { label: t.guest.signUp, href: signUpToKeep(locale) }, retry: false }
+            : { kind },
       );
     },
     [byok, locale, signedIn, onAnswer, t, converse],

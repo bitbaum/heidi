@@ -6,8 +6,10 @@ import { it } from "./dictionaries/it.ts";
 import { rm } from "./dictionaries/rm.ts";
 import { ru } from "./dictionaries/ru.ts";
 import { DEFAULT_LOCALE, type Locale } from "./locales.ts";
-import { ACTIVE_COURSE } from "../course/registry.ts";
-import { courseWords, withCourse } from "./course-words.ts";
+import type { Course } from "../course/registry.ts";
+import { currentCourse } from "../course/current.ts";
+import { courseWords, overlay, withCourse } from "./course-words.ts";
+import { COURSE_TEXT } from "./dictionaries/course-text.ts";
 
 /**
  * Every dictionary is loaded statically. There are five of a few kilobytes
@@ -16,15 +18,23 @@ import { courseWords, withCourse } from "./course-words.ts";
  */
 const DICTIONARIES: Record<Locale, Dictionary> = { de, gsw, en, fr, it, rm, ru };
 
-/** Filled once per locale with the active course's name (`course-words.ts`). */
-const FILLED = new Map<Locale, Dictionary>();
+/** Filled once per course and locale with the course's name (`course-words.ts`). */
+const FILLED = new Map<string, Dictionary>();
 
-export function getDictionary(locale: Locale): Dictionary {
+/**
+ * A locale's dictionary for a course: the course's own words over the shared
+ * ones (`dictionaries/course-text.ts`), then `{variety}` and its forms filled
+ * in. The deployment's own course unless one is named (on the server) or the
+ * page is in another (in the browser, `course/current.ts`). A server page in
+ * the request's course passes it (`course/words.ts`, `pageDictionary`).
+ */
+export function getDictionary(locale: Locale, course: Pick<Course, "id" | "names"> = currentCourse()): Dictionary {
   const key = DICTIONARIES[locale] ? locale : DEFAULT_LOCALE;
-  let dict = FILLED.get(key);
+  const at = `${course.id}:${key}`;
+  let dict = FILLED.get(at);
   if (!dict) {
-    dict = withCourse(DICTIONARIES[key], courseWords(ACTIVE_COURSE, key));
-    FILLED.set(key, dict);
+    dict = withCourse(overlay(DICTIONARIES[key], COURSE_TEXT[course.id]?.[key]), courseWords(course, key));
+    FILLED.set(at, dict);
   }
   return dict;
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
 import { profileOf, type Profile, type Reminders } from "@/lib/domain/profile/profile";
 import { focusStore } from "@/lib/browser/focus-store";
 import type { SituationDomain } from "../situations/my-situations";
@@ -13,6 +13,7 @@ import { syncSettingStore, useStreakView } from "../sync/sync-stores";
 import { bridgeLevelStore, useBridgeLevel } from "../shared/use-meaning";
 import { warmupStore } from "@/lib/browser/warmup-store";
 import { profileStore } from "./profile-store";
+import type { WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 /**
  * Everything the profile's screens need from the server pass, as one value:
@@ -42,6 +43,8 @@ export type ProfileKit = {
   sceneTitles: Readonly<Record<string, string>>;
   /** Which scene each warm-up line comes from. */
   sceneOfItem: Readonly<Record<string, string>>;
+  /** The course's warm-up ladder (`PackContent.warmup`): how the warm-up's portrait reads. */
+  warmupLadder: WarmupLadder;
   signedIn: boolean;
   /** Whether a reminder mail could reach this account. */
   canMail: boolean;
@@ -113,7 +116,7 @@ export function useReminders(canMail: boolean): { on: boolean | null; set: (next
 }
 
 /** The profile, read from where each answer lives. `ready` is false until the browser's stores are readable. */
-export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "canMail">): { profile: Profile; ready: boolean; bridgeOffered: boolean } {
+export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "warmupLadder" | "canMail">): { profile: Profile; ready: boolean; bridgeOffered: boolean } {
   const ready = useStorageReady();
   const record = useBrowserStore(profileStore);
   const bridge = useBrowserStore(bridgeLevelStore);
@@ -129,7 +132,7 @@ export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "can
     // A reminder needs the server to know what is due: without sync there is none to switch on.
     const state: Reminders = !kit.canMail ? { state: "unavailable" } : { state: on && syncOn ? "on" : "off", channel: "email" };
     return profileOf({
-      course: ACTIVE_COURSE.id,
+      course: currentCourse().id,
       locale: kit.locale,
       record,
       bridge,
@@ -138,9 +141,10 @@ export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "can
       difficulty,
       warmup,
       sceneOf: (id) => kit.sceneOfItem[id],
+      ladder: kit.warmupLadder,
       reminders: state,
     });
-  }, [kit.canMail, kit.locale, kit.sceneOfItem, record, bridge, streak, focus, difficulty, warmup, on, syncOn]);
+  }, [kit.canMail, kit.locale, kit.sceneOfItem, kit.warmupLadder, record, bridge, streak, focus, difficulty, warmup, on, syncOn]);
 
   return { profile, ready, bridgeOffered: offered };
 }

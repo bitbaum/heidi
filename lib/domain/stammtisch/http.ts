@@ -31,8 +31,10 @@ export async function ready(request: Request, limit: Limit | null, purpose: stri
     const allowed = await allow(limit, request, purpose, who.actorId);
     if (!allowed.allowed) return tooMany(allowed);
   }
-  const { currentRules, depsOf } = await import("./wired.ts");
-  const [rules, deps] = await Promise.all([currentRules(), depsOf(who.actorId, request.signal)]);
+  const [{ currentRules, depsOf }, { routeCourse }, { courseData }] = await Promise.all([import("./wired.ts"), import("../../course/route.ts"), import("../../course/data.ts")]);
+  // The request's course: its tables, its rules, its pack (A06).
+  const data = courseData(routeCourse(request).id);
+  const [rules, deps] = await Promise.all([currentRules(data.course.id), depsOf(who.actorId, data, request.signal)]);
   return { who: { actorId: who.actorId, name: who.displayName }, rules, deps };
 }
 

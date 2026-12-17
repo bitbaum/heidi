@@ -104,6 +104,8 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "review/recording": "open",
   "review": "open",
   "review/voices": "open",
+  // A public phrase page from a chat answer: anybody, rate-limited per address (`sharePublish`), behind HEIDI_SHARE_PAGES.
+  "share": "open",
   "speak": "open",
   "speaking/rounds/[id]": "session",
   "speaking/rounds": "session",

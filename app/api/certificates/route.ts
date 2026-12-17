@@ -2,9 +2,9 @@ import { requireActor } from "../../../lib/domain/actor.ts";
 import { deviceModels, issueCertificate } from "../../../lib/domain/progress/store.ts";
 import { evidenceFor, qualifies } from "../../../lib/domain/progress/certificate.ts";
 import { askableLines } from "../../../lib/domain/practice/situation-strength.ts";
-import { PACK_ITEMS } from "../../../lib/domain/practice/published.ts";
 import { allow, progressSync, tooMany } from "../../../lib/domain/limits.ts";
-import { ACTIVE_COURSE } from "../../../lib/course/registry.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
+import { courseData } from "../../../lib/course/data.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // these handlers directly, and the alias only resolves inside Next's build.
@@ -22,6 +22,8 @@ const feature = { name: "Certificates", toDo: "to get a certificate" };
  *   409         synced progress does not reach "sure" yet: `{ held, askable }`
  */
 export async function POST(request: Request) {
+  const course = routeCourse(request);
+  const data = courseData(course.id);
   const allowed = await allow(progressSync, request, "certificate");
   if (!allowed.allowed) return tooMany(allowed);
   const who = await requireActor(feature);
@@ -33,17 +35,17 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "Body must be valid JSON" }, { status: 400 });
   }
-  const askable = typeof scene === "string" ? askableLines(PACK_ITEMS).get(scene) : undefined;
+  const askable = typeof scene === "string" ? askableLines(data.bank.items).get(scene) : undefined;
   if (typeof scene !== "string" || !askable || askable.size === 0) {
     return Response.json({ error: "unknown situation" }, { status: 404 });
   }
 
-  const models = await deviceModels(who.actorId, ACTIVE_COURSE);
+  const models = await deviceModels(who.actorId, course);
   if (models.length === 0) return Response.json({ error: "no synced progress" }, { status: 412 });
 
   const s = evidenceFor(scene, models, askable);
   if (!qualifies(s)) return Response.json({ held: s.held, askable: s.askable }, { status: 409 });
 
-  const cert = await issueCertificate(who.actorId, ACTIVE_COURSE, s);
+  const cert = await issueCertificate(who.actorId, course, s);
   return Response.json({ id: cert.id }, { status: 201 });
 }

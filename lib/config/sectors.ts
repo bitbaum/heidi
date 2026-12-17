@@ -30,6 +30,7 @@
  */
 
 import { SITUATIONS } from "../situations/active.ts";
+import type { StatusFigure } from "../domain/situations/module.ts";
 
 /** The care scenes, counted from the pack: the offer names the figure the product has. */
 const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
@@ -499,6 +500,8 @@ export const SECTOR_PAGE = {
   },
   statusSituations: { de: "Situationen", en: "Situations" },
   statusOwn: { de: "eigens für diesen Bereich", en: "written for this sector" },
+  /** In place of two equal figures, when every situation is the sector's own (`statusFigures`). */
+  statusAllOwn: { de: "Situationen, alle eigens für diesen Bereich", en: "Situations, all written for this sector" },
   statusLines: { de: "Sätze", en: "Lines" },
   statusReviewed: { de: "von Muttersprachlern gelesen", en: "read by native speakers" },
   statusRecorded: { de: "von echten Stimmen aufgenommen", en: "recorded by real voices" },
@@ -541,6 +544,8 @@ export const SECTOR_PAGE = {
     de: "Wir melden uns innert zwei Arbeitstagen, mit Fragen statt mit einem Angebot.",
     en: "We reply within two working days, with questions rather than a quote.",
   },
+  /** On the hub, where no sector page has chosen it: which room the pilot is for. */
+  sector: { de: "Ihr Bereich", en: "Your sector" },
   name: { de: "Ihr Name", en: "Your name" },
   organisation: { de: "Organisation", en: "Organisation" },
   role: { de: "Ihre Rolle (freiwillig)", en: "Your role (optional)" },
@@ -556,3 +561,13 @@ export const SECTOR_PAGE = {
   },
   others: { de: "Andere Bereiche", en: "Other sectors" },
 } satisfies Record<string, Copy>;
+
+/** The words for each of a module's figures (`statusFigures`), so the sector page and the brief say them alike. */
+export const FIGURE_LABEL = {
+  situations: SECTOR_PAGE.statusSituations,
+  allOwn: SECTOR_PAGE.statusAllOwn,
+  own: SECTOR_PAGE.statusOwn,
+  lines: SECTOR_PAGE.statusLines,
+  reviewed: SECTOR_PAGE.statusReviewed,
+  recorded: SECTOR_PAGE.statusRecorded,
+} satisfies Record<StatusFigure["key"], Copy>;

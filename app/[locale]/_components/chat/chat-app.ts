@@ -21,7 +21,7 @@ import { decodeAnswer } from "../../../../lib/domain/chat/answer.ts";
  * Both travel through the device store and come back from the server, where
  * the row already holds the `Answer` as `jsonb`.
  */
-export type HeidiMessage = StoredMessage & { answer?: Answer; asked?: string };
+export type HeidiMessage = StoredMessage & { answer?: Answer; asked?: string; guestDone?: true };
 
 /** What the composer sent, as Heidi's routes take it: words, and pictures as data URLs. */
 export function fromWire(text: string, attachments: readonly Attachment[]): [string, string[]] {
@@ -53,7 +53,7 @@ export function toThread(history: readonly { id: string; role: string; content: 
 }
 
 /** A checked answer, as the message ChatApp keeps. Replies are chatkit's row. */
-export function toAnswer(answer: Answer, asked: string): ChatTurnResult {
+export function toAnswer(answer: Answer, asked: string, guestDone = false): ChatTurnResult {
   // Built, then returned: ChatApp keeps every field of the result on the
   // message, but its type names only its own.
   const message = {
@@ -61,6 +61,8 @@ export function toAnswer(answer: Answer, asked: string): ChatTurnResult {
     ...(answer.replies?.length ? { replies: answer.replies } : {}),
     answer,
     asked,
+    // A visitor's last answer without an account: the footer draws the sign-up prompt under it.
+    ...(guestDone ? { guestDone: true as const } : {}),
   };
   return message;
 }
@@ -100,12 +102,14 @@ export function fromRows(rows: unknown): HeidiMessage[] {
 }
 
 /** Why a turn brought no answer, as the four sentences the reader can act on. */
-export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "untranslated";
+export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "untranslated";
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string } },
 ): string {
+  // A visitor without an account has had their answers: the way on is a free account.
+  if (kind === "guest") return t.guest?.limit ?? t.dailyLimit;
   // The day's free questions are used up. The thread's footer links the pass.
   if (kind === "limit") return t.dailyLimit;
   // `blind` has its own sentence: `failed` says "try again in a moment",

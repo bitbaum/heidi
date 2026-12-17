@@ -3,7 +3,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useStorageReady } from "@/lib/browser/store";
 import { strengthOf, type Standing } from "@/lib/domain/practice/situation-strength";
 import { useModelView } from "../sync/sync-stores";
@@ -58,6 +58,7 @@ export function SituationStrength({
   certificate: Dictionary["certificate"];
   locale: Locale;
 }) {
+  const display = useDisplay();
   const model = useModelView();
   const ready = useStorageReady();
   const s = strengthOf(scene, model, new Set(askable));
@@ -127,7 +128,7 @@ export function SituationStrength({
                 {s.remaining.map((line) => (
                   <li
                     key={line}
-                    lang={DISPLAY.tag} dir={DISPLAY.dir}
+                    lang={display.tag} dir={display.dir}
                     className="wrap-anywhere text-sm leading-relaxed text-fg-secondary"
                   >
                     {lines[line]}

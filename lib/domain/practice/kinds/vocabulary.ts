@@ -14,6 +14,7 @@ import { pickDecoys, rankDecoys, type Candidate } from "../match-decoys.ts";
 import { decoysOf, fieldOf } from "./field.ts";
 import { glossesOverlap } from "./question.ts";
 import { acceptedAlternatives } from "../../../variety/regional.ts";
+import { articlesBefore, withItsArticle } from "../../../variety/elision.ts";
 
 /**
  * The four kinds the word list can ask, in one module.
@@ -53,12 +54,20 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
   const articles = pack.articles;
   if (!articles) return items;
 
+  // A bridge with no articles to map from (English for a learner from zero)
+  // gives no head start: every noun's article is the thing to learn.
+  const mapped = Object.keys(articles.fromBridge).length > 0;
+
   for (const entry of pack.vocabulary ?? []) {
     const article = entry.article;
-    if (!article || !entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article) continue;
+    if (!article) continue;
+    if (mapped && (!entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article)) continue;
 
-    const answer = articles.target.indexOf(article);
-    if (answer < 0) continue;
+    // Only the articles this noun's first letter allows (`elision.ts`): «l'» before
+    // «ura» is not a choice of gender, and a choice of one is no question.
+    const options = articlesBefore(articles.target, entry.target, pack.speech.vowels);
+    const answer = options.indexOf(article);
+    if (answer < 0 || options.length < 2) continue;
 
     items.push({
       id: `article:${entry.target.toLowerCase()}`,
@@ -67,7 +76,7 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
       noun: entry.target,
       bridge: entry.bridge,
       ...(pack.explains?.article ? { explains: pack.explains.article } : {}),
-      options: articles.target,
+      options,
       answer,
       source: { kind: "word", word: entry.target, group: entry.group },
     });
@@ -234,7 +243,7 @@ export function matchItems(pack: VarietyPack): MatchItem[] {
     // A noun is shown with its article («s Velo»): the pack's own, and none where nobody has checked one.
     bucket.push({
       target,
-      shown: entry.article ? `${entry.article} ${target}` : target,
+      shown: entry.article ? withItsArticle(entry.article, target) : target,
       bridge,
       guessable: levelOf(closenessOf(entry, yardstickOf(pack))) === 1,
       field: fieldOf(pack, target),

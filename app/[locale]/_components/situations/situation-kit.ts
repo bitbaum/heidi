@@ -1,10 +1,10 @@
-import { getDictionary, type Dictionary } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { OUTLINES } from "@/lib/domain/situations/scenes";
+import type { CourseData } from "@/lib/course/data";
+import { courseDictionary } from "@/lib/course/words";
 import type { SceneOutline } from "@/lib/domain/situations/scene";
-import { sceneLookup } from "@/lib/domain/warmup/run";
-import { DOMAINS, SCENES } from "@/lib/situations/display";
-import { WARMUP_ITEMS } from "../../warmup/items";
+import { warmupLadder, warmupScenes } from "../../warmup/items";
+import type { WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 /**
  * What a screen needs to say where a learner stands across the situations,
@@ -20,13 +20,15 @@ export type SituationKit = {
   domains: readonly { id: string; title: string; scenes: readonly string[]; reviewed: boolean }[];
   /** Which scene each warm-up line comes from. */
   warmupScenes: Readonly<Record<string, string>>;
+  /** The course's warm-up ladder (`PackContent.warmup`): what the warm-up asks next and how its portrait reads. */
+  warmupLadder: WarmupLadder;
   t: Dictionary["situationRun"];
 };
 
-export function situationKit(locale: Locale): SituationKit {
-  const dict = getDictionary(locale);
+export function situationKit(locale: Locale, data: CourseData): SituationKit {
+  const { outlines: OUTLINES, scenes: SCENES, domains: DOMAINS } = data;
+  const dict = courseDictionary(locale, data.course, data.situations);
   const words = dict.situations;
-  const sceneOf = sceneLookup(WARMUP_ITEMS);
   return {
     locale,
     outlines: OUTLINES,
@@ -37,7 +39,8 @@ export function situationKit(locale: Locale): SituationKit {
       scenes: domain.scenes.map((scene) => scene.id),
       reviewed: domain.nativeReviewed,
     })),
-    warmupScenes: Object.fromEntries(WARMUP_ITEMS.flatMap((item) => (sceneOf(item.id) ? [[item.id, sceneOf(item.id)!]] : []))),
+    warmupScenes: warmupScenes(data),
+    warmupLadder: warmupLadder(data),
     t: dict.situationRun,
   };
 }

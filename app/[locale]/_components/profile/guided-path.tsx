@@ -12,34 +12,66 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
+import { textIn, type Texts } from "@/lib/i18n/hand-written";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
 import { explained, type Activity } from "@/lib/domain/exchange/activity";
 import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
-import { LessonRolePlay } from "./lesson-role-play";
 import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
+import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
-const QUIET_ACTION = "mt-3 inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 font-medium text-fg-primary hover:bg-surface-page";
+const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
+// The next lesson's button: the strongest outline, not a second filled button
+// under the page's own (the round's start on /practice is that one).
+const NEXT = "inline-flex min-h-11 shrink-0 items-center rounded-control border-2 border-fg-primary px-4 text-sm font-semibold text-fg-primary hover:bg-surface-raised";
+const OUTLINED = "inline-flex min-h-11 shrink-0 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
+const CHEVRON = "M2 4.5 6 8.5 10 4.5";
 
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, placementT, skills, pathT }: {
+/**
+ * THE PATH AS A LIST, ONE ACTION PER LESSON.
+ *
+ * It was a card with three selects (path, focus, practice format), four links
+ * beside them, and under every lesson up to eight more: open, examples,
+ * practise, role-play twice, practise together, skip, a partner activity. On a
+ * phone that was forty links and no order. Now a row is the lesson's number,
+ * its name, what it teaches, how much of it holds, and ONE button into the
+ * lesson, which itself walks through warm-up, reading, practice and test
+ * (`lessons/lesson.ts`) — so the practice format needs no select of its own.
+ *
+ * The next lesson is the one row with a strong button, and the only one that
+ * unfolds «More for this lesson» (why it follows, examples, role-play,
+ * practising with someone, skip). It is not filled: on /practice the one
+ * filled button is the round's start above the list, and the list is where
+ * the next lesson is (L01), not a card repeating it.
+ * Choosing another path or a focus is one closed row at the foot: changed
+ * once, not read on every visit.
+ *
+ * Compact (the personal start page) is three lines: the path, how far, and a
+ * link to the list.
+ *
+ * The lesson texts are the course's, in the reader's language where it wrote
+ * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
+ */
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, warmupLadder, skills, pathT }: {
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
   skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
   pathT?: Dictionary["learningPath"];
   /** Which scene each warm-up line comes from, so the warm-up's portrait can place the learner (L02). */
   warmupScenes?: Readonly<Record<string, string>>;
-  placementT?: Dictionary["placement"];
+  /** The course's warm-up ladder, read with `warmupScenes` (`PackContent.warmup`). */
+  warmupLadder?: WarmupLadder;
   locale: Locale;
-  /** Why a lesson follows, and «Skip, I know this» (`learning.path`, L03). */
+  /** The path's words, and «Skip, I know this» (`learning.path`, L03). */
   lt: Dictionary["learning"]["path"];
   /** The course's pair activities by lesson (`domain/exchange/activity.ts`): offered under the lesson they follow. */
   pair?: { t: Dictionary["stammtisch"]["exchange"]["activity"]; byLesson: Readonly<Record<string, readonly Activity[]>>; exchange: boolean };
   course: string;
   compact?: boolean;
-  checkpoints: Readonly<Record<string, { de: string; en: string }>>;
+  checkpoints: Readonly<Record<string, Texts>>;
   paths: readonly LearningPath[];
-  scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: { de: string; en: string }; lesson: GuidedLesson & { de: string; en: string } }>;
+  scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: Texts; lesson: GuidedLesson & Texts }>;
 }) {
   const profile = useBrowserStore(profileStore);
   const saved = useBrowserStore(sessionStore);
@@ -47,9 +79,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   const [now] = useState(Date.now);
   const ready = useStorageReady();
   const model = useModelView();
-  const german = locale === "de";
-  const placement = usePlacement(profile, warmupScenes, now);
-  const immediate = placement.immediate;
+  const placement = usePlacement(profile, warmupScenes, warmupLadder ?? NO_LADDER, now);
   // The one computation the next action on Home and Practice also reads (`guided-plan.ts`, L01).
   const plan = guidedPlan({
     paths,
@@ -64,183 +94,178 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   if (!ready || !plan) return null;
   const { path, focus, next } = plan;
   const resumeRun = plan.resumeRun;
-  const lessons = plan.lessons.map((row) => ({ ...row, scene: scenes[row.id]! }));
-  const featured = next ? scenes[next.id] : undefined;
+  const say = (texts: Texts) => textIn(texts, locale);
+  const lessons = plan.lessons.map((row) => ({
+    ...row,
+    scene: scenes[row.id]!,
+    // Done like the plan counts it: the test passed, or the lines hold.
+    done: Boolean(row.passed) || row.evidence.standing === "steady" || row.evidence.standing === "sure",
+  }));
+  const doneCount = lessons.filter((row) => row.done).length;
+  const progress = fill(lt.progress, { done: String(doneCount), total: String(lessons.length) });
   const checkpoint = checkpoints[path.id];
   const checkpointHref = href(locale, "chat") + "?checkpoint=" + encodeURIComponent(path.id);
-  const language = german ? "de" : "en";
   const title = (id: string) => scenes[id]?.title ?? id;
-  // Home and Practice lead with the one next action (L01): the path's own button is outlined under it.
-  const action = QUIET_ACTION;
   const skip = (id: string, on: boolean) => profileStore.write(withSkipped(profileStore.read(), id, on));
-  /** «Why this follows»: the authored line, under the lesson it builds on (L03). */
-  const follows = (id: string) => {
-    const lesson = scenes[id]?.lesson;
-    if (!lesson?.after || !lesson.why || !scenes[lesson.after]) return null;
+  const write = (change: Record<string, string>) => profileStore.write({ ...profileStore.read(), ...change, at: new Date().toISOString() });
+  const choosable = paths.filter((entry) => entry.course === course);
+
+  if (compact) {
     return (
-      <p className="mt-1 text-sm text-fg-secondary" data-lesson-follows={lesson.after} lang={language}>
-        {fill(lt.follows, { lesson: title(lesson.after) })} {lesson.why[language]}
-      </p>
+      <section aria-labelledby="guided-path" className="mb-6 min-w-0" data-guided-path="compact">
+        <h2 id="guided-path" className="mb-0 text-sm font-medium text-fg-secondary">{lt.title}</h2>
+        <p className="mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" lang={say(path.title).lang}>{say(path.title).text}</p>
+        <p className="mb-0 mt-1 text-sm text-fg-secondary">{progress}</p>
+        <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-border-subtle" aria-hidden="true">
+          <div className="h-full bg-fg-primary" style={{ width: `${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}%` }} />
+        </div>
+        <Link href={href(locale, "practice") + "#guided-path"} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4">
+          {lt.view} <span aria-hidden="true" className="ml-1">→</span>
+        </Link>
+      </section>
     );
-  };
+  }
 
   return (
-    <section aria-labelledby="guided-path" lang={german ? "de" : "en"} className="mb-8 border-b border-border-subtle pb-8">
-      <h2 id="guided-path" className="font-heading text-xl font-semibold">{german ? "Dein Lernweg" : "Your learning path"}</h2>
-      <p className="mt-2 text-sm text-fg-secondary">
-        {german ? "Übe Schritt für Schritt. Dein Profil bestimmt den Vorschlag." : "Practise step by step. Your profile informs the recommendation."}
+    <section aria-labelledby="guided-path" className="border-b border-border-subtle py-10" data-guided-path>
+      <h2 id="guided-path" className="scroll-mt-anchor font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{lt.title}</h2>
+      <p className="mb-0 mt-1 text-sm text-fg-secondary">
+        <span lang={say(path.title).lang}>{say(path.title).text}</span> · {progress}
       </p>
-      {next && featured && (
-        <div className="mt-4 rounded-card border border-border-subtle p-4">
-          <h3 className="font-medium">{featured.lesson[language]}</h3>
-          {placementT && immediate && path.immediate?.includes(immediate) && !profile?.guidedPath && (
-            <p className="mt-1 text-sm text-fg-secondary">{fill(placementT.reason.immediate, { goal: placementT.goal.options[immediate] })}</p>
-          )}
-          {placementT && next.reason === "placement" ? <p className="mt-1 text-sm text-fg-secondary">{placementT.reason.warmup}</p> : null}
-          {next.reason !== "placement" && <p className="mt-1 text-sm text-fg-secondary">{next.reason === "resume"
-            ? german ? "Du kannst an deiner letzten Stelle weiterüben." : "Pick up where you left off."
-            : next.reason === "focus"
-              ? focus === "understand"
-                ? german ? "Als Nächstes übst du das Verstehen." : "Your next step builds understanding."
-                : german ? "Als Nächstes übst du, selbst zu antworten." : "Your next step builds confidence replying."
-              : german ? "Diese Situation ist in deinem Lernweg als Nächstes dran." : "This is the next open lesson on your path."}</p>}
-          {follows(next.id)}
-          {next.reason === "resume" && !resumeRun ? (
-            <SessionLink scope={{ kind: "scene", id: next.id }} locale={locale} className={action}>
-              {german ? "Übung fortsetzen" : "Resume practice"}
-            </SessionLink>
-          ) : (
-            <Link
-              href={href(locale, "situations/" + next.id + (resumeRun ? "/run" : "/lesson"))}
-              className={action}
-              data-lesson-open={next.id}
-            >
-              {resumeRun
-                ? german ? "Lektion fortsetzen" : "Resume lesson"
-                : german ? "Lektion beginnen" : "Start the lesson"}
-            </Link>
-          )}
-          {next.reason !== "resume" && (
-            <button type="button" onClick={() => skip(next.id, true)} className="mt-2 inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary" data-lesson-skip={next.id}>
-              {lt.skip}
-            </button>
-          )}
-        </div>
-      )}
-      {!next && checkpoint && lessons.some(({ evidence }) => evidence.askable > 0) && (
-        <div className="mt-4 rounded-card border border-border-subtle p-4">
-          <h3 className="font-medium">{german ? "Jetzt im Gespräch ausprobieren" : "Try it in conversation"}</h3>
-          <p className="mt-1 text-sm text-fg-secondary">{checkpoint[language]}</p>
-          <Link className={action} href={checkpointHref}>
-            {german ? "Aufgabe ohne Hinweise versuchen" : "Try the challenge without hints"}
-          </Link>
-        </div>
-      )}
-      {compact ? (
-        <Link href={href(locale, "practice") + "#guided-path"} className="inline-flex min-h-11 items-center underline">
-          {german ? "Lernweg ansehen" : "View learning path"}
-        </Link>
-      ) : <>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label className="min-w-0 max-w-full">
-          <span className="sr-only">{german ? "Lernweg wählen" : "Choose a learning path"}</span>
-          <select value={path.id} onChange={(event) => profileStore.write({ ...profileStore.read(), guidedPath: event.target.value, at: new Date().toISOString() })} className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3">
-            {paths.filter((entry) => entry.course === course).map((entry) => (
-              <option key={entry.id} value={entry.id}>{entry.title[language]}</option>
-            ))}
-          </select>
-        </label>
-        <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?talk=1"}>{german ? "Mit Heidi sprechen" : "Talk with Heidi"}</Link>
-        <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "profile")}>{german ? "Lernprofil bearbeiten" : "Edit learning profile"}</Link>
-        {pathT && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "prepare")}>{pathT.prepareLink}</Link>}
-      </div>
-      <label className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        {german ? "Was möchtest du zuerst üben?" : "What do you want to practise first?"}
-        <select value={focus} onChange={(event) => {
-          const guidedFocus = event.target.value === "respond" ? "respond" : "understand";
-          profileStore.write({ ...profileStore.read(), guidedFocus, at: new Date().toISOString() });
-        }} className="min-h-11 rounded-control border border-border-strong bg-surface-page px-3">
-          <option value="understand">{german ? "Mehr verstehen" : "Understand more"}</option>
-          <option value="respond">{german ? "Selbst antworten" : "Reply with confidence"}</option>
-        </select>
-      </label>
-      <label className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        {german ? "Übungsart" : "Practice format"}
-        <select value={profile?.guidedFeedback ?? "practice"} onChange={(event) => {
-          const guidedFeedback = event.target.value === "test" ? "test" : "practice";
-          profileStore.write({ ...profileStore.read(), guidedFeedback, at: new Date().toISOString() });
-        }} className="min-h-11 rounded-control border border-border-strong bg-surface-page px-3">
-          <option value="practice">{german ? "Üben mit Rückmeldung" : "Practice with feedback"}</option>
-          <option value="test">{german ? "Test ohne Hinweise" : "Test without hints"}</option>
-        </select>
-      </label>
-      <ol className="mt-3 divide-y divide-border-subtle">
-        {lessons.map(({ id, scene, evidence, skipped, passed }, index) => (
-          <li key={id} className="py-3" data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
-            <h3 className="font-medium">
-              {german ? "Lektion" : "Lesson"} {index + 1} · {scene.title}
-              {passed && <span className="ms-2 text-sm font-normal text-fg-secondary">✓ {german ? "Test bestanden" : "Test passed"}</span>}
-            </h3>
-            <Link href={href(locale, "situations/" + id + "/lesson")} className="inline-flex min-h-11 items-center font-medium underline">
-              {german ? "Zur Lektion" : "Open the lesson"}
-            </Link>
-            {follows(id)}
-            <p className="mb-0 flex flex-wrap items-center gap-x-3 text-sm text-fg-secondary">
-              {skipped && <span>{lt.skipped}</span>}
-              <button type="button" onClick={() => skip(id, !skipped)} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg-primary" data-lesson-skip={id}>
-                {skipped ? lt.undo : lt.skip}
-              </button>
-            </p>
-            <p className="text-sm text-fg-secondary">{evidence.askable > 0 ? <>{evidence.held}/{evidence.askable} {german ? "Sätze gefestigt" : "lines holding"}</> : german ? "Noch keine Übungen verfügbar" : "No exercises available yet"}</p>
-            <p className="text-sm">{scene.lesson[language]}</p>
-            {pathT && skills?.[id]?.map(({ skill, titles }) => (
-              <p key={skill} className="text-sm text-fg-secondary">
-                {fill(pathT.sameSkill, { skill: pathT.skills[skill as keyof typeof pathT.skills] ?? skill, scenes: titles.join(", ") })}
-              </p>
-            ))}
-            <Link href={href(locale, "situations/" + id)} className="inline-flex min-h-11 items-center underline">
-              {german ? "Beispiele ansehen" : "Study the examples"}
-            </Link>
-            <div className="flex flex-wrap gap-x-4">
-              {evidence.askable > 0 && <SessionLink scope={{ kind: "scene", id }} locale={locale} flow={scene.canTest ? profile?.guidedFeedback : "practice"} className="inline-flex min-h-11 items-center underline">
-                {id === next?.id ? german ? "Hier weiterüben" : "Practise next" : german ? "Üben" : "Practise"}
-              </SessionLink>}
-            </div>
-            {scene.rolePlay && <LessonRolePlay locale={locale} prompt={scene.rolePlay} />}
-            {pair?.byLesson[id]?.map((activity) => (
-              <details key={activity.id} className="mt-2 text-sm" data-lesson-activity={activity.id}>
-                <summary className="min-h-11 cursor-pointer py-3 font-medium">{pair.t.withPartner}: {explained(activity.title, locale)}</summary>
-                <PairActivity
-                  t={pair.t}
-                  locale={locale}
-                  activity={activity}
-                  languages={[]}
-                  languageName={(code) => code}
-                  partnerHref={pair.exchange ? (shareLink(locale, { kind: "activity", id: activity.id }) ?? undefined) : undefined}
-                />
-              </details>
-            ))}
-            <div className="flex flex-wrap gap-x-4">
-              {scene.rolePlay && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "chat") + "?lesson=" + encodeURIComponent(id)}>
-                {german ? "Rollenspiel mit Heidi" : "Role-play with Heidi"}
-              </Link>}
-              {scene.playable && <Link className="inline-flex min-h-11 items-center underline" href={href(locale, "play/new") + "?subject=" + encodeURIComponent("scene:" + id)}>
-                {german ? "Zusammen üben" : "Practise together"}
-              </Link>}
-            </div>
-          </li>
-        ))}
+
+      <ol className="m-0 mt-5 max-w-2xl list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
+        {lessons.map(({ id, scene, evidence, skipped, passed, done }, index) => {
+          const isNext = id === next?.id;
+          const resuming = isNext && next?.reason === "resume";
+          const label = isNext ? (resuming ? lt.resume : lt.start) : done ? lt.again : lt.open;
+          const status = isNext ? lt.next : passed ? lt.passed : done ? lt.done : fill(lt.lesson, { n: String(index + 1) });
+          const button = isNext ? NEXT : OUTLINED;
+          return (
+            <li key={id} className="py-4" data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
+              <div className={`flex min-w-0 items-start gap-3 ${skipped ? "opacity-60" : ""}`}>
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums ${done ? "border-fg-primary bg-fg-primary text-surface-page" : isNext ? "border-fg-primary text-fg-primary" : "border-border-strong text-fg-muted"}`}
+                >
+                  {done ? "✓" : index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{status}</p>
+                  <h3 className="m-0 font-heading text-base font-semibold leading-snug text-fg-primary">{scene.title}</h3>
+                  <p className="mb-0 mt-0.5 text-sm leading-snug text-fg-secondary" lang={say(scene.lesson).lang}>{say(scene.lesson).text}</p>
+                  <p className="mb-0 mt-0.5 text-caption text-fg-muted">
+                    {evidence.askable > 0 ? fill(lt.held, { held: String(evidence.held), askable: String(evidence.askable) }) : lt.noExercises}
+                    {skipped && <> · {lt.skipped}</>}
+                  </p>
+                </div>
+                {resuming && !resumeRun ? (
+                  <SessionLink scope={{ kind: "scene", id }} locale={locale} className={button}>
+                    {label}
+                  </SessionLink>
+                ) : (
+                  <Link href={href(locale, "situations/" + id + (isNext && resumeRun ? "/run" : "/lesson"))} className={button} data-lesson-open={id}>
+                    {label}
+                  </Link>
+                )}
+              </div>
+              {skipped && (
+                <button type="button" onClick={() => skip(id, false)} className={`${QUIET} ms-10`} data-lesson-skip={id}>
+                  {lt.undo}
+                </button>
+              )}
+              {isNext && (
+                <details className="group ms-10 mt-1 text-sm" data-lesson-more={id}>
+                  <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-fg-secondary hover:text-fg-primary [&::-webkit-details-marker]:hidden">
+                    {lt.more}
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="transition-transform group-open:rotate-180">
+                      <path d={CHEVRON} strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </summary>
+                  <div className="pb-2">
+                    {scene.lesson.after && scene.lesson.why && scenes[scene.lesson.after] && (
+                      <p className="mb-2 mt-0 text-fg-secondary" data-lesson-follows={scene.lesson.after}>
+                        {fill(lt.follows, { lesson: title(scene.lesson.after) })} <span lang={say(scene.lesson.why).lang}>{say(scene.lesson.why).text}</span>
+                      </p>
+                    )}
+                    {pathT && skills?.[id]?.map(({ skill, titles }) => (
+                      <p key={skill} className="mb-2 mt-0 text-fg-secondary">
+                        {fill(pathT.sameSkill, { skill: pathT.skills[skill as keyof typeof pathT.skills] ?? skill, scenes: titles.join(", ") })}
+                      </p>
+                    ))}
+                    <ul className="m-0 flex list-none flex-col p-0">
+                      <li><Link href={href(locale, "situations/" + id)} className={QUIET}>{lt.examples}</Link></li>
+                      {scene.rolePlay && <li><Link className={QUIET} href={href(locale, "chat") + "?lesson=" + encodeURIComponent(id)}>{lt.rolePlay}</Link></li>}
+                      {scene.playable && <li><Link className={QUIET} href={href(locale, "play/new") + "?subject=" + encodeURIComponent("scene:" + id)}>{lt.together}</Link></li>}
+                      {!resuming && (
+                        <li>
+                          <button type="button" onClick={() => skip(id, true)} className={QUIET} data-lesson-skip={id}>{lt.skip}</button>
+                        </li>
+                      )}
+                    </ul>
+                    {pair?.byLesson[id]?.map((activity) => (
+                      <details key={activity.id} className="mt-2" data-lesson-activity={activity.id}>
+                        <summary className="min-h-11 cursor-pointer py-3 font-medium">{pair.t.withPartner}: {explained(activity.title, locale)}</summary>
+                        <PairActivity
+                          t={pair.t}
+                          locale={locale}
+                          activity={activity}
+                          languages={[]}
+                          languageName={(code) => code}
+                          partnerHref={pair.exchange ? (shareLink(locale, { kind: "activity", id: activity.id }) ?? undefined) : undefined}
+                        />
+                      </details>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </li>
+          );
+        })}
       </ol>
-      {next && checkpoint && (
-        <details className="mt-3 text-sm">
-          <summary className="min-h-11 cursor-pointer py-3">{german ? "Kann ich das schon allein?" : "Can I do this on my own?"}</summary>
-          <p>{checkpoint[language]}</p>
-          <Link href={checkpointHref} className="inline-flex min-h-11 items-center underline">
-            {german ? "Aufgabe ohne Hinweise versuchen" : "Try the challenge without hints"}
+
+      {/* The path's end: the same task in a conversation, without hints. A
+          quiet question while lessons are open, a card once none is. */}
+      {checkpoint && lessons.some(({ evidence }) => evidence.askable > 0) && (
+        <div className={next ? "mt-5 max-w-2xl" : "mt-5 max-w-2xl rounded-card border border-border-subtle p-4"} data-path-checkpoint>
+          <p className="m-0 font-medium text-fg-primary">{next ? lt.checkpointAsk : lt.checkpointTitle}</p>
+          <p className="mb-0 mt-1 text-sm text-fg-secondary" lang={say(checkpoint).lang}>{say(checkpoint).text}</p>
+          <Link className={`${next ? QUIET : OUTLINED} mt-2`} href={checkpointHref}>
+            {lt.checkpointGo}
           </Link>
-        </details>
+        </div>
       )}
-      </>}
+
+      <details className="group mt-5 max-w-2xl border-t border-border-subtle" data-path-adjust>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 text-sm font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
+          {lt.adjust}
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
+            <path d={CHEVRON} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+        <div className="grid grid-cols-safe gap-4 pb-4 sm:grid-cols-2">
+          {choosable.length > 1 && (
+            <label className="flex min-w-0 flex-col gap-1 text-sm text-fg-secondary">
+              {lt.choosePath}
+              <select value={path.id} onChange={(event) => write({ guidedPath: event.target.value })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary">
+                {choosable.map((entry) => (
+                  <option key={entry.id} value={entry.id}>{say(entry.title).text}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="flex min-w-0 flex-col gap-1 text-sm text-fg-secondary">
+            {lt.focus}
+            <select value={focus} onChange={(event) => write({ guidedFocus: event.target.value === "respond" ? "respond" : "understand" })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary">
+              <option value="understand">{lt.focusUnderstand}</option>
+              <option value="respond">{lt.focusRespond}</option>
+            </select>
+          </label>
+        </div>
+        <p className="mb-0 flex flex-wrap gap-x-5 pb-4">
+          <Link className={QUIET} href={href(locale, "profile")}>{lt.editProfile}</Link>
+          {pathT && <Link className={QUIET} href={href(locale, "prepare")}>{pathT.prepareLink}</Link>}
+        </p>
+      </details>
     </section>
   );
 }

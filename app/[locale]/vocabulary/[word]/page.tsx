@@ -7,10 +7,11 @@ import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
-import { DISPLAY } from "@/lib/variety/display";
+import { defaultCourseData } from "@/lib/course/data";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import type { Course } from "@/lib/course/registry";
 import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
 import { WordDialects } from "../../_components/dialect/word-dialects";
 import { NotRight } from "../../_components/review/not-right";
@@ -20,6 +21,7 @@ import { WordRecord } from "../../_components/vocabulary/word-record";
 import { CountView } from "../../_components/shared/count-view";
 import { ForBridgeReaders } from "../../_components/shared/meaning";
 import { vocabRows } from "../rows";
+import { articleBefore } from "@/lib/variety/elision";
 
 /**
  * One word, as a page of its own.
@@ -38,16 +40,17 @@ import { vocabRows } from "../rows";
  */
 export function generateStaticParams() {
   // German and English at build time; the other five render on first visit.
-  return (["de", "en"] as const).flatMap((locale) => DISPLAY.vocabulary.map((word) => ({ locale, word: wordPath(word.target) })));
+  return (["de", "en"] as const).flatMap((locale) => defaultCourseData().display.vocabulary.map((word) => ({ locale, word: wordPath(word.target) })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; word: string }> }): Promise<Metadata> {
   const { locale: raw, word: path } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
-  const word = wordByPath(DISPLAY.vocabulary, path);
+  const data = await pageCourseData();
+  const word = wordByPath(data.display.vocabulary, path);
   if (!word) return pageMetadata(raw, `vocabulary/${path}`, { title: dict.vocabulary.title, noindex: true });
-  const gloss = await glossIn(locale, word.bridge);
+  const gloss = await glossIn(locale, word.bridge, data.course);
   return pageMetadata(raw, `vocabulary/${wordPath(word.target)}`, {
     title: fill(dict.vocabulary.wordTitle, { word: word.target }),
     description: fill(dict.vocabulary.wordDescription, { word: word.target, meaning: gloss ?? word.bridge }),
@@ -55,9 +58,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** The meaning in the reader's language, from the course's own glosses; none where the course has none (a German reader). */
-async function glossIn(locale: Locale, bridge: string): Promise<string | undefined> {
-  if (!hasGlosses(ACTIVE_COURSE.id, locale)) return undefined;
-  const set = await loadGlosses(ACTIVE_COURSE.id, locale).catch(() => null);
+async function glossIn(locale: Locale, bridge: string, course: Course): Promise<string | undefined> {
+  if (!hasGlosses(course.id, locale)) return undefined;
+  const set = await loadGlosses(course.id, locale).catch(() => null);
   const gloss = set ? glossaryOf(set)[bridge]?.trim() : undefined;
   return gloss || undefined;
 }
@@ -65,11 +68,14 @@ async function glossIn(locale: Locale, bridge: string): Promise<string | undefin
 export default async function WordPage({ params }: { params: Promise<{ locale: string; word: string }> }) {
   const { locale: raw, word: path } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.vocabulary;
-  const row = wordByPath(vocabRows(locale, dict), path);
+  // The request's course (A06).
+  const data = await pageCourseData();
+  const DISPLAY = data.display;
+  const row = wordByPath(vocabRows(locale, dict, data), path);
   if (!row) notFound();
-  const gloss = await glossIn(locale, row.bridge);
+  const gloss = await glossIn(locale, row.bridge, data.course);
   const source = sourceOf(DISPLAY.vocabulary.find((w) => w.target === row.target)?.source);
 
   return (
@@ -82,7 +88,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
           </Link>
         </p>
         <h1 lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
-          {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+          {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
           {row.target}
         </h1>
         <p className="mt-3 text-xl leading-snug text-fg-primary">

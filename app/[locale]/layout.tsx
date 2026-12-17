@@ -8,6 +8,7 @@ import "@bitbaum/design-tokens/composition.css";
 // every device draws the same letters (see the note on --font-sans).
 import { ibmPlexMono, inter } from "../fonts";
 import { getDictionary } from "@/lib/i18n";
+import { auth, authEnabled } from "@/lib/auth";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, localeDirection, type Locale } from "@/lib/i18n/locales";
 import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
@@ -18,7 +19,14 @@ import { AccountControl } from "./_components/shell/account-control";
 import { SiteFooter } from "./_components/shell/site-footer";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
+import { courseOptions, multiCourse } from "@/lib/course/choice";
+import { pageCourseData } from "@/lib/course/request";
+import { courseLean, startLean } from "@/lib/course/lean";
+import { courseDictionary } from "@/lib/course/words";
+import { COURSE_ATTRIBUTE } from "@/lib/course/current";
+import { offered } from "@/lib/course/registry";
+import { CourseProvider } from "./_components/course/course-provider";
+import { CourseAsk } from "./_components/course/course-ask";
 import { SyncRunner } from "./_components/sync/sync-runner";
 import { ShellWordsProvider } from "./_components/shell/shell-words";
 import { shellWords } from "@/lib/i18n/shell-words";
@@ -73,7 +81,14 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
-  const dict = getDictionary(locale);
+  // The request's course (A06). With `HEIDI_MULTI_COURSE` off this reads no
+  // cookie, writes no attribute, and every page stays as static as it was.
+  const multi = multiCourse();
+  const course = await pageCourseData();
+  const dict = courseDictionary(locale, course.course, course.situations);
+  // Only the course question needs it, and only with the switch on, where the
+  // page is dynamic anyway: `auth()` is one read per request, shared with the header.
+  const signedIn = multi && authEnabled ? Boolean((await auth())?.actorId) : false;
 
   return (
     <html
@@ -89,6 +104,8 @@ export default async function LocaleLayout({
        * pill, which lies on the composer. Set only when the widget is.
        */
       data-fc-place={process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN ? "tab" : undefined}
+      /** The course the page is in, for code in the browser that is handed no course (`course/current.ts`). */
+      {...(multi ? { [COURSE_ATTRIBUTE]: course.course.id } : {})}
       /**
        * Because the script below deliberately changes this element before
        * React ever sees it.
@@ -108,6 +125,10 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        {/* A course still being written, previewed on this site (A06): never
+            indexed. Crawlers send no course cookie, so what they index is the
+            deployment's own course; this covers a preview link shared on. */}
+        {!offered(course.course) && <meta name="robots" content="noindex, nofollow" />}
         {/*
           The reader's theme, stamped BEFORE anything is painted.
 
@@ -135,30 +156,36 @@ export default async function LocaleLayout({
           {dict.nav.skipToContent}
         </a>
 
-        <SiteHeader
-          locale={locale}
-          dict={dict}
-          account={<AccountControl locale={locale} dict={dict} />}
-        />
+        <CourseProvider course={course.course.id}>
+          <SiteHeader
+            locale={locale}
+            dict={dict}
+            account={<AccountControl locale={locale} dict={dict} />}
+          courses={multi ? { current: course.course.id, options: courseOptions(locale, true) } : undefined}
+          />
 
-        <main id="main" className="flex-1">
-          {/* The words of this segment's error, loading and 404 screens, which
-              cannot read the dictionary themselves (`shell-words.tsx`). */}
-          <ShellWordsProvider words={shellWords(dict)}>
-            {children}
-          </ShellWordsProvider>
-        </main>
+          <main id="main" className="flex-1">
+            {/* The words of this segment's error, loading and 404 screens, which
+                cannot read the dictionary themselves (`shell-words.tsx`). */}
+            <ShellWordsProvider words={shellWords(dict)}>
+              {children}
+            </ShellWordsProvider>
+          </main>
 
-        <SiteFooter locale={locale} dict={dict} />
+          <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} />
 
-        {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
-        <ChatDock locale={locale} dict={dict} practisable={PRACTISABLE} />
-        {/* Where a closed session returns the page to — see `session/origin.ts`. */}
-        <ReturnScroll />
+          {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
+          <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />
+          {/* Where a closed session returns the page to — see `session/origin.ts`. */}
+          <ReturnScroll />
 
-        {/* Progress sync between devices. Renders nothing, and does nothing at
-            all unless the learner switched it on in settings. */}
-        <SyncRunner />
+          {/* Progress sync between devices. Renders nothing, and does nothing at
+              all unless the learner switched it on in settings. */}
+          <SyncRunner />
+
+          {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
+          {multi && <CourseAsk current={course.course.id} courses={courseOptions(locale, true)} signedIn={signedIn} t={dict.settings.course} />}
+        </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,
             points at what they do not like, and an agent changes it. Env-gated,

@@ -6,23 +6,30 @@ import { heardBy, type HeardBy } from "@/lib/domain/play/listening";
 import { optionLabels, type PlayItem } from "@/lib/domain/play/questions";
 import type { HeardCue } from "@/lib/domain/play/service";
 import type { Voice } from "@/lib/domain/review/recordings";
-import { DISPLAY } from "@/lib/variety/display";
+import type { CourseId } from "@/lib/course/registry";
+import { useDisplay } from "../course/use-display";
+import { useCourse } from "../course/course-provider";
 import { optionClass, ASK_TEXT } from "../exercises/chrome";
 import { QUIET, SECONDARY } from "../exercises/actions";
 import { useExerciseWords } from "../exercises/words";
 import { useSpeech } from "../voice/use-speech";
 import { useVoiceSettings } from "../voice/use-voice-settings";
 
-/** Each scene's approved voices, asked once per page. */
+/**
+ * Each scene's approved voices, asked once per page. In the course the
+ * component is shown in (`useCourse`), which for a challenge is the course it
+ * was made in, not necessarily the reader's.
+ */
 const asked = new Map<string, Promise<Voice[]>>();
-export function voicesOfScene(scene: string): Promise<Voice[]> {
-  let found = asked.get(scene);
+export function voicesOfScene(scene: string, course: CourseId): Promise<Voice[]> {
+  const key = `${course}:${scene}`;
+  let found = asked.get(key);
   if (!found) {
-    found = fetch(`/api/review/voices?scene=${encodeURIComponent(scene)}`, { signal: AbortSignal.timeout(4000) })
+    found = fetch(`/api/review/voices?scene=${encodeURIComponent(scene)}&course=${encodeURIComponent(course)}`, { signal: AbortSignal.timeout(4000) })
       .then((response) => (response.ok ? response.json() : { voices: [] }))
       .then((body: { voices?: Voice[] }) => (Array.isArray(body.voices) ? body.voices : []))
       .catch(() => []);
-    asked.set(scene, found);
+    asked.set(key, found);
   }
   return found;
 }
@@ -52,6 +59,8 @@ export function HeardQuestion({
   voiceT: Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
 }) {
   const words = useExerciseWords();
+  const display = useDisplay();
+  const course = useCourse().id;
   const voice = useVoiceSettings();
   const speech = useSpeech(voice.settings.rate);
   const [voices, setVoices] = useState<Voice[] | null>(null);
@@ -60,14 +69,14 @@ export function HeardQuestion({
 
   useEffect(() => {
     let live = true;
-    void voicesOfScene(cue.scene).then((all) => {
+    void voicesOfScene(cue.scene, course).then((all) => {
       if (live) setVoices(all.filter((v) => v.line === cue.line));
     });
     return () => {
       live = false;
       player.current?.pause();
     };
-  }, [cue.scene, cue.line]);
+  }, [cue.scene, cue.line, course]);
 
   const mode: HeardBy | null = voices === null ? null : heardBy(item, voices.length > 0, speech.supported && Boolean(cue.bridge));
   const said = "said" in item && typeof item.said === "string" ? item.said : "";
@@ -93,7 +102,7 @@ export function HeardQuestion({
 
   const labels = optionLabels(item, { yes: words.t.verifyYes, no: words.t.verifyNo });
   const optionsIn = "optionsIn" in item ? item.optionsIn : "target";
-  const lang = optionsIn === "target" ? DISPLAY.tag : optionsIn === "bridge" ? DISPLAY.bridgeTag : undefined;
+  const lang = optionsIn === "target" ? display.tag : optionsIn === "bridge" ? display.bridgeTag : undefined;
   const ask = item.kind === "reply" ? t.askReply : t.askMeaning;
 
   return (
@@ -119,7 +128,7 @@ export function HeardQuestion({
       )}
 
       {said && textVisible && (
-        <p lang={DISPLAY.tag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect" data-heard-text>
+        <p lang={display.tag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect" data-heard-text>
           «{said}»
         </p>
       )}

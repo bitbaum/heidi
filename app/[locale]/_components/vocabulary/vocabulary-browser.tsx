@@ -9,7 +9,7 @@ import { MAX_SCOPE_WORDS, wordsScope } from "@/lib/domain/practice/scope";
 import { wordSlug } from "@/lib/domain/practice/slug";
 import { NEXT_BATCH, nextWords, rankKnowing, wordStatus, type WordStatus } from "@/lib/domain/vocabulary/rank";
 import { findWords, vocabularySearch } from "@/lib/domain/vocabulary/search";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { WORD_CLASSES, type WordClass } from "@/lib/variety/pack";
 import { SessionLink } from "../session/links";
 import { useModelView } from "../sync/sync-stores";
@@ -19,6 +19,7 @@ import { useBrowserStore } from "@/lib/browser/store";
 import { profileStore } from "../profile/profile-store";
 import { StatusMark, WordRow } from "./word-list";
 import { Meaning } from "../shared/meaning";
+import { articleBefore } from "@/lib/variety/elision";
 
 export type SceneLink = { id: string; title: string; href: string };
 
@@ -86,15 +87,16 @@ export function VocabularyBrowser({
 }) {
   // A word the learner has from another language they know is guessable for them.
   const known = useKnownLanguages();
+  const { kin } = useDisplay();
   // Rude words are part of the list only for a learner who switched them on in the profile.
   const showRude = useBrowserStore(profileStore)?.rude === true;
   const rows = useMemo(
     () =>
       rankKnowing(showRude ? ranked : ranked.filter((row) => row.register !== "rude"), (target) => {
-        const about = knownAbout(target, known);
+        const about = knownAbout(target, known, kin);
         return Boolean(about.like) && !about.unlike;
       }),
-    [ranked, known, showRude],
+    [ranked, known, kin, showRude],
   );
   const model = useModelView();
   const saved = useSaved();
@@ -363,6 +365,7 @@ function NextWords({
   portalHref: string;
   keptCount: number;
 }) {
+  const display = useDisplay();
   // Before storage is read, the ten a newcomer would get — the same list, so
   // nothing reorders under the reader's eyes for somebody who has not started.
   const next = nextWords(
@@ -405,11 +408,11 @@ function NextWords({
               const row = byTarget.get(target)!;
               return (
                 <li key={target} className="flex items-baseline gap-3">
-                  <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-lg font-semibold text-dialect">
-                    {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+                  <span lang={display.tag} dir={display.dir} className="font-heading text-lg font-semibold text-dialect">
+                    {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
                     {row.target}
                   </span>
-                  <span lang={DISPLAY.bridgeTag} className="min-w-0 text-sm text-fg-secondary">
+                  <span lang={display.bridgeTag} className="min-w-0 text-sm text-fg-secondary">
                     <Meaning text={row.bridge} />
                   </span>
                 </li>

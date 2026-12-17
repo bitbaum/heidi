@@ -2,6 +2,8 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { fieldOf } from "../practice/kinds/field.ts";
 import {
+  BALANCE_AIM,
+  BALANCE_FLOOR,
   BEATS_CHANCE_AT_MOST,
   balance,
   classOf,
@@ -136,6 +138,18 @@ describe("rule 3: not solvable without knowledge", () => {
     assert.ok(kept.length > 0 && kept.length < qs.length);
     const won = kept.filter((q) => q.options[0]!.length > 4).length / kept.length;
     assert.ok(won - 0.25 <= BEATS_CHANCE_AT_MOST, `longest wins ${won}`);
+  });
+
+  test("a kind of five questions is too few to balance: the floor keeps them, a larger kind still balances", () => {
+    // The same giveaway as above, in a course with five such questions: the
+    // average moves by a fifth with each one, and dropping them all left a
+    // small course's runs without word questions (rm: 5 → 0).
+    const giveaway = (n: number): Choice[] => Array.from({ length: n }, (_, i) => ({ prompt: null, options: i % 2 === 0 ? ["a much longer option here", "b", "c", "d"] : ["e", "f", "g", "h"], answer: 0 }));
+    assert.equal(BALANCE_FLOOR, 5);
+    assert.equal(balance(giveaway(5), scoredOf, BALANCE_AIM, { floor: BALANCE_FLOOR }).length, 5);
+    assert.ok(balance(giveaway(5), scoredOf).length < 5, "without the floor, as before");
+    const kept = balance(giveaway(20), scoredOf, BALANCE_AIM, { floor: BALANCE_FLOOR });
+    assert.deepEqual(kept, balance(giveaway(20), scoredOf), "a kind the balance can hold is balanced as it was");
   });
 });
 

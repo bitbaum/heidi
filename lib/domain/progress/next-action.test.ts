@@ -47,14 +47,19 @@ test("minutes come from the learner's own pace, and are not claimed without enou
   assert.deepEqual(effortOf(8, { a: stat }), { questions: 8, minutes: 2 });
 });
 
-test("Home and Practice name the same step: both render the one card, from the one selector", () => {
+test("Home and Practice cannot name different steps: Home renders the one card, Practice only the path it reads from", () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
   const home = read("../../../app/[locale]/_components/dashboard/dashboard.tsx");
   const practice = read("../../../app/[locale]/practice/page.tsx");
-  for (const page of [home, practice]) assert.match(page, /<NextActionSection locale=\{locale\} \/>/);
+  assert.match(home, /<NextActionSection locale=\{locale\} \/>/);
+  // /practice opens on its round; its next lesson is the path list's, from the
+  // same `guidedPlan` (below). A card there repeated that lesson with a second
+  // filled button (walked 2026-12-16).
+  assert.doesNotMatch(practice, /<NextActionSection/);
+  assert.match(practice, /<GuidedPathSection /);
   // The section passes no per-page input, and the card's choice is `nextAction` alone.
   const section = read("../../../app/[locale]/_components/next/next-action-section.tsx");
-  assert.match(section, /export function NextActionSection\(\{ locale \}: \{ locale: Locale \}\)/);
+  assert.match(section, /export (?:async )?function NextActionSection\(\{ locale \}: \{ locale: Locale \}\)/);
   const card = read("../../../app/[locale]/_components/next/next-action-card.tsx");
   assert.match(card, /nextAction\(\{ guided, plan: knowledge, due:/);
   // The guided path's own card reads the same computation, so it cannot drift from the next action.

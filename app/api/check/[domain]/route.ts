@@ -1,4 +1,5 @@
-import { ACTIVE_COURSE } from "../../../../lib/course/registry.ts";
+import { routeCourse } from "../../../../lib/course/route.ts";
+import { courseData } from "../../../../lib/course/data.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { run } from "../../../../lib/db/run.ts";
 import { requireActor } from "../../../../lib/domain/actor.ts";
@@ -6,7 +7,6 @@ import { isCheckForm, markCheck } from "../../../../lib/domain/check/forms.ts";
 import { checksOf, saveCheck } from "../../../../lib/domain/check/store.ts";
 import { allow, progressSync, tooMany } from "../../../../lib/domain/limits.ts";
 import { answerOf } from "../../../../lib/domain/play/questions.ts";
-import { CHECKS } from "../../../../lib/domain/practice/published.ts";
 
 // Relative `.ts` imports: node's test runner exercises these handlers directly.
 
@@ -31,15 +31,17 @@ export async function POST(request: Request, context: { params: Promise<{ domain
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
 
   const { domain } = await context.params;
-  const forms = CHECKS.get(domain);
+  // The request's course (A06): its own sector checks, stored under its id.
+  const course = routeCourse(request);
+  const forms = courseData(course.id).bank.checks.get(domain);
   if (!forms) return Response.json({ error: "no check for this sector" }, { status: 404 });
   const body = (await request.json().catch(() => null)) as { form?: unknown; picks?: unknown } | null;
   if (!isCheckForm(body?.form) || !Array.isArray(body?.picks) || body.picks.length > 50) return Response.json({ error: "bad form" }, { status: 400 });
 
   const items = forms[body.form];
   const marked = markCheck(items, body.picks);
-  const before = (await checksOf(run, ACTIVE_COURSE.id, [who.actorId], domain)).get(who.actorId) ?? [];
+  const before = (await checksOf(run, course.id, [who.actorId], domain)).get(who.actorId) ?? [];
   const counted = !before.some((s) => s.kind === "read" && s.form === body.form);
-  if (counted) await saveCheck(run, { actorId: who.actorId, course: ACTIVE_COURSE.id, domain, form: body.form, score: marked.right, total: marked.total });
+  if (counted) await saveCheck(run, { actorId: who.actorId, course: course.id, domain, form: body.form, score: marked.right, total: marked.total });
   return Response.json({ score: marked.right, total: marked.total, correct: marked.correct, answers: items.map(answerOf), counted });
 }

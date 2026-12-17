@@ -214,6 +214,12 @@ export type ChatMessage = {
   clientId?: string;
   /** Set when this turn failed, so the UI can offer a retry instead of a void. */
   error?: string;
+  /**
+   * The last answer a visitor without an account gets (`chat/guest.ts`):
+   * the sign-up prompt is drawn under it. Set by the browser from the
+   * route's header, never stored on the server.
+   */
+  guestDone?: true;
 };
 
 export const LEARNER_ID = "me";

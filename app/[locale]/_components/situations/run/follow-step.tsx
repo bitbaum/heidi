@@ -7,7 +7,7 @@ import { fill } from "@/lib/i18n/fill";
 import { laidOutIn, presentedIn } from "@/lib/domain/practice/present";
 import type { FollowStep as Step, RunOutcome } from "@/lib/domain/situations/run";
 import { lookalikeVerdict } from "@/lib/domain/questions/standard";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import type { LessonId } from "@/lib/domain/practice/types";
 import { shownText } from "@/lib/domain/meaning/meaning";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
@@ -17,6 +17,7 @@ import { Meaning } from "../../shared/meaning";
 import { conventionText } from "./convention";
 import { hearingOf, textShown } from "@/lib/domain/situations/hearing";
 import { PlayLine, useSceneVoices } from "../line-voices";
+import { bridgeHeading } from "@/lib/variety/display";
 
 type T = Dictionary["situationRun"];
 
@@ -44,6 +45,7 @@ type T = Dictionary["situationRun"];
  * at once, and says that it is only to be read.
  */
 export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (outcome: RunOutcome, how?: { close?: boolean }) => void }) {
+  const display = useDisplay();
   const { t: practiceT } = useExerciseWords();
   // A fresh order in each sitting (`present.ts`): the question's own options…
   const [question] = useState(() => (step.question ? presentedIn(step.question) : null));
@@ -173,8 +175,8 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
           {!repeatsClaim && (
             <>
-              <p className="kicker mb-0">{t.follow.german}</p>
-              <p lang={DISPLAY.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+              <p className="kicker mb-0">{bridgeHeading(display.bridgeTag, t.follow)}</p>
+              <p lang={display.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
                 <Meaning text={step.reveal.german} />
               </p>
             </>
@@ -212,10 +214,10 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
                     <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                       {group.lines.map((line) => (
                         <li key={line.target} className="text-base leading-snug">
-                          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">
+                          <span lang={display.tag} dir={display.dir} className="text-dialect">
                             «<Marked text={line.target} word={word.word} />»
                           </span>{" "}
-                          <span lang={DISPLAY.bridgeTag} className="text-fg-secondary">
+                          <span lang={display.bridgeTag} className="text-fg-secondary">
                             — <Meaning text={line.bridge} />
                           </span>
                         </li>
@@ -248,11 +250,11 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       {which ? (
         // The German is the question here; the Zurich line is the answer and
         // stands among the options, so it is not printed above them.
-        <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
+        <p lang={display.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
           <Meaning text={step.reveal.german} />
         </p>
       ) : lineShown ? (
-        <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
+        <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-dialect`}>
           «{word ? <Marked text={step.said} word={word.word} /> : step.said}»
         </p>
       ) : (
@@ -282,7 +284,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         <>
           <div data-run-claim className="mt-6 rounded-control border border-border-subtle bg-surface-raised px-4 py-3">
             <p className="kicker mb-0">{t.follow.claim}</p>
-            <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-lg leading-snug text-fg-primary">
+            <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-lg leading-snug text-fg-primary">
               «<Meaning text={verify.meaning} />»
             </p>
           </div>
@@ -304,7 +306,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
               <li key={option}>
                 <button type="button" disabled={answered} onClick={() => setChose(index)} className={optionClass(index, chose, answer, true, close)}>
                   <OptionMark index={index} chose={chose} answer={answer} close={close} />
-                  <span lang={choice.optionsIn === "bridge" ? DISPLAY.bridgeTag : choice.optionsIn === "target" ? DISPLAY.tag : undefined}>
+                  <span lang={choice.optionsIn === "bridge" ? display.bridgeTag : choice.optionsIn === "target" ? display.tag : undefined}>
                     {choice.optionsIn === "bridge" && glossAll ? <Meaning text={option} /> : option}
                   </span>
                 </button>
@@ -400,3 +402,4 @@ function Marked({ text, word }: { text: string; word: string }) {
     </>
   );
 }
+

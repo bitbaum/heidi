@@ -1,7 +1,7 @@
 import type { Run } from "../../db/run.ts";
-import { ACTIVE_COURSE } from "../../course/registry.ts";
-import { VARIETY } from "../../variety/active.ts";
-import { GRID } from "../../dialects/grid-active.ts";
+import { ACTIVE_COURSE, type CourseId } from "../../course/registry.ts";
+import type { CourseData } from "../../course/data.ts";
+import { gridOf } from "../../dialects/grid-active.ts";
 import { cellOf, headline } from "../../dialects/grid.ts";
 import { LEXICON } from "../../lexicon/all.ts";
 import { MAX_ORIGIN, MAX_REASON, MAX_SUGGESTION, readVia, VERDICTS, type Verdict } from "./lines.ts";
@@ -61,19 +61,27 @@ export type ContentReviewInput = {
 
 const tidy = (raw: unknown, max: number): string => (typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
-/** What the reader was shown for this key, or undefined when there is no such word or form. */
-export function shownFor(kind: unknown, key: unknown): string | undefined {
+/**
+ * What a review is about is looked up in the course it was given in (A06):
+ * a word in that course's vocabulary, a question in that course's bank, a
+ * dialect form in that course's atlas, if it has one.
+ */
+export type ReviewedCourse = Pick<CourseData, "pack" | "bank">;
+
+/** What the reader was shown for this key in this course, or undefined when there is no such word or form. */
+export function shownFor(kind: unknown, key: unknown, data: ReviewedCourse): string | undefined {
   if (typeof key !== "string") return undefined;
-  if (kind === "word") return VARIETY.vocabulary?.find((w) => w.target === key)?.target;
-  if (kind === "atlas" && GRID) {
+  if (kind === "word") return data.pack.vocabulary?.find((w) => w.target === key)?.target;
+  const grid = kind === "atlas" ? gridOf(data.pack) : undefined;
+  if (grid) {
     const [map, area] = key.split(":");
-    const word = GRID.atlas.words.find((m) => m.id === map);
+    const word = grid.atlas.words.find((m) => m.id === map);
     if (!word || !area) return undefined;
-    const cell = cellOf(word, area, GRID.atlas.source);
+    const cell = cellOf(word, area, grid.atlas.source);
     return cell.kind === "forms" ? `${word.title}: ${cell.forms.map((f) => headline(f.form)).join(" / ")}` : undefined;
   }
   if (kind === "question") {
-    const item = playItem(key);
+    const item = playItem(key, data);
     return item ? questionShown(item) : undefined;
   }
   if (kind === "lexicon") {
@@ -83,16 +91,16 @@ export function shownFor(kind: unknown, key: unknown): string | undefined {
   return undefined;
 }
 
-export function readContentReview(raw: unknown): ContentReviewInput | null {
+export function readContentReview(raw: unknown, data: ReviewedCourse): ContentReviewInput | null {
   if (!raw || typeof raw !== "object") return null;
   const v = raw as Record<string, unknown>;
   if (!KINDS.includes(v.kind as string)) return null;
   const kind = v.kind as ContentKind;
   if (!(VERDICTS as readonly string[]).includes(v.verdict as string)) return null;
-  const shown = shownFor(kind, v.key);
+  const shown = shownFor(kind, v.key, data);
   if (shown === undefined) return null;
   const verdict = v.verdict as Verdict;
-  const typed = verdict === "ok" ? "" : kind === "question" ? disagreement(v.key as string, v.chose, v.suggestion) : tidy(v.suggestion, MAX_SUGGESTION);
+  const typed = verdict === "ok" ? "" : kind === "question" ? disagreement(v.key as string, v.chose, v.suggestion, data) : tidy(v.suggestion, MAX_SUGGESTION);
   const origin = tidy(v.origin, MAX_ORIGIN);
   const via = readVia(v.via);
   return { kind, key: v.key as string, verdict, ...(typed ? { suggestion: typed } : {}), ...(origin ? { origin } : {}), ...(via ? { via } : {}), shown };
@@ -103,8 +111,8 @@ export function readContentReview(raw: unknown): ContentReviewInput | null {
  * only when it is one of that question's own answers (a client cannot put
  * words in their mouth), and their reason, if they gave one.
  */
-function disagreement(key: string, chose: unknown, reason: unknown): string {
-  const item = playItem(key);
+function disagreement(key: string, chose: unknown, reason: unknown, data: ReviewedCourse): string {
+  const item = playItem(key, data);
   // A challenge may lay a question out with another set of wrong answers
   // (`withWrongs`, `practice/present.ts`): those are its answers too.
   const alternatives = item && "alternatives" in item ? ((item as { alternatives?: readonly (readonly string[])[] }).alternatives ?? []) : [];
@@ -114,7 +122,7 @@ function disagreement(key: string, chose: unknown, reason: unknown): string {
   return [picked ? `chose: ${picked}` : "", why].filter(Boolean).join(" · ").slice(0, MAX_SUGGESTION);
 }
 
-export async function saveContentReview(run: Run, reader: string, review: ContentReviewInput, now: Date, course = ACTIVE_COURSE.id): Promise<void> {
+export async function saveContentReview(run: Run, reader: string, review: ContentReviewInput, now: Date, course: CourseId): Promise<void> {
   await run(
     `insert into content_reviews (reader, course, kind, key, verdict, suggestion, origin, via, shown, updated_at)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)

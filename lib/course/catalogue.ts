@@ -48,18 +48,39 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     name: "Swiss Standard German",
     region: "German-speaking Switzerland",
     status: "building",
-    open: ["Which CEFR levels the first release covers"],
+    // A1 to B1, the fide test's range (decided 2026-12-16 with the first sixteen scenes); a native reading is what remains, and that is review, not a decision.
+    open: [],
   },
-  { id: "fr-ch", pack: "fr-CH", entry: "zero", name: "Swiss French", region: "Romandie", status: "planned", open: ["Which care employers in Romandie to ask first"] },
-  { id: "it-ch", pack: "it-CH", entry: "zero", name: "Swiss Italian", region: "Ticino and Italian-speaking Graubünden", status: "planned", open: ["Standard Italian only, or Ticinese dialect lines too"] },
+  {
+    id: "it-ch",
+    pack: "it-CH",
+    entry: "zero",
+    name: "Swiss Italian",
+    region: "Ticino and Italian-speaking Graubünden",
+    status: "building",
+    // Decided 2026-12-16: Standard Italian as used in Ticino and Italian-speaking Graubünden, the Swiss words marked, no dialect lines (`lib/variety/packs/it-ch.ts`).
+    open: ["Which CEFR levels the first release covers", "A speaker from Ticino to read the lines"],
+  },
+  {
+    id: "fr-ch",
+    pack: "fr-CH",
+    entry: "zero",
+    name: "Swiss French",
+    region: "Romandie",
+    status: "building",
+    open: ["Which care employers in Romandie to ask first", "Who from Romandie reads the lines first (no line is native-reviewed yet)"],
+  },
   {
     id: "rm",
     pack: "rm",
     entry: "zero",
     name: "Romansh",
     region: "Romansh-speaking Graubünden",
-    status: "planned",
-    open: ["Rumantsch Grischun or a regional idiom (Sursilvan, Vallader, …): residents speak an idiom, schools differ by region [to be checked with the Lia Rumantscha]"],
+    status: "building",
+    open: [
+      "Decided 2026-12-16: the first course teaches Rumantsch Grischun, the written standard the canton answers in (OLing art. 7) and the Pledari Grond records (`lib/variety/packs/rm.ts`). Open: a course per regional idiom (Sursilvan, Sutsilvan, Surmiran, Puter, Vallader), since neighbours speak one and schools teach in one",
+      "A Romansh speaker reads every line before the course is offered (none has yet)",
+    ],
   },
 ];
 

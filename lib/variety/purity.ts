@@ -49,7 +49,7 @@
 
 import { closenessOf, yardstickOf } from "../domain/vocabulary/distance.ts";
 import { checkAgainst } from "./check.ts";
-import type { VarietyPack, VarietyRule } from "./pack.ts";
+import { standardPairs, type VarietyPack, type VarietyRule } from "./pack.ts";
 
 export type ProblemKind = "standard" | "dialect" | "spelling";
 
@@ -164,7 +164,9 @@ export function standardForms(pack: VarietyPack, attested: ReadonlySet<string>):
     out.set(word, target.trim());
   };
   const glosses = (bridge: string) => bridge.split(/[,;/]/u).map((part) => part.trim());
-  for (const entry of pack.vocabulary ?? []) {
+  // A gloss bridge's meanings are another language, never a standard form of this one (`standardPairs`).
+  const pairs = standardPairs(pack);
+  for (const entry of pairs ? (pack.vocabulary ?? []) : []) {
     // A paradigm row is the same word by definition, slang or not.
     for (const form of entry.forms ?? []) pair(form.bridge, form.target);
     for (const gloss of glosses(entry.bridge)) {
@@ -174,7 +176,7 @@ export function standardForms(pack: VarietyPack, attested: ReadonlySet<string>):
       if (!entry.register || closeness === "close" || closeness === "rule") pair(gloss, entry.target);
     }
   }
-  for (const { bridge, target } of pack.correspondences) for (const gloss of glosses(bridge)) pair(gloss, target);
+  for (const { bridge, target } of pairs ? pack.correspondences : []) for (const gloss of glosses(bridge)) pair(gloss, target);
   for (const rule of pack.leaks ?? []) {
     if (typeof rule.match !== "string" || !rule.suggest || rule.match !== lower(rule.match)) continue;
     for (const ending of INFLECTIONS) pair(rule.match + ending, rule.suggest);

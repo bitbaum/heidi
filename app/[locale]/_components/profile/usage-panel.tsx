@@ -8,7 +8,8 @@ import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { href } from "@/lib/i18n/routes";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { ACTIVE_COURSE, courseOfStored } from "@/lib/course/registry";
+import { courseOfStored } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
 import { focusScope } from "@/lib/domain/practice/focus";
 import { todayCount } from "@/lib/domain/practice/memory";
 import { answersIn } from "@/lib/domain/profile/course-map";
@@ -85,7 +86,7 @@ export function UsagePanel({
         weeks: rhythm(stored, today),
         weekGoal: stored.weekGoal,
         answers: answersIn(model),
-        listened: Object.values(videos ?? {}).filter((v) => courseOfStored(v.variety) === ACTIVE_COURSE.id).length,
+        listened: Object.values(videos ?? {}).filter((v) => courseOfStored(v.variety) === currentCourse().id).length,
         spoken: takes.length,
         firstSkill,
         // A situation they chose and have not started, else the next one in the course.
@@ -97,6 +98,10 @@ export function UsagePanel({
   if (!ready || !review.ready) return <div className="min-h-48" aria-hidden="true" />;
 
   const { weeks, observation, questions } = facts;
+  // Before the first answer: five empty weeks and «nothing to say yet». The
+  // week line under the day's block already says 0 of the goal; this panel
+  // waits until it has something of its own.
+  if (observation.id === "new") return null;
   const v = view(stored, facts.today);
   const sceneTitle = (id: string) => scenes.find((scene) => scene.id === id)?.title ?? id;
 

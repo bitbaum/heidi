@@ -5,8 +5,10 @@ import { pageMetadata } from "@/lib/config/seo";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { situationKit } from "../_components/situations/situation-kit";
 import { knowledgeKit } from "../_components/knowledge/knowledge-kit";
+import { NextActionSection } from "../_components/next/next-action-section";
 import { KnowledgeView } from "../_components/knowledge/knowledge-view";
 import { LearningEvidence } from "../_components/knowledge/learning-evidence";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 
 type Props = { params: Promise<{ locale: string }> };
@@ -69,15 +71,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProgressPage({ params }: Props) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const kit = knowledgeKit(locale, { ids: true });
-  const dict = getDictionary(locale);
-  const { outlines, warmupScenes } = situationKit(locale);
+  // The request's course (A06).
+  const data = await pageCourseData();
+  const kit = knowledgeKit(locale, data, { ids: true });
+  const dict = await pageDictionary(locale);
+  const { outlines, warmupScenes, warmupLadder } = situationKit(locale, data);
 
   return (
     <Shell>
       <PageHeader title={kit.t.title} lead={kit.t.lead} />
       <div className="py-10 sm:py-14">
-        <KnowledgeView kit={kit} situations={{ outlines, warmupScenes }} />
+        {/* The one next action, the same card as on the start page and
+            /practice (L01). This page had its own «next step» from the
+            knowledge plan alone, and it named a different situation than
+            the other two pages did. */}
+        <div className="mb-12">
+          <NextActionSection locale={locale} />
+        </div>
+        <KnowledgeView kit={kit} situations={{ outlines, warmupScenes, warmupLadder }} next={false} />
       </div>
       {/* On your own, and change over time (L08, G04): what the plan above does not say. */}
       <div className="pb-10 sm:pb-14">

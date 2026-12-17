@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { DEFAULT_DIFFICULTY, stepDifficulty, targetLevel, type Difficulty } from "@/lib/domain/practice/difficulty";
-import { focusScope } from "@/lib/domain/practice/focus";
+import { focusScope, freeToChoose } from "@/lib/domain/practice/focus";
+import { learnerOf, leanOf, leanScore, type Lean, type LeanTable } from "@/lib/domain/practice/lean";
 import { inCourse, recallItems } from "@/lib/domain/practice/generate";
 import { inMode, sessionSize, type Mode } from "@/lib/domain/practice/mode";
 import { seeded } from "@/lib/domain/practice/random";
@@ -27,17 +27,30 @@ import { count } from "@/lib/browser/count";
 import { useGrade } from "../vocabulary/use-review";
 import type { useSaved } from "../vocabulary/use-saved";
 import { tailorToKnown } from "@/lib/domain/practice/known";
-import { rudeIn, withoutRude } from "@/lib/domain/practice/register";
+import { rudeIn, withoutRude, type Rude } from "@/lib/domain/practice/register";
 import { needOf } from "@/lib/domain/practice/needs";
-import { SCENES } from "@/lib/situations/display";
-import { DISPLAY } from "@/lib/variety/display";
+import type { DisplayScene } from "@/lib/situations/display";
+import type { DisplayVariety } from "@/lib/variety/display";
+import { useCourse } from "../course/course-provider";
+import { useDisplay, useScenes } from "../course/use-display";
 import { profileStore } from "../profile/profile-store";
+import { whyOfPlan, type RoundFrom, type RoundWhy } from "@/lib/domain/practice/why";
 
-/** What the pack marks rude: asked only of a learner who opted in. */
-const RUDE = rudeIn(DISPLAY.vocabulary, SCENES);
+/**
+ * What the course marks rude (asked only of a learner who opted in), and the
+ * words the sibling language itself misleads on. Once per course: the
+ * projections are one object per course (`displayFor`), so this is too.
+ */
+const MARKED = new WeakMap<DisplayVariety, { rude: Rude; traps: ReadonlySet<string> }>();
 
-/** The words the sibling language itself misleads on. */
-const SIBLING_TRAPS: ReadonlySet<string> = new Set(DISPLAY.vocabulary.filter((w) => w.mistakenFor).map((w) => w.target));
+function markedIn(display: DisplayVariety, scenes: readonly DisplayScene[]): { rude: Rude; traps: ReadonlySet<string> } {
+  let marked = MARKED.get(display);
+  if (!marked) {
+    marked = { rude: rudeIn(display.vocabulary, scenes), traps: new Set(display.vocabulary.filter((w) => w.mistakenFor).map((w) => w.target)) };
+    MARKED.set(display, marked);
+  }
+  return marked;
+}
 
 /** What the line under the question says after the level moved, and how to take it back. */
 export type LevelNotice = { text: string; undo: Difficulty };
@@ -61,6 +74,10 @@ export type SittingInput = {
   /** The level notices' words, and the three level names they mention. */
   t: Dictionary["practice"]["fresh"];
   levels: Dictionary["progressBy"]["levels"];
+  /** The scope's name, for «why this round» (`why.ts`). Absent when the sitting is everything. */
+  scopeName?: string;
+  /** The course's answers to the lean's lists (`course/lean.ts`). Absent: no lean. */
+  leanTable?: LeanTable;
 };
 
 /**
@@ -77,11 +94,14 @@ export type SittingInput = {
  * it does to the queue and the level is `sitting-run.ts`, and which questions
  * a sitting holds is `session.ts`. This holds the state and calls them.
  */
-export function useSitting({ saved, packItems, beyondItems, ladderItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels }: SittingInput) {
+export function useSitting({ saved, packItems, beyondItems, ladderItems = [], sessionKey, mode, includeSaved, cover, scope, goal = "round", order = "shuffled", t, levels, scopeName, leanTable }: SittingInput) {
   const nail = goal !== "round";
   // The grammar page's drill: a fresh sample each run, each question once (`nail.ts`).
   const mix = goal === "mix";
   const grade = useGrade();
+  const course = useCourse();
+  const display = useDisplay();
+  const scenes = useScenes();
 
   /**
    * Plan a sitting from what this browser holds NOW. Read at the call rather
@@ -97,24 +117,31 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     const record = profileStore.read();
     const known = record?.known ?? [];
     // Rude words are asked only of a learner who switched them on (`register.ts`).
-    const mine = (items: readonly PracticeItem[]) => tailorToKnown(withoutRude(items, RUDE, record?.rude === true), DISPLAY.kin, known, SIBLING_TRAPS);
+    const { rude, traps } = markedIn(display, scenes);
+    const mine = (items: readonly PracticeItem[]) => tailorToKnown(withoutRude(items, rude, record?.rude === true), display.kin, known, traps);
     return { pack: mine(packItems), beyond: mine(beyondItems) };
   };
 
   const planNow = (options: { size: number; rest?: "skip" | "fill"; without?: readonly string[]; newOnly?: boolean; difficulty: Difficulty }) => {
-    const own = includeSaved ? inCourse(ACTIVE_COURSE, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
+    const own = includeSaved ? inCourse(course, recallItems(saved.words)).filter((item) => inMode(item, mode)) : [];
     // The neighbours join only the sitting on the learner's own situations.
     const mine = sittingKey({ scope, mode }) === sittingKey({ scope: focusScope(focusStore.read()), mode });
     const pool = pools();
+    const from: RoundFrom = scope.kind === "all" ? { kind: "all" } : mine ? { kind: "focus" } : { kind: "scope", name: scopeName ?? "" };
+    // Only a round free to choose leans toward what the learner said about themselves (`lean.ts`).
+    const lean: Lean | null = leanTable && freeToChoose(scope, focusStore.read()) ? leanOf(leanTable, learnerOf(profileStore.read()), new Date()) : null;
     return {
       own,
+      from,
+      lean,
       plan: planSession({
         model: readModelView(),
         memory: readMemoryView(),
         items: [...pool.pack, ...own],
         beyond: mine && scope.kind !== "all" ? pool.beyond : [],
         // On the learner's own situations, every reason they gave gets its turn (`needs.ts`).
-        ...(mine ? { needOf: needOf(profileStore.read()?.reasons ?? [], SCENES) } : {}),
+        ...(mine ? { needOf: needOf(profileStore.read()?.reasons ?? [], scenes) } : {}),
+        ...(lean ? { lean: leanScore(lean) } : {}),
         // Empty in a scoped sitting, so the due-words-first rule has nothing
         // to promote. Passing the full list while withholding the items would
         // make the plan reserve places for questions that do not exist.
@@ -172,6 +199,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       plan: back?.plan ?? { fresh: planned.plan.fresh, beyond: planned.plan.beyond, left: planned.plan.left },
       // A sitting picked up again does not know its reviews; the line is for a new one.
       dueSeats: back ? 0 : planned.plan.due.length,
+      // «Why this round», from the plan that seated it (`why.ts`); none for a sitting picked up again.
+      why: back ? null : roundWhy(planned.plan, planned.from, planned.lean),
       difficulty: setting,
     };
   };
@@ -183,7 +212,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   function startNail(fresh: boolean, setting: Difficulty) {
     const back = fresh ? null : restore(sessionStore.read(), sessionKey, [...packItems, ...ladderItems], new Date());
     if (back?.plan.nail) {
-      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting, freshWhy: null };
+      return { session: back.session, at: back.at, outcomes: back.outcomes, plan: back.plan, dueSeats: 0, difficulty: setting, freshWhy: null, why: null };
     }
     const freshWhy: FreshReason | null = fresh ? null : restoreMiss(sessionStore.read(), sessionKey, [...packItems, ...ladderItems], new Date());
     const picked = pickNail({ items: packItems, stats: readStatsView(), memory: readMemoryView(), now: new Date(), random: seeded(Date.now()), mix });
@@ -195,7 +224,19 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
       dueSeats: 0,
       difficulty: setting,
       freshWhy,
+      // «Nail it» says its own rule instead (`nail.ts`).
+      why: null as RoundWhy | null,
     };
+  }
+
+  /**
+   * One sentence on what the round holds and why, from the plan's own lists:
+   * the items before the ladder swapped forms (`seatedWith`), which keeps
+   * every subject, so every count is the same.
+   */
+  function roundWhy(plan: { items: readonly PracticeItem[]; due: readonly string[]; fresh: readonly string[]; beyond: readonly string[] }, from: RoundFrom, lean: Lean | null): RoundWhy | null {
+    if (plan.items.length === 0) return null;
+    return whyOfPlan({ items: plan.items, due: plan.due, fresh: [...plan.fresh, ...plan.beyond], stats: readStatsView(), lean, from });
   }
 
   /** Every question this sitting could seat, by id: what the ladder swaps from. */
@@ -211,6 +252,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   const [notice, setNotice] = useState<LevelNotice | null>(null);
   /** Why the sitting left half way was not picked up (L05); gone with the next round. */
   const [freshWhy, setFreshWhy] = useState<FreshReason | null>(first.freshWhy);
+  /** What this round holds and why (`why.ts`); gone with a sitting picked up again. */
+  const [why, setWhy] = useState<RoundWhy | null>(first.why);
   /** Where the run that `nudgeAfter` reads starts: after the last change of level. */
   const nudgeFrom = useRef(firstCount(first.outcomes));
   /** Once the learner has taken a change back, the sitting stops suggesting. */
@@ -229,6 +272,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     setDifficulty(next.difficulty);
     setNotice(null);
     setFreshWhy(null);
+    setWhy(next.why);
   }
 
   /**
@@ -402,6 +446,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
     dueSeats,
     notice,
     freshWhy,
+    why,
     item,
     /** Answered earlier in this sitting, and requeued because it was missed. */
     isRepeat: Boolean(item) && answeredBefore(outcomes, item.id),

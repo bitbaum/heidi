@@ -1,28 +1,31 @@
 import type { VarietyPack } from "../pack.ts";
 import { ZURICH_GERMAN } from "./gsw-zh.ts";
 import { CONVENTION_RULES, DE_CH_WRITTEN } from "./de-ch-conventions.ts";
+import { DE_CH_VOCABULARY } from "./de-ch-vocabulary.ts";
 
 /**
  * Swiss Standard German («Schweizer Hochdeutsch») as a course of its own:
- * A09, the owner's top goal of 2026-12-15. A SCAFFOLD, status `building`.
+ * A09, the owner's top goal of 2026-12-15, status `building`.
  *
- * WHAT IT IS BUILT FROM, AND NOTHING ELSE. Every line this course has is a
- * line the Zurich course already wrote as its Standard German bridge, with
- * its source (`de-ch-content.ts`). Its spelling gate is the one the Zurich
- * course already holds over Swiss Standard German (`Bridge.rules` of the
- * Zurich pack's sibling bridge: no ß, the Swiss words). Its recognition figure
- * is the Standard German one the Zurich pack already cites. Nothing here is
- * a new claim about the language.
+ * FOR A LEARNER WITH NO GERMAN (`entry: "zero"` in the registry), who needs
+ * it for work, for the authorities and for the fide test, whose written part
+ * must be Swiss Standard German (speaking may be dialect: that is the Zurich
+ * course, which this one is paired with). English is a gloss, so the bridge
+ * declares no grammar and none of the German-bridge heuristics run
+ * (`BridgeGrammar`).
  *
- * ENTRY FROM ZERO (`entry: "zero"` in the registry). The learner has no
- * sibling: English is a gloss, so the bridge declares no grammar and none of
- * the German-bridge heuristics run (`BridgeGrammar`). Which CEFR levels the
- * first release covers is still open (`course/catalogue.ts`), so no line
- * declares a level yet.
+ * WHAT IS WRITTEN FOR IT: sixteen scenes from the fide fields, A1 to B1, with
+ * a level on every line (`situations/packs/de-ch-*.ts`); seven guided paths
+ * over them (`de-ch-guided.ts`); the words those scenes rely on, with the
+ * article of every noun and the present forms of the first verbs
+ * (`de-ch-vocabulary.ts`). Its spelling gate is the one the Zurich course
+ * already held over Swiss Standard German (no ß, the Swiss words) plus
+ * Switzerland's written conventions from the Federal Chancellery
+ * (`de-ch-conventions.ts`), and every line of the course passes them, tips
+ * included.
  *
- * NOBODY HAS REVIEWED IT AS A COURSE. The lines were written as meanings of
- * Zurich lines; read as Standard German lines to learn, a speaker has to read
- * them again (`Provenance.nativeReviewed: false` on every pack).
+ * NOBODY HAS REVIEWED IT AS A COURSE: `Provenance.nativeReviewed: false` on
+ * every situation pack, and the pages print it.
  */
 const zurichBridge = ZURICH_GERMAN.bridges.find((b) => b.relation === "sibling");
 
@@ -50,6 +53,22 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
   rules: [...(zurichBridge?.rules ?? []), ...CONVENTION_RULES],
   // How Switzerland writes: the convention questions and the writing lessons.
   writtenConventions: DE_CH_WRITTEN,
+
+  // Six persons, printed with their pronouns; «sie» is also the polite «Sie», whose forms are the same.
+  persons: ["ich", "du", "er", "wir", "ihr", "sie"],
+  subjects: { ich: "ich", du: "du", er: "er", wir: "wir", ihr: "ihr", sie: "sie" },
+  personOf: { ich: "first", du: "second", er: "third", wir: "plural", ihr: "plural", sie: "plural" },
+
+  /**
+   * Three articles, and English has no gender to map them from: so
+   * `fromBridge` is empty and every noun's article is asked (`articleItems`).
+   * For this learner, der, die or das is learned with each noun.
+   */
+  articles: { target: ["der", "die", "das"], fromBridge: {} },
+
+  vocabularyGroups: ["greetings", "function", "verbs", "everyday"],
+  vocabulary: DE_CH_VOCABULARY,
+  vocabularySources: ["duden-online"],
 
   orthography: {
     standardised: true,

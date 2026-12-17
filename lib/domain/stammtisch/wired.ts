@@ -1,9 +1,9 @@
 import { randomInt } from "node:crypto";
 import { sessionSecret } from "../../auth/secret.ts";
-import { ACTIVE_COURSE } from "../../course/registry.ts";
+import type { CourseData } from "../../course/data.ts";
+import type { CourseId } from "../../course/registry.ts";
 import { run } from "../../db/run.ts";
-import { SCENES } from "../../situations/display.ts";
-import { VARIETY } from "../../variety/active.ts";
+import type { DisplayScene } from "../../situations/display.ts";
 import { tierOf, type Tier } from "../../pay/tier.ts";
 import { reportServerError } from "../errors/report.ts";
 import { logFailure, nameOnly } from "../exchange/error-name.ts";
@@ -16,41 +16,56 @@ import { readRules } from "./store.ts";
 import type { TopicScene } from "./topics.ts";
 
 /**
- * The Stammtisch wired to this deployment: the course's situations, the
- * model chain, the database, and the rulebook the owner set. The one place
- * the routes get their `Deps` from; `service.ts` itself imports none of it.
+ * The Stammtisch wired to a course: its situations, the model chain, the
+ * database, and the rulebook the owner set for it. The one place the routes
+ * get their `Deps` from; `service.ts` itself imports none of it.
+ *
+ * IN THE REQUEST'S COURSE (A06): tables are kept per course, and a table of
+ * one course is mediated in that course's pack and drawn from its scenes.
+ * The routes hand in the request's course (`http.ts`, `routeCourse`).
  */
 
-/** The course's situations as a table needs them: their lines in the variety, and who says each. */
-export const TOPIC_SCENES: readonly TopicScene[] = SCENES.map((scene) => ({
-  id: scene.id,
-  lines: scene.phrases.map((p) => ({ text: p.target, say: p.direction === "say" })),
-}));
+/** A course's situations as a table needs them: their lines in the variety, and who says each. */
+export function topicScenesOf(scenes: readonly DisplayScene[]): readonly TopicScene[] {
+  let made = topicScenes.get(scenes);
+  if (!made) {
+    made = scenes.map((scene) => ({ id: scene.id, lines: scene.phrases.map((p) => ({ text: p.target, say: p.direction === "say" })) }));
+    topicScenes.set(scenes, made);
+  }
+  return made;
+}
+/** Each course's scenes are built once (`courseData`), so their table form is made once too. */
+const topicScenes = new WeakMap<readonly DisplayScene[], readonly TopicScene[]>();
 
-/** The situation an own topic borrows its lines from: small talk, where the build has it. */
-export const FALLBACK_SCENE = TOPIC_SCENES.some((s) => s.id === "small-talk") ? "small-talk" : (TOPIC_SCENES[0]?.id ?? "");
+/** The situation an own topic borrows its lines from: small talk, where the course has it. */
+export function fallbackSceneOf(scenes: readonly TopicScene[]): string {
+  return scenes.some((s) => s.id === "small-talk") ? "small-talk" : (scenes[0]?.id ?? "");
+}
 
 /**
- * The rulebook, read at most every few seconds: a phone at a table asks once
- * a second and a half, and the rules change when the owner presses save.
+ * Each course's rulebook, read at most every few seconds: a phone at a table
+ * asks once a second and a half, and the rules change when the owner presses
+ * save.
  */
 const RULES_TTL_MS = 5_000;
-let cached: { at: number; rules: Rulebook } | null = null;
+const cached = new Map<CourseId, { at: number; rules: Rulebook }>();
 
-export async function currentRules(now = Date.now()): Promise<Rulebook> {
-  if (cached && now - cached.at < RULES_TTL_MS) return cached.rules;
+export async function currentRules(course: CourseId, now = Date.now()): Promise<Rulebook> {
+  const known = cached.get(course);
+  if (known && now - known.at < RULES_TTL_MS) return known.rules;
   try {
-    cached = { at: now, rules: parseRulebook(await readRules(run, ACTIVE_COURSE.id)) };
-    return cached.rules;
+    const rules = parseRulebook(await readRules(run, course));
+    cached.set(course, { at: now, rules });
+    return rules;
   } catch {
     // The rules could not be read: the last ones known, or the defaults. Never no rules.
-    return cached?.rules ?? DEFAULT_RULEBOOK;
+    return known?.rules ?? DEFAULT_RULEBOOK;
   }
 }
 
 /** After a save, so the next request reads what was saved. */
-export function forgetRules(): void {
-  cached = null;
+export function forgetRules(course: CourseId): void {
+  cached.delete(course);
 }
 
 /** A failed model call at a table: the error's NAME only, to the console and the sink (`exchange/error-name.ts`): a vendor error can echo the line. */
@@ -76,26 +91,31 @@ export function tableChain(tier: Tier, env: Record<string, string | undefined> =
   return { ...routed, chain: tier === "free" ? chain.filter((link) => !link.provider.paid) : chain };
 }
 
-export function depsFor(tier: Tier, signal?: AbortSignal, actorId?: string): Deps {
+/** What a table needs of its course: the course's id, its pack, its scenes. */
+export type TableCourse = Pick<CourseData, "course" | "pack" | "scenes">;
+
+export function depsFor(tier: Tier, data: TableCourse, signal?: AbortSignal, actorId?: string): Deps {
   const chain = tableChain(tier);
   // The plan's franc meter (`spend/gate.ts`): a call on a billed link is held first; at a spent meter the same
   // call runs on the free table chain. Free, and a tier whose chain bills nothing, are not counted.
   const onTier = <T>(work: (links: typeof chain) => Promise<T>) =>
     metered({ actorId, tier }, "table", (served) => work(served === tier ? chain : tableChain("free")), { chain: chain.chain }).then((ran) => ran.result);
+  const scenes = topicScenesOf(data.scenes);
+  const pack = data.pack;
   return {
     run,
-    course: ACTIVE_COURSE.id,
-    pack: VARIETY,
-    scenes: TOPIC_SCENES,
-    fallbackScene: FALLBACK_SCENE,
+    course: data.course.id,
+    pack,
+    scenes,
+    fallbackScene: fallbackSceneOf(scenes),
     secret: sessionSecret(),
-    mediate: (text, ask) => onTier((links) => mediate(text, ask, { pack: VARIETY, chain: links, health: llmHealth, signal, onError: tableOnError("mediate") })),
-    heidi: (topic, lines) => onTier((links) => heidiLine(topic, lines, { pack: VARIETY, chain: links, health: llmHealth, signal, onError: tableOnError("heidi") })),
+    mediate: (text, ask) => onTier((links) => mediate(text, ask, { pack, chain: links, health: llmHealth, signal, onError: tableOnError("mediate") })),
+    heidi: (topic, lines) => onTier((links) => heidiLine(topic, lines, { pack, chain: links, health: llmHealth, signal, onError: tableOnError("heidi") })),
     paid: async () => tier !== "free",
     seed: () => randomInt(0, 2 ** 31 - 1),
   };
 }
 
-export async function depsOf(actorId: string, signal?: AbortSignal): Promise<Deps> {
-  return depsFor(await tierOf(actorId), signal, actorId);
+export async function depsOf(actorId: string, data: TableCourse, signal?: AbortSignal): Promise<Deps> {
+  return depsFor(await tierOf(actorId), data, signal, actorId);
 }

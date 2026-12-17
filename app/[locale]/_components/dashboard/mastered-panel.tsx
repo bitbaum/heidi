@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { masteredCount, masteredIn } from "@/lib/domain/practice/mastered";
 import { useModelView } from "../sync/sync-stores";
 import { SessionLink } from "../session/links";
@@ -53,6 +53,7 @@ export function MasteredPanel({
   vocabularyT: Dictionary["vocabulary"];
   locale: Locale;
 }) {
+  const display = useDisplay();
   const model = useModelView();
   const mastered = masteredIn(model);
   const total = masteredCount(mastered);
@@ -98,7 +99,7 @@ export function MasteredPanel({
           <Group title={t.masteredWords}>
             {mastered.words.map((word) => (
               <li key={word}>
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="inline-flex min-h-11 items-center wrap-anywhere text-sm text-dialect">
+                <span lang={display.tag} dir={display.dir} className="inline-flex min-h-11 items-center wrap-anywhere text-sm text-dialect">
                   {word}
                 </span>
               </li>

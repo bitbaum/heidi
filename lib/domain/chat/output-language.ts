@@ -14,7 +14,7 @@
  * «French» alone in a sentence about a French colleague is not a request.
  */
 import { readLanguage } from "./reply-language.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope } from "../../variety/scope.ts";
 import { LOCALE_TAGS, type Locale } from "../../i18n/locales.ts";
 import { ENGLISH_NAMES as ENGLISH, REQUEST_NAMES as NAMES } from "../../i18n/dictionaries/language-names.ts";
 
@@ -54,8 +54,8 @@ export function languageName(code: string, inLocale: Locale): string {
   }
 }
 
-const TAUGHT = VARIETY.tag.split("-")[0]!;
-const BRIDGE = (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0])?.tag.split("-")[0] ?? "";
+const TAUGHT = () => packInScope().tag.split("-")[0]!;
+const BRIDGE = () => (packInScope().bridges.find((b) => b.relation === "sibling") ?? packInScope().bridges[0])?.tag.split("-")[0] ?? "";
 
 /**
  * The language `text` was plainly written in, when that is not `expected`:
@@ -69,7 +69,7 @@ const BRIDGE = (VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY
 export function drift(text: string, expected: string): string | null {
   const read = readLanguage(text).code;
   if (!read || read === expected) return null;
-  const family = new Set([TAUGHT, BRIDGE]);
+  const family = new Set([TAUGHT(), BRIDGE()]);
   if (family.has(read) && family.has(expected)) return null;
   return read;
 }

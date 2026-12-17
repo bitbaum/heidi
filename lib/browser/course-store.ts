@@ -8,7 +8,8 @@
  * as the default course's without being rewritten.
  */
 
-import { ACTIVE_COURSE, DEFAULT_COURSE, type Course } from "../course/registry.ts";
+import { DEFAULT_COURSE, type Course } from "../course/registry.ts";
+import { currentCourse } from "../course/current.ts";
 import {
   COURSE_STORES,
   readStored,
@@ -38,7 +39,7 @@ function safe<T>(read: () => T, otherwise: T): T {
 export function createCourseStore<T>(
   name: CourseStoreName,
   decode: Decode<T>,
-  course: Course = ACTIVE_COURSE,
+  course: Course = currentCourse(),
   storage: () => KeyValue = browserStorage,
 ): BrowserStore<T> {
   const { key, legacy }: { key: string; legacy?: string } = COURSE_STORES[name];

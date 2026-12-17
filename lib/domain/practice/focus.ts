@@ -49,3 +49,15 @@ export function focusScope(focus: Focus | null): Scope {
 export function pageOrFocus(page: Scope, focus: Focus | null): Scope {
   return page.kind === "all" ? focusScope(focus) : page;
 }
+
+/**
+ * Whether a sitting on `scope` is free to choose its questions: everything,
+ * or the learner's own situations. A page's scene or topic is not: it
+ * promised that page. Only a free sitting leans toward the learner's
+ * interests and goal (`lean.ts`), and only its «why» line names them.
+ */
+export function freeToChoose(scope: Scope, focus: Focus | null): boolean {
+  if (scope.kind === "all") return true;
+  const own = focusScope(focus);
+  return own.kind !== "all" && own.kind === scope.kind && own.id === scope.id;
+}

@@ -18,6 +18,9 @@ import { focusStore } from "@/lib/browser/focus-store";
 import { sessionStore } from "@/lib/browser/practice-stores";
 import { useMemoryView } from "../sync/sync-stores";
 import { SCENE_ACTION } from "../shared/scene";
+import { startWhy } from "../practice/start-why";
+import { useLean } from "../practice/use-lean";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 
 /** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
 function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
@@ -41,9 +44,6 @@ function resumeAt(ids: readonly string[], at: number): { n: string; total: strin
  * and one line under the button says which of the two it is, so nobody has to
  * choose anything to start and nobody is surprised by what they get.
  */
-const QUIET_START =
-  "flex min-h-12 w-full items-center justify-between gap-4 rounded-control border border-border-strong px-6 py-3 text-base font-semibold leading-tight text-fg-primary hover:bg-surface-page sm:inline-flex sm:w-auto sm:min-w-72";
-
 export function StartCard({
   scope,
   mode,
@@ -52,10 +52,8 @@ export function StartCard({
   sessionT,
   locale,
   ids,
-  quiet = false,
+  lean: leanTable,
 }: {
-  /** Under the one next action (L01, the unscoped page): outlined, not a second filled button. */
-  quiet?: boolean;
   /** What the URL asks for. `all` means "whatever this learner practises". */
   scope: Scope;
   mode: Mode;
@@ -65,11 +63,14 @@ export function StartCard({
   locale: Locale;
   /** The questions the URL's own sitting draws from, for the due count. Absent: all of them. */
   ids?: readonly string[];
+  /** What a free round leans toward in this course (`course/lean.ts`), for the why-line. */
+  lean?: LeanTable;
 }) {
   const ready = useStorageReady();
   const saved = useBrowserStore(sessionStore);
   const focus = useBrowserStore(focusStore);
   const memory = useMemoryView();
+  const lean = useLean(leanTable);
   const [now] = useState(Date.now);
   // The test has its own button, and never resumes.
   const test = flow === "test";
@@ -94,7 +95,7 @@ export function StartCard({
     <div className="max-w-measure">
       <Link
         href={sessionPath(locale, { scope: start.scope, mode, flow })}
-        className={quiet ? QUIET_START : SCENE_ACTION}
+        className={SCENE_ACTION}
       >
         {label}
         <span aria-hidden="true">→</span>
@@ -103,8 +104,8 @@ export function StartCard({
           record is read, and its room is kept, so the line neither says
           "everything" to somebody who has chosen nor moves the page. */}
       {start.from !== "url" && (
-        <p className="mb-0 mt-3 min-h-5 text-sm text-fg-secondary">
-          {ready ? (start.from === "focus" ? t.startFocus : t.startAll) : ""}
+        <p className="mb-0 mt-3 min-h-5 text-sm text-fg-secondary" data-round-why>
+          {ready ? startWhy(t.roundWhy, locale, start.scope, focus, lean) : ""}
         </p>
       )}
       {/* Why the first questions are ones already seen: they are due. */}

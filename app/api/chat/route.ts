@@ -8,10 +8,25 @@ import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "../../../lib/domain/chat
 import { readByok, redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer, readAnswerTask } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
-import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../lib/domain/limits.ts";
+import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, guestPerAddress, signedIn, tooMany } from "../../../lib/domain/limits.ts";
+import {
+  countingTokens,
+  guestLimitReached,
+  memoryGuestStore,
+  postgresGuestStore,
+  takeGuestTurn,
+  withGuest,
+  type GuestStore,
+  type GuestTurn,
+} from "../../../lib/domain/chat/guest.ts";
+import { dbConfigured } from "../../../lib/db/index.ts";
+import { run } from "../../../lib/db/run.ts";
 import { callerPassHolder } from "../../../lib/pay/service.ts";
 import { metered, type Who } from "../../../lib/domain/spend/gate.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
+import { routeCourse } from "../../../lib/course/route.ts";
+import { packOf } from "../../../lib/variety/active.ts";
+import { withRequestPack } from "../../../lib/variety/request-pack.ts";
 
 // Relative `.ts` imports, not the `@/*` alias: node's test runner exercises
 // this handler directly, and the alias only resolves inside Next's build. Same
@@ -24,6 +39,30 @@ export const dynamic = "force-dynamic";
 const MAX_INPUT = 2000;
 /** Enough context for a follow-up; beyond this the oldest turns stop earning their tokens. */
 const MAX_HISTORY = 20;
+
+/** Guests are counted in Postgres; without a database, in this process until it restarts. */
+const guestMemory = memoryGuestStore();
+function guestStore(): GuestStore {
+  return dbConfigured() ? postgresGuestStore(run) : guestMemory;
+}
+
+/**
+ * A guest's turn, counted: its tokens are added when it brings an answer,
+ * and the turn is given back when it does not (a failed turn must not use up
+ * one of a guest's two answers). Anybody else's turn just runs.
+ */
+async function asGuest<T extends { result: { status: string } }>(turn: GuestTurn, store: GuestStore, work: () => Promise<T>): Promise<T> {
+  if (turn.kind !== "taken") return work();
+  let answered = false;
+  try {
+    const { result, tokens } = await countingTokens(work);
+    answered = result.result.status === "answered";
+    if (answered) await store.spend(turn.id, tokens).catch(() => undefined);
+    return result;
+  } finally {
+    if (!answered) await store.refund(turn.id).catch(() => undefined);
+  }
+}
 
 function bad(error: string, status: number, operator = false) {
   return Response.json({ error, operator }, { status });
@@ -56,7 +95,16 @@ export function sanitise(raw: unknown): ChatMessage[] {
     .filter((m): m is ChatMessage => m !== null);
 }
 
+/**
+ * The turn runs in the request's course (A06): its pack is the one every
+ * `packInScope()` below reads, across the model's awaits (`request-pack.ts`).
+ * With `HEIDI_MULTI_COURSE` off that is the deployment's own, as before.
+ */
 export async function POST(request: Request) {
+  return withRequestPack(packOf(routeCourse(request)), () => answerTurn(request));
+}
+
+async function answerTurn(request: Request) {
   // Before the body is even read: each call spends from a free-tier budget
   // shared with every other visitor, so the ceiling protects them, not us.
   // A pass triples the allowance, and its holder's turn tries the pass model
@@ -101,6 +149,23 @@ export async function POST(request: Request) {
   const ownKey = readByok(byok).ok;
   const spent = await allowToday(request, { tier, ownKey });
   if (spent) return dailyLimitReached(spent);
+
+  /*
+    THE GUEST TEASER (`lib/domain/chat/guest.ts`): without an account, two
+    answers, then the chat asks for a free account. Taken here, after every
+    check that could refuse the turn for another reason, so a refused turn
+    never uses one up. A brought key spends nothing of ours and is not a
+    guest turn.
+  */
+  const guests = guestStore();
+  const account = holder?.actorId ?? (await signedIn(request).catch(() => null));
+  const guest = await takeGuestTurn(request, guests, { signedIn: Boolean(account), ownKey });
+  if (guest.kind === "full") return guestLimitReached();
+  if (guest.kind === "taken" && !(await allow(guestPerAddress, request, "chat-guest")).allowed) {
+    await guests.refund(guest.id).catch(() => undefined);
+    return guestLimitReached();
+  }
+  const secure = new URL(request.url).protocol === "https:";
 
   /**
    * Pictures are VALIDATED here and routed downstream. They are no longer
@@ -180,9 +245,9 @@ export async function POST(request: Request) {
    * dying mid-sentence, which is the failure this is most likely to hit.
    */
   if (stream === true) {
-    return sseResponse<StreamEvent>(
+    return withGuest(sseResponse<StreamEvent>(
       async (emit) => {
-        const { result, meter } = await metered(who, "chat", (served, own) =>
+        const { result, meter } = await asGuest(guest, guests, () => metered(who, "chat", (served, own) =>
           respondInThread({
             ...turn,
             pass: served,
@@ -195,7 +260,7 @@ export async function POST(request: Request) {
               if (soFar) emit({ type: "text", text: soFar });
             },
           }),
-        );
+        ));
 
         if (result.status === "unconfigured") emit({ type: "error", kind: "unconfigured" });
         else if (result.status === "blind") emit({ type: "error", kind: "blind" });
@@ -216,11 +281,11 @@ export async function POST(request: Request) {
           return { type: "error", kind: "failed" };
         },
       },
-    );
+    ), guest, secure);
   }
 
   try {
-    const { result, meter } = await metered(who, "chat", (served, own) => respondInThread({ ...turn, pass: served, byok: own }));
+    const { result, meter } = await asGuest(guest, guests, () => metered(who, "chat", (served, own) => respondInThread({ ...turn, pass: served, byok: own })));
 
     if (result.status === "unconfigured") {
       // The honest answer, not a crash and not a fake one. The deterministic
@@ -251,7 +316,7 @@ export async function POST(request: Request) {
       return Response.json({ skipped: true, reason: result.reason });
     }
 
-    return Response.json(meter ? { ...result.answer, meter } : result.answer);
+    return withGuest(Response.json(meter ? { ...result.answer, meter } : result.answer), guest, secure);
   } catch (error) {
     if (request.signal.aborted) return bad("Cancelled.", 499);
     // redact(): a vendor error can echo the request, and the request carried

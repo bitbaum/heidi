@@ -3,7 +3,6 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
 import { href, navGroups, WELCOME, type NavGroup, type Route } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
 import { FeedbackLink } from "./feedback-link";
 import { LanguageLink } from "./language-link";
 
@@ -34,7 +33,8 @@ const HEADING = "font-mono text-caption uppercase tracking-caps text-fg-muted";
  *
  * A server component: nothing here reacts to anything.
  */
-export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+/** `endonym`: the request's course's own name for itself (`DisplayVariety.endonym`), handed down by the layout. */
+export function SiteFooter({ locale, dict, endonym }: { locale: Locale; dict: Dictionary; endonym: string }) {
   const year = new Date().getFullYear();
   const groups = navGroups();
   const of = (group: NavGroup) => groups.find((g) => g.group === group)?.routes ?? [];
@@ -51,7 +51,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             </Link>
             <p className="mb-0 max-w-[36ch] text-sm leading-relaxed text-fg-secondary">{dict.footer.tagline}</p>
             <p className="mb-0 mt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">
-              {DISPLAY.endonym} · {dict.footer.place}
+              {endonym} · {dict.footer.place}
             </p>
           </div>
           <div className="flex min-w-0 flex-col gap-8 lg:contents">

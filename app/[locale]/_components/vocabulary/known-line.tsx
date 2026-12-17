@@ -4,7 +4,8 @@ import { useBrowserStore } from "@/lib/browser/store";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { knowing, type Knowing } from "@/lib/domain/vocabulary/distance";
-import { DISPLAY } from "@/lib/variety/display";
+import type { DisplayVariety } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { profileStore } from "../profile/profile-store";
 
 /** The languages the learner said they know besides the course's own; empty until they say. */
@@ -15,8 +16,8 @@ export function useKnownLanguages(): readonly string[] {
 const NONE: readonly string[] = [];
 
 /** What the learner's known languages say about one word of the vocabulary. */
-export function knownAbout(target: string, known: readonly string[]): Pick<Knowing, "like" | "unlike"> {
-  const { like, unlike } = knowing(undefined, DISPLAY.kin[target], known);
+export function knownAbout(target: string, known: readonly string[], kin: DisplayVariety["kin"]): Pick<Knowing, "like" | "unlike"> {
+  const { like, unlike } = knowing(undefined, kin[target], known);
   return { ...(like ? { like } : {}), ...(unlike ? { unlike } : {}) };
 }
 
@@ -29,7 +30,8 @@ export function knownAbout(target: string, known: readonly string[]): Pick<Knowi
  */
 export function KnownLine({ target, t, className, as: Tag = "p" }: { target: string; t: Dictionary["vocabulary"]["known"]; className?: string; as?: "p" | "span" }) {
   const known = useKnownLanguages();
-  const { like, unlike } = knownAbout(target, known);
+  const { kin } = useDisplay();
+  const { like, unlike } = knownAbout(target, known, kin);
   if (!like && !unlike) return null;
   const names: Readonly<Record<string, string>> = t.names;
   const line = (template: string, lead: { language: string; word: string }) => fill(template, { word: lead.word, language: names[lead.language] ?? lead.language });

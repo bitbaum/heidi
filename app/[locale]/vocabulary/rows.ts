@@ -1,9 +1,8 @@
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
+import type { CourseData } from "@/lib/course/data";
 import { href } from "@/lib/i18n/routes";
 import { linesSayingWord } from "@/lib/situations/display";
-import { PACK_ITEMS } from "@/lib/domain/practice/published";
 import { rankWords } from "@/lib/domain/vocabulary/rank";
 import { exampleLineOf } from "@/lib/domain/vocabulary/example";
 import type { SceneLink, VocabRow } from "../_components/vocabulary/vocabulary-browser";
@@ -12,14 +11,15 @@ import type { SceneLink, VocabRow } from "../_components/vocabulary/vocabulary-b
  * Every word of the course as the list and the word pages show it, ranked.
  * Server only: the joins need the situation packs and the practice pool.
  */
-export function vocabRows(locale: Locale, dict: Dictionary): VocabRow[] {
+export function vocabRows(locale: Locale, dict: Dictionary, data: CourseData): VocabRow[] {
+  const { display: DISPLAY } = data;
   /**
    * The joins, resolved HERE rather than in the browser: they need the
    * situation packs and the practice pool, and shipping either to the client
    * to print a sentence and a count per word would send the whole corpus.
    */
-  const lines = new Map(DISPLAY.vocabulary.map((word) => [word.target, linesSayingWord(word.target)]));
-  const practisable = new Set(PACK_ITEMS.flatMap((item) => (item.source.kind === "word" ? [item.source.word] : [])));
+  const lines = new Map(DISPLAY.vocabulary.map((word) => [word.target, linesSayingWord(word.target, data.scenes)]));
+  const practisable = new Set(data.bank.items.flatMap((item) => (item.source.kind === "word" ? [item.source.word] : [])));
   const sceneTitle = (id: string) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title;
 
   const ranked = rankWords(DISPLAY.vocabulary, {

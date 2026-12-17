@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/config/seo";
 import { activeGuided } from "@/lib/variety/guided";
 import { sceneWordsFor } from "@/lib/domain/prepare/scenes";
-import { SCENES } from "@/lib/situations/display";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { PreparePanel } from "../_components/prepare/prepare-panel";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const t = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE).prepare;
+  const t = (await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE)).prepare;
   // Personal, like `/progress`: what someone prepares is theirs, not a page to find.
   return pageMetadata(raw, "prepare", { title: t.title, description: t.lead, noindex: true });
 }
@@ -23,9 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * each scene's words, titles, and which scenes have a role-play.
  */
 export default async function PreparePage({ params }: { params: Promise<{ locale: string }> }) {
+  const course = await pageCourseData();
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const guided = activeGuided();
   const scenes = dict.situations.scenes as Readonly<Record<string, { title?: string }>>;
   return (
@@ -38,7 +38,7 @@ export default async function PreparePage({ params }: { params: Promise<{ locale
           kinds={dict.placement.goal.options}
           micT={dict.chat}
           scenes={sceneWordsFor(locale)}
-          titles={Object.fromEntries(SCENES.map((s) => [s.id, scenes[s.id]?.title ?? s.id]))}
+          titles={Object.fromEntries(course.scenes.map((s) => [s.id, scenes[s.id]?.title ?? s.id]))}
           paths={guided.paths}
           rolePlays={Object.keys(guided.rolePlays)}
         />

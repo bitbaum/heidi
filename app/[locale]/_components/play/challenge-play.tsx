@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useBrowserStore, useClientValue } from "@/lib/browser/store";
 import { playStore } from "@/lib/browser/play-store";
 import { withNickname, withSeen } from "@/lib/domain/play/device";
@@ -25,9 +25,10 @@ import { Board } from "./board";
 import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { clock, refusal, send } from "./api";
 import { makeChallenge } from "./made";
+import { SoloStart } from "./solo-start";
 import { Disagree } from "./disagree";
 import { SessionLink } from "../session/links";
-import { subjectsScope } from "@/lib/domain/practice/scope";
+import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
 import { subjectOf } from "@/lib/domain/practice/subject";
 import { parseSubjectScope } from "@/lib/domain/play/scope-of";
 
@@ -61,6 +62,12 @@ export function ChallengePlay(props: {
   lt: Dictionary["learning"]["play"];
   /** The challenge's subject key (`all`, `area:care`, `scene:apero`), for «practise on your own» and «Challenge back». */
   subjectKey?: string;
+  /**
+   * «Practise on your own» for this subject, resolved on the server in the
+   * request's course (`scopeOf`): a topic's scenes are the course's fact, so
+   * the browser cannot read them from the key and fell back to everything.
+   */
+  ownScope?: Scope;
   /** To read or to listen first: «Challenge back» makes the same kind. */
   format?: ChallengeFormat;
   micT: Dictionary["chat"];
@@ -70,6 +77,12 @@ export function ChallengePlay(props: {
   cues?: readonly (HeardCue | null)[];
   listenT?: Dictionary["learning"]["listen"];
   voiceT?: Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
+  /**
+   * A solo round from «Play now» (`?solo=1`, `solo-start.tsx`): no name asked,
+   * the first question at once, played privately; at the end, the same link
+   * to send on and another round, instead of «Challenge back».
+   */
+  solo?: boolean;
 }) {
   return (
     <ExerciseWordsProvider {...props.words}>
@@ -78,7 +91,8 @@ export function ChallengePlay(props: {
   );
 }
 
-function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, format = "read", micT, locale, signedInAs, cues, listenT, voiceT }: Parameters<typeof ChallengePlay>[0]) {
+function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, ownScope, format = "read", micT, locale, signedInAs, cues, listenT, voiceT, solo = false }: Parameters<typeof ChallengePlay>[0]) {
+  const display = useDisplay();
   // On the board only by choice (G03): private play is marked and shows no rank.
   const device = useBrowserStore(playStore);
   // EXCEPT THE MAKER, ticked by default (owner, 2026-12-16): the challenge is
@@ -86,12 +100,14 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   // box they can untick: their own choice, once made, wins.
   const maker = Boolean(device?.made?.[id]);
   const [choice, setRanked] = useState<boolean | null>(null);
-  const ranked = choice ?? maker;
+  // A solo round is private: nobody was asked to compare, and no name was given.
+  const ranked = solo ? false : (choice ?? maker);
   const [typed, setTyped] = useState<string | null>(null);
   const nickname = typed ?? device?.nickname ?? "";
-  const [stage, setStage] = useState<Stage>({ kind: "intro" });
+  const [stage, setStage] = useState<Stage>(solo ? { kind: "play", at: 0 } : { kind: "intro" });
   const picks = useRef<number[]>([]);
-  const startedAt = useRef(0);
+  const [openedAt] = useState(() => (solo ? Date.now() : 0));
+  const startedAt = useRef(openedAt);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const origin = useClientValue(readOrigin, "");
@@ -120,7 +136,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
     setError(null);
     const made = playStore.read()?.made?.[id];
     const sent = await send<{ result: ChallengeResult; board: ChallengeBoard; rival?: Rival | null }>(`/api/play/challenges/${id}`, {
-      nickname: signedInAs ?? cleanNickname(nickname),
+      nickname: signedInAs ?? (cleanNickname(nickname) || (solo ? t.front.soloName : "")),
       picks: picks.current,
       ms: Date.now() - startedAt.current,
       ranked,
@@ -213,7 +229,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   // «Keep practising on your own»: a sitting on exactly what was missed (G02),
   // else on the challenge's own subject.
   const missed = [...new Set(result.items.filter((_, i) => !result.answers[i]).map((item) => subjectOf(item)))];
-  const own = missed.length > 0 ? subjectsScope(missed) : parseSubjectScope(subjectKey);
+  const own = missed.length > 0 ? subjectsScope(missed) : (ownScope ?? parseSubjectScope(subjectKey));
   return (
     <div className="flex min-w-0 flex-col gap-8" data-challenge-done>
       <div>
@@ -228,16 +244,29 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
         {!result.ranked && <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-private>{lt.private}</p>}
       </div>
 
-      {subjectKey && <ChallengeBack t={t} subjectKey={subjectKey} subject={subject} format={format} locale={locale} origin={origin} />}
+      {solo ? (
+        <section aria-labelledby="challenge-solo" className="flex min-w-0 flex-col gap-3" data-challenge-solo>
+          <h2 id="challenge-solo" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
+            {t.front.soloShareTitle}
+          </h2>
+          <p className="mb-0 max-w-measure text-base text-fg-secondary">{t.front.soloShareLead}</p>
+          <ShareLink url={link} title={fill(t.challengeShareText, { subject })} t={t} />
+          <SoloStart t={t} locale={locale} subject={subjectKey ?? "all"} label={t.front.soloAgain} />
+        </section>
+      ) : (
+        subjectKey && <ChallengeBack t={t} subjectKey={subjectKey} subject={subject} format={format} locale={locale} origin={origin} />
+      )}
 
-      <BoardSection t={t} lt={lt} board={board} id={id} />
+      {!solo && <BoardSection t={t} lt={lt} board={board} id={id} />}
 
-      <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
-        <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
-          {t.challengeAgain}
-        </h2>
-        <ShareLink url={link} title={fill(t.challengeShareText, { subject })} t={t} />
-      </section>
+      {!solo && (
+        <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
+          <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
+            {t.challengeAgain}
+          </h2>
+          <ShareLink url={link} title={fill(t.challengeShareText, { subject })} t={t} />
+        </section>
+      )}
 
       <section aria-labelledby="challenge-answers" className="flex min-w-0 flex-col gap-3">
         <h2 id="challenge-answers" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
@@ -251,7 +280,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
             const mine = chosen[i] ?? -1;
             return (
               <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere text-base text-fg-primary">
+                <span lang={display.tag} className="wrap-anywhere text-base text-fg-primary">
                   <span aria-hidden="true" className={right ? "text-correct" : "text-incorrect-ink"}>
                     {right ? "✓ " : "✕ "}
                   </span>

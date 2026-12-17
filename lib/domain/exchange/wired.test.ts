@@ -2,6 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { allowedLink, assistDeps, groqLink, groqOnlyChain, safeFreeChain } from "./wired.ts";
+import { VARIETY } from "../../variety/active.ts";
 
 /**
  * FREE AND NO AUTO-ROUTER on either model path of the exchange (the writing
@@ -99,7 +100,7 @@ describe("the exchange's three model calls ask Groq and nobody else", () => {
 
   test("fix and suggest (`assistDeps`, one chain for both modes) and the tone rewrite (`toneRewriter`) are handed that chain", () => {
     for (const env of ENVS) {
-      const handed = assistDeps(undefined, env).chain.chain;
+      const handed = assistDeps(VARIETY, undefined, env).chain.chain;
       assert.ok(handed.length > 0);
       groqOnly(handed, "assistDeps");
       assert.deepEqual(handed.map((l) => l.model), groqOnlyChain(env).chain.map((l) => l.model));
@@ -116,7 +117,7 @@ describe("the exchange's three model calls ask Groq and nobody else", () => {
   test("no Groq key: an empty chain for all three, never somebody else's", () => {
     const env = { OPENROUTER_API_KEY: "test-not-a-key", HEIDI_TONE_REWRITE_ENABLED: "1" };
     assert.deepEqual(groqOnlyChain(env).chain, []);
-    assert.deepEqual(assistDeps(undefined, env).chain.chain, []);
+    assert.deepEqual(assistDeps(VARIETY, undefined, env).chain.chain, []);
   });
 
   test("what counts as Groq: the provider AND the address, so a renamed provider or a redirected address is out", () => {

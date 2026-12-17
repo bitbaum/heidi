@@ -11,8 +11,9 @@ import { BRIDGE_LEVELS } from "@/lib/domain/meaning/meaning";
 import { focusOf } from "@/lib/domain/practice/focus";
 import { BACK_PARAM } from "@/lib/domain/practice/sitting";
 import { IMMEDIATE_GOALS, PRODUCTION } from "@/lib/domain/paths/placement";
-import { HEARS, NAME_MAX, withChat, withDialect, withExplain, withHears, withImmediate, withKnown, withMeet, withName, withProduce, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
-import { REASONS, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
+import { GOAL_KINDS, LABEL_MAX, ROLES, dayOf, isDay, type GoalKind } from "@/lib/domain/profile/goal";
+import { HEARS, NAME_MAX, withChat, withGoal, withRole, withDialect, withExplain, withHears, withImmediate, withKnown, withMeet, withName, withProduce, withReasons, withRude, withSide, type Profile, type StepId } from "@/lib/domain/profile/profile";
+import { reasonsServed, scenesFor, situationsAfter, type Reason } from "@/lib/domain/profile/reasons";
 import { focusStore } from "@/lib/browser/focus-store";
 import { LanguageLink } from "../shell/language-link";
 import { SituationTiles, type SituationDomain } from "../situations/my-situations";
@@ -136,7 +137,8 @@ export function ProfileQuestion({
         <div>
           {head(t.reason.question, t.reason.help)}
           <div role="group" aria-label={t.reason.question} className="mt-5 grid grid-cols-safe gap-2">
-            {REASONS.map((reason) => (
+            {/* Only the reasons this course's situations serve (`reasonsServed`). */}
+            {reasonsServed(kit.domains.flatMap((d) => d.scenes)).map((reason) => (
               <button key={reason} type="button" aria-pressed={profile.reasons.includes(reason)} onClick={() => toggleReason(reason, kit)} className={TILE}>
                 <span className={TITLE}>{t.reason.options[reason].title}</span>
                 <span className="text-sm text-fg-secondary">{t.reason.options[reason].hint}</span>
@@ -416,6 +418,10 @@ export function ProfileQuestion({
           )}
         </div>
       );
+    case "target":
+      return <TargetQuestion kit={kit} profile={profile} head={head} onAnswered={onAnswered} />;
+    case "role":
+      return <RoleQuestion kit={kit} profile={profile} head={head} onAnswered={onAnswered} />;
     case "difficulty":
       return <DifficultyControl t={kit.freshT} levels={kit.levels} onChange={onAnswered} />;
     case "language":
@@ -598,6 +604,161 @@ function AboutQuestion({ kit, profile, head }: { kit: ProfileKit; profile: Profi
         </span>
         <span className="text-sm text-fg-secondary">{profile.meet ? t.about.meetOn : t.about.meetHelp}</span>
       </button>
+    </div>
+  );
+}
+
+/**
+ * A goal with a date (`profile/goal.ts`): what kind, which day, and, if they
+ * like, a few words of their own («fide im März»). Saved with one button, so
+ * a half-typed date is never stored; removed with another.
+ */
+function TargetQuestion({
+  kit,
+  profile,
+  head,
+  onAnswered,
+}: {
+  kit: ProfileKit;
+  profile: Profile;
+  head: (question: string, help?: string) => React.ReactNode;
+  onAnswered?: () => void;
+}) {
+  const t = kit.t.target;
+  const [kind, setKind] = useState<GoalKind>(profile.goal?.kind ?? "exam");
+  const [date, setDate] = useState(profile.goal?.date ?? "");
+  const [label, setLabel] = useState(profile.goal?.label ?? "");
+  const [today] = useState(() => dayOf(new Date()));
+  const valid = isDay(date) && date >= today;
+  return (
+    <div>
+      {head(t.question, t.help)}
+      <div role="group" aria-label={t.question} className="mt-5 grid grid-cols-safe gap-2">
+        {GOAL_KINDS.map((k) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={TILE}>
+            <span className={TITLE}>{t.kinds[k]}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-5 grid max-w-md gap-4">
+        <label className="grid gap-1 text-sm font-medium text-fg-secondary">
+          {t.date}
+          <input
+            type="date"
+            value={date}
+            min={today}
+            onChange={(event) => setDate(event.target.value)}
+            className="min-h-12 rounded-control border border-border-strong bg-surface-raised px-3 text-base text-fg-primary"
+          />
+        </label>
+        <TextField
+          micT={kit.micT}
+          locale={kit.locale}
+          label={t.label}
+          placeholder={t.labelPlaceholder}
+          multiline={false}
+          maxLength={LABEL_MAX}
+          value={label}
+          onValueChange={setLabel}
+        />
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          disabled={!valid}
+          onClick={() => {
+            profileStore.write(withGoal(profileStore.read(), { kind, date, label }));
+            onAnswered?.();
+          }}
+          className="inline-flex min-h-12 items-center rounded-control bg-action px-5 font-semibold text-on-action disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {t.save}
+        </button>
+        {profile.goal && (
+          <button
+            type="button"
+            onClick={() => {
+              profileStore.write(withGoal(profileStore.read(), null));
+              setDate("");
+              setLabel("");
+              onAnswered?.();
+            }}
+            className="inline-flex min-h-11 items-center underline"
+          >
+            {t.clear}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The work they do: one tap from the list; «other» may add a few words of
+ * their own. A round then leans toward that work's situations (`ROLE_LEAN`).
+ */
+function RoleQuestion({
+  kit,
+  profile,
+  head,
+  onAnswered,
+}: {
+  kit: ProfileKit;
+  profile: Profile;
+  head: (question: string, help?: string) => React.ReactNode;
+  onAnswered?: () => void;
+}) {
+  const t = kit.t.role;
+  const [label, setLabel] = useState(profile.role?.label ?? "");
+  return (
+    <div>
+      {head(t.question, t.help)}
+      <div role="group" aria-label={t.question} className="mt-5 grid grid-cols-safe gap-2">
+        {ROLES.map((role) => (
+          <button
+            key={role}
+            type="button"
+            aria-pressed={profile.role?.kind === role}
+            onClick={() => {
+              profileStore.write(withRole(profileStore.read(), { kind: role, label: role === "other" ? label : undefined }));
+              if (role !== "other") onAnswered?.();
+            }}
+            className={TILE}
+          >
+            <span className={TITLE}>{t.options[role]}</span>
+          </button>
+        ))}
+      </div>
+      {profile.role?.kind === "other" && (
+        <div className="mt-5 max-w-md">
+          <TextField
+            micT={kit.micT}
+            locale={kit.locale}
+            label={t.other}
+            placeholder={t.otherPlaceholder}
+            multiline={false}
+            maxLength={LABEL_MAX}
+            value={label}
+            onValueChange={(next) => {
+              setLabel(next);
+              profileStore.write(withRole(profileStore.read(), { kind: "other", label: next }));
+            }}
+          />
+        </div>
+      )}
+      {profile.role && (
+        <button
+          type="button"
+          onClick={() => {
+            profileStore.write(withRole(profileStore.read(), null));
+            setLabel("");
+            onAnswered?.();
+          }}
+          className="mt-4 inline-flex min-h-11 items-center underline"
+        >
+          {t.none}
+        </button>
+      )}
     </div>
   );
 }

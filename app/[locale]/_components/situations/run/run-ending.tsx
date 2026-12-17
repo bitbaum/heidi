@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { plural } from "@/lib/i18n/plural";
 import { href } from "@/lib/i18n/routes";
 import type { RunEnding as Ended } from "@/lib/domain/situations/run";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { CloseLink } from "../../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../../shared/ending";
 import { Meaning } from "../../shared/meaning";
@@ -18,6 +18,9 @@ export type ReadingHandover = { href: string; kicker: string; body: string; fact
 
 /** The hand-over from a finished situation to a round on its questions with someone else (G01). */
 export type PlayHandover = { href: string; kicker: string; body: string };
+
+/** The way back to the lesson a run was opened from, at its test (`lessons/lesson-flow.tsx`). */
+export type LessonHandover = { href: string; label: string };
 
 /**
  * The end of a run, in the shape every sitting ends in (`shared/ending.tsx`).
@@ -33,6 +36,11 @@ export type PlayHandover = { href: string; kicker: string; body: string };
  * missed are under the fold, each with its German: worth a second look, and
  * nothing more is asked of them here. Under them, when the shelf has a text
  * from this same situation, the way to read it (`reading`).
+ *
+ * OPENED FROM A LESSON (`lesson`), the next step is that lesson's test: the
+ * practice was its third step, and going on to another situation left the
+ * lesson untested and the path where it was. A part still ahead is the quiet
+ * second then.
  */
 export function RunEnding({
   ended,
@@ -43,6 +51,7 @@ export function RunEnding({
   closeHref,
   reading,
   play,
+  lesson,
   onNextPart,
 }: {
   ended: Ended;
@@ -57,9 +66,12 @@ export function RunEnding({
   reading?: ReadingHandover;
   /** «Play together»: a challenge or a live round on this situation, when it has enough questions. */
   play?: PlayHandover;
+  /** The lesson this run was opened from: its test is the next step. */
+  lesson?: LessonHandover;
   /** Starts the named part of this situation, counted from 0. */
   onNextPart: (part: number) => void;
 }) {
+  const display = useDisplay();
   const e = t.ending;
   const base = href(locale, "situations");
   const facts = [
@@ -83,9 +95,14 @@ export function RunEnding({
           {ended.comeBack && plural(e.comeBack, ended.comeBack.days, locale, { n: String(ended.comeBack.days) })}
         </>
       }
-      mark={onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
+      // From a lesson the button says what is next (its test); another situation's name would contradict it.
+      mark={lesson ? undefined : onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
       primary={
-        onward !== null ? (
+        lesson ? (
+          <Link href={lesson.href} className={ENDING_PRIMARY} data-run-to-lesson>
+            {lesson.label} →
+          </Link>
+        ) : onward !== null ? (
           <button type="button" onClick={() => onNextPart(onward)} className={ENDING_PRIMARY}>
             {fill(e.nextPart, { n: String(onward + 1) })}
           </button>
@@ -100,7 +117,11 @@ export function RunEnding({
         )
       }
       secondary={
-        onward !== null || (ended.next && nextTitle) ? (
+        lesson && onward !== null ? (
+          <button type="button" onClick={() => onNextPart(onward)} className={ENDING_QUIET}>
+            {fill(e.nextPart, { n: String(onward + 1) })}
+          </button>
+        ) : onward !== null || (ended.next && nextTitle) ? (
           <Link href={base} className={ENDING_QUIET}>
             {e.toList}
           </Link>
@@ -112,10 +133,10 @@ export function RunEnding({
           <ul className="flex flex-col gap-4">
             {ended.revisit.map((line) => (
               <li key={line.line} className="min-w-0">
-                <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
+                <p lang={display.tag} dir={display.dir} className="mb-0 wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display text-dialect">
                   {line.said}
                 </p>
-                <p lang={DISPLAY.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
+                <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-base leading-snug text-fg-secondary">
                   <Meaning text={line.german} />
                 </p>
               </li>

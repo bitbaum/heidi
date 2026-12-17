@@ -6,7 +6,7 @@ import { localeForTag, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { ALL } from "@/lib/domain/practice/scope";
 import { portrait, type sceneLookup, type WarmupRecord } from "@/lib/domain/warmup/run";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { LanguageLink } from "../shell/language-link";
 import { CloseLink, SessionLink } from "../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
@@ -56,14 +56,15 @@ export function Result({
   /** What the hand-over to a situation is read from. */
   kit: SituationKit;
 }) {
+  const display = useDisplay();
   // The warm-up's one next step is a situation: the one it pointed at when
   // that is the learner's to do, else whatever is next for them (`next.ts`).
   const onward = useNextSituation(kit);
-  const p = portrait(record.answers, sceneOf);
+  const p = portrait(record.answers, sceneOf, kit.warmupLadder);
   const title = (scene: string) => situationsT.scenes[scene as keyof typeof situationsT.scenes]?.title ?? scene;
   // The interface written in the variety this course teaches, if there is one:
   // from the pack, so another course offers its own and not Zurich's.
-  const own = localeForTag(DISPLAY.tag);
+  const own = localeForTag(display.tag);
   const offerDialect = p.readsDialect && own !== null && locale !== own && !record.dialect;
 
   const next = onward ? (

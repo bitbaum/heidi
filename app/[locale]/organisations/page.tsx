@@ -5,12 +5,13 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { DecisionFaq } from "../_components/organisations/decision-faq";
+import { PilotForm } from "../_components/organisations/pilot-form";
+import { PathSteps } from "../_components/shared/path-steps";
 import { DATA_BOUNDARY, HOW_IT_STARTS, SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
 import { moduleOf } from "@/lib/domain/situations/module";
 import { sceneById } from "@/lib/situations/display";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
-import { HeaderPhoto } from "../_components/shared/scene";
 import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
@@ -112,7 +113,35 @@ export default async function OrganisationsPage({
   return (
     <Shell>
       <CountView step="org:hub" />
-      <PageHeader title={t.title} lead={t.lead} aside={<HeaderPhoto light="lakeDay" photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />} />
+      {/*
+        THE FIRST SCREEN SAYS THE OFFER (walk as a training lead, 2026-12-17).
+        It said «Heidi for organisations» and a general lead; what a pilot is
+        sat 7,800px down a phone, and the two buttons on the way were a
+        self-service team and a mail link. Now the first screen holds what
+        Heidi does for a team, the pilot in one line, and one door to the
+        form; the card beside it (under it on a phone) spells the pilot out.
+        Every clause is a fact the care page already states (`sectors.ts`
+        `pilot`, `HOW_IT_STARTS`, `DECISION_FAQ`), in the reader's language.
+      */}
+      <PageHeader
+        eyebrow={t.title}
+        title={t.heroTitle}
+        lead={t.heroLead}
+        measure="24ch"
+        aside={<PilotFacts t={t} />}
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90" data-org-cta>
+            {t.pilotCta} ↓
+          </a>
+          <Link href={`${base}/brief`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-org-brief>
+            {t.briefLink}
+          </Link>
+        </div>
+        {/* The pilot in one line for a phone, where the card comes after the
+            fold; on a laptop the card stands beside it and says it in full. */}
+        <p className="mb-0 mt-3 text-sm text-fg-muted lg:hidden">{t.pilotTerms}</p>
+      </PageHeader>
 
       {/* The sector argument is German and English, for the reason
           `sectors.ts` gives at length. A French reader gets told that
@@ -123,11 +152,10 @@ export default async function OrganisationsPage({
 
       <Section>
         {/*
-          THE INDEX, FIRST. An organisation arrives with one question, «is
-          this for us?», and the answer is its own sector: name, the moment
-          that makes somebody recognise their own room (`moment`), and where
-          its module stands. The ways of working with Heidi come after, for
-          a reader who has found themselves.
+          THE INDEX. An organisation arrives with one question, «is this for
+          us?», and the answer is its own sector: name, the moment that makes
+          somebody recognise their own room (`moment`), and where its module
+          stands.
         */}
         <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.chooseTitle[lang]}</h2>
         <p lang={lang} className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{SECTOR_PAGE.chooseLead[lang]}</p>
@@ -148,10 +176,13 @@ export default async function OrganisationsPage({
                   </Link>
                 </h3>
                 <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.moment[lang]}</p>
-                <p className="mt-4 text-sm text-fg-primary" data-module-glance>
-                  <span className={`mr-2 inline-block rounded-control border px-2 py-0.5 text-caption font-medium ${m.own > 0 ? "border-border-strong" : "border-border-subtle text-fg-secondary"}`}>
+                {/* A real space between the badge and the count: a margin
+                    alone read «Own module14 Situations» to a screen reader
+                    and to a copy-paste (walk, 2026-12-17). */}
+                <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-primary" data-module-glance>
+                  <span className={`inline-block rounded-control border px-2 py-0.5 text-caption font-medium ${m.own > 0 ? "border-border-strong" : "border-border-subtle text-fg-secondary"}`}>
                     {m.own > 0 ? SECTOR_PAGE.glanceOwn[lang] : SECTOR_PAGE.glanceShared[lang]}
-                  </span>
+                  </span>{" "}
                   <span className="text-fg-secondary">
                     {m.situations} {SECTOR_PAGE.statusSituations[lang]} · {m.lines} {SECTOR_PAGE.statusLines[lang]}
                   </span>
@@ -166,9 +197,57 @@ export default async function OrganisationsPage({
             );
           })}
         </ul>
+      </Section>
 
-        {/* How an organisation works with Heidi today: three things that exist, side by side. */}
-        <h2 className="mt-14 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.howTitle[lang]}</h2>
+      {/*
+        THE FORM, second, where the first screen's button lands, and beside
+        it what happens next. «What happens if you write» used to come after
+        everything else; a reader deciding whether to write needs it now.
+        The sector is the form's first field here, since no page chose it.
+      */}
+      <div lang={lang}>
+        <Section>
+          <div className="grid grid-cols-safe gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+            <div className="min-w-0">
+              <h2 id="pilot" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.formTitle[lang]}</h2>
+              <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{SECTOR_PAGE.formLead[lang]}</p>
+              <PilotForm
+                sector={SECTORS[0]!.id}
+                choices={SECTORS.map((sector) => ({ id: sector.id, name: sector.name[lang] }))}
+                lang={lang}
+                locale={locale}
+                micT={dict.chat}
+                contact={CONTACT_EMAIL}
+              />
+            </div>
+            <div className="min-w-0">
+              <h2 id="start" className="scroll-mt-anchor font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+                {t.startTitle}
+              </h2>
+              <div className="mt-6">
+                <PathSteps steps={HOW_IT_STARTS.map((entry) => ({ title: entry.step[lang], body: entry.detail[lang] }))} />
+              </div>
+              {/* The limit, beside the offer: see `DATA_BOUNDARY`. */}
+              <div className="mt-10 max-w-measure border-l-2 border-border-strong pl-4">
+                <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
+                  {DATA_BOUNDARY.title[lang]}
+                </h3>
+                <p className="mt-1 text-base leading-relaxed text-fg-secondary">{DATA_BOUNDARY.body[lang]}</p>
+                <Link
+                  href={href(locale, "privacy")}
+                  className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
+                >
+                  {DATA_BOUNDARY.link[lang]}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Section>
+      </div>
+
+      <Section>
+        {/* How an organisation works with Heidi besides a pilot: three things that exist, side by side. */}
+        <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.howTitle[lang]}</h2>
         <div className="grid-cols-safe mt-6 grid gap-4 lg:grid-cols-3" data-org-ways>
         {/* What an organisation can do today, first: a team with a focus,
             members who choose what they show, certificates anyone can check.
@@ -180,12 +259,13 @@ export default async function OrganisationsPage({
           <p className="mb-4 mt-2 text-base leading-relaxed text-fg-secondary">{t.teamsBody}</p>
           {/* To where a team is made: the «Lerngruppen» section of one's own
               page — through sign-up first for somebody without an account.
-              It used to open the home page and say nothing (2026-11-28). */}
+              It used to open the home page and say nothing (2026-11-28).
+              Outlined, not filled: the pilot is the page's one main action. */}
           <Link
             href={teamsHref}
             prefetch={false}
             data-org="teams"
-            className="mt-auto inline-flex min-h-11 items-center self-start bg-action px-5 text-sm font-medium text-on-action hover:opacity-90"
+            className="mt-auto inline-flex min-h-11 items-center self-start border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
           >
             {t.teamsCta} →
           </Link>
@@ -223,13 +303,6 @@ export default async function OrganisationsPage({
 
         </div>
 
-        {/*
-          WHAT HAPPENS IF YOU WRITE, answered before it is asked.
-
-          A mail link to a product with no customers is a leap, and the page
-          was asking for it with nothing said about where it lands. Three
-          steps, two of which cost nothing — see `HOW_IT_STARTS`.
-        */}
         {/* What it costs a society when people cannot follow — moved here
             from the home page, where it came between a learner and the
             exercises. This is the page that argues it. */}
@@ -237,51 +310,14 @@ export default async function OrganisationsPage({
 
         <section className="mt-14 border-t border-border-subtle pt-10">
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
-        </section>
-
-        <section aria-labelledby="start" className="mt-14 border-t border-border-subtle pt-10">
-          <h2
-            id="start"
-            className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary"
-          >
-            {t.startTitle}
-          </h2>
-          <ol lang={lang} className="mt-6 flex flex-col gap-6">
-            {HOW_IT_STARTS.map((entry, index) => (
-              <li key={entry.step[lang]} className="flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 font-mono text-caption uppercase tracking-caps text-fg-muted"
-                >
-                  {index + 1}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-                    {entry.step[lang]}
-                  </h3>
-                  <p className="mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{entry.detail[lang]}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          {/* The limit, beside the offer: see `DATA_BOUNDARY`. */}
-          <div className="mt-10 max-w-measure border-l-2 border-border-strong pl-4">
-            <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">
-              {DATA_BOUNDARY.title[lang]}
-            </h3>
-            <p className="mt-1 text-base leading-relaxed text-fg-secondary">{DATA_BOUNDARY.body[lang]}</p>
-            <Link
-              href={href(locale, "privacy")}
-              className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
-            >
-              {DATA_BOUNDARY.link[lang]}
-            </Link>
-          </div>
-
-          <p className="mt-8">
+          {/* The same one door at the end of the questions, and the plain
+              address beside it for whoever would rather write a mail. */}
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="#pilot" className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
+              {t.pilotCta} ↑
+            </a>
             <MailLink t={t} />
-          </p>
+          </div>
         </section>
       </Section>
     </Shell>
@@ -289,20 +325,36 @@ export default async function OrganisationsPage({
 }
 
 /**
- * The mail link, with the sector in the subject when there is one.
- *
- * One component because it appears twice and the subject line is the only
- * difference — and because a second copy is how one of them ends up without
- * the subject, which is the whole point of it.
+ * What a pilot is, in four rows: how long, what it costs, what it measures,
+ * and what happens after. Beside the title on a laptop, under the button on
+ * a phone, so the offer is read before anything else.
  */
-function MailLink({ t, subject }: { t: ReturnType<typeof getDictionary>["organisations"]; subject?: string }) {
-  const to = CONTACT_EMAIL;
-  const href = subject ? `mailto:${to}?subject=${encodeURIComponent(`Heidi — ${subject}`)}` : `mailto:${to}`;
+function PilotFacts({ t }: { t: ReturnType<typeof getDictionary>["organisations"] }) {
+  return (
+    <div className="rounded-control border border-border-subtle bg-surface-raised p-6 sm:p-8" data-org-pilot>
+      <h2 className="kicker m-0">{t.pilotLabel}</h2>
+      <dl className="m-0 mt-5 flex flex-col divide-y divide-border-subtle">
+        {t.pilotFacts.map((fact) => (
+          <div key={fact.term} className="grid grid-cols-safe gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+            <dt className="font-heading text-base font-semibold leading-snug text-fg-primary">{fact.term}</dt>
+            <dd className="m-0 text-base leading-relaxed text-fg-secondary">{fact.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
+/**
+ * The plain address, beside the form's door, for whoever would rather write
+ * a mail. Read from `site.ts`, never typed here: two hand-written copies once
+ * published two different addresses (`site.test.ts`).
+ */
+function MailLink({ t }: { t: ReturnType<typeof getDictionary>["organisations"] }) {
   return (
     <a
-      href={href}
-      className="inline-flex min-h-12 items-center rounded-control bg-action px-5 text-base font-semibold text-on-action"
+      href={`mailto:${CONTACT_EMAIL}`}
+      className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
     >
       {t.talk}
     </a>

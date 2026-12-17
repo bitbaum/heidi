@@ -20,10 +20,10 @@ export type MachineView = {
   questions: Comprehension[];
 };
 
-export function machineView(text: Pick<ReadingText, "id" | "sentences">, locale: string, interest?: Interest): MachineView {
-  const pool = interest ? FIELDS[interest].words.map((w) => WORD_MEANINGS.get(w.toLocaleLowerCase())).filter((m): m is string => Boolean(m)) : [];
+export function machineView(text: Pick<ReadingText, "id" | "sentences">, locale: string, interest?: Interest, meanings: ReadonlyMap<string, string> = WORD_MEANINGS): MachineView {
+  const pool = interest ? FIELDS[interest].words.map((w) => meanings.get(w.toLocaleLowerCase())).filter((m): m is string => Boolean(m)) : [];
   return {
-    meanings: meaningsIn(text.sentences, WORD_MEANINGS),
-    questions: comprehensionFor({ id: `read:${text.id}`, sentences: text.sentences, meanings: WORD_MEANINGS, pool, meaningOf: (i) => lineFor(text.sentences[i]!, locale) }),
+    meanings: meaningsIn(text.sentences, meanings),
+    questions: comprehensionFor({ id: `read:${text.id}`, sentences: text.sentences, meanings, pool, meaningOf: (i) => lineFor(text.sentences[i]!, locale) }),
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { SpotItem } from "@/lib/domain/practice/types";
 import { fill } from "@/lib/i18n/fill";
 import { bare } from "@/lib/text/words";
@@ -19,6 +19,7 @@ const TILE =
  * n-th word.
  */
 export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const spot = item as SpotItem;
   const [chose, setChose] = useState<number | null>(null);
@@ -52,7 +53,7 @@ export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
   return (
     <>
-      <div lang={DISPLAY.tag} dir={DISPLAY.dir} className="mt-4 flex flex-wrap gap-2">
+      <div lang={display.tag} dir={display.dir} className="mt-4 flex flex-wrap gap-2">
         {spot.words.map((word, index) => (
           <button
             key={index}
@@ -68,13 +69,13 @@ export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
       {chose !== null && (
         <div className="mt-5 space-y-2">
-          <p lang={DISPLAY.bridgeTag} className="text-base leading-relaxed text-fg-secondary">
+          <p lang={display.bridgeTag} className="text-base leading-relaxed text-fg-secondary">
             {fill(t.spotWhy, { wrong: bare(spot.words[spot.answer]!), right: spot.right })}
           </p>
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
+          <p lang={display.tag} dir={display.dir} className="wrap-anywhere font-heading text-lg font-semibold text-dialect">
             «{spot.line}»
           </p>
-          <p lang={DISPLAY.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
+          <p lang={display.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
             {spot.bridge}
           </p>
         </div>

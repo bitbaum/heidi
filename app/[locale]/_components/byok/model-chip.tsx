@@ -10,7 +10,9 @@ import { useServedBy } from "./use-served-by";
 /**
  * The model button in every chat header: chatkit's `ModelChip`. It NAMES the
  * model, in order: the reader's own key, the free model they picked, the model
- * that wrote the last answer, else «Auto»; and opens the sheet. Its title
+ * that wrote the last answer, else «Model» (not «Auto»: the composer's
+ * intent switch beside it also reads «Automatisch», and two buttons with one
+ * word that do different things is the confusion); and opens the sheet. Its title
  * (the advanced view on hover and to a screen reader) adds the vendor that
  * served the last turn (AI02); the answer itself never names it.
  */
@@ -31,7 +33,7 @@ export function ModelChip({
   return (
     <Chip
       model={byok?.model}
-      label={t.auto}
+      label={t.chip}
       picked={prefs.model}
       served={served}
       format={shortModel}

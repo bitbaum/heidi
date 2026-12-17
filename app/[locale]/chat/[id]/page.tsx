@@ -7,6 +7,7 @@ import { dbConfigured } from "@/lib/db";
 import { mayRead } from "@/lib/domain/conversations/rules";
 import { conversationById } from "@/lib/domain/conversations/store";
 import { explanationsInLabels } from "@/lib/i18n/explained-in-labels";
+import { sharePagesOn } from "@/lib/domain/share/phrase";
 import { ChatWorkspace } from "../../_components/chat/workspace";
 import { SignInToKeep } from "../sign-in-to-keep";
 import { pageMetadata } from "@/lib/config/seo";
@@ -59,6 +60,7 @@ export default async function ConversationPage({
 
   return (
     <ChatWorkspace
+      sharePages={sharePagesOn()}
       // A different conversation is a different component: chatkit's ChatApp
       // opens it from the store, and moving between conversations inside the
       // app keeps this address current with `replaceState`.

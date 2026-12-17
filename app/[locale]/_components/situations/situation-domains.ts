@@ -1,7 +1,5 @@
-import { getDictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
-import { PRACTISABLE } from "@/lib/domain/practice/pool";
-import { DOMAINS } from "@/lib/situations/display";
+import type { Dictionary } from "@/lib/i18n";
+import type { CourseData } from "@/lib/course/data";
 import type { SituationDomain } from "./my-situations";
 
 /**
@@ -9,9 +7,9 @@ import type { SituationDomain } from "./my-situations";
  * the ones a sitting can actually be opened on. Server-side: the packs do not
  * travel to the browser, only these titles do.
  */
-export function situationDomains(locale: Locale): SituationDomain[] {
-  const t = getDictionary(locale).situations;
-  return DOMAINS.map((domain) => ({
+export function situationDomains(t: Dictionary["situations"], course: Pick<CourseData, "domains" | "pool">): SituationDomain[] {
+  const PRACTISABLE = course.pool.practisable;
+  return course.domains.map((domain) => ({
     id: domain.id,
     title: t.domains[domain.id as keyof typeof t.domains]?.title ?? domain.id,
     scenes: domain.scenes

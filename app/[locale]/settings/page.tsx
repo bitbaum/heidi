@@ -22,6 +22,10 @@ import { plusStanding } from "@/lib/pay/plus";
 import { ManageSubscription } from "./subscription-section";
 import { CourseSection } from "./course-section";
 import { multiCourse, selectableCourses } from "@/lib/course/choice";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { levelNames } from "@/lib/domain/practice/levels";
+import { DifficultyControl } from "../_components/session/difficulty";
+import { PracticePreferences } from "../_components/session/preferences";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -43,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.settings;
   const session = authEnabled ? await auth() : null;
   // Heidi Plus or Max, when this person has ever subscribed: its state in one line, and the way to Stripe's portal (where Plus becomes Max and back).
@@ -85,9 +89,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const courses = multiCourse()
     ? selectableCourses(true).map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name, status: c.status }))
     : null;
+  // The request's course: its level names for «How hard» (A06).
+  const data = await pageCourseData();
   const sections = {
     language: t.languageTitle,
     ...(courses ? { course: t.course.title } : {}),
+    practice: t.practiceTitle,
     appearance: t.appearanceTitle,
     voice: dict.voice.settingsTitle,
     model: t.modelTitle,
@@ -157,6 +164,19 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           <CourseSection t={t.course} courses={courses} />
         </Section>
       )}
+
+      {/* HOW A ROUND IS SHAPED, where a person looks for it. The three rows
+          were only inside «Eigene Runde zusammenstellen» on /practice, folded,
+          and a learner looking under Settings for the length of a round or how
+          Heidi corrects found nothing (walked as Raj, 2026-12-16). The same
+          controls and the same stores as there, so the two cannot disagree. */}
+      <Section id="practice" title={sections.practice}>
+        <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.practiceBody}</p>
+        <div className="mt-4 flex max-w-md flex-col gap-6" data-settings-practice>
+          <DifficultyControl t={dict.practice.fresh} levels={levelNames(dict.progressBy, data.course.entry)} />
+          <PracticePreferences t={dict.learning.prefs} />
+        </div>
+      </Section>
 
       {/* `id` on every section, so an answer or a link can point at the one
           setting it is about rather than at the top of the page. */}

@@ -4,23 +4,18 @@ import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
-import { activeGuided } from "@/lib/variety/guided";
-import { DISPLAY } from "@/lib/variety/display";
-import { sceneById } from "@/lib/situations/display";
-import { runScene } from "@/lib/domain/situations/scenes";
-import { sittingPool } from "@/lib/domain/practice/pool";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseRunScene } from "@/lib/course/data";
 import { itemsFor } from "@/lib/domain/practice/mode";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
-import { readingFor } from "@/lib/domain/lessons/published";
+import { readingOf } from "@/lib/domain/lessons/reading";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
 import { SceneReading } from "../../../_components/lessons/scene-reading";
-import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: raw, id } = await params;
@@ -37,20 +32,31 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Nothing here is specific to care, to Zurich or to a path: a lesson of any
  * course is this page with another situation.
  */
-export default async function LessonPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function LessonPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale: raw, id } = await params;
+  // Back from practising the situation (`?step=test`): the lesson opens at its test.
+  const entry = (await searchParams).step === "test" ? "test" : "start";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
-  const scene = sceneById(id);
-  const run = runScene(id);
+  const dict = await pageDictionary(locale);
+  // The request's course (A06): its scene, its run, its guided paths.
+  const data = await pageCourseData();
+  const course = data.course;
+  const scene = data.scenes.find((s) => s.id === id);
+  const run = courseRunScene(data, id);
   const titles = dict.situations.scenes as Record<string, { title: string; scene?: string } | undefined>;
-  const paths = activeGuided().paths.filter((p) => p.course === ACTIVE_COURSE.id && p.lessons.includes(id));
+  const paths = data.guided.paths.filter((p) => p.course === course.id && p.lessons.includes(id));
   if (!scene || !run || paths.length === 0) notFound();
 
-  const language = learnerLanguage(locale, glossLocales(ACTIVE_COURSE.id));
-  const glosses = language ? await loadGlosses(ACTIVE_COURSE.id, language).catch(() => null) : null;
+  const language = learnerLanguage(locale, glossLocales(course.id));
+  const glosses = language ? await loadGlosses(course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
-  const poolOf = (scene: string): PracticeItem[] => glossedOnly(itemsFor(sittingPool({ kind: "scene", id: scene }), "mixed", "test"), glossary);
+  const poolOf = (scene: string): PracticeItem[] => glossedOnly(itemsFor(data.pool.sittingPool({ kind: "scene", id: scene }), "mixed", "test"), glossary);
 
   const lessonPaths: LessonPath[] = paths.map((p) => {
     const at = p.lessons.indexOf(id);
@@ -64,18 +70,19 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   const title = titles[id]?.title ?? id;
 
   return (
-    <Shell>
-      <PageHeader eyebrow={dict.lesson.kicker} title={title} lead={titles[id]?.scene} />
-      <LessonFlow
-        lesson={id}
-        paths={lessonPaths}
-        pool={poolOf(id)}
-        reading={<SceneReading points={readingFor(id)} tag={DISPLAY.tag} bridgeTag={DISPLAY.bridgeTag} />}
-        runHref={href(locale, `situations/${id}/run`)}
-        lessonHref={(href(locale, "situations") + "/{id}/lesson")}
-        t={dict.lesson}
-        words={exerciseWords(dict, locale)}
-      />
-    </Shell>
+    <LessonFlow
+      lesson={id}
+      header={{ eyebrow: dict.lesson.kicker, title, lead: titles[id]?.scene }}
+      paths={lessonPaths}
+      pool={poolOf(id)}
+      reading={<SceneReading points={readingOf(run, data.bank.asked, data.pack.vocabulary ?? [])} tag={data.display.tag} bridgeTag={data.display.bridgeTag} />}
+      runHref={href(locale, `situations/${id}/run`)}
+      lessonHref={(href(locale, "situations") + "/{id}/lesson")}
+      pathHref={`${href(locale, "practice")}#guided-path`}
+      entry={entry}
+      t={dict.lesson}
+      sessionT={dict.session}
+      words={exerciseWords(dict, locale)}
+    />
   );
 }

@@ -1,5 +1,5 @@
-import { SITUATIONS } from "./active.ts";
-import { topicsOf, type Direction, type DomainId, type Reason, type Register, type Role } from "./pack.ts";
+import { SITUATIONS, situationsFor } from "./active.ts";
+import { topicsOf, type SituationPack, type Direction, type DomainId, type Reason, type Register, type Role } from "./pack.ts";
 import {
   addresseeOf,
   beatOf,
@@ -14,9 +14,10 @@ import {
   type TurnPair,
 } from "./lines.ts";
 import { saysWord } from "../text/words.ts";
-import { VARIETY } from "../variety/active.ts";
+import { VARIETY, packOf } from "../variety/active.ts";
+import type { Course } from "../course/registry.ts";
 import { authoredFor } from "../variety/authored.ts";
-import { registerMarks } from "../variety/pack.ts";
+import { registerMarks, type VarietyPack } from "../variety/pack.ts";
 
 /**
  * Everything a page may see of the situation packs.
@@ -106,60 +107,97 @@ export type DisplayDomain = {
   reviewedBy?: string;
 };
 
-const REPLIES = authoredFor(VARIETY).reply;
-const MARKS = registerMarks(VARIETY);
-
-export const DOMAINS: readonly DisplayDomain[] = SITUATIONS.map((pack) => ({
-  id: pack.id,
-  nativeReviewed: pack.provenance.nativeReviewed,
-  ...(pack.provenance.by ? { reviewedBy: pack.provenance.by } : {}),
-  scenes: pack.situations.map((situation) => {
-    const beats = beatsOf(situation);
-    const pairs = turnPairs(situation, REPLIES);
-    const phrases = situation.phrases.map((phrase, index): DisplayPhrase => {
-      const register = registerOf(phrase, MARKS);
-      const answers = pairs.find((pair) => pair.reply === index)?.heard;
+/** A course's situation packs as a page may see them: its own pack's replies and register marks. */
+export function domainsOf(variety: VarietyPack, situations: readonly SituationPack[]): readonly DisplayDomain[] {
+  const REPLIES = authoredFor(variety).reply;
+  const MARKS = registerMarks(variety);
+  return situations.map((pack) => ({
+    id: pack.id,
+    nativeReviewed: pack.provenance.nativeReviewed,
+    ...(pack.provenance.by ? { reviewedBy: pack.provenance.by } : {}),
+    scenes: pack.situations.map((situation) => {
+      const beats = beatsOf(situation);
+      const pairs = turnPairs(situation, REPLIES);
+      const phrases = situation.phrases.map((phrase, index): DisplayPhrase => {
+        const register = registerOf(phrase, MARKS);
+        const answers = pairs.find((pair) => pair.reply === index)?.heard;
+        return {
+          target: phrase.target,
+          bridge: phrase.bridge,
+          direction: phrase.direction,
+          ...(phrase.grammar ? { grammar: phrase.grammar } : {}),
+          source: phrase.source,
+          speaker: speakerOf(phrase),
+          addressee: addresseeOf(phrase),
+          ...(register ? { register } : {}),
+          ...(answers !== undefined ? { answers } : {}),
+          beat: beatOf(beats, index),
+          ...(phrase.convention ? { convention: phrase.convention } : {}),
+          reviewed: lineReviewed(phrase, pack.provenance),
+        };
+      });
       return {
-        target: phrase.target,
-        bridge: phrase.bridge,
-        direction: phrase.direction,
-        ...(phrase.grammar ? { grammar: phrase.grammar } : {}),
-        source: phrase.source,
-        speaker: speakerOf(phrase),
-        addressee: addresseeOf(phrase),
-        ...(register ? { register } : {}),
-        ...(answers !== undefined ? { answers } : {}),
-        beat: beatOf(beats, index),
-        ...(phrase.convention ? { convention: phrase.convention } : {}),
-        reviewed: lineReviewed(phrase, pack.provenance),
+        id: situation.id,
+        domain: pack.id,
+        reasons: situation.reasons,
+        topics: topicsOf(situation),
+        heard: situation.phrases.filter((p) => p.direction === "hear").length,
+        phrases,
+        beats,
+        pairs,
+        review: sceneReviewState({ phrases }),
+        safety: situation.safety === true,
       };
-    });
-    return {
-      id: situation.id,
-      domain: pack.id,
-      reasons: situation.reasons,
-      topics: topicsOf(situation),
-      heard: situation.phrases.filter((p) => p.direction === "hear").length,
-      phrases,
-      beats,
-      pairs,
-      review: sceneReviewState({ phrases }),
-      safety: situation.safety === true,
-    };
-  }),
-}));
+    }),
+  }));
+}
+
+/**
+ * The default course's, as everything imported them before courses were per
+ * request. A page or a component reads its own course's instead
+ * (`domainsFor`, `pageCourseData().domains`, `useScenes()`;
+ * `course/default-constants.test.ts`).
+ */
+export const DOMAINS: readonly DisplayDomain[] = domainsOf(VARIETY, SITUATIONS);
 
 /** Every scene, flattened — what the index page iterates. */
 export const SCENES: readonly DisplayScene[] = DOMAINS.flatMap((d) => d.scenes);
 
+/**
+ * Each course's situations as a page may see them, built the first time a
+ * page in that course asks and kept, one per course (the default course's IS
+ * `DOMAINS`). Client-safe: the situation packs are in the browser bundle
+ * already, behind `active.ts`.
+ */
+const BY_PACK = new Map<string, { domains: readonly DisplayDomain[]; scenes: readonly DisplayScene[] }>([[VARIETY.tag, { domains: DOMAINS, scenes: SCENES }]]);
+
+function projected(course: Course): { domains: readonly DisplayDomain[]; scenes: readonly DisplayScene[] } {
+  let known = BY_PACK.get(course.pack);
+  if (!known) {
+    const pack = packOf(course);
+    const domains = domainsOf(pack, situationsFor(pack));
+    known = { domains, scenes: domains.flatMap((d) => d.scenes) };
+    BY_PACK.set(course.pack, known);
+  }
+  return known;
+}
+
+export function domainsFor(course: Course): readonly DisplayDomain[] {
+  return projected(course).domains;
+}
+
+export function scenesFor(course: Course): readonly DisplayScene[] {
+  return projected(course).scenes;
+}
+
 /** One scene by its id, or undefined so a route can answer 404 honestly. */
-export function sceneById(id: string): DisplayScene | undefined {
-  return SCENES.find((scene) => scene.id === id);
+export function sceneById(id: string, scenes: readonly DisplayScene[] = SCENES): DisplayScene | undefined {
+  return scenes.find((scene) => scene.id === id);
 }
 
 /** The domain a scene belongs to. Present whenever the scene is. */
-export function domainOf(scene: DisplayScene): DisplayDomain | undefined {
-  return DOMAINS.find((d) => d.id === scene.domain);
+export function domainOf(scene: DisplayScene, domains: readonly DisplayDomain[] = DOMAINS): DisplayDomain | undefined {
+  return domains.find((d) => d.id === scene.domain);
 }
 
 /**
@@ -176,8 +214,8 @@ export function domainOf(scene: DisplayScene): DisplayDomain | undefined {
  * with no reason to believe it matters; three real lines from a shift, each
  * linking to the moment it is said in, is a different kind of argument.
  */
-export function scenesUsingTopic(topic: string): DisplayScene[] {
-  return SCENES.filter((scene) => scene.topics.includes(topic));
+export function scenesUsingTopic(topic: string, scenes: readonly DisplayScene[] = SCENES): DisplayScene[] {
+  return scenes.filter((scene) => scene.topics.includes(topic));
 }
 
 /**
@@ -190,17 +228,17 @@ export function scenesUsingTopic(topic: string): DisplayScene[] {
  * the pack's words are not in a care shift, and pretending otherwise would be
  * the join lying to make a section look full.
  */
-export function scenesSayingWord(word: string): DisplayScene[] {
+export function scenesSayingWord(word: string, scenes: readonly DisplayScene[] = SCENES): DisplayScene[] {
   const needle = word.trim();
   if (!needle) return [];
-  return SCENES.filter((scene) => scene.phrases.some((phrase) => saysWord(phrase.target, needle)));
+  return scenes.filter((scene) => scene.phrases.some((phrase) => saysWord(phrase.target, needle)));
 }
 
 /** Every line that says the word, with its scene — the same whole-word join, one line at a time. */
-export function linesSayingWord(word: string): { scene: DisplayScene; phrase: DisplayPhrase }[] {
+export function linesSayingWord(word: string, scenes: readonly DisplayScene[] = SCENES): { scene: DisplayScene; phrase: DisplayPhrase }[] {
   const needle = word.trim();
   if (!needle) return [];
-  return SCENES.flatMap((scene) =>
+  return scenes.flatMap((scene) =>
     scene.phrases.filter((phrase) => saysWord(phrase.target, needle)).map((phrase) => ({ scene, phrase })),
   );
 }

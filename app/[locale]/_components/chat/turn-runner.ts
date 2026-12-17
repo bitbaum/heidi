@@ -43,6 +43,8 @@ export type Words = {
   unreachable: string;
   notConfigured: string;
   dailyLimit: string;
+  /** A visitor without an account has had their answers (`chat/guest.ts`). Absent: the daily sentence. */
+  guestLimit?: string;
   cannotSeePicture: string;
   /** A translation that came back in the wrong language twice (`translate-guard.ts`). */
   untranslated?: string;
@@ -95,7 +97,9 @@ export function createTurnRunner({
   };
 
   const failureFor = (result: Extract<SendResult, { status: "error" }>, w: Words) =>
-    result.kind === "limit"
+    result.kind === "guest"
+      ? (w.guestLimit ?? w.dailyLimit)
+      : result.kind === "limit"
       ? w.dailyLimit
       : result.kind === "unconfigured"
         ? w.notConfigured

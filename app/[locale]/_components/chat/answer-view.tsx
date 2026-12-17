@@ -10,7 +10,7 @@ import { BuildOwn } from "./build-own";
 import { setChatPrefs } from "./chat-prefs";
 import type { Answer } from "@/lib/domain/chat/types";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { Dictionary } from "@/lib/i18n";
 import { Copy } from "./copy-button";
 import { Speak } from "./speak-button";
@@ -53,7 +53,13 @@ export function AnswerView({
   latest = true,
   navT,
   scenesT,
+  share,
 }: {
+  /**
+   * Share, beside Copy on the dialect line (`SharePhrase`). The caller decides
+   * whether this answer may be shared; absent, nothing is drawn.
+   */
+  share?: React.ReactNode;
   /**
    * The names of the site's pages. Given, a question that is really asking
    * for a page («how can I practise this?») gets a link to it under the
@@ -100,6 +106,7 @@ export function AnswerView({
    */
   explanation?: boolean;
 }) {
+  const display = useDisplay();
   const a = answer;
   const [building, setBuilding] = useState(false);
   // The explanations are written in the reader's language, whatever the
@@ -112,7 +119,7 @@ export function AnswerView({
    * started on /en and continued on /gsw showed English under some lines and
    * German under others. Applied again here, by the page being read.
    */
-  const readsVariety = locale !== undefined && DISPLAY.tag.split("-")[0] === locale;
+  const readsVariety = locale !== undefined && display.tag.split("-")[0] === locale;
   /** The footer exists only to name a form that is not Zurich German; it never says "found none". */
   const foreign = checkedForms(a);
 
@@ -160,6 +167,7 @@ export function AnswerView({
             <span className="flex min-w-0 items-start gap-3">
               <Speak text={a.dialect} t={voiceT} dialect />
               {a.dialectClean !== false && <Copy text={a.dialect} t={t} />}
+              {a.dialectClean !== false && share}
             </span>
           </div>
           {/* `lang` on the dialect line. This is the most-read surface in
@@ -174,7 +182,7 @@ export function AnswerView({
             <BuildOwn line={a.dialect} t={t} onClose={() => setBuilding(false)} />
           ) : (
             <>
-              <p lang={DISPLAY.tag} className="mt-1 text-lg leading-relaxed text-dialect">
+              <p lang={display.tag} className="mt-1 text-lg leading-relaxed text-dialect">
                 {a.dialect}
               </p>
               {buildable(a.dialect, a.dialectClean !== false) && (

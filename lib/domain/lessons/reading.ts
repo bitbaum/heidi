@@ -80,3 +80,22 @@ export function readingOf(scene: RunScene, meanings: readonly PracticeItem[] = [
   }
   return out;
 }
+
+/** The points of a reading said in one line: the line once, its words together. */
+export type ReadingLine = { target: string; bridge: string; words: { word: string; means: string }[] };
+
+/**
+ * The reading by line, in the order the lines first come. Two words of one
+ * line («no» and «öppis» in «Isch no öppis Bsunders?») printed the line
+ * twice, one under the other (walked 2026-12-16).
+ */
+export function byLine(points: readonly ReadingPoint[]): ReadingLine[] {
+  const lines = new Map<string, ReadingLine>();
+  for (const p of points) {
+    const line = lines.get(p.target) ?? { target: p.target, bridge: p.bridge, words: [] };
+    line.words.push({ word: p.word, means: p.means });
+    lines.set(p.target, line);
+  }
+  return [...lines.values()];
+}
+

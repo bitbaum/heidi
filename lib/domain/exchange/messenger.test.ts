@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { PAGE, cleanPrivate, list, mark, optIn, read, report, send, start, MAX_PRIVATE } from "./service.ts";
 import type { Rewriter } from "./tone.ts";
 import * as store from "./store.ts";
@@ -36,7 +36,7 @@ describe("the exchange behind the messenger (migration 0042)", () => {
     const result = await optIn(
       run,
       actorId,
-      { born: "1990-05-01", adult: true, handle: `Mess ${n}`, avatar: "🦉", speaks: [{ lang: localSpeaker ? COURSE_LANG : "en", level: "native" }], learns: [{ lang: localSpeaker ? "en" : COURSE_LANG, level: 1 }] },
+      { born: "1990-05-01", adult: true, handle: `Mess ${n}`, avatar: "🦉", speaks: [{ lang: localSpeaker ? VARIETY_LANG : "en", level: "native" }], learns: [{ lang: localSpeaker ? "en" : VARIETY_LANG, level: 1 }] },
       NOW,
     );
     assert.ok(result.ok, JSON.stringify(result));

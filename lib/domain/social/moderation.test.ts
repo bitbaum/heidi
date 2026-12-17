@@ -6,6 +6,8 @@ import type { Run } from "../../db/run.ts";
 import { SHARED_THINGS, SHARING, shareLink } from "../../config/sharing.ts";
 import { challengeBoard, challengeToPlay, createChallenge, submitChallenge } from "../play/service.ts";
 import { EVERYTHING } from "../play/subject.ts";
+import { courseData } from "../../course/data.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
 import { blockedAround, removeReported, reportGroupMember, reportPlayer } from "./moderation.ts";
 
 /**
@@ -72,7 +74,7 @@ describe("social moderation and sharing, in the database", () => {
   });
 
   test("a name in a game can be reported without an account, and the owner deletes it from that game", async () => {
-    const made = await createChallenge(run, EVERYTHING, NOW);
+    const made = await createChallenge(run, courseData(ACTIVE_COURSE.id), EVERYTHING, NOW);
     assert.ok(made);
     const play = await challengeToPlay(run, made.id, NOW);
     const picks = play!.questions.map(() => 0);
@@ -87,7 +89,7 @@ describe("social moderation and sharing, in the database", () => {
   });
 
   test("a challenge link carries the activity and no learner's answers (the sharing rule)", async () => {
-    const made = await createChallenge(run, EVERYTHING, NOW);
+    const made = await createChallenge(run, courseData(ACTIVE_COURSE.id), EVERYTHING, NOW);
     assert.ok(made);
     const before = await challengeToPlay(run, made.id, NOW);
     const picks = before!.questions.map((_, i) => i % 2);

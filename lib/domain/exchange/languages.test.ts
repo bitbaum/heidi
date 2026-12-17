@@ -5,7 +5,8 @@ import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { LOCALES, LOCALE_TAGS } from "../../i18n/locales.ts";
 import { displayName, findLangs, langEntries, langLabel, ownDisplayName, speakOrder } from "./lang-search.ts";
-import { COURSE_LANG, LANGS, LEARN_LANGS, MAX_LANGS, SEARCH_TOGETHER, SPEAK_FIRST, SPEAK_LANGS, SPEAK_ONLY_LANGS, isLang, isLearnLang, parseLearned, parseSpoken, storedLearned } from "./languages.ts";
+import { VARIETY_LANG, LANGS, LEARN_LANGS, courseLang, learnLangsFor, MAX_LANGS, SEARCH_TOGETHER, SPEAK_FIRST, SPEAK_LANGS, SPEAK_ONLY_LANGS, isLang, isLearnLang, parseLearned, parseSpoken, storedLearned } from "./languages.ts";
+import { COURSES, DEFAULT_COURSE, courseById } from "../../course/registry.ts";
 import { exchangeOf, partnersFor, type ExchangeCandidate } from "./match.ts";
 import { home, optIn } from "./service.ts";
 import * as store from "./store.ts";
@@ -20,7 +21,7 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
  */
 describe("the two language lists", () => {
   test("«I learn» is the curated list, in the order the picker shows it", () => {
-    assert.deepEqual([...LEARN_LANGS], [COURSE_LANG, "de", "en", "fr", "it", "es", "pt", "ja", "ko", "zh", "he", "ar", "ru", "tr", "uk", "pl", "rm", "sq", "sr", "hr", "ta", "nl"]);
+    assert.deepEqual([...LEARN_LANGS], [VARIETY_LANG, "de", "en", "fr", "it", "es", "pt", "ja", "ko", "zh", "he", "ar", "ru", "tr", "uk", "pl", "rm", "sq", "sr", "hr", "ta", "nl"]);
   });
 
   test("«I speak» is everything one can learn plus the languages spoken here; no code twice; every learnable language can be spoken", () => {
@@ -67,13 +68,13 @@ describe("a language's names", () => {
         const name = displayName(code, LOCALE_TAGS[locale]);
         assert.ok(name.trim().length > 0, `${code} in ${locale}`);
         // The course's variety is named by the dictionary (`names.ts`), every other code by the runtime: a real name, not the code.
-        if (code !== COURSE_LANG) assert.notEqual(name, code, `${code} in ${locale}`);
+        if (code !== VARIETY_LANG) assert.notEqual(name, code, `${code} in ${locale}`);
       }
     }
     for (const code of SPEAK_LANGS) {
       const own = ownDisplayName(code);
       assert.ok(own.trim().length > 0, code);
-      if (code !== COURSE_LANG) assert.notEqual(own, code, code);
+      if (code !== VARIETY_LANG) assert.notEqual(own, code, code);
     }
     assert.match(ownDisplayName("ja"), /\p{Script=Han}/u);
     assert.match(ownDisplayName("ko"), /\p{Script=Hangul}/u);
@@ -88,9 +89,9 @@ describe("a language's names", () => {
 
   test("the course's variety keeps its existing terms, and Mandarin is said by name", () => {
     const names = read("app/[locale]/_components/stammtisch/exchange/names.ts");
-    assert.match(names, /if \(code === COURSE_LANG\) return dialect;/);
+    assert.match(names, /if \(code === VARIETY_LANG\) return dialect;/);
     assert.match(names, /if \(code === "zh" && mandarin\) return mandarin;/);
-    assert.match(names, /return code === COURSE_LANG \? dialectOwn : ownDisplayName\(code\);/);
+    assert.match(names, /return code === VARIETY_LANG \? dialectOwn : ownDisplayName\(code\);/);
     assert.match(read("lib/i18n/dictionaries/en.ts"), /mandarin: "Mandarin Chinese"/);
     for (const locale of LOCALES) assert.match(read(`lib/i18n/dictionaries/${locale}.ts`), /\n      mandarin: "[^"]+",/, locale);
   });
@@ -104,13 +105,13 @@ describe("a language's names", () => {
 });
 
 describe("the picker's list and search", () => {
-  const en = (codes: readonly string[]) => langEntries(codes, (code) => (code === COURSE_LANG ? "Zurich German" : code === "zh" ? "Mandarin Chinese" : displayName(code, "en")), (code) => (code === COURSE_LANG ? "Züridütsch" : ownDisplayName(code)));
+  const en = (codes: readonly string[]) => langEntries(codes, (code) => (code === VARIETY_LANG ? "Zurich German" : code === "zh" ? "Mandarin Chinese" : displayName(code, "en")), (code) => (code === VARIETY_LANG ? "Züridütsch" : ownDisplayName(code)));
   const codes = (found: readonly { code: string }[]) => found.map((entry) => entry.code);
 
   test("«I learn» is shown as listed; «I speak» has the most spoken first and the rest by name in the reader's language", () => {
     assert.deepEqual(codes(en(LEARN_LANGS)), [...LEARN_LANGS]);
     const speak = speakOrder(en(SPEAK_LANGS), "en");
-    assert.deepEqual(codes(speak).slice(0, 5), [COURSE_LANG, "de", "en", "fr", "it"]);
+    assert.deepEqual(codes(speak).slice(0, 5), [VARIETY_LANG, "de", "en", "fr", "it"]);
     const rest = speak.slice(5).map((entry) => entry.name);
     assert.deepEqual(rest, [...rest].sort((a, b) => a.localeCompare(b, "en")));
     assert.equal(speak.length, SPEAK_LANGS.length);
@@ -128,7 +129,7 @@ describe("the picker's list and search", () => {
     assert.deepEqual(codes(findLangs(all, "한국어")), ["ko"]);
     assert.ok(codes(findLangs(all, "Mandarin")).includes("zh"));
     assert.ok(codes(findLangs(all, "ti")).includes("ti"));
-    assert.ok(codes(findLangs(all, "Züridütsch")).includes(COURSE_LANG));
+    assert.ok(codes(findLangs(all, "Züridütsch")).includes(VARIETY_LANG));
     assert.deepEqual(findLangs(all, "qqqqqq"), []);
     assert.deepEqual(codes(findLangs(all, "  ")), codes(all));
   });
@@ -149,12 +150,14 @@ describe("the picker's list and search", () => {
     assert.match(picker, /min-h-12/);
     const form = read("app/[locale]/_components/stammtisch/exchange/exchange.tsx");
     assert.match(form, /available=\{SPEAK_LANGS\}\s+order="speak"/);
-    assert.match(form, /available=\{LEARN_LANGS\}\s+order="listed"/);
+    // «I learn» is the curated list with the page's course's language first (`learnLangsFor`).
+    assert.match(form, /const learnable = learnLangsFor\(course\);/);
+    assert.match(form, /available=\{learnable\}\s+order="listed"/);
     assert.match(form, /hint=\{t\.speaksHint\}/);
     // No <select> of languages is left: a list of 35 is searched, not scrolled.
     assert.doesNotMatch(form, /LANGS\.(filter|map)\(/);
     const tutors = read("app/[locale]/_components/stammtisch/exchange/tutors.tsx");
-    assert.match(tutors, /entries=\{langEntries\(LEARN_LANGS, name, pick\.own\)\}/);
+    assert.match(tutors, /entries=\{langEntries\(learnable, name, pick\.own\)\}/);
     assert.doesNotMatch(tutors, /SPEAK_LANGS|\bLANGS\b/);
   });
 
@@ -169,17 +172,17 @@ describe("the picker's list and search", () => {
 
 describe("matching goes by code, as before", () => {
   const c = (publicId: string, speaks: unknown, learns: unknown): ExchangeCandidate => ({ publicId, handle: publicId, avatar: "🦊", city: null, speaks: parseSpoken(speaks), learns: parseLearned(learns) });
-  const me = { speaks: parseSpoken([{ lang: "en", level: "native" }]), learns: parseLearned([{ lang: COURSE_LANG, level: 1 }]) };
+  const me = { speaks: parseSpoken([{ lang: "en", level: "native" }]), learns: parseLearned([{ lang: VARIETY_LANG, level: 1 }]) };
 
   test("mutual and one-way matches for the codes there were are what they were", () => {
-    assert.deepEqual(exchangeOf(me, c("aaaaaaaaaaaa", [{ lang: COURSE_LANG, level: "native" }], [{ lang: "en", level: 2 }])), { gives: [COURSE_LANG], gets: ["en"], mutual: true });
-    assert.deepEqual(exchangeOf(me, c("bbbbbbbbbbbb", [{ lang: COURSE_LANG, level: "native" }], [{ lang: "de", level: 1 }])), { gives: [COURSE_LANG], gets: [], mutual: false });
+    assert.deepEqual(exchangeOf(me, c("aaaaaaaaaaaa", [{ lang: VARIETY_LANG, level: "native" }], [{ lang: "en", level: 2 }])), { gives: [VARIETY_LANG], gets: ["en"], mutual: true });
+    assert.deepEqual(exchangeOf(me, c("bbbbbbbbbbbb", [{ lang: VARIETY_LANG, level: "native" }], [{ lang: "de", level: 1 }])), { gives: [VARIETY_LANG], gets: [], mutual: false });
     assert.deepEqual(exchangeOf(me, c("cccccccccccc", [{ lang: "ru", level: "native" }], [{ lang: "en", level: 1 }])), { gives: [], gets: ["en"], mutual: false });
     const list = [
       c("dddddddddddd", [{ lang: "fr", level: "native" }], [{ lang: "it", level: 1 }]),
       c("cccccccccccc", [{ lang: "ru", level: "native" }], [{ lang: "en", level: 1 }]),
-      c("bbbbbbbbbbbb", [{ lang: COURSE_LANG, level: "native" }], [{ lang: "de", level: 1 }]),
-      c("aaaaaaaaaaaa", [{ lang: COURSE_LANG, level: "native" }], [{ lang: "en", level: 2 }]),
+      c("bbbbbbbbbbbb", [{ lang: VARIETY_LANG, level: "native" }], [{ lang: "de", level: 1 }]),
+      c("aaaaaaaaaaaa", [{ lang: VARIETY_LANG, level: "native" }], [{ lang: "en", level: 2 }]),
     ];
     assert.deepEqual(partnersFor(me, list).map((p) => [p.publicId, p.mutual]), [["aaaaaaaaaaaa", true], ["bbbbbbbbbbbb", false], ["cccccccccccc", false]]);
     // `match.ts` knows neither list: it compares the codes it is given.
@@ -223,7 +226,7 @@ describe("the two lists, in the database", () => {
   const base = { born: "1990-05-01", adult: true, avatar: "🦉", city: "Zürich" };
 
   test("a profile takes a spoken language from the broad list, and refuses to learn one that is not curated", async () => {
-    const saved = await optIn(run, "l-1", { ...base, handle: "Selam", speaks: [{ lang: "ti", level: "native" }, { lang: "en", level: "fluent" }], learns: [{ lang: COURSE_LANG, level: 1 }] }, NOW);
+    const saved = await optIn(run, "l-1", { ...base, handle: "Selam", speaks: [{ lang: "ti", level: "native" }, { lang: "en", level: "fluent" }], learns: [{ lang: VARIETY_LANG, level: 1 }] }, NOW);
     assert.ok(saved.ok);
     assert.deepEqual(saved.profile.speaks.map((s) => s.lang), ["ti", "en"]);
     // Only an uncurated language to learn: nothing is left, and the profile is refused.
@@ -261,7 +264,7 @@ describe("the two lists, in the database", () => {
   });
 
   test("a tutor's table is in a language people learn here: the curated list only", async () => {
-    const tutor = await optIn(run, "l-7", { ...base, handle: "Urs", speaks: [{ lang: COURSE_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }] }, NOW);
+    const tutor = await optIn(run, "l-7", { ...base, handle: "Urs", speaks: [{ lang: VARIETY_LANG, level: "native" }], learns: [{ lang: "en", level: 2 }] }, NOW);
     assert.ok(tutor.ok);
     assert.deepEqual(await becomeTutor(run, "l-7", { adult: true, conduct: true }, true, NOW), { ok: true });
     for (const lang of SPEAK_ONLY_LANGS) assert.deepEqual(await createTable(run, "l-7", { title: "Kafi", lang, startsAt: NOW + HOUR, seats: 3 }, NOW), { ok: false, error: "lang" }, lang);
@@ -275,5 +278,26 @@ describe("the model is not told about the lists", () => {
     for (const file of ["lib/domain/exchange/tone.ts", "lib/domain/exchange/assist.ts"]) {
       assert.doesNotMatch(read(file), /LEARN_LANGS|SPEAK_LANGS|SPEAK_ONLY_LANGS|\bLANGS\b|isLearnLang|isLang\(/, file);
     }
+  });
+});
+
+describe("the course's language in the exchange (A06)", () => {
+  test("every course teaches a language the exchange lists, and a learner's «I learn» starts with it", () => {
+    for (const course of COURSES) {
+      const lang = courseLang(course);
+      assert.ok(lang && isLearnLang(lang), `${course.id} has no language in the exchange`);
+      const listed = learnLangsFor(course);
+      assert.equal(listed[0], lang);
+      assert.deepEqual([...listed].sort(), [...LEARN_LANGS].sort(), `${course.id}: the same closed list, reordered`);
+    }
+  });
+
+  test("a course of a national language is that language, and the first course's variety keeps its own id", () => {
+    assert.equal(courseLang(courseById("fr-ch")!), "fr");
+    assert.equal(courseLang(courseById("it-ch")!), "it");
+    assert.equal(courseLang(courseById("de-ch")!), "de");
+    assert.equal(courseLang(courseById("rm")!), "rm");
+    assert.equal(courseLang(DEFAULT_COURSE), VARIETY_LANG);
+    assert.deepEqual(learnLangsFor(DEFAULT_COURSE), LEARN_LANGS, "the default course's list is unchanged");
   });
 });

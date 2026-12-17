@@ -11,6 +11,7 @@ export const ZURICH_PATHS: readonly LearningPath[] = [
   },
   {
     id: "work",
+    goals: ["start"],
     title: { de: "Arbeit in Zürich", en: "Working in Zürich" },
     course: "gsw-zh",
     reasons: ["work"],

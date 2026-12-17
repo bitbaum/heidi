@@ -8,7 +8,8 @@ import { fill } from "@/lib/i18n/fill";
 import { plural } from "@/lib/i18n/plural";
 import { href } from "@/lib/i18n/routes";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import { ACTIVE_COURSE, courseOfStored } from "@/lib/course/registry";
+import { courseOfStored } from "@/lib/course/registry";
+import { currentCourse } from "@/lib/course/current";
 import { courseMap, type MapRow } from "@/lib/domain/profile/course-map";
 import { strengthAcross, weakestStarted } from "@/lib/domain/practice/situation-strength";
 import { SessionLink } from "../session/links";
@@ -68,7 +69,7 @@ export function CourseMap({
     [scenes, askable, model],
   );
   const lessons = useMemo(
-    () => Object.values(videos ?? {}).filter((v) => courseOfStored(v.variety) === ACTIVE_COURSE.id && (v.done || v.started || v.chosen.length > 0)),
+    () => Object.values(videos ?? {}).filter((v) => courseOfStored(v.variety) === currentCourse().id && (v.done || v.started || v.chosen.length > 0)),
     [videos],
   );
 

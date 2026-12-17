@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { sameWords } from "@/lib/domain/practice/kinds/build";
 import { permutation, seeded } from "@/lib/domain/practice/random";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
@@ -52,6 +52,7 @@ export function TileAnswer({
   /** Told when the order is marked, so a screen can stop offering another way to answer. */
   onChecked?: () => void;
 }) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const [tiles] = useState(() => {
     const all = [...words, ...extra];
@@ -61,7 +62,7 @@ export function TileAnswer({
   const [checked, setChecked] = useState(false);
 
   const built = placed.map((i) => tiles[i]!);
-  const right = sameWords(built, words, DISPLAY.spelling.locale);
+  const right = sameWords(built, words, display.spelling.locale);
   const full = placed.length >= words.length;
 
   function check() {
@@ -104,11 +105,11 @@ export function TileAnswer({
              kept their button padding with the border hidden, so «Ich bi zwei
              Jahr sit» floated apart and «da.» fell to a line of its own. A
              word out of place is marked where it stands. */
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 px-1 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
+          <p lang={display.tag} dir={display.dir} className="mb-0 px-1 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
             {built.map((word, at) => (
               <span key={at}>
                 {at > 0 && " "}
-                <span className={sameWords([word], [words[at] ?? ""], DISPLAY.spelling.locale) ? "" : "text-incorrect-ink underline decoration-2 underline-offset-4"}>
+                <span className={sameWords([word], [words[at] ?? ""], display.spelling.locale) ? "" : "text-incorrect-ink underline decoration-2 underline-offset-4"}>
                   {word}
                 </span>
               </span>
@@ -119,7 +120,7 @@ export function TileAnswer({
             <button
               key={`${tileIndex}-${at}`}
               type="button"
-              lang={DISPLAY.tag} dir={DISPLAY.dir}
+              lang={display.tag} dir={display.dir}
               onClick={() => setPlaced((p) => p.filter((_, i) => i !== at))}
               className={`${TILE} ${PICKED}`}
             >
@@ -132,7 +133,7 @@ export function TileAnswer({
       {checked && !right && (
         <div className="mt-4">
           <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.buildSaid}</p>
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+          <p lang={display.tag} dir={display.dir} className="font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
             {answer}
           </p>
         </div>
@@ -146,7 +147,7 @@ export function TileAnswer({
               <li key={`${word}-${index}`}>
                 <button
                   type="button"
-                  lang={DISPLAY.tag} dir={DISPLAY.dir}
+                  lang={display.tag} dir={display.dir}
                   disabled={used}
                   aria-hidden={used}
                   onClick={() => setPlaced((p) => [...p, index])}

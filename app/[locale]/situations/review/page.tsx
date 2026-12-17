@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DOMAINS } from "@/lib/situations/display";
 import { Welcome } from "../../_components/review/welcome";
 import { CountView } from "../../_components/shared/count-view";
 import { ReviewedCount } from "../../_components/review/reviewed-count";
@@ -12,10 +10,11 @@ import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { dbConfigured } from "@/lib/db";
 import { run } from "@/lib/db/run";
 import { minutesFor, reviewActivity, secondsPerLine, startScene } from "@/lib/domain/review/start";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "situations/review", { title: dict.nativeReview.title, description: dict.nativeReview.shareText, noindex: true });
 }
 
@@ -29,15 +28,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const dynamic = "force-dynamic";
 
 export default async function ReviewIndexPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string | string[] }> }) {
+  const course = await pageCourseData();
   const { locale: raw } = await params;
   const { topic } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.nativeReview;
   const base = href(locale, "situations");
   // `?topic=care` (from an invitation made in /manage) shows that topic only; anything else shows all.
-  const only = DOMAINS.find((domain) => domain.id === topic);
-  const domains = only ? [only] : [...DOMAINS].sort((a, b) => Number(b.id === "care") - Number(a.id === "care"));
+  const only = course.domains.find((domain) => domain.id === topic);
+  const domains = only ? [only] : [...course.domains].sort((a, b) => Number(b.id === "care") - Number(a.id === "care"));
   // One situation to start with, so the first thing asked is a tap, not a choice.
   const activity = dbConfigured() ? await reviewActivity(run).catch(() => null) : null;
   const titled = domains.flatMap((d) => d.scenes).filter((scene) => dict.situations.scenes[scene.id as keyof typeof dict.situations.scenes]);

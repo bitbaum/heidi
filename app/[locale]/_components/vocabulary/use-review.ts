@@ -4,7 +4,7 @@ import { useCallback, useMemo } from "react";
 import { useSaved } from "./use-saved";
 import { comingUp, due, grade, settled } from "@/lib/domain/saved/review";
 import { patternsIn } from "@/lib/domain/saved/patterns";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { SavedWord } from "@/lib/domain/saved/types";
 import { recordPractice } from "@/lib/browser/streak-store";
 
@@ -23,6 +23,7 @@ import { recordPractice } from "@/lib/browser/streak-store";
  * clock crosses a boundary between the two calls.
  */
 export function useReview() {
+  const display = useDisplay();
   const saved = useSaved();
   const { words, ready } = saved;
 
@@ -38,9 +39,9 @@ export function useReview() {
       /** Words that came back five times and were still there. A count, never a level. */
       settled: settled(words),
       /** The regularities their own list is full of. */
-      patterns: patternsIn(words, DISPLAY.correspondences),
+      patterns: patternsIn(words, display.correspondences),
     };
-  }, [words, ready]);
+  }, [words, ready, display]);
 }
 
 /** Record an answer and write the word back where it was. */

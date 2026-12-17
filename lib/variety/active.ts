@@ -15,12 +15,16 @@
  */
 
 import { ACTIVE_COURSE, type Course } from "../course/registry.ts";
+import { currentCourse } from "../course/current.ts";
 import type { VarietyPack } from "./pack.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
 import { SWISS_STANDARD_GERMAN } from "./packs/de-ch.ts";
+import { SWISS_ITALIAN } from "./packs/it-ch.ts";
+import { SWISS_FRENCH } from "./packs/fr-ch.ts";
+import { ROMANSH } from "./packs/rm.ts";
 
 /** Every pack a course in the registry may name. A test holds the two together. */
-export const SHIPPED_PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, SWISS_STANDARD_GERMAN];
+export const SHIPPED_PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, SWISS_STANDARD_GERMAN, SWISS_ITALIAN, SWISS_FRENCH, ROMANSH];
 
 /** The pack a course teaches. Throws at module load for a course whose pack is not shipped. */
 export function packOf(course: Course): VarietyPack {
@@ -29,6 +33,12 @@ export function packOf(course: Course): VarietyPack {
   return pack;
 }
 
-export const COURSE: Course = ACTIVE_COURSE;
+/**
+ * The deployment's course on the server; in the browser, the course the page
+ * was rendered in (`course/current.ts`), which differs only with
+ * `HEIDI_MULTI_COURSE` on. A server page in another course reads that
+ * course's data from `courseData` (`course/data.ts`), never from here.
+ */
+export const COURSE: Course = typeof document === "undefined" ? ACTIVE_COURSE : currentCourse();
 
 export const VARIETY: VarietyPack = packOf(COURSE);

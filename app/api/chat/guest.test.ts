@@ -1,0 +1,72 @@
+import { test, describe, mock, before } from "node:test";
+import assert from "node:assert/strict";
+
+/**
+ * The guest teaser through the real route, with the model mocked: a visitor
+ * without an account gets an answer, exactly one more, and then the refusal
+ * the chat turns into the sign-up prompt. A turn that brings no answer does
+ * not use one up. No database (the guest count is the in-process store) and
+ * no vendor.
+ */
+const ID = "0b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+let answer = true;
+let route: typeof import("./route.ts");
+let guest: typeof import("../../../lib/domain/chat/guest.ts");
+
+before(async () => {
+  guest = await import("../../../lib/domain/chat/guest.ts");
+  mock.module("../../../lib/domain/chat/respond.ts", {
+    namedExports: {
+      respondInThread: async () => {
+        if (!answer) return { status: "unconfigured" };
+        guest.recordGuestCallForTest({ inputTokens: 1000, outputTokens: 200 });
+        return { status: "answered", answer: { mode: "answer", text: "Grüezi", glosses: [], suggestions: [], model: "test" } };
+      },
+    },
+  });
+  route = await import("./route.ts");
+});
+
+function ask(cookie: string, stream = false) {
+  return route.POST(
+    new Request("http://localhost/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, "x-forwarded-for": "203.0.113.7" },
+      body: JSON.stringify({ input: "Wie sagt man guten Morgen?", locale: "de", ...(stream ? { stream: true } : {}) }),
+    }),
+  );
+}
+
+describe("a guest in the chat", () => {
+  test("a first visit is answered and given its guest cookie", async () => {
+    const res = await ask("");
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("x-heidi-guest-left"), "1");
+    assert.match(res.headers.get("set-cookie") ?? "", /^heidi_guest=[0-9a-f-]{36};/);
+  });
+
+  test("a reply, exactly one more, then the sign-up refusal, streamed or not", async () => {
+    const cookie = `heidi_guest=${ID}`;
+    const first = await ask(cookie, true);
+    assert.equal(first.status, 200);
+    assert.equal(first.headers.get("x-heidi-guest-left"), "1");
+    assert.equal(first.headers.get("set-cookie"), null, "a known guest is not given a new id");
+    await first.text();
+    const second = await ask(cookie);
+    assert.equal(second.headers.get("x-heidi-guest-left"), "0");
+    const third = await ask(cookie);
+    assert.equal(third.status, 429);
+    assert.equal(third.headers.get("x-heidi-limit"), "guest");
+  });
+
+  test("a turn with no answer gives the turn back", async () => {
+    const cookie = "heidi_guest=1b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+    answer = false;
+    assert.equal((await ask(cookie)).status, 503);
+    assert.equal((await ask(cookie)).status, 503);
+    answer = true;
+    const res = await ask(cookie);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("x-heidi-guest-left"), "1", "the two failed turns did not count");
+  });
+});

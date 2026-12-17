@@ -6,7 +6,6 @@ import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useBrowserStore, useStorageReady, useStoreWriter } from "@/lib/browser/store";
 import type { PracticeItem } from "@/lib/domain/practice/types";
-import { OPENER } from "@/lib/domain/warmup/ladder";
 import { LENGTH, nextQuestion, sceneLookup, type WarmupAnswer } from "@/lib/domain/warmup/run";
 import { QuestionCard } from "../exercises/question-card";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
@@ -82,13 +81,13 @@ export function WarmupSession({
    * itself waits for `ready` below — see the note there.
    */
   const [answers, setAnswers] = useState<WarmupAnswer[] | null>(surface === "session" ? [] : null);
-  const [current, setCurrent] = useState<string | null>(surface === "session" ? OPENER : null);
+  const [current, setCurrent] = useState<string | null>(surface === "session" ? kit.warmupLadder.opener : null);
   /** The result shown on the session screen is this run's, never an older one. */
   const [finishedHere, setFinishedHere] = useState(false);
 
   function start() {
     setAnswers([]);
-    setCurrent(nextQuestion([], sceneOf));
+    setCurrent(nextQuestion([], sceneOf, kit.warmupLadder));
     setFinishedHere(false);
   }
 
@@ -101,7 +100,7 @@ export function WarmupSession({
     commitAnswer({ item, outcome, first: true, kind: "taught", how: { given, ms } });
 
     const next = [...answers, { id, right: outcome === "right" }];
-    const following = nextQuestion(next, sceneOf);
+    const following = nextQuestion(next, sceneOf, kit.warmupLadder);
     if (following) {
       setAnswers(next);
       setCurrent(following);

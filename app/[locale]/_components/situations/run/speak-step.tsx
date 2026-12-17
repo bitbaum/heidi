@@ -4,7 +4,7 @@ import { usable } from "@bitbaum/speechkit";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import type { RunOutcome, SpeakStep as Step } from "@/lib/domain/situations/run";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
 import { PROMPT_TEXT } from "../../exercises/chrome";
 import { useMeaning } from "../../shared/use-meaning";
@@ -50,6 +50,7 @@ export function SpeakStep({
   locale: Locale;
   onDone: (outcome: RunOutcome) => void;
 }) {
+  const display = useDisplay();
   const plan = usePlan({ scene: step.scene, task: step.task.id });
   const take = useTake({ locale, plan });
   const { text } = useMeaning();
@@ -66,7 +67,7 @@ export function SpeakStep({
           "say this German sentence" (reported 2026-11-28). */}
       <p className="kicker mb-0">{t.turn.speak}</p>
       <p className="mb-0 mt-1 font-heading text-lg font-semibold text-fg-primary">{t.turn.speakIn}</p>
-      <p lang={DISPLAY.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
+      <p lang={display.bridgeTag} className={`${PROMPT_TEXT} mb-0 wrap-anywhere text-fg-primary`}>
         «{text(step.task.meaning)}»
       </p>
 
@@ -80,7 +81,7 @@ export function SpeakStep({
       {heard && (
         <div className="oc-verdict mt-6 border-t border-border-subtle pt-5">
           <p className="kicker mb-0">{speakingT.modelTitle}</p>
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+          <p lang={display.tag} dir={display.dir} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
             {step.task.model}
           </p>
         </div>

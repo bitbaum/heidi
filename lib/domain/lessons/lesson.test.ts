@@ -23,6 +23,23 @@ test("a lesson's warm-up and test never ask the same thing, and a retake is anot
   assert.notDeepEqual(a.test.map((i) => i.id), b.test.map((i) => i.id));
 });
 
+test("a test asks at most two questions of one kind while the pool has others", () => {
+  const kinds = new Set(handover.map((i) => i.kind));
+  assert.ok(kinds.size >= 3, `the handover pool has ${kinds.size} kinds`);
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const { test } = drawLesson(handover, seeded(seed));
+    const count = new Map<string, number>();
+    for (const item of test) count.set(item.kind, (count.get(item.kind) ?? 0) + 1);
+    for (const [kind, n] of count) assert.ok(n <= LESSON.sameKind, `seed ${seed}: ${n} of kind ${kind}`);
+  }
+});
+
+test("a pool of one kind still fills its test", () => {
+  const one = handover.filter((i) => i.kind === handover[0]!.kind);
+  const { test } = drawLesson(one, seeded(3));
+  assert.equal(test.length, Math.min(LESSON.test, new Set(one.map(subjectOf)).size));
+});
+
 test("about four in five passes, and a test too short to mean anything never does", () => {
   assert.equal(passes(5, 6), true);
   assert.equal(passes(4, 6), false);
@@ -56,3 +73,16 @@ test("every care lesson has a reading: words of its own lines, with their meanin
     }
   }
 });
+
+test("a reading prints each line once, with every word it carries", async () => {
+  const { byLine } = await import("./reading.ts");
+  const line = { target: "Isch no öppis Bsunders?", bridge: "Gibt es noch etwas Besonderes?" };
+  const lines = byLine([
+    { word: "mir", means: "wir", target: "Mir händ …", bridge: "Wir haben …" },
+    { word: "no", means: "noch", ...line },
+    { word: "öppis", means: "etwas", ...line },
+  ]);
+  assert.equal(lines.length, 2);
+  assert.deepEqual(lines[1]!.words.map((w) => w.word), ["no", "öppis"]);
+});
+

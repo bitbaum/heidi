@@ -10,7 +10,7 @@ import { fill } from "@/lib/i18n/fill";
 import { forYou, sharedInterests, type FeedEntry } from "@/lib/domain/reading/feed";
 import { readingLevel } from "@/lib/domain/profile/profile";
 import { NO_READING_LOG, stateOf } from "@/lib/domain/reading/progress";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { profileStore } from "../profile/profile-store";
 import { RowLink, RowList } from "../shared/rows";
 import type { FeedRow } from "./reading-kit";
@@ -39,6 +39,7 @@ type Entry = FeedEntry & { href: string; title: string; lang?: string; body: str
  * then the shelf by level, which still works.
  */
 export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly FeedRow[]; base: string; setupHref: string; t: Dictionary["reading"]; options: Dictionary["profile"]["interests"]["options"] }) {
+  const display = useDisplay();
   const ready = useStorageReady();
   const profile = useBrowserStore(profileStore);
   const log = useBrowserStore(readingStore) ?? NO_READING_LOG;
@@ -66,7 +67,7 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
       interests: m.interest ? [m.interest] : [],
       href: `${base}/mine?id=${encodeURIComponent(m.id)}`,
       title: m.title ?? t.written.label,
-      ...(m.title ? { lang: DISPLAY.tag } : {}),
+      ...(m.title ? { lang: display.tag } : {}),
       body: t.origin.machine,
       facts: fill(t.facts, { words: String(m.words), minutes: String(m.minutes) }),
     })),
@@ -76,7 +77,7 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
       interests: a.interests,
       href: `${base}/article/${a.id}?level=${a.level}`,
       title: a.title,
-      lang: DISPLAY.tag,
+      lang: display.tag,
       body: fill(t.article.origin, { source: a.source }),
       facts: fill(t.facts, { words: String(a.words), minutes: String(a.minutes) }),
     })),

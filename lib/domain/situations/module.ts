@@ -34,6 +34,29 @@ export type Module = {
   words: readonly ModuleWord[];
 };
 
+/** One figure of a module's status, as a page prints it; the page holds the words for each key. */
+export type StatusFigure = { key: "situations" | "allOwn" | "own" | "lines" | "reviewed" | "recorded"; value: number };
+
+/**
+ * The figures worth printing, each once.
+ *
+ * «14 Situationen · 14 eigens für diesen Bereich · 298 Sätze» said 14 twice
+ * (walk as a training lead, 2026-12-17). When every situation is the
+ * sector's own, that is ONE figure with a longer label. A zero is a step not
+ * yet taken, said in words on the page (`ownNext`, `pilotBrings`), never a
+ * figure: «0 eigens für diesen Bereich» read as a verdict, like the zeros of
+ * review and recording did before it.
+ */
+export function statusFigures(status: ModuleStatus): StatusFigure[] {
+  const allOwn = status.own > 0 && status.own === status.situations;
+  const figures: StatusFigure[] = [{ key: allOwn ? "allOwn" : "situations", value: status.situations }];
+  if (!allOwn && status.own > 0) figures.push({ key: "own", value: status.own });
+  figures.push({ key: "lines", value: status.lines });
+  if (status.reviewed > 0) figures.push({ key: "reviewed", value: status.reviewed });
+  if (status.recorded > 0) figures.push({ key: "recorded", value: status.recorded });
+  return figures;
+}
+
 const tokens = (text: string) => text.toLocaleLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
 
 export function moduleOf(

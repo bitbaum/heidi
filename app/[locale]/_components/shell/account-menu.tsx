@@ -111,7 +111,7 @@ export function AccountMenu({
         aria-label={`${t.account}: ${label}`}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1.5 text-fg-secondary transition-colors hover:text-fg-primary"
       >
-        <Avatar name={label} image={image} />
+        <Avatar image={image} />
         <svg
           aria-hidden="true"
           width="10"
@@ -182,13 +182,13 @@ export function AccountMenu({
 }
 
 /**
- * Initials in a box, or the picture OrangeCat holds.
+ * A person in a circle, or the picture OrangeCat holds.
  *
  * A square with the product's own 2px radius rather than a circle: the whole
  * palette is a cow — two values and hard edges — and a circular avatar is the
  * one shape that would announce it came from somewhere else.
  */
-function Avatar({ name, image }: { name: string; image?: string | null }) {
+function Avatar({ image }: { image?: string | null }) {
   if (image) {
     return (
       // A plain <img>, not next/image. This is a third-party URL of unknown
@@ -207,31 +207,20 @@ function Avatar({ name, image }: { name: string; image?: string | null }) {
     );
   }
 
+  // A person, not initials. A bare «C» in a circle read as nothing at all
+  // (owner, from a phone, 2026-12-16): not the account, not the course. The
+  // name is the first line of the menu it opens, and the button's label.
   return (
     <span
       aria-hidden="true"
       /* An outline, not a black block: filled black is the one button a
          screen wants pressed, and this sits in the bar of every page. */
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-strong font-mono text-caption font-semibold uppercase text-fg-primary"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-strong text-fg-primary"
     >
-      {initials(name)}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </svg>
     </span>
   );
-}
-
-/**
- * At most two letters, from the start of the first two words.
- *
- * `Array.from` rather than `[0]`: a name beginning with an emoji or any
- * astral-plane character would otherwise be sliced through the middle of a
- * surrogate pair and render as a replacement box.
- */
-export function initials(name: string): string {
-  const words = name
-    .trim()
-    .split(/[\s@._-]+/)
-    .filter(Boolean)
-    .slice(0, 2);
-  if (words.length === 0) return "?";
-  return words.map((w) => Array.from(w)[0] ?? "").join("");
 }

@@ -22,6 +22,7 @@ import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
 /** Paths whose «Sie» is the taught form, or "she"/"they". Each was read. */
 const NOT_THE_READER = new Set([
   "check.intro", // «Sie prüft jede Zeile» — the rule list
+  "practice.persons.sie", // sie / Sie: the verb table's third person plural and polite form
   "technology.heidiBody[2]", // «Sie ist eine feste Regelliste»
   "technology.engineNotes[2]", // «Sie tut nicht so» — the route
   "vocabulary.guessableNote", // «Sie klingen fast wie auf Hochdeutsch» — the words

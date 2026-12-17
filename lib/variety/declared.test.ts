@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import { FORM_CATEGORIES, formLabelsOf, spellingOf, type VarietyPack } from "./pack.ts";
 import { ZURICH_GERMAN } from "./packs/gsw-zh.ts";
 import { UKRAINIAN } from "./packs/uk.ts";
+import { SWISS_STANDARD_GERMAN } from "./packs/de-ch.ts";
+import { SWISS_ITALIAN } from "./packs/it-ch.ts";
+import { SWISS_FRENCH } from "./packs/fr-ch.ts";
+import { ROMANSH } from "./packs/rm.ts";
 import { VARIETY } from "./active.ts";
 import { getDictionary, LOCALES } from "../i18n/index.ts";
 import { articleItems, formItems } from "../domain/practice/kinds/vocabulary.ts";
+import { articlesBefore } from "./elision.ts";
 
 /**
  * WHAT A PACK USES, IT DECLARES.
@@ -16,7 +21,7 @@ import { articleItems, formItems } from "../domain/practice/kinds/vocabulary.ts"
  * tests are what the unions were for: over EVERY pack, a value an entry uses
  * that the pack did not declare fails the build.
  */
-const PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, UKRAINIAN];
+const PACKS: readonly VarietyPack[] = [ZURICH_GERMAN, UKRAINIAN, SWISS_STANDARD_GERMAN, SWISS_ITALIAN, SWISS_FRENCH, ROMANSH];
 
 for (const pack of PACKS) {
   describe(`${pack.name}: forms, articles and groups are the pack's own`, () => {
@@ -88,7 +93,9 @@ for (const pack of PACKS) {
 
     test("the questions generated from the list use only what the pack declared", () => {
       for (const item of articleItems(pack)) {
-        assert.deepEqual(item.options, pack.articles!.target);
+        // The pack's articles that can stand before this noun (`elision.ts`), at least two.
+        assert.deepEqual(item.options, articlesBefore(pack.articles!.target, item.noun, pack.speech.vowels));
+        assert.ok(item.options.length >= 2, `${item.id} offers one article`);
         assert.ok(item.answer >= 0 && item.answer < item.options.length);
       }
       const persons = pack.persons ?? [];

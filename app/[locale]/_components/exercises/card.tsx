@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { CardItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
 import { useExerciseWords } from "./words";
@@ -9,6 +9,7 @@ import { Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { Meaning } from "../shared/meaning";
+import { articleBefore } from "@/lib/variety/elision";
 
 /**
  * A card, turned over.
@@ -32,6 +33,7 @@ import { Meaning } from "../shared/meaning";
  * stays still.
  */
 export function CardView({ item, onRecall }: ExerciseViewProps) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const card = item as CardItem;
   const [turned, setTurned] = useState(false);
@@ -101,29 +103,29 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
         {turned ? (
           <>
             <p
-              lang={frontIsDialect ? DISPLAY.bridgeTag : DISPLAY.tag}
+              lang={frontIsDialect ? display.bridgeTag : display.tag}
               className="wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
             >
-              {card.article && !frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
+              {card.article && !frontIsDialect && <span className="text-fg-secondary">{articleBefore(card.article)}</span>}
               {frontIsDialect ? <Meaning text={card.answer} /> : card.answer}
             </p>
             {/* The front stays visible on the back. Turning a card over and
                 losing the thing you were asked is how somebody ends up
                 marking a card they can no longer see the question for. */}
             <p
-              lang={frontIsDialect ? DISPLAY.tag : DISPLAY.bridgeTag}
+              lang={frontIsDialect ? display.tag : display.bridgeTag}
               className="wrap-anywhere text-base leading-relaxed text-fg-muted"
             >
-              {card.article && frontIsDialect && <span>{card.article} </span>}
+              {card.article && frontIsDialect && <span>{articleBefore(card.article)}</span>}
               {frontIsDialect ? card.prompt : <Meaning text={card.prompt} />}
             </p>
           </>
         ) : (
           <p
-            lang={frontIsDialect ? DISPLAY.tag : DISPLAY.bridgeTag}
+            lang={frontIsDialect ? display.tag : display.bridgeTag}
             className="wrap-anywhere font-heading text-3xl font-semibold leading-snug tracking-display text-fg-primary sm:text-4xl"
           >
-            {card.article && frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
+            {card.article && frontIsDialect && <span className="text-fg-secondary">{articleBefore(card.article)}</span>}
             {frontIsDialect ? card.prompt : <Meaning text={card.prompt} />}
           </p>
         )}
@@ -135,11 +137,11 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
           learned as a gloss; showing it on the front would answer the card. */}
       {turned && card.example && (
         <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-secondary">
-          <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="wrap-anywhere text-dialect">
+          <span lang={display.tag} dir={display.dir} className="wrap-anywhere text-dialect">
             {card.example.target}
           </span>
           <br />
-          <span lang={DISPLAY.bridgeTag} className="wrap-anywhere text-fg-muted">
+          <span lang={display.bridgeTag} className="wrap-anywhere text-fg-muted">
             <Meaning text={card.example.bridge} optional />
           </span>
         </p>

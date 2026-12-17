@@ -49,7 +49,7 @@
 
   /* Tight display tracking: grotesque headlines set close, the Swiss habit. */
   --tracking-display: -0.025em;
-  --tracking-caps: 0.12em;
+  --tracking-caps: 0.04em; /* mono is already wide: 0.12em read as gaps on phones (owner, 16 Dec) */
   /**
    * The phone breakpoint this project actually needs.
    *
@@ -1285,16 +1285,52 @@ body:has([data-focus="open"]) #loki-feedback-host {
 }
 
 /*
- * A team poster (`join/[token]/poster`) prints as the sheet alone: the site's
- * header, footer and the bar at the foot of the screen are for the screen.
+ * A team poster (`join/[token]/poster`) and the one page for an
+ * organisation's management (`organisations/brief`) print as the sheet
+ * alone: the site's header, footer and the bar at the foot of the screen are
+ * for the screen. The brief's own <header> is part of the sheet, so only the
+ * site's — outside it — is hidden.
  */
 @media print {
-  body:has([data-poster]) > *:not(:has([data-poster])),
-  body:has([data-poster]) header,
-  body:has([data-poster]) footer,
-  body:has([data-poster]) nav {
+  body:has(:is([data-poster], [data-brief])) > *:not(:has(:is([data-poster], [data-brief]))),
+  body:has(:is([data-poster], [data-brief])) header:not([data-brief] header),
+  body:has(:is([data-poster], [data-brief])) footer,
+  body:has(:is([data-poster], [data-brief])) nav {
     display: none !important;
   }
+  /*
+   * The brief is one A4 sheet, whatever paper the printer defaults to. Its
+   * type is set in points here, for paper, rather than in the screen scale:
+   * at the screen sizes the sheet ran onto a third page.
+   */
+  [data-brief] {
+    page: brief;
+  }
+  [data-brief] :is(p, li) {
+    font-size: 9pt;
+    line-height: 1.35;
+    color: var(--color-fg-primary);
+  }
+  [data-brief] h1 {
+    font-size: 18pt;
+  }
+  [data-brief] h2 {
+    font-size: 10.5pt;
+  }
+  [data-brief] [data-print="lead"] {
+    font-size: 10pt;
+  }
+  [data-brief] [data-print="source"] {
+    font-size: 6.5pt;
+  }
+  [data-brief] [data-print="small"] {
+    font-size: 7.5pt;
+    color: var(--color-fg-muted);
+  }
+}
+@page brief {
+  size: A4;
+  margin: 10mm 14mm;
 }
 
 /**

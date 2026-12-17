@@ -5,6 +5,7 @@ import {
   CHOICE_KEY,
   activeCourses,
   courseCookieOf,
+  courseOptions,
   decodeChoice,
   initialChoice,
   multiCourse,
@@ -13,11 +14,14 @@ import {
   readChoice,
   resolveCourse,
   selectableCourses,
+  shortName,
+  previewCourses,
   withPaired,
   withPrimary,
   writeChoice,
 } from "./choice.ts";
 import { createCourseStore, type KeyValue } from "../browser/course-store.ts";
+import { LOCALES } from "../i18n/locales.ts";
 import { decodeHistory } from "../domain/practice/history.ts";
 import { COURSE_HEADER, courseOfRequest } from "../domain/progress/sync.ts";
 
@@ -52,10 +56,14 @@ describe("the switch", () => {
   });
 
   test("on: the stored choice, when it names a shipped course, else the deployment's own", () => {
-    assert.deepEqual(selectableCourses(true), COURSES);
+    assert.deepEqual(selectableCourses(true, COURSES, new Set(COURSES.map((c) => c.id))), COURSES);
+    assert.deepEqual(selectableCourses(true, COURSES, new Set(["de-ch"])).map((c) => c.id).sort(), COURSES.filter((c) => !c.status || c.id === "de-ch").map((c) => c.id).sort());
+    assert.deepEqual(selectableCourses(true, COURSES, new Set()).map((c) => c.id), COURSES.filter((c) => !c.status).map((c) => c.id), "a building course is offered only when previewed");
+    assert.deepEqual([...previewCourses({ HEIDI_COURSES_PREVIEW: " de-ch, fr-ch ,," })], ["de-ch", "fr-ch"]);
+    assert.equal(previewCourses({}).size, 0);
     assert.equal(resolveCourse("de-ch", true), STANDARD);
     assert.equal(resolveCourse(" de-ch ", true), STANDARD);
-    for (const stored of ["fr-ch", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
+    for (const stored of ["xx-yy", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
     assert.equal(courseOfRequest(new Request("https://x", { headers: { [COURSE_HEADER]: STANDARD.id } }), true), STANDARD);
     assert.equal(courseCookieOf("a=1; heidi-course=de-ch; b=2"), "de-ch");
     assert.equal(courseCookieOf(null), null);
@@ -112,7 +120,7 @@ describe("the paired path", () => {
 
   test("a stored choice is read back checked, and changing the first course drops a pair that became it", () => {
     assert.equal(decodeChoice("{"), null);
-    assert.equal(decodeChoice(JSON.stringify({ primary: "fr-ch", paired: null, at: "x" })), null);
+    assert.equal(decodeChoice(JSON.stringify({ primary: "xx-yy", paired: null, at: "x" })), null);
     const odd = decodeChoice(JSON.stringify({ primary: "gsw-zh", paired: { course: "gsw-zh", on: true }, at: "x" }));
     assert.equal(odd?.paired, null);
     const switched = withPrimary(withPaired(initialChoice(DEFAULT_COURSE.id, T0), true, T0), STANDARD.id, T0);
@@ -120,5 +128,28 @@ describe("the paired path", () => {
     const broken = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
     assert.equal(readChoice(broken).primary, ACTIVE_COURSE.id);
     assert.doesNotThrow(() => writeChoice(broken, initialChoice()));
+  });
+});
+
+describe("the header's name for a course", () => {
+  // «Français de Suisse romande» beside the menu, the globe and the account ran
+  // the header 94px past the edge at 1280 on every /fr page (2026-12-17).
+  const LONGEST = 17;
+  test(`every course has a name of at most ${LONGEST} characters for the switcher, in every locale`, () => {
+    for (const course of COURSES) {
+      for (const locale of LOCALES) {
+        const short = shortName(course, locale);
+        assert.ok(short.length <= LONGEST, `${course.id} in ${locale}: «${short}»`);
+        assert.equal(short.charAt(0), short.charAt(0).toLocaleUpperCase(locale), `${course.id} in ${locale}: capitalised`);
+      }
+    }
+  });
+
+  test("a menu option carries the full name for the list and the label, the short one for the bar", () => {
+    const options = courseOptions("fr", true, COURSES);
+    const french = options.find((o) => o.id === "fr-ch")!;
+    assert.equal(french.name, "Français de Suisse romande");
+    assert.equal(french.short, "Français");
+    assert.equal(options.find((o) => o.id === DEFAULT_COURSE.id)!.short, options.find((o) => o.id === DEFAULT_COURSE.id)!.name, "a short name stays as it is");
   });
 });

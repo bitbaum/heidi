@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { ReplayStep as Step, RunOutcome } from "@/lib/domain/situations/run";
 import type { RunLine } from "@/lib/domain/situations/scene";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { Actions, PRIMARY, QUIET } from "../../exercises/actions";
 import { Meaning } from "../../shared/meaning";
 import { PlayLine } from "../line-voices";
@@ -44,6 +44,7 @@ export function ReplayStep({
   t: Dictionary["situationRun"];
   onDone: (outcome: RunOutcome) => void;
 }) {
+  const display = useDisplay();
   const total = step.lines.length;
   const [shown, setShown] = useState(1);
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
@@ -97,11 +98,11 @@ export function ReplayStep({
                 onClick={() => toggle(line.index)}
                 className={`min-h-11 max-w-[86%] rounded-control px-4 py-2.5 text-left ${mine ? "bg-action text-on-action" : "border border-border-subtle bg-surface-page text-fg-primary"}`}
               >
-                <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="block wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display">
+                <span lang={display.tag} dir={display.dir} className="block wrap-anywhere font-heading text-lg font-semibold leading-snug tracking-display">
                   {line.target}
                 </span>
                 {open.has(line.index) && german && (
-                  <span lang={DISPLAY.bridgeTag} className={`mt-1 block wrap-anywhere text-sm leading-snug ${mine ? "opacity-80" : "text-fg-secondary"}`}>
+                  <span lang={display.bridgeTag} className={`mt-1 block wrap-anywhere text-sm leading-snug ${mine ? "opacity-80" : "text-fg-secondary"}`}>
                     <Meaning text={german} />
                   </span>
                 )}

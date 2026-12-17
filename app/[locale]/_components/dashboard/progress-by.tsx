@@ -5,7 +5,7 @@ import { fill } from "@/lib/i18n/fill";
 import { SKILLS } from "@/lib/domain/practice/kinds/meta";
 import { LEVEL_HOLDS, frontierOf, type Trace } from "@/lib/domain/practice/model";
 import { levelNames } from "@/lib/domain/practice/levels";
-import { ACTIVE_COURSE } from "@/lib/course/registry";
+import { useCourse } from "../course/course-provider";
 import { useModelView } from "../sync/sync-stores";
 
 /**
@@ -21,7 +21,7 @@ import { useModelView } from "../sync/sync-stores";
  */
 export function ProgressBy({ t }: { t: Dictionary["progressBy"] }) {
   const model = useModelView();
-  const names = levelNames(t, ACTIVE_COURSE.entry);
+  const names = levelNames(t, useCourse().entry);
   const skills = SKILLS.map((id) => ({ id, label: t.skills[id], trace: model.skills[id] })).filter((row) => row.trace?.asked);
   const levels = (["1", "2", "3"] as const)
     .map((id) => ({ id, label: names[id], trace: model.levels[id] }))

@@ -4,13 +4,15 @@ import type { CourseId } from "../../course/registry.ts";
 import type { Hears } from "../profile/profile.ts";
 import type { Reason } from "../profile/reasons.ts";
 import { placementReplies, type ImmediateGoal, type Placement } from "./placement.ts";
+import type { GoalKind } from "../profile/goal.ts";
+import type { Texts } from "../../i18n/hand-written.ts";
 
 export type LearningPath = {
   id: string;
   course: CourseId;
   reasons: readonly Reason[];
   interests?: readonly Interest[];
-  title: { de: string; en: string };
+  title: Texts;
   lessons: readonly string[];
   /**
    * The immediate goals (`placement.ts`) this path prepares for. A current
@@ -19,6 +21,12 @@ export type LearningPath = {
    * path still wins over both.
    */
   immediate?: readonly ImmediateGoal[];
+  /**
+   * The kinds of dated goal (`profile/goal.ts`) this path prepares for: a
+   * course's exam preparation says `exam`. A learner with such a goal ahead
+   * gets rounds that lean toward this path's lessons (`practice/lean.ts`).
+   */
+  goals?: readonly GoalKind[];
 };
 
 export function recommendPath(
@@ -27,10 +35,14 @@ export function recommendPath(
   reasons: readonly Reason[],
   interests: readonly Interest[] = [],
   immediate?: ImmediateGoal | null,
+  /** A dated goal still ahead (`profile/goal.ts`): after this week's need, before the reasons. */
+  goal?: GoalKind | null,
 ): LearningPath | undefined {
   const available = paths.filter((path) => path.course === course);
   const now = immediate ? available.find((path) => path.immediate?.includes(immediate)) : undefined;
   if (now) return now;
+  const dated = goal ? available.find((path) => path.goals?.includes(goal)) : undefined;
+  if (dated) return dated;
   const goals = (path: LearningPath) => path.reasons.filter((reason) => reasons.includes(reason)).length;
   const topics = (path: LearningPath) => path.interests?.filter((interest) => interests.includes(interest)).length ?? 0;
   return available.reduce<LearningPath | undefined>(

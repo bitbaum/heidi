@@ -35,8 +35,14 @@ export type EntryMode = "sibling" | "zero";
  * (`theVariety` «lo zurighese», `ofTheVariety` «dello zurighese»). Every
  * course must give every form its locale's strings use; a test holds that.
  * Each token also exists capitalised (`{Variety}`, `{VarietyIn}` …).
+ *
+ * `short` is the name where the header has room for a word or two (the
+ * course switcher beside the menu and the account): the language without
+ * «Swiss», which every course here is («Französisch», «français»). Absent
+ * where `name` is short already. Never in a sentence: `name` and the forms
+ * are for those.
  */
-export type CourseNames = { name: string; in: string; forms?: Readonly<Record<string, string>> };
+export type CourseNames = { name: string; in: string; short?: string; forms?: Readonly<Record<string, string>> };
 
 export type Course = {
   id: CourseId;
@@ -65,10 +71,14 @@ export const COURSES: readonly Course[] = [
       fr: { name: "zurichois", in: "en zurichois" },
       it: { name: "zurighese", in: "in zurighese", forms: { theVariety: "lo zurighese", ofTheVariety: "dello zurighese" } },
       rm: { name: "tudestg da Turitg", in: "en tudestg da Turitg" },
+      // The whole name, noun included: strings say «на {varietyPrep}», never
+      // «на {varietyPrep} немецком», which doubled the noun for every other
+      // course («на швейцарском литературном немецком немецком»).
       ru: {
-        name: "цюрихский",
+        name: "цюрихский немецкий",
         in: "по-цюрихски",
-        forms: { varietyGen: "цюрихского", varietyDat: "цюрихскому", varietyPrep: "цюрихском", varietyIns: "цюрихским" },
+        short: "цюрихский",
+        forms: { varietyGen: "цюрихского немецкого", varietyDat: "цюрихскому немецкому", varietyPrep: "цюрихском немецком", varietyIns: "цюрихским немецким" },
       },
     },
   },
@@ -79,25 +89,110 @@ export const COURSES: readonly Course[] = [
     entry: "zero",
     status: "building",
     names: {
-      en: { name: "Swiss Standard German", in: "in Swiss Standard German" },
-      de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch" },
-      gsw: { name: "Schwiizer Hochdütsch", in: "uf Schwiizer Hochdütsch" },
-      fr: { name: "allemand standard suisse", in: "en allemand standard suisse" },
+      en: { name: "Swiss Standard German", in: "in Swiss Standard German", short: "Standard German" },
+      de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch", short: "Hochdeutsch" },
+      gsw: { name: "Schwiizer Hochdütsch", in: "uf Schwiizer Hochdütsch", short: "Hochdütsch" },
+      fr: { name: "allemand standard suisse", in: "en allemand standard suisse", short: "allemand" },
       it: {
         name: "tedesco standard svizzero",
         in: "in tedesco standard svizzero",
+        short: "tedesco",
         forms: { theVariety: "il tedesco standard svizzero", ofTheVariety: "del tedesco standard svizzero" },
       },
-      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer" },
+      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer", short: "tudestg" },
       ru: {
         name: "швейцарский литературный немецкий",
         in: "на швейцарском литературном немецком",
+        short: "немецкий",
         forms: {
           varietyGen: "швейцарского литературного немецкого",
           varietyDat: "швейцарскому литературному немецкому",
           varietyPrep: "швейцарском литературном немецком",
           varietyIns: "швейцарским литературным немецким",
         },
+      },
+    },
+  },
+  {
+    // Swiss Italian from zero: Standard Italian as used in Ticino, the Swiss words marked, no dialect. Building, not offered; see `lib/variety/packs/it-ch.ts`.
+    id: "it-ch",
+    pack: "it-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss Italian", in: "in Swiss Italian" },
+      de: { name: "Schweizer Italienisch", in: "auf Schweizer Italienisch", short: "Italienisch" },
+      gsw: { name: "Schwiizer Italiänisch", in: "uf Schwiizer Italiänisch", short: "Italiänisch" },
+      fr: { name: "italien de Suisse", in: "en italien de Suisse", short: "italien" },
+      it: {
+        name: "italiano svizzero",
+        in: "in italiano svizzero",
+        short: "italiano",
+        forms: { theVariety: "l'italiano svizzero", ofTheVariety: "dell'italiano svizzero" },
+      },
+      rm: { name: "talian svizzer", in: "en talian svizzer", short: "talian" },
+      ru: {
+        name: "швейцарский итальянский",
+        in: "на швейцарском итальянском",
+        short: "итальянский",
+        forms: {
+          varietyGen: "швейцарского итальянского",
+          varietyDat: "швейцарскому итальянскому",
+          varietyPrep: "швейцарском итальянском",
+          varietyIns: "швейцарским итальянским",
+        },
+      },
+    },
+  },
+  {
+    // Swiss French from zero. Building, not offered (`status`); see `lib/variety/packs/fr-ch.ts`.
+    id: "fr-ch",
+    pack: "fr-CH",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Swiss French", in: "in Swiss French" },
+      de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch", short: "Französisch" },
+      gsw: { name: "Schwiizer Französisch", in: "uf Schwiizer Französisch", short: "Französisch" },
+      fr: { name: "français de Suisse romande", in: "en français de Suisse romande", short: "français" },
+      it: {
+        name: "francese svizzero",
+        in: "in francese svizzero",
+        short: "francese",
+        forms: { theVariety: "il francese svizzero", ofTheVariety: "del francese svizzero" },
+      },
+      rm: { name: "franzos svizzer", in: "en franzos svizzer", short: "franzos" },
+      ru: {
+        name: "швейцарский французский",
+        in: "на швейцарском французском",
+        short: "французский",
+        forms: {
+          varietyGen: "швейцарского французского",
+          varietyDat: "швейцарскому французскому",
+          varietyPrep: "швейцарском французском",
+          varietyIns: "швейцарским французским",
+        },
+      },
+    },
+  },
+  {
+    // Romansh (Rumantsch Grischun) from zero. Building, not offered; see `lib/variety/packs/rm.ts`
+    // for why RG and not an idiom. `rm.in` is the Pledari Grond's «auf Romanisch» → «per rumantsch».
+    id: "rm",
+    pack: "rm",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "Romansh", in: "in Romansh" },
+      de: { name: "Rätoromanisch", in: "auf Rätoromanisch" },
+      gsw: { name: "Rätoromanisch", in: "uf Rätoromanisch" },
+      fr: { name: "romanche", in: "en romanche" },
+      it: { name: "romancio", in: "in romancio", forms: { theVariety: "il romancio", ofTheVariety: "del romancio" } },
+      rm: { name: "rumantsch", in: "per rumantsch" },
+      ru: {
+        name: "романшский",
+        in: "по-романшски",
+        forms: { varietyGen: "романшского", varietyDat: "романшскому", varietyPrep: "романшском", varietyIns: "романшским" },
       },
     },
   },

@@ -42,6 +42,8 @@ export const de = {
     home: "Start",
     chat: "Chat",
     organisations: "Für Organisationen",
+    /** The header's door for organisations on a phone, where the full name broke onto two lines. */
+    organisationsShort: "Für Teams",
     plans: "Pläne",
     gift: "Heidi verschenken",
     speaking: "Sprechen",
@@ -128,8 +130,8 @@ export const de = {
   },
 
   footer: {
-    tagline: "Schweizerdeutsch verstehen, und dann mitreden.",
-    place: "Kanton Zürich, Schweiz",
+    tagline: "{Variety} verstehen, und dann mitreden.",
+    place: "Schweiz",
     builtOn: "Gemacht in der Schweiz.",
     sections: "Seiten",
     projectTitle: "Projekt",
@@ -323,11 +325,34 @@ export const de = {
      */
     dock: {
       practise: "Üben",
+      play: "Spielen",
       open: "Frag Heidi",
       close: "Schliessen",
       title: "Heidi",
     },
     emptyTitle: "Was möchtest du verstehen — oder sagen?",
+    emptyLead: "Füg eine Nachricht ein, die du bekommen hast, oder frag, wie man etwas sagt. Oder tipp auf ein Beispiel:",
+    /** A phrase answer as a public page (PRD §11, `lib/domain/share/phrase.ts`): the button, the preview, and the page's one action. */
+    share: {
+      button: "Teilen",
+      title: "Diesen Satz teilen",
+      lead: "Daraus wird eine öffentliche Seite mit Link. Darauf stehen nur der Satz und seine Bedeutung: nichts über dich oder dieses Gespräch.",
+      publish: "Veröffentlichen und teilen",
+      cancel: "Abbrechen",
+      copied: "Link kopiert",
+      failed: "Das hat nicht geklappt. Versuch es gleich nochmals.",
+      refused: "Diese Antwort kann keine öffentliche Seite werden.",
+      ask: "Stell Heidi deine Frage",
+      meaning: "Bedeutung",
+    },
+    /** The guest teaser (`chat/guest.ts`): after a visitor's second answer without an account, and when a third is refused. */
+    guest: {
+      title: "Gefällt dir das? Mach kostenlos weiter.",
+      body: "Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
+      signUp: "Kostenloses Konto erstellen",
+      signIn: "Ich habe schon ein Konto",
+      limit: "Du hast die Antworten ohne Konto aufgebraucht. Mit einem kostenlosen Konto fragst du weiter, und dieses Gespräch kommt mit.",
+    },
     /**
      * The conversation you had before, offered as one row on an empty chat — never
      * put back over the box you came to type in (see `useRestoreDraft`).
@@ -370,7 +395,7 @@ export const de = {
     shareAnswer: "Teilen",
     paste: "Einfügen",
     intentTranslate: "Übersetzen",
-    intentTalk: "Automatisch",
+    intentTalk: "Fragen",
     intentTranslateHint: "Heidi übersetzt genau, was du schreibst, und beantwortet es nicht.",
     intentTalkHint: "Heidi erkennt, ob du übersetzen, verstehen oder antworten möchtest. Sag jederzeit, was du brauchst.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
@@ -388,7 +413,7 @@ export const de = {
     unvouched: "Diese Wörter kennt der Kurs noch nicht, lieber nachfragen: {words}",
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst eher «{means}», gemeint ist «{meant}».",
-    weakFallback: "Alle besseren Modelle waren gerade ausgelastet; diese Antwort kommt von einem schwächeren Ersatzmodell. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
+    weakFallback: "Heidi war gerade sehr ausgelastet, darum ist diese Antwort weniger verlässlich. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
     meterSpent: "Das Kontingent deines Plans für das stärkere Modell ist bis {date} aufgebraucht. Bis dahin antwortet Heidi mit den kostenlosen Modellen. Heidi Max hat ein grösseres Kontingent, und mit deinem eigenen KI-Schlüssel zahlst du direkt beim Anbieter, innerhalb eines Limits, das du selbst setzt.",
     meterUnavailable: "Heidi konnte das Kontingent deines Plans gerade nicht prüfen; diese Antwort kommt deshalb von den kostenlosen Modellen.",
     meterOwnSpent: "Dein eigener Schlüssel hat das Limit, das du gesetzt hast ({cap} in 30 Tagen), bis {date} erreicht. Deshalb hat Heidi ihn für diese Antwort nicht benutzt. Das Limit änderst du in den Modell-Einstellungen.",
@@ -425,18 +450,18 @@ export const de = {
     },
     newChat: "Neues Gespräch",
     explanationsIn: "Erklärungen auf Deutsch",
-    notConfigured: "Das Sprachmodell ist auf dieser Installation noch nicht eingerichtet.",
+    notConfigured: "Heidi kann hier gerade keine Fragen beantworten. Versuch es später nochmals.",
     unreachable: "Heidi ist nicht erreichbar. Bitte Verbindung prüfen und nochmals versuchen.",
     stop: "Anhalten",
-    stopped: "Angehalten. Die halbe Antwort ist verworfen — sie war noch nicht auf {variety}-Formen geprüft.",
+    stopped: "Angehalten. Frag einfach nochmals, wann du willst.",
     failed: "Heidi konnte das gerade nicht beantworten. Bitte gleich nochmals versuchen.",
-    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da; mit einem Pass hast du dreimal so viele, und mit eigenem Schlüssel gibt es keine Tagesgrenze.",
+    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da. Mit einem Pass hast du dreimal so viele.",
     getPass: "Hol dir einen Pass",
     untranslated: "Übersetzung gerade nicht verfügbar. Versuch es nochmals.",
     translatedLead: "So sagt man es {varietyIn}.",
     cannotSeePicture:
-      "Heidi kann gerade keine Bilder lesen. Schick den Text, oder verbinde ein eigenes Modell, das Bilder liest.",
-    retry: "Nochmals",
+      "Heidi kann gerade keine Bilder lesen. Kopier den Text aus dem Bild und füg ihn hier ein.",
+    retry: "Nochmals versuchen",
     /** The thumbs under an answer and the sheet a thumb down opens (chatkit). */
     feedback: {
       good: "Gute Antwort",
@@ -473,7 +498,7 @@ export const de = {
       deleteAsk: "Dieses Gespräch löschen?",
       onThisDevice: "Dieses Gespräch liegt nur in diesem Browser.",
       keepIt: "Behalten",
-      signInToKeep: "Anmelden, um es zu behalten",
+      signInToKeep: "Mit einem kostenlosen Konto behalten",
       adoptTitle: "Dieses Gespräch behalten?",
       adoptBody: "Du hast geschrieben, bevor du dich angemeldet hast. Heidi kann das Gespräch in deinem Konto speichern — oder es hier im Browser lassen.",
       adoptKeep: "Ja, speichern",
@@ -938,6 +963,8 @@ export const de = {
       videoTranscripts: "der Text des Senders oder der automatischen Untertitel, einmal pro Video und für alle gleich; um die Fragen zu schreiben, geht er an einen Modellanbieter",
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
+      guestUsage: "Eine zufällige Kennung in einem Cookie, damit Heidi die kostenlosen Antworten ohne Konto zählen kann: wie viele dieser Browser bekommen hat, wann, und wie viel Modellarbeit sie gebraucht haben. Kein Text, keine Adresse, kein Konto; die Kennung wird nicht mit einem Konto verknüpft, das du später erstellst.",
+      sharedPhrases: "Nur wenn du bei einem Satz auf Teilen drückst und die Vorschau bestätigst: eine öffentliche Seite, die alle mit dem Link öffnen können, mit dem Satz, seiner Bedeutung, der Sprache der Bedeutung und der Sprache der Website. Nichts über dich, kein Name, kein Gespräch. Die Seite ist nicht mit deinem Konto verknüpft und bleibt darum stehen, wenn du dein Konto löschst; schreib uns, dann nehmen wir die Seite herunter.",
       pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
     place: { device: "Nur auf deinem Gerät", server: "Auf unserem Server", vendor: "Bei einem Anbieter" },
@@ -1013,6 +1040,8 @@ export const de = {
       videoAnswers: "Deine Antworten zu Videos",
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
+      guestUsage: "Chat ohne Konto: wie viele Antworten",
+      sharedPhrases: "Ein Satz, den du als Seite geteilt hast",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
       readingLog: "Welche Texte du gelesen hast und wie viele Fragen dazu richtig waren",
@@ -1069,6 +1098,15 @@ export const de = {
       courtyardDay: "Der Innenhof der Wohnsiedlung Erismannhof in Zürich: Bäume, ein Spielplatz und die Häuser rundherum.",
       bernDay: "Bern: die steinerne Untertorbrücke über die grüne Aare, dahinter der Bogen der Nydeggbrücke und der Turm der Nydeggkirche.",
       vaduzDay: "Das Schloss Vaduz über den Bäumen am Hang, dahinter die Berge im Dunst.",
+      lausanneMetro: "Lausanne: ein blau-weisser Wagen der Metro m2 auf seinem Gleis zwischen Betonmauern und hohem Pampasgras, darüber ein Steg, dahinter Wohnhäuser.",
+      lausanneOldTown: "Lausanne: der Turm der Kathedrale über den Häusern der Altstadt, vorne das Holzdach der gedeckten Treppe der Escaliers du Marché, rechts Bäume.",
+      lausanneLake: "Der Genfersee bei Ouchy in Lausanne: Boote auf dem ruhigen Wasser, am Ufer Bäume, dahinter die Berge im Dunst.",
+      lausanneStationNight: "Der Bahnhof Lausanne in der Abenddämmerung: die beleuchteten Perrons unter dem Dach aus Eisen und Glas, ein Zug und Reisende, der Himmel tiefblau.",
+      luganoStation: "Der Bahnhof Lugano: die Perrons unter ihren langen Dächern in der Sonne, ein Kiosk am Perron, hinter den Gleisen der bewaldete Monte San Salvatore.",
+      luganoStationNight: "Der Bahnhof Lugano in der Nacht: das beleuchtete Perrondach und das rote Bahnhofsgebäude, auf einer Anzeige der Zug um 20.05 nach Chiasso.",
+      luganoLake: "Lugano: die Seepromenade mit ihren Häusern und Arkaden, Pedalos an einem Steg, dahinter der Monte Brè mit Häusern am Hang, rechts der Luganersee.",
+      guardaDay: "Guarda im Engadin: ein Engadinerhaus mit Sgraffito am gepflasterten Dorfplatz, vorne ein hölzerner Brunnen, dahinter ein verschneiter Gipfel.",
+      churStation: "Der Bahnhof Chur: Rolltreppen führen von den Perrons zum Postautodeck unter dem gewölbten Glasdach, rechts ein Zug, hinter dem Glas verschneite Berge.",
       stationDim: "Die Haupthalle des Zürcher Hauptbahnhofs im Gegenlicht: dunkle Wände, helle Bogenfenster, das Licht spiegelt sich im Boden.",
       tramEvening: "Ein blau-weisses Tram der Linie 13 auf der Zürcher Bahnhofstrasse zur blauen Stunde: Fahnen an den Häusern, die Strasse nass vom Regen.",
       clubDay: "Das Bootshaus eines Ruderclubs am Zürcher Mythenquai in der Wintersonne: gelbe Mauern, rote Bogentüren, davor eine Bank.",
@@ -1129,6 +1167,8 @@ export const de = {
   },
 
   settings: {
+    practiceTitle: "Üben",
+    practiceBody: "Wie schwer, wie lang eine Runde ist und wie Heidi im Gespräch korrigiert. Es gilt für die nächste Runde und das nächste Gespräch.",
     learningMoved: "Wie du lernst (dein Deutsch, dein Wochenziel, deine Situationen, die Schwierigkeit), stellst du in deinem Profil ein.",
     remindersMoved: "Erinnerungen per E-Mail schaltest du in deinem Profil ein und aus.",
     /**
@@ -1165,6 +1205,11 @@ export const de = {
       building: "im Aufbau",
       paired: "Eine weitere Sprache parallel lernen",
       pairedBody: "Dazu {course}, in eigenen Lektionen. Die Startseite schlägt weiterhin eine Sache auf einmal vor und sagt, zu welchem Kurs sie gehört. Wenn du das ausschaltest, bleibt dein Fortschritt in beiden erhalten.",
+      menuLabel: "Kurs: {course}",
+      ask: "Welche Sprache willst du lernen?",
+      askBody: "Du kannst das jederzeit in den Einstellungen ändern. Jeder Kurs behält seinen eigenen Fortschritt.",
+      preview: "Vorschau",
+      close: "Schliessen",
     },
     dataTitle: "Was auf diesem Gerät liegt",
     privacyTitle: "Datenschutz",
@@ -1282,9 +1327,10 @@ export const de = {
     stop: "Stopp",
     unsupported: "Dieser Browser kann nichts vorlesen.",
     claim: {
+      target: "Eine Stimme, die {varietyIn} vorliest.",
       swissStandard: "Schweizer Hochdeutsch-Stimme — nicht {variety}.",
       german: "Eine Stimme aus Deutschland. Dein Gerät hat keine schweizerische.",
-      none: "Dieses Gerät hat gar keine deutsche Stimme. Heidi schweigt lieber, als Deutsch mit englischem Mund zu lesen.",
+      none: "Dieses Gerät hat keine Stimme, die {variety} lesen kann. Heidi schweigt lieber, als es mit englischem Mund zu lesen.",
     },
     dialectCaveat:
       "Eine Maschine liest Dialektschreibung mit einer Hochdeutsch-Stimme. Gut, um das Wort im Satz zu finden — nie, um die Aussprache zu übernehmen.",
@@ -2374,6 +2420,41 @@ export const de = {
       language: "Deine Sprache",
       produce: "Was du sagst",
       goal: "Steht an",
+      target: "Ziel mit Datum",
+      role: "Arbeit",
+    },
+    target: {
+      question: "Hast du ein Ziel mit Datum?",
+      help: "Eine Prüfung, ein Start, ein Termin. Heidi richtet deine Runden darauf aus und zählt die Wochen.",
+      kinds: {
+        exam: "Eine Prüfung",
+        start: "Ein Start (Stelle, Umzug)",
+        event: "Etwas anderes",
+      },
+      date: "Datum",
+      label: "In ein paar Worten (freiwillig)",
+      labelPlaceholder: "z. B. fide im März",
+      save: "Speichern",
+      clear: "Ziel entfernen",
+      none: "Keins",
+      past: "Vorbei",
+      value: "{what}, {date}",
+    },
+    role: {
+      question: "Wo arbeitest du?",
+      help: "Heidi legt dann in deinen Runden mehr Gewicht auf Sätze aus dieser Arbeit.",
+      options: {
+        care: "Pflege und Betreuung",
+        hospitality: "Gastro und Hotel",
+        office: "Büro",
+        construction: "Bau und Handwerk",
+        health: "Gesundheit und Spital",
+        school: "Schule und Kinder",
+        other: "Etwas anderes",
+      },
+      other: "Was machst du? (freiwillig)",
+      otherPlaceholder: "z. B. Logistik",
+      none: "Keine Angabe",
     },
     dialect: {
       question: "Welchen Dialekt hörst du um dich herum?",
@@ -2518,6 +2599,11 @@ export const de = {
       harder: "Eine Stufe schwieriger",
       applied: "Eingestellt",
     },
+    /** Bringing the person's answers from a course already set up (`profile/carry-over.tsx`). */
+    carry: {
+      lead: "Du hast dein Profil schon für {course} eingerichtet: wofür du lernst, deine Interessen, deine Arbeit und dein Ziel.",
+      button: "Hier übernehmen",
+    },
     summary: {
       title: "Alles bereit!",
       titleNamed: "Alles bereit, {name}!",
@@ -2655,6 +2741,89 @@ export const de = {
     note: "Was du gemerkt hast, bleibt in deinem Browser, solange du abgemeldet bist. Mit einem Konto wird es mit dem Konto gespeichert, ausser du entscheidest dich in den Einstellungen, es nur auf diesem Gerät zu behalten. Für die Fragen aus dem Wortschatz brauchst du kein Konto.",
     start: "Üben",
     startFocus: "Aus deinen gewählten Situationen.",
+    roundWhy: {
+      count: {
+        one: "{n} Frage",
+        few: "{n} Fragen",
+        many: "{n} Fragen",
+        other: "{n} Fragen",
+      },
+      from: {
+        all: "quer durch alles",
+        focus: "aus deinen Situationen",
+        scope: "zu «{name}»",
+      },
+      lead: "{count} {from}",
+      round: "Eine Runde {from}",
+      missed: {
+        one: "{n} hattest du zuletzt falsch",
+        few: "{n} hattest du zuletzt falsch",
+        many: "{n} hattest du zuletzt falsch",
+        other: "{n} hattest du zuletzt falsch",
+      },
+      due: {
+        one: "{n} zum Wiederholen",
+        few: "{n} zum Wiederholen",
+        many: "{n} zum Wiederholen",
+        other: "{n} zum Wiederholen",
+      },
+      fresh: {
+        one: "{n} neu",
+        few: "{n} neu",
+        many: "{n} neu",
+        other: "{n} neu",
+      },
+      lean: {
+        one: "{n} rund um {topics}",
+        few: "{n} rund um {topics}",
+        many: "{n} rund um {topics}",
+        other: "{n} rund um {topics}",
+      },
+      leanAll: "alle rund um {topics}",
+      leanTo: "vor allem rund um {topics}",
+      sentence: "{lead}: {parts}.",
+      short: "{lead}.",
+      and: "{a} und {b}",
+      tags: {
+        interest: {
+          politics: "Politik",
+          sport: "Sport",
+          everyday: "den Alltag",
+          food: "Essen",
+          family: "Familie",
+          work: "Arbeit",
+          nature: "Natur",
+          games: "Games",
+          comedy: "Humor",
+          culture: "Kultur",
+          film: "Filme und Serien",
+          science: "Wissen und Technik",
+          language: "Sprache",
+          kids: "Kinder",
+        },
+        reason: {
+          work: "Arbeit",
+          care: "Pflege",
+          family: "Familie",
+          everyday: "den Alltag",
+          moving: "das Ankommen",
+        },
+        role: {
+          care: "Pflege",
+          hospitality: "Gastro",
+          office: "Büro",
+          construction: "Bau",
+          health: "Gesundheit",
+          school: "Schule",
+          other: "deine Arbeit",
+        },
+        goal: {
+          exam: "deine Prüfung",
+          start: "deinen Start",
+          event: "deinen Termin",
+        },
+      },
+    },
     startAll: "Aus allem: Situationen, Grammatik und Wortschatz.",
     restart: "Nochmals",
     progress: "Frage {n} von {total}",
@@ -2844,6 +3013,10 @@ export const de = {
      * ein Link «Schreiben, Test» weitergeben kann.
      */
     quickTitle: "Für die kurze Runde oben",
+    customise: {
+      title: "Eigene Runde zusammenstellen",
+      lead: "Was du übst, wie schwer, wie lang und wie Heidi korrigiert.",
+    },
     modeTitle: "Was üben?",
     modeMixed: "Gemischt",
     modeMixedNote: "Alles durcheinander — der normale Weg.",
@@ -2919,6 +3092,8 @@ export const de = {
      * Zeile für jede wäre dreimal dieselbe Frage.
      */
     persons: {
+      wir: "wir",
+      sie: "sie / Sie",
       ich: "ich",
       du: "du",
       er: "er / sie / es",
@@ -3217,7 +3392,7 @@ export const de = {
      * gleichzeitig, weil eine Zahl in der Werbezeile eine Tatsache ist, die
      * niemand pflegt. Ein Test verbietet sie jetzt.
      */
-    lead: "Was Zürichdeutsch für jemanden schwer verständlich macht, der Deutsch schon liest — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
+    lead: "Was {variety} schwer verständlich macht — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
     ruleLabel: "Die Regel",
     watchLabel: "Wo es hakt",
     /**
@@ -3460,6 +3635,9 @@ export const de = {
     passedMark: "Bestanden",
     start: "Lektion beginnen",
     skipWarmup: "Überspringen",
+    failedRead: "{score} von {total}. Zum Bestehen brauchst du {pass}: Lies die Lektion noch einmal und mach den Test dann neu.",
+    readAgain: "Noch einmal lesen",
+    reviewTitle: "Deine Antworten, mit Erklärung",
   },
   writing: {
     readLead: "Wie man es hier schreibt, wie es anderswo steht, und die Quelle in ihren eigenen Worten.",
@@ -3469,6 +3647,9 @@ export const de = {
     other: "Anderswo",
     source: "Quelle",
     open: "Zur Lektion",
+    /** A writing lesson has no situation: what its practice step is, and what ends it without a test. */
+    practiceLead: "Jetzt ein paar Fragen: Wie schreibt man es hier?",
+    noTest: "Für einen Test hat diese Lektion noch zu wenige faire Fragen. Wenn du diese beantwortest, ist sie abgeschlossen.",
     lessons: {
       "writing-forms": "ss, Zahlen, Franken, Uhrzeit, Datum und Briefe",
       "writing-transport": "Wörter auf der Strasse und im Zug",
@@ -3490,6 +3671,64 @@ export const de = {
     method: "So wird gemessen: Der Check fragt zehn Sätze aus den Situationen, die in den Übungen nie gestellt werden; der zweite Check fragt zehn andere derselben Art. «Sicher» heisst: Jeder Satz, den Heidi zu dieser Situation fragen kann, sitzt, und die meisten sind beim Wiederholen sitzen geblieben.",
   },
   play: {
+    debate: {
+      door: "Sag deine Meinung: Karten mit zwei Seiten",
+      title: "Sag deine Meinung",
+      lead: "Eine Aussage, zwei Seiten. Du wählst eine, sagst ein, zwei Sätze, und Heidi hält dagegen.",
+      allTopics: "Alle Themen",
+      topics: "Thema",
+      pick: "Was meinst du?",
+      for: "Dafür",
+      against: "Dagegen",
+      say: "Sag es in ein, zwei Sätzen",
+      sayHint: "Sprich ins Mikrofon, oder tipp auf einen Satzanfang und einen Grund.",
+      openers: "Satzanfänge",
+      reason: "Ein Grund",
+      answer: "Deine Antwort",
+      done: "Heidi antworten lassen",
+      you: "Du",
+      heidi: "Heidi hält dagegen",
+      keep: "Ein Satz zum Mitnehmen",
+      next: "Nächste Karte",
+      again: "Andere Seite nehmen",
+      empty: "Für diesen Kurs gibt es noch keine Karten.",
+      unreviewed: "Diese Karten hat noch keine muttersprachliche Person gegengelesen.",
+      meaning: "Bedeutung",
+      card: "Karte {n} von {total}",
+    },
+    front: {
+      title: "Spielen",
+      lead: "Allein, zu zweit oder mit vielen. Nach jeder Runde siehst du, warum eine Antwort falsch war.",
+      soloTitle: "Jetzt spielen",
+      soloLead: "Zehn Fragen, allein. Nach jeder Antwort siehst du, warum.",
+      soloStart: "Spiel eine Runde",
+      friendTitle: "Fordere jemanden heraus",
+      friendLead: "Du machst eine Runde, schickst den Link, und ihr spielt dieselben Fragen, wann es euch passt.",
+      friendGo: "Herausforderung machen",
+      liveTitle: "Bei einer Live-Runde mitmachen",
+      liveLead: "Jemand zeigt einen Code, alle spielen gleichzeitig am Handy.",
+      liveGo: "Code eingeben",
+      mineTitle: "Deine Herausforderungen",
+      minePlayers: {
+        one: "{n} Person hat gespielt",
+        few: "{n} Personen haben gespielt",
+        many: "{n} Personen haben gespielt",
+        other: "{n} Personen haben gespielt",
+      },
+      mineNew: {
+        one: "{n} neu",
+        few: "{n} neu",
+        many: "{n} neu",
+        other: "{n} neu",
+      },
+      moreTitle: "Noch mehr",
+      soloName: "Solo",
+      soloShareTitle: "Dieselben Fragen für jemand anderen",
+      soloShareLead: "Wer diesen Link öffnet, spielt genau deine zehn Fragen.",
+      soloAgain: "Noch eine Runde",
+      soloOn: "Runde: {subject}",
+      soloTopics: "Oder such dir ein Thema aus:",
+    },
     loop: {
       disagree: "Bin nicht einverstanden",
       disagreeLead: "Oft gibt es mehr als eine richtige Art, es zu sagen. Sag uns, warum, wenn du magst.",
@@ -3565,6 +3804,7 @@ export const de = {
     about: "Worum geht es?",
     everything: "Alles",
     areas: "Bereiche",
+    topics: "Themen",
     situations: "Situationen",
     size: "Wie viele Fragen?",
     sizeN: "{n} Fragen",
@@ -3957,6 +4197,21 @@ export const de = {
       },
     },
     meet: {
+      topics: {
+        title: "Tische nach Thema",
+        lead: "Zu jedem deiner Interessen eine Frage zum Einstieg. Sitzt schon jemand da, setz dich dazu; sonst spielst du die Karte mit Heidi.",
+        people: {
+          one: "{n} Person teilt das",
+          few: "{n} Leute teilen das",
+          many: "{n} Leute teilen das",
+          other: "{n} Leute teilen das",
+        },
+        nobody: "Noch niemand da",
+        prompt: "Zum Einstieg",
+        solo: "Mit Heidi diskutieren",
+        join: "An den Tisch",
+        round: "Spiel eine Runde dazu",
+      },
       title: "Leute, die mögen, was du magst",
       off: "Schalte in deinem Profil die Vorschläge ein, dann zeigt dir Heidi hier Leute mit deinen Interessen. Bis dahin sieht niemand deine.",
       turnOn: "Im Profil einschalten",
@@ -4390,6 +4645,22 @@ export const de = {
     passesBody: "Mit einem Pass kann jemand Heidi im Chat dreimal so viel fragen. Schreiben Sie uns, für wie viele Leute und wie lange. Den Preis und die Zahlungsart vereinbaren wir direkt mit Ihnen, und Sie bekommen einen Code pro Person. Jede Person löst ihren Code im eigenen Konto ein.",
     passesCta: "Fragen Sie Pässe an",
     talk: "Schreiben Sie uns",
+    heroTitle: "Ihr Team übt das Zürichdeutsch, das es bei der Arbeit hört",
+    heroLead: "Auf dem eigenen Handy, jeweils etwa fünf Minuten, in den Situationen ihrer Arbeit: der Rapport, eine Bewohnerin mit Schmerzen, ein Angehöriger am Telefon. Sie sehen, wer mitmacht, nie, was jemand falsch gemacht hat.",
+    pilotTerms: "Ein Pilot: 4 Wochen · ein Team · kostenlos · eine Prüfung vorher und nachher",
+    pilotLabel: "Was ein Pilot ist",
+    pilotFacts: [
+      { term: "Wie lange", body: "Vier Wochen mit einer Station oder einem Team. Im Pflegeheim zehn bis fünfzehn Mitarbeitende." },
+      { term: "Was er kostet", body: "Nichts. Ihre Leute treten über einen Link bei, auf dem eigenen Handy, im Browser, ohne App aus einem Store." },
+      { term: "Was er misst", body: "Dieselbe kurze Prüfung am Anfang und am Ende. Sie sehen das Ergebnis als Durchschnitt, nie die Antworten einer einzelnen Person." },
+      { term: "Danach", body: "Wir fragen Ihre Leute, ob es im Alltag geholfen hat, und zeigen Ihnen die Antworten. Wenn es nichts gebracht hat, sagen wir das." },
+    ],
+    pilotCta: "Pilot anfragen",
+    briefLink: "Eine Seite für Ihre Leitung, zum Ausdrucken",
+    plansTitle: "Heidi für ein Team",
+    plansFor: "Für Pflegeheime, Spitäler, Schulen, Sprachschulen, Relocation-Dienste und Arbeitgeber, deren Leute bei der Arbeit Zürichdeutsch begegnen.",
+    plansPilot: "Am Anfang steht ein Pilot: vier Wochen mit einem Team, kostenlos. Die Leute treten über einen Link bei, auf dem eigenen Handy, und machen am Anfang und am Ende dieselbe kurze Prüfung. Die Organisation sieht den Durchschnitt, nie die Antworten einer einzelnen Person.",
+    plansPasses: "Nach dem Piloten wird der Preis pro Platz direkt mit der Organisation vereinbart; einen Listenpreis gibt es erst, wenn ihn jemand bezahlt hat. Jede Person löst einen Code im eigenen Konto ein, und wer geht, gibt den Platz für jemand Neues frei.",
   },
 
   /**
@@ -4444,6 +4715,30 @@ export const de = {
       weakest: "Hier lohnt sich das Üben gerade am meisten",
     },
     domains: {
+      "settling-in": {
+        title: "Ankommen",
+        lead: "Einwohnerkontrolle, Supermarkt, Nachbarn, Zug, Post und Bank: die Türen der ersten Wochen, auf Hochdeutsch, wie die Schweiz es spricht und schreibt.",
+      },
+      "health": {
+        title: "Gesundheit und Versicherung",
+        lead: "Der Anruf in der Praxis, die Apotheke und der Brief der Krankenkasse: die Wörter, die du brauchst, wenn es dir nicht gut geht, und die auf der Rechnung.",
+      },
+      "housing": {
+        title: "Wohnen",
+        lead: "Die Besichtigung mit zwanzig anderen im Treppenhaus, dann der Brief, wenn die Heizung ausfällt. Miete, Nebenkosten und der Abwart.",
+      },
+      "working-life": {
+        title: "Arbeit",
+        lead: "Das Vorstellungsgespräch, der erste Tag, das E-Mail, wenn du krank bist. Geschrieben auf Hochdeutsch, gesprochen auf Hochdeutsch oder im Dialekt.",
+      },
+      "family-and-school": {
+        title: "Familie und Schule",
+        lead: "Das Elterngespräch und das E-Mail der Kita: was die Schule von Eltern erwartet und wie du schriftlich antwortest.",
+      },
+      "first-steps": {
+        title: "Erste Schritte auf Rätoromanisch",
+        lead: "Grüssen, der Laden, der Weg und der Bus, der Empfang beim Arzt, die Gemeinde: die ersten Momente eines neuen Lebens im romanischsprachigen Graubünden, auf Rumantsch Grischun, der gemeinsamen Schriftsprache.",
+      },
       everyday: {
         title: "Alltag in Zürich",
         lead: "Laden, Tram, Treppenhaus, Telefon, Mittagstisch. Situationen, in denen fast alle jede Woche stehen — und in denen der Raum genau dann ins Hochdeutsche wechselt, wenn er merkt, dass du Mühe hast.",
@@ -4457,7 +4752,7 @@ export const de = {
         lead: "Wer in die Notaufnahme kommt, hat Angst und spricht die Sprache von zuhause. Wer am Schalter steht, hat eine Minute.",
       },
       employers: {
-        title: "Arbeitgeber mit internationalen Teams",
+        title: "Im internationalen Team",
         lead: "Die Sitzung läuft auf Englisch. Sobald sie informell wird, kippt sie in den Dialekt — und informell ist der Moment, in dem entschieden wird.",
       },
       schools: {
@@ -4465,11 +4760,95 @@ export const de = {
         lead: "Der Kindergarten im Kanton Zürich wird auf Mundart geführt. Eltern treffen die Schule an vier Türen: beim Abholen, am Elternabend, am Telefon und auf dem Spielplatz.",
       },
       relocation: {
-        title: "Relocation-Dienste für Fachkräfte",
+        title: "Neu hier: die ersten Wochen",
         lead: "In den ersten Wochen trifft man die Schweiz an Türen, die kein Kurs übt: die Wohnungsbesichtigung, die Übergabe, die Krankenkasse, die Suche nach einer Hausärztin.",
       },
     },
     scenes: {
+      "registration-office": {
+        title: "Bei der Einwohnerkontrolle",
+        scene: "Pass, Mietvertrag, Adresse, den Namen buchstabieren, ein Formular und eine Unterschrift. Der erste Schalter nach dem Umzug.",
+      },
+      "supermarket": {
+        title: "Im Supermarkt",
+        scene: "Wo die Milch ist, was in Aktion ist, die Kundenkarte, der Sack, der Preis und Zahlen mit Karte.",
+      },
+      "new-neighbours": {
+        title: "Die Nachbarn kennenlernen",
+        scene: "Namen, woher man kommt, die Waschküche und der Waschtag, der Abfall und die Nachtruhe. Fünf Minuten im Treppenhaus.",
+      },
+      "train-counter": {
+        title: "Ein Billett kaufen",
+        scene: "Einfach oder retour, welche Klasse, das Halbtax, Zeit und Gleis, dann eine Verspätung, durchgesagt auf dem Perron.",
+      },
+      "parcel-pickup": {
+        title: "Auf der Post",
+        scene: "Die Abholungseinladung, der Ausweis, eine Unterschrift auf dem Bildschirm, A-Post oder B-Post, Einschreiben und Briefmarken.",
+      },
+      "bank-account": {
+        title: "Ein Bankkonto eröffnen",
+        scene: "Ein Konto für den Lohn: Ausweis, Adresse, IBAN, Karte, PIN-Code und was es kostet.",
+      },
+      "doctor-by-phone": {
+        title: "In der Arztpraxis anrufen",
+        scene: "Was dir fehlt, seit wann, wie hoch das Fieber ist, eine Uhrzeit, die du beim ersten Mal nicht verstehst, und die Versichertenkarte.",
+      },
+      "pharmacy-counter": {
+        title: "In der Apotheke",
+        scene: "Ein Rezept, ein Medikament, das nicht an Lager ist, ein günstigeres Generikum, wie oft man es nimmt, Allergien.",
+      },
+      "insurer-letter": {
+        title: "Der Brief der Krankenkasse",
+        scene: "Neue Prämie, Franchise und Police in einem Brief, dann ein Anruf, um zu fragen, was die Wörter bedeuten.",
+      },
+      "flat-viewing": {
+        title: "Die Wohnungsbesichtigung",
+        scene: "Dreieinhalb Zimmer, Miete und Nebenkosten, ab wann, Waschküche, Parkplatz, Haustiere und die Unterlagen.",
+      },
+      "landlord-letter": {
+        title: "Der Verwaltung schreiben",
+        scene: "Was kaputt ist, seit wann, wann du zu Hause bist, wie man dich erreicht, dann die Antwort mit einem Termin für die Reparatur.",
+      },
+      "first-workday": {
+        title: "Der erste Arbeitstag",
+        scene: "Von Anfang an per Du, der Rundgang, die Zeiten, der Veloständer, die Handschuhe, eine Aufgabe zweimal gezeigt und der Zahltag.",
+      },
+      "email-to-manager": {
+        title: "Ein E-Mail an die Chefin",
+        scene: "Sich krankmelden, das Arztzeugnis, wer übernimmt, und Ferien im Juli beantragen.",
+      },
+      "job-interview": {
+        title: "Das Vorstellungsgespräch",
+        scene: "Über dich erzählen, warum diese Firma, Sprachen und Stärken, Schichtarbeit, die Kündigungsfrist und am Schluss deine eigene Frage.",
+      },
+      "parent-teacher-talk": {
+        title: "Das Elterngespräch",
+        scene: "Wie sich dein Kind eingelebt hat, Deutsch und Lesen, Hausaufgaben, die Schulreise und wie du die Lehrerin erreichst.",
+      },
+      "appointment-email": {
+        title: "Auf eine Terminanfrage antworten",
+        scene: "Die Kita schlägt einen Termin vor, du kannst nicht, du schlägst einen anderen vor, und die Kita bestätigt.",
+      },
+      "rm-greetings": {
+        title: "Grüssen und Abschied",
+        scene: "Ein Gruss, dein Name, woher du kommst. Das erste Gespräch mit der Nachbarin, und das, das du jeden Tag führst.",
+      },
+      "rm-shop": {
+        title: "Im Laden",
+        scene: "Ein Brot, drei Äpfel, der Preis, bezahlen. Kurze Sätze, mit einer Schlange hinter dir.",
+      },
+      "rm-way": {
+        title: "Der Weg und der Bus",
+        scene: "Wo der Bahnhof ist, links oder rechts, und wann der nächste Bus fährt. Die Antwort kommt schnell, mit einer Hand, die zeigt.",
+      },
+      "rm-doctor": {
+        title: "Am Empfang beim Arzt",
+        scene: "Dein Termin, dein Name, was dir fehlt. Und die zwei Sätze, die am meisten helfen: «Ich verstehe nicht» und «Können Sie das wiederholen?»",
+      },
+      "rm-commune": {
+        title: "Auf der Gemeinde",
+        scene: "Anmelden nach dem Umzug: ein Ausweis, wo du wohnst, dein Geburtsdatum, ein Formular zum Ausfüllen und Unterschreiben.",
+      },
       "apartment-viewing": {
         title: "Die Wohnungsbesichtigung",
         scene: "Die Küche, die Grösse, die Waschküche, Miete und Nebenkosten, ab wann, das Formular und der Betreibungsauszug. Zwanzig Leute im Treppenhaus, zehn Minuten pro Person.",
@@ -4917,6 +5296,8 @@ export const de = {
     more: "und {n} weitere",
     less: "Weniger zeigen",
     overall: "Alles zusammen: {n} %",
+    /** Before the first answer in this topic: one line instead of a column of zeros. */
+    fresh: "Hier noch nichts geübt. Nach der ersten Runde siehst du, was sitzt.",
   },
   situationRun: {
     turnLoop: {
@@ -4986,6 +5367,7 @@ export const de = {
       readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
       knownToday: "Diesen Satz hast du heute schon richtig beantwortet. Lies ihn noch einmal und mach weiter.",
       german: "Auf Deutsch",
+      english: "Auf Englisch",
       listen: "«{word}» heisst «{means}»",
       /**
        * What a line does beyond its words (`lib/situations/conventions.ts`):
@@ -5428,7 +5810,7 @@ export const de = {
     },
     written: {
       title: "Zu deinen Themen",
-      lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text auf Zürichdeutsch: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
+      lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text {varietyIn}: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
       choose: "Worüber?",
       write: "Text dazu schreiben lassen",
       news: "Die Nachricht des Tages nacherzählen",
@@ -5444,9 +5826,9 @@ export const de = {
       practise: "Üb diese Wörter",
       readIt: { one: "Lesen, mit {n} Frage", few: "Lesen, mit {n} Fragen", many: "Lesen, mit {n} Fragen", other: "Lesen, mit {n} Fragen" },
     },
-    title: "Züridütsch lesen",
-    lead: "Kurze Texte, die nichts mischen. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
-    note: "Züridütsch hat keine amtliche Rechtschreibung, und im Netz steht vieles durcheinander. Darum prüft Heidi jeden Text Satz für Satz mit einer festen Regel: keine hochdeutschen Wortformen, keine Formen aus Bern, Basel oder dem Wallis, und eine einzige Schreibweise. Die Regel fängt nur, was sie kennt. Noch hat niemand, der Züridütsch spricht, die Texte für Heidi gelesen.",
+    title: "{Variety} lesen",
+    lead: "Kurze Texte {varietyIn}. Die einfachsten zuerst, zu jedem ein paar Fragen.",
+    note: "Heidi prüft jeden Text Satz für Satz mit den festen Regeln des Kurses, bevor er hier steht. Die Regeln fangen nur, was sie kennen.",
     listTitle: "Die Texte, die leichtesten zuerst",
     facts: "{words} Wörter · {minutes} Min.",
     state: {
@@ -5501,16 +5883,16 @@ export const de = {
       licence: "Lizenz {licence}",
       excerpt: "Auszug: Sätze dazwischen sind weggelassen, keiner ist verändert.",
       verbatim: "Unverändert übernommen.",
-      unreviewed: "Noch hat niemand, der Züridütsch spricht, diesen Text für Heidi gelesen.",
+      unreviewed: "Noch hat niemand, der {variety} spricht, diesen Text für Heidi gelesen.",
     },
     ending: {
       kicker: "Gelesen",
       score: "{right} von {of} Fragen richtig",
       words: {
-        one: "{n} Wort Züridütsch gelesen.",
-        few: "{n} Wörter Züridütsch gelesen.",
-        many: "{n} Wörter Züridütsch gelesen.",
-        other: "{n} Wörter Züridütsch gelesen.",
+        one: "{n} Wort {variety} gelesen.",
+        few: "{n} Wörter {variety} gelesen.",
+        many: "{n} Wörter {variety} gelesen.",
+        other: "{n} Wörter {variety} gelesen.",
       },
       comeBack: {
         one: "Der Text kommt in {n} Tag wieder.",
@@ -5657,10 +6039,10 @@ export const de = {
     },
     why: {
       shaky: {
-        one: "{n} Satz wackelt noch.",
-        few: "{n} Sätze wackeln noch.",
-        many: "{n} Sätze wackeln noch.",
-        other: "{n} Sätze wackeln noch.",
+        one: "In dieser Runde kommt zuerst {n} Satz nochmals dran.",
+        few: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
+        many: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
+        other: "In dieser Runde kommen zuerst {n} Sätze nochmals dran.",
       },
       started: "Angefangen: {done} von {of} Sätzen verstanden.",
       due: {
@@ -5691,7 +6073,7 @@ export const de = {
     act: {
       start: "Starten",
       practise: "Üben",
-      nail: "Bis es sitzt",
+      nail: "Weiterüben",
       area: "Üb den ganzen Bereich",
       page: "Zur Seite",
     },
@@ -5742,6 +6124,8 @@ export const de = {
   },
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
+    /** The progress page's evidence before any answer: one line instead of three empty sections. */
+    evidenceNone: "Hier siehst du bald, was du allein schaffst, wie sich jede Fähigkeit entwickelt und was hängen bleibt. Es füllt sich, sobald du übst.",
     alone: {
       title: "Selbst gekonnt",
       lead: "Deine Antworten der letzten zwei Wochen. «Selbst» zählt nur, was du ohne Hinweis und ohne Hilfe geschrieben hast. Eine gewählte Antwort oder ein Satz aus Bausteinen ist eine Antwort, aber noch nicht selbst gekonnt.",
@@ -5854,11 +6238,57 @@ export const de = {
     },
     path: {
       follows: "Baut auf «{lesson}» auf:",
+      title: "Dein Lernweg",
+      lead: "Eine Lektion nach der anderen. Dein Profil bestimmt die Reihenfolge.",
+      lesson: "Lektion {n}",
+      passed: "Test bestanden",
+      done: "Fertig",
+      next: "Als Nächstes",
+      held: "{held} von {askable} Sätzen sitzen",
+      noExercises: "Noch keine Übungen",
+      start: "Beginnen",
+      resume: "Weitermachen",
+      again: "Wiederholen",
+      open: "Öffnen",
+      more: "Mehr zu dieser Lektion",
+      examples: "Beispiele ansehen",
+      rolePlay: "Rollenspiel mit Heidi",
+      rolePlayTry: "Rollenspiel ausprobieren",
+      rolePlayAlone: "Allein? Sprich beide Rollen laut.",
+      together: "Mit jemandem üben",
+      checkpointTitle: "Jetzt im Gespräch ausprobieren",
+      checkpointAsk: "Kann ich das schon allein?",
+      checkpointGo: "Ohne Hinweise versuchen",
+      adjust: "Lernweg anpassen",
+      choosePath: "Lernweg",
+      focus: "Zuerst üben",
+      focusUnderstand: "Mehr verstehen",
+      focusRespond: "Selbst antworten",
+      editProfile: "Lernprofil bearbeiten",
+      view: "Ganzen Lernweg ansehen",
+      progress: "{done} von {total} Lektionen fertig",
       skip: "Überspringen, das kann ich",
       skipped: "Übersprungen.",
       undo: "Doch wieder aufnehmen",
     },
     next: {
+      goal: {
+        weeks: {
+          one: "Noch {n} Woche bis zu deinem Ziel",
+          few: "Noch {n} Wochen bis zu deinem Ziel",
+          many: "Noch {n} Wochen bis zu deinem Ziel",
+          other: "Noch {n} Wochen bis zu deinem Ziel",
+        },
+        days: {
+          one: "Noch {n} Tag bis zu deinem Ziel",
+          few: "Noch {n} Tage bis zu deinem Ziel",
+          many: "Noch {n} Tage bis zu deinem Ziel",
+          other: "Noch {n} Tage bis zu deinem Ziel",
+        },
+        today: "Heute ist es so weit",
+        line: "{when}: {label}.",
+        bare: "{when}.",
+      },
       title: "Dein nächster Schritt",
       reviewTitle: "Wiederholen, was fällig ist",
       roundTitle: "Eine Übungsrunde",
@@ -5875,8 +6305,8 @@ export const de = {
       },
       why: {
         resume: "Du hast hier mittendrin aufgehört; es geht an derselben Stelle weiter.",
-        understand: "Die nächste Lektion deines Lernwegs. Du wolltest zuerst mehr verstehen.",
-        respond: "Die nächste Lektion deines Lernwegs. Du wolltest zuerst selbst antworten.",
+        understand: "Als Nächstes auf deinem Lernweg. Dein Fokus: zuerst verstehen.",
+        respond: "Als Nächstes auf deinem Lernweg. Dein Fokus: zuerst selbst antworten.",
         path: "Die nächste offene Lektion deines Lernwegs.",
         review: "Heute fällig: {n}.",
         round: "Heute ist nichts fällig. Eine Runde hält frisch, was du kannst.",

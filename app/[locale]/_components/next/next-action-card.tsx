@@ -28,8 +28,14 @@ import { SessionLink } from "../session/links";
 import { SCENE_ACTION } from "../shared/scene";
 import type { SituationKit } from "../situations/situation-kit";
 import { useMemoryView, useModelView, useStatsView } from "../sync/sync-stores";
+import { startWhy } from "../practice/start-why";
+import { countdown } from "@/lib/domain/profile/goal";
+import { plural } from "@/lib/i18n/plural";
+import { textIn, type Texts } from "@/lib/i18n/hand-written";
+import { useLean } from "../practice/use-lean";
+import type { LeanTable } from "@/lib/domain/practice/lean";
 
-type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & { de: string; en: string } }>>;
+type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & Texts }>>;
 
 /**
  * The one next action, as a card: what it helps you do, about how long, and
@@ -45,7 +51,8 @@ export function NextActionCard({
   paths,
   scenes,
   t,
-  talk,
+  whyT,
+  lean: leanTable,
   multi,
 }: {
   locale: Locale;
@@ -56,11 +63,14 @@ export function NextActionCard({
    */
   multi?: { courses: readonly { id: CourseId; name: string }[] };
   kit: KnowledgeKit;
-  situations: Pick<SituationKit, "outlines" | "warmupScenes">;
+  situations: Pick<SituationKit, "outlines" | "warmupScenes" | "warmupLadder">;
   paths: readonly LearningPath[];
   scenes: Scenes;
   t: Dictionary["learning"]["next"];
-  talk: { label: string };
+  /** «Why this round» (`practice.why`), for the steps that start a round. */
+  whyT: Dictionary["practice"]["roundWhy"];
+  /** What a free round leans toward in this course (`course/lean.ts`). */
+  lean?: LeanTable;
 }) {
   const knowledge = useKnowledge(kit, situations);
   const profile = useBrowserStore(profileStore);
@@ -70,7 +80,8 @@ export function NextActionCard({
   const memory = useMemoryView();
   const stats = useStatsView();
   const [now] = useState(() => Date.now());
-  const placement = usePlacement(profile, situations.warmupScenes, now);
+  const placement = usePlacement(profile, situations.warmupScenes, situations.warmupLadder, now);
+  const lean = useLean(leanTable);
 
   const picked = useMemo<CourseNext | null>(() => {
     if (!knowledge.ready) return null;
@@ -95,7 +106,7 @@ export function NextActionCard({
     const name = courseName(picked.course)!;
     return (
       <section aria-labelledby="next-action" className="min-w-0" data-next-action="course" data-next-course={picked.course}>
-        <h2 id="next-action" className="kicker mb-0">
+        <h2 id="next-action" className="mb-0 text-sm font-medium text-fg-secondary">
           {t.title}
         </h2>
         <p className="mb-0 mt-2 text-sm text-fg-secondary" data-next-course-label>
@@ -125,10 +136,13 @@ export function NextActionCard({
   const action = picked.action;
   const labelled = courseName(picked.course);
 
-  const language = locale === "de" ? "de" : "en";
   const sitting = sessionSize("mixed", profile?.sessionLength);
   const linesOf = (scene: string) => scenes[scene]?.lines.length ?? situations.outlines.find((o) => o.id === scene)?.askable.length ?? sitting;
-  const aim = (scene: string) => scenes[scene]?.lesson?.[language];
+  // The lesson's goal in the reader's language where the course wrote one (`textIn`).
+  const aim = (scene: string) => {
+    const lesson = scenes[scene]?.lesson;
+    return lesson ? textIn(lesson, locale).text : undefined;
+  };
   const sceneTitle = (scene: string) => scenes[scene]?.title ?? kit.names[`scene:${scene}`]?.title ?? scene;
 
   let title = "";
@@ -136,6 +150,8 @@ export function NextActionCard({
   let why = "";
   let questions = sitting;
   let button: React.ReactNode = null;
+  /** For a step that starts a round on everything: what it will hold and why (`why.ts`). */
+  let round: string | null = null;
   switch (action.kind) {
     case "resume-run":
     case "resume-sitting": {
@@ -192,6 +208,7 @@ export function NextActionCard({
       capability = t.can.review;
       why = fill(t.why.review, { n: String(action.due) });
       questions = Math.min(action.due, sitting);
+      round = startWhy(whyT, locale, { kind: "all" }, null, lean);
       button = (
         <SessionLink locale={locale} scope={{ kind: "all" }} className={SCENE_ACTION}>
           {t.go.review} <span aria-hidden="true">→</span>
@@ -203,6 +220,7 @@ export function NextActionCard({
       capability = t.can.round;
       why = t.why.round;
       questions = sitting;
+      round = startWhy(whyT, locale, { kind: "all" }, null, lean);
       button = (
         <SessionLink locale={locale} scope={{ kind: "all" }} className={SCENE_ACTION}>
           {t.go.round} <span aria-hidden="true">→</span>
@@ -211,10 +229,14 @@ export function NextActionCard({
       break;
   }
   const effort = effortOf(questions, stats);
+  // «6 weeks to your goal» (`profile/goal.ts`): only a goal still ahead.
+  const left = countdown(profile?.goal, new Date(now));
+  const when = left ? (left.n === 0 ? t.goal.today : plural(left.unit === "weeks" ? t.goal.weeks : t.goal.days, left.n, locale)) : null;
+  const goalLine = when ? (profile?.goal?.label ? fill(t.goal.line, { when, label: profile.goal.label }) : fill(t.goal.bare, { when })) : null;
 
   return (
     <section aria-labelledby="next-action" className="min-w-0" data-next-action={action.kind} data-next-course={picked.course ?? undefined} data-next-scene={"scene" in action ? action.scene : undefined}>
-      <h2 id="next-action" className="kicker mb-0">
+      <h2 id="next-action" className="mb-0 text-sm font-medium text-fg-secondary">
         {t.title}
       </h2>
       {labelled && (
@@ -232,12 +254,21 @@ export function NextActionCard({
       <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-next-why>
         {why}
       </p>
+      {goalLine && (
+        <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-next-goal>
+          {goalLine}
+        </p>
+      )}
+      {round && (
+        <p className="mb-0 mt-1 max-w-measure text-sm leading-relaxed text-fg-secondary" data-round-why>
+          {round}
+        </p>
+      )}
       <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         {button}
-        {/* Free conversation, one tap away whatever the step is. */}
-        <Link href={`${href(locale, "chat")}?talk=1`} prefetch={false} data-next-talk className="inline-flex min-h-11 items-center text-base font-medium text-fg-primary underline decoration-border-strong underline-offset-4 hover:decoration-2">
-          {talk.label} <span aria-hidden="true">→</span>
-        </Link>
+        {/* No «Talk with Heidi» link here: «Frag Heidi» is in the bar at the
+            foot of every screen, and the link beside the one button made two
+            actions where there should be one (owner, 2026-12-16). */}
       </div>
     </section>
   );

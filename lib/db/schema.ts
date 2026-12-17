@@ -984,6 +984,50 @@ export const usageCounts = pgTable(
 );
 
 /**
+ * What each guest of the chat used (`lib/domain/chat/guest.ts`): a visitor
+ * without an account, named only by the random id in their `heidi_guest`
+ * cookie. Turns are capped (two answers, then the sign-up prompt); calls and
+ * tokens are what those answers cost. No text, no address, no account.
+ */
+export const guestUsage = pgTable(
+  "guest_usage",
+  {
+    guestId: text("guest_id").primaryKey(),
+    turns: integer("turns").notNull().default(0),
+    calls: integer("calls").notNull().default(0),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    firstAt: timestamp("first_at", { withTimezone: true }).notNull().defaultNow(),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("guest_usage_last_at_idx").on(t.lastAt)],
+);
+
+/**
+ * Public phrase pages (`lib/domain/share/store.ts`, PRD §11): a phrase Heidi
+ * gave, its meaning in one language, the site language it was shared from.
+ * Nothing about who shared it (SH06). `status` is `published` until a page is
+ * taken down (SH07). One row per phrase key (SH03).
+ */
+export const sharedPhrases = pgTable(
+  "shared_phrases",
+  {
+    slug: text("slug").primaryKey(),
+    // The course the phrase is in: one phrase page per phrase and course, so a
+    // Zurich German «Merci vilmal» and a French «Merci» never share a key.
+    course: course(),
+    phraseKey: text("phrase_key").notNull(),
+    phrase: text("phrase").notNull(),
+    meaning: text("meaning").notNull(),
+    meaningLang: text("meaning_lang").notNull(),
+    locale: text("locale").notNull(),
+    status: text("status").notNull().default("published"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("shared_phrases_key_idx").on(t.course, t.phraseKey)],
+);
+
+/**
  * What a native speaker said about a line of a situation.
  *
  * WHY. On 2026-11-28 none of the 793 lines of the situations had been read

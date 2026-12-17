@@ -1,8 +1,8 @@
-import { DOMAINS, SCENES } from "../../situations/display.ts";
+import { DOMAINS as DEFAULT_DOMAINS, SCENES as DEFAULT_SCENES, type DisplayDomain, type DisplayScene } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
 import { saysWord } from "../../text/words.ts";
 import { ASKED_ITEMS } from "./published.ts";
-import { askedAlone } from "../questions/bank.ts";
+import { askedAlone as defaultAskedAlone } from "../questions/bank.ts";
 import { itemsInScope, scenesIn, type Scope } from "./scope.ts";
 import { catalogOf, type Catalog } from "./round.ts";
 import type { PracticeItem } from "./types.ts";
@@ -52,47 +52,105 @@ import type { PracticeItem } from "./types.ts";
  * The standard (`questions/standard.ts`): a «Stimmt das?» about a line read
  * off its German is not asked on its own (`askedAlone`).
  */
-export function sittingPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
-  return poolOf(scope, items).filter(askedAlone);
+/** What a course's pool is drawn from: its asked questions, its scenes and sectors, its grammar topics and its standard. */
+export type PoolSource = {
+  asked: readonly PracticeItem[];
+  scenes: readonly DisplayScene[];
+  domains: readonly DisplayDomain[];
+  topics: readonly { id: string }[];
+  askedAlone: (item: PracticeItem) => boolean;
+};
+
+/** A course's pools (`courseData(id).pool`); the module-level functions below are the build's own course's. */
+export type Pool = {
+  sittingPool(scope: Scope, items?: readonly PracticeItem[]): PracticeItem[];
+  adjacentPool(scope: Scope, items?: readonly PracticeItem[]): PracticeItem[];
+  moduleScenes(id: string): string[];
+  readonly practisable: { scene: readonly string[]; topic: readonly string[] };
+  readonly catalog: Catalog;
+};
+
+export function poolOf(source: PoolSource): Pool {
+  const { asked, scenes: SCENES, domains: DOMAINS, askedAlone } = source;
+
+  function sittingPool(scope: Scope, items: readonly PracticeItem[] = asked): PracticeItem[] {
+    return scopePool(scope, items).filter(askedAlone);
+  }
+
+  function scopePool(scope: Scope, items: readonly PracticeItem[]): PracticeItem[] {
+    if (scope.kind === "module") {
+      // An area is its scenes: their lines, and the words said in them.
+      const ids = new Set(moduleScenes(scope.id));
+      return scenePool([...ids], items.filter((item) => item.source.kind === "situation" && ids.has(item.source.scene)), items);
+    }
+    const own = itemsInScope(items, scope);
+    if (scope.kind !== "scene" && scope.kind !== "scenes") return own;
+    return scenePool(scope.kind === "scene" ? [scope.id] : scenesIn(scope.id), own, items);
+  }
+
+  function moduleScenes(id: string): string[] {
+    return DOMAINS.find((domain) => domain.id === id)?.scenes.map((scene) => scene.id) ?? [];
+  }
+
+  function scenePool(ids: readonly string[], own: PracticeItem[], items: readonly PracticeItem[]): PracticeItem[] {
+    const scenes = SCENES.filter((s) => ids.includes(s.id));
+    if (scenes.length === 0) return own;
+
+    const said = new Map<string, boolean>();
+    const saidHere = (word: string) => {
+      let hit = said.get(word);
+      if (hit === undefined) {
+        hit = scenes.some((scene) => scene.phrases.some((phrase) => saysWord(phrase.target, word)));
+        said.set(word, hit);
+      }
+      return hit;
+    };
+    // A word question that quotes a scene quotes one of THESE scenes, or none.
+    const chosen = new Set(scenes.map((scene) => scene.id));
+    const fromElsewhere = (item: PracticeItem) => item.kind === "pick" && item.scene !== undefined && !chosen.has(item.scene);
+    return [
+      ...own,
+      ...items.filter((item) => item.source.kind === "word" && saidHere(item.source.word) && !fromElsewhere(item)),
+    ];
+  }
+
+  // Built when first read: the scenes and topics a sitting can be opened on,
+  // and the words and scenes "met so far" is counted against.
+  let practisable: Pool["practisable"] | undefined;
+  let catalog: Catalog | undefined;
+
+  return {
+    sittingPool,
+    adjacentPool(scope: Scope, items: readonly PracticeItem[] = asked): PracticeItem[] {
+      void scope;
+      void items;
+      return [];
+    },
+    moduleScenes,
+    get practisable() {
+      practisable ??= {
+        scene: SCENES.filter((s) => sittingPool({ kind: "scene", id: s.id }).length > 0).map((s) => s.id),
+        topic: source.topics.filter((t) => sittingPool({ kind: "topic", id: t.id }).length > 0).map((t) => t.id),
+      };
+      return practisable;
+    },
+    get catalog() {
+      catalog ??= catalogOf(asked);
+      return catalog;
+    },
+  };
 }
 
-function poolOf(scope: Scope, items: readonly PracticeItem[]): PracticeItem[] {
-  if (scope.kind === "module") {
-    // An area is its scenes: their lines, and the words said in them.
-    const ids = new Set(moduleScenes(scope.id));
-    return scenePool([...ids], items.filter((item) => item.source.kind === "situation" && ids.has(item.source.scene)), items);
-  }
-  const own = itemsInScope(items, scope);
-  if (scope.kind !== "scene" && scope.kind !== "scenes") return own;
-  return scenePool(scope.kind === "scene" ? [scope.id] : scenesIn(scope.id), own, items);
+/** The build's own course's pool. */
+export const DEFAULT_POOL: Pool = poolOf({ asked: ASKED_ITEMS, scenes: DEFAULT_SCENES, domains: DEFAULT_DOMAINS, topics: DISPLAY.grammar, askedAlone: defaultAskedAlone });
+
+export function sittingPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
+  return DEFAULT_POOL.sittingPool(scope, items);
 }
 
 /** The scenes of one situation area (`DOMAINS`), in the order the area lists them; none for an unknown id. */
 export function moduleScenes(id: string): string[] {
-  return DOMAINS.find((domain) => domain.id === id)?.scenes.map((scene) => scene.id) ?? [];
-}
-
-/** A scenes sitting: its own items, and the words said in those scenes. */
-function scenePool(ids: readonly string[], own: PracticeItem[], items: readonly PracticeItem[]): PracticeItem[] {
-  const scenes = SCENES.filter((s) => ids.includes(s.id));
-  if (scenes.length === 0) return own;
-
-  const said = new Map<string, boolean>();
-  const saidHere = (word: string) => {
-    let hit = said.get(word);
-    if (hit === undefined) {
-      hit = scenes.some((scene) => scene.phrases.some((phrase) => saysWord(phrase.target, word)));
-      said.set(word, hit);
-    }
-    return hit;
-  };
-  // A word question that quotes a scene quotes one of THESE scenes, or none.
-  const chosen = new Set(scenes.map((scene) => scene.id));
-  const fromElsewhere = (item: PracticeItem) => item.kind === "pick" && item.scene !== undefined && !chosen.has(item.scene);
-  return [
-    ...own,
-    ...items.filter((item) => item.source.kind === "word" && saidHere(item.source.word) && !fromElsewhere(item)),
-  ];
+  return DEFAULT_POOL.moduleScenes(id);
 }
 
 /**
@@ -100,12 +158,7 @@ function scenePool(ids: readonly string[], own: PracticeItem[], items: readonly 
  * button that opened an empty sitting would be worse than one that opened
  * the general drill. Depends only on the packs, so it is computed once.
  */
-export const PRACTISABLE: { scene: readonly string[]; topic: readonly string[] } = {
-  scene: SCENES.filter((s) => sittingPool({ kind: "scene", id: s.id }).length > 0).map((s) => s.id),
-  topic: DISPLAY.grammar
-    .filter((t) => sittingPool({ kind: "topic", id: t.id }).length > 0)
-    .map((t) => t.id),
-};
+export const PRACTISABLE: { scene: readonly string[]; topic: readonly string[] } = DEFAULT_POOL.practisable;
 
 /**
  * The questions next to a sitting: none, for every scope.
@@ -123,10 +176,8 @@ export const PRACTISABLE: { scene: readonly string[]; topic: readonly string[] }
  * pass some.
  */
 export function adjacentPool(scope: Scope, items: readonly PracticeItem[] = ASKED_ITEMS): PracticeItem[] {
-  void scope;
-  void items;
-  return [];
+  return DEFAULT_POOL.adjacentPool(scope, items);
 }
 
 /** The words and scenes the course holds: what "met so far" is counted against (`round.ts`). */
-export const CATALOG: Catalog = catalogOf(ASKED_ITEMS);
+export const CATALOG: Catalog = DEFAULT_POOL.catalog;

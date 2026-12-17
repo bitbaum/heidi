@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -10,13 +9,12 @@ import { pageMetadata } from "@/lib/config/seo";
 import { requireActor } from "@/lib/domain/actor";
 import { organiserGroup } from "@/lib/domain/groups/store";
 import { askableLines } from "@/lib/domain/practice/situation-strength";
-import { CHECKS, PACK_ITEMS } from "@/lib/domain/practice/published";
 import { teamCheck, teamOverview, teamScenes } from "@/lib/domain/teams/overview";
 import { teamInputs } from "@/lib/domain/teams/store";
-import { DOMAINS } from "@/lib/situations/display";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { PrintButton } from "../../../_components/groups/print-button";
 import { TeamFigures } from "../../../_components/groups/team-panel";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +22,7 @@ type Params = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, null, { title: dict.teamReport.eyebrow, noindex: true });
 }
 
@@ -36,19 +34,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * that consent was given.
  */
 export default async function TeamReport({ params }: Params) {
+  const course = await pageCourseData();
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const who = await requireActor({ name: "Study groups", toDo: "to see the report" });
   if (!who.ok) notFound();
   const group = await organiserGroup(id, who.actorId);
   if (!group) notFound();
-  const dict = getDictionary(locale);
+  const dict = await pageDictionary(locale);
   const t = dict.teamReport;
-  const domain = DOMAINS.find((d) => d.id === group.focus);
+  const domain = course.domains.find((d) => d.id === group.focus);
   const sceneTitle = (scene: string) => dict.situations.scenes[scene as keyof typeof dict.situations.scenes]?.title ?? scene;
 
-  const inputs = await teamInputs(group.id, who.actorId);
-  const rows = domain ? teamOverview(inputs, domain.scenes.map((s) => s.id), askableLines(PACK_ITEMS), domain.id) : [];
+  const inputs = await teamInputs(group.id, who.actorId, course.course.id);
+  const rows = domain ? teamOverview(inputs, domain.scenes.map((s) => s.id), askableLines(course.bank.items), domain.id) : [];
   const shared = rows.filter((r) => r.state === "shared").length;
   const table = teamScenes(rows);
 
@@ -63,7 +62,7 @@ export default async function TeamReport({ params }: Params) {
           </p>
         )}
 
-        {domain && CHECKS.has(domain.id) && (
+        {domain && course.bank.checks.has(domain.id) && (
           <section className="mt-8">
             <h2 className="mb-0 font-heading text-xl font-semibold text-fg-primary">{dict.team.checkTitle}</h2>
             <TeamFigures t={dict.team} check={teamCheck(rows)} />

@@ -12,6 +12,10 @@ import { useDismiss } from "../shared/use-dismiss";
 import { HeaderNav } from "./header-nav";
 import { MenuSheet } from "./menu-sheet";
 import { ThemeRow } from "./theme-control";
+import { CourseSection, CourseSwitcher } from "../course/course-switcher";
+import { CourseMenuRow } from "../course/course-menu-row";
+import type { CourseOption } from "@/lib/course/choice";
+import type { CourseId } from "@/lib/course/registry";
 
 /**
  * The site header: where you are, your account, and ONE way to everything else.
@@ -45,12 +49,15 @@ export function SiteHeader({
   locale,
   dict,
   account,
+  courses,
 }: {
   locale: Locale;
   dict: Dictionary;
   /** Rendered on the server (it reads the session) and passed in as a slot,
    *  because a client component cannot render a server component as a child. */
   account?: React.ReactNode;
+  /** The courses this site offers, when it offers more than one (`courseOptions`); else none and no switcher. */
+  courses?: { current: CourseId; options: readonly CourseOption[] };
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -120,12 +127,22 @@ export function SiteHeader({
           {/* Language, then the account: a setting of the page sits before
               the corner control. Wide screens only; on a phone it is in the
               sheet below, with the same links. */}
+          {/* Which language is being taught, when the site teaches more than one:
+              its name, from 640px; below that, the first row of the menu. */}
+          {courses && courses.options.length > 1 && (
+            <CourseSwitcher current={courses.current} courses={courses.options} t={dict.settings.course} />
+          )}
           <div className="hidden lg:block">
             <LanguageSwitcher
               current={locale}
               label={dict.nav.language}
               groupLabels={languageLabels}
-              footer={<ThemeRow t={dict.settings.theme} />}
+              footer={
+                <>
+                  {courses && courses.options.length > 1 && <CourseSection current={courses.current} courses={courses.options} t={dict.settings.course} />}
+                  <ThemeRow t={dict.settings.theme} />
+                </>
+              }
             />
           </div>
           <div className="flex items-center gap-1 lg:gap-2">{account}</div>
@@ -135,10 +152,12 @@ export function SiteHeader({
               row of links. */}
           <Link
             href={href(locale, "organisations")}
-            className="hidden min-h-11 min-w-0 items-center px-1 text-sm leading-tight font-medium text-fg-primary underline underline-offset-4 min-[360px]:inline-flex lg:hidden"
+            className="hidden min-h-11 min-w-0 items-center whitespace-nowrap px-1 text-sm leading-tight font-medium text-fg-primary underline underline-offset-4 min-[360px]:inline-flex lg:hidden"
             data-header-orgs
           >
-            {dict.nav.organisations}
+            {/* Short on a phone: «Für Organisationen» broke onto two lines beside the account icon. */}
+            <span className="sm:hidden">{dict.nav.organisationsShort}</span>
+            <span className="hidden sm:inline">{dict.nav.organisations}</span>
           </Link>
           <button
             ref={menuButton}
@@ -171,6 +190,11 @@ export function SiteHeader({
             aboutCurrent={aboutCurrent}
             groupLabel={groupLabel}
             onPick={dismiss}
+            course={
+              courses && courses.options.length > 1 ? (
+                <CourseMenuRow current={courses.current} courses={courses.options} t={dict.settings.course} />
+              ) : undefined
+            }
           />
         </div>
       )}

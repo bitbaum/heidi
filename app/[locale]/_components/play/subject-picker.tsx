@@ -4,7 +4,8 @@ import type { Dictionary } from "@/lib/i18n";
 import type { SubjectOption } from "../../play/subjects";
 
 /**
- * What to play: everything, an area (care, hospitals …), or one situation.
+ * What to play: everything, a topic (sport, food … I05), an area (care,
+ * hospitals …), or one situation.
  * A native select, grouped: forty situations as chips would be a wall on a
  * phone, and the phone's own picker is the one people already know.
  */
@@ -38,6 +39,15 @@ export function SubjectPicker({
             {o.label}
           </option>
         ))}
+        {group("topic").length > 0 && (
+          <optgroup label={t.topics}>
+            {group("topic").map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </optgroup>
+        )}
         {group("area").length > 0 && (
           <optgroup label={t.areas}>
             {group("area").map((o) => (

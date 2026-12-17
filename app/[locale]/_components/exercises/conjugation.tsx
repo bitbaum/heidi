@@ -2,7 +2,7 @@
 "use client";
 
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import type { FormItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { wayFor } from "@/lib/domain/practice/ladder";
@@ -57,6 +57,7 @@ function Conjugation({ item, reveal, onAnswer, onRecall }: ExerciseViewProps & {
 }
 
 function Ask({ item, how }: { item: FormItem; how: string }) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   return (
     <>
@@ -64,12 +65,12 @@ function Ask({ item, how }: { item: FormItem; how: string }) {
       <p className={PROMPT_TEXT}>
         <span className="text-fg-primary">{person(t, item.label)}</span>
         <span aria-hidden="true" className="text-fg-muted"> + </span>
-        <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="text-dialect">
+        <span lang={display.tag} dir={display.dir} className="text-dialect">
           {item.word}
         </span>
       </p>
       <p className="mt-1 text-base text-fg-secondary">
-        <span lang={DISPLAY.bridgeTag}>
+        <span lang={display.bridgeTag}>
           <Meaning text={item.bridge} />
         </span>
       </p>
@@ -89,12 +90,13 @@ function Tap({ item, reveal, onAnswer }: Pick<ExerciseViewProps, "reveal" | "onA
 }
 
 function Type({ item, onAnswer }: Pick<ExerciseViewProps, "onAnswer"> & { item: FormItem }) {
+  const display = useDisplay();
   const { t } = useExerciseWords();
   const fieldId = useId();
   const field = useRef<HTMLInputElement>(null);
   const [wrote, setWrote] = useState("");
   const [checked, setChecked] = useState(false);
-  const right = acceptsForm(item, wrote, DISPLAY.spelling.locale);
+  const right = acceptsForm(item, wrote, display.spelling.locale);
 
   useEffect(() => {
     field.current?.focus();
@@ -118,7 +120,7 @@ function Type({ item, onAnswer }: Pick<ExerciseViewProps, "onAnswer"> & { item: 
       <Ask item={item} how={t.conjugate.typeAsk} />
       {checked ? (
         <>
-          <p lang={DISPLAY.tag} dir={DISPLAY.dir} className={`mt-4 font-heading text-xl font-semibold ${right ? "text-fg-primary" : "text-incorrect-ink"}`}>
+          <p lang={display.tag} dir={display.dir} className={`mt-4 font-heading text-xl font-semibold ${right ? "text-fg-primary" : "text-incorrect-ink"}`}>
             {wrote.trim()}
           </p>
           <Verdict right={right} item={item} mine={right ? undefined : wrote.trim()} onNext={() => onAnswer(right ? "right" : "wrong", wrote.trim(), "type")} />
@@ -140,7 +142,7 @@ function Type({ item, onAnswer }: Pick<ExerciseViewProps, "onAnswer"> & { item: 
                 check();
               }
             }}
-            lang={DISPLAY.tag} dir={DISPLAY.dir}
+            lang={display.tag} dir={display.dir}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}

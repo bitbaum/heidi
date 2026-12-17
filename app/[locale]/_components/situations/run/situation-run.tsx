@@ -13,7 +13,7 @@ import { fill } from "@/lib/i18n/fill";
 import { partAfter, situationProgress } from "@/lib/domain/situations/progress";
 import { answerRun, beginRun, endRun, ledgerItem, openRun, planRun, runOver, type RunOutcome, type RunPlan, type StoredRun } from "@/lib/domain/situations/run";
 import { outlineOf, type RunScene } from "@/lib/domain/situations/scene";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../../course/use-display";
 import { QuestionCard } from "../../exercises/question-card";
 import { AnswerHow } from "../../exercises/answer-how";
 import { wayFor } from "@/lib/domain/practice/ladder";
@@ -27,7 +27,7 @@ import { useSituations } from "../use-situations";
 import { conventionText } from "./convention";
 import { FollowStep } from "./follow-step";
 import { ReplayStep } from "./replay-step";
-import { RunEnding, type PlayHandover, type ReadingHandover } from "./run-ending";
+import { RunEnding, type LessonHandover, type PlayHandover, type ReadingHandover } from "./run-ending";
 import { SpeakStep } from "./speak-step";
 import { LineVoices } from "../line-voices";
 
@@ -44,6 +44,8 @@ type Props = {
   reading?: ReadingHandover;
   /** A round with someone else on this situation's questions, when it has enough (G01). */
   play?: PlayHandover;
+  /** The lesson this run was opened from: its end goes back to the lesson's test. */
+  lesson?: LessonHandover;
   /** «Started fresh because …» (`learning.resume`, L05). */
   freshT?: Dictionary["learning"]["resume"];
 };
@@ -74,7 +76,8 @@ export function SituationRun(props: Props) {
   );
 }
 
-function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, freshT }: Props) {
+function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, lesson, freshT }: Props) {
+  const display = useDisplay();
   const { t } = kit;
   const [{ plan, run, fresh }, setState] = useState<{ plan: RunPlan; run: StoredRun; fresh?: "stale" | "changed" | null }>(() => {
     const now = new Date();
@@ -132,7 +135,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
   }
 
   if (over || !step) {
-    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} play={play} onNextPart={nextPart} />;
+    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} play={play} lesson={lesson} onNextPart={nextPart} />;
   }
 
   const total = plan.steps.length;
@@ -159,7 +162,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
           {step.after && (
             <div className="mb-6">
               <p className="kicker mb-1">{t.turn.after}</p>
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
+              <p lang={display.tag} dir={display.dir} className="mb-0 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-dialect">
                 «{step.after.said}»
               </p>
             </div>
@@ -197,8 +200,9 @@ function Ended({
   closeHref,
   reading,
   play,
+  lesson,
   onNextPart,
-}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading" | "play"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
+}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading" | "play" | "lesson"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
   const situations = useSituations(kit);
   const [after] = useState(() => {
     const now = new Date();
@@ -218,6 +222,7 @@ function Ended({
         closeHref={closeHref}
         reading={reading}
         play={play}
+        lesson={lesson}
         onNextPart={onNextPart}
       />
     </SessionFrame>

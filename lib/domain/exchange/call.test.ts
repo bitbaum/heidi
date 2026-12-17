@@ -7,7 +7,7 @@ import type { Run } from "../../db/run.ts";
 import { act, callsEnabled, cleanPayload, DEFAULT_STUN, iceServers, LOST_MS, maySignal, RING_MS, settle, type Call } from "./call.ts";
 import { actOnCall, callIn, pollCall, signalCall, startCall } from "./calls.ts";
 import { eraseExchange } from "./erase.ts";
-import { COURSE_LANG } from "./languages.ts";
+import { VARIETY_LANG } from "./languages.ts";
 import { EARLY_REPLIES, optIn, report, send, start } from "./service.ts";
 
 const T0 = Date.UTC(2026, 11, 15, 12);
@@ -140,8 +140,8 @@ describe("calls, in the database: only the two people of the conversation", () =
     return { actorId, publicId: made.profile.publicId };
   }
   async function pair(answers = EARLY_REPLIES) {
-    const a = await person("en", COURSE_LANG);
-    const b = await person(COURSE_LANG, "en");
+    const a = await person("en", VARIETY_LANG);
+    const b = await person(VARIETY_LANG, "en");
     const opened = await start(run, a.actorId, b.publicId, T0);
     assert.ok(opened.ok);
     for (let i = 0; i < answers; i += 1) assert.ok((await send(run, b.actorId, opened.id, `Hoi ${i}`, T0)).ok);
@@ -180,7 +180,7 @@ describe("calls, in the database: only the two people of the conversation", () =
     const { a, id } = await pair();
     const started = await startCall(run, a.actorId, id, T0);
     assert.ok(started.ok);
-    const eve = await person("en", COURSE_LANG);
+    const eve = await person("en", VARIETY_LANG);
     assert.deepEqual(await startCall(run, eve.actorId, id, T0), { ok: false, error: "gone" });
     assert.equal(await callIn(run, eve.actorId, id, T0), "gone");
     assert.equal(await pollCall(run, eve.actorId, started.call.id, 0, T0), null);

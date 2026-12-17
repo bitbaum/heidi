@@ -15,10 +15,29 @@ type State = "idle" | "sending" | "sent" | "failed";
  * «Pilot anfragen» on a sector page (`lib/domain/orgs/request.ts`): a name,
  * the organisation and an address; the rest optional. Typed or spoken, like
  * every field on the site.
+ *
+ * On the hub no page has chosen the sector, so `choices` adds it as the
+ * first field, set to the first choice: the request still names its room,
+ * and the owner's inbox still sorts by it.
  */
-export function PilotForm({ sector, lang, locale, micT, contact }: { sector: string; lang: SectorLocale; locale: Locale; micT: Dictionary["chat"]; contact: string }) {
+export function PilotForm({
+  sector,
+  choices,
+  lang,
+  locale,
+  micT,
+  contact,
+}: {
+  sector: string;
+  choices?: readonly { id: string; name: string }[];
+  lang: SectorLocale;
+  locale: Locale;
+  micT: Dictionary["chat"];
+  contact: string;
+}) {
   const t = SECTOR_PAGE;
   const [state, setState] = useState<State>("idle");
+  const [chosen, setChosen] = useState(sector);
   const [fields, setFields] = useState({ name: "", organisation: "", role: "", email: "", people: "", message: "" });
   const set = (key: keyof typeof fields) => (value: string) => setFields((f) => ({ ...f, [key]: value }));
 
@@ -30,7 +49,7 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
         method: "POST",
         headers: { "content-type": "application/json" },
         // Where the visitor came from, if the link said (`growth/links.ts`): counted here, in one place.
-        body: JSON.stringify({ sector, locale, ...fields, campaign: campaignOf(window.location.search) ?? undefined }),
+        body: JSON.stringify({ sector: chosen, locale, ...fields, campaign: campaignOf(window.location.search) ?? undefined }),
       });
       setState(response.ok ? "sent" : "failed");
       if (response.ok) count("go:org:pilot");
@@ -50,6 +69,21 @@ export function PilotForm({ sector, lang, locale, micT, contact }: { sector: str
   const label = "text-sm font-medium text-fg-primary";
   return (
     <form onSubmit={(e) => void submit(e)} className="flex max-w-measure flex-col gap-4" data-pilot="form">
+      {choices && (
+        <div>
+          <label htmlFor="pilot-sector" className={label}>{t.sector[lang]}</label>
+          <select
+            id="pilot-sector"
+            value={chosen}
+            onChange={(e) => setChosen(e.target.value)}
+            className="mt-1 block min-h-12 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary focus:border-fg-primary focus:outline-none"
+          >
+            {choices.map((choice) => (
+              <option key={choice.id} value={choice.id}>{choice.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div>
         <label htmlFor="pilot-name" className={label}>{t.name[lang]}</label>
         <TextField id="pilot-name" multiline={false} required maxLength={MAX_FIELD} value={fields.name} onValueChange={set("name")} micT={micT} locale={locale} className="mt-1" />

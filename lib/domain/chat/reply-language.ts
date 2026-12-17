@@ -17,7 +17,7 @@
  */
 import { EXPLANATION_LANGUAGE, LOCALES, type Locale } from "../../i18n/locales.ts";
 import { STOP, GERMAN_ASKING } from "../../config/reply-language-words.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope } from "../../variety/scope.ts";
 import { readDialect } from "../../variety/detect.ts";
 
 export type ReplyLanguage = {
@@ -59,7 +59,7 @@ const NAMES: Record<string, string> = {
 
 const SITE: Record<string, Locale> = Object.fromEntries(LOCALES.filter((l) => l !== "rm").map((l) => [l, l]));
 /** The site language that IS the taught variety, from the pack's own tag. */
-const VARIETY_CODE = VARIETY.tag.split("-")[0]!;
+const varietyCode = () => packInScope().tag.split("-")[0]!;
 
 /** What the learner wrote in their own words: no quoted text, no links, no addresses. */
 function ownWords(text: string): string {
@@ -90,8 +90,8 @@ export function readLanguage(text: string): Reading {
   const score: Record<string, number> = {};
   for (const [code, set] of Object.entries(STOP)) score[code] = ws.filter((w) => set.has(w)).length;
   // The taught variety shares many words with German; the pack's own forms decide, not a list here.
-  const verdict = readDialect(own, VARIETY).verdict;
-  if (verdict === "consistent" || verdict === "area") return { code: VARIETY_CODE, asking: false };
+  const verdict = readDialect(own, packInScope()).verdict;
+  if (verdict === "consistent" || verdict === "area") return { code: varietyCode(), asking: false };
   const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
   const [top, topScore] = ranked[0]!;
   const second = ranked[1]?.[1] ?? 0;
@@ -113,7 +113,7 @@ function named(code: string): string {
 function requested(text: string, locale: Locale, translating: boolean): string | null {
   const r = readLanguage(text);
   if (!r.code) return null;
-  if (r.code === VARIETY_CODE) return locale === VARIETY_CODE ? VARIETY_CODE : null;
+  if (r.code === varietyCode()) return locale === varietyCode() ? varietyCode() : null;
   // On Translate the message IS the text to carry over: a question in the
   // bridge («Guten Morgen, wie geht es dir?») is the source, not a request to
   // be answered in it. Live on 9f8de40 (2026-12-05) it turned an English and a
@@ -124,7 +124,7 @@ function requested(text: string, locale: Locale, translating: boolean): string |
 
 /** What Heidi writes in: the taught variety, from the pack's own tag and names. */
 export function replyLanguage(): ReplyLanguage {
-  return { code: VARIETY_CODE, name: `${VARIETY.name} (${VARIETY.endonym})`, why: "locale" };
+  return { code: varietyCode(), name: `${packInScope().name} (${packInScope().endonym})`, why: "locale" };
 }
 
 /**

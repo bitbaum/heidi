@@ -118,6 +118,12 @@ export type QuestionSources = {
   scenes: readonly RunScene[];
   /** The vocabulary's meaning questions (`kind: "meaning"`). */
   meanings: readonly QuestionItem[];
+  /**
+   * Meaning questions for a text none of `meanings` can end
+   * (`Shelf.fallbackMeanings`): tried only then, so a text that has its word
+   * question keeps it.
+   */
+  fallback?: readonly QuestionItem[];
   /** How many questions the dictionaries hold for a sourced text. */
   authored: (textId: string) => number;
 };
@@ -136,6 +142,7 @@ export function questionsFor(text: ReadingText, from: QuestionSources): ReadingQ
           answer: 0,
         }));
   // A word already asked about as a whole line is not asked again.
-  const word = wordQuestion(text, from.meanings, new Set(first.map((q) => q.said).filter((s): s is string => Boolean(s))));
+  const avoid = new Set(first.map((q) => q.said).filter((s): s is string => Boolean(s)));
+  const word = wordQuestion(text, from.meanings, avoid) ?? (from.fallback ? wordQuestion(text, from.fallback, avoid) : null);
   return word ? [...first, word] : first;
 }

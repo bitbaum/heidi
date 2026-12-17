@@ -8,6 +8,8 @@ import { plural } from "@/lib/i18n/plural";
 import type { Profile, StepId } from "@/lib/domain/profile/profile";
 import type { ProfileKit } from "./use-profile";
 import { currentImmediate } from "@/lib/domain/paths/placement";
+import { goalAhead } from "@/lib/domain/profile/goal";
+import { formatDate } from "@/lib/i18n/dates";
 
 export type ProfileRow = { step: StepId; label: string; value: string; open: boolean };
 
@@ -47,7 +49,38 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("language", LOCALE_NAMES[kit.locale]),
     row("produce", profile.produce ? kit.placementT.produce.options[profile.produce].title : null),
     row("goal", goalValue(profile, kit)),
+    row("target", targetValue(profile, kit)),
+    row("role", roleValue(profile, kit)),
   ];
+}
+
+/** The answers that say most about what this learner practises, in this order. */
+const HEADLINE: readonly StepId[] = ["reason", "role", "target", "interests"];
+
+/**
+ * The profile in one line: what they learn for, their work, their goal with a
+ * date and what they like, as far as answered, at most three. What the card
+ * on «Mein Bereich» shows instead of every row (the rows were nineteen, open
+ * on the start page, under the day's one button).
+ */
+export function headline(rows: readonly ProfileRow[]): string[] {
+  return HEADLINE.flatMap((step) => rows.filter((row) => row.step === step && !row.open).map((row) => row.value)).slice(0, 3);
+}
+
+/** «fide im März, 1. März 2027»: their words (or the kind) and the day; a day gone by says so. */
+function targetValue(profile: Profile, kit: ProfileKit): string | null {
+  const goal = profile.goal;
+  if (!goal) return null;
+  const t = kit.t.target;
+  if (!goalAhead(goal, new Date())) return t.past;
+  return fill(t.value, { what: goal.label ?? t.kinds[goal.kind], date: formatDate(`${goal.date}T12:00:00Z`, kit.locale) });
+}
+
+/** The work they do, by its name, or their own words for «other». */
+function roleValue(profile: Profile, kit: ProfileKit): string | null {
+  const role = profile.role;
+  if (!role) return null;
+  return role.kind === "other" && role.label ? role.label : kit.t.role.options[role.kind];
 }
 
 /** What is coming up, until two weeks have passed; «nothing right now» is an answer. */

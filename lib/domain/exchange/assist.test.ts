@@ -229,7 +229,7 @@ describe("help writing (the AI buttons)", () => {
       assert.match(fixPrompt(VARIETY, "x"), /insults, puts down or dismisses[^\n]*kind version/);
       assert.match(replyPrompt(VARIETY, [{ mine: false, text: "x" }]), /Always kind: never an insult, a put-down or a dismissal/);
       const wired = readFileSync(new URL("./wired.ts", import.meta.url), "utf8");
-      assert.match(wired.slice(wired.indexOf("export function assistDeps"), wired.indexOf("export function toneRewriter")), /tone: toneGate\(signal, env\)/);
+      assert.match(wired.slice(wired.indexOf("export function assistDeps"), wired.indexOf("export function toneRewriter")), /tone: toneGate\(pack, signal, env\)/);
     });
   });
 
@@ -250,7 +250,7 @@ describe("help writing (the AI buttons)", () => {
     // (No Grok and no auto-router either: `wired.test.ts`.)
     const { assistDeps } = await import("./wired.ts");
     const env = { GROQ_API_KEY: "test-not-a-key", OPENROUTER_API_KEY: "test-not-a-key", HEIDI_FALLBACK_MODELS: "vendor/paid-model", AI_PAID_DISABLED: "0", HEIDI_AI_PAID_OK: "1" };
-    const wired = assistDeps(undefined, env);
+    const wired = assistDeps(VARIETY, undefined, env);
     assert.ok(wired.chain.chain.length > 0);
     assert.ok(wired.chain.chain.every((link) => !link.provider.paid));
     assert.ok(wired.chain.chain.every((link) => link.provider.id === "groq"));
@@ -283,7 +283,7 @@ describe("help writing (the AI buttons)", () => {
       for (const [i, ask] of ASKS.entries()) {
         const who = `groq-down-${i}`;
         const urls = await asked(async () => {
-          assert.deepEqual(await assist({ ...assistDeps(undefined, KEYS), run, onError: () => undefined }, who, ask, NOW), { ok: false, error: "unchecked" });
+          assert.deepEqual(await assist({ ...assistDeps(VARIETY, undefined, KEYS), run, onError: () => undefined }, who, ask, NOW), { ok: false, error: "unchecked" });
         });
         assert.ok(urls.length > 0, ask.mode);
         for (const url of urls) assert.match(url, /^https:\/\/api\.groq\.com\//, `${ask.mode}: ${url}`);
@@ -296,7 +296,7 @@ describe("help writing (the AI buttons)", () => {
       for (const [i, ask] of ASKS.entries()) {
         const who = `no-groq-${i}`;
         const urls = await asked(async () => {
-          assert.deepEqual(await assist({ ...assistDeps(undefined, { OPENROUTER_API_KEY: "test-not-a-key" }), run }, who, ask, NOW), { ok: false, error: "unchecked" });
+          assert.deepEqual(await assist({ ...assistDeps(VARIETY, undefined, { OPENROUTER_API_KEY: "test-not-a-key" }), run }, who, ask, NOW), { ok: false, error: "unchecked" });
         });
         assert.deepEqual(urls, [], ask.mode);
         assert.equal(await used(run, who, "writing-assists", dayOf(NOW)), 0);

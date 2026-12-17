@@ -1,5 +1,5 @@
 import { readLanguage } from "./reply-language.ts";
-import { VARIETY } from "../../variety/active.ts";
+import { packInScope } from "../../variety/scope.ts";
 
 /**
  * IS THIS TRANSLATION IN THE LANGUAGE IT WAS ASKED FOR? Decided without a model.
@@ -37,9 +37,9 @@ const SCRIPT: Record<string, RegExp> = {
 
 const SCRIPTS = [/\p{Script=Latin}/u, /\p{Script=Cyrillic}/u, /\p{Script=Greek}/u, /\p{Script=Arabic}/u, /\p{Script=Hebrew}/u];
 
-const SIBLING = VARIETY.bridges.find((b) => b.relation === "sibling") ?? VARIETY.bridges[0];
-const BRIDGE = SIBLING?.tag.split("-")[0] ?? "";
-const TAUGHT = VARIETY.tag.split("-")[0]!;
+const SIBLING_OF = () => packInScope().bridges.find((b) => b.relation === "sibling") ?? packInScope().bridges[0];
+const BRIDGE_OF = () => SIBLING_OF()?.tag.split("-")[0] ?? "";
+const TAUGHT_OF = () => packInScope().tag.split("-")[0]!;
 
 export type WrongLanguage = "mixed-script" | "wrong-script" | "bridge" | "variety" | "unchanged";
 
@@ -54,7 +54,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[\s.,!?;:…«»"'’]+/g, 
  * A target that is the bridge or the variety itself is never judged here.
  */
 export function wrongLanguage(text: string, target: string, source = ""): WrongLanguage | null {
-  if (target === BRIDGE || target === TAUGHT) return null;
+  if (target === BRIDGE_OF() || target === TAUGHT_OF()) return null;
   const own = unquoted(text);
   const words = own.match(/[\p{L}\p{M}]+/gu) ?? [];
   if (words.some((w) => SCRIPTS.filter((re) => re.test(w)).length > 1)) return "mixed-script";
@@ -65,8 +65,8 @@ export function wrongLanguage(text: string, target: string, source = ""): WrongL
     if (inScript / letters.length < 0.5) return "wrong-script";
   }
   const read = readLanguage(text).code;
-  if (read === BRIDGE) return "bridge";
-  if (read === TAUGHT) return "variety";
+  if (read === BRIDGE_OF()) return "bridge";
+  if (read === TAUGHT_OF()) return "variety";
   if (source && words.length >= 3 && norm(text) === norm(source)) return "unchanged";
   return null;
 }
@@ -75,7 +75,7 @@ export function wrongLanguage(text: string, target: string, source = ""): WrongL
 export function strictTranslateInstruction(language: string, why: WrongLanguage): string {
   return [
     `YOUR PREVIOUS TRANSLATION WAS REFUSED (${why}): it was not written in ${language}.`,
-    `Write the translation in "text" ONLY in ${language}. Not ${SIBLING?.name ?? "the source language"}, no ${SIBLING?.name ?? "source"} words, no mixed scripts${SCRIPT_NAME[why] ?? ""}.`,
+    `Write the translation in "text" ONLY in ${language}. Not ${SIBLING_OF()?.name ?? "the source language"}, no ${SIBLING_OF()?.name ?? "source"} words, no mixed scripts${SCRIPT_NAME[why] ?? ""}.`,
     "Same JSON as before.",
   ].join("\n");
 }
@@ -104,7 +104,7 @@ export function wrongExplanation(text: string, target: string): WrongLanguage | 
 export function strictExplanationInstruction(language: string, variety: string, why: WrongLanguage): string {
   return [
     `YOUR PREVIOUS EXPLANATION WAS REFUSED (${why}): "text" was not written in ${language}.`,
-    `Keep "dialect" exactly as it was, in ${variety}. Write "text" ONLY in ${language}: one short line, no ${SIBLING?.name ?? "source"} words, no mixed scripts${SCRIPT_NAME[why] ?? ""}. Forms of ${variety} you name go in «».`,
+    `Keep "dialect" exactly as it was, in ${variety}. Write "text" ONLY in ${language}: one short line, no ${SIBLING_OF()?.name ?? "source"} words, no mixed scripts${SCRIPT_NAME[why] ?? ""}. Forms of ${variety} you name go in «».`,
     "Same JSON as before.",
   ].join("\n");
 }

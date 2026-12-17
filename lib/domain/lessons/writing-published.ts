@@ -1,16 +1,20 @@
-import { VARIETY } from "../../variety/active.ts";
-import { PACK_ITEMS } from "../practice/published.ts";
+import type { CourseData } from "../../course/data.ts";
 import { WRITING_LESSONS, writingPool, writingReading, type WritingPoint } from "./writing.ts";
 import type { PracticeItem } from "../practice/types.ts";
 
-/** Each writing lesson's questions in the course this build teaches; empty where its pack has no written conventions. */
-export function writingPoolFor(id: string): PracticeItem[] {
+/**
+ * Each writing lesson's questions in a course (`courseData`): empty where its
+ * pack has no written conventions, so a course without them shows no writing
+ * path rather than an empty one.
+ */
+export function writingPoolFor(id: string, course: Pick<CourseData, "bank">): PracticeItem[] {
   const lesson = WRITING_LESSONS.find((l) => l.id === id);
-  return lesson ? writingPool(lesson, PACK_ITEMS) : [];
+  return lesson ? writingPool(lesson, course.bank.items) : [];
 }
 
-/** Each writing lesson's reading in the course this build teaches. */
-export function writingReadingFor(id: string): WritingPoint[] {
+/** Each writing lesson's reading in a course. */
+export function writingReadingFor(id: string, course: Pick<CourseData, "pack">): WritingPoint[] {
   const lesson = WRITING_LESSONS.find((l) => l.id === id);
-  return lesson && VARIETY.writtenConventions ? writingReading(lesson, VARIETY.writtenConventions) : [];
+  const written = course.pack.writtenConventions;
+  return lesson && written ? writingReading(lesson, written) : [];
 }

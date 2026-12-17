@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { run } from "@/lib/db/run";
-import { activeGuided } from "@/lib/variety/guided";
-import { parseSubject } from "@/lib/domain/play/subject";
+import { parseSubject, scopeOf } from "@/lib/domain/play/subject";
+import { pageDictionary } from "@/lib/course/request";
+import { courseData } from "@/lib/course/data";
+import { courseDictionary } from "@/lib/course/words";
+import { CourseProvider } from "../../../_components/course/course-provider";
 import { LessonRolePlay } from "../../../_components/profile/lesson-role-play";
 import { isChallengeId } from "@/lib/domain/play/challenge";
 import { challengeBoard, challengeToPlay } from "@/lib/domain/play/service";
@@ -22,7 +24,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
   // A link passed between people, not a page to find.
   return pageMetadata(raw, null, { title: dict.play.challengeTitle, description: dict.play.challengeLead, noindex: true });
 }
@@ -41,14 +43,22 @@ async function load(id: string) {
  * the link, then the board. Gone after thirty days, and then the page says so
  * and offers to make a new one.
  */
-export default async function ChallengePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function ChallengePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale: raw, id } = await params;
+  // `?solo=1`: a round from «Play now» (`solo-start.tsx`), straight to the first question.
+  const solo = (await searchParams).solo === "1";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
-  const t = dict.play;
   const { challenge, board } = await load(id);
 
   if (!challenge || challenge.questions.length === 0) {
+    const dict = await pageDictionary(locale);
+    const t = dict.play;
     return (
       <Shell>
         <PageHeader eyebrow={t.title} title={t.challengeTitle} lead={t.challengeGone} />
@@ -64,32 +74,41 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
     );
   }
 
+  // The course the challenge was made in, whatever course this reader's pages
+  // are in: its questions, its scene titles and its language tags (A06).
+  const course = courseData(challenge.course);
+  const dict = courseDictionary(locale, course.course, course.situations);
+  const t = dict.play;
   const subject = subjectLabel(dict, challenge.subject);
-  const topic = parseSubject(challenge.subject);
-  const rolePlay = topic?.kind === "scene" ? activeGuided().rolePlays[topic.id] : undefined;
+  const topic = parseSubject(challenge.subject, course.domains);
+  const rolePlay = topic?.kind === "scene" ? course.guided.rolePlays[topic.id] : undefined;
   return (
     <Shell>
-      <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(t.challengeOn, { subject })} />
+      <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(solo ? t.front.soloOn : t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
         {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
-        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} />}
-        <ChallengePlay
-          id={challenge.id}
-          questions={challenge.questions}
-          subject={subject}
-          board={board}
-          words={exerciseWords(dict, locale)}
-          t={t}
-          lt={dict.learning.play}
-          subjectKey={challenge.subject}
-          format={challenge.format}
-          micT={dict.chat}
-          locale={locale}
-          signedInAs={await currentName()}
-          cues={challenge.cues}
-          listenT={dict.learning.listen}
-          voiceT={dict.situationRun.turnLoop}
-        />
+        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} t={dict.learning.path} />}
+        <CourseProvider course={course.course.id}>
+          <ChallengePlay
+            id={challenge.id}
+            questions={challenge.questions}
+            subject={subject}
+            board={board}
+            words={exerciseWords(dict, locale)}
+            t={t}
+            lt={dict.learning.play}
+            subjectKey={challenge.subject}
+            ownScope={topic ? scopeOf(topic, course) : undefined}
+            format={challenge.format}
+            micT={dict.chat}
+            locale={locale}
+            signedInAs={await currentName()}
+            cues={challenge.cues}
+            listenT={dict.learning.listen}
+            voiceT={dict.situationRun.turnLoop}
+            solo={solo && challenge.format === "read"}
+          />
+        </CourseProvider>
         <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">
           {t.stored}{" "}
           <Link href={href(locale, "privacy")} className="text-link underline underline-offset-4 hover:text-accent">
