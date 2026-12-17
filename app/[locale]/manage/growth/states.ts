@@ -62,14 +62,14 @@ export const REPLY_IDLE: ReplyState = { status: "idle" };
 export type WebsiteState =
   | { status: "idle" }
   | { status: "found"; website: string; page: string; quote: string }
-  | { status: "error"; why: "no-search" | "not-found" | "failed" | "denied" };
+  | { status: "error"; why: "no-search" | "not-found" | "busy" | "failed" | "denied" };
 
 export type FoundPersonView = { name: string; role: string; email?: string; phone?: string; quote: string; page: string };
 
 export type PeopleState =
   | { status: "idle" }
   | { status: "found"; people: FoundPersonView[]; emails: string[] }
-  | { status: "error"; why: "no-website" | "unreachable" | "failed" | "denied" };
+  | { status: "error"; why: "no-website" | "unreachable" | "busy" | "failed" | "denied" };
 
 export type ScriptView = { opening: string; askFor: string; questions: string[]; objections: { they: string; you: string }[]; close: string; voicemail: string };
 

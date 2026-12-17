@@ -9,7 +9,8 @@ import type { CallScript, Voice } from "../domain/growth/writer.ts";
 
 const RULES =
   "Schreibe auf Deutsch in Schweizer Rechtschreibung (ss statt ß), in der Sie-Form, sachlich, freundlich, ohne Werbesprache und ohne Ausrufezeichen. " +
-  "Verwende nur die gegebenen Fakten. Erfinde keine Zahlen, keine Kunden, keine Referenzen, keine Ergebnisse und keine Preise. Schreibe keine Zahl, die nicht in den Fakten steht.";
+  "Verwende nur die gegebenen Fakten. Erfinde keine Zahlen, keine Kunden, keine Referenzen, keine Ergebnisse und keine Preise. Schreibe keine Zahl, die nicht in den Fakten steht. " +
+  "Das Produkt heisst Heidi: nenne es beim Namen, nie «unser Produkt». Behaupte über Heidi nichts, was nicht unter «Was das Produkt heute tut» oder «Angebot» steht, auch nicht über Daten, Datenschutz oder Auswertungen.";
 
 /** The script without a model: shorter and plainer, but always there. */
 function plainScript(p: { sender: string; organisation: string; name?: string; role?: string; pain?: string; offer?: string }): CallScript {
@@ -67,6 +68,8 @@ export const VOICE_DE: Voice = {
     call:
       `Du schreibst einen kurzen Gesprächsleitfaden für einen ersten Telefonanruf eines Gründers bei einer Organisation. ${RULES} ` +
       "Der Anruf soll zuerst zuhören und verstehen, nicht verkaufen; das Ziel ist ein kurzes Gespräch von zwanzig Minuten mit der richtigen Person. " +
+      "Das Feld «Anrufer» steht als «Name, Firma»: der Anrufer stellt sich mit genau diesem Namen vor und sagt, dass er von dieser Firma anruft. " +
+      "Der Grund des Anrufs ist ihr Problem im Alltag, nicht die Liste, auf der sie stehen. " +
       "Antworte nur mit einem JSON-Objekt mit diesen Feldern: " +
       '"opening" (Begrüssung und Grund des Anrufs, höchstens drei Sätze, mit dem Namen des Anrufers), ' +
       '"askFor" (nach wem man fragt, ein Satz), ' +
@@ -113,7 +116,7 @@ export const MARKET: Market = {
     "gelbeseiten.",
   ],
   commonWords: new Set(
-    "alters altersheim alterszentrum alterswohnheim pflegeheim pflegezentrum pflege wohnheim wohnen wohnzentrum zentrum heim haus residenz seniorenzentrum senioren seniorenresidenz stiftung verein genossenschaft gemeinde stadt kanton gesundheitszentrum gesundheit spital spitex klinik kliniken schule schulen sprachschule sprachen relocation services service group gruppe betreuung zuerich zurich winterthur schweiz suisse swiss".split(
+    "regional regionale regionales alters altersheim alterszentrum alterswohnheim pflegeheim pflegezentrum pflege wohnheim wohnen wohnzentrum zentrum heim haus residenz seniorenzentrum senioren seniorenresidenz stiftung verein genossenschaft gemeinde stadt kanton gesundheitszentrum gesundheit spital spitex klinik kliniken schule schulen sprachschule sprachen relocation services service group gruppe betreuung zuerich zurich winterthur schweiz suisse swiss".split(
       " ",
     ),
   ),

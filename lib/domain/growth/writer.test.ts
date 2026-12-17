@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callProposal, CALL_OUTCOMES, isCallOutcome } from "./calls.ts";
+import { callList, callProposal, CALL_OUTCOMES, isCallOutcome } from "./calls.ts";
+import type { ProspectState } from "./pipeline.ts";
 import { results, stateOf, type GrowthEvent } from "./pipeline.ts";
 import { cleanProfile } from "./segments.ts";
 import { VOICE_DE } from "../../config/sales-voice.ts";
@@ -155,4 +156,40 @@ test("cleanProfile keeps known fields, cut to size, and drops figures without a 
   assert.deepEqual(clean.roles, ["A", "B"]);
   assert.equal(clean.figures?.length, 1);
   assert.equal("secret" in clean, false);
+});
+
+// ---------------------------------------------------------------- call list
+
+const now = new Date("2026-03-10T09:00:00Z");
+const base: ProspectState = { stage: "new", furthest: "new", touches: [], calls: [] };
+type U = { key: string; status: string; group: { phone?: string } | null; sites: { phone?: string }[] };
+const unit = (key: string, status = "working", phone = "+41 00 000 00 00"): U => ({ key, status, group: null, sites: [phone ? { phone } : {}] });
+const states: Record<string, ProspectState> = {
+  later: { ...base, snoozedUntil: "2026-03-20" },
+  due: { ...base, snoozedUntil: "2026-03-10T00:00:00Z" },
+  retry: { ...base, calls: [{ at: "2026-03-07T10:00:00Z", outcome: "unreached" }] },
+  retryTooSoon: { ...base, calls: [{ at: "2026-03-09T10:00:00Z", outcome: "unreached" }] },
+  called: { ...base, calls: [{ at: "2026-03-01T10:00:00Z", outcome: "info" }] },
+  mailed: { ...base, stage: "contacted", furthest: "contacted", touches: [{ step: 0, at: "2026-03-05T08:00:00Z" }] },
+  mailedYesterday: { ...base, stage: "contacted", furthest: "contacted", touches: [{ step: 0, at: "2026-03-09T08:00:00Z" }] },
+  meeting: { ...base, stage: "meeting", furthest: "meeting" },
+};
+const of = (u: U) => states[u.key] ?? base;
+
+test("callList orders callbacks, retries, after-mail, first calls, then the rest of the list", () => {
+  const units = [unit("listed", "listed"), unit("fresh"), unit("mailed"), unit("retry"), unit("due")];
+  const list = callList(units, of, now);
+  assert.deepEqual(list.map((i) => [i.unit.key, i.reason]), [["due", "callback"], ["retry", "retry"], ["mailed", "after-mail"], ["fresh", "first"], ["listed", "first"]]);
+  assert.equal(list[0]!.since, "2026-03-10");
+});
+
+test("callList leaves out what is not due, settled, parked or has no number", () => {
+  const units = [unit("later"), unit("retryTooSoon"), unit("called"), unit("mailedYesterday"), unit("meeting"), unit("parked", "parked"), unit("mute", "working", "")];
+  assert.deepEqual(callList(units, of, now), []);
+});
+
+test("callList takes the group's number first and stops at the limit", () => {
+  const g: U = { key: "group", status: "working", group: { phone: "+41 11 111 11 11" }, sites: [{ phone: "+41 22 222 22 22" }] };
+  assert.equal(callList([g], of, now)[0]!.phone, "+41 11 111 11 11");
+  assert.equal(callList(Array.from({ length: 20 }, (_, i) => unit(`u${i}`)), of, now, 5).length, 5);
 });

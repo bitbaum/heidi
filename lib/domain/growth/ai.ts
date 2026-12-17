@@ -1,5 +1,5 @@
 import { complete as kitComplete, type Link } from "@bitbaum/ai-kit";
-import { confirms, distinctiveWords, peoplePages, type Evidence } from "../../kits/crm/confirm.ts";
+import { confirms, distinctiveWords, guessDomains, hostCarries, peoplePages, type Evidence } from "../../kits/crm/confirm.ts";
 import { fetchPage, type PageResult } from "../../kits/crm/fetch-page.ts";
 import type { Account } from "../../kits/crm/model.ts";
 import { findPeople, type FoundPerson } from "../../kits/crm/people.ts";
@@ -41,10 +41,20 @@ export function freeAsk(feature: string, maxTokens: number, deps: Deps = {}): As
   };
 }
 
-/** The free links that can search the web (Groq's GPT-OSS models). */
+/**
+ * The free links that can search the web (Groq's GPT-OSS models), the smaller
+ * first. Learners' chat runs on the same free models, each with its own daily
+ * token allowance, and leads with the larger one; a search (whose results
+ * count as input) spends the allowance learners need least.
+ */
 export function searchLinks(env: Env = process.env): Link[] {
-  return modelChain(null, env, "free").chain.filter((l) => l.provider.baseUrl.includes("groq.com") && /gpt-oss/.test(l.model));
+  const links = modelChain(null, env, "free").chain.filter((l) => l.provider.baseUrl.includes("groq.com") && /gpt-oss/.test(l.model));
+  const size = (l: Link) => Number(/(\d+)b\b/i.exec(l.model)?.[1] ?? 1e9);
+  return [...links].sort((a, b) => size(a) - size(b));
 }
+
+/** A vendor's refusal for its daily allowance, as the ai-kit reports it ("429 daily"). */
+export const isDailyLimit = (error: unknown) => /\b429\b[^;]*\bdaily\b|tokens per day|\bTPD\b/i.test(String((error as Error)?.message ?? error));
 
 /**
  * Where the tools look: the deployment's market, not the engine's (Heidi's:
@@ -99,7 +109,7 @@ export function candidatesFrom(raw: unknown, text: string, market: Market): stri
 
 export type WebsiteFound =
   | { ok: true; website: string; page: string; evidence: Evidence; title: string | null; description: string | null }
-  | { ok: false; why: "no-search" | "not-found" | "failed" };
+  | { ok: false; why: "no-search" | "not-found" | "busy" | "failed" };
 
 const describe = (html: string) => {
   const m = /<meta[^>]+(?:name|property)=["'](?:og:)?description["'][^>]*content=["']([^"']{20,400})["']/i.exec(html);
@@ -107,16 +117,45 @@ const describe = (html: string) => {
 };
 
 /**
- * The account's own website: a search proposes, the page decides
- * (`confirms`). Candidates whose host carries a word of the name are tried
- * first; at most five pages are read.
+ * The account's own website. First the addresses its name suggests
+ * (`guessDomains`): a page fetch each and no model. Then, only if none is
+ * theirs, a web search proposes. Either way the page decides (`confirms`);
+ * at most five search candidates are read.
  */
 export async function findWebsite(account: Pick<Account, "name" | "phone" | "place">, market: Market, deps: Deps = {}): Promise<WebsiteFound> {
   const env = deps.env ?? process.env;
+  const get = deps.fetch ?? fetchPage;
+  /** The page at `url`, if it is the account's. */
+  const check = async (url: string): Promise<WebsiteFound | null> => {
+    let page: PageResult;
+    try {
+      page = await get(url);
+    } catch {
+      return null;
+    }
+    if (!page.ok) return null;
+    const at = new URL(page.url);
+    const read = readPage(page.html, market.country, at.hostname);
+    const evidence = confirms(account, read.text + "\n" + read.found.phones.join("\n"), market.commonWords, at.hostname);
+    if (!evidence) return null;
+    // Their own domain: the site is the domain. A page on someone else's (an
+    // operator running several homes): the site is that page.
+    const own = hostCarries(at.hostname, distinctiveWords(account.name, market.commonWords));
+    const website = own || at.pathname === "/" ? at.origin + "/" : at.origin + at.pathname;
+    return { ok: true, website, page: page.url, evidence, title: read.name, description: describe(page.html) };
+  };
+
+  const tld = market.domains[0];
+  if (tld) {
+    const guesses = guessDomains(account.name, account.place.town, tld, market.commonWords);
+    const tried = await Promise.all(guesses.map(async (host) => (await check(`https://${host}/`)) ?? (await check(`https://www.${host}/`))));
+    const hit = tried.find(Boolean);
+    if (hit) return hit;
+  }
+
   const chain = searchLinks(env);
   if (chain.length === 0) return { ok: false, why: "no-search" };
   const complete = deps.complete ?? kitComplete;
-  const get = deps.fetch ?? fetchPage;
   const where = [account.place.street, [account.place.postcode, account.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   let result: Awaited<ReturnType<typeof kitComplete>>;
   try {
@@ -134,8 +173,8 @@ export async function findWebsite(account: Pick<Account, "name" | "phone" | "pla
       extraBody: { tool_choice: "required", reasoning_effort: "low" },
       messages: [{ role: "user", content: `Find the official website of this organisation in ${market.searchIn}: "${account.name}"${where ? `, ${where}` : ""}. Reply with the website's address only.` }],
     });
-  } catch {
-    return { ok: false, why: "failed" };
+  } catch (error) {
+    return { ok: false, why: isDailyLimit(error) ? "busy" : "failed" };
   }
   const words = distinctiveWords(account.name, market.commonWords);
   const candidates = candidatesFrom(result.raw, result.text, market).sort((a, b) => {
@@ -146,22 +185,14 @@ export async function findWebsite(account: Pick<Account, "name" | "phone" | "pla
     const home = new URL(candidate).origin + "/";
     const tries = candidate.replace(/\/$/, "") === home.replace(/\/$/, "") ? [home] : [home, candidate];
     for (const url of tries) {
-      let page: PageResult;
-      try {
-        page = await get(url);
-      } catch {
-        continue;
-      }
-      if (!page.ok) continue;
-      const read = readPage(page.html, market.country, new URL(page.url).hostname);
-      const evidence = confirms(account, read.text + "\n" + read.found.phones.join("\n"), market.commonWords);
-      if (evidence) return { ok: true, website: new URL(page.url).origin + "/", page: page.url, evidence, title: read.name, description: describe(page.html) };
+      const found = await check(url);
+      if (found) return found;
     }
   }
   return { ok: false, why: "not-found" };
 }
 
-export type PeopleFound = { ok: true; people: (FoundPerson & { page: string })[]; emails: string[]; pages: string[]; model: string | null } | { ok: false; why: "no-website" | "unreachable" | "failed" };
+export type PeopleFound = { ok: true; people: (FoundPerson & { page: string })[]; emails: string[]; pages: string[]; model: string | null } | { ok: false; why: "no-website" | "unreachable" | "busy" | "failed" };
 
 /**
  * The people an organisation's own website names: its home page and up to
@@ -198,7 +229,7 @@ export async function findPeopleOnSite(website: string, organisation: string, ro
     const host = new URL(home.url).hostname.replace(/^www\./, "");
     const emails = [...new Set(pages.flatMap((p) => p.emails))].filter((e) => e.endsWith(`@${host}`) || e.split("@")[1]?.endsWith(host)).slice(0, 5);
     return { ok: true, people, emails, pages: pages.map((p) => p.url), model: found.model };
-  } catch {
-    return { ok: false, why: "failed" };
+  } catch (error) {
+    return { ok: false, why: isDailyLimit(error) ? "busy" : "failed" };
   }
 }

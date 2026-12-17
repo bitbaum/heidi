@@ -50,7 +50,7 @@ export async function findWebsiteAction(_prev: WebsiteState, form: FormData): Pr
     if (!found.ok) return { status: "error", why: found.why };
     const seen = today();
     const facts = found.description ? [{ text: found.description, source: new URL(found.page).hostname.replace(/^www\./, ""), url: found.page, seen }] : [];
-    await learn(run, site.key, { website: found.website }, { source: "Website (Websuche, auf der Seite geprüft)", url: found.page, quote: found.evidence.quote, seen }, facts);
+    await learn(run, site.key, { website: found.website }, { source: "Website (auf der Seite geprüft)", url: found.page, quote: found.evidence.quote, seen }, facts);
     refresh(locale, org.unit.key);
     return { status: "found", website: found.website, page: found.page, quote: found.evidence.quote };
   } catch {

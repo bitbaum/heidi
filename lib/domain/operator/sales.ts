@@ -8,6 +8,7 @@ import type { Contact } from "../../kits/crm/model.ts";
 import type { Profile } from "../../kits/crm/segments.ts";
 import { accountsIn, contactsByAccount } from "../growth/accounts.ts";
 import { tracked } from "../growth/links.ts";
+import { callList, type CallReason } from "../growth/calls.ts";
 import { stateOf, type GrowthEvent, type ProspectState } from "../growth/pipeline.ts";
 import { profilesIn } from "../growth/segments.ts";
 import { eventsBySubject } from "../growth/store.ts";
@@ -105,4 +106,17 @@ export function briefOf(org: Organisation, sender: string, person: Contact | nul
     voice: VOICE_DE,
     link: tracked(proof, { source: "mail", medium: "email", campaign: `outreach-${org.segment || "other"}`, content: `${org.prospectId}-0` }),
   };
+}
+
+export type CallRow = { key: string; name: string; type: string; size: MarketUnit["size"]; reason: CallReason; phone: string; since?: string };
+
+/** Heidi's call list for today (`growth/calls.ts`, `callList`), with each organisation's type name. */
+export async function heidiCallList(run: Run, now: Date, lang: "de" | "en", max = 12): Promise<CallRow[]> {
+  const [accounts, profiles, events] = await Promise.all([accountsIn(run).catch(() => []), heidiProfiles(run, lang), eventsBySubject(run).catch(() => new Map<string, GrowthEvent[]>())]);
+  const names = new Map(profiles.map((p) => [p.id, p.name]));
+  const list = callList(market(accounts, crmFocus), (u) => stateOf(events.get(`prospect:${prospectIdOf(u.key)}`) ?? []), now, max);
+  return list.map(({ unit, reason, phone, since }) => {
+    const segment = (unit.sites[0] ?? unit.group)?.segment ?? "";
+    return { key: unit.key, name: unit.name, type: names.get(segment) ?? segment, size: unit.size, reason, phone, ...(since ? { since } : {}) };
+  });
 }

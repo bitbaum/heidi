@@ -83,7 +83,7 @@ export type SalesWords = {
     onPage: string;
     byHand: string;
     saveWebsite: string;
-    websiteErrors: Record<"no-search" | "not-found" | "failed" | "denied", string>;
+    websiteErrors: Record<"no-search" | "not-found" | "busy" | "failed" | "denied", string>;
     people: string;
     noPeople: string;
     findPeople: string;
@@ -94,7 +94,7 @@ export type SalesWords = {
     take: string;
     taken: string;
     general: string;
-    peopleErrors: Record<"no-website" | "unreachable" | "failed" | "denied", string>;
+    peopleErrors: Record<"no-website" | "unreachable" | "busy" | "failed" | "denied", string>;
     addByHand: string;
     phoneTitle: string;
     script: string;
@@ -143,6 +143,13 @@ export type SalesWords = {
     relist: string;
     next: Record<"website" | "people" | "reach", string>;
     notFound: string;
+  };
+  calls: {
+    title: string;
+    lead: string;
+    none: string;
+    reasons: Record<"callback" | "retry" | "after-mail" | "first", (date: string) => string>;
+    call: string;
   };
 };
 
@@ -216,15 +223,16 @@ const de: SalesWords = {
     noWebsite: "Keine Website bekannt.",
     find: "Website finden",
     finding: "Sucht …",
-    findCost: "Kostenlos: ein freies Modell sucht im Web. Gespeichert wird nur eine Seite, auf der die Telefonnummer oder die Adresse aus der Liste steht.",
+    findCost: "Kostenlos: zuerst werden die naheliegenden Adressen geprüft, ohne Modell; nur wenn keine passt, sucht ein freies Modell im Web. Gespeichert wird nur eine Seite, auf der die Telefonnummer oder die Adresse aus der Liste steht.",
     found: "Gefunden und gespeichert",
     onPage: "Auf der Seite steht",
     byHand: "Oder von Hand eintragen",
     saveWebsite: "Speichern",
     websiteErrors: {
-      "no-search": "Die Websuche ist nicht eingerichtet (es fehlt ein Groq-Schlüssel). Trage die Website von Hand ein.",
+      "no-search": "Keine naheliegende Adresse passt, und die Websuche ist nicht eingerichtet (es fehlt ein Groq-Schlüssel). Trage die Website von Hand ein.",
       "not-found": "Keine Seite gefunden, auf der die Nummer oder Adresse aus der Liste steht. Trage die Website von Hand ein.",
-      failed: "Die Suche ist gerade ausgelastet. Versuche es in einer Minute wieder.",
+      busy: "Keine naheliegende Adresse passt, und das freie Kontingent der Websuche ist für heute aufgebraucht (die Lernenden brauchen es auch). Versuche es später wieder, oder trage die Website von Hand ein.",
+      failed: "Die Suche hat nicht geantwortet. Versuche es in einer Minute wieder.",
       denied: "Nur Admins können suchen.",
     },
     people: "Personen",
@@ -240,6 +248,7 @@ const de: SalesWords = {
     peopleErrors: {
       "no-website": "Zuerst braucht es die Website.",
       unreachable: "Die Website antwortet nicht.",
+      busy: "Das freie Kontingent der Modelle ist für heute aufgebraucht (die Lernenden brauchen es auch). Versuche es später wieder, oder füge die Person von Hand hinzu.",
       failed: "Das Modell ist gerade ausgelastet. Versuche es in einer Minute wieder.",
       denied: "Nur Admins können das.",
     },
@@ -299,6 +308,18 @@ const de: SalesWords = {
     relist: "Zurück auf die Liste",
     next: { website: "Als Nächstes: die Website finden.", people: "Als Nächstes: wer entscheidet.", reach: "Als Nächstes: anrufen oder schreiben." },
     notFound: "Diese Organisation gibt es nicht (mehr) im Markt.",
+  },
+  calls: {
+    title: "Heute anrufen",
+    lead: "Zuerst vereinbarte Rückrufe, dann wer nicht abnahm, dann wer auf eine Mail nicht antwortete, dann wer noch nie angerufen wurde.",
+    none: "Heute steht kein Anruf an. Eine Organisation mit Telefonnummer auf «Daran arbeiten» setzen, dann erscheint sie hier.",
+    reasons: {
+      callback: (d) => `Rückruf vereinbart auf ${d}`,
+      retry: (d) => `Am ${d} niemanden erreicht`,
+      "after-mail": (d) => `Mail am ${d}, keine Antwort`,
+      first: () => "Noch nie angerufen",
+    },
+    call: "Anrufen",
   },
 };
 
@@ -372,15 +393,16 @@ const en: SalesWords = {
     noWebsite: "No website known.",
     find: "Find the website",
     finding: "Searching …",
-    findCost: "Free: a free model searches the web. Only a page that shows the phone number or the address from the list is saved.",
+    findCost: "Free: the obvious addresses are tried first, without a model; only if none fits does a free model search the web. Only a page that shows the phone number or the address from the list is saved.",
     found: "Found and saved",
     onPage: "The page says",
     byHand: "Or enter it by hand",
     saveWebsite: "Save",
     websiteErrors: {
-      "no-search": "Web search is not set up (no Groq key). Enter the website by hand.",
+      "no-search": "No obvious address fits, and web search is not set up (no Groq key). Enter the website by hand.",
       "not-found": "No page found that shows the number or address from the list. Enter the website by hand.",
-      failed: "Search is busy right now. Try again in a minute.",
+      busy: "No obvious address fits, and today's free web-search allowance is used up (learners need it too). Try again later, or enter the website by hand.",
+      failed: "Search did not answer. Try again in a minute.",
       denied: "Only admins can search.",
     },
     people: "People",
@@ -396,6 +418,7 @@ const en: SalesWords = {
     peopleErrors: {
       "no-website": "The website is needed first.",
       unreachable: "The website does not answer.",
+      busy: "Today's free model allowance is used up (learners need it too). Try again later, or add the person by hand.",
       failed: "The model is busy right now. Try again in a minute.",
       denied: "Only admins can do this.",
     },
@@ -455,6 +478,18 @@ const en: SalesWords = {
     relist: "Back to the list",
     next: { website: "Next: find the website.", people: "Next: who decides.", reach: "Next: call or write." },
     notFound: "This organisation is not (or no longer) in the market.",
+  },
+  calls: {
+    title: "Call today",
+    lead: "Agreed callbacks first, then those nobody answered, then those who did not reply to a mail, then those never called.",
+    none: "No call due today. Set an organisation with a phone number to “Work on this” and it appears here.",
+    reasons: {
+      callback: (d) => `Callback agreed for ${d}`,
+      retry: (d) => `Nobody answered on ${d}`,
+      "after-mail": (d) => `Mailed on ${d}, no reply`,
+      first: () => "Never called",
+    },
+    call: "Call",
   },
 };
 

@@ -9,7 +9,12 @@ import { phoneMentions, type PageLink } from "./quick.ts";
  *   phone    the page shows the account's own number (from its list):
  *            strong, numbers are not shared between organisations.
  *   address  the page shows the account's postcode AND a word of its name
- *            that is not a generic word of the trade ("Alterszentrum").
+ *            that is not a generic word of the trade ("Alterszentrum") nor
+ *            part of its town ("Embrachertal" in Embrach), every such
+ *            word; and, when the page's host is given, one of them is in
+ *            the host too. A postcode
+ *            and a word on someone else's site prove little: a shop in the
+ *            same village can name both.
  *
  * Neither: not theirs, as far as anyone can tell. The evidence is kept with
  * the website as its quote, so the person can see why it was believed.
@@ -29,9 +34,45 @@ export function distinctiveWords(name: string, common: ReadonlySet<string> = new
     .filter((w) => w.length >= 5 && !common.has(w));
 }
 
+/**
+ * Web addresses an organisation's name suggests, most likely first: its
+ * words joined ("alterszentrum-neuhof"), its distinctive words alone or with
+ * the town ("grueneck-gossau"). Words under four letters (articles,
+ * conjunctions, initials) are left out. Trying these costs a page fetch each
+ * and no model; `confirms` still decides.
+ */
+export function guessDomains(name: string, town: string | undefined, tld: string, common: ReadonlySet<string> = new Set(), max = 8): string[] {
+  const words = nameKey(name).split(" ").filter((w) => w.length >= 4);
+  const distinct = distinctiveWords(name, common);
+  const place = town ? nameKey(town).split(" ").find((w) => w.length >= 3) : undefined;
+  const labels = [
+    words.length >= 2 && words.length <= 4 ? words.join("-") : "",
+    words.length >= 2 && words.length <= 3 ? words.join("") : "",
+    distinct.length >= 2 ? distinct.join("-") : "",
+    ...distinct,
+    ...(place ? distinct.map((w) => `${w}-${place}`) : []),
+    words.length >= 3 ? words.slice(-2).join("-") : "",
+  ];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const label of labels) {
+    if (!label || label.length > 63 || seen.has(label)) continue;
+    seen.add(label);
+    out.push(`${label}.${tld}`);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 const around = (text: string, at: number, length: number) => text.slice(Math.max(0, at - 40), at + length + 40).replace(/\s+/g, " ").trim();
 
-export function confirms(account: Pick<Account, "name" | "phone" | "place">, text: string, common: ReadonlySet<string> = new Set()): Evidence | null {
+/** Whether a host carries one of the words (dots and dashes ignored). */
+export function hostCarries(host: string, words: readonly string[]): boolean {
+  const flat = host.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return words.some((w) => flat.includes(w));
+}
+
+export function confirms(account: Pick<Account, "name" | "phone" | "place">, text: string, common: ReadonlySet<string> = new Set(), host?: string): Evidence | null {
   if (account.phone) {
     const hit = phoneMentions(text).find((m) => m.phone === account.phone);
     if (hit) return { kind: "phone", quote: hit.raw.trim() };
@@ -41,8 +82,12 @@ export function confirms(account: Pick<Account, "name" | "phone" | "place">, tex
     const at = text.search(new RegExp(`(^|\\D)${postcode}(\\D|$)`));
     if (at >= 0) {
       const folded = ` ${nameKey(text)} `;
-      const word = distinctiveWords(account.name, common).find((w) => folded.includes(` ${w} `));
-      if (word) return { kind: "address", quote: around(text, at, postcode.length) };
+      const town = account.place.town ? nameKey(account.place.town).split(" ").filter((w) => w.length >= 3) : [];
+      const words = distinctiveWords(account.name, common).filter((w) => !town.some((t) => w.includes(t) || t.includes(w)));
+      // Every distinctive word on the page ("Tertianum Neuhegi" needs both:
+      // a centre in Neuhegi is not the home), and one of them in the host.
+      const named = words.length > 0 && words.every((w) => folded.includes(` ${w} `));
+      if (named && (host === undefined || hostCarries(host, words))) return { kind: "address", quote: around(text, at, postcode.length) };
     }
   }
   return null;
