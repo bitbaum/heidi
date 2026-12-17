@@ -1046,6 +1046,12 @@ export const rm: Dictionary = {
     contactTitle: "Contact",
   },
 
+  // The open voices the course audio is rendered with, credited on the Impressum (`lib/config/voices.ts`).
+  voiceCredits: {
+    title: "Vuschs",
+    model: "Model da vusch:",
+    data: "Registraziuns:",
+  },
   photos: {
     title: "Funtaunas da las fotografias",
     credit: "Foto: {author}, {licence}",
@@ -1294,6 +1300,8 @@ export const rm: Dictionary = {
     stop: "Fermar",
     listen: "Tadlar",
     machine: "Quai è ina vusch da maschina, betg in uman.",
+    // The same, when the line comes from a file rendered with an open voice (`lib/config/voices.ts`).
+    fileVoice: "Vusch da maschina «{name}», betg in uman.",
     unsupported: "Quest navigatur na po leger nagut ad auta vusch.",
     claim: {
       target: "Ina vusch che legia {varietyIn}.",

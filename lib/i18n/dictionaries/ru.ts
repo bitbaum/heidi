@@ -1038,6 +1038,12 @@ export const ru: Dictionary = {
     contactTitle: "Контакт",
   },
 
+  // The open voices the course audio is rendered with, credited on the Impressum (`lib/config/voices.ts`).
+  voiceCredits: {
+    title: "Голоса",
+    model: "Модель голоса:",
+    data: "Записи:",
+  },
   photos: {
     title: "Авторы фотографий",
     credit: "Фото: {author}, {licence}",
@@ -1286,6 +1292,8 @@ export const ru: Dictionary = {
     stop: "Стоп",
     listen: "Слушать",
     machine: "Это машинный голос, не человек.",
+    // The same, when the line comes from a file rendered with an open voice (`lib/config/voices.ts`).
+    fileVoice: "Синтетический голос «{name}», не человек.",
     unsupported: "Этот браузер ничего не может прочитать вслух.",
     claim: {
       target: "Голос, читающий {varietyIn}.",

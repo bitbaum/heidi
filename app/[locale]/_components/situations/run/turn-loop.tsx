@@ -9,6 +9,8 @@ import { understood } from "@/lib/domain/speaking/understood";
 import { TURN_START, turn, turnLines } from "@/lib/domain/situations/turn-loop";
 import { voicesOfLine } from "@/lib/domain/situations/hearing";
 import { readAloud } from "@/lib/voice/read-aloud";
+import { audioFor } from "@/lib/voice/audio-files";
+import { useCourse } from "../../course/course-provider";
 import { useDisplay } from "../../course/use-display";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "../../exercises/actions";
 import { PROMPT_TEXT } from "../../exercises/chrome";
@@ -16,6 +18,7 @@ import { Meaning } from "../../shared/meaning";
 import { useMeaning } from "../../shared/use-meaning";
 import { useRecorder } from "../../speaking/use-recorder";
 import { useSpeech } from "../../voice/use-speech";
+import { playFile, useAudioIndex } from "../../voice/listen-line";
 import { useVoiceSettings } from "../../voice/use-voice-settings";
 import { useSceneVoices } from "../line-voices";
 
@@ -47,6 +50,8 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
   const voice = useVoiceSettings();
   const speech = useSpeech(voice.settings.rate);
   const voices = useSceneVoices();
+  const course = useCourse().id;
+  useAudioIndex(course);
   const player = useRef<HTMLAudioElement | null>(null);
   /** A take cut off by «start over»: its recording is not checked, and a new one starts. */
   const discard = useRef(false);
@@ -54,7 +59,12 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
 
   const recordingOf = (line: RunLine | null) => (line ? voicesOfLine(voices ?? [], line.index)[0] : undefined);
   // What the machine voice reads for a line nobody has recorded: never an English gloss (`readAloud`).
-  const machineReading = (line: RunLine | null) => (line && !recordingOf(line) && speech.supported ? readAloud(line, display.voice) : null);
+  // Its pre-generated file where there is one (`audio-files.ts`), so the device needs no voice of its own.
+  const machineReading = (line: RunLine | null) => {
+    const reading = line && !recordingOf(line) ? readAloud(line, display.voice) : null;
+    const file = reading ? audioFor(course, reading.text) : null;
+    return reading && (file || speech.supported) ? { ...reading, file } : null;
+  };
   const machineReads = (line: RunLine | null) => machineReading(line) !== null;
 
   function silence() {
@@ -74,6 +84,9 @@ export function TurnLoop({ step, lines, t, onDone }: { step: Step; lines: readon
       audio.addEventListener("ended", end);
       audio.addEventListener("error", end);
       void audio.play().catch(end);
+    } else if (reading?.file) {
+      // A file that will not play: the device's voice reads it, where there is one.
+      player.current = playFile(reading.file, voice.settings.rate, (played) => (played || !speech.supported ? send({ kind: "ended" }) : speech.speak(reading.text)));
     } else if (reading) {
       speech.speak(reading.text);
     } else {

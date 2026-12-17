@@ -32,6 +32,26 @@ import { ENGLISH_GLOSS } from "./english-gloss.ts";
  */
 const zurichBridge = ZURICH_GERMAN.bridges.find((b) => b.relation === "sibling");
 
+/**
+ * A day of the month, as the voice must say it (`speech.readAs`). eSpeak NG's
+ * German voice, which Piper phonemises with, read «Ab dem 1. Januar» as «ab
+ * dem eins. Januar» and «bis 24. Juli» as «bis vierundzwanzig. Juli»
+ * (phonemes checked 2026-12-17). The form after «am», «vom», «dem», «bis»
+ * and before «des» is the one ending in -en, and that is how a written
+ * «Dienstag, 12. Januar» is said aloud too («Dienstag, den zwölften»). Only
+ * before a month, «bis» or «des», so a sentence ending in a number is left
+ * alone.
+ */
+const DAY_ORDINALS = [
+  "ersten", "zweiten", "dritten", "vierten", "fünften", "sechsten", "siebten", "achten", "neunten", "zehnten",
+  "elften", "zwölften", "dreizehnten", "vierzehnten", "fünfzehnten", "sechzehnten", "siebzehnten", "achtzehnten", "neunzehnten", "zwanzigsten",
+  "einundzwanzigsten", "zweiundzwanzigsten", "dreiundzwanzigsten", "vierundzwanzigsten", "fünfundzwanzigsten", "sechsundzwanzigsten",
+  "siebenundzwanzigsten", "achtundzwanzigsten", "neunundzwanzigsten", "dreissigsten", "einunddreissigsten",
+].map((said, i) => ({
+  written: new RegExp(`\\b${i + 1}\\.(?= (?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|bis|des)\\b)`, "gu"),
+  said,
+}));
+
 export const SWISS_STANDARD_GERMAN: VarietyPack = {
   tag: "de-CH",
   name: "Swiss Standard German",
@@ -111,6 +131,7 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
       { written: /\b(\d{1,2})\.00 Uhr\b/gu, said: "$1 Uhr" },
       { written: /\b(\d{1,2})\.0?(\d{1,2}) Uhr\b/gu, said: "$1 Uhr $2" },
       { written: /\b(0\d{2}) (\d{3}) (\d{2}) (\d{2})\b/gu, said: "$1, $2, $3, $4" },
+      ...DAY_ORDINALS,
     ],
   },
 
