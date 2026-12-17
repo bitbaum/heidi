@@ -1,6 +1,7 @@
 import type { PackContent } from "../content.ts";
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import { ROMANSH } from "./rm.ts";
+import { RM_FIELDS } from "./zero-interest-fields.ts";
 import { RM_SITUATIONS } from "../../situations/packs/rm-first-steps.ts";
 
 /**
@@ -61,6 +62,7 @@ export const ROMANSH_PATHS: readonly LearningPath[] = [
 
 export const ROMANSH_CONTENT: PackContent = {
   tag: ROMANSH.tag,
+  fields: RM_FIELDS,
   guided: {
     paths: ROMANSH_PATHS,
     rolePlays: {},

@@ -1,6 +1,8 @@
 import type { VarietyPack } from "../pack.ts";
 import { FR_CH_RULES, FR_CH_WRITTEN } from "./fr-ch-conventions.ts";
 import { FR_CH_VOCABULARY } from "./fr-ch-words.ts";
+import { ENGLISH_GLOSS } from "./english-gloss.ts";
+import { FR_CH_FIELD_DECOYS, FR_CH_SEMANTIC_FIELDS } from "./fr-ch-semantic.ts";
 
 /**
  * Swiss French («français de Suisse romande») as a course of its own, from
@@ -40,7 +42,7 @@ export const SWISS_FRENCH: VarietyPack = {
   endonym: "français de Suisse romande",
   region: "Romandie (French-speaking Switzerland)",
 
-  bridges: [{ tag: "en", name: "English", relation: "gloss" }],
+  bridges: [ENGLISH_GLOSS],
 
   learner: {
     who: "An adult who has moved to French-speaking Switzerland with no French and needs it in daily life and at work.",
@@ -51,8 +53,14 @@ export const SWISS_FRENCH: VarietyPack = {
   // From zero: no sibling to correspond with.
   correspondences: [],
 
+  // «le», «la», and «l'» before a vowel (`elision.ts`). The gender of each
+  // noun is the one its headword was written with (`fr-ch-words.ts`); «les»
+  // is a number, not a gender, and is never asked.
+  articles: { target: ["le", "la", "l'"], fromBridge: {} },
   vocabularyGroups: ["greetings", "function", "verbs", "everyday", "helvetisms"],
   vocabulary: FR_CH_VOCABULARY,
+  semanticFields: FR_CH_SEMANTIC_FIELDS,
+  fieldDecoys: FR_CH_FIELD_DECOYS,
   vocabularySources: ["tlfi-cnrtl", "wiktionnaire-suisse"],
 
   rules: FR_CH_RULES,

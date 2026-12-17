@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { COURSE_TEXT } from "./dictionaries/course-text.ts";
 import { getDictionary } from "./index.ts";
 import { LOCALES, type Locale } from "./locales.ts";
-import { overlay } from "./course-words.ts";
+import { courseWords, overlay, withCourse } from "./course-words.ts";
 import { COURSES, courseById } from "../course/registry.ts";
 import { de } from "./dictionaries/de.ts";
 
@@ -62,7 +62,8 @@ test("each course reads its own words, and the others the shared ones filled wit
     for (const locale of LOCALES) {
       const dict = getDictionary(locale, course);
       const own = COURSE_TEXT[course.id]?.[locale];
-      for (const [path, value] of leaves(own)) assert.equal(at(dict, path), value, `${course.id} ${locale} ${path}`);
+      // A course's own sentence may name it with `{variety}`, filled like the shared ones.
+      for (const [path, value] of leaves(own)) assert.equal(at(dict, path), withCourse(value, courseWords(course, locale)), `${course.id} ${locale} ${path}`);
       if (!own) assert.doesNotMatch(dict.reading.title, /\{/, `${course.id} ${locale}: an unfilled token`);
     }
   }
@@ -74,6 +75,13 @@ test("overlay replaces strings and shares what it does not touch", () => {
   assert.deepEqual(out, { a: { x: "1", y: "two" }, b: { z: "3" } });
   assert.equal(out.b, base.b);
   assert.equal(overlay(base, undefined), base);
+});
+
+test("overlay lays a list over element by element, and `{}` keeps an element", () => {
+  const base = { list: [{ kind: "a", text: "1" }, { kind: "b", text: "2" }, { kind: "a", text: "3" }] };
+  const out = overlay(base, { list: [{ text: "one" }, {}, { text: "three" }] });
+  assert.deepEqual(out.list, [{ kind: "a", text: "one" }, { kind: "b", text: "2" }, { kind: "a", text: "three" }]);
+  assert.equal(out.list[1], base.list[1]);
 });
 
 /** The shared dictionary of a locale before any course fills it: a course with no own words and no names to fill. */

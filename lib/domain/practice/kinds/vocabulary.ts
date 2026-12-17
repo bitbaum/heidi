@@ -14,6 +14,7 @@ import { pickDecoys, rankDecoys, type Candidate } from "../match-decoys.ts";
 import { decoysOf, fieldOf } from "./field.ts";
 import { glossesOverlap } from "./question.ts";
 import { acceptedAlternatives } from "../../../variety/regional.ts";
+import { articlesBefore } from "../../../variety/elision.ts";
 
 /**
  * The four kinds the word list can ask, in one module.
@@ -62,8 +63,11 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
     if (!article) continue;
     if (mapped && (!entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article)) continue;
 
-    const answer = articles.target.indexOf(article);
-    if (answer < 0) continue;
+    // Only the articles this noun's first letter allows (`elision.ts`): «l'» before
+    // «ura» is not a choice of gender, and a choice of one is no question.
+    const options = articlesBefore(articles.target, entry.target, pack.speech.vowels);
+    const answer = options.indexOf(article);
+    if (answer < 0 || options.length < 2) continue;
 
     items.push({
       id: `article:${entry.target.toLowerCase()}`,
@@ -72,7 +76,7 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
       noun: entry.target,
       bridge: entry.bridge,
       ...(pack.explains?.article ? { explains: pack.explains.article } : {}),
-      options: articles.target,
+      options,
       answer,
       source: { kind: "word", word: entry.target, group: entry.group },
     });

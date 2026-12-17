@@ -3,6 +3,7 @@ import type { Activity } from "../domain/exchange/activity.ts";
 import type { VarietyPack } from "./pack.ts";
 import { contentFor } from "./content.ts";
 import { VARIETY } from "./active.ts";
+import type { Texts } from "../i18n/hand-written.ts";
 
 /**
  * A course's guided paths, by pack — a seam, like `authored.ts`.
@@ -11,7 +12,8 @@ import { VARIETY } from "./active.ts";
  * course would have shown Zurich's lessons. A pack's paths now come from its
  * content (`content.ts`); a course without any has none.
  */
-type Bilingual = { de: string; en: string };
+/** German and English always, another interface language where the course wrote it (`i18n/hand-written.ts`). */
+type Bilingual = Texts;
 
 export type Guided = {
   paths: readonly LearningPath[];

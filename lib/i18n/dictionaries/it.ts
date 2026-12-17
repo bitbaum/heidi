@@ -1521,7 +1521,7 @@ export const it: Dictionary = {
       self: "Questo è il tuo link. Mandalo a un amico.",
       samePerson: "Sembra un secondo account della persona che ha inviato il link; non viene aggiunto nulla.",
       alreadyInvited: "Hai già accettato un altro invito. Vale il primo.",
-      alreadyQualified: "Ti sei già esercitato con Heidi, quindi un invito non aggiunge nulla. Bentornato.",
+      alreadyQualified: "Con Heidi hai già fatto esercizi, quindi un invito non aggiunge nulla. Che bello rivederti.",
       unknown: "Questo link d'invito non è uno dei nostri.",
       paused: "Gli inviti sono in pausa al momento. Puoi comunque usare Heidi gratis.",
     },
@@ -6003,7 +6003,7 @@ export const it: Dictionary = {
         course: "Riprendi «{course}» da dove ti eri fermato.",
       },
       why: {
-        resume: "Ti sei fermato a metà; riprendi da dove avevi lasciato.",
+        resume: "Hai fatto una pausa a metà; riprendi da dove avevi lasciato.",
         understand: "Il prossimo passo del tuo percorso. Il tuo obiettivo: prima capire.",
         respond: "Il prossimo passo del tuo percorso. Il tuo obiettivo: prima rispondere.",
         path: "La prossima lezione aperta del tuo percorso.",

@@ -1249,7 +1249,7 @@ export const rm: Dictionary = {
       "Ina maschina legia ina ortografia dialectala cun ina vusch da tudestg standard. Bun per chattar il pled en la frasa, mai per surpigliar la pronunzia.",
     settingsTitle: "La vusch da Heidi",
     settingsBody:
-      "Nagut vegn ditg avant che ti giavischas quai. Nagin navigatur porta ina vusch turitgaisa — il pli datiers ch'in apparat offra è il tudestg standard svizzer, e Heidi di mintga giada tge che ti audas.",
+      "Nagut vegn ditg avant che ti giavischas quai. Nagin navigatur porta ina vusch per il {variety} — il pli datiers ch'in apparat offra è il tudestg standard svizzer, e Heidi di mintga giada tge che ti audas.",
     speakAnswers: "Leger las respostas ad auta vusch",
     rate: "Spertadad",
     correctionTitle: "Correcturas",

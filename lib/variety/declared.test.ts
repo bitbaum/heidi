@@ -10,6 +10,7 @@ import { ROMANSH } from "./packs/rm.ts";
 import { VARIETY } from "./active.ts";
 import { getDictionary, LOCALES } from "../i18n/index.ts";
 import { articleItems, formItems } from "../domain/practice/kinds/vocabulary.ts";
+import { articlesBefore } from "./elision.ts";
 
 /**
  * WHAT A PACK USES, IT DECLARES.
@@ -92,7 +93,9 @@ for (const pack of PACKS) {
 
     test("the questions generated from the list use only what the pack declared", () => {
       for (const item of articleItems(pack)) {
-        assert.deepEqual(item.options, pack.articles!.target);
+        // The pack's articles that can stand before this noun (`elision.ts`), at least two.
+        assert.deepEqual(item.options, articlesBefore(pack.articles!.target, item.noun, pack.speech.vowels));
+        assert.ok(item.options.length >= 2, `${item.id} offers one article`);
         assert.ok(item.answer >= 0 && item.answer < item.options.length);
       }
       const persons = pack.persons ?? [];

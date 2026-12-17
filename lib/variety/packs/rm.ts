@@ -1,4 +1,6 @@
 import type { VarietyPack } from "../pack.ts";
+import { ENGLISH_GLOSS } from "./english-gloss.ts";
+import { RM_FIELD_DECOYS, RM_SEMANTIC_FIELDS } from "./rm-semantic.ts";
 
 /**
  * Romansh — Rumantsch Grischun, from zero. A SCAFFOLD, status `building`.
@@ -62,7 +64,7 @@ export const ROMANSH: VarietyPack = {
   region: "Romansh-speaking Graubünden",
 
   // English to explain meanings, nothing more: no grammar of it is assumed.
-  bridges: [{ tag: "en", name: "English", relation: "gloss" }],
+  bridges: [ENGLISH_GLOSS],
 
   learner: {
     who: "An adult who lives in, or is moving to, Romansh-speaking Graubünden and starts from no Romansh.",
@@ -79,6 +81,8 @@ export const ROMANSH: VarietyPack = {
   // The keys the dictionaries already label: an RG build reads them in every interface language.
   vocabularyGroups: ["greetings", "function", "everyday", "verbs"],
   vocabularySources: [PG],
+  semanticFields: RM_SEMANTIC_FIELDS,
+  fieldDecoys: RM_FIELD_DECOYS,
   vocabulary: [
     // greetings
     { target: "Allegra!", bridge: "Hello! (the Swiss greeting)", group: "greetings", wordClass: "phrase", source: PG, locator: "«Grüezi!» → «Allegra!», entry 52f6154be4b0972e80921644" },
