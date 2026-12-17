@@ -1295,11 +1295,34 @@ export const crmAccounts = pgTable(
     sizeUnit: text("size_unit"),
     tags: jsonb("tags").notNull().default([]),
     provenance: jsonb("provenance").notNull().default([]),
+    /** What is known about the organisation beyond the list (its own words, a job ad), each with its source. */
+    facts: jsonb("facts").notNull().default([]),
     status: text("status").notNull().default("listed"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.space, t.key] }), index("crm_accounts_parent").on(t.space, t.parentKey), index("crm_accounts_segment").on(t.space, t.segment, t.status)],
+);
+
+/**
+ * Customer types (`lib/kits/crm/segments.ts`) a workspace changed or added.
+ * The product's own types are defaults in code; a row here overrides their
+ * fields one by one, or adds a type the product does not have. `profile` is
+ * the type's words (audience, pain, promise, offer, roles, figures, list
+ * sources). No person is stored here.
+ */
+export const crmSegments = pgTable(
+  "crm_segments",
+  {
+    space: text("space").notNull(),
+    id: text("id").notNull(),
+    name: text("name").notNull(),
+    profile: jsonb("profile").notNull().default({}),
+    hidden: boolean("hidden").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.space, t.id] })],
 );
 
 export const crmContacts = pgTable(

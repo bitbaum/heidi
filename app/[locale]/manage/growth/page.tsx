@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
 }
 
-const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i;
 /** What a button on this screen may write to the log; anything else is refused. */
 const MARKS = new Set(["replied", "meeting", "pilot", "customer", "snoozed", "closed", "reopened", "posted", "sent"]);
 
@@ -79,29 +78,10 @@ export default async function Growth({ params, searchParams }: { params: Promise
     const to = String(form.get("to") ?? "").trim();
     const subject = String(form.get("subject") ?? "").trim().slice(0, 200);
     const body = String(form.get("body") ?? "").trim().slice(0, 6000);
-    const fail = () => redirect(`${here}?failed=${encodeURIComponent(id)}#p-${id}`);
-    if (!(await known(`prospect:${id}`)) || !EMAIL.test(to) || !Number.isInteger(step)) fail();
-    const { problemsOf } = await import("@/lib/domain/growth/compose");
-    if (problemsOf({ subject, body }).length > 0) fail();
-    const { allow, outreach } = await import("@/lib/domain/limits");
-    const { isMailConfigured, sendMail } = await import("@bitbaum/mail-kit");
-    if (!isMailConfigured() || !(await allow(outreach, null, "growth-send", who.actorId)).allowed) fail();
-    const { CONTACT_EMAIL } = await import("@/lib/config/site");
-    const { mailEnv } = await import("@/lib/auth/mail");
-    const { sender } = await import("@/lib/auth/sender");
-    await sender.resolve();
-    // Plain text, and the HTML part is the same text: no image, no pixel, no tracking.
-    const escaped = body.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-    const result = await sendMail(
-      { to, subject, text: body, html: `<div style="white-space:pre-wrap;font:16px/1.5 system-ui,sans-serif">${escaped}</div>`, replyTo: CONTACT_EMAIL },
-      { env: mailEnv(process.env), idempotencyKey: `growth:${id}:${step}` },
-    );
-    if (!result.sent) fail();
     const { run } = await import("@/lib/db/run");
-    const { record } = await import("@/lib/domain/growth/store");
-    const at = new Date().toISOString();
-    await record(run, { subject: `prospect:${id}`, kind: "address", at, data: { email: to } }, who.actorId);
-    await record(run, { subject: `prospect:${id}`, kind: "sent", at, data: { step, via: "here", subject, body } }, who.actorId);
+    const { sendOutreach } = await import("@/lib/domain/operator/outreach");
+    const sent = await sendOutreach(run, { id, step, to, subject, body }, who.actorId);
+    if (!sent) redirect(`${here}?failed=${encodeURIComponent(id)}#p-${id}`);
     redirect(`${here}?sent=${encodeURIComponent(id)}#p-${id}`);
   }
 

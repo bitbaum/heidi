@@ -7,18 +7,19 @@ const MAX_ROWS = 2000;
 
 /**
  * The market's one box (`domain/growth/quick-add.ts`): `do=add` reads what
- * was pasted and adds it; rows copied from a table come back with what
+ * was pasted and adds it, and answers with its workbench
+ * (`/manage/growth/org/[key]`); rows copied from a table come back with what
  * importing them would do, and `do=rows` adds them. Admins only; the
- * segment must be one of the product's.
+ * segment must be one of the workspace's customer types.
  */
 export async function quickAction(_prev: QuickState, form: FormData): Promise<QuickState> {
   const { caller } = await import("@/lib/domain/admin/access");
   const who = await caller();
   if (!who || who.role !== "admin") return { status: "error", why: "denied" };
-  const { CRM_SEGMENTS, prospectIdOf } = await import("@/lib/config/growth");
-  const segment = String(form.get("segment") ?? "");
-  if (!CRM_SEGMENTS.some((s) => s.id === segment)) return { status: "error", why: "failed" };
   const { run } = await import("@/lib/db/run");
+  const { heidiProfiles } = await import("@/lib/domain/operator/sales");
+  const segment = String(form.get("segment") ?? "");
+  if (!(await heidiProfiles(run, "de")).some((s) => s.id === segment)) return { status: "error", why: "failed" };
   const { guessColumns, headerRow } = await import("@/lib/kits/crm/columns");
   const { planImport } = await import("@/lib/kits/crm/importing");
   const { accountsIn, applyPlan } = await import("@/lib/domain/growth/accounts");
@@ -54,7 +55,7 @@ export async function quickAction(_prev: QuickState, form: FormData): Promise<Qu
     }
     revalidatePath(`/${locale}/manage/growth/market`);
     revalidatePath(`/${locale}/manage/growth`);
-    return { status: "added", name: result.name, existed: result.existed, facts: result.facts, href: `/${locale}/manage/growth?open=${encodeURIComponent(prospectIdOf(result.key))}#p-${prospectIdOf(result.key)}` };
+    return { status: "added", name: result.name, existed: result.existed, facts: result.facts, href: `/${locale}/manage/growth/org/${encodeURIComponent(result.key)}` };
   } catch {
     return { status: "error", why: "failed" };
   }
