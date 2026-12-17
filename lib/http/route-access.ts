@@ -44,6 +44,8 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "cron/reminders": "secret",
   "csp-report": "open",
   "example": "open",
+  // A funnel step: a count with no identity, any visitor, rate-limited per address (`limits.funnel`).
+  "funnel": "open",
   "groups/[id]/invite": "session",
   "groups/[id]/leave": "session",
   "groups/[id]/messages": "session",
