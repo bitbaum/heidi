@@ -30,7 +30,7 @@ import { de, type Dictionary } from "./de.ts";
  */
 const teaser = {
   guestTitle: "Gfallt der das? Mach gratis wiiter.",
-  guestBody: "Das isch gsi, was du ohni Konto chasch uusprobiere. Mit emene Gratis-Konto machsch wiiter, und din Fortschritt chunnt mit.",
+  guestBody: "Das isch gsi, was du ohni Konto chasch uusprobiere. Mit emene Gratis-Konto machsch wiiter, und din Fortschritt chunt mit.",
   signUp: "Gratis-Konto mache",
   signIn: "Ich ha scho es Konto",
   daily: "Das isch de Gratis-Teil für hüt gsi. Morn isch er wider da, und mit Plus häsch meh.",

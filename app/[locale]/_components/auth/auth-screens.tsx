@@ -82,8 +82,8 @@ export function HeidiSignIn(props: {
  *   1. an email address and a password (the package's form, with the OIDC
  *      buttons and Lightning taken out of it);
  *   2. Google or GitHub, through the shared sign-in;
- *   3. everything else (OrangeCat, a Lightning wallet) folded under one
- *      «More ways».
+ *   3. OrangeCat, in view after them (a fold hid it from the people who use it);
+ *   4. a Lightning wallet, folded under «More ways».
  *
  * The package's `SignUpForm` puts OrangeCat, the shared sign-in and Lightning
  * above the email form, and live that read «Continue with OrangeCat» first: a
@@ -137,32 +137,23 @@ export function HeidiSignUp(props: {
       {codeFor && (
         <SignUpCode client={authClient} email={codeFor} labels={labels} classes={CLASSES} next={props.next} signInPath={props.signInPath} />
       )}
-      {(methods.signin || methods.github) && (
+      {/* Every sign-in button stays in view, Google or GitHub before OrangeCat:
+          folded under «More ways», OrangeCat was a button the account journey
+          (CI, 2026-12-17) and a returning OrangeCat member could not see. */}
+      {(methods.signin || methods.github || methods.orangecat) && (
         <div className="flex flex-col gap-4" data-sign-up="quick">
           <p className={`m-0 ${CLASSES.divider}`}>{labels.listOr}</p>
-          {oidc(quick)}
+          {(methods.signin || methods.github) && oidc(quick)}
+          {methods.orangecat && oidc(others)}
         </div>
       )}
-      {/* With no Google or GitHub, OrangeCat is the only button besides email:
-          folded away, a deployment that offers only it showed no sign-in
-          button at all (CI account lifecycle, 2026-12-17). Fold only when
-          the quick ways are there to come first. */}
-      {methods.orangecat && !(methods.signin || methods.github) && (
-        <div className="flex flex-col gap-4" data-sign-up="quick">
-          <p className={`m-0 ${CLASSES.divider}`}>{labels.listOr}</p>
-          {oidc(others)}
-        </div>
-      )}
-      {(methods.lightning || (methods.orangecat && (methods.signin || methods.github))) && (
+      {methods.lightning && (
         <details className="group" data-sign-up="more">
           <summary className={`${textLink} cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden`}>{props.moreWays}</summary>
           <div className="mt-3 flex flex-col gap-4">
-            {methods.orangecat && (methods.signin || methods.github) && oidc(others)}
-            {methods.lightning && (
-              <Link prefetch={false} href={props.signInPath} className={CLASSES.buttonQuiet}>
-                {labels.lightning?.withLightning}
-              </Link>
-            )}
+            <Link prefetch={false} href={props.signInPath} className={CLASSES.buttonQuiet}>
+              {labels.lightning?.withLightning}
+            </Link>
           </div>
         </details>
       )}

@@ -106,8 +106,12 @@ describe("API routes: the course cookie alone reaches no building course", () =>
 
   test("progress sync takes a building course's records only from a pass holder", () => {
     const syncing = (cookie?: string) => new Request("https://x/api/progress", { headers: { [COURSE_HEADER]: FRENCH.id, ...(cookie ? { cookie } : {}) } });
-    // What app/api/progress does: `courseOfRequest(request, routeAccess(request).multi)`.
-    const accepted = (request: Request) => courseOfRequest(request, routeAccess(request).multi);
+    // What app/api/progress does (`syncedCourse`): only a course this request may choose.
+    const accepted = (request: Request) => {
+      const access = routeAccess(request);
+      return courseOfRequest(request, access.multi, access.courses);
+    };
+    assert.match(readFileSync(new URL("../../app/api/progress/route.ts", import.meta.url), "utf8"), /courseOfRequest\(request, access\.multi, access\.courses\)/);
     assert.equal(accepted(syncing()), null);
     assert.equal(accepted(syncing("heidi-course=fr-ch")), null);
     assert.equal(accepted(syncing(`${PREVIEW_COOKIE}=${NOT_PASSES.forged}`)), null);

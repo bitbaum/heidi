@@ -57,6 +57,16 @@ function deviceOf(request: Request): string | null {
 }
 
 /** The learner's other devices. */
+/**
+ * The course whose records this request syncs: one this request may choose
+ * (`routeAccess`): the deployment's own, and a building course only with an
+ * admin's preview pass. The `heidi-course` header alone opens nothing.
+ */
+function syncedCourse(request: Request) {
+  const access = routeAccess(request);
+  return courseOfRequest(request, access.multi, access.courses);
+}
+
 export async function GET(request: Request) {
   const allowed = await allow(progressSync, request, "progress");
   if (!allowed.allowed) return tooMany(allowed);
@@ -64,7 +74,7 @@ export async function GET(request: Request) {
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
   const device = deviceOf(request);
   if (!device) return Response.json({ error: "x-heidi-device missing or malformed" }, { status: 400 });
-  const course = courseOfRequest(request, routeAccess(request).multi);
+  const course = syncedCourse(request);
   if (!course) return Response.json({ error: UNKNOWN_COURSE }, { status: 400 });
   return Response.json({ devices: await otherDevices(who.actorId, device, course) });
 }
@@ -77,7 +87,7 @@ export async function PUT(request: Request) {
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status });
   const device = deviceOf(request);
   if (!device) return Response.json({ error: "x-heidi-device missing or malformed" }, { status: 400 });
-  const course = courseOfRequest(request, routeAccess(request).multi);
+  const course = syncedCourse(request);
   if (!course) return Response.json({ error: UNKNOWN_COURSE }, { status: 400 });
 
   let body: unknown;
