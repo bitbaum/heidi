@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { spendSafety } from "./spend-safety.ts";
+import { spendAlarm, spendSafety } from "./spend-safety.ts";
 
 const verdicts = (env: Record<string, string>) => Object.fromEntries(spendSafety(env).paths.map((p) => [p.id, p.verdict]));
 
@@ -72,4 +72,14 @@ test("the AI budget customers fund: 12% of what each paid, capped per plan; non-
   // 1.80 (12% of 15) + 2.95 (Max ceiling) + 0.60 (12% of 5)
   assert.equal(f.fundedMicro, 1_800_000 + 2_950_000 + 600_000);
   assert.equal(f.spentMicro, 250_000);
+});
+
+test("the Overview's alarm: open paths, and model cost past what payers fund", () => {
+  const off = spendSafety({});
+  assert.deepEqual(spendAlarm(off, null), { open: [], overMicro: null });
+  const on = spendSafety({ AI_PAID_DISABLED: "0", HEIDI_AI_PAID_OK: "1", OPENROUTER_API_KEY: "k", HEIDI_PASS_MODELS: "m", GEMINI_API_KEY: "g" });
+  assert.deepEqual(spendAlarm(on, null).open, ["models", "voice"]);
+  const funded = { payers: 1, revenueMicro: 10_000_000, fundedMicro: 1_200_000, spentMicro: 1_500_000 };
+  assert.equal(spendAlarm(off, funded).overMicro, 300_000);
+  assert.equal(spendAlarm(off, { ...funded, spentMicro: 1_200_000 }).overMicro, null);
 });

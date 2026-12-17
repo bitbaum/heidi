@@ -139,3 +139,14 @@ export function fundedBudget(people: readonly { tier: string | null; revenueMicr
   }
   return { payers, revenueMicro, fundedMicro, spentMicro };
 }
+
+/**
+ * What the Overview raises (`operator/provide.ts`): the paths that can run up
+ * a bill today, and how far model costs in the margin window went past what
+ * payers fund (null when they did not, or the window could not be read).
+ */
+export function spendAlarm(s: SpendSafety, funded: Funded | null): { open: SpendPathId[]; overMicro: number | null } {
+  const open = s.paths.filter((p) => p.verdict === "capped").map((p) => p.id);
+  const over = funded ? funded.spentMicro - funded.fundedMicro : 0;
+  return { open, overMicro: over > 0 ? over : null };
+}
