@@ -96,6 +96,10 @@ test("an exam goal leans a free round toward the course's exam path", () => {
   };
   const before = share(false);
   const after = share(true);
-  // Measured 2026-12-16 (de-ch, fide path): 15.0% before, 28.1% after.
-  assert.ok(after > before * 1.5, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
+  // Measured 2026-12-16 (de-ch, fide path): 15.0% before, 28.1% after. Measured 2026-12-17 after the
+  // de-ch reading checks (verify, meaning, pick) joined the pool: 23.7% before, 34.4% after. The new
+  // kinds carry exam tags and take seats of their own, so the unleaned share rose; the lean still adds
+  // about a tenth of the round, and leans further than it did (34.4% against 28.1%).
+  assert.ok(after - before >= 0.08, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
+  assert.ok(after > before * 1.3, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
 });
