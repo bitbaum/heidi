@@ -19,6 +19,10 @@ import { SITE_URL } from "./site.ts";
 import { fill, type MailDraft } from "../domain/growth/compose.ts";
 import { tracked } from "../domain/growth/links.ts";
 import type { Prospect } from "../domain/growth/pipeline.ts";
+import type { ReplyOutcome } from "../domain/growth/replies.ts";
+import type { Account } from "../kits/crm/model.ts";
+import type { Contact as CrmContact } from "../kits/crm/model.ts";
+import type { MarketUnit } from "../kits/crm/market.ts";
 import type { Channel, Post } from "../domain/growth/posts.ts";
 import { LADDER_PACKS } from "../lexicon/active.ts";
 import type { Entry, Ladder } from "../lexicon/ladder.ts";
@@ -426,6 +430,28 @@ export function draftFor(prospect: Prospect, step: number, who: { from: string; 
   return { subject: template.subject[p.segment], body: fill(template.body, values) };
 }
 
+/**
+ * The answer to a reply (`domain/growth/replies.ts`), in the voice of the
+ * sequence above: short, Sie, Swiss spelling. What only the owner can know
+ * (a time, the answer to their question) stays in [brackets] for them to
+ * fill. No answer where none is owed: an unsubscribe is honoured by
+ * silence, an absence note needs none.
+ */
+export function replyDraft(outcome: ReplyOutcome, who: { from: string; name?: string; person?: string; until?: string }): string | null {
+  const greeting = who.name ? `Guten Tag ${who.name}` : "Guten Tag";
+  const when = who.until ? `am ${new Date(`${who.until}T12:00:00Z`).toLocaleDateString("de", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : "zu einem späteren Zeitpunkt";
+  const lines: Partial<Record<ReplyOutcome, string[]>> = {
+    meeting: ["Vielen Dank, sehr gerne. Ich bestätige unser Gespräch am [Tag und Uhrzeit]. [Ich rufe Sie an / Den Link schicke ich Ihnen vorher.]"],
+    interested: ["Vielen Dank für Ihre Antwort. Gerne zeige ich Ihnen Heidi in einem kurzen Gespräch, am Telefon oder per Video. Passt Ihnen [Tag und Uhrzeit] oder [Tag und Uhrzeit]?"],
+    question: ["Vielen Dank für Ihre Frage. [Ihre Antwort]", "", "Wenn es hilft, zeige ich Ihnen Heidi gerne in einem kurzen Gespräch, am Telefon oder per Video."],
+    later: [`Vielen Dank für Ihre Rückmeldung. Gerne melde ich mich ${when} wieder.`],
+    referral: [`Vielen Dank für den Hinweis. Ich wende mich an ${who.person ?? "[Name]"}.`],
+    no: ["Vielen Dank für Ihre klare Rückmeldung. Ich schreibe Ihnen dazu nicht mehr."],
+  };
+  const body = lines[outcome];
+  return body ? [greeting, "", ...body, "", "Freundliche Grüsse", who.from].join("\n") : null;
+}
+
 /* ------------------------------------------------------------------------ */
 /* POSTS                                                                     */
 /* ------------------------------------------------------------------------ */
@@ -516,4 +542,67 @@ function scenePosts(): Post[] {
 /** Every post the content gives today, in a stable order. */
 export function posts(): Post[] {
   return [...ladderPosts(), ...scenePosts()];
+}
+
+/* ------------------------------------------------------------------------ */
+/* MARKET (the CRM, `lib/kits/crm`)                                          */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * The customer groups an imported list can belong to: Heidi's sectors
+ * (`config/sectors.ts`) and research partners. Adding a sector there adds it
+ * here; nothing in the CRM names them.
+ */
+export const CRM_SEGMENTS: readonly { id: string; name: { de: string; en: string } }[] = [
+  ...SECTORS.map((s) => ({ id: s.id, name: { de: s.name.de, en: s.name.en } })),
+  { id: "partners", name: { de: "Forschung und Partner", en: "Research and partners" } },
+];
+
+/** Where Heidi starts: the city of Zurich, where the course's dialect is spoken. */
+export const crmFocus = (site: Account) => site.place.town?.trim() === "Zürich";
+/** How the market names the sites `crmFocus` accepts ("3 in Zürich city"). */
+export const crmFocusLabel = { de: "in der Stadt Zürich", en: "in Zürich city" } as const;
+
+/** The outreach id of a market unit: the anchor `/manage/growth#p-<id>` points to. */
+export const prospectIdOf = (unitKey: string) => `crm.${unitKey.replace(/[^a-z0-9:._-]/g, ".")}`.slice(0, 120);
+
+const sizeDe = (unit: string) => ({ beds: "Betten", staff: "Mitarbeitende", places: "Plätze" })[unit] ?? unit;
+
+/**
+ * A market unit someone chose to work on, as a prospect for the outreach
+ * engine. Its first sentence is made only of what the imported list says
+ * (sites, size, town): a fact about them with a source, not a claim. It has
+ * no signal yet, so it grades cold until one is added.
+ */
+export function prospectFromUnit(unit: MarketUnit, contacts: readonly CrmContact[], order: number): Prospect {
+  const first = unit.sites[0];
+  const town = first?.place.town;
+  const person = contacts.find((c) => c.email) ?? contacts[0];
+  const size = unit.size ? `${new Intl.NumberFormat("de-CH").format(unit.size.value)} ${sizeDe(unit.size.unit)}` : "";
+  // The fact comes from the list; the second sentence is the segment's own
+  // agreed pain (`POSITIONING`), so nothing new is claimed here.
+  const fact =
+    unit.sites.length > 1
+      ? `${unit.name} führt im Kanton Zürich ${unit.sites.length} Standorte${size ? ` mit zusammen ${size}` : ""}.`
+      : `${unit.name}${town ? ` in ${town}` : ""}${size ? ` hat ${size}` : ""}.`;
+  const hook = `${fact} ${positioningOf(first?.segment ?? "care").pain}`;
+  const source = person?.provenance[0]?.url;
+  return {
+    id: prospectIdOf(unit.key),
+    organisation: unit.name,
+    segment: (first ?? unit.group)?.segment ?? "care",
+    region: town ?? "ZH",
+    language: "de",
+    contact: {
+      role: person?.role || positioningOf(first?.segment ?? "care").audience.split(",")[0]!,
+      ...(person?.name ? { name: person.name } : {}),
+      ...(source ? { source } : {}),
+      ...(person?.email ? { email: person.email } : {}),
+    },
+    signals: [],
+    why: [`${unit.sites.length} ${unit.sites.length === 1 ? "Standort" : "Standorte"}`, size, unit.inFocus ? `${unit.inFocus} in der Stadt Zürich` : ""].filter(Boolean).join(" · "),
+    hook,
+    ask: "Wer ist bei Ihnen für die Einarbeitung neuer Pflegemitarbeitender zuständig, und wäre ein kurzes Gespräch dazu sinnvoll?",
+    order,
+  };
 }
