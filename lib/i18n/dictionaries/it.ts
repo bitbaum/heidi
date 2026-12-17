@@ -1,6 +1,22 @@
 import type { Dictionary } from "./de.ts";
 
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Ti piace? Continua gratis.",
+  guestBody: "Questo era ciò che puoi provare senza account. Con un account gratuito continui, e i tuoi progressi vengono con te.",
+  signUp: "Crea un account gratuito",
+  signIn: "Ho già un account",
+  daily: "Questa era la parte gratuita di oggi. Domani torna, e con Plus ne hai di più.",
+  plus: "Scopri Plus",
+  paused: "Le risposte gratuite di Heidi fanno una pausa fino a domani. Esercizi, lezioni e giochi funzionano come sempre.",
+};
+
 export const it: Dictionary = {
+  teaser,
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
@@ -228,6 +244,7 @@ export const it: Dictionary = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Parla con Heidi",
@@ -905,6 +922,7 @@ export const it: Dictionary = {
       videoEmbed: "YouTube vede il tuo indirizzo IP durante la riproduzione, come su YouTube stesso",
       requestCounts: "Solo con un account: un numero per funzione (chat, lettura ad alta voce, registrazione …) — quante richieste negli ultimi minuti. Nessun contenuto, nessun indirizzo. Cancellato dopo un giorno, e subito insieme all’account.",
       guestUsage: "Un identificativo casuale in un cookie, perché Heidi possa contare le risposte gratuite senza account: quante ne ha avute questo browser, quando, e quanto lavoro del modello hanno richiesto. Nessun testo, nessun indirizzo, nessun account; l'identificativo non viene collegato a un account che crei più tardi.",
+      aiUsage: "Quanto è costato a Heidi ogni uso di una funzione di IA, giorno per giorno: quale funzione (chat, un controllo del parlato, un testo scritto per te …), quanti usi, chiamate al modello e token, e il prezzo. Sotto il tuo account, o senza account sotto lo stesso identificativo casuale delle risposte gratuite. Nessun testo, nessun indirizzo. Con un account viene eliminato insieme a esso.",
       sharedPhrases: "Solo se premi Condividi su una frase e confermi l'anteprima: una pagina pubblica che chiunque abbia il link può aprire, con la frase, il suo significato, la lingua del significato e la lingua del sito. Niente su di te, nessun nome, nessuna conversazione. Non è collegata al tuo account, quindi eliminare l'account non la rimuove; scrivici e la togliamo.",
       pilotChecks: "Per ogni verifica: il settore, prima o dopo, letta o ascoltata, il tuo punteggio e quando. Per la verifica d’ascolto anche quale delle sue due serie hai ascoltato e quante frasi hai ascoltato due volte, e solo se hai spuntato la casella, giusto o sbagliato per frase. Mai quale risposta hai scelto. Chi guida un team vede i tuoi due risultati solo se condividi i tuoi progressi.",
     },
@@ -982,6 +1000,7 @@ export const it: Dictionary = {
       videoEmbed: "Riproduzione di un video incorporato",
       requestCounts: "Contatori contro gli abusi",
       guestUsage: "Chat senza account: quante risposte",
+      aiUsage: "Quanto costano le funzioni di IA, al giorno",
       sharedPhrases: "Una frase che hai condiviso come pagina",
       practiceTest: "Un test in corso, per riprenderlo dopo un ricaricamento",
       situationRun: "Una situazione iniziata, per riprenderla dal punto in cui l’hai lasciata",
@@ -4260,6 +4279,7 @@ export const it: Dictionary = {
     back: "Tornare al mio spazio",
   },
   speaking: {
+    caps: teaser,
     title: "Parlare",
     lead: "Dillo ad alta voce: Heidi misura il tuo ritmo e le tue pause, senza dare un voto a come suona. Più sotto: webinar e cerchi di conversazione su temi che proponi tu.",
     signInFirst: "Accedi per proporre un tema e partecipare.",
@@ -5580,6 +5600,7 @@ export const it: Dictionary = {
       next: "Avanti",
     },
     written: {
+      caps: teaser,
       title: "Sui tuoi temi",
       lead: "Le parole del corso su ciò che ti interessa e, se lo chiedi, un breve testo {varietyIn}: sul tuo tema o raccontando la notizia del giorno. Heidi lo scrive solo quando premi, e ogni frase passa lo stesso controllo di quelle del corso.",
       choose: "Su che cosa?",

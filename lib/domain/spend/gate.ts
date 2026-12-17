@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { emitUsage, setUsageSink, type UsageEvent } from "@bitbaum/ai-kit";
+import type { UsageEvent } from "@bitbaum/ai-kit";
 import { dbConfigured } from "../../db/index.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { readByok, type ByokConfig } from "../model/byok.ts";
@@ -9,6 +9,8 @@ import { costMicro, holdMicro, type Tokens } from "./price.ts";
 import { spendMeter, type SpendKind, type SpendMeter } from "./meter.ts";
 import { DEFAULT_OWN_CAP_USD, ownCapMicro, ownCostMicro, ownHoldMicro, ownKeyId } from "./own-key.ts";
 import { poolsForHold, type PoolsOf } from "./pools.ts";
+import { listenToUsage } from "./sink.ts";
+import { actorOf, recordingUsage, type UsageStore } from "./usage.ts";
 
 /**
  * THE GATE IN FRONT OF EVERY BILLED CALL A PAYING PERSON MAKES.
@@ -79,29 +81,19 @@ function count(open: Scope, event: UsageEvent): void {
   if (cost > 0) open.models.push(event.model);
 }
 
-const INSTALLED = Symbol.for("heidi.spend.sink");
-const shared = globalThis as { [INSTALLED]?: boolean };
-
-/** One sink per process, however many bundles import this file (the reason `lib/db/index.ts` gives). */
+/** One listener per process (`sink.ts`): a served call inside an open scope is counted into it. */
 function install() {
-  if (shared[INSTALLED]) return;
-  shared[INSTALLED] = true;
-  const sink = (event: UsageEvent) => {
+  listenToUsage("heidi.spend.sink", (event) => {
     const open = scope.getStore();
     if (open && event.outcome === "served") count(open, event);
-    // On to whoever listened before: with nobody, ai-kit's own file log.
-    setUsageSink(previous);
-    try {
-      emitUsage(event);
-    } finally {
-      setUsageSink(sink);
-    }
-  };
-  const previous = setUsageSink(sink);
+  });
 }
 
-/** `byok`: the reader's own key as it arrived (`readByok` reads it here); `ownKey` alone, for a caller that only knows one was brought. */
-export type Who = { actorId: string | null | undefined; tier: Tier; ownKey?: boolean; byok?: unknown };
+/**
+ * `byok`: the reader's own key as it arrived (`readByok` reads it here); `ownKey` alone, for a caller that only knows one was brought.
+ * `guestId`: a visitor without an account (`heidi_guest`), so their use is written under that id (`usage.ts`).
+ */
+export type Who = { actorId: string | null | undefined; tier: Tier; ownKey?: boolean; byok?: unknown; guestId?: string | null };
 
 export type MeteredDeps = {
   meter?: SpendMeter;
@@ -114,6 +106,8 @@ export type MeteredDeps = {
   capOf?: CapOf;
   /** The shared pools the hold must also fit in (`pools.ts`): their organisation's cap, the global cap. */
   poolsOf?: PoolsOf;
+  /** Where the use is written (`usage.ts`); the app's store by default. */
+  usage?: UsageStore;
 };
 
 export async function metered<T>(
@@ -121,6 +115,19 @@ export async function metered<T>(
   kind: SpendKind,
   work: (tier: Tier, byok?: unknown) => Promise<T>,
   deps: MeteredDeps = {},
+): Promise<{ result: T; meter: MeterNote | null }> {
+  // Whoever it is and whatever it costs, the use is written per person and feature (`usage.ts`): the CAC's numbers.
+  const ownKey = Boolean(who.ownKey) || (who.byok !== undefined && who.byok !== null && readByok(who.byok).ok);
+  const actor = actorOf({ accountId: who.actorId, guestId: who.guestId, tier: who.tier, ownKey });
+  return recordingUsage(actor, kind, () => meteredWork(who, kind, work, deps), { env: deps.env, now: deps.now, store: deps.usage });
+}
+
+/** `metered` without the usage record: the hold, the work, the settle. */
+async function meteredWork<T>(
+  who: Who,
+  kind: SpendKind,
+  work: (tier: Tier, byok?: unknown) => Promise<T>,
+  deps: MeteredDeps,
 ): Promise<{ result: T; meter: MeterNote | null }> {
   const env = deps.env ?? process.env;
   const own = who.byok === undefined || who.byok === null ? null : readByok(who.byok);
@@ -163,7 +170,7 @@ async function ownKeyMetered<T>(
   const budget = BUDGETS[kind];
   const without = async (note: MeterNote) => {
     // As if no key had been brought: their tier, metered as that tier is.
-    const rest = await metered({ actorId: who.actorId, tier: who.tier }, kind, (tier) => work(tier, undefined), deps);
+    const rest = await meteredWork({ actorId: who.actorId, tier: who.tier }, kind, (tier) => work(tier, undefined), deps);
     return { result: rest.result, meter: rest.meter ?? note };
   };
   const capUsd = config.capUsd ?? DEFAULT_OWN_CAP_USD;
@@ -203,9 +210,9 @@ export async function servedTier(who: Who, deps: { meter?: SpendMeter; now?: Dat
  * writing buttons and the tone gate: Groq's free models only, `exchange/
  * wired.ts`). The work never changes with the tier, so it is NEVER REFUSED
  * here: at a spent meter it simply runs, as it does for somebody on Free.
- * The person's tier is read only when a link of that chain could bill, which
- * on those chains is never; should one ever be put there, its cost lands in
- * the same ledger under this kind.
+ * Should a billed link ever be put there, its cost lands in the same ledger
+ * under this kind. The use is written per person either way (`usage.ts`),
+ * under their tier, which is why the tier is read here at all.
  */
 export async function meteredOn<T>(
   actorId: string,
@@ -215,8 +222,8 @@ export async function meteredOn<T>(
   deps: MeteredDeps & { tierOf?: (actorId: string) => Promise<Tier> } = {},
 ): Promise<T> {
   const env = deps.env ?? process.env;
-  if (holdMicro(chain, BUDGETS[kind], env) === 0) return work();
   const tier = await (deps.tierOf ?? (async (id: string) => (await import("../../pay/tier.ts")).tierOf(id)))(actorId).catch(() => "free" as const);
+  if (holdMicro(chain, BUDGETS[kind], env) === 0) return recordingUsage(actorOf({ accountId: actorId, tier }), kind, work, { env, now: deps.now, store: deps.usage });
   return (await metered({ actorId, tier }, kind, () => work(), { ...deps, chain })).result;
 }
 

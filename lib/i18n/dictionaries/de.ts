@@ -19,7 +19,23 @@ import type { SourceId } from "../../research/sources.ts";
  */
 const cite = (...ids: SourceId[]): readonly SourceId[] => ids;
 
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Gefällt dir das? Mach kostenlos weiter.",
+  guestBody: "Das war, was du ohne Konto ausprobieren kannst. Mit einem kostenlosen Konto machst du weiter, und dein Fortschritt kommt mit.",
+  signUp: "Kostenloses Konto erstellen",
+  signIn: "Ich habe schon ein Konto",
+  daily: "Das war der kostenlose Teil für heute. Morgen ist er wieder da, und mit Plus hast du mehr.",
+  plus: "Plus ansehen",
+  paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
+};
+
 export const de = {
+  teaser,
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
@@ -259,6 +275,7 @@ export const de = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Mit Heidi reden",
@@ -968,6 +985,7 @@ export const de = {
       videoEmbed: "YouTube sieht beim Abspielen deine IP-Adresse, wie auf YouTube selbst",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorlesen, Aufnahme …) eine Zahl — wie viele Anfragen in den letzten Minuten. Kein Inhalt, keine Adresse. Nach einem Tag gelöscht, mit deinem Konto sofort.",
       guestUsage: "Eine zufällige Kennung in einem Cookie, damit Heidi die kostenlosen Antworten ohne Konto zählen kann: wie viele dieser Browser bekommen hat, wann, und wie viel Modellarbeit sie gebraucht haben. Kein Text, keine Adresse, kein Konto; die Kennung wird nicht mit einem Konto verknüpft, das du später erstellst.",
+      aiUsage: "Was jede Nutzung einer KI-Funktion Heidi gekostet hat, Tag für Tag: welche Funktion (Chat, eine Sprechprüfung, ein für dich geschriebener Text …), wie viele Nutzungen, Modellaufrufe und Tokens, und der Preis. Unter deinem Konto, oder ohne Konto unter derselben zufälligen Kennung wie die kostenlosen Antworten. Kein Text, keine Adresse. Mit einem Konto wird es mit ihm gelöscht.",
       sharedPhrases: "Nur wenn du bei einem Satz auf Teilen drückst und die Vorschau bestätigst: eine öffentliche Seite, die alle mit dem Link öffnen können, mit dem Satz, seiner Bedeutung, der Sprache der Bedeutung und der Sprache der Website. Nichts über dich, kein Name, kein Gespräch. Die Seite ist nicht mit deinem Konto verknüpft und bleibt darum stehen, wenn du dein Konto löschst; schreib uns, dann nehmen wir die Seite herunter.",
       pilotChecks: "Pro Check: der Bereich, vorher oder nachher, gelesen oder gehört, deine Punkte und wann. Beim Hörcheck auch, welchen seiner zwei Sätze du gehört hast und wie viele Sätze du zweimal abgespielt hast, und nur wenn du das Kästchen angekreuzt hast, richtig oder falsch pro Satz. Nie, welche Antwort du gewählt hast. Eine Teamleitung sieht deine zwei Ergebnisse nur, wenn du deinen Fortschritt teilst.",
     },
@@ -1045,6 +1063,7 @@ export const de = {
       videoEmbed: "Ein eingebettetes Video abspielen",
       requestCounts: "Zähler gegen Missbrauch",
       guestUsage: "Chat ohne Konto: wie viele Antworten",
+      aiUsage: "Was KI-Funktionen kosten, pro Tag",
       sharedPhrases: "Ein Satz, den du als Seite geteilt hast",
       practiceTest: "Ein angefangener Test, damit du nach dem Neuladen weitermachen kannst",
       situationRun: "Eine angefangene Situation, damit du nach dem Schliessen dort weitermachen kannst",
@@ -4456,6 +4475,7 @@ export const de = {
     back: "Zurück zu Mein Bereich",
   },
   speaking: {
+    caps: teaser,
     title: "Sprechen",
     lead: "Sag es laut: Heidi misst dein Tempo und deine Pausen und gibt keine Note dafür, wie es klingt. Weiter unten: Webinare und Gesprächsrunden zu Themen, die du selbst vorschlägst.",
     signInFirst: "Melde dich an, um Themen vorzuschlagen und mitzumachen.",
@@ -5843,6 +5863,7 @@ export const de = {
       next: "Weiter",
     },
     written: {
+      caps: teaser,
       title: "Zu deinen Themen",
       lead: "Die Wörter des Kurses zu dem, was dich interessiert, und auf Wunsch ein kurzer Text {varietyIn}: zu deinem Thema oder zur Nachricht des Tages. Heidi schreibt ihn erst, wenn du drückst, und jeder Satz geht durch dieselbe Prüfung wie die Sätze des Kurses.",
       choose: "Worüber?",

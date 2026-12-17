@@ -8,7 +8,9 @@ import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import { readByok, redact } from "../../../../lib/domain/model/byok.ts";
-import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, tooMany } from "../../../../lib/domain/limits.ts";
+import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, signedIn, tooMany } from "../../../../lib/domain/limits.ts";
+import { teaserGate, teaserRefused } from "../../../../lib/domain/spend/teaser.ts";
+import { recordingUsage, type Actor } from "../../../../lib/domain/spend/usage.ts";
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
 import { metered } from "../../../../lib/domain/spend/gate.ts";
 import type { Tier } from "../../../../lib/pay/tier.ts";
@@ -38,8 +40,11 @@ type Deps = {
   model: (request: Request, byok: unknown, pass: boolean | Tier) => Ask | null;
   news: (signal: AbortSignal) => Promise<NewsItem | null>;
   count: (key: string) => Promise<void>;
-  /** The limits, as the chat applies them; null means go on. */
-  limits: (request: Request, byok: unknown) => Promise<{ refused: Response | null; pass: boolean | Tier }>;
+  /**
+   * The limits, as the chat applies them; `refused` null means go on. `actor`: whose use the text is
+   * (`spend/usage.ts`); `seal`: what the answer needs for a new guest (their cookie, `spend/teaser.ts`).
+   */
+  limits: (request: Request, byok: unknown) => Promise<{ refused: Response | null; pass: boolean | Tier; actor?: Actor | null; seal?: (response: Response) => Response }>;
 };
 
 /** Who a request was made by, kept from `limits` for `model`: the franc meter is per person (`spend/gate.ts`). */
@@ -82,8 +87,15 @@ const realDeps: Deps = {
     const pass = tier !== "free";
     const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
     if (!allowed.allowed) return { refused: tooMany(allowed), pass: tier };
-    const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok });
-    return { refused: spent ? dailyLimitReached(spent) : null, pass: tier };
+    const ownKey = readByok(byok).ok;
+    // A guest's one text and the day's teaser ceiling (`spend/teaser.ts`).
+    const accountId = holder?.actorId ?? (await signedIn(request).catch(() => null));
+    const teaser = await teaserGate(request, { feature: "reading", accountId, tier, ownKey });
+    if (!teaser.ok) return { refused: teaser.response, pass: tier };
+    const spent = await allowToday(request, { tier, ownKey });
+    // A guest's daily count is their address's: the way on is an account, which has a count of its own.
+    if (spent) return { refused: accountId ? dailyLimitReached(spent) : teaserRefused("guest", "reading", true), pass: tier };
+    return { refused: null, pass: tier, actor: teaser.actor, seal: teaser.seal };
   },
 };
 
@@ -117,7 +129,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     return Response.json({ ok: false, reason: "bad" }, { status: 400 });
   }
 
-  const { refused, pass } = await deps.limits(request, v.byok);
+  const { refused, pass, actor = null, seal = (response: Response) => response } = await deps.limits(request, v.byok);
   if (refused) return refused;
 
   const model = deps.model(request, v.byok, pass);
@@ -130,13 +142,14 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       ask = { ...ask, item };
     }
     const id = `written-${ask.kind}-${Date.now().toString(36)}`;
-    const out = await writeText({ ask, model, pack: course.pack, published: course.reading.published, id });
+    // One use however many tries the text takes; the meter inside each try does not write it again.
+    const out = await recordingUsage(actor, "reading", () => writeText({ ask, model, pack: course.pack, published: course.reading.published, id }), { used: (written) => written.ok });
     await deps.count(writtenKey(ask.kind, out.ok)).catch(() => undefined);
     const source = ask.kind === "news" ? { headline: ask.item.headline, link: ask.item.link } : undefined;
     if (!out.ok) return Response.json({ ok: false, reason: out.reason === "gate" ? "refused" : "failed", ...(source ? { source } : {}) });
     // The words the vocabulary knows (tap to translate) and three to five questions, worked out here: the vocabulary stays on the server.
     const view = machineView(out.text, locale, interest, course.reading.wordMeanings);
-    return Response.json({ ok: true, text: out.text, label, ...view, ...(interest ? { interest } : {}), ...(source ? { source } : {}) });
+    return seal(Response.json({ ok: true, text: out.text, label, ...view, ...(interest ? { interest } : {}), ...(source ? { source } : {}) }));
   } catch (error) {
     console.error("[heidi/written]", redact(error instanceof Error ? error.message : String(error)));
     void reportServerError("/api/reading/write", error);

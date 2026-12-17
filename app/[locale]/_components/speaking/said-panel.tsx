@@ -9,6 +9,9 @@ import { HeardAnalysis } from "./heard-analysis";
 import { renderNote } from "./take-figures";
 import type { SpeakingTask } from "@/lib/domain/speaking/tasks";
 import type { TakeState } from "./use-take";
+import { useParams } from "next/navigation";
+import { CapNotice } from "../teaser/cap-notice";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 
 type T = Dictionary["speaking"];
 
@@ -18,6 +21,9 @@ type T = Dictionary["speaking"];
  */
 export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: SpeakingTask }) {
   const display = useDisplay();
+  // The page's locale, for the way on at a cap: read here rather than handed down through every speaking screen.
+  const params = useParams<{ locale?: string }>();
+  const locale = params.locale && isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
   const { recorder, transcribes, varietyId, said, saveSaid, hearing, heardFailed, unreadable, grammar, hesitated, language, ask, asking, suggestion, askedOnce, asked, num } = take;
   if (!recorder.delivery || !usable(recorder.delivery)) return null;
   return (
@@ -115,6 +121,7 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
       {askedOnce && !asking && asked === "limit" && (
         <p role="status" data-check="limit" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary">{t.checkLimit}</p>
       )}
+      {askedOnce && !asking && (asked === "guest" || asked === "daily" || asked === "paused") && <CapNotice kind={asked} t={t.caps} locale={locale} />}
       {askedOnce && !asking && asked === "failed" && (
         <p role="status" data-check="failed" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary">{t.checkFailed}</p>
       )}

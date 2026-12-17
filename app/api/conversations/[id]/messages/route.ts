@@ -15,6 +15,7 @@ import { MAX_IMAGES, readImage } from "../../../../../lib/domain/chat/image.ts";
 import { HEIDI_ID } from "../../../../../lib/domain/chat/types.ts";
 import { readByok, redact } from "../../../../../lib/domain/model/byok.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../../lib/i18n/locales.ts";
+import { teaserPaused } from "../../../../../lib/domain/spend/teaser.ts";
 import { allow, allowToday, conversationMessage, conversationMessageWithPass, dailyLimitReached, tooMany } from "../../../../../lib/domain/limits.ts";
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
@@ -85,6 +86,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // The day's allowance of free turns, counted with `/api/chat`'s (`allowToday`).
   const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok, actorId: who.actorId });
   if (spent) return dailyLimitReached(spent);
+  // The day's teaser ceiling, for a free account (`spend/teaser.ts`).
+  const paused = await teaserPaused({ tier, ownKey: readByok(byok).ok, signedIn: true }, "chat");
+  if (paused) return paused;
 
   const room = mayAppend(await countMessages(conversation.id));
   if (!room.ok) return Response.json({ error: room.problem }, { status: 409 });

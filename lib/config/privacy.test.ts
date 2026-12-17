@@ -101,6 +101,7 @@ describe("the claims that must stay true", () => {
       "heidi.db": "a process-wide symbol for the database pool",
       "heidi.spend.sink": "a process-wide symbol: the franc meter listens to model calls once per process",
       "heidi.guest.sink": "a process-wide symbol: the guest count listens to model calls once per process",
+      "heidi.usage.sink": "a process-wide symbol: the AI usage record listens to model calls once per process",
       "heidi.model-stats": "a process-wide symbol for the per-model counters on /models",
       "heidi.link-cooldown": "a process-wide symbol for which models just said busy",
       "heidi.link-health": "a process-wide symbol for how fast each model answered lately and which ones sit out",

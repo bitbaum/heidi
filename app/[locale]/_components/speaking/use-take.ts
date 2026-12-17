@@ -180,7 +180,7 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
       // get their own sentence; before, both read as "nothing to add".
       if (!res.ok) {
         setSuggestion(null);
-        setAsked(askOutcome(res.status, null));
+        setAsked(askOutcome(res.status, null, res.headers.get("x-heidi-limit")));
         return;
       }
       const data = (await res.json()) as { language?: Note[]; suggestion?: Suggestion | null; meaning?: unknown };
