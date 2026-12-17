@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/loca
 import { billingCountryOf, billingRefusal } from "../../../../lib/pay/billing-country.ts";
 import { countPlans } from "../../../../lib/pay/plans-count.ts";
 import { paymentsState, startCheckout } from "../../../../lib/pay/service.ts";
+import { payEnv } from "../../../../lib/pay/settings.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,8 @@ export async function POST(request: Request) {
   // Sales off, or nothing priced: every request is "off", whatever it sends.
   // Decided before the rate limit and before anything of the body is read, so
   // a malformed body cannot be told apart from a good one while nothing is sold.
-  if (paymentsState().state === "off") return Response.json({ error: "off" }, { status: 503 });
+  const env = await payEnv();
+  if (paymentsState(env).state === "off") return Response.json({ error: "off" }, { status: 503 });
 
   const allowed = await allow(payCheckout, request, "pay");
   if (!allowed.allowed) return tooMany(allowed);
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
   const words = getDictionary(locale).pass.auto;
 
   const started = await startCheckout(who.actorId, body.plan, {
+    env,
     rail: body.rail ?? "bitcoin",
     locale,
     // The line on Stripe's page, in the buyer's language: "Heidi · 30 days".

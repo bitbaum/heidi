@@ -11,6 +11,7 @@ import { PassWelcome } from "./pass-welcome";
 import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
+import { paidWelcome } from "@/lib/pay/standing-line";
 import { entitlementOf } from "@/lib/pay/store";
 import { guidedFor } from "@/lib/variety/guided";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -50,7 +51,12 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   return (
     <>
     {entitlement && isActive(entitlement) && (
-      <PassWelcome message={fill(dict.plans.welcome, { date: formatDate(entitlement.expiresAt, locale) })} dismiss={dict.plans.dismiss} />
+      <PassWelcome
+        message={fill(paidWelcome(entitlement.planId, { pass: dict.plans.welcome, plus: dict.plans.plus.paid, max: dict.plans.max.paid }), {
+          date: formatDate(entitlement.expiresAt, locale),
+        })}
+        dismiss={dict.plans.dismiss}
+      />
     )}
     <ChatWorkspace
       sharePages={sharePagesOn()}

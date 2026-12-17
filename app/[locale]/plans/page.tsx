@@ -16,6 +16,7 @@ import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { serverVoiceConfigured } from "@/lib/voice/server-tts";
 import { freeBenefits, NATIVE_RECORDINGS_EXIST, paidBenefits, type Benefit, type PaidBenefit } from "@/lib/pay/plan-cards";
 import { compareRows, yearSaving, type Cell } from "@/lib/pay/plan-compare";
 import { resolvePlan } from "@/lib/pay/plan-badge";
@@ -26,7 +27,8 @@ import { pageCourseData } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
-import { overlapFor, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
+import { holdsSubscription, overlapFor, plusStanding, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
+import { standingLine } from "@/lib/pay/standing-line";
 import { payEnv } from "@/lib/pay/settings";
 import { remindersOn } from "@/lib/mail/store";
 import { entitlementOf } from "@/lib/pay/store";
@@ -105,6 +107,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId ?? null;
   const pass = actorId ? await entitlementOf(actorId).catch(() => null) : null;
+  // A subscription that still renews or still gives access: said in its own words, and no pass is sold on top of it (`startCheckout`).
+  const plan = actorId ? await plusStanding(actorId).catch(() => null) : null;
+  const subscribed = plan && holdsSubscription(plan.standing) ? plan : null;
   const env = await payEnv();
   const offer = plansOffer(env);
   const subs = subscriptionOffer(env);
@@ -152,8 +157,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
     })();
     return "soon" in benefit && benefit.soon ? fill(m.soon, { line }) : line;
   };
-  const plusBenefits = paidBenefits("plus", process.env, { model: passModelConfigured(env) }).map((b) => paidWords("plus", b));
-  const maxList = paidBenefits("max", process.env, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST }).map((b) => paidWords("max", b));
+  const plusBenefits = paidBenefits("plus", process.env, { model: passModelConfigured(env), voice: serverVoiceConfigured() }).map((b) => paidWords("plus", b));
+  const maxList = paidBenefits("max", process.env, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST, voice: serverVoiceConfigured() }).map((b) => paidWords("max", b));
 
   const planPath = href(locale, "plans");
   const methods = signInMethods(process.env, mailConfigured());
@@ -311,6 +316,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
     plusModel: passModelConfigured(env),
     maxModel: maxModelConfigured(env),
     recordings: NATIVE_RECORDINGS_EXIST,
+    serverVoice: serverVoiceConfigured(),
     freeDictationDaily: limits.freeDictationDaily,
     stammtischFactor: rules.unlock.paidFactor,
   }).map((row) => ({
@@ -383,7 +389,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
         <Section>
           {isActive(pass) && pass && (
             <p role="status" className="mx-auto mb-8 max-w-[34rem] border-l-2 border-border-strong pl-4 leading-relaxed text-fg-primary">
-              {fill(t.passActive, { date: formatDate(pass.expiresAt, locale) })}
+              {subscribed
+                ? standingLine(subscribed.tier === "max" ? m.manage : p.manage, subscribed.standing, (date) => formatDate(date, locale))
+                : fill(t.passActive, { date: formatDate(pass.expiresAt, locale) })}
             </p>
           )}
           {testMode}
@@ -475,7 +483,11 @@ export default async function PlansPage({ params, searchParams }: Props) {
                     <p className="m-0 text-sm font-medium text-fg-secondary">{o.id === "year" ? t.year : t.month}</p>
                     <p className="m-0 font-heading text-2xl font-semibold text-fg-primary">{money(o.price)}</p>
                     <p className="m-0 text-sm text-fg-secondary">{o.rail === "card" ? t.payCard : t.payBitcoin}</p>
-                    {actorId ? (
+                    {subscribed ? (
+                      <p className="m-0 text-sm leading-relaxed text-fg-secondary" data-once="subscribed">
+                        {t.onceSubscribed}
+                      </p>
+                    ) : actorId ? (
                       <BuyPass
                         plan={o.id}
                         rail={o.rail}

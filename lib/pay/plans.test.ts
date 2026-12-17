@@ -66,17 +66,17 @@ test("the questions a day are read from the caps, not written in the cards", () 
 });
 
 test("both paid cards have one shape, with their allowances computed from the effective caps", () => {
-  const plus = paidBenefits("plus", {}, { model: false });
-  const max = paidBenefits("max", {}, { model: false, recordings: false });
+  const plus = paidBenefits("plus", {}, { model: false, voice: true });
+  const max = paidBenefits("max", {}, { model: false, recordings: false, voice: true });
   assert.deepEqual(plus, [
     { id: "questions", n: 300 },
-    { id: "voice", minutes: 20 },
+    { id: "voice", minutes: 20, soon: false },
     { id: "dictation", n: 300, freeDaily: 10 },
     { id: "below" },
   ]);
   assert.deepEqual(max, [
     { id: "questions", n: 900 },
-    { id: "voice", minutes: 60 },
+    { id: "voice", minutes: 60, soon: false },
     { id: "dictation", n: 600, freeDaily: 10 },
     { id: "review", days: 7 },
     { id: "model", soon: true },
@@ -115,6 +115,12 @@ test("the model is promised on Plus only where it is there, and on Max as «soon
     paidBenefits("max", {}, { model: true, recordings: false }).find((b) => b.id === "model"),
     { id: "model", soon: false },
   );
+});
+
+test("while the paid server voice is off, its minutes are «coming», never promised as there", () => {
+  for (const tier of ["plus", "max"] as const) {
+    assert.deepEqual(paidBenefits(tier, {}, { model: false }).find((b) => b.id === "voice"), { id: "voice", minutes: tier === "plus" ? 20 : 60, soon: true });
+  }
 });
 
 test("the free card says Heidi's own voice is not part of it", () => {
