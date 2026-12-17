@@ -3,6 +3,8 @@ import { run } from "../../../../lib/db/run.ts";
 import { allow, lineReview } from "../../../../lib/domain/limits.ts";
 import { readReader } from "../../../../lib/domain/review/lines.ts";
 import { readContentReview, saveContentReview } from "../../../../lib/domain/review/content.ts";
+import { namedCourse } from "../../../../lib/course/route.ts";
+import { courseData } from "../../../../lib/course/data.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,9 @@ const json = (body: unknown, status: number) => Response.json(body, { status, he
  * POST /api/review/content: what anybody says about a course word or a
  * dialect form (`content_reviews`). Same contract as
  * `/api/review`: only a sentence that exists can be judged, and the wording
- * stored is the server's own.
+ * stored is the server's own. In the request's course, or the course the
+ * screen names (`course`: a challenge question disagreed with where the
+ * challenge was made in another course than the reader's pages).
  */
 export async function POST(request: Request) {
   if (!dbConfigured()) return json({ error: "unavailable" }, 503);
@@ -23,11 +27,13 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "invalid" }, 400);
   }
-  const reader = readReader((body as { reader?: unknown } | null)?.reader);
-  const review = readContentReview(body);
+  const given = body as { reader?: unknown; course?: unknown } | null;
+  const course = namedCourse(request, given?.course);
+  const reader = readReader(given?.reader);
+  const review = readContentReview(body, courseData(course.id));
   if (!reader || !review) return json({ error: "invalid" }, 400);
   try {
-    await saveContentReview(run, reader, review, new Date());
+    await saveContentReview(run, reader, review, new Date(), course.id);
   } catch (error) {
     console.error("[review/content] a verdict could not be written", error instanceof Error ? error.name : "unknown");
     return json({ error: "unavailable" }, 503);

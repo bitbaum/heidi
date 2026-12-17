@@ -1,6 +1,7 @@
 import { complete } from "@bitbaum/ai-kit";
 import { run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
+import type { VarietyPack } from "../../variety/pack.ts";
 import { reportServerError } from "../errors/report.ts";
 import { bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
 import { meteredOn } from "../spend/gate.ts";
@@ -111,9 +112,9 @@ const ticketSecret = () => {
  * switch is on (`toneRewriter`), and to the writing buttons always
  * (`assistDeps`): what Heidi writes on a tap is read by the same gate.
  */
-function toneGate(signal: AbortSignal | undefined, env: Record<string, string | undefined>): Rewriter {
+function toneGate(pack: VarietyPack, signal: AbortSignal | undefined, env: Record<string, string | undefined>): Rewriter {
   const deps = {
-    pack: VARIETY,
+    pack,
     chain: smallestFirst(groqOnlyChain(env)),
     cap: toneCap(env),
     checkCap: toneCheckCap(env),
@@ -138,10 +139,12 @@ function toneGate(signal: AbortSignal | undefined, env: Record<string, string | 
  * retried at OpenRouter. What comes back is read by the tone gate before it
  * reaches the box (`tone`): a rude draft is fixed into its kind version.
  * The plan (`tier`) changes how many taps a day there are (`writingCap`),
- * never the chain: Plus and Max ask the same free Groq models.
+ * never the chain: Plus and Max ask the same free Groq models. `pack` is the
+ * course the learner writes in (the request's, A06): «fix my …» rewrites in
+ * that course's language, never in another's.
  */
-export function assistDeps(signal?: AbortSignal, env: Record<string, string | undefined> = process.env, tier: WritingTier = "free"): AssistDeps {
-  return { run, pack: VARIETY, chain: groqOnlyChain(env), cap: writingCap(env, tier), complete, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(signal, env) };
+export function assistDeps(pack: VarietyPack, signal?: AbortSignal, env: Record<string, string | undefined> = process.env, tier: WritingTier = "free"): AssistDeps {
+  return { run, pack, chain: groqOnlyChain(env), cap: writingCap(env, tier), complete, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(pack, signal, env) };
 }
 
 /**
@@ -156,5 +159,6 @@ export function assistDeps(signal?: AbortSignal, env: Record<string, string | un
  */
 export function toneRewriter(signal?: AbortSignal, env: Record<string, string | undefined> = process.env): Rewriter | undefined {
   if (!toneRewriteEnabled(env)) return undefined;
-  return toneGate(signal, env);
+  // A private message between two people of the exchange, whatever course their pages are in: read against the deployment's own variety, as before courses could be chosen.
+  return toneGate(VARIETY, signal, env);
 }

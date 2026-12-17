@@ -5,6 +5,7 @@ import { removeReported } from "../../../../../lib/domain/social/moderation.ts";
 import { notFound, ownerActor } from "../../../../../lib/domain/owner/session.ts";
 import { decideReport } from "../../../../../lib/domain/stammtisch/owner.ts";
 import { currentRules } from "../../../../../lib/domain/stammtisch/wired.ts";
+import { routeCourse } from "../../../../../lib/course/route.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     const done =
       resolution === "removed"
         ? (await removeForGood(run, body.id, owner, Date.now())) || (await removeReported(run, body.id, owner, Date.now()))
-        : await decideReport(run, await currentRules(), body.id, resolution, Date.now());
+        : await decideReport(run, await currentRules(routeCourse(request).id), body.id, resolution, Date.now());
     return done ? Response.json({ ok: true }, { headers: PRIVATE }) : Response.json({ error: "gone" }, { status: 404, headers: PRIVATE });
   } catch (error) {
     console.error("[owner] a Stammtisch report could not be decided", error instanceof Error ? error.name : "unknown");

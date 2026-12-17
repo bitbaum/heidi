@@ -22,6 +22,7 @@ import { resolvePlan } from "@/lib/pay/plan-badge";
 import { planFactsOf } from "@/lib/pay/plan-standing";
 import { DEFAULT_RULEBOOK } from "@/lib/domain/stammtisch/rulebook";
 import { currentRules } from "@/lib/domain/stammtisch/wired";
+import { pageCourseData } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
@@ -275,7 +276,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
   // ── The plan this person holds, and the table that compares the three ──
   const held = actorId ? resolvePlan({ ...(await planFactsOf(actorId)), ownKey: false }).kind : null;
   const current: PlanId | null = held === "free" || held === "plus" || held === "max" ? held : null;
-  const rules = dbConfigured() ? await currentRules().catch(() => DEFAULT_RULEBOOK) : DEFAULT_RULEBOOK;
+  const rules = dbConfigured() ? await currentRules((await pageCourseData()).course.id).catch(() => DEFAULT_RULEBOOK) : DEFAULT_RULEBOOK;
   const c = t.compare;
   const cellWords = (cell: Cell): CompareCell => {
     const n = (value: number) => number.format(value);

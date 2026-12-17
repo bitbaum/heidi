@@ -1,5 +1,5 @@
 import type { Dictionary } from "@/lib/i18n";
-import { subjectChoices } from "@/lib/domain/play/subject";
+import { subjectChoices, type PlayCourse } from "@/lib/domain/play/subject";
 
 /** One thing a round or a challenge can be about, named for the reader. */
 export type SubjectOption = { key: string; label: string; group: "all" | "topic" | "area" | "scene" };
@@ -17,9 +17,14 @@ export function subjectLabel(dict: Dictionary, key: string): string {
   return dict.play.everything;
 }
 
-/** Everything, then each topic (I05), each area, each situation, with enough questions for `size`. Server-side: it reads the packs. */
-export function subjectOptions(dict: Dictionary, size: number): SubjectOption[] {
-  const { areas, scenes, topics } = subjectChoices(size);
+/**
+ * Everything, then each topic (I05), each area, each situation of the
+ * request's course, with enough questions for `size`. Server-side: it reads
+ * the packs. `dict` is the same course's (`pageDictionary`), so a scene is
+ * named by the title it has in that course.
+ */
+export function subjectOptions(dict: Dictionary, size: number, data: PlayCourse): SubjectOption[] {
+  const { areas, scenes, topics } = subjectChoices(size, data);
   return [
     { key: "all", label: dict.play.everything, group: "all" },
     ...topics.map((id): SubjectOption => ({ key: `topic:${id}`, label: subjectLabel(dict, `topic:${id}`), group: "topic" })),

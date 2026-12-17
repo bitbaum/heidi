@@ -2,18 +2,20 @@ import { seeded, shuffled } from "../practice/random.ts";
 import type { Role } from "../../situations/pack.ts";
 import type { Activity } from "../exchange/activity.ts";
 import { lookalikeSets } from "../../variety/lookalike.ts";
-import { VARIETY } from "../../variety/active.ts";
-import { bridgeGrammar } from "../../variety/pack.ts";
+import { bridgeGrammar, type VarietyPack } from "../../variety/pack.ts";
+import { inPack } from "../../variety/scope.ts";
 import { failures } from "../questions/standard.ts";
 import { courseWritten } from "../situations/scene.ts";
 
-const GRAMMAR = bridgeGrammar(VARIETY);
-
-/** The first set of the line's look-alikes that meets the standard with its German as the prompt, or null. */
-function versionsOf(target: string, bridge: string, key: string): string[] | null {
-  for (const set of lookalikeSets(target, VARIETY, `duo:${key}`, { written: courseWritten() })) {
+/**
+ * The first set of the line's look-alikes in the course's pack that meets the
+ * standard with its bridge meaning as the prompt, or null. Run inside the
+ * pack's scope (`duoOf`), so the words the course writes are its own.
+ */
+function versionsOf(pack: VarietyPack, target: string, bridge: string, key: string): string[] | null {
+  for (const set of lookalikeSets(target, pack, `duo:${key}`, { written: courseWritten() })) {
     const options = [target, ...set.map((l) => l.line)];
-    if (failures({ prompt: bridge, options, answer: 0 }, { grammar: GRAMMAR }).length === 0) return options.slice(1);
+    if (failures({ prompt: bridge, options, answer: 0 }, { grammar: bridgeGrammar(pack) }).length === 0) return options.slice(1);
   }
   return null;
 }
@@ -169,14 +171,16 @@ export function duoSeed(activityId: string): number {
  * One activity's exchange for the game: its solo situation's FIRST part
  * (`partsOf`: what one sitting goes through), and which of the activity's
  * roles speaks each side. Null for an activity with no situation to play.
+ * `pack` is the course's the activity belongs to (the request's).
  */
 export function duoOf(
   activity: Activity,
   scene: { lines: readonly DuoLine[]; parts: readonly { from: number; to: number }[] } | undefined,
+  pack: VarietyPack,
 ): { turns: DuoTurn[]; seats: Record<Role, string> } | null {
   const part = scene?.parts[0];
   if (!activity.solo || !scene || !part) return null;
-  const turns = duoTurns(scene.lines, part, duoSeed(activity.id), (line) => versionsOf(line.target, line.bridge, String(line.index)));
+  const turns = inPack(pack, () => duoTurns(scene.lines, part, duoSeed(activity.id), (line) => versionsOf(pack, line.target, line.bridge, String(line.index))));
   if (turns.length === 0) return null;
   const seats = activity.solo.seats ?? { other: activity.roles[0].id, learner: activity.roles[1].id };
   return { turns, seats: { ...seats } };

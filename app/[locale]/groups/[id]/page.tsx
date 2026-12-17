@@ -195,10 +195,11 @@ export default async function GroupPage({
     const { run } = await import("@/lib/db/run");
     const { createChallenge } = await import("@/lib/domain/play/service");
     const { parseSubject, EVERYTHING } = await import("@/lib/domain/play/subject");
-    // The poster is told when somebody in the group plays it (`play/notify.ts`).
+    // In the poster's course, as the page is. The poster is told when somebody in the group plays it (`play/notify.ts`).
+    const data = await pageCourseData();
     const made =
-      (await createChallenge(run, parseSubject(subject) ?? EVERYTHING, now.getTime(), "read", who.actorId)) ??
-      (await createChallenge(run, EVERYTHING, now.getTime(), "read", who.actorId));
+      (await createChallenge(run, data, parseSubject(subject, data.domains) ?? EVERYTHING, now.getTime(), "read", who.actorId)) ??
+      (await createChallenge(run, data, EVERYTHING, now.getTime(), "read", who.actorId));
     if (!made) return;
     await groupPlay.link(id, made.id, who.actorId, now);
     const { postMessage } = await import("@/lib/domain/groups/store");

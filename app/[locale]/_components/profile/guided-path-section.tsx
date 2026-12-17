@@ -50,7 +50,7 @@ export function pathScenes(guided: Guided, titles: Readonly<Record<string, { tit
       rolePlay: guided.rolePlays[id],
       lesson: guided.lessons[id],
       lines: [...(lines.get(id) ?? [])],
-      playable: playablePool({ kind: "scene", id }, data.bank.asked, data.pool).length >= CHALLENGE_SIZE,
+      playable: playablePool({ kind: "scene", id }, data).length >= CHALLENGE_SIZE,
       canTest: testable(data.pool.sittingPool({ kind: "scene", id })),
     },
   ]));

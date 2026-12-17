@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
-import { DISPLAY } from "@/lib/variety/display";
+import { useDisplay } from "../course/use-display";
 import { useBrowserStore, useClientValue } from "@/lib/browser/store";
 import { playStore } from "@/lib/browser/play-store";
 import { withNickname, withSeen } from "@/lib/domain/play/device";
@@ -92,6 +92,7 @@ export function ChallengePlay(props: {
 }
 
 function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, ownScope, format = "read", micT, locale, signedInAs, cues, listenT, voiceT, solo = false }: Parameters<typeof ChallengePlay>[0]) {
+  const display = useDisplay();
   // On the board only by choice (G03): private play is marked and shows no rank.
   const device = useBrowserStore(playStore);
   // EXCEPT THE MAKER, ticked by default (owner, 2026-12-16): the challenge is
@@ -279,7 +280,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
             const mine = chosen[i] ?? -1;
             return (
               <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
-                <span lang={DISPLAY.tag} className="wrap-anywhere text-base text-fg-primary">
+                <span lang={display.tag} className="wrap-anywhere text-base text-fg-primary">
                   <span aria-hidden="true" className={right ? "text-correct" : "text-incorrect-ink"}>
                     {right ? "✓ " : "✕ "}
                   </span>

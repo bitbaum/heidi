@@ -7,7 +7,10 @@ import { pageMetadata } from "@/lib/config/seo";
 import { dbConfigured } from "@/lib/db";
 import { run } from "@/lib/db/run";
 import { parseSubject, scopeOf } from "@/lib/domain/play/subject";
-import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { pageDictionary } from "@/lib/course/request";
+import { courseData } from "@/lib/course/data";
+import { courseDictionary } from "@/lib/course/words";
+import { CourseProvider } from "../../../_components/course/course-provider";
 import { LessonRolePlay } from "../../../_components/profile/lesson-role-play";
 import { isChallengeId } from "@/lib/domain/play/challenge";
 import { challengeBoard, challengeToPlay } from "@/lib/domain/play/service";
@@ -51,11 +54,11 @@ export default async function ChallengePage({
   // `?solo=1`: a round from «Play now» (`solo-start.tsx`), straight to the first question.
   const solo = (await searchParams).solo === "1";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = await pageDictionary(locale);
-  const t = dict.play;
   const { challenge, board } = await load(id);
 
   if (!challenge || challenge.questions.length === 0) {
+    const dict = await pageDictionary(locale);
+    const t = dict.play;
     return (
       <Shell>
         <PageHeader eyebrow={t.title} title={t.challengeTitle} lead={t.challengeGone} />
@@ -71,9 +74,13 @@ export default async function ChallengePage({
     );
   }
 
+  // The course the challenge was made in, whatever course this reader's pages
+  // are in: its questions, its scene titles and its language tags (A06).
+  const course = courseData(challenge.course);
+  const dict = courseDictionary(locale, course.course, course.situations);
+  const t = dict.play;
   const subject = subjectLabel(dict, challenge.subject);
-  const course = await pageCourseData();
-  const topic = parseSubject(challenge.subject);
+  const topic = parseSubject(challenge.subject, course.domains);
   const rolePlay = topic?.kind === "scene" ? course.guided.rolePlays[topic.id] : undefined;
   return (
     <Shell>
@@ -81,25 +88,27 @@ export default async function ChallengePage({
       <div className="max-w-2xl pb-12">
         {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
         {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} t={dict.learning.path} />}
-        <ChallengePlay
-          id={challenge.id}
-          questions={challenge.questions}
-          subject={subject}
-          board={board}
-          words={exerciseWords(dict, locale)}
-          t={t}
-          lt={dict.learning.play}
-          subjectKey={challenge.subject}
-          ownScope={topic ? scopeOf(topic, course) : undefined}
-          format={challenge.format}
-          micT={dict.chat}
-          locale={locale}
-          signedInAs={await currentName()}
-          cues={challenge.cues}
-          listenT={dict.learning.listen}
-          voiceT={dict.situationRun.turnLoop}
-          solo={solo && challenge.format === "read"}
-        />
+        <CourseProvider course={course.course.id}>
+          <ChallengePlay
+            id={challenge.id}
+            questions={challenge.questions}
+            subject={subject}
+            board={board}
+            words={exerciseWords(dict, locale)}
+            t={t}
+            lt={dict.learning.play}
+            subjectKey={challenge.subject}
+            ownScope={topic ? scopeOf(topic, course) : undefined}
+            format={challenge.format}
+            micT={dict.chat}
+            locale={locale}
+            signedInAs={await currentName()}
+            cues={challenge.cues}
+            listenT={dict.learning.listen}
+            voiceT={dict.situationRun.turnLoop}
+            solo={solo && challenge.format === "read"}
+          />
+        </CourseProvider>
         <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">
           {t.stored}{" "}
           <Link href={href(locale, "privacy")} className="text-link underline underline-offset-4 hover:text-accent">

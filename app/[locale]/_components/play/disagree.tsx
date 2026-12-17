@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { MAX_REASON } from "@/lib/domain/review/lines";
 import { readerState } from "../review/review-store";
 import { TextField } from "../shared/text-field";
+import { useCourse } from "../course/course-provider";
 
 type Sent = "sending" | "noted" | "failed";
 
@@ -35,6 +36,8 @@ export function Disagree({
   micT: Dictionary["chat"];
   locale: Locale;
 }) {
+  // The course the question is in (a challenge plays in its own course): the server looks it up there.
+  const course = useCourse().id;
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [sent, setSent] = useState<Sent | null>(null);
@@ -46,7 +49,7 @@ export function Disagree({
       const response = await fetch("/api/review/content", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ reader: reader.id, kind: "question", key: question, verdict: "wrong", chose, suggestion: reason, via: reader.via }),
+        body: JSON.stringify({ reader: reader.id, course, kind: "question", key: question, verdict: "wrong", chose, suggestion: reason, via: reader.via }),
       });
       setSent(response.ok ? "noted" : "failed");
     } catch {

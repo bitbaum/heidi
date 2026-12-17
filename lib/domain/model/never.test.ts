@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assistDeps, groqOnlyChain, safeFreeChain } from "../exchange/wired.ts";
 import { tableChain } from "../stammtisch/wired.ts";
+import { VARIETY } from "../../variety/active.ts";
 import { bannedLink, chainFor, modelChain, pickable, withoutBanned } from "./chain.ts";
 
 /**
@@ -103,10 +104,10 @@ describe("no chain reaches an auto-router, and no free chain a paid link", () =>
     for (const env of ENVS) {
       free(safeFreeChain(env).chain, "safeFreeChain");
       free(groqOnlyChain(env).chain, "groqOnlyChain");
-      free(assistDeps(undefined, env).chain.chain, "assistDeps");
+      free(assistDeps(VARIETY, undefined, env).chain.chain, "assistDeps");
       assert.ok(safeFreeChain(env).chain.every((link) => !link.provider.paid));
       // The exchange asks Groq, the company, and nobody else: no OpenRouter link in what it is handed.
-      for (const link of [...groqOnlyChain(env).chain, ...assistDeps(undefined, env).chain.chain]) {
+      for (const link of [...groqOnlyChain(env).chain, ...assistDeps(VARIETY, undefined, env).chain.chain]) {
         assert.equal(link.provider.id, "groq", link.model);
         assert.doesNotMatch(String(link.provider.baseUrl), /openrouter/i, link.model);
       }

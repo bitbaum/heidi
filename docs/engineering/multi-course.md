@@ -34,7 +34,18 @@ pages stay static. Everything below is what happens with it on.
    browser's are the same course. Code in the browser that no component hands
    a course (the course-keyed stores, the sync runner) reads the attribute
    through `currentCourse()` (`lib/course/current.ts`).
-4. **Code that awaits.** A chat turn awaits a model and keeps reading the
+4. **A stored record keeps its course.** A challenge, a live round or a
+   Stammtisch table is made in the request's course, which is written on its
+   row. A challenge and a round are then read in THAT course for everybody
+   (`servedCourseData`, `lib/course/data.ts`): a challenge made in Swiss
+   French plays, is marked and is heard in Swiss French for whoever opens the
+   link, and the page wraps it in a `CourseProvider` of that course. A row
+   whose course the deployment does not serve reads as gone. A Stammtisch
+   table is mediated in its course's pack, so a request from another course
+   finds it gone rather than mediated in the wrong language. A screen that
+   shows such a record asks the API for that course by name
+   (`namedCourse`, `lib/course/route.ts`: voices, «I don't agree»).
+5. **Code that awaits.** A chat turn awaits a model and keeps reading the
    pack after; its route runs inside `withRequestPack(pack, …)`
    (`lib/variety/request-pack.ts`), and `packInScope()` anywhere below it
    reads that course's pack. A synchronous build of another course's data
@@ -147,9 +158,9 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   a course whose bank has none of them shows practice instead.
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media; the
   listen page ranks them for the request's pack but lists no other course's.
-- Challenges and live rounds are stored under `ACTIVE_COURSE`
-  (`lib/domain/play/service.ts`); debate cards exist for the default course
-  only, and the Play page hides the door elsewhere.
+- The language exchange's list of languages is the same for every course
+  (`lib/domain/exchange/languages.ts`): it is about people. Only the order
+  and the first «I learn» follow the page's course (`learnLangsFor`).
 - Retold news articles carry no course (`api/cron/reading`).
 - A reading text must end on a word question drawn from «meaning» questions
   asked in the bridge (`shelfOf`). Courses learnt from zero have none, so
