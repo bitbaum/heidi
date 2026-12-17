@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { auth, authEnabled } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
+import { pageDictionary } from "@/lib/course/request";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { dbConfigured } from "@/lib/db";
 import { listTopics, listUpcomingRounds } from "@/lib/domain/speaking/store";
@@ -69,7 +70,9 @@ export default async function SpeakingPage({
   const wanted = (await searchParams).scene;
   const scene = sceneById(typeof wanted === "string" ? wanted : "")?.id ?? null;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  // The request's course's words (A06): with the deployment's, the Romansh
+  // speaking page said «No system writes Zurich German down reliably».
+  const dict = await pageDictionary(locale);
   const t = dict.speaking;
   const [leadFirst, leadRest] = leadParts(t.lead);
 

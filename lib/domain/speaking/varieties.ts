@@ -35,7 +35,7 @@
  */
 
 import { siblingOf, type VarietyPack } from "../../variety/pack.ts";
-import { evidenceFrom, isFaithfulRendering, type EvidenceKind, type Recognition } from "@bitbaum/speechkit";
+import { evidenceFrom, isFaithfulRendering, mayJudgeForm, type EvidenceKind, type Recognition } from "@bitbaum/speechkit";
 
 export type SpokenVarietyId = "target" | "bridge";
 
@@ -123,6 +123,45 @@ export function spokenVarieties(pack: VarietyPack): SpokenVariety[] {
   }
 
   return out;
+}
+
+/**
+ * May «Check it» REWRITE the sentence on screen, or only ask whether its
+ * meaning got across?
+ *
+ * The rewrite belongs to the taught variety: the bridge is a language the
+ * learner already holds, and its words are judged by the grammar checker
+ * when it is heard, not by a rewrite into the dialect. On the target it
+ * depends on WHO WROTE THE WORDS. Where nothing transcribes the variety the
+ * learner typed them, and their own sentence may be improved. Where a
+ * recogniser did, the words are the machine's: rewriting them is only
+ * defensible where its error rate is low enough to judge forms
+ * (`mayJudgeForm`), the same line the transcribe route holds for grammar.
+ * Otherwise a «better» sentence corrects the recogniser and bills the learner
+ * for it (HEIDI.md §8).
+ */
+export function mayRewrite(variety: Pick<SpokenVariety, "id" | "transcribable" | "recognition">): boolean {
+  if (variety.id !== "target") return false;
+  return !variety.transcribable || (variety.recognition !== undefined && mayJudgeForm(variety.recognition));
+}
+
+/**
+ * Why a heard take's grammar was not checked, or null when it was.
+ *
+ *   language  never checked for this variety: no checker covers it, or its
+ *             recogniser's error rate is too high to judge forms
+ *   unsure    the recogniser said it was unsure of these words
+ *   down      it should have been checked, and the checker did not answer
+ *
+ * Three sentences on the page, because the three are different facts: the
+ * first is a policy, the second about this take, the third an outage.
+ */
+export type GrammarSkipped = "language" | "unsure" | "down";
+
+export function grammarSkipped(variety: Pick<SpokenVariety, "grammarCode" | "recognition">, take: { unsure: boolean; checked: boolean }): GrammarSkipped | null {
+  if (take.checked) return null;
+  if (!variety.grammarCode || !variety.recognition || !mayJudgeForm(variety.recognition)) return "language";
+  return take.unsure ? "unsure" : "down";
 }
 
 /**

@@ -287,6 +287,7 @@ export function useTake({ locale, about, roundId, topicId, plan }: { locale: Loc
     said, saveSaid, asking, suggestion, language, askedOnce, asked, ask, clearTake, beginTake, beginShorter,
     feedback, spokenMeasures, spokenFeedback, supported, num, busy,
     hearing: heard.hearing, heardFailed: heard.heardFailed, unreadable: heard.unreadable, grammar: heard.grammar, hesitated: heard.hesitated,
+    grammarWhy: heard.grammarWhy, unsure: heard.unsure, variety,
   };
 }
 

@@ -3,8 +3,10 @@ import { allow, allowToday, dailyLimitReached, speakingTake, tooMany } from "@/l
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
 import { metered } from "../../../../lib/domain/spend/gate.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
+import { mayRewrite, spokenVarieties } from "@/lib/domain/speaking/varieties";
 import { courseData } from "@/lib/course/data";
 import { routeCourse } from "@/lib/course/route";
+import { packOf } from "@/lib/variety/active";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +34,13 @@ export async function POST(request: Request) {
     return Response.json(NO_JUDGEMENT);
   }
 
-  // A take is judged against the line of the request's course (A06).
-  const take = readTakeRequest(body, courseData(routeCourse(request).id).scenes);
+  // A take is judged against the line, the gate and the variety of the
+  // request's course (A06). The pack was the deployment's default: a Swiss
+  // French take went through the Zurich gate and a prompt asking for Zurich
+  // German.
+  const course = routeCourse(request);
+  const pack = packOf(course);
+  const take = readTakeRequest(body, courseData(course.id).scenes);
   if (!take) return Response.json(NO_JUDGEMENT);
 
   // The day's allowance, shared with the chat (`allowToday`): a judgement is
@@ -41,8 +48,9 @@ export async function POST(request: Request) {
   // of ours and is not counted.
   const holder = await callerPassHolder(request).catch(() => null);
   const tier = holder?.tier ?? "free";
-  // A bridge take with no task asks no model anything (`judgeTake`), so it costs no place.
-  const asksModel = take.variety === "target" || take.task !== null;
+  // A take that may not be rewritten and has no task asks no model anything (`judgeTake`), so it costs no place.
+  const spoken = spokenVarieties(pack).find((v) => v.id === take.variety);
+  const asksModel = (spoken !== undefined && mayRewrite(spoken)) || take.task !== null;
   const ownKey = readByok(take.byok).ok;
   const spent = asksModel ? await allowToday(request, { tier, ownKey }) : null;
   if (spent) return dailyLimitReached(spent);
@@ -51,6 +59,7 @@ export async function POST(request: Request) {
   // take is judged on the free route, which every free learner's take is.
   const { result: judgement } = await metered({ actorId: holder?.actorId, tier, ownKey, byok: take.byok }, "speaking", (served, own) =>
     judgeTake({ ...take, byok: own }, {
+      pack,
       pass: served,
       signal: request.signal,
       onError(error) {

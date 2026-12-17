@@ -12,6 +12,7 @@ import { languageNotes, type Note } from "./feedback.ts";
 import type { Opinion } from "./opinion.ts";
 import { meaningInstructions, meaningPrompt, parseMeaning, type Meaning } from "./meaning.ts";
 import { MAX_SAID_LENGTH, takeVariety } from "./take.ts";
+import { mayRewrite, spokenVarieties } from "./varieties.ts";
 import { sayTasks, type SpeakingTask, type TaskScene } from "./tasks.ts";
 
 /**
@@ -75,6 +76,7 @@ export type TakeJudgement = { language: Note[]; suggestion: Suggestion | null; m
 export const NO_JUDGEMENT: TakeJudgement = { language: [], suggestion: null, meaning: null, opinion: "not-asked" };
 
 export type JudgeDeps = {
+  /** The request's course's pack (`routeCourse`). The default course's only where a caller has no request. */
   pack?: VarietyPack;
   chain?: ModelChain;
   complete?: (args: Parameters<typeof kitComplete>[0]) => Promise<{ text: string }>;
@@ -91,16 +93,20 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
   const { said: text, task: asked } = request;
 
   /**
-   * A TAKE IN THE BRIDGE VARIETY IS NOT A FAILED TAKE IN THE DIALECT.
+   * A TAKE WHOSE WORDS MAY NOT BE REWRITTEN STOPS HERE (`mayRewrite`).
    *
-   * Everything below the bridge branch is about the TARGET variety: the gate
+   * Everything below this branch is about the TARGET variety: the gate
    * reads the pack's forms, the prompt asks for the pack's variety. A Standard
    * German sentence run through it came back with «nicht» as a foreign form
-   * to be replaced by «nöd». So a bridge take stops here. With a task it is
-   * ONE call, about the meaning only, and only because the learner pressed
-   * the button; without one, no call at all.
+   * to be replaced by «nöd», so a bridge take stops here. So does a target
+   * take whose words a recogniser wrote, where its error rate is too high to
+   * judge forms: the rewrite would correct the machine's sentence and bill it
+   * to the learner (HEIDI.md §8). With a task it is ONE call, about the
+   * meaning only, and only because the learner pressed the button; without
+   * one, no call at all.
    */
-  if (request.variety !== "target") {
+  const spoken = spokenVarieties(pack).find((v) => v.id === request.variety);
+  if (!spoken || !mayRewrite(spoken)) {
     if (!asked) return NO_JUDGEMENT;
     const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
     if (chain.length === 0) return { ...NO_JUDGEMENT, opinion: "unavailable" };

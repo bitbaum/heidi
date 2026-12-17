@@ -509,7 +509,10 @@ export function takePrompt(
     `- Explain the one change in at most two short sentences, in ${explainIn}.`,
     "- ONE change. Not a list, not a second suggestion, not 'also'.",
     "- NEVER give a score, a rating, a percentage or a level of any kind.",
-    "- NEVER comment on their spelling. This variety has no standard spelling and theirs is not wrong.",
+    // Only true of a variety with no official spelling: said of French it told the model a falsehood.
+    pack.orthography.standardised
+      ? "- NEVER comment on their spelling: this is speech written down, and the sound is what they practised."
+      : "- NEVER comment on their spelling. This variety has no standard spelling and theirs is not wrong.",
     "- NEVER comment on their pronunciation or accent. You did not hear them; you are reading text.",
     "- If the line is already natural, say so and return it unchanged. That is a real answer.",
     avoid.length ? `- Never write: ${avoid.join(", ")}.` : "",

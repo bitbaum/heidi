@@ -30,10 +30,11 @@ const TAKE_ROUTE = "../../app/api/speaking/take/route.ts";
 
 test("the route judges through judgeTake, with the request it was sent", () => {
   const route = read(TAKE_ROUTE);
-  assert.match(route, /readTakeRequest\(body, courseData\(routeCourse\(request\)\.id\)\.scenes\)/, "the take route does not read the request");
+  assert.match(route, /const course = routeCourse\(request\);\s+const pack = packOf\(course\);\s+const take = readTakeRequest\(body, courseData\(course\.id\)\.scenes\)/, "the take route does not read the request in its own course");
   // Through the franc meter (`spend/gate.ts`), which hands the judgement the tier it is served on.
   // The reader's own key reaches the judgement only while it is inside their own limit (`spend/own-key.ts`).
-  assert.match(route, /await metered\([^\n]*"speaking", \(served, own\) =>\s*judgeTake\(\{ \.\.\.take, byok: own \}, \{\s*pass: served,/, "the take route does not judge the take");
+  // And the request's course's pack: a Swiss French take went through the Zurich gate without it.
+  assert.match(route, /await metered\([^\n]*"speaking", \(served, own\) =>\s*judgeTake\(\{ \.\.\.take, byok: own \}, \{\s*pack,\s*pass: served,/, "the take route does not judge the take against its course's pack");
 });
 
 test("something actually reads the correction level", () => {
@@ -89,9 +90,11 @@ test("a Standard German take is not judged as failed dialect", () => {
   // The request is made in the take hook; the button is in the words panel.
   const client = read("../../app/[locale]/_components/speaking/use-take.ts") + read("../../app/[locale]/_components/speaking/said-panel.tsx");
   assert.match(client, /variety: varietyId,\s+locale,/, "the take request omits the practice variety");
-  assert.match(client, /varietyId === "target" && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the dialect check is offered outside the dialect mode");
+  // The rewrite is offered only where `mayRewrite` allows it: the target, and on a machine transcript only where its forms may be judged.
+  assert.match(client, /const rewrites = Boolean\(variety\?\.rewrites\);/, "the panel does not read whether this variety may be rewritten");
+  assert.match(client, /\{rewrites && \(\s+<button\s+type="button"\s+onClick=\{\(\) => void ask\(\)\}/, "the dialect check is offered outside the dialect mode");
   assert.match(route, /variety: takeVariety\(variety\),/, "the take route does not read the variety");
-  const stop = route.indexOf('if (request.variety !== "target") {');
+  const stop = route.indexOf("if (!spoken || !mayRewrite(spoken)) {");
   assert.ok(stop > 0, "a bridge take is not stopped before the dialect's half");
   assert.ok(stop < route.indexOf("languageNotes(text"), "the dialect gate runs before the variety is read");
   assert.ok(stop < route.indexOf("takePrompt("), "the dialect rewrite runs before the variety is read");

@@ -37,6 +37,7 @@
 
 import { check, type Finding } from "../../variety/check.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
+import { gatesDialects } from "../../variety/family.ts";
 import { interpretation, STUCK_PAUSE_MS, usable, type Delivery, type Spoken } from "@bitbaum/speechkit";
 
 /**
@@ -214,7 +215,9 @@ function comparable(a: Delivery, b: Delivery): boolean {
 export function languageNotes(text: string, pack: VarietyPack): Note[] {
   const { findings } = check(text, pack, "foreign");
   const words = findings.filter(spokenRelevant);
-  if (words.length === 0) return [{ id: "nothing-flagged" }];
+  // "No forms from another dialect" is a finding only where the gate knows
+  // other dialects; on a standard language it is a sentence about nothing.
+  if (words.length === 0) return gatesDialects(pack) ? [{ id: "nothing-flagged" }] : [];
   return words.map((f) => ({
     id: "foreign-form" as const,
     form: f.form,

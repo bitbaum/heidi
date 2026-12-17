@@ -951,7 +951,9 @@ export const FLOWS: readonly Flow[] = [
      * A dialect line said aloud in a situation, sent to be written down —
      * ONLY when the learner taps «Did a machine understand me?» under their
      * take (`understood-check.tsx`). One recording, one request, not kept;
-     * what comes back is Standard German and is shown as such.
+     * what comes back is the course's language where the recogniser writes
+     * it, the standard language where it translates a dialect, and is shown
+     * as the machine's either way (`understoodPlan`).
      */
     id: "spokenLineHeard",
     place: "vendor",

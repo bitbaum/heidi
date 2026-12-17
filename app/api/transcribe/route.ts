@@ -1,8 +1,10 @@
 import { transcribe, createHealthTracker, ChainExhaustedError } from "@bitbaum/ai-kit";
 import { isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { allow, dictation as dictationLimit, tooMany } from "@/lib/domain/limits";
-import { looksLikeSilence } from "@/lib/domain/chat/transcription";
-import { speechChain, speechConfigured } from "@/lib/domain/model/speech";
+import { confidenceOf, dictationLanguage, looksLikeSilence, machineUnsure } from "@/lib/domain/chat/transcription";
+import { speechChain, speechConfigured, withSegments } from "@/lib/domain/model/speech";
+import { packOf } from "@/lib/variety/active";
+import { routeCourse } from "@/lib/course/route";
 import { redact } from "@/lib/domain/model/byok";
 import { dictationGate } from "../../../lib/domain/dictation-cap.ts";
 import { readAudioUpload } from "../../../lib/http/audio-upload.ts";
@@ -69,6 +71,14 @@ export async function POST(request: Request) {
 
   const rawLocale = form.get("locale");
   const locale: Locale = typeof rawLocale === "string" && isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  /**
+   * A LINE OF THE COURSE, OR DICTATION. The situation run sends the language
+   * its course is heard in (`language`, from `understoodPlan`): French on the
+   * Swiss French course, where it used to send `de` for every course. Such a
+   * take goes to the recogniser the course leads with. Dictation sends only
+   * the reader's `locale`: the language they already have, on the fast one.
+   */
+  const line = dictationLanguage(form.get("language"));
 
   try {
     const result = await transcribe({
@@ -77,11 +87,13 @@ export async function POST(request: Request) {
       filename: "dictation.webm",
       // Naming the language is worth real accuracy on short clips, where there
       // is too little audio to detect it from.
-      language: locale,
-      chain: speechChain(),
+      language: line ?? locale,
+      chain: speechChain(line ? packOf(routeCourse(request)).speech.recogniser : undefined),
       health: speechHealth,
       timeoutMs: TIMEOUT_MS,
       signal: request.signal,
+      // The segments, for the recogniser's own confidence (`machineUnsure`).
+      fetchImpl: withSegments(),
     });
 
     // Whisper never answers "silence" — it answers with the likeliest sentence
@@ -89,7 +101,9 @@ export async function POST(request: Request) {
     // types words the person never said into their own message. Silence is a
     // legitimate answer and the control already has words for it.
     const said = result.text.trim();
-    return Response.json({ text: looksLikeSilence(said) ? "" : said });
+    const text = looksLikeSilence(said) ? "" : said;
+    // Said beside the text, never instead of it: the person decides.
+    return Response.json({ text, unsure: text !== "" && machineUnsure(confidenceOf(result.raw)) });
   } catch (error) {
     // Every link's failure, not just the last — the one that explains an
     // outage is usually not the final one. Logged, never returned: a vendor
