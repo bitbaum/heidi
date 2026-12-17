@@ -114,7 +114,7 @@ export async function Dashboard({ locale }: { locale: Locale }) {
       */}
       <div className="flex flex-col gap-12 pb-12 pt-8 sm:gap-16 sm:pt-12">
         {/* ONE NEXT ACTION (L01): capability, about how long, and why; free
-            conversation beside it. The same card as on /practice. Everything
+            conversation beside it. The same card as on /progress. Everything
             under it is still here, demoted: outlined, not filled. */}
         <NextActionSection locale={locale} />
         <div>
