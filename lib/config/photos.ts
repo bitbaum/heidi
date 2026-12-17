@@ -383,6 +383,114 @@ export const PHOTOS = {
     licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     changed: true,
   },
+  /*
+   * The courses beyond Zurich (`COURSE_PHOTOS` below): Lausanne for Swiss
+   * French, Lugano for Swiss Italian, Graubünden for Romansh. Chosen on
+   * 2026-12-17; file, author and licence copied from each file's own page
+   * at Wikimedia Commons (its wikitext) that day. Each is cropped to 16:9
+   * from Commons' 1920-pixel rendering, so `changed`. Places, not people:
+   * nobody stands at the metro's front window, and the travellers on the
+   * platforms and the promenade are small and seen from afar.
+   */
+  lausanneMetro: {
+    src: "/photos/lausanne-metro-m2.webp",
+    width: 1600,
+    height: 900,
+    file: "Metro M2 Lausanne.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Metro_M2_Lausanne.jpg",
+    author: "Gab01",
+    licence: "Public domain",
+    licenceUrl: null,
+    changed: true,
+  },
+  lausanneOldTown: {
+    src: "/photos/lausanne-escaliers-du-marche.webp",
+    width: 1600,
+    height: 900,
+    file: "La Cathédrale de Lausanne et les Escaliers du Marché.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:La_Cath%C3%A9drale_de_Lausanne_et_les_Escaliers_du_March%C3%A9.jpg",
+    author: "Pkoppenb",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  lausanneLake: {
+    src: "/photos/lausanne-ouchy-leman.webp",
+    width: 1600,
+    height: 900,
+    file: "Lac Léman @ Ouchy @ Lausanne (36079973364).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Lac_L%C3%A9man_@_Ouchy_@_Lausanne_(36079973364).jpg",
+    author: "Guilhem Vellut from Annecy, France",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
+    changed: true,
+  },
+  lausanneStationNight: {
+    src: "/photos/lausanne-gare-nuit.webp",
+    width: 1600,
+    height: 900,
+    file: "Lausanne railway station at night.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Lausanne_railway_station_at_night.jpg",
+    author: "Christophe95",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  luganoStation: {
+    src: "/photos/lugano-stazione-binari.webp",
+    width: 1600,
+    height: 900,
+    file: "Lugano railway station 01.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Lugano_railway_station_01.jpg",
+    author: "Chris j wood",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    changed: true,
+  },
+  luganoStationNight: {
+    src: "/photos/lugano-stazione-notte.webp",
+    width: 1600,
+    height: 900,
+    file: "Bahnhof Lugano at night (2018).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Bahnhof_Lugano_at_night_(2018).jpg",
+    author: "Hp.Baumeler",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  luganoLake: {
+    src: "/photos/lago-di-lugano-monte-bre.webp",
+    width: 1600,
+    height: 900,
+    file: "CH.TI.Lugano Lake-Lugano Monte-Brè 2021-04-17 16x9-R 16384x9216.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:CH.TI.Lugano_Lake-Lugano_Monte-Br%C3%A8_2021-04-17_16x9-R_16384x9216.jpg",
+    author: "Roy Egloff",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  guardaDay: {
+    src: "/photos/guarda-plazetta.webp",
+    width: 1600,
+    height: 900,
+    file: "Engadinerhaus und hölzener Brunnen in Guarda.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Engadinerhaus_und_h%C3%B6lzener_Brunnen_in_Guarda.jpg",
+    author: "JoachimKohler-HB",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
+  churStation: {
+    src: "/photos/chur-bahnhof-postauto.webp",
+    width: 1600,
+    height: 900,
+    file: "Bahnhof und PostAuto-Station Chur.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Bahnhof_und_PostAuto-Station_Chur.jpg",
+    author: "JoachimKohler-HB",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    changed: true,
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof PHOTOS;
@@ -492,6 +600,64 @@ const ZURICH: CoursePhotos = {
   situations: { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" },
 };
 
+/*
+ * SWISS FRENCH (`fr-ch`): Lausanne, where its scenes are set (the
+ * relocation pack reads the City of Lausanne's own pages).
+ */
+const LAUSANNE_LAKE: ScenePhotos = { light: "lausanneLake", dark: "lausanneLake", position: "50% 50%" };
+const LAUSANNE: CoursePhotos = {
+  // The cathedral above the old town and the covered Escaliers du Marché: Lausanne itself.
+  place: { light: "lausanneOldTown", dark: "lausanneOldTown", position: "35% 50%" },
+  domains: { employers: LAUSANNE_LAKE, relocation: LAUSANNE_LAKE },
+  scenes: {
+    // The m2 metro, where asking the way ends («vous prenez le métro, c'est à un arrêt»); the
+    // tram scene rides it too, the city's one rail line in this list.
+    tram: { light: "lausanneMetro", dark: "lausanneMetro", position: "46% 50%" },
+    "asking-the-way": { light: "lausanneMetro", dark: "lausanneMetro", position: "46% 50%" },
+  },
+  // The lake at Ouchy, mountains across it, by day; the station at dusk in the dark theme.
+  situations: { light: "lausanneLake", dark: "lausanneStationNight", position: "50% 50%" },
+};
+
+/*
+ * SWISS ITALIAN (`it-ch`): Lugano, where its scenes are said («a counter
+ * in Lugano or Bellinzona», `it-ch-everyday.ts`).
+ */
+const LUGANO_LAKE: ScenePhotos = { light: "luganoLake", dark: "luganoLake", position: "52% 50%" };
+const LUGANO: CoursePhotos = {
+  place: LUGANO_LAKE,
+  scenes: {
+    // «Alla stazione», a ticket to Locarno: the platforms at Lugano by day, and lit at night.
+    tram: { light: "luganoStation", dark: "luganoStationNight", position: "45% 50%" },
+  },
+  situations: LUGANO_LAKE,
+};
+
+/*
+ * ROMANSH (`rm`): Graubünden. Its first steps arrive in Chur («Bainvegni a
+ * Cuira!»), where the trains and the post buses meet; its everyday opens in
+ * Guarda, at an Engadine house on its village square (its Commons page).
+ */
+const GRAUBUENDEN: CoursePhotos = {
+  place: { light: "guardaDay", dark: "guardaDay", position: "55% 50%" },
+  scenes: {
+    // «Nua è la staziun?» and «cura parta il proxim bus?»: Chur's station, trains below, the post bus deck above.
+    "rm-way": { light: "churStation", dark: "churStation", position: "45% 50%" },
+  },
+  // The lake of Sils in the Engadine, by day and at dusk: already in the list for the languages page.
+  situations: { light: "silsDay", dark: "silsDusk", position: "50% 50%" },
+};
+
+/*
+ * SWISS STANDARD GERMAN (`de-ch`): Bern and Lucerne, already in the list
+ * for the dialect pages and the essays.
+ */
+const BERN_LUCERNE: CoursePhotos = {
+  place: { light: "bernDay", dark: "bernDay", position: "50% 50%" },
+  domains: { "working-life": { light: "luzernDay", dark: "luzernNight", position: "52% 50%" } },
+  situations: { light: "luzernDay", dark: "luzernNight", position: "52% 50%" },
+};
+
 /**
  * A course with no pictures of its own here: Switzerland's lakes and Alps,
  * which say no town. Never Zurich's — a Zurich tram over a ticket to
@@ -505,6 +671,10 @@ const SWITZERLAND: CoursePhotos = {
 /** By course id (`lib/course/registry.ts`). A course not named here opens on `SWITZERLAND`. */
 export const COURSE_PHOTOS: Readonly<Record<string, CoursePhotos>> = {
   "gsw-zh": ZURICH,
+  "fr-ch": LAUSANNE,
+  "it-ch": LUGANO,
+  rm: GRAUBUENDEN,
+  "de-ch": BERN_LUCERNE,
 };
 
 /** The places a course's pages open with: its own, or Switzerland's. */
