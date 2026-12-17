@@ -34,6 +34,17 @@ export function scenesFor(reasons: Reason | readonly Reason[], available: Availa
 }
 
 /**
+ * The reasons a course can serve: those at least one of its scenes is for,
+ * in the order of `REASONS`. A reason no scene serves would bring no
+ * situation with it, so it is not offered: a course without a hospital or a
+ * care home has no «care» tile (seen on the Swiss French profile,
+ * 2026-12-17).
+ */
+export function reasonsServed(available: Available): Reason[] {
+  return REASONS.filter((reason) => available.some((scene) => scene.reasons.includes(reason)));
+}
+
+/**
  * «Meine Situationen» after the reasons changed from `before` to `after`.
  *
  *   a reason given    its situations join the chosen ones;
