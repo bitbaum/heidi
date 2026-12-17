@@ -8,7 +8,7 @@ import { answerOf, laidOut, optionCount } from "./questions.ts";
 import { GRACE_MS, ROOM_IDLE_MS, ROOM_MAX_PLAYERS } from "./room.ts";
 import { QUESTION_MS } from "./scoring.ts";
 import * as store from "./store.ts";
-import { answerRoom, challengeBoard, challengePlayers, challengeToPlay, createChallenge, createRoom, hostAction, joinRoom, pollRoom, submitChallenge } from "./service.ts";
+import { answerRoom, challengeBoard, challengeItem, challengePlayers, challengeToPlay, createChallenge, createRoom, hostAction, joinRoom, pollRoom, submitChallenge } from "./service.ts";
 import { playedPush, tellCreator, type Send } from "./notify.ts";
 import { EVERYTHING, playItem } from "./subject.ts";
 import { courseData } from "../../course/data.ts";
@@ -260,6 +260,26 @@ describe("practising together, in the database", () => {
       const done = await submitChallenge(run, made.id, { nickname: "Léa", picks: key, ms: 30_000 }, T0 + 2);
       assert.ok(done.ok && done.result.right === 10, "every answer right by fr-ch's key");
       if (done.ok) for (const item of done.result.items) assert.ok(item.id.startsWith("fr-ch/"), `${item.id} explained from fr-ch`);
+    });
+
+    test("a fr-ch listening challenge: ten heard lines, each read by the course's voice, marked against fr-ch", async () => {
+      const made = (await createChallenge(run, FR, EVERYTHING, T0, "listen"))!;
+      assert.ok(made, "fr-ch has ten lines its voice can read");
+      const stored = (await store.readChallenge(run, made.id, T0))!;
+      const play = (await challengeToPlay(run, made.id, T0 + 1))!;
+      assert.equal(play.format, "listen");
+      assert.equal(play.questions.length, 10);
+      const lines = new Set(FR.scenes.flatMap((scene) => scene.phrases.map((phrase) => phrase.target)));
+      for (const [i, question] of play.questions.entries()) {
+        assert.ok(play.cues?.[i], `question ${i} plays a line`);
+        const said = (question as { said?: string }).said;
+        assert.ok(said && lines.has(said), `question ${i} is about a fr-ch line: ${said}`);
+        assert.equal(play.cues![i]!.bridge, undefined, "the meaning does not travel: it is the answer");
+      }
+      const key = stored.itemIds.map((id, i) => answerOf(laidOut(challengeItem(id, FR)!, stored.seed, i)));
+      const done = await submitChallenge(run, made.id, { nickname: "Oreille", picks: key, ms: 40_000 }, T0 + 2);
+      assert.ok(done.ok && done.result.right === 10, "every answer right by fr-ch's key");
+      for (const id of stored.itemIds) assert.equal(challengeItem(id, DATA), undefined, `${id} is no question of the default course`);
     });
 
     test("a fr-ch round asks fr-ch questions on every phone", async () => {

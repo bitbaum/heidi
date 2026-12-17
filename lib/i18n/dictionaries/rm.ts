@@ -1249,6 +1249,8 @@ export const rm: Dictionary = {
   voice: {
     speak: "Leger ad auta vusch",
     stop: "Fermar",
+    listen: "Tadlar",
+    machine: "Quai è ina vusch da maschina, betg in uman.",
     unsupported: "Quest navigatur na po leger nagut ad auta vusch.",
     claim: {
       target: "Ina vusch che legia {varietyIn}.",

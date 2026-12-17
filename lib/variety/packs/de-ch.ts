@@ -86,6 +86,23 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
     fillers: ZURICH_GERMAN.speech.fillers,
     grammarCode: "de-CH",
     bridgeGrammarCode: null,
+    /**
+     * The Swiss written forms a German voice misreads (`SpokenForm`). Francs
+     * and Rappen, and hours and minutes, are parted by a point
+     * (`schreibweisungen` Rz. 543 and 533); eSpeak NG's German voice read
+     * «Fr. 3.20» as «F R, drei Punkt zwanzig», «Fr. 4.–» as «vierte» and
+     * «10.02 Uhr» as «zehn Punkt null zwei Uhr». Said in the order the
+     * course's own glosses give («3 francs 20»), the zeros a written form
+     * needs left out. A phone number is said in its groups: written with
+     * spaces, a voice took «079 123» for seventy-nine thousand.
+     */
+    readAs: [
+      { written: /(?:\bFr\.|\bCHF)\s?(\d+)\.(?:–|-|00\b)/gu, said: "$1 Franken" },
+      { written: /(?:\bFr\.|\bCHF)\s?(\d+)\.0?(\d{1,2})\b/gu, said: "$1 Franken $2" },
+      { written: /\b(\d{1,2})\.00 Uhr\b/gu, said: "$1 Uhr" },
+      { written: /\b(\d{1,2})\.0?(\d{1,2}) Uhr\b/gu, said: "$1 Uhr $2" },
+      { written: /\b(0\d{2}) (\d{3}) (\d{2}) (\d{2})\b/gu, said: "$1, $2, $3, $4" },
+    ],
   },
 
   capabilities: {

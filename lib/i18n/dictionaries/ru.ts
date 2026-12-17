@@ -1241,6 +1241,8 @@ export const ru: Dictionary = {
   voice: {
     speak: "Прочитать вслух",
     stop: "Стоп",
+    listen: "Слушать",
+    machine: "Это машинный голос, не человек.",
     unsupported: "Этот браузер ничего не может прочитать вслух.",
     claim: {
       target: "Голос, читающий {varietyIn}.",

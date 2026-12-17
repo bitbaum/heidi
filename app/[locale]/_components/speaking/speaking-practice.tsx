@@ -57,6 +57,7 @@ export function SpeakingPractice({
   roundId,
   topicId,
   scene,
+  voiceT,
 }: {
   t: T;
   locale: Locale;
@@ -66,6 +67,8 @@ export function SpeakingPractice({
   topicId?: string | null;
   /** The situation the tasks are held to, when the learner came from one. */
   scene?: string | null;
+  /** «Listen» on the task's own line, where the course's voice speaks it (`ModelLine`). */
+  voiceT: Dictionary["voice"];
 }) {
   const plan = usePlan({ scene });
   const take = useTake({ locale, about, roundId, topicId, plan });
@@ -117,7 +120,7 @@ export function SpeakingPractice({
         {/* Whether it got across, ONE next step, and the trend on a ladder
             run; then the task's own line — only after the attempt. */}
         <NextStep t={t} take={take} plan={plan} />
-        {recorder.delivery && usable(recorder.delivery) && recorder.state === "done" && <ModelLine t={t} task={plan.task} varietyId={take.varietyId} />}
+        {recorder.delivery && usable(recorder.delivery) && recorder.state === "done" && <ModelLine t={t} voiceT={voiceT} task={plan.task} varietyId={take.varietyId} />}
 
         {/* AFTER a take, not before it.
             This paragraph is the honest one — no grade, nothing about your

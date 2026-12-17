@@ -1233,6 +1233,8 @@ export const it: Dictionary = {
   voice: {
     speak: "Leggi ad alta voce",
     stop: "Ferma",
+    listen: "Ascolta",
+    machine: "È una voce sintetica, non una persona.",
     unsupported: "Questo browser non può leggere nulla ad alta voce.",
     claim: {
       target: "Una voce che legge {varietyIn}.",

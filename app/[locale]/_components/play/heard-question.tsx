@@ -14,6 +14,7 @@ import { QUIET, SECONDARY } from "../exercises/actions";
 import { useExerciseWords } from "../exercises/words";
 import { useSpeech } from "../voice/use-speech";
 import { useVoiceSettings } from "../voice/use-voice-settings";
+import { readAloud } from "@/lib/voice/read-aloud";
 
 /**
  * Each scene's approved voices, asked once per page. In the course the
@@ -78,8 +79,10 @@ export function HeardQuestion({
     };
   }, [cue.scene, cue.line, course]);
 
-  const mode: HeardBy | null = voices === null ? null : heardBy(item, voices.length > 0, speech.supported && Boolean(cue.bridge));
   const said = "said" in item && typeof item.said === "string" ? item.said : "";
+  // The line where the course's voice speaks it, a reply question's meaning where it speaks only that (`readAloud`).
+  const reading = speech.supported ? readAloud({ target: said, bridge: cue.bridge }, display.voice) : null;
+  const mode: HeardBy | null = voices === null ? null : heardBy(item, voices.length > 0, reading?.reads ?? null);
   const textVisible = mode === "text" || shown;
 
   function play() {
@@ -89,8 +92,8 @@ export function HeardQuestion({
       const audio = new Audio(`/api/review/recording/${voices[0].id}`);
       player.current = audio;
       void audio.play().catch(() => setShown(true));
-    } else if (mode === "machine" && cue.bridge) {
-      speech.speak(cue.bridge);
+    } else if (mode === "machine" && reading) {
+      speech.speak(reading.text);
     }
   }
 

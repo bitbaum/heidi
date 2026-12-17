@@ -175,6 +175,10 @@ test("the projection carries no English name for anything", () => {
       "vocabulary",
       "vocabularyGroups",
       "vocabularySources",
+      // What the machine voice may read (`voice/read-aloud.ts`): one closed
+      // word, and written forms with how they are said. Handed to a voice,
+      // never printed.
+      "voice",
       "yardstick",
     ],
     "a field reached the projection that has not been checked for English",

@@ -113,6 +113,7 @@ export default async function SpeakingPage({
         <div id="speak" className="scroll-mt-anchor">
           <SpeakingPractice
             t={t}
+            voiceT={dict.voice}
             locale={locale}
             scene={scene}
             about={scene ? dict.situations.scenes[scene as keyof typeof dict.situations.scenes]?.title : undefined}

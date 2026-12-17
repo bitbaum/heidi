@@ -1325,6 +1325,9 @@ export const de = {
   voice: {
     speak: "Vorlesen",
     stop: "Stopp",
+    // A line of the course read by the device's voice (`voice/listen-line.tsx`).
+    listen: "Anhören",
+    machine: "Das ist eine Maschinenstimme, kein Mensch.",
     unsupported: "Dieser Browser kann nichts vorlesen.",
     claim: {
       target: "Eine Stimme, die {varietyIn} vorliest.",

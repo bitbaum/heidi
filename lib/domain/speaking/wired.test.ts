@@ -216,8 +216,14 @@ test("there is ONE next step, and the ladder is speechkit's", () => {
 
 test("the model line never puts a machine voice over a dialect sentence, and labels the one it plays", () => {
   const line = piece("model-line.tsx");
-  assert.doesNotMatch(line, /speak\(task\.model\)/, "the target line must not be synthesised: the pack says there is no voice for it");
-  assert.match(line, /speech\.speak\(task\.meaning\)/, "the bridge line cannot be heard");
+  // What may be heard is `readAloud`'s (`lib/voice/read-aloud.ts`): never a line handed to a voice directly.
+  assert.doesNotMatch(line, /speak\(task\.(model|meaning)\)/, "a line reaches the voice without readAloud");
+  assert.match(line, /readAloud\(\{ target: task\.model, bridge: task\.meaning \}, display\.voice\)/, "the model line does not ask readAloud");
+  assert.match(line, /reading\?\.reads === "meaning" \? reading\.text : null/, "the bridge line is heard where the course's voice does not read meanings");
+  assert.match(line, /speech\.speak\(meaning\)/, "the bridge line cannot be heard");
+  // The target line only through `ListenLine`, which plays nothing but a line `readAloud` reads as the target.
+  assert.match(line, /<ListenLine line=\{\{ target: task\.model \}\}/, "the target line cannot be heard where the course's voice speaks it");
+  assert.match(read("../../../app/[locale]/_components/voice/listen-line.tsx"), /reading\?\.reads !== "target"\) return null/, "the listen control plays something other than the line");
   assert.match(line, /t\.modelMachine/, "the machine voice is not labelled as one");
   // The request's course decides (`useDisplay()`), never the deployment's default.
   assert.match(line, /const display = useDisplay\(\)/, "the model line does not read the request's course");
