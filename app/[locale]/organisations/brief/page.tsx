@@ -4,10 +4,10 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { BRIEF, BRIEF_ANSWERS } from "@/lib/config/brief";
-import { DATA_BOUNDARY, SECTOR_PAGE, sectorLocale, type Copy } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, FIGURE_LABEL, sectorLocale } from "@/lib/config/sectors";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { pageMetadata, pageUrl } from "@/lib/config/seo";
-import { moduleOf, statusFigures, type StatusFigure } from "@/lib/domain/situations/module";
+import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
 import { sceneById } from "@/lib/situations/display";
 import { OtherLanguage } from "../../_components/shared/other-language";
 import { PrintButton } from "../../_components/groups/print-button";
@@ -18,16 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const lang = sectorLocale(raw);
   return pageMetadata(raw, "organisations/brief", { title: BRIEF.title[lang], description: BRIEF.lead[lang] });
 }
-
-/** The module's size in one line, each number once (`statusFigures`), in the sector page's words. */
-const FIGURE_LABEL = {
-  situations: SECTOR_PAGE.statusSituations,
-  allOwn: SECTOR_PAGE.statusAllOwn,
-  own: SECTOR_PAGE.statusOwn,
-  lines: SECTOR_PAGE.statusLines,
-  reviewed: SECTOR_PAGE.statusReviewed,
-  recorded: SECTOR_PAGE.statusRecorded,
-} satisfies Record<StatusFigure["key"], Copy>;
 
 /**
  * «For your management»: one A4 sheet a training lead prints or saves as a
@@ -48,6 +38,7 @@ export default async function BriefPage({ params }: { params: Promise<{ locale: 
   const b = BRIEF;
   const care = b.sector;
   const scenes = care.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
+  // The module's size in one line, each number once, in the sector page's words.
   const figures = statusFigures(moduleOf(care.id, scenes, []).status)
     .map((figure) => `${figure.value} ${FIGURE_LABEL[figure.key][lang]}`)
     .join(" · ");

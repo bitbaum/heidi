@@ -346,19 +346,14 @@ function PilotFacts({ t }: { t: ReturnType<typeof getDictionary>["organisations"
 }
 
 /**
- * The mail link, with the sector in the subject when there is one.
- *
- * One component because it appears twice and the subject line is the only
- * difference — and because a second copy is how one of them ends up without
- * the subject, which is the whole point of it.
+ * The plain address, beside the form's door, for whoever would rather write
+ * a mail. Read from `site.ts`, never typed here: two hand-written copies once
+ * published two different addresses (`site.test.ts`).
  */
-function MailLink({ t, subject }: { t: ReturnType<typeof getDictionary>["organisations"]; subject?: string }) {
-  const to = CONTACT_EMAIL;
-  const href = subject ? `mailto:${to}?subject=${encodeURIComponent(`Heidi — ${subject}`)}` : `mailto:${to}`;
-
+function MailLink({ t }: { t: ReturnType<typeof getDictionary>["organisations"] }) {
   return (
     <a
-      href={href}
+      href={`mailto:${CONTACT_EMAIL}`}
       className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent"
     >
       {t.talk}

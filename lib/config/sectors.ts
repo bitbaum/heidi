@@ -30,6 +30,7 @@
  */
 
 import { SITUATIONS } from "../situations/active.ts";
+import type { StatusFigure } from "../domain/situations/module.ts";
 
 /** The care scenes, counted from the pack: the offer names the figure the product has. */
 const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
@@ -560,3 +561,13 @@ export const SECTOR_PAGE = {
   },
   others: { de: "Andere Bereiche", en: "Other sectors" },
 } satisfies Record<string, Copy>;
+
+/** The words for each of a module's figures (`statusFigures`), so the sector page and the brief say them alike. */
+export const FIGURE_LABEL = {
+  situations: SECTOR_PAGE.statusSituations,
+  allOwn: SECTOR_PAGE.statusAllOwn,
+  own: SECTOR_PAGE.statusOwn,
+  lines: SECTOR_PAGE.statusLines,
+  reviewed: SECTOR_PAGE.statusReviewed,
+  recorded: SECTOR_PAGE.statusRecorded,
+} satisfies Record<StatusFigure["key"], Copy>;
