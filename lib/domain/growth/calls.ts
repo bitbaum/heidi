@@ -103,3 +103,25 @@ export function callList<U extends Callable>(units: readonly U[], stateOf: (unit
   }
   return [...groups.callback, ...groups.retry, ...groups["after-mail"], ...groups.first, ...groups.listed].slice(0, max);
 }
+
+export type CallWeek = { calls: number; reached: number; meetings: number };
+
+/**
+ * The last seven days of calling, across every organisation's log: calls
+ * made, calls where somebody was reached, and meetings agreed on a call.
+ */
+export function callWeek(logs: Iterable<readonly { kind: string; at: string; data?: Record<string, unknown> }[]>, now: Date): CallWeek {
+  const since = now.getTime() - 7 * DAY;
+  const week: CallWeek = { calls: 0, reached: 0, meetings: 0 };
+  for (const log of logs) {
+    for (const e of log) {
+      if (e.kind !== "called") continue;
+      const at = Date.parse(e.at);
+      if (!(at > since && at <= now.getTime())) continue;
+      week.calls += 1;
+      if (e.data?.outcome !== "unreached") week.reached += 1;
+      if (e.data?.outcome === "meeting") week.meetings += 1;
+    }
+  }
+  return week;
+}

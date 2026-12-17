@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callList, callProposal, CALL_OUTCOMES, isCallOutcome } from "./calls.ts";
+import { callList, callProposal, callWeek, CALL_OUTCOMES, isCallOutcome } from "./calls.ts";
 import type { ProspectState } from "./pipeline.ts";
 import { results, stateOf, type GrowthEvent } from "./pipeline.ts";
 import { cleanProfile } from "./segments.ts";
@@ -192,4 +192,22 @@ test("callList takes the group's number first and stops at the limit", () => {
   const g: U = { key: "group", status: "working", group: { phone: "+41 11 111 11 11" }, sites: [{ phone: "+41 22 222 22 22" }] };
   assert.equal(callList([g], of, now)[0]!.phone, "+41 11 111 11 11");
   assert.equal(callList(Array.from({ length: 20 }, (_, i) => unit(`u${i}`)), of, now, 5).length, 5);
+});
+
+test("callWeek counts the last seven days of calls across every log", () => {
+  const at = (d: string) => `2026-03-${d}T10:00:00Z`;
+  const logs = [
+    [
+      { kind: "called", at: at("09"), data: { outcome: "unreached" } },
+      { kind: "called", at: at("09"), data: { outcome: "meeting" } },
+      { kind: "meeting", at: at("09") },
+    ],
+    [
+      { kind: "called", at: at("02"), data: { outcome: "interested" } }, // eight days ago: out
+      { kind: "called", at: at("05"), data: { outcome: "info" } },
+      { kind: "sent", at: at("06") },
+    ],
+  ];
+  assert.deepEqual(callWeek(logs, new Date("2026-03-10T09:00:00Z")), { calls: 3, reached: 2, meetings: 1 });
+  assert.deepEqual(callWeek([], new Date()), { calls: 0, reached: 0, meetings: 0 });
 });
