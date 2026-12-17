@@ -162,10 +162,13 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   (`lib/domain/exchange/languages.ts`): it is about people. Only the order
   and the first «I learn» follow the page's course (`learnLangsFor`).
 - Retold news articles carry no course (`api/cron/reading`).
-- A reading text must end on a word question drawn from «meaning» questions
-  asked in the bridge (`shelfOf`). Courses learnt from zero have none, so
-  every candidate waits off their shelf: 21 for `fr-ch`, 17 for `it-ch`, 16
-  for `de-ch`, 5 for `rm` (2026-12-17). The page then shows no list.
+- A reading text must end on a word question. A text no practised «meaning»
+  question can end asks one of the course's other meaning questions
+  (`Shelf.fallbackMeanings`: the same questions practice builds from its
+  glossed words, distractors of the word's own field). Shelves, 2026-12-17,
+  before → after: `fr-ch` 14 → 18 of 21, `it-ch` 4 → 11 of 17, `rm` 3 → 4 of 5,
+  the default 61 of 64 unchanged. `de-ch` stays at 0 of 16: its pack has no
+  semantic fields, so no meaning question meets the standard there yet.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
   distinct lines (`check/forms.ts`); no course but Zurich German has enough
   yet, so `/check/<sector>` answers 404 in the others.
