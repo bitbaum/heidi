@@ -1,0 +1,108 @@
+import type { Run } from "../../db/run.ts";
+import { crmFocus, positioningOf, prospectIdOf, unitFact } from "../../config/growth.ts";
+import { segmentDefaults } from "../../config/segments.ts";
+import { VOICE_DE } from "../../config/sales-voice.ts";
+import { SITE_URL } from "../../config/site.ts";
+import { market, type MarketUnit } from "../../kits/crm/market.ts";
+import type { Contact } from "../../kits/crm/model.ts";
+import type { Profile } from "../../kits/crm/segments.ts";
+import { accountsIn, contactsByAccount } from "../growth/accounts.ts";
+import { tracked } from "../growth/links.ts";
+import { stateOf, type GrowthEvent, type ProspectState } from "../growth/pipeline.ts";
+import { profilesIn } from "../growth/segments.ts";
+import { eventsBySubject } from "../growth/store.ts";
+import type { Brief } from "../growth/writer.ts";
+
+/**
+ * Heidi's side of the sales workbench (`/manage/growth/org/[key]`): one
+ * organisation with its people, its customer type and its log, and the
+ * BRIEF the writer is given (`domain/growth/writer.ts`). Nothing here asks
+ * a model; the pages and actions do, on a button.
+ */
+
+/** The workspace's customer types: Heidi's defaults with what the back office changed or added. */
+export function heidiProfiles(run: Run, lang: "de" | "en"): Promise<Profile[]> {
+  return profilesIn(run, segmentDefaults(lang));
+}
+
+export type Organisation = {
+  unit: MarketUnit;
+  segment: string;
+  profile: Profile | null;
+  people: Contact[];
+  /** Its id in the outreach log (`growth_events`, `prospect:<id>`). */
+  prospectId: string;
+  events: GrowthEvent[];
+  state: ProspectState;
+};
+
+/** Every account key a unit answers to: the group, then its sites. */
+export const keysOf = (unit: MarketUnit) => [...new Set([unit.key, ...(unit.group ? [unit.group.key] : []), ...unit.sites.map((s) => s.key)])];
+
+export async function organisation(run: Run, key: string, lang: "de" | "en"): Promise<Organisation | null> {
+  const [accounts, people, profiles, events] = await Promise.all([accountsIn(run), contactsByAccount(run), heidiProfiles(run, lang), eventsBySubject(run).catch(() => new Map<string, GrowthEvent[]>())]);
+  // A site's own key finds its group's unit too: quick add answers with the account it added.
+  const units = market(accounts, crmFocus);
+  const unit = units.find((u) => u.key === key) ?? units.find((u) => u.sites.some((s) => s.key === key));
+  if (!unit) return null;
+  const segment = (unit.sites[0] ?? unit.group)?.segment ?? "";
+  const prospectId = prospectIdOf(unit.key);
+  const log = events.get(`prospect:${prospectId}`) ?? [];
+  return {
+    unit,
+    segment,
+    profile: profiles.find((p) => p.id === segment) ?? null,
+    people: keysOf(unit).flatMap((k) => people.get(k) ?? []),
+    prospectId,
+    events: log,
+    state: stateOf(log),
+  };
+}
+
+/** The person to write to or ask for: one with an address first, then one whose role the type names first. */
+export function bestContact(people: readonly Contact[], roles: readonly string[] = []): Contact | null {
+  const rank = (c: Contact) => {
+    const role = c.role.toLowerCase();
+    const at = roles.findIndex((r) => role.includes(r.toLowerCase()));
+    return (c.email ? 0 : 100) + (c.name ? 0 : 50) + (at < 0 ? roles.length : at) + (c.state === "bounced" || c.state === "opted-out" ? 1000 : 0);
+  };
+  return [...people].sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}
+
+/** What may be said about them: the list's own sentence, then what was learned, each with where it was read. */
+export function factsOf(unit: MarketUnit): Brief["facts"] {
+  const list = (unit.sites[0] ?? unit.group)?.provenance[0];
+  const learned = [...(unit.group ? [unit.group] : []), ...unit.sites].flatMap((a) => a.facts ?? []);
+  const seen = new Set<string>();
+  return [
+    { text: unitFact(unit), ...(list ? { source: list.url ?? list.source } : {}) },
+    ...learned.filter((f) => !seen.has(f.text) && seen.add(f.text)).map((f) => ({ text: f.text, source: f.url ?? f.source })),
+  ].slice(0, 12);
+}
+
+/**
+ * The writer's brief for one organisation. The type's words come from the
+ * workspace (a type added in the back office has its own); a field it left
+ * empty falls back to the product's positioning for the segment.
+ */
+export function briefOf(org: Organisation, sender: string, person: Contact | null = bestContact(org.people, org.profile?.roles)): Brief {
+  const p = org.profile;
+  const fallback = positioningOf(org.segment);
+  const proof = p?.proof || fallback.proof || `${SITE_URL}/de/organisations`;
+  return {
+    organisation: org.unit.name,
+    ...(person && (person.name || person.role) ? { person: { ...(person.name ? { name: person.name } : {}), ...(person.role ? { role: person.role } : {}) } } : {}),
+    facts: factsOf(org.unit),
+    profile: {
+      audience: p?.audience || fallback.audience,
+      pain: p?.pain || fallback.pain,
+      promise: p?.promise || fallback.promise,
+      offer: p?.offer || fallback.offer,
+      avoid: p?.avoid?.length ? p.avoid : fallback.avoid,
+      roles: p?.roles ?? [],
+    },
+    sender,
+    voice: VOICE_DE,
+    link: tracked(proof, { source: "mail", medium: "email", campaign: `outreach-${org.segment || "other"}`, content: `${org.prospectId}-0` }),
+  };
+}

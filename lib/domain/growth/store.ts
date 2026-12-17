@@ -10,7 +10,7 @@ import type { GrowthEvent } from "./pipeline.ts";
  * known kinds, and the data is a small flat object of strings and numbers.
  */
 
-const KINDS: ReadonlySet<GrowthEvent["kind"]> = new Set(["address", "sent", "replied", "meeting", "pilot", "customer", "snoozed", "closed", "reopened", "posted"]);
+const KINDS: ReadonlySet<GrowthEvent["kind"]> = new Set(["address", "sent", "called", "replied", "meeting", "pilot", "customer", "snoozed", "closed", "reopened", "posted"]);
 const SUBJECT = /^(prospect|post):[a-z0-9:._-]{1,120}$/;
 const MAX_VALUE = 6000;
 

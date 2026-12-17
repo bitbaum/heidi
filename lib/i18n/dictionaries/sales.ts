@@ -1,0 +1,463 @@
+import type { CallOutcome } from "../../domain/growth/calls.ts";
+
+/**
+ * The sales workbench's words (`/manage/growth/market`, `?segment=`,
+ * `/manage/growth/org/[key]`): the market by customer type, one type in
+ * numbers, and one organisation with its people, its call and its mail.
+ * German and English, like the rest of the back office; `{n}` and the like
+ * are filled in by the screen. Every button that asks a model says what it
+ * costs (nothing: free models only) and what is checked.
+ */
+export type SalesWords = {
+  market: {
+    title: string;
+    lead: string;
+    types: string;
+    noFigure: string;
+    inList: string;
+    noList: string;
+    getList: string;
+    working: string;
+    reach: string;
+    open: string;
+    total: string;
+    areas: Record<string, string>;
+    back: string;
+  };
+  type: {
+    back: string;
+    figures: string;
+    figuresLead: string;
+    noFigures: string;
+    note: string;
+    yourList: string;
+    organisations: string;
+    sites: string;
+    reach: string;
+    reachOf: Record<"phone" | "website" | "email" | "person", string>;
+    half: string;
+    halfLead: string;
+    largest: string;
+    regions: Record<"district" | "town", string>;
+    sizes: string;
+    noSize: string;
+    lists: string;
+    listsLead: string;
+    terms: string;
+    words: string;
+    wordsLead: string;
+    fields: Record<"audience" | "roles" | "pain" | "promise" | "offer" | "avoid" | "proof", string>;
+    edit: string;
+    save: string;
+    saved: string;
+    list: string;
+    emptyList: string;
+    status: Record<"listed" | "working" | "parked", string>;
+  };
+  add: {
+    title: string;
+    lead: string;
+    name: string;
+    about: string;
+    aboutHint: string;
+    draft: string;
+    drafting: string;
+    cost: string;
+    check: string;
+    save: string;
+    saved: string;
+    errors: Record<"name" | "failed" | "denied" | "exists", string>;
+  };
+  org: {
+    back: string;
+    site: string;
+    sites: string;
+    contact: string;
+    call: string;
+    website: string;
+    noWebsite: string;
+    find: string;
+    finding: string;
+    findCost: string;
+    found: string;
+    onPage: string;
+    byHand: string;
+    saveWebsite: string;
+    websiteErrors: Record<"no-search" | "not-found" | "failed" | "denied", string>;
+    people: string;
+    noPeople: string;
+    findPeople: string;
+    findingPeople: string;
+    peopleCost: string;
+    proposals: string;
+    noProposals: string;
+    take: string;
+    taken: string;
+    general: string;
+    peopleErrors: Record<"no-website" | "unreachable" | "failed" | "denied", string>;
+    addByHand: string;
+    phoneTitle: string;
+    script: string;
+    writing: string;
+    scriptCost: string;
+    plain: string;
+    parts: Record<"opening" | "askFor" | "questions" | "objections" | "close" | "voicemail", string>;
+    they: string;
+    you: string;
+    log: string;
+    outcome: string;
+    outcomes: Record<CallOutcome, string>;
+    note: string;
+    until: string;
+    newPerson: string;
+    person: Record<"name" | "role" | "email" | "phone", string>;
+    logSave: string;
+    logged: string;
+    logErrors: Record<"outcome" | "failed" | "denied", string>;
+    mailTitle: string;
+    write: string;
+    mailCost: string;
+    template: string;
+    to: string;
+    subject: string;
+    body: string;
+    send: string;
+    sending: string;
+    sent: string;
+    sendFailed: string;
+    mailErrors: Record<"failed" | "denied", string>;
+    nextMail: string;
+    facts: string;
+    factsLead: string;
+    fromList: string;
+    addFact: string;
+    fact: string;
+    factSource: string;
+    factSave: string;
+    history: string;
+    noHistory: string;
+    kinds: Record<string, string>;
+    status: string;
+    work: string;
+    park: string;
+    relist: string;
+    next: Record<"website" | "people" | "reach", string>;
+    notFound: string;
+  };
+};
+
+const de: SalesWords = {
+  market: {
+    title: "Markt",
+    lead: "Wer deine Kunden sein können, in belegten Zahlen und in deinen eigenen Listen. Wähle eine Kundengruppe, um sie zu sehen und daran zu arbeiten.",
+    types: "Kundengruppen",
+    noFigure: "Noch keine belegte Zahl",
+    inList: "In deiner Liste",
+    noList: "Noch keine Liste",
+    getList: "Liste holen",
+    working: "{n} in Arbeit",
+    reach: "{p} mit Telefon",
+    open: "Ansehen",
+    total: "Alle Listen zusammen",
+    areas: { ZH: "Kanton Zürich", CH: "Schweiz" },
+    back: "Wachstum",
+  },
+  type: {
+    back: "Alle Kundengruppen",
+    figures: "Der Markt in Zahlen",
+    figuresLead: "Jede Zahl mit ihrer Quelle. Kanton und Bund zählen nicht immer gleich; wo sie abweichen, steht es dabei.",
+    noFigures: "Für diese Gruppe sind noch keine belegten Zahlen hinterlegt.",
+    note: "Hinweis",
+    yourList: "Deine Liste",
+    organisations: "Organisationen",
+    sites: "Standorte",
+    reach: "Erreichbar",
+    reachOf: { phone: "mit Telefon", website: "mit Website", email: "mit E-Mail", person: "mit Person" },
+    half: "{n} von {of} Organisationen halten die Hälfte der {total} {unit}.",
+    halfLead: "Wer mit ihnen spricht, erreicht den halben Markt.",
+    largest: "Die grössten",
+    regions: { district: "Nach Bezirk", town: "Nach Ort" },
+    sizes: "Nach Grösse",
+    noSize: "Die Liste nennt keine Grösse.",
+    lists: "Woher die Listen kommen",
+    listsLead: "Du lädst eine Liste herunter und importierst sie unten. Nichts wird automatisch geholt.",
+    terms: "Bedingungen",
+    words: "Was wir ihnen sagen",
+    wordsLead: "Daraus schreibt die KI Mails und Gesprächsleitfäden. Was hier nicht steht, behauptet sie nicht.",
+    fields: { audience: "Wer liest", roles: "Nach wem fragen (eine Funktion pro Zeile)", pain: "Ihr Problem", promise: "Was wir heute tun", offer: "Das Angebot", avoid: "Was wir nie schreiben (eine Regel pro Zeile)", proof: "Link in der ersten Mail" },
+    edit: "Bearbeiten",
+    save: "Speichern",
+    saved: "Gespeichert.",
+    list: "Organisationen",
+    emptyList: "Noch keine Organisation in dieser Gruppe. Importiere eine Liste oder füge oben einen Namen hinzu.",
+    status: { listed: "Auf der Liste", working: "In Arbeit", parked: "Später" },
+  },
+  add: {
+    title: "Neue Kundengruppe",
+    lead: "Ein Name und zwei Sätze, wer sie sind. Die KI schlägt vor, wen du fragst, ihr Problem, was wir tun und was wir nie schreiben; du prüfst und speicherst.",
+    name: "Name",
+    about: "Wer sie sind und warum Heidi passt",
+    aboutHint: "Zum Beispiel: «Hotels in Zürich mit Mitarbeitenden aus dem Ausland, die mit Gästen Mundart hören.»",
+    draft: "Entwurf schreiben",
+    drafting: "Schreibt …",
+    cost: "Ein kostenloses Modell, höchstens 3 Versuche. Kunden, Zahlen, Preise oder Garantien werden verworfen. Gespeichert wird erst, wenn du speicherst.",
+    check: "Prüfe jede Zeile. Was hier steht, schreibt die KI später in Mails.",
+    save: "Gruppe speichern",
+    saved: "Gespeichert. Die Gruppe steht jetzt in der Liste.",
+    errors: { name: "Gib der Gruppe einen Namen.", failed: "Das ging nicht. Versuche es in einer Minute wieder.", denied: "Nur Admins können Gruppen anlegen.", exists: "Eine Gruppe mit diesem Namen gibt es schon." },
+  },
+  org: {
+    back: "Zurück zu {type}",
+    site: "1 Standort",
+    sites: "{n} Standorte",
+    contact: "Kontakt",
+    call: "Anrufen",
+    website: "Website",
+    noWebsite: "Keine Website bekannt.",
+    find: "Website finden",
+    finding: "Sucht …",
+    findCost: "Kostenlos: ein freies Modell sucht im Web. Gespeichert wird nur eine Seite, auf der die Telefonnummer oder die Adresse aus der Liste steht.",
+    found: "Gefunden und gespeichert",
+    onPage: "Auf der Seite steht",
+    byHand: "Oder von Hand eintragen",
+    saveWebsite: "Speichern",
+    websiteErrors: {
+      "no-search": "Die Websuche ist nicht eingerichtet (es fehlt ein Groq-Schlüssel). Trage die Website von Hand ein.",
+      "not-found": "Keine Seite gefunden, auf der die Nummer oder Adresse aus der Liste steht. Trage die Website von Hand ein.",
+      failed: "Die Suche ist gerade ausgelastet. Versuche es in einer Minute wieder.",
+      denied: "Nur Admins können suchen.",
+    },
+    people: "Personen",
+    noPeople: "Noch niemand. Lass die Website lesen, oder füge die Person von Hand hinzu.",
+    findPeople: "Personen auf der Website finden",
+    findingPeople: "Liest die Website …",
+    peopleCost: "Kostenlos: liest die Startseite und bis zu vier Seiten wie Team oder Kontakt. Übernommen wird nur, was wörtlich auf der Seite steht. Gespeichert wird erst mit «Hinzufügen».",
+    proposals: "Auf der Website genannt",
+    noProposals: "Die Website nennt niemanden mit Namen und Funktion.",
+    take: "Hinzufügen",
+    taken: "Hinzugefügt",
+    general: "Allgemeine Adressen",
+    peopleErrors: {
+      "no-website": "Zuerst braucht es die Website.",
+      unreachable: "Die Website antwortet nicht.",
+      failed: "Das Modell ist gerade ausgelastet. Versuche es in einer Minute wieder.",
+      denied: "Nur Admins können das.",
+    },
+    addByHand: "Person von Hand hinzufügen",
+    phoneTitle: "Anruf",
+    script: "Gesprächsleitfaden schreiben",
+    writing: "Schreibt …",
+    scriptCost: "Kostenlos: ein freies Modell schreibt aus dem, was wir über sie wissen. Jede Zahl muss in den Fakten stehen.",
+    plain: "Das Modell lieferte nichts, das die Prüfung bestand. Das ist der Standard-Leitfaden.",
+    parts: { opening: "Einstieg", askFor: "Fragen nach", questions: "Fragen", objections: "Einwände", close: "Abschluss", voicemail: "Auf die Combox" },
+    they: "Sie",
+    you: "Du",
+    log: "Anruf festhalten",
+    outcome: "Wie ging es aus?",
+    outcomes: {
+      meeting: "Termin abgemacht",
+      interested: "Interessiert",
+      info: "Will zuerst eine Mail",
+      later: "Später wieder",
+      referral: "Andere Person zuständig",
+      no: "Kein Interesse",
+      unreached: "Niemanden erreicht",
+    },
+    note: "Notiz",
+    until: "Wieder melden am",
+    newPerson: "Neue Person aus dem Gespräch",
+    person: { name: "Name", role: "Funktion", email: "E-Mail", phone: "Telefon" },
+    logSave: "Festhalten",
+    logged: "Festgehalten.",
+    logErrors: { outcome: "Wähle, wie es ausging.", failed: "Das ging nicht. Nichts wurde gespeichert.", denied: "Nur Admins können das." },
+    mailTitle: "Erste Mail",
+    write: "Erste Mail schreiben",
+    mailCost: "Kostenlos: ein freies Modell schreibt den Mittelteil; Anrede, Link und Gruss setzen wir. Jede Zahl muss in den Fakten stehen; Kunden, Preise oder Garantien werden nie behauptet.",
+    template: "Das Modell lieferte nichts, das die Prüfung bestand. Das ist die Vorlage.",
+    to: "An",
+    subject: "Betreff",
+    body: "Text",
+    send: "Senden",
+    sending: "Sendet …",
+    sent: "Gesendet an {to}.",
+    sendFailed: "Nicht gesendet. Prüfe die Adresse; der Mailversand ist vielleicht nicht eingerichtet oder das Tageslimit erreicht.",
+    mailErrors: { failed: "Das ging nicht. Versuche es in einer Minute wieder.", denied: "Nur Admins können das." },
+    nextMail: "Die erste Mail ist gesendet. Die nächste steht unter «Wachstum».",
+    facts: "Was wir wissen",
+    factsLead: "Was eine Mail über sie sagen darf, je mit Quelle. Ohne Quelle kein Fakt.",
+    fromList: "Aus der Liste",
+    addFact: "Fakt hinzufügen",
+    fact: "Was du gelesen hast",
+    factSource: "Link zur Quelle",
+    factSave: "Hinzufügen",
+    history: "Verlauf",
+    noHistory: "Noch nichts.",
+    kinds: { sent: "Mail gesendet", called: "Anruf", replied: "Antwort", meeting: "Termin", pilot: "Pilot", customer: "Kunde", snoozed: "Später", closed: "Abgeschlossen", reopened: "Wieder geöffnet", address: "Adresse" },
+    status: "Status",
+    work: "Daran arbeiten",
+    park: "Später",
+    relist: "Zurück auf die Liste",
+    next: { website: "Als Nächstes: die Website finden.", people: "Als Nächstes: wer entscheidet.", reach: "Als Nächstes: anrufen oder schreiben." },
+    notFound: "Diese Organisation gibt es nicht (mehr) im Markt.",
+  },
+};
+
+const en: SalesWords = {
+  market: {
+    title: "Market",
+    lead: "Who your customers can be, in sourced figures and in your own lists. Choose a customer type to see it and work on it.",
+    types: "Customer types",
+    noFigure: "No sourced figure yet",
+    inList: "In your list",
+    noList: "No list yet",
+    getList: "Get the list",
+    working: "{n} in progress",
+    reach: "{p} with a phone",
+    open: "Open",
+    total: "All lists together",
+    areas: { ZH: "Canton of Zurich", CH: "Switzerland" },
+    back: "Growth",
+  },
+  type: {
+    back: "All customer types",
+    figures: "The market in figures",
+    figuresLead: "Each figure with its source. Canton and federation do not always count alike; where they differ, it says so.",
+    noFigures: "No sourced figures for this type yet.",
+    note: "Note",
+    yourList: "Your list",
+    organisations: "Organisations",
+    sites: "Sites",
+    reach: "Reachable",
+    reachOf: { phone: "with a phone", website: "with a website", email: "with an email", person: "with a person" },
+    half: "{n} of {of} organisations hold half of the {total} {unit}.",
+    halfLead: "Talk to them and you reach half the market.",
+    largest: "The largest",
+    regions: { district: "By district", town: "By town" },
+    sizes: "By size",
+    noSize: "The list gives no size.",
+    lists: "Where the lists come from",
+    listsLead: "You download a list and import it below. Nothing is fetched automatically.",
+    terms: "Terms",
+    words: "What we tell them",
+    wordsLead: "The AI writes mails and call scripts from this. What is not here, it does not claim.",
+    fields: { audience: "Who reads", roles: "Whom to ask for (one role per line)", pain: "Their problem", promise: "What we do today", offer: "The offer", avoid: "What we never write (one rule per line)", proof: "Link in the first mail" },
+    edit: "Edit",
+    save: "Save",
+    saved: "Saved.",
+    list: "Organisations",
+    emptyList: "No organisation of this type yet. Import a list or add a name above.",
+    status: { listed: "Listed", working: "In progress", parked: "Later" },
+  },
+  add: {
+    title: "New customer type",
+    lead: "A name and two sentences on who they are. The AI proposes whom to ask for, their problem, what we do and what we never write; you check and save.",
+    name: "Name",
+    about: "Who they are and why Heidi fits",
+    aboutHint: "For example: “Hotels in Zurich with staff from abroad who hear dialect from guests.”",
+    draft: "Write a draft",
+    drafting: "Writing …",
+    cost: "A free model, at most 3 tries. Customers, figures, prices or guarantees are thrown out. Nothing is saved until you save.",
+    check: "Check every line. What stands here, the AI later writes in mails.",
+    save: "Save type",
+    saved: "Saved. The type is now in the list.",
+    errors: { name: "Give the type a name.", failed: "That did not work. Try again in a minute.", denied: "Only admins can add types.", exists: "A type with this name already exists." },
+  },
+  org: {
+    back: "Back to {type}",
+    site: "1 site",
+    sites: "{n} sites",
+    contact: "Contact",
+    call: "Call",
+    website: "Website",
+    noWebsite: "No website known.",
+    find: "Find the website",
+    finding: "Searching …",
+    findCost: "Free: a free model searches the web. Only a page that shows the phone number or the address from the list is saved.",
+    found: "Found and saved",
+    onPage: "The page says",
+    byHand: "Or enter it by hand",
+    saveWebsite: "Save",
+    websiteErrors: {
+      "no-search": "Web search is not set up (no Groq key). Enter the website by hand.",
+      "not-found": "No page found that shows the number or address from the list. Enter the website by hand.",
+      failed: "Search is busy right now. Try again in a minute.",
+      denied: "Only admins can search.",
+    },
+    people: "People",
+    noPeople: "Nobody yet. Let the website be read, or add the person by hand.",
+    findPeople: "Find people on the website",
+    findingPeople: "Reading the website …",
+    peopleCost: "Free: reads the home page and up to four pages such as team or contact. Only what stands word for word on the page is kept. Nothing is saved until you press “Add”.",
+    proposals: "Named on the website",
+    noProposals: "The website names nobody with a name and a role.",
+    take: "Add",
+    taken: "Added",
+    general: "General addresses",
+    peopleErrors: {
+      "no-website": "The website is needed first.",
+      unreachable: "The website does not answer.",
+      failed: "The model is busy right now. Try again in a minute.",
+      denied: "Only admins can do this.",
+    },
+    addByHand: "Add a person by hand",
+    phoneTitle: "Call",
+    script: "Write a call script",
+    writing: "Writing …",
+    scriptCost: "Free: a free model writes from what we know about them. Every number must be in the facts.",
+    plain: "The model gave nothing that passed the checks. This is the standard script.",
+    parts: { opening: "Opening", askFor: "Ask for", questions: "Questions", objections: "Objections", close: "Close", voicemail: "Voicemail" },
+    they: "They",
+    you: "You",
+    log: "Log the call",
+    outcome: "How did it go?",
+    outcomes: {
+      meeting: "Meeting agreed",
+      interested: "Interested",
+      info: "Wants a mail first",
+      later: "Later",
+      referral: "Someone else decides",
+      no: "Not interested",
+      unreached: "Nobody reached",
+    },
+    note: "Note",
+    until: "Follow up on",
+    newPerson: "New person from the call",
+    person: { name: "Name", role: "Role", email: "Email", phone: "Phone" },
+    logSave: "Log",
+    logged: "Logged.",
+    logErrors: { outcome: "Choose how it went.", failed: "That did not work. Nothing was saved.", denied: "Only admins can do this." },
+    mailTitle: "First mail",
+    write: "Write the first mail",
+    mailCost: "Free: a free model writes the middle; greeting, link and sign-off are ours. Every number must be in the facts; customers, prices or guarantees are never claimed.",
+    template: "The model gave nothing that passed the checks. This is the template.",
+    to: "To",
+    subject: "Subject",
+    body: "Text",
+    send: "Send",
+    sending: "Sending …",
+    sent: "Sent to {to}.",
+    sendFailed: "Not sent. Check the address; mail may not be set up or today's limit is reached.",
+    mailErrors: { failed: "That did not work. Try again in a minute.", denied: "Only admins can do this." },
+    nextMail: "The first mail is sent. The next one is under “Growth”.",
+    facts: "What we know",
+    factsLead: "What a mail may say about them, each with its source. No source, no fact.",
+    fromList: "From the list",
+    addFact: "Add a fact",
+    fact: "What you read",
+    factSource: "Link to the source",
+    factSave: "Add",
+    history: "History",
+    noHistory: "Nothing yet.",
+    kinds: { sent: "Mail sent", called: "Call", replied: "Reply", meeting: "Meeting", pilot: "Pilot", customer: "Customer", snoozed: "Later", closed: "Closed", reopened: "Reopened", address: "Address" },
+    status: "Status",
+    work: "Work on this",
+    park: "Later",
+    relist: "Back to the list",
+    next: { website: "Next: find the website.", people: "Next: who decides.", reach: "Next: call or write." },
+    notFound: "This organisation is not (or no longer) in the market.",
+  },
+};
+
+export const SALES_WORDS = { de, en } as const;
+
+export const salesWords = (lang: "de" | "en") => SALES_WORDS[lang];

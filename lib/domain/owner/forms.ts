@@ -1,6 +1,7 @@
 import { complete as kitComplete } from "@bitbaum/ai-kit";
 import { fill, MAX_TEXT, type Ask, type Field, type Filled } from "../../kits/forms/fill.ts";
 import { COST_PRESETS } from "../../kits/metrics/costs.ts";
+import { CALL_MEANS, CALL_OUTCOMES } from "../growth/calls.ts";
 import { OUTCOME_MEANS, OUTCOMES } from "../growth/replies.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 
@@ -112,6 +113,15 @@ export const FORMS = {
     { name: "until", kind: "date", about: "the day they ask to be contacted again, or the day they are back, only if the reply names it" },
     { name: "person", kind: "text", verbatim: true, about: "the full name of another person they point to as responsible, if they name one" },
     { name: "personEmail", kind: "text", verbatim: true, about: "that other person's email address, if given" },
+  ],
+  /** The owner's notes on a phone call (`growth/calls.ts`): what came of it, and anyone named. */
+  call: [
+    { name: "outcome", kind: "choice", about: "what came of the call, as a whole", choices: CALL_OUTCOMES.map((o) => ({ value: o, means: CALL_MEANS[o] })) },
+    { name: "until", kind: "date", about: "the day to call or write again, only if the notes name one" },
+    { name: "name", kind: "text", verbatim: true, about: "the full name of the person spoken to, or of the person they named as responsible" },
+    { name: "role", kind: "text", about: "that person's job or role, as the notes say it" },
+    { name: "email", kind: "text", verbatim: true, about: "an email address the notes give" },
+    { name: "phone", kind: "text", verbatim: true, about: "a direct phone number the notes give" },
   ],
 } satisfies Record<string, Field[]>;
 

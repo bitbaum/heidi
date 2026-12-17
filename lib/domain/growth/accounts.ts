@@ -1,6 +1,6 @@
 import type { Run } from "../../db/run.ts";
 import type { ImportPlan } from "../../kits/crm/importing.ts";
-import type { Account, AccountStatus, Contact, ContactState, Provenance } from "../../kits/crm/model.ts";
+import type { Account, AccountStatus, Contact, ContactState, Fact, Provenance } from "../../kits/crm/model.ts";
 
 /**
  * Where the CRM's accounts and contacts are kept (`crm_accounts`,
@@ -33,6 +33,7 @@ function toAccount(r: Row): Account {
     ...(r.size_value != null && r.size_unit ? { size: { value: Number(r.size_value), unit: String(r.size_unit) } } : {}),
     tags: json(r.tags, []),
     provenance: json(r.provenance, []),
+    ...(json<Fact[]>(r.facts, []).length ? { facts: json<Fact[]>(r.facts, []) } : {}),
     status: STATUSES.includes(r.status as AccountStatus) ? (r.status as AccountStatus) : "listed",
   };
 }
@@ -81,6 +82,32 @@ export async function applyPlan(run: Run, plan: Pick<ImportPlan, "accounts" | "c
     );
   }
   for (const c of plan.contacts) await addContact(run, c, space);
+}
+
+/**
+ * What was learned about an account (a website found and checked, an
+ * address read on its pages, its own words): fields only fill where they are
+ * empty, never overwrite what a list or a person put there; the source is
+ * kept beside it, and facts are added once.
+ */
+export async function learn(
+  run: Run,
+  key: string,
+  found: { website?: string; email?: string; phone?: string },
+  provenance: Provenance,
+  facts: readonly Fact[] = [],
+  space = SPACE,
+): Promise<boolean> {
+  const rows = await run(
+    `update crm_accounts set
+       website = coalesce(website, $3), email = coalesce(email, $4), phone = coalesce(phone, $5),
+       provenance = (select coalesce(jsonb_agg(distinct p), '[]') from jsonb_array_elements(provenance || $6::jsonb) p),
+       facts = facts || (select coalesce(jsonb_agg(f), '[]') from jsonb_array_elements($7::jsonb) f where not facts @> jsonb_build_array(jsonb_build_object('text', f->'text'))),
+       updated_at = now()
+     where space = $1 and key = $2 returning key`,
+    [space, key, found.website ?? null, found.email ?? null, found.phone ?? null, JSON.stringify([provenance]), JSON.stringify(facts)],
+  );
+  return rows.length > 0;
 }
 
 export async function setStatus(run: Run, key: string, status: AccountStatus, space = SPACE): Promise<boolean> {

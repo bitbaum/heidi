@@ -86,6 +86,7 @@ export type GrowthEvent = {
   kind:
     | "address" // the owner gave a mail address (`data.email`, `data.name`)
     | "sent" // a touch went out (`data.step`, `data.body`, `data.via`: "here" | "elsewhere")
+    | "called" // a phone call (`data.outcome`, `data.note`): reaches them, but is not a mail touch
     | "replied"
     | "meeting"
     | "pilot"
@@ -106,6 +107,8 @@ export type ProspectState = {
   name?: string;
   /** Touches that went out, oldest first. */
   touches: { step: number; at: string }[];
+  /** Calls, oldest first, with what came of each. */
+  calls: { at: string; outcome?: string }[];
   snoozedUntil?: string;
   closedReason?: string;
 };
@@ -114,7 +117,7 @@ const RANK: Record<Stage, number> = { new: 0, contacted: 1, replied: 2, meeting:
 
 /** Where a prospect stands, from its events in the order they happened. */
 export function stateOf(events: readonly GrowthEvent[]): ProspectState {
-  const state: ProspectState = { stage: "new", furthest: "new", touches: [] };
+  const state: ProspectState = { stage: "new", furthest: "new", touches: [], calls: [] };
   // A stage only moves forward, except through `closed` and `reopened`: a
   // late "sent" after a reply does not undo the reply.
   const advance = (to: Stage) => {
@@ -132,6 +135,10 @@ export function stateOf(events: readonly GrowthEvent[]): ProspectState {
         state.touches.push({ step: Number(event.data?.step ?? state.touches.length), at: event.at });
         advance("contacted");
         break;
+      case "called":
+        state.calls.push({ at: event.at, ...(typeof event.data?.outcome === "string" ? { outcome: event.data.outcome } : {}) });
+        advance("contacted");
+        break;
       case "replied":
       case "meeting":
       case "pilot":
@@ -146,7 +153,7 @@ export function stateOf(events: readonly GrowthEvent[]): ProspectState {
         state.closedReason = typeof event.data?.reason === "string" ? event.data.reason : undefined;
         break;
       case "reopened":
-        state.stage = state.touches.length > 0 ? "contacted" : "new";
+        state.stage = state.touches.length > 0 || state.calls.length > 0 ? "contacted" : "new";
         state.closedReason = undefined;
         break;
       case "posted":
@@ -211,7 +218,7 @@ export function results(states: readonly ProspectState[]): Results {
   const reached = (stage: Stage) => states.filter((s) => RANK[s.furthest] >= RANK[stage]).length;
   return {
     prospects: states.length,
-    contacted: states.filter((s) => s.touches.length > 0).length,
+    contacted: states.filter((s) => s.touches.length > 0 || s.calls.length > 0).length,
     replied: reached("replied"),
     meetings: reached("meeting"),
     pilots: reached("pilot"),
