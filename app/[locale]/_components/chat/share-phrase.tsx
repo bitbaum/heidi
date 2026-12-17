@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { useDisplay } from "../course/use-display";
 import { ModalSheet } from "../shared/modal-sheet";
 import { shareTarget } from "./share-target";
+import { CTA_SMALL } from "../shared/cta";
 
 /**
  * Share, on a PHRASE or an EXPLANATION answer only (PRD SH02,
@@ -42,6 +43,9 @@ export function SharePhrase({
   const [link, setLink] = useState("");
   const verdict = shareable(answer, asked);
   if (!verdict.ok) return null;
+  // A page is published only from an answer the server sealed (`share/seal.ts`);
+  // one from before the seal, or another course's, is shared as text instead.
+  const publishing = pages && Boolean(answer.share);
 
   /** The share sheet where there is one, else the clipboard. */
   async function hand(url: string, text: string): Promise<void> {
@@ -83,7 +87,7 @@ export function SharePhrase({
       type="button"
       data-share-phrase
       onClick={() => {
-        if (pages) {
+        if (publishing) {
           setState("idle");
           setOpen(true);
         } else {
@@ -92,7 +96,7 @@ export function SharePhrase({
       }}
       className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
     >
-      {!pages && state === "copied" ? t.copied : t.button}
+      {!publishing && state === "copied" ? t.copied : t.button}
     </button>
   );
 
@@ -110,7 +114,7 @@ export function SharePhrase({
                 {verdict.phrase}
               </p>
               <p className="m-0 mt-2 wrap-anywhere text-base leading-relaxed text-fg-primary">{verdict.meaning}</p>
-              <span aria-hidden="true" className="mt-3 inline-flex min-h-11 items-center rounded-control bg-action px-4 text-sm font-medium text-on-action">
+              <span aria-hidden="true" className={`mt-3 ${CTA_SMALL}`}>
                 {t.ask}
               </span>
             </div>
@@ -130,7 +134,7 @@ export function SharePhrase({
                   data-share-publish
                   disabled={state === "busy" || state === "refused"}
                   onClick={() => void publish()}
-                  className="inline-flex min-h-11 items-center rounded-control bg-action px-4 text-sm font-medium text-on-action disabled:opacity-60"
+                  className={CTA_SMALL}
                 >
                   {t.publish}
                 </button>
