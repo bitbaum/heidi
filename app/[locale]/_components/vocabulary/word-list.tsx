@@ -21,6 +21,7 @@ import { useDismiss } from "../shared/use-dismiss";
 import type { VocabRow } from "./vocabulary-browser";
 import { ForBridgeReaders, Meaning } from "../shared/meaning";
 import { PICKED } from "../shared/picked";
+import { articleBefore } from "@/lib/variety/elision";
 
 /** Scene links shown before "+ n more": enough to picture it, not a wall. */
 const SCENES_SHOWN = 3;
@@ -103,7 +104,7 @@ export function WordRow({
           <span lang={display.tag} dir={display.dir} className="font-heading text-base font-semibold leading-snug tracking-display text-dialect">
             {/* The article is part of the noun, as `der` is in a German
                 dictionary; muted, because the noun is still the entry. */}
-            {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+            {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
             <Highlight text={row.target} ranges={match?.target ?? []} markClassName={MATCH_MARK} />
           </span>
           <span lang={display.bridgeTag} className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">

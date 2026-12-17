@@ -9,6 +9,7 @@ import { Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, SECONDARY } from "./actions";
 import { Meaning } from "../shared/meaning";
+import { articleBefore } from "@/lib/variety/elision";
 
 /**
  * A card, turned over.
@@ -105,7 +106,7 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
               lang={frontIsDialect ? display.bridgeTag : display.tag}
               className="wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect sm:text-3xl"
             >
-              {card.article && !frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
+              {card.article && !frontIsDialect && <span className="text-fg-secondary">{articleBefore(card.article)}</span>}
               {frontIsDialect ? <Meaning text={card.answer} /> : card.answer}
             </p>
             {/* The front stays visible on the back. Turning a card over and
@@ -115,7 +116,7 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
               lang={frontIsDialect ? display.tag : display.bridgeTag}
               className="wrap-anywhere text-base leading-relaxed text-fg-muted"
             >
-              {card.article && frontIsDialect && <span>{card.article} </span>}
+              {card.article && frontIsDialect && <span>{articleBefore(card.article)}</span>}
               {frontIsDialect ? card.prompt : <Meaning text={card.prompt} />}
             </p>
           </>
@@ -124,7 +125,7 @@ export function CardView({ item, onRecall }: ExerciseViewProps) {
             lang={frontIsDialect ? display.tag : display.bridgeTag}
             className="wrap-anywhere font-heading text-3xl font-semibold leading-snug tracking-display text-fg-primary sm:text-4xl"
           >
-            {card.article && frontIsDialect && <span className="text-fg-secondary">{card.article} </span>}
+            {card.article && frontIsDialect && <span className="text-fg-secondary">{articleBefore(card.article)}</span>}
             {frontIsDialect ? card.prompt : <Meaning text={card.prompt} />}
           </p>
         )}

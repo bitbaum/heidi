@@ -21,6 +21,7 @@ import { WordRecord } from "../../_components/vocabulary/word-record";
 import { CountView } from "../../_components/shared/count-view";
 import { ForBridgeReaders } from "../../_components/shared/meaning";
 import { vocabRows } from "../rows";
+import { articleBefore } from "@/lib/variety/elision";
 
 /**
  * One word, as a page of its own.
@@ -87,7 +88,7 @@ export default async function WordPage({ params }: { params: Promise<{ locale: s
           </Link>
         </p>
         <h1 lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-heading text-display font-semibold leading-tight tracking-display text-dialect">
-          {row.article && <span className="font-normal text-fg-muted">{row.article} </span>}
+          {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
           {row.target}
         </h1>
         <p className="mt-3 text-xl leading-snug text-fg-primary">

@@ -12,6 +12,7 @@ import { FORM_JUDGEMENT_MAX_WER } from "@bitbaum/speechkit";
 import { verdicts, type MeasureId, type Verdict } from "../speech/capability.ts";
 import { spokenVarieties } from "../domain/speaking/varieties.ts";
 import type { SpokenVarietyId } from "../domain/speaking/varieties.ts";
+import { withItsArticle } from "./elision.ts";
 
 /**
  * The pack, minus everything written in English for developers.
@@ -487,7 +488,7 @@ export function withArticle(target: string, display: DisplayVariety): string {
     ARTICLES.set(display, articles);
   }
   const article = articles.get(target.trim());
-  return article ? `${article} ${target.trim()}` : target;
+  return article ? withItsArticle(article, target.trim()) : target;
 }
 
 /**
