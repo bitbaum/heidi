@@ -4,6 +4,7 @@ import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { SWISS_ITALIAN } from "./it-ch.ts";
 import { IT_CH_FIELDS } from "./zero-interest-fields.ts";
+import { IT_CH_DEBATES } from "./it-ch-debates.ts";
 import { IT_CH_SITUATIONS } from "../../situations/packs/it-ch.ts";
 
 /**
@@ -221,4 +222,5 @@ export const SWISS_ITALIAN_CONTENT: PackContent = {
   tag: SWISS_ITALIAN.tag,
   guided: IT_CH_GUIDED,
   fields: IT_CH_FIELDS,
+  debates: IT_CH_DEBATES,
 };
