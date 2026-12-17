@@ -8,6 +8,7 @@ import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { TextField } from "../../../_components/shared/text-field";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
+import { admin } from "../../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -35,12 +36,6 @@ export default async function Update({
   const query = await searchParams;
   const audience = query.audience === "outsider" ? "outsider" : "insider";
   const here = `/${locale}/manage/money/update`;
-
-  async function admin() {
-    const { caller } = await import("@/lib/domain/admin/access");
-    const who = await caller();
-    return who && who.role === "admin" ? who : null;
-  }
 
   async function prepare(form: FormData) {
     "use server";

@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { BUTTON, Frame, PRIMARY } from "../../frame";
+import { admin } from "../../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -24,12 +25,6 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const query = await searchParams;
   const here = `/${locale}/manage/money/plan`;
-
-  async function admin() {
-    const { caller } = await import("@/lib/domain/admin/access");
-    const who = await caller();
-    return who && who.role === "admin" ? who : null;
-  }
 
   async function add(form: FormData) {
     "use server";
