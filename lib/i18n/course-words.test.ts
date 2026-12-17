@@ -97,3 +97,31 @@ test("courseWords: capitalised twins, English when a locale has no names", () =>
   assert.equal(w.VarietyIn, "En zurichois");
   assert.equal(courseWords({ names: { en: { name: "Bernese", in: "in Bernese" } } }, "ru").variety, "Bernese");
 });
+
+/**
+ * A course's name fills the slot whole (A06). Russian strings once read «на
+ * {varietyPrep} немецком», which only works where the name is an adjective
+ * of German: Romansh read «на романшском немецком», Swiss Standard German «на
+ * швейцарском литературном немецком немецком». The course's forms now carry
+ * their noun; no string may add the language after (or before) the token.
+ * Italian «tedesco» and French «allemand» are held the same way.
+ */
+const LANGUAGE_AFTER_TOKEN: Partial<Record<keyof typeof RAW, RegExp>> = {
+  ru: /\{[vV]ariety\w*\}\s+(?:[а-яё]+\s+)?немецк|немецк[а-яё]*\s+\{[vV]ariety\w*\}/u,
+  it: /\{(?:[vV]ariety|[tT]heVariety|[oO]fTheVariety)\w*\}\s+(?:\p{L}+\s+)?tedesc|tedesc\p{L}*\s+\{[vV]ariety\w*\}/u,
+  fr: /\{[vV]ariety\w*\}\s+(?:\p{L}+\s+)?allemand|allemand\p{L}*\s+\{[vV]ariety\w*\}/u,
+};
+
+test("no string names German beside the course's token: the course's own forms fill the slot", () => {
+  for (const [locale, pattern] of Object.entries(LANGUAGE_AFTER_TOKEN)) {
+    const found = strings(RAW[locale as keyof typeof RAW]).filter(([, v]) => pattern!.test(v)).map(([k, v]) => `${locale} ${k}: ${v.slice(0, 80)}`);
+    assert.deepEqual(found, [], "write the token alone; the course's forms carry the noun (lib/course/registry.ts)");
+  }
+});
+
+test("filled for every course, a Russian sentence never doubles the language's noun", () => {
+  for (const course of COURSES) {
+    const doubled = strings(getDictionary("ru", course)).filter(([, v]) => /(немецк|французск|итальянск|романшск)[а-яё]*\s+немецк/u.test(v));
+    assert.deepEqual(doubled.map(([k, v]) => `${course.id} ${k}: ${v.slice(0, 80)}`), []);
+  }
+});
