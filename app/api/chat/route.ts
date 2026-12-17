@@ -23,6 +23,7 @@ import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { callerPassHolder } from "../../../lib/pay/service.ts";
 import { metered, type Who } from "../../../lib/domain/spend/gate.ts";
+import { teaserPaused } from "../../../lib/domain/spend/teaser.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { routeCourse } from "../../../lib/course/route.ts";
 import { packOf } from "../../../lib/variety/active.ts";
@@ -159,6 +160,9 @@ async function answerTurn(request: Request) {
   */
   const guests = guestStore();
   const account = holder?.actorId ?? (await signedIn(request).catch(() => null));
+  // The day's teaser ceiling (`spend/teaser.ts`), before a guest's turn is taken, so a paused turn uses none up.
+  const paused = await teaserPaused({ tier, ownKey, signedIn: Boolean(account) }, "chat");
+  if (paused) return paused;
   const guest = await takeGuestTurn(request, guests, { signedIn: Boolean(account), ownKey });
   if (guest.kind === "full") return guestLimitReached();
   if (guest.kind === "taken" && !(await allow(guestPerAddress, request, "chat-guest")).allowed) {
@@ -229,7 +233,8 @@ async function answerTurn(request: Request) {
    * is room again, and the two ways on (Max, a key of one's own). A turn that
    * bills nothing (free, a brought key, no billed link) is not counted.
    */
-  const who: Who = { actorId: holder?.actorId, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey, byok };
+  // `actorId` and `guestId` also name whose use this is (`spend/usage.ts`); a free account's turn is never held.
+  const who: Who = { actorId: account, tier: tier === "max" || tier === "plus" ? tier : "free", ownKey, byok, guestId: guest.kind === "taken" ? guest.id : null };
 
   /**
    * The same turn, reported as it happens.

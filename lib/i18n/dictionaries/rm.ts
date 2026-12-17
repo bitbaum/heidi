@@ -16,7 +16,23 @@ import type { Dictionary } from "./de.ts";
  * explanations would be inventing, at exactly the audience least willing to
  * forgive it.
  */
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Ta plascha quai? Cuntinuescha gratuitamain.",
+  guestBody: "Quai era quai che ti pos empruvar senza conto. Cun in conto gratuit cuntinueschas ti, e tes progress vegnan cun tai.",
+  signUp: "Crear in conto gratuit",
+  signIn: "Jau hai gia in conto",
+  daily: "Quai era la part gratuita dad oz. Damaun è ella puspè qua, e cun Plus has ti dapli.",
+  plus: "Guardar Plus",
+  paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
+};
+
 export const rm: Dictionary = {
+  teaser,
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
@@ -244,6 +260,7 @@ export const rm: Dictionary = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Discurrer cun Heidi",
@@ -917,6 +934,7 @@ export const rm: Dictionary = {
       videoEmbed: "YouTube vesa tia adressa IP durant la reproducziun, sco sin YouTube sez",
       requestCounts: "Mo cun in conto: in dumber per funcziun (chat, leger ad auta vusch, registraziun …) — quantas dumondas en las ultimas minutas. Nagin cuntegn, nagina adressa. Stizzà suenter in di, e immediat cun il conto.",
       guestUsage: "Ina identificaziun casuala en in cookie, per che Heidi possia dumbrar las respostas gratuitas senza conto: quantas che quest navigatur ha survegnì, cura, e quanta lavur dal model ch'ellas han duvrà. Nagin text, nagina adressa, nagin conto; l'identificaziun na vegn betg colliada cun in conto che ti creeschas pli tard.",
+      aiUsage: "Tge che mintga utilisaziun d'ina funcziun d'IA ha custà Heidi, di per di: tge funcziun (chat, ina controlla dal discurrer, in text scrit per tai …), quantas utilisaziuns, clamadas dal model e tokens, ed il pretsch. Sut tes conto, u senza conto sut la medema identificaziun casuala sco las respostas gratuitas. Nagin text, nagina adressa. Cun in conto vegn quai stizzà cun el.",
       sharedPhrases: "Mo sche ti smatgas sin Parter tar ina frasa e confermas la survista: ina pagina publica che tuts cun il link pon avrir, cun la frasa, sia muntada, la lingua da la muntada e la lingua da la website. Nagut davart tai, nagin num, nagina conversaziun. Ella n'è betg colliada cun tes conto, perquai na la stizza il stizzar dal conto betg; scriva a nus, lura la prendain nus giu.",
       pilotChecks: "Per test: il sectur, avant u suenter, legì u tadlà, tes puncts e cura. Tar il test d’udida er tgenina da sias duas seria che ti has tadlà e quantas frasas che ti has tadlà duas giadas, e mo sche ti has marcà la chascetta, endretg u fallà per frasa. Mai tge resposta che ti has tschernì. Ina direcziun da team vesa tes dus resultats mo sche ti partas tes progress.",
     },
@@ -994,6 +1012,7 @@ export const rm: Dictionary = {
       videoEmbed: "Reproducziun d’in video integrà",
       requestCounts: "Dumbraders cunter l’abus",
       guestUsage: "Chat senza conto: quantas respostas",
+      aiUsage: "Tge che funcziuns d'IA custan, per di",
       sharedPhrases: "Ina frasa che ti has partì sco pagina",
       practiceTest: "In test cumenzà, per cuntinuar suenter in rechargiar",
       situationRun: "Ina situaziun cumenzada, per cuntinuar là nua che ti has chalà",
@@ -4244,6 +4263,7 @@ export const rm: Dictionary = {
     back: "Enavos a mes sectur",
   },
   speaking: {
+    caps: teaser,
     title: "Discurrer",
     lead: "Discurra ad auta vusch, per tai, uss — e lascha mesirar quai che sa lascha mesirar. Pli sut: webinars e rundas da discurs davart temas che ti proponas.",
     signInFirst: "S’annunziar per proponer in tema e far cun.",
@@ -5563,6 +5583,7 @@ export const rm: Dictionary = {
       next: "Vinavant",
     },
     written: {
+      caps: teaser,
       title: "Davart tes temas",
       lead: "Ils pleds dal curs davart quai che t’interessa e, sin dumonda, in curt text {varietyIn}: davart tes tema u la novitad dal di raquintada danovamain. Heidi al scriva pir cura che ti smatgas, e mintga frasa passa la medema controlla sco quellas dal curs.",
       choose: "Davart tge?",

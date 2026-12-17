@@ -1,6 +1,22 @@
 import type { Dictionary } from "./de.ts";
 
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Ça te plaît ? Continue gratuitement.",
+  guestBody: "C'était ce que tu peux essayer sans compte. Avec un compte gratuit, tu continues, et tes progrès te suivent.",
+  signUp: "Créer un compte gratuit",
+  signIn: "J'ai déjà un compte",
+  daily: "C'était la part gratuite d'aujourd'hui. Elle revient demain, et avec Plus tu en as davantage.",
+  plus: "Voir Plus",
+  paused: "Les réponses gratuites de Heidi font une pause jusqu'à demain. Exercices, leçons et jeux marchent comme d'habitude.",
+};
+
 export const fr: Dictionary = {
+  teaser,
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
@@ -228,6 +244,7 @@ export const fr: Dictionary = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Parler avec Heidi",
@@ -901,6 +918,7 @@ export const fr: Dictionary = {
       videoEmbed: "YouTube voit ton adresse IP pendant la lecture, comme sur YouTube même",
       requestCounts: "Seulement avec un compte : un nombre par fonction (chat, lecture à voix haute, enregistrement …) — combien de demandes ces dernières minutes. Aucun contenu, aucune adresse. Supprimé après un jour, et tout de suite avec ton compte.",
       guestUsage: "Un identifiant aléatoire dans un cookie, pour que Heidi puisse compter les réponses gratuites sans compte : combien ce navigateur en a eu, quand, et combien de travail du modèle elles ont demandé. Aucun texte, aucune adresse, aucun compte ; l'identifiant n'est pas lié à un compte que tu crées plus tard.",
+      aiUsage: "Ce que chaque utilisation d'une fonction d'IA a coûté à Heidi, jour par jour : quelle fonction (chat, une vérification orale, un texte écrit pour toi …), combien d'utilisations, d'appels au modèle et de jetons, et le prix. Sous ton compte, ou sans compte sous le même identifiant aléatoire que les réponses gratuites. Pas de texte, pas d'adresse. Avec un compte, c'est supprimé avec lui.",
       sharedPhrases: "Seulement si tu appuies sur Partager sur une phrase et confirmes l'aperçu : une page publique que toute personne ayant le lien peut ouvrir, avec la phrase, son sens, la langue du sens et la langue du site. Rien sur toi, aucun nom, aucune conversation. Elle n'est pas liée à ton compte, donc supprimer ton compte ne la retire pas ; écris-nous et nous la retirons.",
       pilotChecks: "Pour chaque test : le secteur, avant ou après, lu ou entendu, ton score et quand. Pour le test d’écoute aussi laquelle de ses deux séries tu as entendue et combien de phrases tu as écoutées deux fois, et seulement si tu as coché la case, juste ou faux par phrase. Jamais la réponse que tu as choisie. Une personne responsable d’équipe ne voit tes deux résultats que si tu partages tes progrès.",
     },
@@ -978,6 +996,7 @@ export const fr: Dictionary = {
       videoEmbed: "Lecture d’une vidéo intégrée",
       requestCounts: "Compteurs contre les abus",
       guestUsage: "Chat sans compte : combien de réponses",
+      aiUsage: "Ce que coûtent les fonctions d'IA, par jour",
       sharedPhrases: "Une phrase que tu as partagée comme page",
       practiceTest: "Un test en cours, pour le reprendre après un rechargement",
       situationRun: "Une situation commencée, pour la reprendre là où tu l’as laissée",
@@ -4228,6 +4247,7 @@ export const fr: Dictionary = {
     back: "Retour à mon espace",
   },
   speaking: {
+    caps: teaser,
     title: "Parler",
     lead: "Parle à voix haute, seul, maintenant — et laisse mesurer ce qui peut l’être. Plus bas : des webinaires et des cercles de conversation sur des sujets que tu proposes.",
     signInFirst: "Connecte-toi pour proposer un sujet et participer.",
@@ -5547,6 +5567,7 @@ export const fr: Dictionary = {
       next: "Suivant",
     },
     written: {
+      caps: teaser,
       title: "Sur tes thèmes",
       lead: "Les mots du cours sur ce qui t’intéresse et, sur demande, un court texte {varietyIn} : sur ton thème ou l’actualité du jour racontée à nouveau. Heidi ne l’écrit que quand tu appuies, et chaque phrase passe le même contrôle que celles du cours.",
       choose: "Sur quoi ?",

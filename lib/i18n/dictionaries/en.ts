@@ -1,6 +1,22 @@
 import type { Dictionary } from "./de.ts";
 
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Like it? Keep going for free.",
+  guestBody: "That was what you can try without an account. With a free account you keep going, and your progress comes with you.",
+  signUp: "Create free account",
+  signIn: "I already have an account",
+  daily: "That was today's free share. It comes back tomorrow, and Plus has more.",
+  plus: "See Plus",
+  paused: "Heidi's free answers are resting until tomorrow. Practice, lessons and games work as usual.",
+};
+
 export const en: Dictionary = {
+  teaser,
   meta: {
     title: "Heidi — understand Swiss German",
     description:
@@ -228,6 +244,7 @@ export const en: Dictionary = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Talk with Heidi",
@@ -900,6 +917,7 @@ export const en: Dictionary = {
       videoEmbed: "YouTube sees your IP address while it plays, as on YouTube itself",
       requestCounts: "Only with an account: one number per feature (chat, reading aloud, recording …) — how many requests in the last few minutes. No content, no address. Deleted after a day, and at once with your account.",
       guestUsage: "A random identifier in a cookie, so Heidi can count the free answers without an account: how many this browser had, when, and how much model work they took. No text, no address, no account; the identifier is not linked to an account you make later.",
+      aiUsage: "What each use of an AI feature cost Heidi, a day at a time: which feature (chat, a speaking check, a text written for you …), how many uses, model calls and tokens, and the price. Under your account, or without one under the same random identifier as the free answers. No text, no address. With an account it is deleted with it.",
       sharedPhrases: "Only if you press Share on a phrase and confirm the preview: a public page anyone with the link can open, with the phrase, its meaning, the language of the meaning and the site language. Nothing about you, nobody's name, no conversation, no date you could be found by. It is not linked to your account, so deleting your account does not remove it; write to us and we take it down.",
       pilotChecks: "Per check: the sector, before or after, written or heard, your score and when. For the listening check also which of its two sets you heard and how many lines you played twice, and only if you ticked the box, right or wrong per line. Never which answer you chose. A team lead sees your two scores only if you share your progress.",
     },
@@ -977,6 +995,7 @@ export const en: Dictionary = {
       videoEmbed: "Playing an embedded video",
       requestCounts: "Counters against abuse",
       guestUsage: "Chat without an account: how many answers",
+      aiUsage: "What AI features cost, per day",
       sharedPhrases: "A phrase you shared as a page",
       practiceTest: "A test in progress, so you can pick it up again after a reload",
       situationRun: "A situation you are part-way through, so you can carry on where you left it",
@@ -4230,6 +4249,7 @@ export const en: Dictionary = {
     back: "Back to your space",
   },
   speaking: {
+    caps: teaser,
     title: "Speaking",
     lead: "Speak out loud, alone, now — and have what can be measured, measured. Below that: webinars and conversation circles on topics you propose.",
     signInFirst: "Sign in to propose a topic and join a round.",
@@ -5549,6 +5569,7 @@ export const en: Dictionary = {
       next: "Next",
     },
     written: {
+      caps: teaser,
       title: "On your topics",
       lead: "The course’s words for what interests you, and on request a short text {varietyIn}: on your topic or retelling the news of the day. Heidi writes it only when you press, and every sentence goes through the same check as the course’s own.",
       choose: "About what?",

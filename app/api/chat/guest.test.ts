@@ -69,4 +69,21 @@ describe("a guest in the chat", () => {
     assert.equal(res.status, 200);
     assert.equal(res.headers.get("x-heidi-guest-left"), "1", "the two failed turns did not count");
   });
+
+  test("at the day's teaser ceiling a guest is told the free side rests, and no guest turn is used up", async () => {
+    const cookie = "heidi_guest=2b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+    process.env.HEIDI_TEASER_DAILY_CEILING_CHF = "0";
+    try {
+      const paused = await ask(cookie);
+      assert.equal(paused.status, 429);
+      assert.equal(paused.headers.get("x-heidi-limit"), "paused");
+      assert.equal(((await paused.json()) as { signUp: boolean }).signUp, true);
+    } finally {
+      delete process.env.HEIDI_TEASER_DAILY_CEILING_CHF;
+    }
+    // Lifted again: the paused turn used none of the guest's two answers.
+    const after = await ask(cookie);
+    assert.equal(after.status, 200);
+    assert.equal(after.headers.get("x-heidi-guest-left"), "1");
+  });
 });

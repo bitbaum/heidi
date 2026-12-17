@@ -23,7 +23,23 @@ import { de, type Dictionary } from "./de.ts";
  * polite form, and a site that switches to `du` the moment you pick dialect
  * would be making a familiarity decision on the reader's behalf.
  */
+/**
+ * What a visitor is told when a free AI feature has had its share (`lib/config/ai-allowances.ts`):
+ * a guest's few tries, a free account's day, or the owner's daily ceiling on the free side.
+ * One block, shown by the chat, the speaking check and the texts written for you (`teaser/cap-notice.tsx`).
+ */
+const teaser = {
+  guestTitle: "Gfallt der das? Mach gratis wiiter.",
+  guestBody: "Das isch gsi, was du ohni Konto chasch uusprobiere. Mit emene Gratis-Konto machsch wiiter, und din Fortschritt chunnt mit.",
+  signUp: "Gratis-Konto mache",
+  signIn: "Ich ha scho es Konto",
+  daily: "Das isch de Gratis-Teil für hüt gsi. Morn isch er wider da, und mit Plus häsch meh.",
+  plus: "Plus aaluege",
+  paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
+};
+
 export const gsw: Dictionary = {
+  teaser,
   meta: {
     title: "Heidi — Schwiizerdütsch verstaa",
     description:
@@ -251,6 +267,7 @@ export const gsw: Dictionary = {
   },
 
   chat: {
+    caps: teaser,
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Mit Heidi rede",
@@ -1023,6 +1040,7 @@ export const gsw: Dictionary = {
       videoEmbed: "YouTube gseht bim Abspile dini IP-Adrässe, wie uf YouTube sälber",
       requestCounts: "Nur mit Konto: pro Funktion (Chat, Vorläse, Uufnahm …) e Zahl — wie vill Aafroge i de letschte Minute. Kei Inhalt, kei Adrässe. Nach eim Tag glöscht, mit dim Konto sofort.",
       guestUsage: "E zuefälligi Kennig imene Cookie, dass Heidi d Gratis-Antworte ohni Konto cha zele: wie vill dä Browser übercho hät, wänn, und wie vill Modellarbet si bruucht händ. Kei Text, kei Adrässe, kei Konto; d Kennig wird nöd mit emene Konto verchnüpft, wo du spöter machsch.",
+      aiUsage: "Was jedi Nutzig vonere KI-Funktion Heidi gchoschtet hät, Tag für Tag: weli Funktion (Chat, e Sprächprüefig, en Text, wo für dich gschribe worde isch …), wie vill Nutzige, Modellufrüef und Tokens, und de Priis. Under dim Konto, oder ohni Konto under de glyche zuefällige Kennig wie d Gratis-Antworte. Kei Text, kei Adrässe. Mit emene Konto wird s mit ihm glöscht.",
       sharedPhrases: "Nur wänn du bi emene Satz uf Teile drucksch und d Vorschau bestätigsch: e öffentlichi Siite, wo alli mit em Link chönd ufmache, mit em Satz, sinere Bedüütig, de Sprach vo de Bedüütig und de Sprach vo de Websiite. Nüt über dich, kein Name, keis Gspräch. Si isch nöd mit dim Konto verchnüpft, drum nimmt s Lösche vom Konto si nöd weg; schriib eus, dänn nämed mir si abe.",
       pilotChecks: "Pro Check: de Bereich, vorher oder nachher, gläse oder ghört, dini Pünkt und wänn. Bim Lose-Check au, weli vo sine zwei Reihe du ghört häsch und wie vill Sätz du zweimal abgspilt häsch, und nur wänn du s Chäschtli aachrüüzt häsch, richtig oder falsch pro Satz. Nie, weli Antwort du gwählt häsch. E Teamleitig gseht dini zwei Ergebnis nur, wänn du din Fortschritt teilsch.",
     },
@@ -1100,6 +1118,7 @@ export const gsw: Dictionary = {
       videoEmbed: "Es iibettets Video abspile",
       requestCounts: "Zähler gäge Missbruuch",
       guestUsage: "Chat ohni Konto: wie vill Antworte",
+      aiUsage: "Was KI-Funktione choschted, pro Tag",
       sharedPhrases: "En Satz, wo du als Siite teilt häsch",
       practiceTest: "En aagfangene Test, dass du nach em Neulade chasch wiitermache",
       situationRun: "E aagfangeni Situation, dass du nach em Zuemache chasch wiitermache",
@@ -4248,6 +4267,7 @@ export const gsw: Dictionary = {
     back: "Zrugg zu Mim Bereich",
   },
   speaking: {
+    caps: teaser,
     title: "Schwätze",
     lead: "Red luut, elei, jetzt — und laa mässe, was sich mässe laat. Wiiter unde: Webinare und Gsprächsrunde zu Theme, wo du sälber vorschlaasch.",
     signInFirst: "Mäld dich a, zum es Thema vorschlaa und debii sii.",
@@ -5497,6 +5517,7 @@ export const gsw: Dictionary = {
       next: "Wiiter",
     },
     written: {
+      caps: teaser,
       title: "Dini Theme",
       lead: "D Wörter vom Kurs zu dem, wo dich interessiert, und wänn du wotsch en churze Täxt {varietyIn}: zu dim Thema oder zu de Nachricht vom Tag. D Heidi schriibt en erscht, wänn du drucksch, und jede Satz gaht dur di gliich Prüefig wie d Sätz vom Kurs.",
       choose: "Über was?",

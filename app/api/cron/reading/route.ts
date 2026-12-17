@@ -2,6 +2,7 @@ import { complete, type QuotaReading } from "@bitbaum/ai-kit";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { publicFetch } from "../../../../lib/channels/public-fetch.ts";
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
+import { recordingUsage, type Actor } from "../../../../lib/domain/spend/usage.ts";
 import { redact } from "../../../../lib/domain/model/byok.ts";
 import { FIELDS } from "../../../../lib/domain/interests/fields.ts";
 import { ingest, type ArticleStore } from "../../../../lib/domain/reading/ingest.ts";
@@ -59,6 +60,8 @@ type Deps = {
   budget: () => number;
 };
 
+const BATCH: Actor = { kind: "system", id: "reading-batch", tier: "system" };
+
 const realDeps: Deps = {
   store: async () => {
     const mod = await import("../../../../lib/domain/reading/article-store.ts");
@@ -68,7 +71,9 @@ const realDeps: Deps = {
   model: (onQuota) => {
     const { chain, env } = modelChain(undefined, process.env, "free");
     if (chain.length === 0) return null;
-    return async (messages) => (await complete({ chain, env, health: llmHealth, temperature: 0.5, maxTokens: 1600, timeoutMs: TIMEOUT_MS, messages, onQuota })).text;
+    // Written as the system's use (`spend/usage.ts`), so the admin side sees what the batch costs beside the teasers.
+    return async (messages) =>
+      (await recordingUsage(BATCH, "retell", () => complete({ chain, env, health: llmHealth, temperature: 0.5, maxTokens: 1600, timeoutMs: TIMEOUT_MS, messages, onQuota }))).text;
   },
   budget: () => perDay(),
 };
