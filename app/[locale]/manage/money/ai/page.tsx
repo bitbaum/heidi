@@ -54,7 +54,8 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
         }
         const chf = (micro: number) => francs(micro, tag);
         const num = (v: number) => v.toLocaleString(tag);
-        const longMonth = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" });
+        const { intlDate } = await import("@/lib/i18n/dates");
+        const longMonth = intlDate(locale, { month: "long", year: "numeric", timeZone: "UTC" });
         const monthName = (m: string) => longMonth.format(new Date(`${m}-01T00:00:00.000Z`));
         const thisMonth = monthRange(undefined, now).month;
         const here = (m: string) => `/${locale}/manage/money/ai?month=${m}`;
