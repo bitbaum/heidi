@@ -141,11 +141,10 @@ export function ScenePhoto({
  *
  * The photograph is the page's sky, edge to edge, and it melts into the
  * page's own colour where the words begin — white by day, black by night, as
- * on Solon (`scene-melt` in globals.css). On a phone the picture takes the
- * part of the screen the words leave; from 80rem it is the whole scene and the
- * words stand on it, on a shade only where they are (`scene-shade`). `calm` is
- * the shorter opener of a tool page, where the day's action has to be on the
- * first screen; `band` is a learner's page's, its work first.
+ * on Solon (`scene-melt` in globals.css). It takes the part of the screen the
+ * words leave. `calm` is the shorter opener of a tool page, where the day's
+ * action has to be on the first screen; `band` is a learner's page's, its
+ * work first.
  *
  * ONE HEADLINE. The `h1` is the only text at this size on the screen; the
  * line under it is body text. `children` is the scene's ONE action, and
@@ -183,7 +182,7 @@ export function Scene({
   /** `band`: a learner's page — its words and action first, the photograph a short band under them. */
   size?: "full" | "calm" | "band";
   position?: string;
-  /** One night photograph for both themes: seen in the evening's light, and where its words stand on it the scene wears the dark theme in either (`scene-night`). */
+  /** One night photograph for both themes: seen in the evening's light in either (`scene-night`). */
   night?: boolean;
   children?: React.ReactNode;
 }) {
@@ -198,7 +197,7 @@ export function Scene({
   // and the content read as a stock-photo slot (owner, 2026-12-18).
   if (size === "band") {
     return (
-      <section data-scene="band" className="scene-ink relative isolate">
+      <section data-scene="band" className={`scene-ink ${night ? "scene-night" : ""} relative isolate`}>
         <div className="scene-band scene-melt relative overflow-hidden">
           <ScenePhoto light={light} dark={dark} alt={null} priority position={position} night={night} sizes="100vw" />
           <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} />
@@ -213,29 +212,24 @@ export function Scene({
     );
   }
   const full = size === "full";
-  // ON A PHONE THE PLACE IS ABOVE THE WORDS, NOT UNDER THEM. The picture gets
-  // the part of the screen the words leave (`scene-stage`), so a wide
-  // photograph is cropped to that part and its subject is in it, and it melts
-  // into the page where the headline starts. Spread under the whole scene, a
-  // phone showed the top of the picture (sky and treetops) and its subject
-  // under a pale wash behind the words (owner, 2026-12-18). From 80rem the
-  // picture is the whole scene again and the words stand on a shade beside it.
+  // THE PLACE IS ABOVE THE WORDS, NOT UNDER THEM. The picture gets the part
+  // of the screen the words leave (`scene-stage`), so a wide photograph is
+  // cropped to that part with its subject in it, at its own colour and light,
+  // and it melts into the page where the headline starts. Spread under the
+  // whole scene, the words needed a veil of the page's colour over the
+  // picture, and the place looked faded and grey under it (owner, 2026-12-18);
+  // on a phone it also showed only the top of the picture, sky and treetops.
   return (
     <section data-scene={size} className={`scene-ink ${night ? "scene-night" : ""} relative isolate flex flex-col overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
       <div className="scene-stage scene-melt overflow-hidden">
         <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} />
         <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} />
       </div>
-      <div className={`scene-under relative isolate w-full xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
-      <div aria-hidden="true" className="scene-shade pointer-events-none absolute inset-0 -z-10" />
-      <div className="scene-rise mx-auto w-full max-w-shell px-5 sm:px-8">
-      <div className="scene-words">
+      <div className={`scene-under scene-rise relative mx-auto w-full max-w-shell px-5 sm:px-8 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
         {typeof kicker === "string" ? <p className="kicker mb-0">{kicker}</p> : kicker}
         <h1 className={`headline max-w-[16ch] text-hero ${kicker ? "mt-3" : ""}`}>{title}</h1>
         {lead && <p className="mb-0 mt-4 max-w-[46ch] text-lead leading-relaxed text-fg-secondary">{lead}</p>}
         {children && <div className="mt-6 sm:mt-7">{children}</div>}
-      </div>
-      </div>
       </div>
     </section>
   );

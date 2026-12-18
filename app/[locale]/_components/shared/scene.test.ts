@@ -6,9 +6,8 @@ import { fileURLToPath } from "node:url";
 /**
  * The words on a scene stay readable over ANY photograph.
  *
- * A scene's picture melts into the page's colour where its words begin, and
- * on a wide screen they stand on a shade beside it (`globals.css`, "A
- * SCENE"). What a photographer found under that is unknown, so the numbers
+ * A scene's picture melts into the page's colour where its words begin
+ * (`globals.css`, "A SCENE"). What a photographer found under that is unknown, so the numbers
  * are checked against the worst: pure black under the white melt, pure white
  * under the black one. These are the alphas the stylesheet actually uses,
  * read from it, so a softer melt that would fail a reader cannot land by
@@ -68,12 +67,10 @@ describe("scene legibility over the worst picture", () => {
     }
   });
 
-  test("on a wide screen the shade holds the lead (to 45%) at AA and the headline (to 58%) at AA large", () => {
-    const lead = alphaAt("scene-shade", /45%/);
-    const headline = alphaAt("scene-shade", /58%/);
+  test("an ending's words start in its melt at AA too", () => {
+    const alpha = alphaAt("scene-foot", /var\(--scene-melt\),/);
     for (const [name, t] of Object.entries(THEMES)) {
-      assert.ok(contrast(t.secondary, over(t.page, lead, t.worst)) >= 4.5, `${name}: lead`);
-      assert.ok(contrast(t.primary, over(t.page, headline, t.worst)) >= 3, `${name}: headline`);
+      assert.ok(contrast(t.secondary, over(t.page, alpha, t.worst)) >= 4.5, name);
     }
   });
 });
@@ -92,9 +89,9 @@ describe("one way of showing a photograph", () => {
   });
 
   test("a picture's evening and its grade follow the same selectors as the theme", () => {
-    for (const v of ["--scene-dusk: 1;", "--scene-veil: 13 13 13;"]) {
-      // The system's setting, and the reader's own choice: both, or a reader who chose dark gets a day sky.
-      assert.equal(CSS.split(v).length - 1 >= 3, true, `${v} set for prefers-color-scheme, data-theme and scene-night`);
+    // The system's setting, and the reader's own choice: both, or a reader who chose dark gets a day sky.
+    for (const v of ["--scene-dusk: 1;", "--scene-veil: 13 13 13;", "--scene-grade: saturate(1.1) contrast(1.05);"]) {
+      assert.ok(CSS.split(v).length - 1 >= 2, `${v} set for prefers-color-scheme and data-theme`);
     }
   });
 });
