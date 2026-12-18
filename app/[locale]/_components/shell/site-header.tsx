@@ -13,6 +13,7 @@ import { CowMark } from "./cow-mark";
 import { useHeaderNav } from "./header-nav";
 import { SheetPractise, useSheetGroups } from "./menu-sheet";
 import { ThemeRow } from "./theme-control";
+import { FeedbackLink } from "./feedback-link";
 import { CourseSection, CourseSwitcher } from "../course/course-switcher";
 import { CourseMenuRow } from "../course/course-menu-row";
 import type { CourseOption } from "@/lib/course/choice";
@@ -127,6 +128,7 @@ export function SiteHeader({
       openLabel={dict.nav.closeMenu}
       closeLabel={dict.nav.closeMenu}
       sheetClose={false}
+      sheetFooter={<FeedbackLink label={dict.shell.feedback} className="mt-4 text-sm font-medium text-fg-secondary" />}
       sheetCurrent="dot"
       sheetActionsPlacement="top"
       sheetActions={
@@ -147,6 +149,9 @@ export function SiteHeader({
         </div>
       }
       barLocales="wide"
+      barLocalesStyle="switch"
+      localeCodes
+      localeCurrent="filled"
       localesFold
       onLocaleChoose={(chosen) => rememberLanguage(chosen.hreflang)}
       barActionsNarrow="measure"

@@ -444,6 +444,28 @@
   --sk-footer-link-size: 0.875rem;
   --sk-footer-link-gap: 0;
   --sk-footer-link-min-height: 44px;
+  /* sitekit 0.13.2: what Heidi's own header and menu were. */
+  --sk-focus-width: 2px;
+  --sk-focus-offset: 2px;
+  --sk-nav-item-padding: 0.75rem;
+  --sk-nav-item-gap: 0;
+  --sk-nav-separator-height: 1rem;
+  --sk-nav-separator-margin: 0.5rem;
+  --sk-panel-link-hover-bg: transparent;
+  --sk-current-card-color: var(--color-border-strong);
+  --sk-menu-button-border: 1px solid transparent;
+  --sk-sheet-heading-weight: 400;
+  --sk-sheet-current-color: var(--color-fg-primary);
+  --sk-sheet-current-bg: transparent;
+  --sk-sheet-row-padding: 0.625rem;
+  --sk-sheet-row-radius: 0;
+  --sk-sheet-row-divider: 1px solid var(--color-border-subtle);
+  --sk-sheet-row-blurb-size: 0.875rem;
+  --sk-sheet-row-blurb-leading: 1.375;
+  --sk-sheet-row-blurb-color: var(--color-fg-muted);
+  --sk-locale-list-width: 16rem;
+  --sk-locale-link-size: 0.875rem;
+  --sk-locale-code-font: var(--font-mono);
 }
 @media (min-width: 40rem) {
   :root {

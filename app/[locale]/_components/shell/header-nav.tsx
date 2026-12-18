@@ -24,9 +24,11 @@ export const pathOf = (locale: Locale, segment: string) => href(locale, segment)
  * The widths are measured, not guessed: at 1024px the nav has about 606px in
  * Russian once the brand and the account controls are paid for, which is why
  * «Start» is on the bar only from 1536 (the wordmark beside it is the same
- * link) and «Für Organisationen» only from 1280 (`data-nav-home`,
- * `data-nav-orgs`, `sitekit-gaps.css`). Between `lg` and `xl` the
- * organisations' door is in the footer and on the home page.
+ * link) and «Für Organisationen» only from 1280 (`showFrom`). Between `lg`
+ * and `xl` the organisations' door is in the footer and on the home page.
+ * Where a long language still runs short (French at 1280–1440), that door
+ * folds into the menu first and «Pläne» next (`foldPriority`), so the rest of
+ * the bar stays.
  *
  * Each panel is the group's pages as cards (icon, name, what is behind it),
  * with the dialect areas as one quiet line under «Lernen». The page behind an
@@ -81,15 +83,16 @@ export function useHeaderNav({
       label: dict.nav[route.key],
       match: route.segment === "" ? ("exact" as const) : ("prefix" as const),
       order: route.segment === "" ? 0 : 1,
+      showFrom: route.segment === "" ? 1536 : undefined,
       data: route.segment === "" ? { "data-nav-home": "" } : undefined,
     })),
     // Heidi for organisations: its own door, beside the project's, so an
     // employer or a care home does not look for it under "about". From `xl`
     // only: «Together» took a place in the bar (2026-12-06), and at 1024 px
     // the bar holds no more than it did (`header.test.ts`).
-    { path: pathOf(locale, "organisations"), label: dict.nav.organisations, match: "prefix", order: 20, data: { "data-nav-orgs": "" } },
+    { path: pathOf(locale, "organisations"), label: dict.nav.organisations, match: "prefix", order: 20, showFrom: 1280, foldPriority: 1, data: { "data-nav-orgs": "" } },
     // Plans: where a pass is bought, one word on the bar.
-    { path: pathOf(locale, "plans"), label: dict.nav.plans, match: "prefix", order: 21, data: { "data-nav-plans": "" } },
+    { path: pathOf(locale, "plans"), label: dict.nav.plans, match: "prefix", order: 21, foldPriority: 2, data: { "data-nav-plans": "" } },
     // Everything about the project, behind one door: the hub on /about.
     { path: pathOf(locale, ABOUT_HUB), label: groupLabel("about"), match: "prefix", order: 22 },
   ];
