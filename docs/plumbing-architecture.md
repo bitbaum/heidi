@@ -1,4 +1,4 @@
-Last verified: 2026-12-09
+Last verified: 2026-12-18 (§3 and §4 against `main`)
 
 # Modular plumbing: any language, profession, register or path
 
@@ -56,12 +56,13 @@ code):
 
 1. **Progress keyed by course** (`progress_devices`, A03): done, in two
    releases (0059 expand, 0065 contract). See "Progress keyed by course: the rolling-deploy plan" below.
-2. **Course switcher & runtime course resolution**: replace the single
-   compile-time `ACTIVE_COURSE` constant (`lib/course/registry.ts`) with a
-   route/session-resolved course while preserving bare IDs for `DEFAULT_COURSE`.
-3. **Org & bundle passes**: define which courses each purchased bundle covers
-   before wiring course-level access. Adding a course must not silently expand
-   an existing grant.
+2. **Course switcher & runtime course resolution**: done (2026-12-16). A
+   request's course is resolved on the server (`requestCourse`,
+   `routeCourse`) behind `HEIDI_MULTI_COURSE`, with bare ids kept for the
+   default course; `docs/engineering/multi-course.md` has the whole path.
+3. **Org & bundle passes**: done (AI07). A pass names the courses it covers
+   (`lib/pay/courses.ts`); a pass from before 0061 covers only the course it
+   was bought for, so a new course does not silently fall under it.
 4. **Logical CSS for RTL**: use logical spacing/alignment properties
    (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`) in new shared components so
    RTL locales and packs render cleanly once `<html dir>` flips to `"rtl"`.
@@ -92,7 +93,9 @@ the default course (`0015_course.sql`) and are read unchanged by both.
 statement after the expand, two courses on one device after the contract, and
 old rows read by the new code.
 
-## 4. One course per deployment first (decided 2026-12-13)
+## 4. One course per deployment first (decided 2026-12-13, superseded 2026-12-16)
+
+Superseded by one deployment serving every course (`docs/engineering/multi-course.md`). Kept because `courseFromEnv` still decides the deployment's own course.
 
 The owner asked to start the national languages now: Swiss Standard German,
 French, Italian and Romansh, for learners and for organisations. The cheapest
@@ -119,39 +122,11 @@ What exists for it:
   has its own. `lib/lexicon/packs/fr-body.ts` is the first French pack, with
   every label checked in the French Wiktionary.
 
-The course of a request (A06) and the paired path (A13) are in
-`lib/course/choice.ts`, behind `HEIDI_MULTI_COURSE` (off by default): with it
-on, the learner's stored choice (`heidi.course.choice.v1`, sent as the
-`heidi-course` cookie) is checked against the shipped courses by
-`resolveCourse`; off, every request is `ACTIVE_COURSE` and the progress API
-refuses another course's records. The paired path only changes which course
-is suggested (`nextActivity`: one activity, labelled with its course); records
-stay per course, so on, off and on again resumes both. Not yet wired: pages
-still read `ACTIVE_COURSE` at module level, so `resolveCourse` reaches the
-settings section and the sync API, and Home's suggestion is the next step
-(after the contract migration is live).
-
-Swiss Standard German (`de-ch`, A09) is in `COURSES` with `status:
-"building"` since 2026-12-15: `NEXT_PUBLIC_HEIDI_COURSE=de-ch` builds it, no
-learner is offered it, and it is never the default. Its pack
-(`lib/variety/packs/de-ch.ts`) declares an English gloss bridge with no German
-grammar; its situations (`lib/situations/packs/de-ch.ts`) are the Zurich
-lines' Standard German bridge strings with the English meanings the repo
-already had, every line unreviewed, and the scorecard counts them as
-groundwork (`derivedFrom`), not as course content.
-
-To make the next course serveable (Swiss Standard German first, then
-French, Italian, Romansh):
-
-1. Write its `VarietyPack` (`lib/variety/packs/`, `entry: "zero"`, CEFR levels
-   declared on items) and add it to `SHIPPED_PACKS`.
-2. Write its situation packs with the same ids as the Zurich ones (care and
-   hospital first) and `variety` set to its tag. The readiness list shows the gaps.
-3. Add it to `COURSES` and create a deployment with
-   `NEXT_PUBLIC_HEIDI_COURSE` set to its id.
-4. Decide what stays open in `CATALOGUE.open` (for Romansh: Rumantsch
-   Grischun or a regional idiom) before writing content, with someone from
-   that region.
+The course of a request (A06), the paired path (A13), the admin preview pass
+and the steps for adding a course are in `docs/engineering/multi-course.md`.
+Swiss Standard German, Swiss French, Swiss Italian and Romansh are in
+`COURSES` with `status: "building"`: written, hidden from visitors, and no
+line native-reviewed.
 
 ## Guided learning and editorial rollout
 

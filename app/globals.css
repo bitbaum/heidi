@@ -601,110 +601,199 @@
 }
 
 /*
- * A SCENE: the photograph a main page opens with (`shared/scene.tsx`).
+ * A SCENE: the photograph a page opens with (`shared/scene.tsx`).
  *
- * The picture is the page — edge to edge, as tall as the screen under the
- * header — and the words stand ON it, at its foot.
+ * ONE SERIES. Every photograph on the site is the same three layers: the
+ * picture under one grade (`scene-grade`), the light it is seen in
+ * (`scene-air`), and an edge that MELTS into the page's own colour, never a
+ * box. Thirty-six pictures from thirty photographers read as one place that
+ * way, and the page they open is the same paper the picture fades into.
  *
- * THE THEME'S INK ON A VEIL OF THE THEME'S PAGE, as on Solon. By day the
- * words are black on a white veil, by night white on a black one: a scene
- * reads as part of the page it opens, in either theme, and the picture is
- * clear everywhere the words are not. (The white-on-black-in-both-themes
- * version before it put a black band under every day photograph.) The veil
- * is `--scene-veil`, the page colour as channels, so one gradient serves
- * both themes; `scene-ink` lifts the one ink that is too light to read on a
- * veil over an unknown picture — the muted grey — to the secondary.
+ * THE THEME'S INK ON THE THEME'S PAGE, as on Solon. By day the words are
+ * black on the white the picture melts into, by night white on black: the
+ * melt is `--scene-veil`, the page colour as channels, so one gradient serves
+ * both themes; `scene-ink` lifts the one ink that is too light to read over
+ * an unknown picture — the muted grey — to the secondary.
  *
- * THE NUMBERS ARE FOR THE WORST PICTURE: black under the white veil, white
+ * WHY A MELT AND NOT A VEIL. The words used to stand on the picture, on a
+ * veil of the page colour that stopped at 86%, so the place under them was a
+ * pale grey wash and looked faded (owner, 2026-12-18). Now the picture takes
+ * the part of the screen above the words and melts into the page colour
+ * itself, so it keeps its colour and light, and the words stand on the page.
+ *
+ * THE NUMBERS ARE FOR THE WORST PICTURE: black under the white melt, white
  * under the black one. The weakest ink on a scene is the secondary (#2b2b2b
- * by day, #d4d4d4 by night). By day it needs a veil of 58% over black for
- * 4.5:1; by night 67% over white. Under the first line of words the veil is
- * never thinner than 72% (it reaches that 7rem into the block, whose words
- * start 8rem in), so by day the secondary reads at ≥ 7:1 and by night at
- * ≥ 5.3:1, and the primary ink at more, whatever a photographer found.
+ * by day, #d4d4d4 by night); it needs 58% of the page colour over black by
+ * day and 67% over white by night for 4.5:1. No line of words starts where
+ * the melt is thinner than 78% (`--scene-overlap` above the picture's foot),
+ * so the secondary reads at ≥ 8:1 by day and ≥ 6.5:1 by night whatever a
+ * photographer found, and the headline at more (`shared/scene.test.ts`).
  */
 @utility scene-ink {
   --color-fg-muted: var(--color-fg-secondary);
 }
-/* The veil belongs to the WORDS, not to the picture: it is the ground of the
-   block they stand in, and that block opens with 7rem of nothing over which
-   the veil arrives. However many lines a language needs, the first of them
-   starts where it is already at full depth. */
+/* The ground of words that stand ON a picture: the end of a sitting
+   (`shared/ending.tsx`). The same melt, arriving at 78% where its words start
+   (`--scene-melt` into the block: its `pt-32`) and at the page colour 6rem
+   further down. Eased, so it has no visible line. */
 @utility scene-foot {
+  --scene-melt: 8rem;
   background-image: linear-gradient(
     to bottom,
-    rgb(var(--scene-veil) / 0) 0,
-    rgb(var(--scene-veil) / 0.38) 3.5rem,
-    rgb(var(--scene-veil) / 0.72) 7rem,
-    rgb(var(--scene-veil) / 0.86) 100%
+    rgb(var(--scene-veil) / 0) calc(var(--scene-melt) - 6rem),
+    rgb(var(--scene-veil) / 0.14) calc(var(--scene-melt) - 4rem),
+    rgb(var(--scene-veil) / 0.45) calc(var(--scene-melt) - 2rem),
+    rgb(var(--scene-veil) / 0.78) var(--scene-melt),
+    rgb(var(--scene-veil) / 0.94) calc(var(--scene-melt) + 3rem),
+    rgb(var(--scene-veil) / 1) calc(var(--scene-melt) + 6rem)
   );
 }
 /*
- * ON A WIDE SCREEN THE VEIL IS ONLY WHERE THE WORDS ARE. A scene's words are
- * a column at the left of a 72rem shell; veiling the full width behind them
- * put three quarters of a 1280px photograph under it. From 80rem the veil is
- * `scene-shade`, a layer behind the words (so its mask does not touch them):
- * full depth from the left edge to 60% of the width — the headline is 16ch
- * of at most 5rem and ends before that at every width from 80rem up
- * (`scene-words` holds their column to it) — then clear by 90%, and arriving
- * from above over 5rem. Under the words it is never thinner than 74%.
+ * THE MELT AT A PICTURE'S FOOT, where the words begin: `--scene-overlap`
+ * above the foot of the picture the words start, in the melt at 78% (as
+ * above), and the picture is the page colour by its foot. Set on every scene
+ * (`[data-scene]`), so the picture and the words under it agree.
  */
-@utility scene-foot-side {
-  background-image: linear-gradient(
-    to bottom,
-    rgb(var(--scene-veil) / 0) 0,
-    rgb(var(--scene-veil) / 0.38) 3.5rem,
-    rgb(var(--scene-veil) / 0.72) 7rem,
-    rgb(var(--scene-veil) / 0.86) 100%
-  );
-  @media (width >= 80rem) {
-    background-image: none;
+[data-scene] {
+  --scene-overlap: 3rem;
+  @media (width >= 40rem) {
+    --scene-overlap: 4rem;
   }
 }
-@utility scene-shade {
-  display: none;
-  @media (width >= 80rem) {
-    display: block;
-    background-image: linear-gradient(to right, rgb(var(--scene-veil) / 0.86) 0, rgb(var(--scene-veil) / 0.74) 60%, rgb(var(--scene-veil) / 0) 90%);
-    mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 2.5rem, black 5rem);
+@utility scene-melt {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to bottom,
+      rgb(var(--scene-veil) / 0) calc(100% - var(--scene-overlap) - 5rem),
+      rgb(var(--scene-veil) / 0.14) calc(100% - var(--scene-overlap) - 3.5rem),
+      rgb(var(--scene-veil) / 0.45) calc(100% - var(--scene-overlap) - 1.75rem),
+      rgb(var(--scene-veil) / 0.78) calc(100% - var(--scene-overlap)),
+      rgb(var(--scene-veil) / 0.94) calc(100% - var(--scene-overlap) + 1.5rem),
+      rgb(var(--scene-veil) / 1) 100%
+    );
+  }
+}
+/* The words under a picture, starting in its melt. */
+@utility scene-under {
+  margin-top: calc(-1 * var(--scene-overlap));
+}
+/* A full scene's picture: the part of the screen its words leave, and never
+   less than 12rem on a phone. On a wide screen a headline at 5rem takes most
+   of the screen's height, and the picture was a 60px strip above the home
+   page's words at 1280 by 800; from 64rem it keeps at least a third of the
+   screen, which still leaves the one button on the first screen there. */
+@utility scene-stage {
+  position: relative;
+  flex: 1 0 12rem;
+  @media (width >= 64rem) {
+    flex-basis: clamp(14rem, 36svh, 22rem);
+  }
+}
+/*
+ * THE BAND: a learner's page's place, edge to edge under the header and as
+ * tall as a phone can spare above its work. Its foot melts as above, and the
+ * page's name stands where the place fades into the page.
+ */
+@utility scene-band {
+  height: 13rem;
+  @media (width >= 40rem) {
+    height: 17rem;
+  }
+  @media (width >= 64rem) {
+    height: clamp(18rem, 26vw, 24rem);
+  }
+}
+/* A photograph beside a page's title (`HeaderPhoto`): not a band, so a frame,
+   but the same frame on every page — a hairline of the page's ink, inside. */
+@utility scene-frame {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(var(--scene-ink-rgb) / 0.08);
+  }
+}
+/* The credit the licence asks for: small, on the picture's top corner, on a
+   frosted chip of the page's colour. 72% of it over the worst picture keeps
+   the secondary ink at ≥ 6.7:1 by day and ≥ 5:1 by night. */
+@utility scene-credit {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 10;
+  border-radius: 999px;
+  background-color: rgb(var(--scene-veil) / 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--color-fg-secondary);
+  @media (width >= 40rem) {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+}
+/*
+ * THE GRADE AND THE LIGHT. By day a touch more colour, and a warm sun from
+ * the top corner in soft light: the pictures were taken on thirty different
+ * days and this makes them one afternoon. By night the evening falls on the
+ * same place: the sky deepens from the top (`--scene-dusk`), lit windows
+ * keep their warmth (the grade adds contrast, not darkness), and a day
+ * picture shown at night (`scene-dim`) is taken down to dusk under a blue
+ * that multiplies, rather than just made darker. Switching the theme fades
+ * from one light to the other.
+ */
+@utility scene-grade {
+  filter: var(--scene-grade);
+  transition: filter 1200ms ease;
+}
+@utility scene-air {
+  /* Its sun is larger than it (below): clipped here, not left to overflow. */
+  overflow: hidden;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transition: opacity 1200ms ease;
+  }
+  /* Larger than the picture, so the sun can move without showing its edge. */
+  &::before {
+    inset: -12%;
+  }
+  &::before {
+    background-image: radial-gradient(110% 85% at 88% -8%, rgb(255 226 178 / 0.55), rgb(255 226 178 / 0) 60%);
+    mix-blend-mode: soft-light;
+    opacity: calc(1 - var(--scene-dusk));
+  }
+  &::after {
+    background-image: linear-gradient(to bottom, rgb(4 9 28 / 0.55), rgb(4 9 28 / 0.18) 40%, rgb(4 9 28 / 0) 65%);
+    opacity: var(--scene-dusk);
   }
 }
 /* A night photograph shown in both themes, where no day one of the place is
-   worth showing: the scene wears the dark theme in either — white ink on a
-   black veil — as Solon's `alwaysDark` section does. A white veil over a
-   night picture only made it look foggy. The same values as the dark theme;
-   the muted ink is lifted as `scene-ink` does. */
+   worth showing: it is seen in the evening's light in either theme. Its
+   words are under it, on the page, in the page's own ink. */
 @utility scene-night {
-  --scene-veil: 13 13 13;
-  --color-fg-primary: var(--primitive-white);
-  --color-fg-secondary: #d4d4d4;
-  --color-fg-muted: #d4d4d4;
-  --color-action: var(--primitive-white);
-  --color-on-action: var(--primitive-black);
-  --color-border-subtle: #2e2e2e;
-  --color-border-strong: var(--primitive-grey-400);
-  --color-link: var(--primitive-white);
-  color: var(--primitive-white);
+  --scene-dusk: 1;
+  --scene-grade: saturate(1.1) contrast(1.05);
 }
 /* A day photograph shown in the dark theme too, where no evening one of the
-   place is worth showing: a little quieter, so a bright noon does not glare
-   out of a black page. On the picture's box, not the picture, whose own
-   `filter` is the settle animation's. */
+   place is worth showing: by day it is graded like any other; at night it is
+   taken down to dusk (the rules beside the dark tokens below). On the
+   picture's box, not the picture, whose own `filter` is the settle
+   animation's. */
 @utility scene-dim {
-  filter: none;
-}
-/* The words keep to the part the shade covers at full depth: their column
-   ends at 60% of the window, wherever the 72rem shell puts its left edge, so
-   a long headline wraps there instead of running out over the bare picture. */
-@utility scene-words {
-  @media (width >= 80rem) {
-    max-width: calc(60vw - max(2rem, (100vw - 72rem) / 2 + 2rem));
-  }
+  filter: var(--scene-grade);
 }
 /* On a phone the bar of the dock lies on the last 3rem of the screen: the
    scene ends above it, so its button is never under the bar. */
 @utility scene-full {
   min-height: max(30rem, calc(100svh - var(--header-height) - var(--dock-height, 3rem)));
+
   @media (width >= 40rem) {
     min-height: max(34rem, calc(100svh - var(--header-height)));
   }
@@ -713,15 +802,20 @@
    same screen. */
 @utility scene-calm {
   min-height: clamp(14rem, 34svh, 22rem);
+
 }
 
 /*
  * QUIET MOTION, and none for a reader who asked for less.
  *
  * A scene's picture settles (it comes up out of the dark, and its colour
- * with it — never larger than its box, so nothing overflows mid-way), its
- * words fade in once, and a section below lifts into place as it enters the
- * screen.
+ * with it), and by day its light moves: over 24 seconds the warm sun of
+ * `scene-air` comes round from lower left to the top corner, once. A
+ * transform on its own layer, so it costs no layout and no paint; the
+ * photograph itself does not move (zooming it put its box past the screen's
+ * edge, which `audit:responsive` reports, and moved what a reader was looking
+ * at). Its words fade in once, and a section below lifts into place as it
+ * enters the screen.
  *
  * The words FADE, they do not rise. A scene carries the page's one button,
  * and it used to travel 14px up over 0.7s just as a reader aimed at it:
@@ -731,8 +825,12 @@
  * there. The resting state is the finished state in every case.
  */
 @keyframes scene-settle {
-  from { opacity: 0.5; filter: saturate(0.6); }
-  to { opacity: 1; filter: saturate(1); }
+  from { opacity: 0.5; filter: saturate(0.6) brightness(0.92); }
+  to { opacity: 1; filter: none; }
+}
+@keyframes scene-sun {
+  from { transform: translate3d(-8%, 6%, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -744,6 +842,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene-settle { animation: scene-settle 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  [data-scene] .scene-air::before {
+    animation: scene-sun 24s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+  }
   .scene-rise { animation: fade-in 500ms 80ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @supports (animation-timeline: view()) {
     .reveal {
@@ -759,10 +860,17 @@
  * night. On the same selectors as the dark tokens above, so the system's
  * setting and the reader's own choice in the settings both decide. The hidden
  * one is `display: none`, which is what keeps a lazy image from loading.
+ *
+ * The scene's light follows the same selectors (see "THE GRADE AND THE
+ * LIGHT"): the page colour the pictures melt into, the hairline of a framed
+ * one, the grade, and how far the evening has fallen.
  */
 :root {
-  /* The scene's veil: the light page colour, as channels (see "A SCENE"). */
+  /* The scene's melt: the light page colour, as channels (see "A SCENE"). */
   --scene-veil: 255 255 255;
+  --scene-ink-rgb: 13 13 13;
+  --scene-grade: saturate(1.06) contrast(1.02);
+  --scene-dusk: 0;
 }
 .only-dark {
   display: none;
@@ -776,9 +884,16 @@
   }
   :root:not([data-theme="light"]) {
     --scene-veil: 13 13 13;
+    --scene-ink-rgb: 255 255 255;
+    --scene-grade: saturate(1.1) contrast(1.05);
+    --scene-dusk: 1;
   }
   :root:not([data-theme="light"]) .scene-dim {
-    filter: brightness(0.8) saturate(0.92);
+    filter: brightness(0.78) saturate(0.82);
+  }
+  :root:not([data-theme="light"]) .scene-dim .scene-air::after {
+    background-image: linear-gradient(to bottom, rgb(22 34 84 / 0.7), rgb(40 52 104 / 0.4) 55%, rgb(60 64 110 / 0.3));
+    mix-blend-mode: multiply;
   }
 }
 :root[data-theme="dark"] .only-light {
@@ -789,9 +904,16 @@
 }
 :root[data-theme="dark"] {
   --scene-veil: 13 13 13;
+  --scene-ink-rgb: 255 255 255;
+  --scene-grade: saturate(1.1) contrast(1.05);
+  --scene-dusk: 1;
 }
 :root[data-theme="dark"] .scene-dim {
-  filter: brightness(0.8) saturate(0.92);
+  filter: brightness(0.78) saturate(0.82);
+}
+:root[data-theme="dark"] .scene-dim .scene-air::after {
+  background-image: linear-gradient(to bottom, rgb(22 34 84 / 0.7), rgb(40 52 104 / 0.4) 55%, rgb(60 64 110 / 0.3));
+  mix-blend-mode: multiply;
 }
 
 /*

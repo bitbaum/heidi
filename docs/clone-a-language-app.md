@@ -1,6 +1,6 @@
 # Cloning Heidi into a sibling language app
 
-Last verified: 2026-11-25
+Last verified: 2026-11-25; the course paragraphs re-checked 2026-12-18
 
 How to make a second app from this one that teaches a different language or
 variety: French for people arriving in Romandie, say, under its own name.
@@ -37,8 +37,10 @@ A clone is one way to get a second language. The other is a second
 stored record names its course, and item ids are unique across courses
 (HEIDI.md §4, "Courses"). See [plumbing-architecture.md](./plumbing-architecture.md)
 for the multi-course, script-direction, profession, register and audience seams.
-Only one course is listed and nothing chooses between courses yet, so today a
-second language still means the steps below.
+Since 2026-12-16 five courses are listed and one deployment serves each
+request its own (`docs/engineering/multi-course.md`, which has the steps for
+adding a course). A clone is for a product under its own name; a new language
+for this product is a course, not a clone.
 
 ## What stays in packages
 
@@ -90,7 +92,7 @@ deployment.
 
 | File | What to change |
 | --- | --- |
-| `lib/course/registry.ts` | the one entry of `COURSES`: a permanent `id`, the pack's `tag`, and `entry` (`sibling` when the learner comes from a close language, `zero` when from nothing) |
+| `lib/course/registry.ts` | the entries of `COURSES` (a clone keeps its own): a permanent `id`, the pack's `tag`, and `entry` (`sibling` when the learner comes from a close language, `zero` when from nothing) |
 | `lib/variety/active.ts` | put the new pack in `SHIPPED_PACKS`; `VARIETY` is resolved from the registry |
 | `lib/situations/active.ts` | list the new situation packs in `ALL` (they are filtered by `VARIETY.tag`) |
 | `lib/variety/authored.ts` | map the new pack's tag to its hand-written questions (step 6); a pack without an entry gets none |
@@ -235,7 +237,6 @@ Stated so nobody discovers it on the day:
 - **The hand-written questions**, including how the clock is said
   (`lib/variety/packs/authored/gsw-zh/clock.ts`), are one course's content,
   kept with its pack. They are written new, not configured.
-- **A second course in the same deployment.** The registry, the stored
-  records, the item ids, the rate-limit keys and the level names are ready
-  for one; choosing a course in the interface and a wider primary key on
-  `progress_devices` are not built.
+- **A second course in the same deployment** is built: the course choice
+  (behind `HEIDI_MULTI_COURSE`), the preview pass, and `progress_devices`
+  keyed by course (migration 0065). See `docs/engineering/multi-course.md`.

@@ -17,7 +17,7 @@ needs one page that cannot drift from itself.
 > an unfamiliar Zurich speaker they understand, not by how much Heidi they have
 > consumed.
 
-Runs at `fragheidi.ch` (beta; `heidi.orangecat.ch` keeps answering during the move). An OrangeCat property, built and dispatched
+Runs at `fragheidi.ch` (beta; the old address `heidi.orangecat.ch` redirects there). An OrangeCat property, built and dispatched
 through Loki.
 
 **The channel is spoken, and the product had better be too.** Zurich German is
@@ -226,8 +226,12 @@ lib/variety/
   active.ts      THE SEAM — resolves the active course's pack
   authored.ts    the same seam for a pack's hand-written questions
   gloss.ts       meanings in the reader's language, per course and language
-  packs/gsw-zh.ts  Zurich German   (Heidi)
-  packs/uk.ts      Ukrainian       (the contract's second instance)
+  packs/gsw-zh.ts  Zurich German   (Heidi; the one course visitors learn)
+  packs/de-ch.ts   Swiss Standard German  ┐
+  packs/fr-ch.ts   Swiss French           │ written, `building`, hidden
+  packs/it-ch.ts   Swiss Italian          │ (admin preview pass only)
+  packs/rm.ts      Romansh                ┘
+  packs/uk.ts      Ukrainian       (the contract's second instance, no course)
   packs/glosses/   one gloss file per course and interface language
   packs/authored/  one folder of hand-written questions per pack
 ```
@@ -252,8 +256,12 @@ the prompt builder were found and moved.
 
 *Decided by the owner:* Heidi becomes the place to learn the languages of
 Switzerland. So the engine holds several **courses**, where a course is a
-taught variety explained in the learner's language, and only one exists
-today.
+taught variety explained in the learner's language. Five are registered
+(2026-12-18): Zurich German, the one visitors learn, and Swiss Standard
+German, Swiss French, Swiss Italian and Romansh, written and `building`:
+hidden from visitors until people who speak them have read the lines, and
+open on the live site only to an admin's preview pass. How a request gets its
+course, and how to add one: `docs/engineering/multi-course.md`.
 
 - **One registry.** `lib/course/registry.ts` lists the courses as `{ id,
   pack, entry }`: a permanent id, the tag of the variety pack, and how a
@@ -304,11 +312,13 @@ today.
   reviewed them. English, French, Italian and Russian exist for every word,
   scene line and hand-written question text; Romansh does not, because nobody here can vouch for one.
 
-What is NOT done, so nobody assumes it: there is one course and no way to
-choose another; the primary key of `progress_devices` does not include the
-course and has to be widened, in its own migration, when a second course
-exists; and `pnpm run glosses:coverage` prints which meaning texts have no
-gloss in which language.
+What is NOT done, so nobody assumes it: visitors cannot choose a course
+(the choice exists behind `HEIDI_MULTI_COURSE`, off on the live site); no line
+of the four `building` courses has been read by a native speaker; what is
+still one course is listed in `docs/engineering/multi-course.md` ("What is
+still one course"); and `pnpm run glosses:coverage` prints which meaning texts
+have no gloss in which language. (`progress_devices` has carried the course in
+its primary key since migration 0065.)
 
 ### Which product is next, and in what order
 
@@ -599,7 +609,10 @@ account; a say now goes through Solon), and — ONLY
 for a learner who switched it on — their synced progress and the certificates
 issued from it. Saved vocabulary, the learner model, the question schedule and recorded takes live in
 the visitor's own browser by default; see "Progress on more than one device"
-below for what changes when sync is on.
+below for what changes when sync is on. Payments are built and switched off: no price is on
+sale on the live site, the buyer path had a dry run on 2026-12-17, and what
+is left (a Stripe account, prices, the sales switch) is the owner's
+(`docs/payments.md`).
 
 There is now audio, and the shape of it matters: a learner can record
 themselves, and the recording is measured **in the browser** — always, in every
@@ -617,8 +630,9 @@ which of the two it is in, next to the button, in the learner's language. See
 - **Linguistic knowledge is data**, in the packs — not embedded in prompts. The
   model's instructions are *generated from* the pack (`lib/variety/prompt.ts`),
   so no language is named in prose anywhere in the engine.
-- **The UI language and the taught variety are separate axes.** `VARIETY` is
-  what you learn, one per deployment; `locale` is what Heidi speaks to you
+- **The UI language and the taught variety are separate axes.** The course
+  is what you learn, one per request (the deployment's own for every visitor
+  today; `docs/engineering/multi-course.md`); `locale` is what Heidi speaks to you
   while you learn it, seven of them. Conflating them would make a second
   deployment re-translate the site as well as swap the pack.
 - **German is the default locale; Swiss German comes first in every list of
@@ -1163,7 +1177,13 @@ free model tier.
 The AI layer is `@bitbaum/ai-kit` — `freeChain` + `complete()`, so a retired
 model cannot take Heidi down, which is the failure that took five repos out at
 once on 2026-08-26. With no key the route answers 503 and says so plainly
-rather than pretending.
+rather than pretending. **Who pays for a model call** is one rule (owner, 2026-12-14): guests and
+free accounts run on free links only, and a billed call is made only for
+somebody who pays, out of what they paid, and only with `AI_PAID_DISABLED=0`
+and `HEIDI_AI_PAID_OK=1` set. The rule, the caps and every path that spends
+are in `docs/engineering/ai-costs.md`; what the product records about use
+(active days, the funnel, which model answered; migration 0079) is in
+`docs/engineering/product-metrics.md`.
 
 **Also built since:** the full-screen chat at `/chat`, which is the same
 conversation as the box on the home page rather than a second one — expanding
@@ -1647,7 +1667,8 @@ Zurich is diglossic, so the German a learner must actually speak at a doctor's
 desk, a Verwaltung counter or an insurer's phone line IS the one with a
 faithful recogniser. Everything except the branch that offered it existed and
 was unit-tested. `lib/speech/fluency.ts`, `syllables.ts` and `grammar.ts` had
-no importer in the app at all.
+no importer in the app at all (names of that time; none of the three is in
+the repository today).
 
 So the practice screen now asks which variety this take is in, and the answer
 decides what may be said about it:
@@ -1693,7 +1714,13 @@ changed that, and the third is the one that took the thinking.
 line and on each suggestion, which are the lines a learner has to produce and
 the ones "what does this actually sound like" was unanswerable for. The
 browser's own synthesiser, for the two reasons dictation chose it in the same
-order: free and instant, and no text leaves the device to be read back.
+order: free and instant, and no text leaves the device to be read back. (Since
+2026-12-17 a «Listen» first plays a file rendered once on our side with an
+open synthetic voice — `public/audio/<course>/`, `lib/voice/audio-files.ts`,
+the voices and their licences in `lib/config/voices.ts` and on the Impressum —
+and falls back to the device's voice for a line with no file. For Zurich
+German the file says the line's Standard German meaning, never the dialect
+line: the rule below holds for files too. Romansh has no open voice.)
 
 *And she says what she is speaking with.* No browser ships a Zurich voice —
 `de-CH` is Swiss Standard German — so `lib/voice/variety.ts` is the variety

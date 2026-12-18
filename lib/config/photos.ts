@@ -534,6 +534,8 @@ type CoursePhotos = {
   scenes?: Readonly<Record<string, ScenePhotos>>;
   /** The situations page: the place the course is spoken in. */
   situations: ScenePhotos;
+  /** The reading page, where a quieter place than the course's own fits better; else `place`. */
+  reading?: ScenePhotos;
 };
 
 /*
@@ -598,6 +600,8 @@ const ZURICH: CoursePhotos = {
   },
   // The guild houses on the Limmat, by day and lit at night: the city it is spoken in.
   situations: { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" },
+  // The lake under the Glarus Alps by day, the old town on the Limmat by night: where Zurich reads.
+  reading: { light: "lakeDay", dark: "limmatNight", position: "50% 50%" },
 };
 
 /*
@@ -680,6 +684,17 @@ export const COURSE_PHOTOS: Readonly<Record<string, CoursePhotos>> = {
 /** The places a course's pages open with: its own, or Switzerland's. */
 export function coursePhotos(course: string): CoursePhotos {
   return COURSE_PHOTOS[course] ?? SWITZERLAND;
+}
+
+/**
+ * The place the reading page opens with, in its course. It named Zurich's lake
+ * and the Limmat by night for every course, so a learner of Swiss French read
+ * under Zurich (2026-12-18); a course with no reading place of its own opens on
+ * its own place.
+ */
+export function readingPhotos(course: string): ScenePhotos {
+  const photos = coursePhotos(course);
+  return photos.reading ?? photos.place;
 }
 
 /**

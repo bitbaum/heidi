@@ -6,7 +6,7 @@ import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { COURSES, DEFAULT_COURSE } from "../course/registry.ts";
 import { situationsFor } from "../situations/active.ts";
-import { COURSE_PHOTOS, PHOTOS, PHOTO_IDS, coursePhotos, scenePhotos, type Photo, type PhotoId } from "./photos.ts";
+import { COURSE_PHOTOS, PHOTOS, PHOTO_IDS, coursePhotos, readingPhotos, scenePhotos, type Photo, type PhotoId } from "./photos.ts";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 const ALLOWED = new Set(["Public domain", "CC0 1.0", "CC BY 2.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0"]);
@@ -78,7 +78,7 @@ test("every photo's width and height are its file's own, which next/image lays o
 /** Every picture a course's pages can open with. */
 function openersOf(course: string): Set<PhotoId> {
   const photos = coursePhotos(course);
-  const places = [photos.place, photos.situations, ...Object.values(photos.domains ?? {}), ...Object.values(photos.scenes ?? {})];
+  const places = [photos.place, photos.situations, readingPhotos(course), ...Object.values(photos.domains ?? {}), ...Object.values(photos.scenes ?? {})];
   return new Set(places.flatMap((place) => [place.light, place.dark]));
 }
 
@@ -111,6 +111,14 @@ test("the deployment's own course opens where it always has", () => {
   }
   assert.equal(scenePhotos("tram", "everyday", own).night, true);
   assert.deepEqual(coursePhotos(own).situations, { light: "guildHousesDay", dark: "guildHousesNight", position: "72% 50%" });
+  assert.deepEqual(readingPhotos(own), { light: "lakeDay", dark: "limmatNight", position: "50% 50%" });
+});
+
+test("the reading page opens in its course's place, not in Zurich", () => {
+  for (const course of Object.keys(COURSE_PHOTOS)) {
+    assert.deepEqual(readingPhotos(course), coursePhotos(course).reading ?? coursePhotos(course).place, course);
+  }
+  assert.deepEqual(readingPhotos("a-course-with-no-pictures"), coursePhotos("a-course-with-no-pictures").place);
 });
 
 test("no other course opens on the deployment's own course's places, and one with no pictures opens on Switzerland's", () => {

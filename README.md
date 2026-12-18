@@ -1,7 +1,11 @@
 # Heidi
 
 Helps adults who already speak German understand the Zurich German actually
-spoken around them. Runs at [fragheidi.ch](https://fragheidi.ch) (beta; the old address heidi.orangecat.ch keeps answering during the move).
+spoken around them. Runs at [fragheidi.ch](https://fragheidi.ch) (beta; the old
+address heidi.orangecat.ch redirects there). One engine serves several courses:
+Zurich German is open, and Swiss Standard German, Swiss French, Swiss Italian
+and Romansh are written and hidden until speakers have read them
+([docs/engineering/multi-course.md](docs/engineering/multi-course.md)).
 The product is defined in [HEIDI.md](HEIDI.md); how to work in the repo is in
 [AGENTS.md](AGENTS.md).
 
@@ -12,6 +16,14 @@ pnpm install
 pnpm run dev       # http://localhost:3000
 pnpm run verify    # type-check + lint + tests
 ```
+
+Postgres is needed for accounts and anything saved on the server
+(`DATABASE_URL`); apply `drizzle/*.sql` in order (numbered up to 0079 today).
+`.env.example` lists the settings. Engineering notes:
+[ai-costs](docs/engineering/ai-costs.md) (who pays for a model call),
+[product-metrics](docs/engineering/product-metrics.md),
+[multi-course](docs/engineering/multi-course.md),
+[payments](docs/payments.md).
 
 ## Take it
 

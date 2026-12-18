@@ -2,7 +2,7 @@
 
 Written 16 December 2026 for the owner. **These people are composites, not interviews.** Each one is built from figures we have sourced (`docs/product/b2b-strategy.md` §2–3, with links there) and from the learners the PRD says we must serve (`heidi-product-requirements.md` §1). Anything marked **[unverified]** still has to be checked. The first two pilot learners and the first training lead we talk to should replace these with real people.
 
-For each person: what they need, what Heidi already gives them (checked against the code on branch `claude/overnight`), what is missing, and what would make them pay and come back.
+For each person: what they need, what Heidi already gives them (checked against the code on branch `claude/overnight`, re-checked against `main` and fragheidi.ch on 18 December 2026), what is missing, and what would make them pay and come back.
 
 ---
 
@@ -45,12 +45,12 @@ For each person: what they need, what Heidi already gives them (checked against 
 - **The pain.** Courses teach Standard German, but the team lunch, the football club and the neighbours are in dialect. The permit and naturalisation need certified German levels (as far as we know: A2 spoken and A1 written for a C permit, B1 spoken and A2 written for naturalisation **[unverified: check sem.admin.ch before any copy uses it]**), usually via fide.
 - **What Heidi gives him today.**
   - Zurich German with Standard German as the bridge.
-  - The Swiss Standard German course with writing lessons for forms, e-mails and letters. This is new tonight and not live yet.
+  - The Swiss Standard German course with writing lessons for forms, e-mails and letters. Written, registered as *building* and hidden: only an admin's preview pass opens it on the live site until people who speak it have read the lines.
   - A fide path (building).
   - Chat for "what does this letter from the Gemeinde mean?"
   - Challenges to send to friends.
 - **What is missing.**
-  - **A way to pay.** Heidi Plus says "coming soon". This is the single biggest commercial gap.
+  - **A way to pay.** Heidi Plus says "coming soon". This is the single biggest commercial gap. The buyer path has had a dry run (17 December, `docs/payments.md`); the Stripe account and switching sales on are the owner's steps.
   - A fide mock test with a result he trusts.
   - Speaking practice with feedback.
   - Practice tied to his own goal and date: "fide in March".
@@ -63,11 +63,12 @@ For each person: what they need, what Heidi already gives them (checked against 
 - **The pain.** Generic French apps don't teach septante, nonante, the commune office, the health insurer's letter or how Switzerland writes francs and times.
 - **What Heidi gives her today.**
   - The Swiss French course: 21 scenes, five paths and words from the Federal Chancellery's instructions. It is registered as *building* and hidden.
-  - The engine to switch courses per learner: built tonight, off by default.
+  - The engine to switch courses per learner, off by default for visitors; an admin's preview pass opens every course on the live site (`docs/engineering/multi-course.md`).
+  - A French voice for the course's lines: pre-rendered with an open synthetic voice (SIWIS), labelled as a machine voice (`public/audio/fr-ch/`).
 - **What is missing.**
   - A native reader for every line (none reviewed yet).
-  - A French voice.
-  - Opening the course (the flag `HEIDI_MULTI_COURSE` plus a preview list).
+  - Recorded human voices.
+  - Opening the course to everybody, once the lines are read.
   - Interface text that still says Zurich in places.
 - **Will she pay.** Yes, if it is clearly about life in Switzerland and not another generic French app. The same Plus as Raj.
 - **Why she comes back.** The commune letter in her hand: chat explains it, then a lesson turns it into practice.
@@ -96,12 +97,10 @@ For each person: what they need, what Heidi already gives them (checked against 
   - Stammtisch matching by shared interests: the profile's 14 interests already drive it.
   - Challenges with a leaderboard, and a "disagree" button that notifies the maker.
   - Reading and listening "for you" by interest.
+  - Since 16 December, on the live site: Stammtisch suggestions by topic with the day's debate card, debate cards (`/play/debate`), challenges by topic, live rounds on everyone's own phone, and practice rounds that lean toward her interests (`lib/domain/practice/lean.ts`).
 - **What is missing.**
-  - Stammtisch tables by topic, with a prompt card.
-  - Debate cards.
-  - Live multiplayer rounds that are fun to repeat.
+  - Two real learners at one topic table: not tried yet (PRD I02).
   - Real-world meetups **[idea, not a commitment]**.
-  - Practice rounds that use her interests: today they don't.
 - **Will she pay.** For the social layer, yes: Plus unlocks hosting rooms and unlimited challenges **[pricing idea]**.
 - **Why she comes back.** People. A table on Thursday evening.
 
@@ -115,14 +114,14 @@ For each person: what they need, what Heidi already gives them (checked against 
    - From their progress: the path and lesson, what is due and what is shaky.
    - From the immediate need: an appointment, a call or a letter coming up.
 
-   Built on branch `claude/smart-practice` (16 December 2026):
+   Built on branch `claude/smart-practice` (16 December 2026), on the live site since:
    - **Rounds use interests, reasons, work and goal.** A round on everything or on the learner's own situations orders its new questions toward them (`lib/domain/practice/lean.ts`); reviews are untouched. Measured with sport and work: 7.1% of seats matched before, 21.6% after (first sitting 5.0% to 38.8%).
    - **A goal with a date** (exam, start, event) in the profile: rounds lean toward the paths a course marks for it (de-ch's fide path for an exam), the path is recommended, and the next step counts the weeks.
    - **The work they do** (care, hospitality, office, construction, health, school, other), used like interests.
    - **«Why this round».** The start points say where a round comes from and what it leans toward; the session screen says the counted line ("8 questions from your situations: 2 you got wrong last time, 1 to review, 5 new, all about care and work").
 
    Still missing: practice by skill for a goal (a fide-style speaking or writing task), and lean material for construction, which no course has yet.
-3. **Chat that converts.** A guest gets one more reply, then a sign-up that keeps the conversation. Shareable answers bring in new people for free. Both are built (branch `claude/chat`, merged into `claude/overnight`); share pages sit behind `HEIDI_SHARE_PAGES=1`.
+3. **Chat that converts.** A guest gets one more reply, then a sign-up that keeps the conversation. Shareable answers bring in new people for free. Both are built and on `main`; the guest limit is live, and share pages sit behind `HEIDI_SHARE_PAGES=1`, off on the live site (`/api/share` answers 404 there, 18 December).
 4. **Real voices and native readers** for every course. This needs people, not code. The `/manage/help` page makes asking easy.
 5. **Games people return to.** Topic Stammtisch, debate cards, live rounds and challenges by topic (PRD §12, I01–I05).
 6. **A Ukrainian interface** before any outreach to newcomer organisations.

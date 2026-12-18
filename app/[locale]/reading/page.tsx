@@ -11,6 +11,7 @@ import { ForYou } from "../_components/reading/for-you";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { Shell } from "../_components/shell/page-shell";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { readingPhotos } from "@/lib/config/photos";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -41,19 +42,21 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
   const HARVEST = course.reading.harvest;
   const t = dict.reading;
   const [first, rest] = leadParts(t.lead);
+  const photo = readingPhotos(course.course.id);
   const count = (n: number) => new Intl.NumberFormat(LOCALE_TAGS[locale]).format(n);
 
   return (
     <>
       <Scene size="band"
-        light="lakeDay"
-        dark="limmatNight"
+        light={photo.light}
+        dark={photo.dark}
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         kicker={dict.nav.reading}
         title={t.title}
         lead={first}
-        position="50% 50%"
+        position={photo.position}
+        night={photo.night}
       >
         <a href="#for-you" className={SCENE_ACTION}>
           {t.ending.toList}
