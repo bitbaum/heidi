@@ -95,7 +95,6 @@
 /* sitekit gap `--sk-sheet-row-*`: the phone menu's page rows as Heidi's own
    list was, a hairline between rows, a 500 label over a muted, snug line. */
 .sk-grouped-menu--narrow .sk-nav-groups .sk-nav-group:has(.sk-nav-description) a {
-  gap: 0;
   padding-block: 0.625rem;
   border-radius: 0;
   border-bottom: 1px solid var(--color-border-subtle);
@@ -107,6 +106,12 @@
   font-size: 0.875rem;
   line-height: 1.375;
   color: var(--color-fg-muted);
+}
+
+/* sitekit gap `--sk-sheet-current-bg`: with sheetCurrent 'dot' the dot says
+   "you are here"; the row keeps the page's colour, as Heidi's list did. */
+.sk-grouped-menu--narrow[data-sk-sheet-current='dot'] .sk-nav-group a[aria-current='page'] {
+  background: transparent;
 }
 
 /* sitekit gap `--sk-panel-link-hover-bg`: a bar link brightens on hover, as
