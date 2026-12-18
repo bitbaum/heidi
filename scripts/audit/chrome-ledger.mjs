@@ -320,6 +320,29 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// What each page says about itself in <head>: the brand's name reaches the
+// title, the share card and the icons, so a brand change is measured here.
+{
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  result.head = {};
+  for (const path of [...Object.values(PAGES), "/de/plans", "/en"]) {
+    await page.goto(BASE + path, { waitUntil: "domcontentloaded" });
+    result.head[path] = await page.evaluate(() => ({
+      title: document.title,
+      tags: [...document.head.querySelectorAll("meta[name], meta[property], link[rel~=icon], link[rel=apple-touch-icon], link[rel=canonical], link[rel=manifest]")]
+        .map((el) =>
+          el.tagName === "META"
+            ? `${el.getAttribute("name") ?? el.getAttribute("property")}=${el.getAttribute("content")}`
+            : `${el.getAttribute("rel")}=${el.getAttribute("href")}`,
+        )
+        .filter((t) => /^(description|og:|twitter:|icon|apple-touch-icon|canonical|manifest|application-name)/.test(t))
+        .sort(),
+    }));
+  }
+  await ctx.close();
+}
+
 await browser.close();
 writeFileSync(`${OUT}/result.json`, JSON.stringify(result, null, 1));
 console.log(`chrome ledger: ${Object.keys(result).length} entries, screenshots in ${OUT}`);

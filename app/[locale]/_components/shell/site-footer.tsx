@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SiteFooter as Footer, type LinkProps } from "@bitbaum/sitekit/react";
+import { brandChrome } from "@bitbaum/design-tokens/brand";
+import { brand } from "@/lib/config/brand";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
@@ -54,11 +56,11 @@ export function SiteFooter({ locale, dict, endonym, hidden = [] }: { locale: Loc
   return (
     <Footer
       appearance="application"
-      chrome={{ name: "Heidi", tagline: dict.footer.tagline, footerNote: dict.footer.tagline }}
+      chrome={{ ...brandChrome(brand), tagline: dict.footer.tagline, footerNote: dict.footer.tagline }}
       Link={FooterLink}
       label={dict.nav.menu}
       brandHref={href(locale, "")}
-      brand={<span className="font-heading text-xl font-semibold tracking-display text-fg-primary">Heidi</span>}
+      brand={<span className="font-heading text-xl font-semibold tracking-display text-fg-primary">{brand.name}</span>}
       brandExtra={
         <span className="block font-mono text-caption uppercase tracking-caps text-fg-muted">
           {endonym} · {dict.footer.place}

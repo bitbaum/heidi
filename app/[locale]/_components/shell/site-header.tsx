@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SiteMasthead, type LinkProps, type SiteLocale } from "@bitbaum/sitekit/react";
+import { brandChrome } from "@bitbaum/design-tokens/brand";
+import { brand } from "@/lib/config/brand";
 import type { Dictionary } from "@/lib/i18n";
 import { isLocale, LOCALE_GROUP, LOCALE_NAMES, LOCALE_SHORT, MENU_ORDER, type Locale } from "@/lib/i18n/locales";
 import { href, type NavGroup, type RouteKey } from "@/lib/i18n/routes";
@@ -100,7 +102,7 @@ export function SiteHeader({
   return (
     <SiteMasthead
       appearance="application"
-      chrome={{ name: "Heidi", tagline: "", footerNote: "" }}
+      chrome={{ ...brandChrome(brand), tagline: "", footerNote: "" }}
       Link={ChromeLink}
       currentPath={pathname}
       basePath={locale}
@@ -109,8 +111,8 @@ export function SiteHeader({
          target on the site: 44px, and it never shrinks. */
       brand={
         <>
-          <CowMark size={30} title="Heidi" />
-          <span className="font-heading text-xl font-bold tracking-display sm:text-2xl">Heidi</span>
+          <CowMark size={30} title={brand.name} />
+          <span className="font-heading text-xl font-bold tracking-display sm:text-2xl">{brand.name}</span>
         </>
       }
       brandShrink={false}
