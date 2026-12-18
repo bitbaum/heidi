@@ -320,6 +320,7 @@ function mastheadState() {
         cls: String(el.className?.baseVal ?? el.className ?? "").slice(0, 60),
         text: (el.innerText ?? "").trim().replace(/\s+/g, " ").slice(0, 20),
         w: Math.round(b.width),
+        h: Math.round(b.height),
         left: Math.round(b.left),
         shown: getComputedStyle(el).display !== "none",
       };
@@ -338,7 +339,7 @@ function printMasthead(state) {
   for (const [name, list] of [["row", state.row], ["actions", state.actions]]) {
     for (const k of list) {
       if (!k.shown) continue;
-      console.log(`     ${name} <${k.tag}.${k.cls}> "${k.text}" w${k.w} L${k.left}`);
+      console.log(`     ${name} <${k.tag}.${k.cls}> "${k.text}" ${k.w}x${k.h} L${k.left}`);
     }
   }
 }
@@ -349,13 +350,35 @@ function measureHeader() {
   const box = header.getBoundingClientRect().height;
   // The tallest thing actually laid out inside the bar.
   let content = 0;
+  let deepest = null;
   for (const el of header.querySelectorAll("*")) {
     const cs = getComputedStyle(el);
     if (cs.position === "absolute" || cs.position === "fixed" || cs.display === "none") continue;
     const r = el.getBoundingClientRect();
-    if (r.height > 0) content = Math.max(content, r.bottom - header.getBoundingClientRect().top);
+    const bottom = r.bottom - header.getBoundingClientRect().top;
+    if (r.height > 0 && bottom > content) {
+      content = bottom;
+      deepest = el;
+    }
   }
-  return { box, content, declared: getComputedStyle(document.documentElement).getPropertyValue("--header-height").trim() };
+  // The element that reaches deepest, and its ancestors up to the header:
+  // what makes the bar taller, named rather than guessed.
+  const chain = [];
+  for (let el = deepest; el && el !== header; el = el.parentElement) {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    chain.push(
+      `<${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className ?? "").slice(0, 50)}> ` +
+        `"${(el.innerText ?? "").trim().replace(/\s+/g, " ").slice(0, 20)}" ${Math.round(r.width)}x${Math.round(r.height)} ` +
+        `top ${Math.round(r.top)} ${cs.display}/${cs.position}${el.hasAttribute("open") ? " open" : ""}`,
+    );
+  }
+  return {
+    box,
+    content,
+    chain,
+    declared: getComputedStyle(document.documentElement).getPropertyValue("--header-height").trim(),
+  };
 }
 
 /**
@@ -480,6 +503,7 @@ for (const theme of THEMES) {
               `of content in a ${Math.round(head.box)}px bar (--header-height: ${head.declared}).\n` +
               `     It is being clipped, and the rail and every anchored heading still clear the old height.`,
           );
+          for (const line of head.chain) console.log(`     deepest ${line}`);
           printMasthead(await page.evaluate(mastheadState));
         }
 
