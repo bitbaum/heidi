@@ -373,7 +373,7 @@
   --pk-display: var(--font-heading);
 }
 
-/* The metrics board (lib/kits/metrics/view.tsx): the cow's surfaces, inks
+/* The metrics board (@bitbaum/adminkit/metrics/react): the cow's surfaces, inks
    and lines; gain and loss a blue and a red that pass the colour-vision
    checks on white and on black. Their dark steps are set below, with the
    other dark values. */

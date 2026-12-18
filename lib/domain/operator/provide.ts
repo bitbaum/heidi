@@ -161,8 +161,9 @@ export function heidiProviders(deps: {
   // the running settings and the margin window; calls nothing.
   const spending: Provider = async () => {
     if (!deps.admin) return [];
-    const [{ spendSafety, fundedBudget, spendAlarm }, { payEnv }, { marginReport }, { capFromPaid }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+    const [{ spendSafety, fundedBudget, spendAlarm }, { spendActions }, { payEnv }, { marginReport }, { capFromPaid }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
       import("../admin/spend-safety.ts"),
+      import("@bitbaum/adminkit/spend"),
       import("../../pay/settings.ts"),
       import("../owner/margin.ts"),
       import("../spend/cap.ts"),
@@ -173,11 +174,11 @@ export function heidiProviders(deps: {
     const margin = await marginReport(run).catch(() => null);
     const alarm = spendAlarm(spendSafety(env), margin ? fundedBudget(margin.all, capFromPaid) : null);
     const tag = LOCALE_TAGS[deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE];
-    const act = { label: w.act.spendDo, href: "money/safety" };
-    return [
-      ...(alarm.open.length ? [{ id: "money:spend-open", area: "money" as const, urgency: "now" as const, title: w.act.spendOpen(alarm.open.length), detail: w.act.spendOpenDetail, act }] : []),
-      ...(alarm.overMicro !== null ? [{ id: "money:spend-over", area: "money" as const, urgency: "now" as const, title: w.act.spendOver(francs(alarm.overMicro, tag)), detail: w.act.spendOverDetail, act }] : []),
-    ];
+    return spendActions(
+      alarm,
+      { open: w.act.spendOpen, openDetail: w.act.spendOpenDetail, over: w.act.spendOver, overDetail: w.act.spendOverDetail, act: w.act.spendDo },
+      { money: (micro) => francs(micro, tag) },
+    );
   };
 
   return [customers, quality, health, people, growth, money, spending];

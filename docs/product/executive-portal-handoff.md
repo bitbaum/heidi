@@ -34,9 +34,16 @@ deleted when it lands.
 - **The metrics engine is packaged** (owner, relayed 2026-12-17: "packaging it
   sooner is better than packaging it later"). `@bitbaum/adminkit/metrics`
   (`packages/adminkit` in `bitbaum/kits`, kits#41; on npm from 0.2.1, buildable by Next from 0.2.2) holds
-  the engine and its tests, and Heidi imports it from there. The React views
-  and Heidi's adapter and words stay here. One rename: `planEconomics`
+  the engine and its tests, and Heidi imports it from there. Since 0.4.0 the
+  screens are packaged too (`@bitbaum/adminkit/metrics/react`); Heidi's
+  adapter, words and `--mk-*` colours stay here. One rename: `planEconomics`
   returns `EconomicsFigure` (Heidi's `PlanFigure` collided with the plan's).
+- **Spending safety is packaged** (`@bitbaum/adminkit/spend`, 0.4.0): the
+  verdicts, what payers fund, the alarm and its Inbox items. Heidi keeps only
+  its list of ways to spend (`HEIDI_SPEND_PATHS` in
+  `lib/domain/admin/spend-safety.ts`) and its page. The package's
+  `SpendSafety` screen (0.5.0) is what a second product uses; Solon is the
+  first.
 - Other kits (`crm`, `sheets`, `forms`, `deadlines`, `foundation`, `bank`) move
   the same way when a second app needs them, or sooner.
 - Evig: don't move anything yet. First compare Evig's admin

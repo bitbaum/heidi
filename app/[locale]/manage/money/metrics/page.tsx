@@ -35,7 +35,7 @@ export default async function Metrics({ params, searchParams }: { params: Promis
         const { run } = await import("@/lib/db/run");
         const { heidiFacts, HEIDI_NOTES } = await import("@/lib/domain/owner/metrics-source");
         const { readout } = await import("@bitbaum/adminkit/metrics");
-        const { Board } = await import("@/lib/kits/metrics/board");
+        const { Board } = await import("@bitbaum/adminkit/metrics/react");
         const { lensOf } = await import("@bitbaum/adminkit/metrics");
         const { boardWords } = await import("@/lib/i18n/dictionaries/metrics-board");
         const { formatDate } = await import("@/lib/i18n/dates");
