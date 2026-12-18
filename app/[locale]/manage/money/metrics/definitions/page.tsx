@@ -21,7 +21,7 @@ export default async function DefinitionsPage({ params }: { params: Promise<{ lo
   return (
     <Frame locale={locale} current="money" lead={w.definitionsBody}>
       {async () => {
-        const { Definitions } = await import("@/lib/kits/metrics/pack");
+        const { Definitions } = await import("@bitbaum/adminkit/metrics/react");
         const { boardWords, packWords } = await import("@/lib/i18n/dictionaries/metrics-board");
         const lang = wordsLocale(locale);
         return (

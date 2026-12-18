@@ -67,7 +67,7 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
         const { planLines } = await import("@/lib/domain/owner/plan");
         const { computeReport } = await import("@bitbaum/adminkit/metrics");
         const { planAgainstActual, PLAN_FIGURES } = await import("@bitbaum/adminkit/metrics");
-        const { PlanTable } = await import("@/lib/kits/metrics/plan-view");
+        const { PlanTable } = await import("@bitbaum/adminkit/metrics/react");
         const { formatValue } = await import("@bitbaum/adminkit/metrics");
         const { metricsWords } = await import("@/lib/i18n/dictionaries/metrics");
         const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");

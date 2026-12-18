@@ -2,7 +2,7 @@ import { BOARD_ENGLISH, type BoardWords } from "@bitbaum/adminkit/metrics";
 import { PACK_ENGLISH, type PackWords } from "@bitbaum/adminkit/metrics";
 
 /**
- * The board's German (`lib/kits/metrics/board.tsx`): lens, domain and stream
+ * The board's German (`Board` in `@bitbaum/adminkit/metrics/react`): lens, domain and stream
  * names, and every figure's label and reason. Swiss spelling (ss, no ß).
  * Formulas stay in English, as the kit computes them with their months; the
  * owner and investors read them the same way.

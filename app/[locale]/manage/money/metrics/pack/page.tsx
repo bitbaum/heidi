@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * One reader's pack (`lib/kits/metrics/pack.tsx`), ready to print or save as
+ * One reader's pack (`Pack` in `@bitbaum/adminkit/metrics/react`), ready to print or save as
  * PDF: whether it ties, the reader's figures, covenants with the working for
  * a lender, the statements, the definitions. `?lens=` picks the reader
  * (lender by default: the pack lenders asked for). Read when the page
@@ -30,7 +30,7 @@ export default async function PackPage({ params, searchParams }: { params: Promi
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
         const { covenantTestsFor, readout } = await import("@bitbaum/adminkit/metrics");
         const { ties } = await import("@bitbaum/adminkit/metrics");
-        const { Pack } = await import("@/lib/kits/metrics/pack");
+        const { Pack } = await import("@bitbaum/adminkit/metrics/react");
         const { lensOf } = await import("@bitbaum/adminkit/metrics");
         const { boardWords, packWords } = await import("@/lib/i18n/dictionaries/metrics-board");
         const { metricsWords } = await import("@/lib/i18n/dictionaries/metrics");

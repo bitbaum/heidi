@@ -1,4 +1,4 @@
-import { ENGLISH, type Words } from "../../kits/metrics/view.tsx";
+import { ENGLISH, type Words } from "@bitbaum/adminkit/metrics/react";
 import type { MetricId } from "@bitbaum/adminkit/metrics";
 
 /**
