@@ -132,7 +132,12 @@ function SignInCorner({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           {/* No box on a phone: a plain glyph in the slot the avatar takes once
               you are signed in. From `lg` it is the labelled button. */}
           <PersonIcon />
-          <span className="sr-only lg:not-sr-only">{dict.auth.signIn}</span>
+          {/* At most 4.5rem, never narrower than its longest word (min-width
+              wins over max-width): «Se connecter» takes two lines, as it does
+              live, so the French bar keeps all but one entry; «Anmelden» and
+              a one-word label like «S'annunziar» stay on one line with the
+              padding whole (measured 2026-12-18, real fonts). */}
+          <span className="sr-only lg:not-sr-only lg:max-w-18 lg:min-w-min">{dict.auth.signIn}</span>
         </button>
       </form>
     </div>

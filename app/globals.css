@@ -447,10 +447,11 @@
   /* sitekit 0.13.2: what Heidi's own header and menu were. */
   --sk-focus-width: 2px;
   --sk-focus-offset: 2px;
-  --sk-nav-item-padding: 0.75rem;
-  --sk-nav-item-gap: 0;
+  /* Live's entry box: 6px inside, 12px between (measured on fragheidi.ch/fr). */
+  --sk-nav-item-padding: 0.375rem;
+  --sk-nav-item-gap: 12px;
   --sk-nav-separator-height: 1rem;
-  --sk-nav-separator-margin: 0.5rem;
+  --sk-nav-separator-margin: 0;
   --sk-panel-link-hover-bg: transparent;
   --sk-current-card-color: var(--color-border-strong);
   --sk-menu-button-border: 1px solid transparent;
