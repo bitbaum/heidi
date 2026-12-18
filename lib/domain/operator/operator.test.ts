@@ -94,6 +94,30 @@ describe("what Heidi prepares", () => {
     assert.equal(actions[0]!.id, "health:mail");
   });
 
+  test("a funnel step that broke and a failing first model reach admins, and only admins", async () => {
+    // Today and 9 days ago: the last 7 days against the 7 before.
+    const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+    for (const [ago, start, finish] of [[0, 100, 10], [9, 100, 60]] as const) {
+      await run(`insert into funnel_counts (day, step, audience, count) values ($1, 'warmup_start', 'guest', $2), ($1, 'warmup_finish', 'guest', $3)`, [day(ago), start, finish]);
+    }
+    await run(`insert into ai_model_days (day, feature, tier, model, calls, served_first, fell_back) values ($1, 'chat', 'free', 'm1', 100, 40, 60), ($2, 'chat', 'free', 'm1', 100, 95, 5)`, [day(0), day(9)]);
+
+    const admin = await prepared(heidiProviders({ run, words: w, from: "Cato", invitation: null, mailWorks: true, admin: true, locale: "en" }));
+    const drop = admin.find((a) => a.id === "growth:funnel-drop:warmup_finish");
+    assert.ok(drop, "the funnel drop is raised");
+    assert.match(drop.title, /10 per 100 .* 60 in the 7 days before/);
+    assert.equal(drop.act.href, "money/funnel");
+    const rise = admin.find((a) => a.id === "quality:fallback-rise");
+    assert.ok(rise, "the fallback rise is raised");
+    assert.equal(rise.urgency, "now");
+    assert.match(rise.title, /60%.*5%/);
+
+    const editor = await prepared(providers());
+    assert.ok(!editor.some((a) => a.id.startsWith("growth:funnel-drop") || a.id === "quality:fallback-rise"));
+    await run(`delete from funnel_counts`, []);
+    await run(`delete from ai_model_days`, []);
+  });
+
   test("the four numbers compare the last seven days with the seven before", async () => {
     const now = new Date();
     await run(`insert into users (id, name, email, email_verified, created_at, updated_at) values ('old','o','o@example.org',true, now() - interval '10 days', now())`, []);

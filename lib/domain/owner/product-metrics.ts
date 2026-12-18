@@ -66,8 +66,8 @@ export function funnelFrom(rows: readonly { step: string; course: string; audien
   return { courses, rows: out, total: out.reduce((s, r) => s + r.count, 0) };
 }
 
-export async function funnelReport(run: Run, now: Date = new Date(), course: string | null = null): Promise<FunnelReport> {
-  const w = windows(now);
+export async function funnelReport(run: Run, now: Date = new Date(), course: string | null = null, days = WINDOW_DAYS): Promise<FunnelReport> {
+  const w = windows(now, days);
   const rows = (
     await run(
       `select step, course, audience, sum(count)::int as count, day >= $3::date as current
@@ -119,8 +119,8 @@ export function fallbackFrom(rows: readonly { feature: string; tier: string; mod
   };
 }
 
-export async function fallbackReport(run: Run, now: Date = new Date()): Promise<FallbackReport> {
-  const w = windows(now);
+export async function fallbackReport(run: Run, now: Date = new Date(), days = WINDOW_DAYS): Promise<FallbackReport> {
+  const w = windows(now, days);
   const rows = (
     await run(
       `select feature, tier, model, sum(calls)::int as calls, sum(served_first)::int as served_first, sum(fell_back)::int as fell_back
