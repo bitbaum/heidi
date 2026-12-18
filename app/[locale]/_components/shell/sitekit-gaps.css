@@ -126,3 +126,11 @@
 .sk-masthead-row > .sk-locale-switch + .sk-account-actions {
   margin-inline-start: calc(0.5rem - clamp(1rem, 2vw, 2rem));
 }
+
+/* sitekit gap: a closed disclosure's content is hidden by the browser with
+   content-visibility, which still answers geometry, so every closed menu
+   reads as 19,000px of header to a layout check (scripts/audit/responsive).
+   Shut is display: none, as Heidi's own menus were. */
+:where(.sk-masthead) details:not([open]) > :not(summary) {
+  display: none !important;
+}

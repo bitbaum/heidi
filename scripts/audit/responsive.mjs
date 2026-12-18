@@ -441,7 +441,7 @@ for (const theme of THEMES) {
 
         // Then again with each header disclosure open, one at a time.
         if (PROBE.includes(path)) {
-          const toggles = page.locator("header button[aria-expanded]:visible");
+          const toggles = page.locator("header :is(button, summary)[aria-expanded]:visible");
           for (let i = 0; i < (await toggles.count()); i += 1) {
             const toggle = toggles.nth(i);
             const name = (await toggle.getAttribute("aria-label")) ?? (await toggle.innerText()).trim().slice(0, 16);
