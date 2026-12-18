@@ -67,19 +67,22 @@ describe("the desktop header", () => {
   });
 
   test("the language sits left of the account, which keeps the corner", () => {
-    const language = HEADER.indexOf("<LanguageSwitcher");
-    const account = HEADER.indexOf("{account}");
-    assert.ok(language > 0 && account > 0, "the header no longer renders both controls");
-    assert.ok(language < account, "the account menu is the corner control; the language goes before it");
+    // sitekit draws the language switch before the actions; the header has
+    // to hand it both, the account inside the actions.
+    const language = HEADER.indexOf("locales={locales}");
+    const actions = HEADER.indexOf("actions={");
+    assert.ok(language > 0 && actions > 0, "the header no longer hands sitekit both controls");
+    assert.ok(HEADER.indexOf("{account}", actions) > actions, "the account is no longer in the actions");
+    assert.match(HEADER, /barLocales="wide"/, "on a phone the language belongs at the foot of the menu, not in the bar");
   });
 
   test("the row's dropdowns hang from the row, not from their own button", () => {
     // Anchored to its button, a panel is on screen only while that button is
     // the last in the row. Both have run off a phone's left edge that way.
-    for (const file of ["./language-switcher.tsx", "./account-menu.tsx"]) {
-      const src = readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
-      assert.doesNotMatch(src, /<div ref=\{\w+\} className="[^"]*\brelative\b/, `${file}: its wrapper must stay unpositioned`);
-      assert.match(src, /absolute right-0 top-full/, `${file}: the panel anchors to the row's right edge`);
-    }
+    const src = readFileSync(fileURLToPath(new URL("./account-menu.tsx", import.meta.url)), "utf8");
+    assert.doesNotMatch(src, /<div ref=\{\w+\} className="[^"]*\brelative\b/, "account-menu.tsx: its wrapper must stay unpositioned");
+    assert.match(src, /absolute right-0 top-full/, "account-menu.tsx: the panel anchors to the row's right edge");
+    // The row it hangs from: the actions' own wrapper, at the content's edge.
+    assert.match(HEADER, /actions=\{[\s\S]*?<div className="relative flex/, "the actions' wrapper is the anchor");
   });
 });

@@ -1,0 +1,93 @@
+/*
+ * What @bitbaum/sitekit 0.13.1 cannot yet be told, so Heidi's header would be
+ * worse without it. Each rule names the option that would replace it; when
+ * sitekit has the option, the rule goes and the option is set in
+ * `site-header.tsx`. Nothing else in Heidi styles sitekit's markup — the
+ * look is the `--sk-*` tokens in `globals.css`.
+ */
+
+/* sitekit gap `barLocalesStyle: "switch"`: the bar shows one globe and code
+   that opens the grouped list with the appearance under it, never a row of
+   seven codes (sitekit shows the row whenever it fits). Wide screens only:
+   on a phone the languages are at the foot of the menu. */
+.sk-masthead-row > .sk-locale-row {
+  display: none !important;
+}
+.sk-masthead-row > .sk-locale-switch {
+  display: block !important;
+}
+@media (max-width: 1024px) {
+  .sk-masthead-row > .sk-locale-switch {
+    display: none !important;
+  }
+}
+.sk-locale-switch > summary {
+  gap: 0.375rem;
+  font: 400 var(--text-caption) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-fg-secondary);
+}
+.sk-locale-switch > summary:hover {
+  color: var(--color-fg-primary);
+}
+.sk-locale-group-label {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-caps);
+}
+
+/* sitekit gap `showFrom` on a nav item: «Start» from 1536px (the wordmark is
+   the same link), «Für Organisationen» from 1280px (at 1024 the bar holds no
+   more than it did; `header-nav.tsx`). */
+.sk-panels > a[data-nav-home],
+.sk-panels > a[data-nav-orgs] {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .sk-panels > a[data-nav-orgs] {
+    display: inline-flex;
+  }
+}
+@media (min-width: 96rem) {
+  .sk-panels > a[data-nav-home] {
+    display: inline-flex;
+  }
+}
+
+/* sitekit gap `--sk-nav-item-padding`: Heidi's bar items are 12px a side and
+   touch; sitekit's 16px and a 4px gap put the bar 70px wider, past what
+   Russian has at 1024px, and the whole row would fold into the menu. */
+.sk-panels,
+.sk-masthead[data-sk-collapse-at]:not([data-sk-collapsed]) .sk-panels {
+  gap: 0;
+}
+.sk-panel > summary,
+.sk-panel-link {
+  padding-inline: 0.75rem;
+}
+.sk-nav-separator {
+  height: 1rem;
+  margin-inline: 0.5rem;
+}
+
+/* sitekit gap `--sk-menu-button-border`: the menu is a glyph and a word with a
+   44px target, not a box — a border says "button" and the row reads as a
+   toolbar (`site-header.tsx`). */
+.sk-grouped-menu--narrow > summary {
+  border-color: transparent;
+  padding-inline: 0.5rem;
+  font-weight: 500;
+}
+
+/* sitekit gap `--sk-sheet-heading-weight`: the sheet's group headings are the
+   footer's mono capitals, not a bold display line. */
+.sk-grouped-menu--narrow .sk-nav-groups .sk-nav-group:not(.sk-nav-group--fold):has(.sk-nav-description) h2 {
+  font-weight: 400;
+}
+
+/* sitekit gap `--sk-focus-width`: focus is the site's one ring, 2px and 2px
+   off (globals.css, "Focus in INK"), not a heavier one in the chrome. */
+:where(.sk-masthead, .sk-footer) :is(a, summary, button):focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+}

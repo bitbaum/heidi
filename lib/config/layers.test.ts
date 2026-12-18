@@ -42,9 +42,6 @@ const OVERLAYS: Record<string, string> = {
   "app/[locale]/_components/chat/dock-panel.tsx": "the open chat panel",
   "app/[locale]/chat/pass-welcome.tsx": "the confirmation card over the chat after paying, gone by itself",
   "app/[locale]/layout.tsx": "the skip link, while focused",
-  // Inside the header's own layer (the phone menu sheet), so 50 there is
-  // relative to the header and cannot rise above a real overlay.
-  "app/[locale]/_components/shell/site-header.tsx": "the phone menu, inside the header",
 };
 
 const layers = sources(join(ROOT, "app")).flatMap((file) => {
@@ -56,8 +53,9 @@ const layers = sources(join(ROOT, "app")).flatMap((file) => {
 });
 
 test("the header sits above every layer a page uses", () => {
-  const header = layers.filter((l) => l.file.endsWith("site-header.tsx"));
-  assert.ok(header.some((l) => l.z === HEADER), `the header is no longer z-${HEADER}`);
+  // The header is sitekit's masthead: its layer is the `--sk-masthead-z` token.
+  const css = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
+  assert.equal(Number(css.match(/--sk-masthead-z:\s*(\d+)/)?.[1]), HEADER, `the header is no longer at layer ${HEADER}`);
 
   const tooHigh = layers.filter((l) => l.z >= HEADER && !(l.file in OVERLAYS));
   assert.deepEqual(
