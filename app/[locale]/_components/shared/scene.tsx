@@ -116,7 +116,7 @@ export function ScenePhoto({
 }) {
   const one = light === dark;
   return (
-    <div className={`absolute inset-0 overflow-hidden bg-surface-sky ${one && !night ? "scene-dim" : ""}`}>
+    <div className={`scene-grade absolute inset-0 overflow-hidden bg-surface-sky ${one && !night ? "scene-dim" : ""}`}>
       {one ? (
         <Photo id={light} alt={alt ? alt[light] : ""} sizes={sizes} position={position} className="" eager={priority} priority={priority} />
       ) : (
@@ -130,6 +130,8 @@ export function ScenePhoto({
         ))
       )}
       {!one && priority && <script dangerouslySetInnerHTML={{ __html: SCENE_EAGER_SCRIPT }} />}
+      {/* The light the place is seen in: warm sun by day, the evening sky by night (`scene-air`). */}
+      <div aria-hidden="true" className="scene-air pointer-events-none absolute inset-0" />
     </div>
   );
 }
@@ -137,12 +139,13 @@ export function ScenePhoto({
 /**
  * What a main page opens with: one place, one line, one thing to do.
  *
- * The photograph is the page, edge to edge and as tall as the screen; the
- * words stand on it at its foot, in the theme's own ink on a veil of the
- * theme's own page colour — white by day, black by night, as on Solon
- * (`scene-foot-side` in globals.css; on a wide screen the veil is only where
- * the words are — `scene-shade`). `calm` is the shorter opener of a tool page — Mein Bereich — where the
- * day's action has to be on the first screen.
+ * The photograph is the page's sky, edge to edge, and it melts into the
+ * page's own colour where the words begin — white by day, black by night, as
+ * on Solon (`scene-melt` in globals.css). On a phone the picture takes the
+ * part of the screen the words leave; from 80rem it is the whole scene and the
+ * words stand on it, on a shade only where they are (`scene-shade`). `calm` is
+ * the shorter opener of a tool page, where the day's action has to be on the
+ * first screen; `band` is a learner's page's, its work first.
  *
  * ONE HEADLINE. The `h1` is the only text at this size on the screen; the
  * line under it is body text. `children` is the scene's ONE action, and
@@ -152,8 +155,8 @@ export function ScenePhoto({
  * wide as the window. Its own words sit on the shell's column.
  *
  * The pictures, their sizes and their credits come from
- * `lib/config/photos.ts`; this component knows no file. The credit under the
- * words names whoever took the picture the theme is showing.
+ * `lib/config/photos.ts`; this component knows no file. The credit on the
+ * picture's corner names whoever took the one the theme is showing.
  */
 export function Scene({
   light,
@@ -180,37 +183,50 @@ export function Scene({
   /** `band`: a learner's page — its words and action first, the photograph a short band under them. */
   size?: "full" | "calm" | "band";
   position?: string;
-  /** One night photograph for both themes: the scene wears the dark theme in either (`scene-night`). */
+  /** One night photograph for both themes: seen in the evening's light, and where its words stand on it the scene wears the dark theme in either (`scene-night`). */
   night?: boolean;
   children?: React.ReactNode;
 }) {
   // A LEARNER'S PAGE OPENS ON ITS WORK. The page's name, one line and the
-  // action are the first screen; the place is a short band under them. The
+  // action are the first screen; the place is a short band above them. The
   // full-screen photograph put the action at the foot of a phone's screen,
   // and the owner took it off «Mein Bereich» and «Üben» (2026-12-16/17).
+  //
+  // THE BAND IS THE PAGE'S SKY, NOT A PICTURE ON IT. Edge to edge under the
+  // header, it melts into the page's own colour (`scene-band`), and the
+  // page's name starts in that melt: a boxed photograph between the button
+  // and the content read as a stock-photo slot (owner, 2026-12-18).
   if (size === "band") {
     return (
-      <section data-scene="band" className="mx-auto w-full max-w-shell px-5 pb-2 pt-8 sm:px-8 sm:pt-12">
-        {typeof kicker === "string" ? <p className="kicker mb-0">{kicker}</p> : kicker}
-        <h1 className={`headline text-title ${kicker ? "mt-3" : ""}`}>{title}</h1>
-        {lead && <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{lead}</p>}
-        {children && <div className="mt-6">{children}</div>}
-        <div className="relative isolate mt-8 h-24 overflow-hidden rounded-control sm:h-36">
-          <ScenePhoto light={light} dark={dark} alt={null} position={position} night={night} />
+      <section data-scene="band" className="scene-ink relative isolate">
+        <div className="scene-band scene-melt relative overflow-hidden">
+          <ScenePhoto light={light} dark={dark} alt={null} priority position={position} night={night} sizes="100vw" />
+          <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} />
         </div>
-        <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} className="mt-1 text-right" />
+        <div className="scene-under relative mx-auto w-full max-w-shell px-5 pb-2 sm:px-8">
+          {typeof kicker === "string" ? <p className="kicker mb-0">{kicker}</p> : kicker}
+          <h1 className={`headline text-title ${kicker ? "mt-3" : ""}`}>{title}</h1>
+          {lead && <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{lead}</p>}
+          {children && <div className="mt-6">{children}</div>}
+        </div>
       </section>
     );
   }
   const full = size === "full";
+  // ON A PHONE THE PLACE IS ABOVE THE WORDS, NOT UNDER THEM. The picture gets
+  // the part of the screen the words leave (`scene-stage`), so a wide
+  // photograph is cropped to that part and its subject is in it, and it melts
+  // into the page where the headline starts. Spread under the whole scene, a
+  // phone showed the top of the picture (sky and treetops) and its subject
+  // under a pale wash behind the words (owner, 2026-12-18). From 80rem the
+  // picture is the whole scene again and the words stand on a shade beside it.
   return (
-    <section data-scene={size} className={`scene-ink ${night ? "scene-night" : ""} relative isolate flex items-end overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
-      <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} />
-      {/* The top padding is the least picture above the words, not the
-          picture's share: the scene is as tall as the screen and the words sit
-          at its foot. Less of it on a phone, where a page with a long lead
-          pushed its one button under the bar (the home page, 2026-12-17). */}
-      <div className={`scene-foot-side relative isolate w-full pt-20 sm:pt-32 xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
+    <section data-scene={size} className={`scene-ink ${night ? "scene-night" : ""} relative isolate flex flex-col overflow-hidden ${full ? "scene-full" : "scene-calm"}`}>
+      <div className="scene-stage scene-melt overflow-hidden">
+        <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} />
+        <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} />
+      </div>
+      <div className={`scene-under relative isolate w-full xl:pt-24 ${full ? "pb-6 sm:pb-12" : "pb-5 sm:pb-8"}`}>
       <div aria-hidden="true" className="scene-shade pointer-events-none absolute inset-0 -z-10" />
       <div className="scene-rise mx-auto w-full max-w-shell px-5 sm:px-8">
       <div className="scene-words">
@@ -221,19 +237,21 @@ export function Scene({
       </div>
       </div>
       </div>
-      {/* The credit the licence asks for, small in the corner of the picture.
-          Under the title, at caption size, it read as the page's subtitle
-          (owner, from a phone, 2026-12-16). */}
-      <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} className="absolute bottom-0 right-0 z-10 px-3 sm:px-5" />
     </section>
   );
 }
 
-/** Whoever took the picture the theme is showing, linked to the Impressum's list: what the licence asks for. */
-function SceneCredit({ light, dark, photos, creditHref, className }: { light: PhotoId; dark: PhotoId; photos: Dictionary["photos"]; creditHref: string; className: string }) {
+/**
+ * Whoever took the picture the theme is showing, linked to the Impressum's
+ * list: what the licence asks for. Small, on the picture's top corner, on a
+ * frosted chip of the page's colour (`scene-credit`): under the title it read
+ * as the page's subtitle (owner, 2026-12-16), and as a line under a band it
+ * made the band a stock-photo slot (2026-12-18).
+ */
+function SceneCredit({ light, dark, photos, creditHref }: { light: PhotoId; dark: PhotoId; photos: Dictionary["photos"]; creditHref: string }) {
   return (
-    <p className={`m-0 text-caption leading-none text-fg-muted ${className}`}>
-      <Link href={creditHref} className="inline-flex min-h-6 items-center underline-offset-4 hover:text-fg-primary hover:underline">
+    <p className="scene-credit m-0 text-caption leading-none">
+      <Link href={creditHref} className="inline-flex min-h-6 items-center px-2 underline-offset-4 hover:text-fg-primary hover:underline">
         {light === dark ? (
           fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
         ) : (
@@ -276,22 +294,12 @@ export function HeaderPhoto({
 }) {
   return (
     <figure className="m-0" data-header-photo>
-      <div className="relative aspect-video overflow-hidden rounded-control lg:aspect-3/2">
+      <div className="scene-frame relative aspect-video overflow-hidden rounded-control lg:aspect-3/2">
         <ScenePhoto light={light} dark={dark} alt={photos.alt} priority position={position} night={night} sizes="(min-width: 1024px) 42rem, 100vw" />
+        <figcaption>
+          <SceneCredit light={light} dark={dark} photos={photos} creditHref={creditHref} />
+        </figcaption>
       </div>
-      <figcaption className="mt-1 text-caption text-fg-muted">
-        <Link href={creditHref} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-fg-primary hover:underline">
-          {light === dark ? (
-            fill(photos.credit, { author: PHOTOS[light].author, licence: PHOTOS[light].licence })
-          ) : (
-            ([light, dark] as const).map((id, i) => (
-              <span key={id} className={i === 0 ? "only-light" : "only-dark"}>
-                {fill(photos.credit, { author: PHOTOS[id].author, licence: PHOTOS[id].licence })}
-              </span>
-            ))
-          )}
-        </Link>
-      </figcaption>
     </figure>
   );
 }
