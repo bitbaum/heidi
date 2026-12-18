@@ -1,3 +1,5 @@
+import { brand } from "./brand.ts";
+
 /** The hosts Heidi answers on while it moves to fragheidi.ch; both are trusted by sign-in. */
 export const SITE_ORIGINS = ["https://heidi.orangecat.ch", "https://fragheidi.ch"] as const;
 
@@ -100,12 +102,12 @@ export function mainAddressFor(
  * The apex is the only domain here that accepts mail, so the address is on
  * the apex. `site.test.ts` holds it there.
  *
- * Written here rather than in each locale's dictionary: an address is not a
+ * Written once, in the brand file (`brand.ts`), rather than in each locale's dictionary: an address is not a
  * translation, and five copies of it would drift — which is separately what
  * happened, `organisations` and `roles` having each written a different one
  * out by hand.
  */
-export const CONTACT_EMAIL = "cato@orangecat.ch";
+export const CONTACT_EMAIL: string = brand.contactEmail ?? "";
 
 /**
  * Who operates the site, for the legal notice: the Heidi project, under
@@ -141,7 +143,7 @@ export const SOURCE_URL = "https://git.orangecat.ch/bitbaum/heidi";
  * Load-bearing in one specific place: in a group thread the assistant only
  * speaks when addressed, and people address it by this name.
  */
-export const ASSISTANT_NAME = "Heidi";
+export const ASSISTANT_NAME = brand.name;
 
 /**
  * Where this deployment is: the time zone a speaking round is scheduled in

@@ -52,6 +52,9 @@ importers:
       '@bitbaum/searchkit':
         specifier: ^0.2.4
         version: 0.2.4(react@19.3.1)
+      '@bitbaum/sitekit':
+        specifier: ^0.13.6
+        version: 0.13.6(react@19.3.1)
       '@bitbaum/speechkit':
         specifier: ^1.0.2
         version: 1.0.2
@@ -397,6 +400,12 @@ packages:
     peerDependenciesMeta:
       react:
         optional: true
+
+  '@bitbaum/sitekit@0.13.6':
+    resolution: {integrity: sha512-hBli8MV7wRUI48VoTE4nnhFhLEvP23ibIdyY1t/IVwYnKUUMJf8CCasy4THDt1D8HJvZzpZZHT634vpTy22xug==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: '>=18'
 
   '@bitbaum/speechkit@1.0.2':
     resolution: {integrity: sha512-KTK5ss/2gWL4K593xkEMhXYstyaAzusLcA/oKONTVvJ+PPDmxL55g3hcVSksIoqGqtzsahihc6G4OXcTRD0LUg==}
@@ -3518,6 +3527,11 @@ snapshots:
   '@bitbaum/searchkit@0.2.4(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
+
+  '@bitbaum/sitekit@0.13.6(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      zod: 4.6.7
 
   '@bitbaum/speechkit@1.0.2': {}
 

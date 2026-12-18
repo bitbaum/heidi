@@ -302,19 +302,83 @@ function findOverflow(viewport) {
  * the failure this catches, and nothing in the type checker or the unit
  * tests can see it: it is real glyphs in a real font at a real width.
  */
+/**
+ * The masthead at the moment a render is flagged: every child of the row and
+ * of the actions (tag, class, text, width, left), whether sitekit's fold has
+ * run, and whether the web fonts have loaded. It says WHY a bar does not fit
+ * (a fallback font, nav not yet folded, a page's own element), so nobody has
+ * to guess. Runs in the page, in the same evaluate as the measurement.
+ */
+function mastheadState() {
+  const m = document.querySelector(".sk-masthead");
+  if (!m) return null;
+  const kids = (sel) =>
+    [...(document.querySelector(sel)?.children ?? [])].map((el) => {
+      const b = el.getBoundingClientRect();
+      return {
+        tag: el.tagName.toLowerCase(),
+        cls: String(el.className?.baseVal ?? el.className ?? "").slice(0, 60),
+        text: (el.innerText ?? "").trim().replace(/\s+/g, " ").slice(0, 20),
+        w: Math.round(b.width),
+        h: Math.round(b.height),
+        left: Math.round(b.left),
+        shown: getComputedStyle(el).display !== "none",
+      };
+    });
+  return {
+    fold: m.hasAttribute("data-sk-fold") ? m.getAttribute("data-sk-fold") || "set" : "unset",
+    fonts: document.fonts.status,
+    row: kids(".sk-masthead-row"),
+    actions: kids(".sk-masthead-row > .sk-account-actions"),
+  };
+}
+
+function printMasthead(state) {
+  if (!state) return;
+  console.log(`   masthead: fold ${state.fold}, fonts ${state.fonts}`);
+  for (const [name, list] of [["row", state.row], ["actions", state.actions]]) {
+    for (const k of list) {
+      if (!k.shown) continue;
+      console.log(`     ${name} <${k.tag}.${k.cls}> "${k.text}" ${k.w}x${k.h} L${k.left}`);
+    }
+  }
+}
+
 function measureHeader() {
   const header = document.querySelector("header");
   if (!header) return null;
   const box = header.getBoundingClientRect().height;
   // The tallest thing actually laid out inside the bar.
   let content = 0;
+  let deepest = null;
   for (const el of header.querySelectorAll("*")) {
     const cs = getComputedStyle(el);
     if (cs.position === "absolute" || cs.position === "fixed" || cs.display === "none") continue;
     const r = el.getBoundingClientRect();
-    if (r.height > 0) content = Math.max(content, r.bottom - header.getBoundingClientRect().top);
+    const bottom = r.bottom - header.getBoundingClientRect().top;
+    if (r.height > 0 && bottom > content) {
+      content = bottom;
+      deepest = el;
+    }
   }
-  return { box, content, declared: getComputedStyle(document.documentElement).getPropertyValue("--header-height").trim() };
+  // The element that reaches deepest, and its ancestors up to the header:
+  // what makes the bar taller, named rather than guessed.
+  const chain = [];
+  for (let el = deepest; el && el !== header; el = el.parentElement) {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    chain.push(
+      `<${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className ?? "").slice(0, 50)}> ` +
+        `"${(el.innerText ?? "").trim().replace(/\s+/g, " ").slice(0, 20)}" ${Math.round(r.width)}x${Math.round(r.height)} ` +
+        `top ${Math.round(r.top)} ${cs.display}/${cs.position}${el.hasAttribute("open") ? " open" : ""}`,
+    );
+  }
+  return {
+    box,
+    content,
+    chain,
+    declared: getComputedStyle(document.documentElement).getPropertyValue("--header-height").trim(),
+  };
 }
 
 /**
@@ -424,7 +488,9 @@ for (const theme of THEMES) {
             ]),
           );
         const measure = async () => ({
-          found: await settle().then(() => page.evaluate(findOverflow, width)),
+          ...(await settle().then(() =>
+            page.evaluate(`({ found: (${findOverflow})(${width}), masthead: (${mastheadState})() })`),
+          )),
           broken: await page.evaluate(`(${BROKEN_WORDS_SOURCE})(document.body)`),
         });
         const states = [{ name: "", ...(await measure()) }];
@@ -437,11 +503,13 @@ for (const theme of THEMES) {
               `of content in a ${Math.round(head.box)}px bar (--header-height: ${head.declared}).\n` +
               `     It is being clipped, and the rail and every anchored heading still clear the old height.`,
           );
+          for (const line of head.chain) console.log(`     deepest ${line}`);
+          printMasthead(await page.evaluate(mastheadState));
         }
 
         // Then again with each header disclosure open, one at a time.
         if (PROBE.includes(path)) {
-          const toggles = page.locator("header button[aria-expanded]:visible");
+          const toggles = page.locator("header :is(button, summary)[aria-expanded]:visible");
           for (let i = 0; i < (await toggles.count()); i += 1) {
             const toggle = toggles.nth(i);
             const name = (await toggle.getAttribute("aria-label")) ?? (await toggle.innerText()).trim().slice(0, 16);
@@ -582,7 +650,7 @@ for (const theme of THEMES) {
           );
         }
 
-        for (const { name, found } of states) {
+        for (const { name, found, masthead } of states) {
           if (found.over.length === 0 && found.clipped.length === 0) continue;
 
           overflowing += 1;
@@ -593,6 +661,9 @@ for (const theme of THEMES) {
           for (const o of found.clipped.slice(0, 6)) {
             console.log(`   CLIP <${o.tag}> content ${o.sw}px in ${o.cw}px "${o.text}"\n        ${o.cls}`);
           }
+          const inMasthead = (o) =>
+            /\bsk-(masthead|account-actions|brand|grouped-menu|mobile-menu|locale)/.test(o.cls ?? "");
+          if ([...found.over, ...found.clipped].some(inMasthead)) printMasthead(masthead);
         }
       }
     }
