@@ -134,3 +134,13 @@
 :where(.sk-masthead) details:not([open]) > :not(summary) {
   display: none !important;
 }
+
+/* sitekit gap `--sk-locale-list-width` / `--sk-locale-link-size`: the
+   language list as wide as before (16rem), so the three appearance buttons
+   sit on one row, in the bar's 14px. */
+.sk-locale-switch > .sk-locale-list {
+  min-width: 16rem;
+}
+.sk-locale-list .sk-locales a {
+  font-size: 0.875rem;
+}
