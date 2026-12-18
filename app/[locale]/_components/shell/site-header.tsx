@@ -47,9 +47,10 @@ function ChromeLink(props: LinkProps) {
  * and its code (`barLocales: "wide"`), and its panel carries the appearance
  * too (`localesExtra`).
  *
- * The menu keeps its WORD beside the glyph wherever it fits, because a label
- * everybody reads beats a glyph some people guess at (`menuLabelStyle`
- * "auto": the word goes before anything else does).
+ * The menu shows its WORD beside the glyph from 380px, as live does; below
+ * that it is the glyph alone, so sign-in and «Für Teams» keep their room
+ * (`menuLabelFrom`: a media rule, so the server's HTML is already right and
+ * nothing moves at hydration).
  *
  * The groups are `"use"`, `"learn"`, `"practise"`, `"together"` and `"about"`
  * from `routes.ts`; the wide bar is `header-nav.tsx`, the phone sheet's own
@@ -156,6 +157,7 @@ export function SiteHeader({
       localesFold
       onLocaleChoose={(chosen) => rememberLanguage(chosen.hreflang)}
       barActionsNarrow="measure"
+      menuLabelFrom={380}
       actions={
         /* `relative` is the anchor the account menu hangs its panel from:
            anchored to its own button a dropdown is right only for the last
