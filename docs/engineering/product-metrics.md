@@ -1,6 +1,6 @@
 # Product metrics: who is active, how far visitors get, which model answered
 
-Three tables (migration 0079) hold the product data the admin metrics read. Each one is written in one place on the server, never fails or slows the request that writes it, and holds nothing the question does not need. This page is for whoever builds the admin view on them. The code is in `lib/domain/metrics/`.
+Three tables (migration 0079) hold the product data the admin metrics read. Each one is written in one place on the server, never fails or slows the request that writes it, and holds nothing the question does not need. This page is for whoever builds the admin view on them. The code is in `lib/domain/metrics/`. The admin reads them in `lib/domain/owner/product-metrics.ts` (the funnel, `/manage/money/funnel`; the fallback rate, `/manage/money/ai`) and `lib/domain/owner/metrics-source.ts` (activity on the metrics board).
 
 Before these existed, the admin numbers (`lib/domain/owner/metrics-source.ts`) counted a sign-up as a person's first saved chat message and activity only from `conversation_messages`. A learner who signed up and only practised was invisible, the funnel was not recorded, and nothing said which model had answered.
 
