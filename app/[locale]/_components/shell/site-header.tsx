@@ -150,6 +150,7 @@ export function SiteHeader({
       }
       barLocales="wide"
       barLocalesStyle="switch"
+      localesFoldPriority={3.5}
       localeCodes
       localeCurrent="filled"
       localesFold

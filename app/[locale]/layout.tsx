@@ -7,7 +7,6 @@ import "@bitbaum/design-tokens/composition.css";
 // The header, its menus and the footer (`shell/site-header.tsx`, `shell/site-footer.tsx`);
 // their look is the `--sk-*` tokens in globals.css.
 import "@bitbaum/sitekit/styles.css";
-import "./_components/shell/sitekit-gaps.css";
 // Self-hosted faces from @bitbaum/design-tokens: no build fetches a font, and
 // every device draws the same letters (see the note on --font-sans).
 import { ibmPlexMono, inter } from "../fonts";

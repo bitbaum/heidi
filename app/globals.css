@@ -466,6 +466,17 @@
   --sk-locale-list-width: 16rem;
   --sk-locale-link-size: 0.875rem;
   --sk-locale-code-font: var(--font-mono);
+  /* sitekit 0.13.3: the row as Heidi's own (measured on fragheidi.ch/fr). */
+  --sk-masthead-gap: 16px;
+  --sk-tools-gap: 8px;
+  --sk-menu-button-padding: 0 0.5rem;
+  --sk-menu-button-weight: 500;
+  --sk-menu-icon-size: 18px;
+  --sk-menu-icon-gap: 4px;
+  --sk-locale-switch-font: 400 var(--text-caption) / 1 var(--font-mono);
+  --sk-locale-switch-tracking: var(--tracking-caps);
+  --sk-locale-switch-transform: uppercase;
+  --sk-locale-group-label-font: var(--font-mono);
 }
 @media (min-width: 40rem) {
   :root {

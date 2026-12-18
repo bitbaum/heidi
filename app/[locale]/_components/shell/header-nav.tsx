@@ -26,9 +26,10 @@ export const pathOf = (locale: Locale, segment: string) => href(locale, segment)
  * «Start» is on the bar only from 1536 (the wordmark beside it is the same
  * link) and «Für Organisationen» only from 1280 (`showFrom`). Between `lg`
  * and `xl` the organisations' door is in the footer and on the home page.
- * Where a long language still runs short (French at 1280–1440), that door
- * folds into the menu first and «Pläne» next (`foldPriority`), so the rest of
- * the bar stays.
+ * Where a long language still runs short, that door folds into the menu
+ * first, «Pläne» next and the about hub third (`foldPriority`), the language
+ * keeps its code until after those (`localesFoldPriority`), and the rest of
+ * the bar stays: French folds one entry at 1280–1440 and three at 1024.
  *
  * Each panel is the group's pages as cards (icon, name, what is behind it),
  * with the dialect areas as one quiet line under «Lernen». The page behind an
@@ -94,7 +95,7 @@ export function useHeaderNav({
     // Plans: where a pass is bought, one word on the bar.
     { path: pathOf(locale, "plans"), label: dict.nav.plans, match: "prefix", order: 21, foldPriority: 2, data: { "data-nav-plans": "" } },
     // Everything about the project, behind one door: the hub on /about.
-    { path: pathOf(locale, ABOUT_HUB), label: groupLabel("about"), match: "prefix", order: 22 },
+    { path: pathOf(locale, ABOUT_HUB), label: groupLabel("about"), match: "prefix", order: 22, foldPriority: 3 },
   ];
 
   return { navItems, panels, groups };
