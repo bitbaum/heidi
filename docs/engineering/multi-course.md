@@ -1,6 +1,6 @@
 # Many courses in one deployment
 
-Last verified: 2026-12-17
+Last verified: 2026-12-18
 
 Heidi serves several courses from one build: Zurich German (`gsw-zh`, the
 deployment's own), Swiss Standard German, Swiss Italian, Swiss French and
@@ -150,11 +150,17 @@ locales, and every other course reads the shared sentence with its own name.
    `lib/i18n/dictionaries/course-text.ts`, all seven locales. A Swiss German
    dialect course takes `dialectCourse(…)` there, which lays what every
    dialect course says (`course-text-dialect.ts`) under its own.
-7. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
+7. **Its voice.** Where an open voice whose model and data allow commercial
+   use exists for its language, an entry in `VOICES` and `COURSE_VOICES`
+   (`lib/config/voices.ts`), then
+   `node --experimental-strip-types scripts/media/build-audio.ts <id>`, which
+   writes `public/audio/<id>/` and its `index.json`. Without one (Romansh
+   today) its lines are read by the device's voice.
+8. **Look at it.** `HEIDI_MULTI_COURSE=1 HEIDI_COURSES_PREVIEW=<id>`, choose
    it in the header, and walk grammar, reading, listen, a check, the writing
    path, the warm-up and a situation at 360px. A preview course is never
    indexed (`noindex` in the layout).
-8. **The tests below**, then remove `status` to offer it.
+9. **The tests below**, then remove `status` to offer it.
 
 ## What each test guards
 

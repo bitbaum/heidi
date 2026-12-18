@@ -135,7 +135,7 @@ page.
 ```bash
 pnpm run dev                                        # in another terminal
 pnpm run audit:speaking                             # both varieties, both lengths
-BASE=https://heidi.orangecat.ch pnpm run audit:speaking
+BASE=https://fragheidi.ch pnpm run audit:speaking
 AUDIO=~/zuerich.wav pnpm run audit:speaking         # for transcript QUALITY
 ```
 

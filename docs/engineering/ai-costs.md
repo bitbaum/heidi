@@ -2,6 +2,36 @@
 
 Every feature that calls a language model or a speech vendor goes through one of two gates, writes one row of usage, and reads its limits from one table. This page is for whoever builds the admin view of it.
 
+## The money rule (owner, 2026-12-14)
+
+> "Neither users nor Heidi as a company should lose money. There should be absolutely no charges that are unexpected." … "We don't subsidize usage, but we do set up the margins."
+
+**Guests and free accounts run on free links only; a billed call is made only for somebody who pays, and only from what they paid.** Concretely:
+
+| Who | Which models | Who pays | What stops overspending |
+|---|---|---|---|
+| Guest, free account | Free links only, best to worst by our rating of how cleanly each writes the course | Nobody | `chainFor("free")` keeps paid links out whatever the environment names (`lib/domain/model/never.test.ts`); the teaser ceiling below caps the day |
+| Own key (any vendor `@bitbaum/ai-kit/byok` lists) | The model they chose on their key | The reader, to their vendor | Their own limit in dollars per 30 days (default 2), held before every call (`spend/own-key.ts`) |
+| Heidi Plus / Max | The paid models the deployment names (`HEIDI_PASS_MODELS`, `HEIDI_MAX_MODELS`), then the free ones | Heidi, out of that person's payment | A franc cap per person: `MODEL_SHARE` (12 %) of what they paid per 30 days, under the tier's ceiling (`spend/cap.ts` `capFromPaid`, `lib/config/spend.ts`) |
+| Invite days, an owner's code | Every Plus feature that costs nothing; free links | Nobody | Cap 0: nobody paid for a billed model |
+
+**Two switches stand in front of every billed call**, the paid chat models and the server voice alike: `AI_PAID_DISABLED=0` (the fleet's kill switch, on when unset) and `HEIDI_AI_PAID_OK=1` (Heidi opts in). With either missing, a paid link is not in any chain (`pass-model.ts`, `usableChain`) and the server voice is never asked (`lib/voice/server-tts.ts`); the learner gets the free chain, and a line is read by the course's audio file or else the device's voice. Then Heidi's and the fleet's daily paid caps (`HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`, `_OUTPUT_TOKENS`, `@bitbaum/ai-kit` `checkSpend`). On 2026-12-18 the live `/plans` marks the stronger model and the server voice «coming» (read that day): no paid route is configured there, and Heidi spends nothing on models (#555; `serverVoiceConfigured`, `lib/pay/plan-cards.ts`).
+
+No vendor is banned; a model is in or out by what it costs and how it rates. Auto-routers (`openrouter/free`, `openrouter/auto`) stay out of every chain because nobody can rate a model picked per call. A paying tier without a database to count on is answered by the free links.
+
+- **Rating order.** `lib/domain/model/measured.ts` `standing()`: measured models best to worst, then unmeasured ones, then those below the floor. Measurements live in the course pack (`lib/variety/packs/gsw-zh-measured.ts`), produced by `pnpm model:eval`.
+- **What a person paid** comes from `lib/pay/revenue.ts`: Stripe invoices (`revenue_ledger`), one-time passes and redeemed gifts. A cap or meter that cannot be read refuses.
+
+| Lever | Where | Effect |
+|---|---|---|
+| `MODEL_SHARE` (0.12) | `lib/config/spend.ts` | The most of each franc that may go to models |
+| Tier ceilings | `lib/config/spend.ts` | The most any one person can cost, whatever they pay |
+| Which paid models | `HEIDI_PASS_MODELS`, `HEIDI_MAX_MODELS` | What Plus and Max answer with |
+| Their prices | `HEIDI_METER_USD_PER_M` | What the meter charges per token for a model the kit has no price for |
+| Dollar rate | `HEIDI_USD_CHF` | Unset counts a dollar as a franc: safe, not exact |
+
+Known gaps: the meter prices tokens at list price (an unpriced model at the dearest listed price, never too low) rather than the vendor's reported cost; fees and VAT are not taken off revenue in the margin view; the meter, revenue reader and margin report are app code that belongs in `@bitbaum/ai-kit` and `@bitbaum/paykit`.
+
 ## The one table: `lib/config/ai-allowances.ts`
 
 `allowanceTable(env)` returns feature × audience → `{ count, per, francCapMicro }`, read live from the environment. Every number can change without a code change.
@@ -15,7 +45,7 @@ Every feature that calls a language model or a speech vendor goes through one of
 | organisation member | their own tier's numbers, and every billed call also fits the organisation's cap | `organisations.monthly_cap_micro` |
 | own key | no count from Heidi; their own dollar limit per 30 days | set by the reader (`spend/own-key.ts`) |
 
-Practice, lessons, games, the browser's voice and on-device speech measurement cost nothing and are never counted.
+Practice, lessons, games, the course's pre-rendered audio files (`public/audio/<course>/`, rendered once with an open voice by `scripts/media/build-audio.ts`, `lib/voice/audio-files.ts`), the device's voice and on-device speech measurement cost nothing and are never counted.
 
 ## The teaser ceiling (no funding: cap total exposure)
 
@@ -74,7 +104,7 @@ Divide micro amounts by 1,000,000 for francs. Do not show franc amounts to learn
 | `/api/coach` | free chain or own key | guest 1, a review per 7/30 days, ceiling | yes |
 | `/api/transcribe`, `/api/speaking/transcribe`, exchange voice notes | Groq Whisper | guest 3, free 10/day, plan per block, franc meter at the clip price, ceiling | yes (`dictation-cap.ts`) |
 | `/api/videos/[id]/questions`, podcast openings | free chain, Groq Whisper | signed in, per-person rate, ceiling | yes |
-| `/api/speak` (server voice) | Google TTS | plans only, seconds per block, franc meter at the minute price | yes (`voice-cap.ts`) |
+| `/api/speak` (server voice, only for a line with no course audio file) | Google's paid voice | the two paid switches above, plans only, seconds per block, franc meter at the minute price | yes (`voice-cap.ts`) |
 | Stammtisch writing help, tone gate, table | free chain (Groq) | per-day taps, franc meter | yes (`meteredOn`, `metered`) |
 | `/api/example` | the reader's own key only | — | not Heidi's cost |
 | `/api/cron/reading` | free chain, once a day | daily batch size | as `system` |

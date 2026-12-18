@@ -1,4 +1,12 @@
-# Passes: Bitcoin to Heidi's OrangeCat account
+# Payments: passes, Heidi Plus and the franc meter
+
+## Where it stands (2026-12-18)
+
+- **Sales are off.** The live `/plans` shows «Bald verfügbar – benachrichtigt werden» on every paid card (read 2026-12-18): no price is on sale, and the notify button stores addresses in `pass_interest`. Pass codes and organisations' codes work; they need no sale.
+- **A dry run of the whole buyer path** ran on 2026-12-17 against a local Stripe stub (sales on, a fake test key, signed webhooks) and fixed four defects before launch (#555): the one-time pass and the gift now read the owner's stored settings over the environment (`payEnv`, `lib/pay/settings.ts`) as `/plans` does; a subscriber cannot buy a pass on top of a subscription (409 `overlap`); a subscriber is told which tier they bought; the owner's checklist reads the master switch (`lib/pay/pass-rail.test.ts`, `lib/pay/standing-line.test.ts`).
+- **Left for the owner**, in this order: the Stripe steps under "Paying in francs" below (account, payment methods, `STRIPE_SECRET_KEY`, the webhook and `STRIPE_WEBHOOK_SECRET`), the prices, then «Verkauf» on (`HEIDI_SALES_ENABLED=1` or the switch in the owner's payment settings). `/owner/payments` lists which of these are set. The paid model and the server voice stay «coming» on `/plans` until the paid switches are set (`docs/engineering/ai-costs.md`, "The money rule").
+
+## Passes: Bitcoin to Heidi's OrangeCat account
 
 A pass is one payment for a fixed number of days: 30 or 365. Bitcoin has no
 recurring charge, so nothing renews by itself; paying again before a pass runs
@@ -96,8 +104,9 @@ On OrangeCat, signed in as the account that owns the paid entity, at
 `https://orangecat.ch/settings/integrations`:
 
 1. **Webhook.** Add an endpoint for the account's personal actor with the URL
-   `https://heidi.orangecat.ch/api/pay/webhook` and the event
-   `payment.settled`. The secret is shown once; it is
+   `https://fragheidi.ch/api/pay/webhook` and the event
+   `payment.settled` (an endpoint registered earlier on `heidi.orangecat.ch`
+   keeps working: that path stays proxied, `docs/site-address.md`). The secret is shown once; it is
    `ORANGECAT_WEBHOOK_SECRET`.
 2. **Integration key.** Mint a key with `payments.write` and `payments.read`;
    it is `ORANGECAT_API_KEY`.
@@ -182,19 +191,19 @@ reading of every value are in `lib/config/caps.ts`.
 | Name | What | Default |
 | --- | --- | --- |
 | `HEIDI_CAP_FREE_DAILY` | questions a day without a pass; chat and speaking judgements share this one count. `0` switches it off. Old name still read: `HEIDI_FREE_TURNS_PER_DAY` | 100 |
-| `HEIDI_CAP_PASS_DAILY` | the same with a pass. `0` switches it off | 60 |
+| `HEIDI_CAP_PASS_DAILY` | the same with a pass; never below the free number. `0` switches it off | 300 (3 × free) |
 | `HEIDI_CAP_PASS_VOICE_SECONDS` | seconds of new server voice (Gemini TTS) per 30-day block of a pass | 1200 |
 | `HEIDI_CAP_PASS_DICTATION` | dictation clips (Groq Whisper) per 30-day block of a pass | 200 |
 | `HEIDI_CAP_FREE_DICTATION_DAILY` | dictation clips a day without a pass | 10 |
 
-- **The pass daily default is 60, below the free 100**, on purpose: a pass
-  holder is on their own route (below), which is meant to become a paid one,
-  so the default is what that route can carry. While the pass route is still
-  the free chain, set `HEIDI_CAP_PASS_DAILY=300` (three times the free number,
-  what a pass used to mean). If it is unset but `HEIDI_FREE_TURNS_PER_DAY` is
-  set, the pass gets that value times three (`PASS_CHAT_MULTIPLIER`).
-- **Server voice is a pass holder's.** Somebody without a pass is read to by
-  their browser's own voice, which is free (`/api/speak` answers 403 with
+- **The pass daily default is three times the free number**
+  (`PASS_CHAT_MULTIPLIER`), and a value set below the free number is raised to
+  it (`dailyAtLeast`): a Plus buyer was once given 60 questions a day against
+  free's 100. Max is `MAX_MULTIPLIER` (3) times Plus for the day, the voice
+  and dictation (`HEIDI_CAP_MAX_DAILY`, `_VOICE_SECONDS`, `_DICTATION`).
+- **Server voice is a pass holder's**, and only for a line the course has no
+  pre-rendered audio file for (`lib/voice/audio-files.ts`). Somebody without a
+  pass hears the course's file, else their device's own voice, both free (`/api/speak` answers 403 with
   `fallback: "browser"` and `GET` says it is not available). Only new audio
   counts, by its length; a line served from the cache is free, even when the
   period's voice is spent. The check comes before the synthesis and the charge
@@ -278,8 +287,10 @@ log (feature `read-aloud`) against `HEIDI_DAILY_PAID_CALLS`, `_INPUT_TOKENS`,
 fetched: `GET /api/speak` says `available: false`, `POST` answers 503 with
 `fallback: "browser"`, and the page reads with the browser's own voice, with no
 error shown. Lines already spoken are served from an in-memory cache and
-cost nothing. The existing 40 per 5 minutes rate limit still applies. A
-per-user per-period voice cap is not built yet.
+cost nothing. The existing 40 per 5 minutes rate limit still applies, and the
+seconds per 30-day block are capped per person (`lib/voice/voice-cap.ts`, see
+"Usage caps"). Every «Listen» asks for the course's pre-rendered file first
+(`public/audio/<course>/`), which costs nothing; this route is the second leg.
 
 ## Trying it without money
 
