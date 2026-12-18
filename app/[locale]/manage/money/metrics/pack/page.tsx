@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
-import { LENSES } from "@/lib/kits/metrics/lenses";
+import { LENSES } from "@bitbaum/adminkit/metrics";
 import { Frame } from "../../../frame";
 
 export const dynamic = "force-dynamic";
@@ -28,10 +28,10 @@ export default async function PackPage({ params, searchParams }: { params: Promi
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
-        const { covenantTestsFor, readout } = await import("@/lib/kits/metrics/readout");
-        const { ties } = await import("@/lib/kits/metrics/ties");
+        const { covenantTestsFor, readout } = await import("@bitbaum/adminkit/metrics");
+        const { ties } = await import("@bitbaum/adminkit/metrics");
         const { Pack } = await import("@/lib/kits/metrics/pack");
-        const { lensOf } = await import("@/lib/kits/metrics/lenses");
+        const { lensOf } = await import("@bitbaum/adminkit/metrics");
         const { boardWords, packWords } = await import("@/lib/i18n/dictionaries/metrics-board");
         const { metricsWords } = await import("@/lib/i18n/dictionaries/metrics");
         const { HEIDI_NOTES } = await import("@/lib/domain/owner/metrics-source");
@@ -39,7 +39,7 @@ export default async function PackPage({ params, searchParams }: { params: Promi
         const now = new Date();
         const facts = await heidiFacts(run, now).catch(() => null);
         const { planLines } = await import("@/lib/domain/owner/plan");
-        const { planAgainstActual } = await import("@/lib/kits/metrics/plan");
+        const { planAgainstActual } = await import("@bitbaum/adminkit/metrics");
         const { planWords } = await import("@/lib/i18n/dictionaries/portal-plan");
         const lines = await planLines(run).catch(() => []);
         if (!facts)

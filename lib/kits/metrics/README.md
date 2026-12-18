@@ -3,13 +3,14 @@
 The numbers an owner, a finance lead and an investor ask a software product
 for, computed from what actually happened, with the views to show them.
 
-It is written to leave this app. Nothing here imports from Heidi; a test
-(`kit.test.ts`) fails if anything does. The engine (every `.ts` file here but
-the tests and `kit.test.ts`) is now also `@bitbaum/adminkit/metrics`, version
-0.2.0 of `packages/adminkit` in `bitbaum/kits` (kits#41, merged 2026-12-17).
-That version is not on npm yet (the GitLab publish needs
-`scripts/trust-gitlab.sh adminkit` once); until it is, this copy is the one
-Heidi runs, and a change here is made in both.
+The engine has left this app: it is `@bitbaum/adminkit/metrics` (package
+`@bitbaum/adminkit`, from 0.2.1 on npm; source `packages/adminkit` in
+`bitbaum/kits`, with the engine's tests). Heidi imports it from there. What is
+left in this folder are the React views (`view.tsx`, `board.tsx`, `pack.tsx`,
+`plan-view.tsx`) and the pack's test; they import only the package, React and
+each other (`kit.test.ts`), so they can follow as
+`@bitbaum/adminkit/metrics/react`. A change to a figure is made in the
+package, released, and picked up here by raising the version.
 
 ## How an app uses it
 
@@ -81,11 +82,9 @@ passes its own (`Words`, `labels`; Heidi's German is in
 
 ## Moving it out
 
-Done for the engine: `@bitbaum/adminkit/metrics` (see the top of this file).
-Left: once 0.2.0 is on npm, Heidi imports the package and deletes the engine
-files here; the views (`view.tsx`, `board.tsx`, `pack.tsx`, `plan-view.tsx`)
-follow as `@bitbaum/adminkit/metrics/react` when a second app shows them. The
-adapter and the words stay in Heidi.
+Done for the engine (2026-12-18). Left: the views, as
+`@bitbaum/adminkit/metrics/react`, when a second app shows them. The adapter
+and the words stay in Heidi.
 
 ## Costs an owner enters (`costs.ts`)
 

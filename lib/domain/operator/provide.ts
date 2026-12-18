@@ -91,17 +91,17 @@ export function heidiProviders(deps: {
     return growthProvider(() => today.heidiGrowthToday(run, new Date(), deps.from), w.act)();
   };
 
-  // The money watch (`lib/kits/metrics/watch.ts`): covenants, ties, stale
+  // The money watch (`@bitbaum/adminkit/metrics, watch.ts`): covenants, ties, stale
   // cash, runway. Deterministic, read when the Overview opens; the note to a
   // lender is written from the covenant test's own numbers.
   const money: Provider = async () => {
     if (!deps.admin) return [];
     const [{ heidiFacts }, { readout, covenantTestsFor }, { ties }, { averageNetBurn, monthEnd }, { watch, urgent, lenderNote }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
       import("../owner/metrics-source.ts"),
-      import("../../kits/metrics/readout.ts"),
-      import("../../kits/metrics/ties.ts"),
-      import("../../kits/metrics/compute.ts"),
-      import("../../kits/metrics/watch.ts"),
+      import("@bitbaum/adminkit/metrics"),
+      import("@bitbaum/adminkit/metrics"),
+      import("@bitbaum/adminkit/metrics"),
+      import("@bitbaum/adminkit/metrics"),
       import("../../i18n/locales.ts"),
     ]);
     const now = new Date();

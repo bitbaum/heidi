@@ -63,9 +63,9 @@ export default async function Foundation({
     let reachAsOf = before?.reachAsOf;
     if (form.get("how") === "reach") {
       const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
-      const { readout } = await import("@/lib/kits/metrics/readout");
-      const { lensOf } = await import("@/lib/kits/metrics/lenses");
-      const { formatValue } = await import("@/lib/kits/metrics/format");
+      const { readout } = await import("@bitbaum/adminkit/metrics");
+      const { lensOf } = await import("@bitbaum/adminkit/metrics");
+      const { formatValue } = await import("@bitbaum/adminkit/metrics");
       const now = new Date();
       const facts = await heidiFacts(run, now).catch(() => null);
       if (facts) {
@@ -127,7 +127,7 @@ export default async function Foundation({
         const { FinalReportView } = await import("@/lib/kits/foundation/report-view");
         const { GOEHNER } = await import("@/lib/kits/foundation/goehner");
         const { foundationWords } = await import("@/lib/i18n/dictionaries/portal-foundation");
-        const { formatAmount } = await import("@/lib/kits/metrics/format");
+        const { formatAmount } = await import("@bitbaum/adminkit/metrics");
         const { formatDate } = await import("@/lib/i18n/dates");
         const w = foundationWords(locale);
         const micT = getDictionary(locale).chat;

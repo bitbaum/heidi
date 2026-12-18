@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
-import { formatAmount, formatValue } from "./format.ts";
-import { PLAN_FIGURES, type PlanCell, type PlanFigure, type PlanReport } from "./plan.ts";
-import { PLAN_ENGLISH, type PlanWords } from "./plan-words.ts";
+import { formatAmount, formatValue } from "@bitbaum/adminkit/metrics";
+import { PLAN_FIGURES, type PlanCell, type PlanFigure, type PlanReport } from "@bitbaum/adminkit/metrics";
+import { PLAN_ENGLISH, type PlanWords } from "@bitbaum/adminkit/metrics";
 import { ENGLISH, type Words } from "./view.tsx";
 
 export { PLAN_ENGLISH, type PlanWords };

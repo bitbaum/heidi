@@ -38,7 +38,7 @@ export default async function Sharing({ params }: { params: Promise<{ locale: st
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { listShares } = await import("@/lib/domain/owner/shares");
-        const { LENSES } = await import("@/lib/kits/metrics/lenses");
+        const { LENSES } = await import("@bitbaum/adminkit/metrics");
         const { boardWords, sharingWords } = await import("@/lib/i18n/dictionaries/metrics-board");
         const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const { formatDate } = await import("@/lib/i18n/dates");
