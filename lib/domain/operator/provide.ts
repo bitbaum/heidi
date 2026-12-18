@@ -181,5 +181,38 @@ export function heidiProviders(deps: {
     );
   };
 
-  return [customers, quality, health, people, growth, money, spending];
+  // Has the funnel broken, or the first model started failing
+  // (`owner/product-alarms.ts`)? Last 7 days against the 7 before; two reads
+  // of the product's own counts, no model call.
+  const product: Provider = async () => {
+    if (!deps.admin) return [];
+    const [{ funnelReport, fallbackReport }, alarms, { productWords }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+      import("../owner/product-metrics.ts"),
+      import("../owner/product-alarms.ts"),
+      import("../../i18n/dictionaries/portal-product.ts"),
+      import("../../i18n/locales.ts"),
+    ]);
+    const locale = deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE;
+    const now = new Date();
+    const days = alarms.ALARM_DAYS;
+    const [funnel, fallback, fallbackBefore] = await Promise.all([
+      funnelReport(run, now, null, days).catch(() => null),
+      fallbackReport(run, now, days).catch(() => null),
+      fallbackReport(run, new Date(now.getTime() - days * 86_400_000), days).catch(() => null),
+    ]);
+    const out: PreparedAction[] = [];
+    const drop = funnel ? alarms.funnelDrop(funnel.rows) : null;
+    if (drop) {
+      const steps = productWords(locale).funnel.steps;
+      out.push({ id: `growth:funnel-drop:${drop.step}`, area: "growth", urgency: "soon", title: w.act.funnelDrop(steps[drop.step], steps[drop.from], drop.per100, drop.before), detail: w.act.funnelDropDetail, act: { label: w.act.funnelDo, href: "money/funnel" } });
+    }
+    const rise = fallback && fallbackBefore ? alarms.fallbackRise(fallback.all, fallbackBefore.all) : null;
+    if (rise) {
+      const pct = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "percent", maximumFractionDigits: 0 });
+      out.push({ id: "quality:fallback-rise", area: "quality", urgency: rise.urgent ? "now" : "soon", title: w.act.fallbackUp(pct.format(rise.rate), rise.before === null ? null : pct.format(rise.before)), detail: w.act.fallbackUpDetail, act: { label: w.act.fallbackDo, href: "money/ai" } });
+    }
+    return out;
+  };
+
+  return [customers, quality, health, people, growth, money, spending, product];
 }
