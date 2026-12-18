@@ -4,7 +4,7 @@ The numbers an owner, a finance lead and an investor ask a software product
 for, computed from what actually happened, with the views to show them.
 
 The engine has left this app: it is `@bitbaum/adminkit/metrics` (package
-`@bitbaum/adminkit`, from 0.2.1 on npm; source `packages/adminkit` in
+`@bitbaum/adminkit`, from 0.2.2 on npm (0.2.1 re-exported its own index, which Turbopack refuses); source `packages/adminkit` in
 `bitbaum/kits`, with the engine's tests). Heidi imports it from there. What is
 left in this folder are the React views (`view.tsx`, `board.tsx`, `pack.tsx`,
 `plan-view.tsx`) and the pack's test; they import only the package, React and

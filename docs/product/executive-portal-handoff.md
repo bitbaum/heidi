@@ -33,7 +33,7 @@ deleted when it lands.
   `lib/i18n/dictionaries/metrics-board.ts`.
 - **The metrics engine is packaged** (owner, relayed 2026-12-17: "packaging it
   sooner is better than packaging it later"). `@bitbaum/adminkit/metrics`
-  (`packages/adminkit` in `bitbaum/kits`, kits#41; on npm from 0.2.1) holds
+  (`packages/adminkit` in `bitbaum/kits`, kits#41; on npm from 0.2.1, buildable by Next from 0.2.2) holds
   the engine and its tests, and Heidi imports it from there. The React views
   and Heidi's adapter and words stay here. One rename: `planEconomics`
   returns `EconomicsFigure` (Heidi's `PlanFigure` collided with the plan's).
