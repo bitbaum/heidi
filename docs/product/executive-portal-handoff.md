@@ -1,4 +1,4 @@
-# Executive portal: handoff (2026-12-14)
+# Executive portal: handoff (updated 2026-12-18)
 
 The executive portal lets one person run a whole company with AI. It covers:
 
@@ -7,18 +7,11 @@ The executive portal lets one person run a whole company with AI. It covers:
 - presentations;
 - the rest of the back office.
 
-It will become its own product. For now it lives in Heidi, on branch
-`claude/multilang-and-marketing` of `github.com/bitbaum/heidi`.
-
-To get the branch in a checkout that doesn't have it:
-
-```
-git fetch origin claude/multilang-and-marketing
-git switch claude/multilang-and-marketing
-```
-
-If `origin` points at the git.orangecat.ch mirror, the mirror may lag GitHub.
-Check that `git log -1` shows this file.
+It will become its own product. It lives in Heidi on `main`
+(`github.com/bitbaum/heidi`), under `/manage`, and is live at
+heidi.orangecat.ch: live = main. There is no long-lived portal branch any
+more; every change is a short branch, a pull request with auto-merge, and is
+deleted when it lands.
 
 ## Read first
 
@@ -38,9 +31,19 @@ Check that `git log -1` shows this file.
 - Kit words live in `.ts` files (`board-words.ts`, `pack-words.ts`) because
   `node --test` cannot import `.tsx`. German versions are in
   `lib/i18n/dictionaries/metrics-board.ts`.
-- When to extract: when a second app uses a kit. The first likely case is the
-  foundation report for Hirnli (build item 7). Then lift `lib/kits/metrics`
-  into its own package or repo.
+- **The metrics engine is packaged** (owner, relayed 2026-12-17: "packaging it
+  sooner is better than packaging it later"). `@bitbaum/adminkit/metrics`,
+  version 0.2.0 of `packages/adminkit` in `bitbaum/kits` (kits#41, merged
+  2026-12-17), holds the engine files of `lib/kits/metrics` and `ask.ts`, with
+  their tests; the React views and Heidi's adapter stay here. One rename:
+  `planEconomics` returns `EconomicsFigure` there (Heidi's `PlanFigure`
+  collided). **Not on npm yet**: the GitLab publish stopped with ENEEDAUTH
+  because npm does not trust that job for `@bitbaum/adminkit`; it needs
+  `scripts/trust-gitlab.sh adminkit` once, with the owner's security key.
+  Until then Heidi keeps its identical copy; once 0.2.0 is published, Heidi
+  imports the package and deletes the copy.
+- Other kits (`crm`, `sheets`, `forms`, `deadlines`, `foundation`, `bank`) move
+  the same way when a second app needs them, or sooner.
 - Evig: don't move anything yet. First compare Evig's admin
   (`bitbaum/evig`, live at evig.orangecat.ch, 30+ sections including people
   and workshops) with the portal. Sort each part into: shared, Evig-only, or
@@ -69,6 +72,23 @@ not connected. Figures that can't be tracked are refused, never guessed.
 
 Tests sit next to the code (`*.test.ts`), plus the house tests below.
 
+## What else is built (2026-12-16 to 2026-12-17, all live)
+
+| What | Where | Code |
+|---|---|---|
+| AI costs: today against the teaser ceiling, cost per sign-up and per payer, use by feature, every allowance with its setting | `/manage/money/ai` | `lib/domain/admin/ai-costs.ts` (#549) |
+| How often the first model answered, by feature, plan and model (a lower bound) | `/manage/money/ai` | `lib/domain/owner/product-metrics.ts`, `fallbackReport` (#556) |
+| Spending safety: can anything cost money today, what payers fund, and what is left before people can pay | `/manage/money/safety` | `lib/domain/admin/spend-safety.ts` (#550, #551) |
+| The Overview raises a path that can cost money, and model cost past what payers fund | `/manage` | `spendAlarm`, the `spending` provider in `lib/domain/operator/provide.ts` (#554) |
+| Ask a question: the figure, its chart and formula; words first, a free model only to pick among ids, never for the number | `/manage/money/metrics` | `lib/kits/metrics/ask.ts`, `lib/domain/owner/ask.ts` (#553) |
+| The funnel from the first warm-up to paid, per course, beside the 30 days before (counts of events, not people) | `/manage/money/funnel` | `funnelReport` (#556) |
+| Sign-ups are accounts made; activity is a saved message or a day on `activity_days` | the metrics board | `lib/domain/owner/metrics-source.ts` (#552, #556) |
+| Sales workbench: market, segments, call list, replies | `/manage/growth` | `docs/product/sales-workbench-2026-12-17.md` |
+
+The three product tables the funnel, the fallback rate and activity read are
+described in `docs/engineering/product-metrics.md`; the product writes them,
+the portal only reads them.
+
 ## Build list (from the research doc)
 
 Done:
@@ -77,7 +97,7 @@ Done:
 2. Pack per reader, with covenant workings for lenders.
 3. Ties-out check.
 
-Done on branch `claude/heidi-admin-portal-4-9` (one combined PR):
+Also done (merged):
 
 - Rest of item 2 and item 9: a reporting duty per loan, owner-entered
   deadlines (each with an optional source), one calendar with a "sent on"
@@ -106,16 +126,20 @@ Done on branch `claude/heidi-admin-portal-4-9` (one combined PR):
   calls a model. Everything runs on demand, and the cost is shown first.
 - **The free tier never costs the owner.** It uses free models only. Don't add
   Gemini back to the free chain.
-- **Full verify before every push.** `pnpm -s verify` takes about 25 minutes,
-  so run it in the background with a log. Don't edit files that tests import
-  while it runs: that once caused a false failure.
+- **Checks before a push**: the focused tests of what changed, `tsc`, and
+  eslint on the changed files; CI runs the full suite on the pull request
+  (owner, 2026-12-16: no 25-minute verify per push). Don't edit files that
+  tests import while a full verify runs: that once caused a false failure.
 - **House tests to know:**
   - `lib/variety/leak.test.ts` bans place and language words outside the
     packs. It has an EXEMPT list; any entry needs a reason.
   - `dates.test.ts` allows `Intl.DateTimeFormat` only in `dates.ts`.
   - ESLint flags functions named `use*`.
-- **No PR unless the owner asks.** Merging goes through the forge merge
-  bridge. Never send the owner to GitHub settings: the bitbaum org is flagged.
+- **Finished work ships.** A pull request with auto-merge (squash); it goes
+  live by itself once the checks pass. Every branch ends merged or deleted
+  the same day. `account / lifecycle` (the shared fleet account workflow)
+  fails now and then on `fetch failed` / `ECONNRESET`; it is not required.
+  Never send the owner to GitHub settings.
 - **Exact steps for the owner.** Anything the owner must do comes with exact
   links and copy-paste commands.
 
@@ -126,6 +150,8 @@ Done on branch `claude/heidi-admin-portal-4-9` (one combined PR):
 - **Loki.** Should Heidi ask Loki to make calls with the owner's stored keys?
   Unanswered. Don't dispatch it without a yes.
 - **Owner to-dos.** Set `HEIDI_USD_CHF`, set `HEIDI_METER_USD_PER_M`, and
-  record vendor limits.
+  record vendor limits. Run `scripts/trust-gitlab.sh adminkit` in `kits`
+  once (security key) so `@bitbaum/adminkit` 0.2.0 publishes; nothing is
+  blocked for users until then.
 - **Payment-provider fees.** Read them automatically: not built.
 - **The article.** Where to publish it: not decided.
