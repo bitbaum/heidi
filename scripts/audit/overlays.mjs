@@ -54,8 +54,16 @@ function inspect(trigger) {
     return false;
   };
   const id = trigger.getAttribute("aria-controls");
+  // A <summary> opens its own <details>: the panel is what the details holds
+  // besides the summary (@bitbaum/sitekit's section panels, phone menu and
+  // language list are disclosures of this kind).
+  const disclosed =
+    trigger.tagName === "SUMMARY" && trigger.parentElement?.tagName === "DETAILS"
+      ? [...trigger.parentElement.children].find((el) => el !== trigger && el.getBoundingClientRect().height > 0)
+      : null;
   const panel =
     (id && document.getElementById(id)) ||
+    disclosed ||
     trigger.parentElement?.querySelector('[role="menu"],[role="dialog"],[role="listbox"]');
   if (!panel) return ["NONE"];
   const r = panel.getBoundingClientRect();

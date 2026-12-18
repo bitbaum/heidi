@@ -396,6 +396,101 @@
   --mk-font: var(--font-sans);
 }
 
+/* The site header, its menus and the footer are @bitbaum/sitekit's
+   (`shell/site-header.tsx`, `shell/site-footer.tsx`): the cow's surfaces,
+   inks and hairlines, the red underline under the page you are on, mono
+   capitals over the groups, and no boxes. Dark follows from the tokens. */
+:root {
+  --sk-font: var(--font-sans);
+  --sk-mono: var(--font-mono);
+  --sk-fg: var(--color-fg-primary);
+  --sk-muted: var(--color-fg-secondary);
+  --sk-bg: var(--color-surface-page);
+  --sk-raised: var(--color-surface-raised);
+  --sk-line: var(--color-border-subtle);
+  --sk-line-strong: var(--color-border-strong);
+  --sk-radius: var(--radius-control);
+  --sk-focus: var(--color-fg-primary);
+  --sk-width: var(--spacing-shell);
+  --sk-gutter: 1.25rem;
+  /* The bar is 69px with its hairline: the row is the rest. */
+  --sk-header-height: calc(var(--header-height) - 1px);
+  --sk-mobile-header-height: calc(var(--header-height) - 1px);
+  --sk-masthead-z: 45;
+  --sk-masthead-bg: var(--color-surface-page);
+  --sk-brand-size: 30px;
+  --sk-chevron-size: 10px;
+  --sk-nav-label-weight: 400;
+  --sk-current-weight: 600;
+  --sk-current-line-color: var(--color-accent);
+  --sk-current-offset: 8px;
+  --sk-panel-trigger-bg: transparent;
+  --sk-panel-backdrop: color-mix(in srgb, var(--color-scrim) 30%, transparent);
+  --sk-sheet-primary-size: 1rem;
+  --sk-sheet-primary-weight: 500;
+  --sk-sheet-heading-font: var(--font-mono);
+  --sk-sheet-heading-size: var(--text-caption);
+  --sk-sheet-heading-tracking: var(--tracking-caps);
+  --sk-sheet-heading-transform: uppercase;
+  --sk-sheet-heading-color: var(--color-fg-muted);
+  --sk-footer-gap: 0;
+  --sk-footer-heading-font: var(--font-mono);
+  --sk-footer-heading-size: var(--text-caption);
+  --sk-footer-heading-weight: 400;
+  --sk-footer-heading-tracking: var(--tracking-caps);
+  --sk-footer-heading-transform: uppercase;
+  --sk-footer-heading-color: var(--color-fg-muted);
+  --sk-footer-tagline-size: 0.875rem;
+  --sk-footer-link-size: 0.875rem;
+  --sk-footer-link-gap: 0;
+  --sk-footer-link-min-height: 44px;
+  /* sitekit 0.13.2: what Heidi's own header and menu were. */
+  --sk-focus-width: 2px;
+  --sk-focus-offset: 2px;
+  /* Live's entry box: 6px inside, 12px between (measured on fragheidi.ch/fr). */
+  --sk-nav-item-padding: 0.375rem;
+  --sk-nav-item-gap: 12px;
+  --sk-nav-separator-height: 1rem;
+  --sk-nav-separator-margin: 0;
+  --sk-nav-item-min-width: 44px;
+  --sk-locale-switch-chevron: none;
+  --sk-panel-link-hover-bg: transparent;
+  --sk-current-card-color: var(--color-border-strong);
+  --sk-menu-button-border: 1px solid transparent;
+  --sk-sheet-heading-weight: 400;
+  --sk-sheet-current-color: var(--color-fg-primary);
+  --sk-sheet-current-bg: transparent;
+  --sk-sheet-row-padding: 0.625rem;
+  --sk-sheet-row-radius: 0;
+  --sk-sheet-row-divider: 1px solid var(--color-border-subtle);
+  --sk-sheet-row-blurb-size: 0.875rem;
+  --sk-sheet-row-blurb-leading: 1.375;
+  --sk-sheet-row-blurb-color: var(--color-fg-muted);
+  --sk-locale-list-width: 16rem;
+  --sk-locale-link-size: 0.875rem;
+  --sk-locale-code-font: var(--font-mono);
+  /* sitekit 0.13.3: the row as Heidi's own (measured on fragheidi.ch/fr). */
+  --sk-masthead-gap: 16px;
+  --sk-tools-gap: 8px;
+  --sk-menu-button-padding: 0 0.5rem;
+  --sk-menu-button-weight: 500;
+  --sk-menu-icon-size: 18px;
+  --sk-menu-icon-gap: 4px;
+  --sk-locale-switch-font: 400 var(--text-caption) / 1 var(--font-mono);
+  --sk-locale-switch-tracking: var(--tracking-caps);
+  --sk-locale-switch-transform: uppercase;
+  --sk-locale-group-label-font: var(--font-mono);
+}
+@media (min-width: 40rem) {
+  :root {
+    --sk-gutter: 2rem;
+  }
+}
+/* The footer sits on the raised surface; the bar and its menus on the page's. */
+.sk-footer {
+  --sk-bg: var(--color-surface-raised);
+}
+
 /* Dark: the same cow, the other way round. Only the role of the two values
    swaps — there is no second palette to keep in sync with the first. */
 @media (prefers-color-scheme: dark) {
