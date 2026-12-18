@@ -4,8 +4,12 @@ The numbers an owner, a finance lead and an investor ask a software product
 for, computed from what actually happened, with the views to show them.
 
 It is written to leave this app. Nothing here imports from Heidi; a test
-(`kit.test.ts`) fails if anything does. Once a second bitbaum app uses it, it
-moves to its own package (`@bitbaum/metricskit`) as it is.
+(`kit.test.ts`) fails if anything does. The engine (every `.ts` file here but
+the tests and `kit.test.ts`) is now also `@bitbaum/adminkit/metrics`, version
+0.2.0 of `packages/adminkit` in `bitbaum/kits` (kits#41, merged 2026-12-17).
+That version is not on npm yet (the GitLab publish needs
+`scripts/trust-gitlab.sh adminkit` once); until it is, this copy is the one
+Heidi runs, and a change here is made in both.
 
 ## How an app uses it
 
@@ -25,8 +29,8 @@ An app writes **one adapter** that turns its own tables into `Facts`
 |---|---|---|
 | `payments` | money in, minor units, with the period it pays for; `recurring` makes MRR | `revenue_ledger`, `pay_checkouts`, `pass_codes` |
 | `costs` | money out, by category (`cogs.*` cost of revenue, `opex.*` running the company) | `spend_ledger` (model calls) and `cost_entries` (what the owner entered) |
-| `signups` | when a person started | first message in a saved conversation |
-| `activity` | a sign of use; one per person per day is enough | `conversation_messages` |
+| `signups` | when a person started | the day the account was made (`users`), or the first saved message when that is earlier |
+| `activity` | a sign of use; one per person per day is enough | `conversation_messages` and `activity_days` (practice, reading, speaking, chat, play, Stammtisch; from 2026-12-17) |
 | `cash` | the bank balance on a date | `cost_entries`, the latest balance entered |
 
 Heidi's adapter is `lib/domain/owner/metrics-source.ts`, with a test against
@@ -77,13 +81,11 @@ passes its own (`Words`, `labels`; Heidi's German is in
 
 ## Moving it out
 
-1. Copy `lib/kits/metrics/` to a new repository as `src/`, with React as a peer
-   dependency.
-2. Export `types`, `compute`, `format`, `catalog`, `lenses`, `readout`, `feed`
-   and the views `view` and `board` (the views as a separate entry,
-   `@bitbaum/metricskit/react`, so a server-only user does not pull in React).
-3. In Heidi, replace the relative imports with the package; the adapter and the
-   words stay in Heidi.
+Done for the engine: `@bitbaum/adminkit/metrics` (see the top of this file).
+Left: once 0.2.0 is on npm, Heidi imports the package and deletes the engine
+files here; the views (`view.tsx`, `board.tsx`, `pack.tsx`, `plan-view.tsx`)
+follow as `@bitbaum/adminkit/metrics/react` when a second app shows them. The
+adapter and the words stay in Heidi.
 
 ## Costs an owner enters (`costs.ts`)
 
