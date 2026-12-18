@@ -1,6 +1,6 @@
 import { pick, type PerLocale } from "./portal.ts";
 
-/** The spreadsheet export (`/manage/money/metrics/export`). Sheet ids: `lib/kits/metrics/sheet.ts`. */
+/** The spreadsheet export (`/manage/money/metrics/export`). Sheet ids: `@bitbaum/adminkit/metrics, sheet.ts`. */
 export type ExportWords = {
   title: string;
   lead: string;

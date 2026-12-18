@@ -22,6 +22,9 @@ importers:
       '@bitbaum/accountkit':
         specifier: ^0.35.0
         version: 0.35.0(5e4cef315856dcafddb9a7c63a083a5b)
+      '@bitbaum/adminkit':
+        specifier: ^0.2.2
+        version: 0.2.2(react@19.3.1)
       '@bitbaum/ai-kit':
         specifier: ^1.35.0
         version: 1.35.0(react@19.3.1)
@@ -310,6 +313,12 @@ packages:
         optional: true
       next:
         optional: true
+
+  '@bitbaum/adminkit@0.2.2':
+    resolution: {integrity: sha512-NDihAUFbQ8QfmfPwvogcoFKEMoIhso/PYm1Qk5HNtZ1b2K8l0ysZ0iQWDQwiCfZDdx/1LTn/zm6cqjtx2i4fhA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: '>=18'
 
   '@bitbaum/ai-kit@1.35.0':
     resolution: {integrity: sha512-/Tcbm2jnP8ImimumTNxrYC98Oaa415Io8wEykKbfAOpUSH/3FQxCBEvMsroOpUoAMZ8H4bsdxrPfzQL6jGBOfw==}
@@ -3461,6 +3470,10 @@ snapshots:
       better-auth: 1.7.18(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.15)(@types/pg@8.23.1)(kysely@0.29.6)(pg@8.23.1))(next@16.4.5(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       drizzle-orm: 0.45.4(@electric-sql/pglite@0.5.15)(@types/pg@8.23.1)(kysely@0.29.6)(pg@8.23.1)
       next: 16.4.5(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
+  '@bitbaum/adminkit@0.2.2(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@bitbaum/ai-kit@1.35.0(react@19.3.1)':
     dependencies:

@@ -26,7 +26,7 @@ export default async function Bank({ params }: { params: Promise<{ locale: strin
         const { bankWords } = await import("@/lib/i18n/dictionaries/portal-bank");
         const { formatDate } = await import("@/lib/i18n/dates");
         const w = bankWords(locale);
-        const { COST_PRESETS } = await import("@/lib/kits/metrics/costs");
+        const { COST_PRESETS } = await import("@bitbaum/adminkit/metrics");
         const { costWords } = await import("@/lib/i18n/dictionaries/metrics");
         const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const cw = costWords(wordsLocale(locale));

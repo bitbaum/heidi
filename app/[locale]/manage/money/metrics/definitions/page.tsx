@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /**
  * Every figure the metrics kit computes: how, and where it departs from
- * common usage (`lib/kits/metrics/catalog.ts` DEPARTURES), with the dated
+ * common usage (`@bitbaum/adminkit/metrics, catalog.ts` DEPARTURES), with the dated
  * changes. Printable; the same text closes every pack. Admins only.
  */
 export default async function DefinitionsPage({ params }: { params: Promise<{ locale: string }> }) {

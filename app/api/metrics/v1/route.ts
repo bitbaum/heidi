@@ -1,15 +1,15 @@
 import { run } from "../../../../lib/db/run.ts";
 import { heidiFacts } from "../../../../lib/domain/owner/metrics-source.ts";
 import { readWithKey } from "../../../../lib/domain/owner/shares.ts";
-import { toFeed } from "../../../../lib/kits/metrics/feed.ts";
-import { covenantTestsFor, readout } from "../../../../lib/kits/metrics/readout.ts";
+import { toFeed } from "@bitbaum/adminkit/metrics";
+import { covenantTestsFor, readout } from "@bitbaum/adminkit/metrics";
 
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "cache-control": "no-store" };
 
 /**
- * GET /api/metrics/v1: Heidi's metrics feed (`lib/kits/metrics/feed.ts`) for
+ * GET /api/metrics/v1: Heidi's metrics feed (`@bitbaum/adminkit/metrics, feed.ts`) for
  * an outside reader holding a key the owner made on `/manage/money/sharing`.
  *
  *     curl -H "Authorization: Bearer mk_…" https://<host>/api/metrics/v1

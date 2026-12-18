@@ -2251,7 +2251,7 @@ export const costEntries = pgTable(
  * reader: an investor, a lender, a funder. The owner makes and revokes them
  * on `/manage/money/sharing`. Only the key's SHA-256 is stored: the key is
  * shown once, when it is made. `lens` is what the reader sees
- * (`lib/kits/metrics/lenses.ts`); `uses` and `last_used_at` say whether and
+ * (`@bitbaum/adminkit/metrics, lenses.ts`); `uses` and `last_used_at` say whether and
  * when they read it.
  */
 export const metricShares = pgTable(
@@ -2315,7 +2315,7 @@ export const portalSent = pgTable(
 );
 
 /**
- * THE OWNER'S PLAN (`/manage/money/plan`, `lib/kits/metrics/plan.ts`): one
+ * THE OWNER'S PLAN (`/manage/money/plan`, `@bitbaum/adminkit/metrics, plan.ts`): one
  * line per figure and span of months, an amount per month in rappen. A later
  * line wins where two cover the same month, so a re-plan keeps the old one.
  */
@@ -2334,7 +2334,7 @@ export const planLines = pgTable("plan_lines", {
 
 /**
  * THE MONTHLY UPDATE, AS DRAFTED AND AS SENT (`/manage/money/update`,
- * `lib/kits/metrics/update.ts`): `audience` insider or outsider, `body` the
+ * `@bitbaum/adminkit/metrics, update.ts`): `audience` insider or outsider, `body` the
  * text the owner kept, `model` what drafted it (empty: written without a
  * model). Sent only when the owner presses send; `sent_to` lists to whom.
  */

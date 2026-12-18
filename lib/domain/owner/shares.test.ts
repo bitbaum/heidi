@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { readout } from "../../kits/metrics/readout.ts";
-import { toFeed, FEED_SCHEMA } from "../../kits/metrics/feed.ts";
+import { readout } from "@bitbaum/adminkit/metrics";
+import { toFeed, FEED_SCHEMA } from "@bitbaum/adminkit/metrics";
 import { addEntry, costFacts, entries } from "./costs.ts";
 import { hashKey, listShares, makeShare, revokeShare, readWithKey } from "./shares.ts";
 

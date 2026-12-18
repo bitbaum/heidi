@@ -1,5 +1,5 @@
-import { BOARD_ENGLISH, type BoardWords } from "../../kits/metrics/board-words.ts";
-import { PACK_ENGLISH, type PackWords } from "../../kits/metrics/pack-words.ts";
+import { BOARD_ENGLISH, type BoardWords } from "@bitbaum/adminkit/metrics";
+import { PACK_ENGLISH, type PackWords } from "@bitbaum/adminkit/metrics";
 
 /**
  * The board's German (`lib/kits/metrics/board.tsx`): lens, domain and stream

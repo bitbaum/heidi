@@ -1,7 +1,7 @@
 import { complete as kitComplete } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
-import { computeReport } from "../../kits/metrics/compute.ts";
-import { explainMonth, type Ask, type Explanation } from "../../kits/metrics/explain.ts";
+import { computeReport } from "@bitbaum/adminkit/metrics";
+import { explainMonth, type Ask, type Explanation } from "@bitbaum/adminkit/metrics";
 import { llmHealth, modelChain } from "../model/chain.ts";
 import { heidiFacts } from "./metrics-source.ts";
 
