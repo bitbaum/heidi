@@ -7,8 +7,9 @@ branch's commits reachable by sha for a while, but nothing guarantees it: the
 reasons below are what lasts.
 
 Base: `main` at `ff061c4` (#556), which is what fragheidi.ch serves
-(`/api/health`, 18 December). The only open pull request is #557 (admin
-documentation, its own session).
+(`/api/health`, 18 December). The one pull request open that day, #557
+(admin documentation, its own session), merged the same day and is merged
+into this branch; no pull request is left open.
 
 ## How «landed» was measured
 
