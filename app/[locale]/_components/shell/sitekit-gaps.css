@@ -91,3 +91,33 @@
   outline-width: 2px;
   outline-offset: 2px;
 }
+
+/* sitekit gap `--sk-sheet-row-*`: the phone menu's page rows as Heidi's own
+   list was, a hairline between rows, a 500 label over a muted, snug line. */
+.sk-grouped-menu--narrow .sk-nav-groups .sk-nav-group:has(.sk-nav-description) a {
+  gap: 0;
+  padding-block: 0.625rem;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.sk-grouped-menu--narrow .sk-nav-groups .sk-nav-group:has(.sk-nav-description) a:last-child {
+  border-bottom: 0;
+}
+.sk-grouped-menu--narrow .sk-nav-group .sk-nav-description {
+  font-size: 0.875rem;
+  line-height: 1.375;
+  color: var(--color-fg-muted);
+}
+
+/* sitekit gap `--sk-panel-link-hover-bg`: a bar link brightens on hover, as
+   the section buttons do (--sk-panel-trigger-bg), without a fill. */
+.sk-panel-link:hover {
+  background: transparent;
+}
+
+/* sitekit gap `--sk-masthead-gap`: Heidi's row keeps its tools together
+   (8px between language, settings and account, as before), so a long
+   locale's bar still fits before the row folds into the menu. */
+.sk-masthead-row > .sk-locale-switch + .sk-account-actions {
+  margin-inline-start: calc(0.5rem - clamp(1rem, 2vw, 2rem));
+}

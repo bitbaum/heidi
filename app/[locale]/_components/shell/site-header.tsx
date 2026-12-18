@@ -128,7 +128,7 @@ export function SiteHeader({
       sheetCurrent="dot"
       sheetActionsPlacement="top"
       sheetActions={
-        <div className="grid">
+        <div className="grid grid-cols-1">
           {/* «Course: Zurich German», first, when the site teaches more than one. */}
           {many && <CourseMenuRow current={many.current} courses={many.options} t={dict.settings.course} />}
           <SheetPractise locale={locale} label={dict.nav.quickPractice} />
