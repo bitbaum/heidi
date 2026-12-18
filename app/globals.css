@@ -452,6 +452,8 @@
   --sk-nav-item-gap: 12px;
   --sk-nav-separator-height: 1rem;
   --sk-nav-separator-margin: 0;
+  --sk-nav-item-min-width: 44px;
+  --sk-locale-switch-chevron: none;
   --sk-panel-link-hover-bg: transparent;
   --sk-current-card-color: var(--color-border-strong);
   --sk-menu-button-border: 1px solid transparent;
