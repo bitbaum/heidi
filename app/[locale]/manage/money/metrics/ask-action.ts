@@ -1,6 +1,6 @@
 "use server";
 
-import type { AskAnswer } from "@/lib/kits/metrics/ask";
+import type { AskAnswer } from "@bitbaum/adminkit/metrics";
 
 export type AskState = { question: string; answer: AskAnswer | null; error: boolean };
 

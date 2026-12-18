@@ -61,10 +61,6 @@ const EXEMPT = [
   "course/catalogue.ts",
   // How far each of those courses and dialects is: the roadmap's subjects by name.
   "course/scorecard.ts",
-  // Published benchmarks cite their sources by name and link, lenders and
-  // foundations in Switzerland among them (SwissFoundations). Cited facts
-  // about financing, not the language taught.
-  "kits/metrics/benchmarks.ts",
   // A funder's published final-report form, quoted in its own words with
   // its source (the foundation report, `kits/foundation`). Cited text of a
   // funder's leaflet, not the language taught.
@@ -189,8 +185,6 @@ export const FORMS_BASELINE: Record<string, number> = {
   "domain/check/listening.ts": 1,
   "db/schema.ts": 1,
   "domain/exchange/handle.ts": 1,
-  "kits/metrics/catalog.ts": 3,
-  "kits/metrics/types.ts": 1,
   // The back office (main #541), none of it the taught language: «service» a
   // loan form's field (debt service) and a word in company names a bank
   // statement's payee is matched without; «Document» the root element of an

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { deltaOf, formatAmount, formatTick, formatValue, niceTicks } from "./format.ts";
-import type { CohortRow, Metric, MetricId, Movement, Report } from "./types.ts";
+import { deltaOf, formatAmount, formatTick, formatValue, niceTicks } from "@bitbaum/adminkit/metrics";
+import type { CohortRow, Metric, MetricId, Movement, Report } from "@bitbaum/adminkit/metrics";
 
 /**
  * THE KIT'S VIEWS: server-rendered HTML and SVG, no client code.

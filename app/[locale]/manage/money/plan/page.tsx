@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 const FIELD = "mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
 
 /**
- * Plan against actual (`lib/kits/metrics/plan.ts`): the owner enters a
+ * Plan against actual (`@bitbaum/adminkit/metrics, plan.ts`): the owner enters a
  * monthly plan once; every complete month of the report is compared with it.
  * The same table goes into the pack. Works without JavaScript. Admins only.
  */
@@ -30,7 +30,7 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
     "use server";
     const who = await admin();
     if (!who) return;
-    const { parseAmount } = await import("@/lib/kits/metrics/costs");
+    const { parseAmount } = await import("@bitbaum/adminkit/metrics");
     const { run } = await import("@/lib/db/run");
     const { addPlanLine } = await import("@/lib/domain/owner/plan");
     // A planned loss is typed with a minus; the amount itself is read as people type it.
@@ -65,10 +65,10 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
         const { run } = await import("@/lib/db/run");
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
         const { planLines } = await import("@/lib/domain/owner/plan");
-        const { computeReport } = await import("@/lib/kits/metrics/compute");
-        const { planAgainstActual, PLAN_FIGURES } = await import("@/lib/kits/metrics/plan");
+        const { computeReport } = await import("@bitbaum/adminkit/metrics");
+        const { planAgainstActual, PLAN_FIGURES } = await import("@bitbaum/adminkit/metrics");
         const { PlanTable } = await import("@/lib/kits/metrics/plan-view");
-        const { formatValue } = await import("@/lib/kits/metrics/format");
+        const { formatValue } = await import("@bitbaum/adminkit/metrics");
         const { metricsWords } = await import("@/lib/i18n/dictionaries/metrics");
         const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const { planWords } = await import("@/lib/i18n/dictionaries/portal-plan");

@@ -1,5 +1,5 @@
 import { ENGLISH, type Words } from "../../kits/metrics/view.tsx";
-import type { MetricId } from "../../kits/metrics/types.ts";
+import type { MetricId } from "@bitbaum/adminkit/metrics";
 
 /**
  * The metrics kit's words for Heidi's owner pages, which speak German and
@@ -296,7 +296,7 @@ export function costWords(lang: "de" | "en"): CostWords {
 
 /** "Explain this month" (`/manage/money/metrics`). */
 export type ExplainWords = {
-  /** How the model is told to write, in the prompt (`kits/metrics/explain.ts`). */
+  /** How the model is told to write, in the prompt (`@bitbaum/adminkit/metrics, explain.ts`). */
   writeIn: string;
   button: string;
   working: string;

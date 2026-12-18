@@ -1,15 +1,15 @@
 import type { CSSProperties } from "react";
-import { BY_ID, CATALOG, DEFINITION_CHANGES, DEFINITIONS_VERSION, DEPARTURES, DOMAINS, type Definition } from "./catalog.ts";
-import type { CovenantTest } from "./covenants.ts";
-import { deltaOf, formatValue } from "./format.ts";
-import type { Lens } from "./lenses.ts";
-import { PACK_ENGLISH, type PackWords } from "./pack-words.ts";
-import type { Readout } from "./readout.ts";
-import { tiesOk, type Tie } from "./ties.ts";
-import type { BoardWords } from "./board-words.ts";
-import { BOARD_ENGLISH } from "./board-words.ts";
+import { BY_ID, CATALOG, DEFINITION_CHANGES, DEFINITIONS_VERSION, DEPARTURES, DOMAINS, type Definition } from "@bitbaum/adminkit/metrics";
+import type { CovenantTest } from "@bitbaum/adminkit/metrics";
+import { deltaOf, formatValue } from "@bitbaum/adminkit/metrics";
+import type { Lens } from "@bitbaum/adminkit/metrics";
+import { PACK_ENGLISH, type PackWords } from "@bitbaum/adminkit/metrics";
+import type { Readout } from "@bitbaum/adminkit/metrics";
+import { tiesOk, type Tie } from "@bitbaum/adminkit/metrics";
+import type { BoardWords } from "@bitbaum/adminkit/metrics";
+import { BOARD_ENGLISH } from "@bitbaum/adminkit/metrics";
 import { ENGLISH, MrrMovements, PnlTable, type Words } from "./view.tsx";
-import { hasPlan, type PlanReport } from "./plan.ts";
+import { hasPlan, type PlanReport } from "@bitbaum/adminkit/metrics";
 import { PLAN_ENGLISH, PlanTable, type PlanWords } from "./plan-view.tsx";
 
 export { PACK_ENGLISH, type PackWords };

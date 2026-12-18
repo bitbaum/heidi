@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { formatValue } from "@/lib/kits/metrics/format";
-import type { Metric } from "@/lib/kits/metrics/types";
+import { formatValue } from "@bitbaum/adminkit/metrics";
+import type { Metric } from "@bitbaum/adminkit/metrics";
 import type { AskWords } from "@/lib/i18n/dictionaries/portal-ask";
 import { askAction, type AskState } from "./ask-action";
 

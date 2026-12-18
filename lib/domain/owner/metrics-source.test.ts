@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { computeReport } from "../../kits/metrics/compute.ts";
+import { computeReport } from "@bitbaum/adminkit/metrics";
 import { heidiFacts } from "./metrics-source.ts";
 
 const DAY = 86_400_000;

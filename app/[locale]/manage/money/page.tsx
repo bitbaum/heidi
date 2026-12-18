@@ -174,7 +174,7 @@ function MarginView({ w, m, locale }: { w: ReturnType<typeof operatorWords>["mon
   );
 }
 
-type PlanEconomics = import("@/lib/kits/metrics/plan-economics").PlanEconomics;
+type PlanEconomics = import("@bitbaum/adminkit/metrics").PlanEconomics;
 type PlanFigure = PlanEconomics["medianCost"];
 
 /** AI06: model cost per person by plan, middle and heavy end, and contribution after variable costs. Never a guessed number. */

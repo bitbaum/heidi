@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /**
- * Revenue identity (`lib/kits/metrics/identity.ts`, `identity-report.ts`):
+ * Revenue identity (`@bitbaum/adminkit/metrics, identity.ts`, `identity-report.ts`):
  * how many customers paid, counted once across payment methods, and what a
  * count per method would have shown as churn. Read when the page opens.
  * Admins only (`Frame`).
@@ -24,8 +24,8 @@ export default async function Customers({ params }: { params: Promise<{ locale: 
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
-        const { identityReport } = await import("@/lib/kits/metrics/identity-report");
-        const { formatValue } = await import("@/lib/kits/metrics/format");
+        const { identityReport } = await import("@bitbaum/adminkit/metrics");
+        const { formatValue } = await import("@bitbaum/adminkit/metrics");
         const { identityWords } = await import("@/lib/i18n/dictionaries/portal-identity");
         const w = identityWords(locale);
         const tag = LOCALE_TAGS[locale];

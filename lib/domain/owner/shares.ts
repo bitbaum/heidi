@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Run } from "../../db/run.ts";
-import { LENSES, type LensId } from "../../kits/metrics/lenses.ts";
+import { LENSES, type LensId } from "@bitbaum/adminkit/metrics";
 
 /**
  * KEYS FOR OUTSIDE READERS of the metrics feed (`metric_shares`,

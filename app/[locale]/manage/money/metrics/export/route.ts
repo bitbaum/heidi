@@ -1,5 +1,5 @@
 /**
- * The statements as a spreadsheet (`lib/kits/metrics/sheet.ts`): every
+ * The statements as a spreadsheet (`@bitbaum/adminkit/metrics, sheet.ts`): every
  * statement as one Excel workbook (`?format=xlsx`), or one statement as CSV
  * (`?format=csv&sheet=pnl`, `&sep=semicolon` for a spreadsheet set to a
  * decimal comma). Computed when asked; nothing is stored or sent. Admins
@@ -16,10 +16,10 @@ export async function GET(request: Request): Promise<Response> {
   const { run } = await import("@/lib/db/run");
   const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
   const { planLines } = await import("@/lib/domain/owner/plan");
-  const { readout } = await import("@/lib/kits/metrics/readout");
-  const { ties } = await import("@/lib/kits/metrics/ties");
-  const { planAgainstActual } = await import("@/lib/kits/metrics/plan");
-  const { statementSheets, toCsv, toXlsx } = await import("@/lib/kits/metrics/sheet");
+  const { readout } = await import("@bitbaum/adminkit/metrics");
+  const { ties } = await import("@bitbaum/adminkit/metrics");
+  const { planAgainstActual } = await import("@bitbaum/adminkit/metrics");
+  const { statementSheets, toCsv, toXlsx } = await import("@bitbaum/adminkit/metrics");
   const now = new Date();
   const facts = await heidiFacts(run, now).catch(() => null);
   if (!facts) return new Response("The figures could not be read just now.", { status: 503 });

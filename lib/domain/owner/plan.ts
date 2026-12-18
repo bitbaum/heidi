@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Run } from "../../db/run.ts";
-import { isMonth, PLAN_FIGURES, type PlanFigure, type PlanLine } from "../../kits/metrics/plan.ts";
+import { isMonth, PLAN_FIGURES, type PlanFigure, type PlanLine } from "@bitbaum/adminkit/metrics";
 
 /**
  * THE OWNER'S PLAN (`plan_lines`, `/manage/money/plan`), read in the order it
- * was entered so a later line wins (`lib/kits/metrics/plan.ts`). Francs only,
+ * was entered so a later line wins (`@bitbaum/adminkit/metrics, plan.ts`). Francs only,
  * like the rest of Heidi's books.
  */
 

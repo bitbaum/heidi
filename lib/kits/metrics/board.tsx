@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
-import { CATALOG, DOMAINS, STREAMS, type Definition, type Domain } from "./catalog.ts";
-import { deltaOf, formatValue } from "./format.ts";
-import { LENSES, type Lens, type LensId } from "./lenses.ts";
-import type { Reading, Readout } from "./readout.ts";
-import type { Stream } from "./types.ts";
+import { CATALOG, DOMAINS, STREAMS, type Definition, type Domain } from "@bitbaum/adminkit/metrics";
+import { deltaOf, formatValue } from "@bitbaum/adminkit/metrics";
+import { LENSES, type Lens, type LensId } from "@bitbaum/adminkit/metrics";
+import type { Reading, Readout } from "@bitbaum/adminkit/metrics";
+import type { Stream } from "@bitbaum/adminkit/metrics";
 import { CohortGrid, ENGLISH, MrrMovements, PnlTable, type Words } from "./view.tsx";
-import { BOARD_ENGLISH, type BoardWords } from "./board-words.ts";
-import { benchmarksFor, placeOf, type Benchmark } from "./benchmarks.ts";
+import { BOARD_ENGLISH, type BoardWords } from "@bitbaum/adminkit/metrics";
+import { benchmarksFor, placeOf, type Benchmark } from "@bitbaum/adminkit/metrics";
 
 export { BOARD_ENGLISH, type BoardWords };
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COST_PRESETS } from "../../kits/metrics/costs.ts";
+import { COST_PRESETS } from "@bitbaum/adminkit/metrics";
 import { KINDS } from "./deadlines.ts";
 import { ATTEMPTS, FORMS, fillForm, isFormId } from "./forms.ts";
 
