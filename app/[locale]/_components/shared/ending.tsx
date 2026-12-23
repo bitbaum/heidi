@@ -83,6 +83,6 @@ export function EndingPart({ title, children }: { title: string; children: React
 }
 
 export const ENDING_PRIMARY =
-  "inline-flex min-h-14 flex-1 items-center justify-center rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:flex-none sm:min-w-64";
+  "inline-flex min-h-14 min-w-[56%] flex-1 items-center justify-center rounded-control bg-action px-4 text-center text-lg font-semibold text-on-action hover:opacity-90 sm:flex-none sm:min-w-64 sm:px-6";
 export const ENDING_QUIET =
-  "inline-flex min-h-14 items-center justify-center rounded-control px-4 text-base font-medium text-fg-secondary underline-offset-4 hover:text-fg-primary hover:underline";
+  "inline-flex min-h-14 min-w-0 items-center justify-center rounded-control px-2 max-[350px]:w-full text-center text-base font-medium text-fg-secondary sm:px-4 underline-offset-4 hover:text-fg-primary hover:underline";

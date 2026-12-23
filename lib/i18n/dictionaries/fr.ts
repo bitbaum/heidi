@@ -5138,6 +5138,8 @@ export const fr: Dictionary = {
     fresh: "Rien pratiqué ici pour l’instant. Après ta première série, tu vois ce qui est acquis.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Avec cette situation", begin: "Commencer" },
     turnLoop: {
       title: "En conversation",
       offer: "Si la phrase marche seule, maintenant en conversation : l’autre personne dit sa phrase, tu réponds, elle te répond.",

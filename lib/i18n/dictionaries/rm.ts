@@ -5154,6 +5154,8 @@ export const rm: Dictionary = {
     fresh: "Qua anc nagut exercità. Suenter l’emprima runda vesas ti tge che sesa.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Cun questa situaziun", begin: "Cumenzar" },
     turnLoop: {
       title: "En discurs",
       offer: "Sche la frasa funcziuna sulet, ussa en discurs: l’autra vart di sia frasa, ti respundas, ella ta respunda.",

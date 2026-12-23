@@ -77,6 +77,8 @@ export function SessionFrame({
   useKeyboardViewport({ pin: true });
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  // Over the ending's picture the cross stands alone; over the text under it, on a bar, or it covers the words.
+  const [past, setPast] = useState(false);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
@@ -91,7 +93,7 @@ export function SessionFrame({
         being a fixed full-height layout, cannot be panned back — the report
         of 2026-11-25 (Android, after «Prüefe»). Pinch-zoom still works. */}
     <div data-chrome="session" className="relative flex min-h-0 w-full flex-1 touch-manipulation flex-col bg-sky">
-      <div className={`mx-auto flex w-full max-w-2xl items-center gap-3 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 ${bleed ? "scene-ink absolute inset-x-0 top-0 z-10" : ""}`}>
+      <div className={`mx-auto flex w-full max-w-2xl items-center gap-3 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 ${bleed ? `scene-ink absolute inset-x-0 top-0 z-10 ${past ? "bg-surface-page" : ""}` : ""}`}>
         {/* On a phone the cross alone, 44 px square. From `sm` it is a button
             with its word beside the cross: G, 2026-12-06, "the cross looks
             awkward … on the computer screens at least". A bare cross in the
@@ -136,7 +138,7 @@ export function SessionFrame({
         {about && !bleed && <div className="shrink-0">{about}</div>}
       </div>
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scroller} onScroll={bleed ? (event) => setPast(event.currentTarget.scrollTop > event.currentTarget.clientHeight / 2) : undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* On a tall phone a short question sat at the very top with half a
             screen of nothing under it, and its answers out of the thumb's
             easy reach. The top padding grows with the height the screen has

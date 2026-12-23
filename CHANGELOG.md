@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-23
 
+- One situation, three ways (`situations/scene-flow.tsx`): the run, a round on its lines and the role play with Heidi (`/chat?lesson=<scene>`, now with its own start screen and a way back) link to each other from every ending. The filled button after a sitting is the learner's next step; «Challenge a friend» is a link. «Start» on an ending opens the next run directly, except for a scene with a safety note.
 - The phone version is an app (`lib/phone/frame.ts`, `shell/phone-frame.tsx`): below 48rem the site header, menu, footer and launcher give way to five buttons (sitekit's `SiteTabBar`) and a way back. New screens: /me, /me/words, /me/habits, /together, /practice/path. Situations and Settings are rows that open. The back office and a team's page have their own buttons (/manage/more, /org/<id>/progress, /org/<id>/invite). From 48rem nothing changes.
 - /investors is a presentation now, up to date and readable on a phone; «Save as PDF» prints one landscape page per part (`lib/config/investors.ts`, `app/[locale]/investors/presentation.tsx`).
 - The presentation also runs as full-screen slides, and each reader's link opens a second page with the numbers: what is left of a subscription, what use costs, and a 24-month calculator (`lib/config/investor-model.ts`). They replace private documents kept outside the site.

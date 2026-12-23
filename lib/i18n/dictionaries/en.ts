@@ -5141,6 +5141,8 @@ export const en: Dictionary = {
     fresh: "Nothing practised here yet. After your first round you see what holds.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "With this situation", begin: "Begin" },
     turnLoop: {
       title: "In conversation",
       offer: "If the line works on its own, now in conversation: the other side says their line, you answer, they answer you.",

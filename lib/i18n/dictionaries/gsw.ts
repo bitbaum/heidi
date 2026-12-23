@@ -5158,6 +5158,8 @@ export const gsw: Dictionary = {
     fresh: "Da na nüt güebt. Nach de erschte Rundi gsehsch, was sitzt.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Mit dere Situation", begin: "Aafange" },
     turnLoop: {
       title: "Im Gspröch",
       offer: "Klappt de Satz elei, dänn jetzt im Gspröch: D anderi Siite seit ire Satz, du antwortisch, si antwortet dir.",

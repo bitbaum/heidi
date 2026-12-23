@@ -214,6 +214,8 @@ function Ended({
   return (
     <SessionFrame t={sessionT} closeHref={closeHref} scrollKey="ending" bleed>
       <RunEnding
+        kit={kit}
+        scene={scene.id}
         ended={ended}
         title={kit.titles[scene.id] ?? scene.id}
         nextTitle={ended.next ? kit.titles[ended.next.scene] : undefined}

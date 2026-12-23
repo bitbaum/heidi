@@ -5147,6 +5147,8 @@ export const ru: Dictionary = {
     fresh: "Здесь пока нет ответов. После первого раунда будет видно, что усвоено.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "С этой ситуацией", begin: "Начать" },
     turnLoop: {
       title: "В разговоре",
       offer: "Если фраза получается сама по себе, теперь в разговоре: другая сторона говорит свою фразу, ты отвечаешь, она отвечает тебе.",

@@ -86,10 +86,12 @@ test("every checkout asks the billing country with the same control and the same
   for (const locale of LOCALES) assert.ok(getDictionary(locale).plans.billing.otherLine.trim(), locale);
 });
 
-test("after a sitting the one filled button is «Challenge a friend», and a table has one invite control", () => {
+test("after a sitting the filled button is the learner's own next step, «Challenge a friend» a link, and a table has one invite control", () => {
   const summary = read("app/[locale]/_components/session/summary.tsx");
-  assert.match(summary, /primary=\{<ChallengeLink locale=\{locale\} label=\{sessionT\.challenge\} className=\{ENDING_PRIMARY\} \/>\}/);
-  assert.equal([...summary.matchAll(/ENDING_PRIMARY\}/g)].length, 1, "one filled button");
+  // Owner, 2026-12-23: the flow from exercises to situations and chat must be smooth. One of the two shows, never both.
+  assert.match(summary, /primary=\{\s*onward \? \(/);
+  assert.equal([...summary.matchAll(/ENDING_PRIMARY\}/g)].length, 2, "the next situation, or another round");
+  assert.match(summary, /<ChallengeLink locale=\{locale\} label=\{sessionT\.challenge\} \/>/);
   const table = read("app/[locale]/_components/stammtisch/table.tsx");
   assert.equal([...table.matchAll(/t\.invite\b/g)].length, 1);
 });

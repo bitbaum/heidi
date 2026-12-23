@@ -5382,6 +5382,8 @@ export const de = {
     fresh: "Hier noch nichts geübt. Nach der ersten Runde siehst du, was sitzt.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Mit dieser Situation", begin: "Anfangen" },
     turnLoop: {
       title: "Im Gespräch",
       offer: "Klappt der Satz allein, dann jetzt im Gespräch: Die andere Seite sagt ihren Satz, du antwortest, sie antwortet dir.",

@@ -280,7 +280,7 @@ export function AnswerView({
       {/* A situation this message belongs to and the learner has not chosen:
           asked, and added only on their tap (`SituationOffer`). */}
       {onMove && a.situation && scenesT && (
-        <SituationOffer scene={a.situation} title={(scenesT as Readonly<Record<string, { title: string } | undefined>>)[a.situation]?.title} t={t.addSituation} />
+        <SituationOffer scene={a.situation} title={(scenesT as Readonly<Record<string, { title: string } | undefined>>)[a.situation]?.title} t={t.addSituation} locale={locale} />
       )}
 
       {/* What the gate found — and NOT which model wrote the line. The model

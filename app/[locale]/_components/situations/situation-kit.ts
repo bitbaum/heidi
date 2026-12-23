@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { CourseData } from "@/lib/course/data";
 import { courseDictionary } from "@/lib/course/words";
 import type { SceneOutline } from "@/lib/domain/situations/scene";
+import { guidedFor } from "@/lib/variety/guided";
 import { warmupLadder, warmupScenes } from "../../warmup/items";
 import type { WarmupLadder } from "@/lib/domain/warmup/ladder";
 
@@ -22,6 +23,12 @@ export type SituationKit = {
   warmupScenes: Readonly<Record<string, string>>;
   /** The course's warm-up ladder (`PackContent.warmup`): what the warm-up asks next and how its portrait reads. */
   warmupLadder: WarmupLadder;
+  /** The scenes Heidi can play the other person in (`Guided.rolePlays`). */
+  rolePlays: readonly string[];
+  /** The scenes whose own page says something first that must be read (`data-safety-note`). */
+  safety: readonly string[];
+  /** The names of a situation's other forms (`scene-flow.tsx`). */
+  forms: { run: string; practise: string; rolePlay: string };
   t: Dictionary["situationRun"];
 };
 
@@ -41,6 +48,9 @@ export function situationKit(locale: Locale, data: CourseData): SituationKit {
     })),
     warmupScenes: warmupScenes(data),
     warmupLadder: warmupLadder(data),
+    rolePlays: Object.keys(guidedFor(data.pack).rolePlays),
+    safety: SCENES.filter((s) => s.safety).map((s) => s.id),
+    forms: { run: dict.prepare.run, practise: dict.phone.practise, rolePlay: dict.prepare.rolePlay },
     t: dict.situationRun,
   };
 }
