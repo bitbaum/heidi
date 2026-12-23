@@ -266,7 +266,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           account by default; «keep on this device only» is chosen here, and a
           choice somebody already made is shown as it is (it is stored in the
           browser and read as before). It used to sit on the personal page. */}
-      <Section fold id="privacy" title={sections.privacy}>
+      <Section id="privacy" fold title={sections.privacy}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.privacyBody}</p>
         <div className="mt-4" data-settings="privacy">
           <SyncLine t={dict.profile.sync} signedIn={Boolean(session?.actorId)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />

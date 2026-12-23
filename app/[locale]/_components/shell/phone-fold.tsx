@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useDismiss } from "../shared/use-dismiss";
 import { Chevron } from "./app-rows";
 
 const onHash = (changed: () => void) => {
@@ -40,6 +41,10 @@ export function PhoneFold({
   const linked = hash !== "" && (hash === id || anchors.includes(hash));
   const [chosen, setChosen] = useState<boolean | null>(null);
   const open = chosen ?? linked;
+  const section = useRef<HTMLElement>(null);
+  const row = useRef<HTMLButtonElement>(null);
+  // It opens in the page, not over it: a tap elsewhere leaves it open.
+  useDismiss({ open, onDismiss: () => setChosen(false), containerRef: section, focusRef: row, onPointerOutside: false, onNavigate: false });
 
   // The browser scrolled before the section was open; go to it now it is.
   useEffect(() => {
@@ -47,9 +52,9 @@ export function PhoneFold({
   }, [linked, hash]);
 
   return (
-    <section id={id} aria-labelledby={labelledBy} className={className} data-phone-fold>
+    <section ref={section} id={id} aria-labelledby={labelledBy} className={className} data-phone-fold>
       <h2 className="m-0 md:hidden">
-        <button type="button" aria-expanded={open} aria-controls={body} onClick={() => setChosen(!open)} className="flex min-h-14 w-full items-center justify-between gap-4 py-2.5 text-left text-base font-medium leading-snug text-fg-primary">
+        <button ref={row} type="button" aria-expanded={open} aria-controls={body} onClick={() => setChosen(!open)} className="flex min-h-14 w-full items-center justify-between gap-4 py-2.5 text-left text-base font-medium leading-snug text-fg-primary">
           <span className="min-w-0 wrap-anywhere">{title}</span>
           <span className="flex shrink-0 items-center gap-2 text-sm font-normal tabular-nums text-fg-muted">
             {meta}

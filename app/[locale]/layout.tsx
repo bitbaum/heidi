@@ -194,7 +194,7 @@ export default async function LocaleLayout({
 
           <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} hidden={hidden} />
 
-          <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.phone.practise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }} />
+          <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.phone.practise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me }} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
           <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />
