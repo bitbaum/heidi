@@ -5541,6 +5541,7 @@ export const de = {
   /** The phone's frame (`shell/phone-frame.tsx`): the buttons at the foot, and the way back. One short word each. */
   phone: {
     today: "Heute",
+    practise: "Üben",
     me: "Ich",
     back: "Zurück",
     team: "Team",

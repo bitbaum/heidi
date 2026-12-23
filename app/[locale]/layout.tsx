@@ -181,7 +181,7 @@ export default async function LocaleLayout({
           <PhoneTop
             locale={locale}
             back={dict.phone.back}
-            names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.nav.groupPractise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
+            names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.phone.practise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
           />
 
           <main id="main" className="flex-1">
@@ -194,7 +194,7 @@ export default async function LocaleLayout({
 
           <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} hidden={hidden} />
 
-          <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.nav.groupPractise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }} />
+          <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.phone.practise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
           <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />

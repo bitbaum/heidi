@@ -5287,6 +5287,7 @@ export const en: Dictionary = {
   /** The shell: the menu, the personal page's summary, small shared labels. */
   phone: {
     today: "Today",
+    practise: "Practise",
     me: "Me",
     back: "Back",
     team: "Team",

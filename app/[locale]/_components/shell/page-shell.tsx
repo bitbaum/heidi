@@ -100,7 +100,7 @@ export function PageHeader({
     );
   }
   return (
-    <header className="border-b border-border-subtle py-6 max-md:border-b-0 max-md:pb-2 md:py-20">
+    <header className="border-b border-border-subtle py-6 max-md:border-b-0 max-md:pb-5 md:py-20">
       {text}
     </header>
   );

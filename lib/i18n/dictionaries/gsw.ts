@@ -5304,6 +5304,7 @@ export const gsw: Dictionary = {
   /** The shell: the menu, the personal page's summary, small shared labels. */
   phone: {
     today: "Hüt",
+    practise: "Üebe",
     me: "Ich",
     back: "Zrugg",
     team: "Team",

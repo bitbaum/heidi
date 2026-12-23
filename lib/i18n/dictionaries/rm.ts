@@ -5300,6 +5300,7 @@ export const rm: Dictionary = {
   /** The shell: the menu, the personal page's summary, small shared labels. */
   phone: {
     today: "Oz",
+    practise: "Exercitar",
     me: "Jau",
     back: "Enavos",
     team: "Team",

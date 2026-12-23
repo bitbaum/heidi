@@ -5293,6 +5293,7 @@ export const ru: Dictionary = {
   /** The shell: the menu, the personal page's summary, small shared labels. */
   phone: {
     today: "Сегодня",
+    practise: "Практика",
     me: "Я",
     back: "Назад",
     team: "Команда",

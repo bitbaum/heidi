@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-23
 
+- The phone version is an app (`lib/phone/frame.ts`, `shell/phone-frame.tsx`): below 48rem the site header, menu, footer and launcher give way to five buttons (sitekit's `SiteTabBar`) and a way back. New screens: /me, /me/words, /me/habits, /together, /practice/path. Situations and Settings are rows that open. The back office and a team's page have their own buttons (/manage/more, /org/<id>/progress, /org/<id>/invite). From 48rem nothing changes.
 - /investors is a presentation now, up to date and readable on a phone; «Save as PDF» prints one landscape page per part (`lib/config/investors.ts`, `app/[locale]/investors/presentation.tsx`).
 - The presentation also runs as full-screen slides, and each reader's link opens a second page with the numbers: what is left of a subscription, what use costs, and a 24-month calculator (`lib/config/investor-model.ts`). They replace private documents kept outside the site.
 - New admin page /manage/investors: a personal link to the presentation per person, without a password, with an end date, a count of openings and a way to close it (`lib/domain/owner/investor-links.ts`, table `investor_links`). The owner's own words (who is behind it, what they look for) are kept in the database.

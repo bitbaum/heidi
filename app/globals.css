@@ -1691,3 +1691,9 @@ body:has([data-focus="open"]) #loki-feedback-host {
     display: none;
   }
 }
+/* The narrowest phones: «Zusammen» is one pixel wider than its fifth of 320. */
+@media (width < 22.5rem) {
+  .sk-tabbar {
+    --sk-tab-label-size: 10px;
+  }
+}
