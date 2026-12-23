@@ -81,7 +81,7 @@ writes one.
 | File | What to change |
 | --- | --- |
 | `lib/config/site.ts` | `ASSISTANT_NAME` (the product's name: page titles, share cards, the manifest, account mail and the name the assistant answers to in a group all read it), the default of `SITE_URL`, `CONTACT_EMAIL`, `SOURCE_URL`, and `SITE_TIME_ZONE` (the zone a speaking round is scheduled in when its host's browser names none) |
-| `lib/config/landing.ts` | `headline`, the one line on the share image |
+| `home.headline` in `lib/i18n/dictionaries/*.ts` | the one line on the share image, in each language (`app/share-card.tsx`) |
 | `app/icon.svg` | the mark; then `node scripts/build-icons.mjs` regenerates `app/favicon.ico`, `app/apple-icon.png` and `public/apple-touch-icon.png` |
 | `lib/config/og-image.ts`, `app/globals.css` | colours, if the clone has its own palette |
 

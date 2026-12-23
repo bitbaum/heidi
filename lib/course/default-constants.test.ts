@@ -88,7 +88,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/api/organisations/request/route.ts": SECTORS,
   "app/api/usage/route.ts": `${SECTORS} Only for the sector pages' own keys (go:org:<sector>); questions and scenes are the request's course's.`,
   "app/api/cron/reading/route.ts": "Scheduled: retells the day's news in the deployment's own course; articles carry no course yet (the article page answers 404 in another course).",
-  "app/opengraph-image.tsx": BUILD,
+  "app/share-card.tsx": BUILD,
   "app/sitemap.ts": BUILD,
 };
 
