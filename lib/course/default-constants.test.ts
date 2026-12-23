@@ -74,7 +74,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/[locale]/_components/home/trust-section.tsx": SITE,
   "app/[locale]/home-view.tsx": SITE,
   "app/[locale]/about/page.tsx": SITE,
-  "app/[locale]/investors/page.tsx": SITE,
+  "app/[locale]/investors/presentation.tsx": SITE,
   "app/[locale]/method/page.tsx": SITE,
   "app/[locale]/models/bench-cases.ts": SITE,
   "app/[locale]/models/page.tsx": SITE,
