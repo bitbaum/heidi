@@ -62,14 +62,14 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
         lead={t.lead}
         position={photo.position}
       >
-        <a href="#list" className={SCENE_ACTION}>
+        <a href="#list" className={`${SCENE_ACTION} max-md:hidden`}>
           {dict.shell.courseOpen}
           <span aria-hidden="true">↓</span>
         </a>
       </Scene>
       <Shell>
-        <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{t.note}</p>
-        <div id="list" className="scroll-mt-anchor pb-8 pt-12 sm:pt-16">
+        <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary max-md:hidden sm:pt-16">{t.note}</p>
+        <div id="list" className="scroll-mt-anchor pb-8 pt-6 md:pt-16">
           <SituationList
             kit={situationKit(locale, data)}
             linesLabel={t.linesLabel}

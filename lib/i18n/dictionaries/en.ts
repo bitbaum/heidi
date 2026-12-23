@@ -5285,6 +5285,17 @@ export const en: Dictionary = {
     registers: { formal: "formal, with «{polite}»", informal: "informal, with «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Today",
+    practise: "Practise",
+    me: "Me",
+    back: "Back",
+    team: "Team",
+    progress: "Progress",
+    invite: "Invite",
+    morePractice: "More to practise",
+  },
+
   shell: {
     feedback: "Give feedback",
     more: "More",

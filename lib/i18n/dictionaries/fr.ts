@@ -2158,7 +2158,7 @@ export const fr: Dictionary = {
     report: "Voir le rapport",
   },
   streak: {
-    today: "Aujourd’hui",
+    today: "Accueil",
     start: "Commence aujourd'hui — quelques questions suffisent.",
     doneToday: "Déjà pratiqué aujourd'hui.",
     weekReached: "Objectif de la semaine atteint.",
@@ -3958,7 +3958,7 @@ export const fr: Dictionary = {
         settingFailed: "Cela n’a pas été enregistré. Réessaie.",
         hide: "Supprimer pour moi",
         close: "Fermer",
-        today: "Aujourd’hui",
+        today: "Accueil",
         yesterday: "Hier",
         previewYou: "Toi : ",
         previewEmpty: "Pas encore de messages",
@@ -5282,6 +5282,17 @@ export const fr: Dictionary = {
     registers: { formal: "poli, avec «{polite}»", informal: "familier, avec «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Accueil",
+    practise: "S'exercer",
+    me: "Moi",
+    back: "Retour",
+    team: "Équipe",
+    progress: "Progrès",
+    invite: "Inviter",
+    morePractice: "À explorer aussi",
+  },
+
   shell: {
     feedback: "Donner un avis",
     more: "Plus",

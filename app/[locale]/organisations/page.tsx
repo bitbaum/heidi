@@ -107,7 +107,7 @@ export default async function OrganisationsPage({
   if (chosen) redirect(`${href(locale, "organisations")}/${chosen.id}`);
 
   const base = href(locale, "organisations");
-  const groups = `${href(locale, "")}#groups`;
+  const groups = `${href(locale, "together")}#groups`;
   const session = authEnabled ? await auth() : null;
   const teamsHref = session?.actorId ? groups : `${href(locale, "sign-up")}?next=${encodeURIComponent(groups)}`;
 

@@ -5538,6 +5538,18 @@ export const de = {
     registers: { formal: "mit «{polite}»", informal: "mit «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  /** The phone's frame (`shell/phone-frame.tsx`): the buttons at the foot, and the way back. One short word each. */
+  phone: {
+    today: "Heute",
+    practise: "Üben",
+    me: "Ich",
+    back: "Zurück",
+    team: "Team",
+    progress: "Fortschritt",
+    invite: "Einladen",
+    morePractice: "Mehr üben",
+  },
+
   shell: {
     feedback: "Rückmeldung geben",
     more: "Mehr",

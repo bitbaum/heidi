@@ -383,6 +383,8 @@ export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise", "together
  * and `/en/learn` were typed from the heading's word on the walk of 9f8de40
  * (2026-12-05) and answered 404. They redirect (`next.config.mjs`) to the page
  * at the centre of their group; `nav-parents.test.ts` holds the two together.
+ * «Together» is a page of its own (`app/[locale]/together`): one of the
+ * phone's five buttons.
  */
 export const GROUP_LANDING: Readonly<Record<MenuGroup, string>> = { learn: "situations", practise: "practice", together: "stammtisch" };
 

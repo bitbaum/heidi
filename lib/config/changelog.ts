@@ -47,7 +47,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Was die Pläne aufzählen, gibt es heute auch. Wer mit Zürichdeutsch aufgewachsen ist, kommt jetzt direkt zu den Sätzen, die jemand prüfen muss.",
       items: [
-        "Neu: /help beantwortet die Fragen, die am häufigsten kommen, und nennt die Adresse für alle anderen. Der Link steht unten auf jeder Seite.",
+        "Auf dem Telefon ist die Seite jetzt wie eine App: fünf Knöpfe unten (Heute, Üben, Chat, Zusammen, Ich) und oben ein Weg zurück. «Heute» zeigt einen nächsten Schritt. Einstellungen, Pläne und Rechtliches stehen unter «Ich». Am Computer bleibt alles, wie es war.",
+        "Neu: /help beantwortet die Fragen, die am häufigsten kommen, und nennt die Adresse für alle anderen. Der Link steht unten auf jeder Seite, auf dem Telefon unter «Ich».",
         "/contribute führte unter «Zeilen gegenlesen» zur Liste der Situationen, wo man nichts prüfen konnte. Jetzt führt es zur Prüfseite: ein Tipp pro Satz, ohne Konto.",
         "/plans nannte bei Plus und Max Dinge, die es noch nicht gibt, mit «bald» dahinter. Sie stehen dort erst wieder, wenn es sie gibt.",
         "Wer einen Link teilt, sieht im Vorschaubild den Titel in der Sprache der Seite. Bisher war er überall Englisch.",
@@ -1494,7 +1495,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "What the plans list is there today. Anybody who grew up with Zurich German now lands directly on the sentences that need checking.",
       items: [
-        "New: /help answers the questions that come up most, and gives the address for the rest. It is linked at the foot of every page.",
+        "On a phone the site now works like an app: five buttons at the foot (Today, Practise, the chat, Together, Me) and a way back at the top. «Today» shows one next step. Settings, plans and the legal pages are under «Me». On a computer nothing changes.",
+        "New: /help answers the questions that come up most, and gives the address for the rest. It is linked at the foot of every page, on a phone under «Me».",
         "On /contribute, «Read our lines» led to the list of situations, where nothing could be checked. It now leads to the checking page: one tap per sentence, no account.",
         "/plans listed things under Plus and Max that do not exist yet, marked «coming». They return when they exist.",
         "The preview picture of a shared link now carries its title in the language of the page. It used to be English everywhere.",

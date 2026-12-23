@@ -111,7 +111,7 @@ export default async function Overview({ params, searchParams }: { params: Promi
               </div>
             )}
 
-            <div className="mt-10 max-w-measure" data-manage-guide>
+            <div className="mt-10 max-w-measure max-md:hidden" data-manage-guide>
               <h2 className="kicker">{w.guide.title}</h2>
               <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
                 {SCREENS.filter((s) => s.id in w.guide.screens && (!s.admin || who.role === "admin")).map((s) => (

@@ -148,7 +148,7 @@ export default async function ContributePage({ params }: { params: Promise<{ loc
             {dict.nav.speaking}
           </Link>
           <Link
-            href={`${href(locale, "")}#groups`}
+            href={`${href(locale, "together")}#groups`}
             className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
           >
             {dict.auth.sections.groups}

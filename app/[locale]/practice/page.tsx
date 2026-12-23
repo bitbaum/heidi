@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
+import { href, navGroups } from "@/lib/i18n/routes";
 import { parseScope } from "@/lib/domain/practice/scope";
 import { WRITING_LESSONS } from "@/lib/domain/lessons/writing";
 import { writingPoolFor } from "@/lib/domain/lessons/writing-published";
@@ -14,6 +14,7 @@ import { fill } from "@/lib/i18n/fill";
 import { SOURCES, shortCitation } from "@/lib/research/sources";
 import { scopeName } from "./scope-name";
 import { Shell } from "../_components/shell/page-shell";
+import { AppGroup, AppRow } from "../_components/shell/app-rows";
 import { leadParts } from "../_components/shared/scene";
 import { MeaningQuestion } from "../_components/shared/meaning";
 import { FocusPanel } from "../_components/dashboard/focus-panel";
@@ -29,7 +30,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
-import { courseOffers } from "@/lib/course/offers";
+import { courseOffers, unoffered } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { PracticeBuilder } from "../_components/practice/practice-builder";
@@ -164,7 +165,7 @@ export default async function PracticePage({
       <div className="pb-2">
         {/* The path, its next lesson first: the one next action (L01) lives
             there on this page, so it is not a second card above it. */}
-        {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} />}
+        {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} short />}
         {/* EVERYTHING THAT TAILORS A ROUND, behind one closed row. It was
             the first thing under the path, open: a search, three rows of
             tiles, three of options and nine skill buttons, read on every visit
@@ -242,6 +243,22 @@ export default async function PracticePage({
         )}
         </section>
         </details>
+        {/* A PHONE STOPS HERE: start, the next lesson, your own round, and the
+            rooms as rows. What follows below is each of those rooms again. */}
+        {scope.kind === "all" && (
+          <div className="pt-8 md:hidden" data-practice-rooms>
+            <AppGroup title={dict.phone.morePractice}>
+              {navGroups(unoffered(offers))
+                .filter(({ group }) => group === "learn" || group === "practise")
+                .flatMap(({ routes }) => routes)
+                .filter((route) => route.key !== "practice")
+                .map((route) => (
+                  <AppRow key={route.key} href={href(locale, route.segment)} icon={route.key} title={dict.nav[route.key]} />
+                ))}
+            </AppGroup>
+          </div>
+        )}
+        <div className={scope.kind === "all" ? "max-md:hidden" : undefined}>
         <div className="h-10" aria-hidden="true" />
 
         {/* How far through the course, from the learner's own answers. */}
@@ -312,13 +329,14 @@ export default async function PracticePage({
         {scope.kind === "all" && flow === "practice" && (
           <FocusPanel t={t} grammarT={dict.grammar} situationsT={dict.situations} skillsT={dict.progressBy.skills} locale={locale} />
         )}
+        </div>
       </div>
 
       {/* WHY IT IS BUILT LIKE THIS, with the papers, on the page it describes:
           the claim belongs where the doubt is. Every row names its source and
           links to it; where the literature gives a direction and not a number,
           the row says the number is ours. */}
-      <section aria-labelledby="why" className="mt-14">
+      <section aria-labelledby="why" className="mt-14 max-md:hidden">
         {/* FOLDED SHUT (`<details>`: it opens without JavaScript and
             find-in-page opens it), as the same closed row as «Mehr» on the
             personal page. Open, it made this page 4,800 pixels on a phone. */}
@@ -370,7 +388,7 @@ export default async function PracticePage({
       {/* Where the answers are explained, for somebody who arrived here first.
           A drill links to the specific topic it came from; these two are the
           general way back into reading rather than answering. */}
-      <nav aria-label={t.title} className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+      <nav aria-label={t.title} className="mt-4 flex flex-wrap gap-x-6 gap-y-2 max-md:hidden">
         {offers.grammar && (
           <Link
             href={href(locale, "grammar")}
