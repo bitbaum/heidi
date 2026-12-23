@@ -138,7 +138,7 @@ export function SessionFrame({
         {about && !bleed && <div className="shrink-0">{about}</div>}
       </div>
 
-      <div ref={scroller} onScroll={bleed ? (event) => setPast(event.currentTarget.scrollTop > event.currentTarget.clientHeight / 2) : undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scroller} onScroll={bleed ? (event) => setPast(event.currentTarget.scrollTop > event.currentTarget.clientHeight / 2) : undefined} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bleed ? "[container-type:size]" : ""}`}>
         {/* On a tall phone a short question sat at the very top with half a
             screen of nothing under it, and its answers out of the thumb's
             easy reach. The top padding grows with the height the screen has

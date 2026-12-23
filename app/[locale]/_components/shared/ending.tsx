@@ -52,7 +52,7 @@ export function Ending({
 }) {
   return (
     <div data-ending>
-      <section className="scene-ink relative isolate flex min-h-[calc(var(--app-height,100dvh)-5.5rem)] items-end overflow-hidden">
+      <section className="scene-ink relative isolate flex min-h-[calc(var(--app-height,100dvh)-5.5rem)] items-end supports-[height:1cqh]:min-h-[100cqh] overflow-hidden">
         <ScenePhoto light={light} dark={dark} alt={null} position="50% 30%" />
         <div className="scene-foot relative w-full pb-8 pt-32 sm:pb-10">
         <div className="scene-rise mx-auto w-full max-w-2xl px-5 sm:px-6">

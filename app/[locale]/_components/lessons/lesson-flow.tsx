@@ -16,8 +16,14 @@ import { PRIMARY, QUIET, SECONDARY } from "../exercises/actions";
 import { profileStore } from "../profile/profile-store";
 import { SessionFrame } from "../session/frame";
 import { PageHeader, Shell } from "../shell/page-shell";
+import { CloseLink } from "../session/links";
+import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/ending";
+import { PathSteps } from "./path-steps";
 
-export type LessonPath = { id: string; lessons: readonly { id: string; title: string }[]; before: readonly PracticeItem[] };
+export type LessonPath = { id: string; /** The path's name, in the reader's language. */ title?: string; lessons: readonly { id: string; title: string }[]; before: readonly PracticeItem[] };
+
+/** The ways on from a passed lesson that are not the next lesson (`Passed`). */
+export type LessonAfter = { rolePlay?: { href: string; label: string }; challenge?: { href: string; label: string }; finish: string; choosePath: string };
 
 /** Questions practised in place when the lesson has no situation run. */
 const PRACTICE_HERE = 6;
@@ -60,6 +66,7 @@ export function LessonFlow({
   lessonHref,
   pathHref,
   entry = "start",
+  after,
   t,
   sessionT,
   words,
@@ -80,6 +87,8 @@ export function LessonFlow({
   /** The path this lesson is on: where leaving a question goes. */
   pathHref: string;
   entry?: LessonEntry;
+  /** What a passed lesson offers besides the next one: saying it with Heidi, a round with a friend, and the way to another path. */
+  after?: LessonAfter;
   t: Dictionary["lesson"];
   sessionT: Dictionary["session"];
   words: ExerciseWords;
@@ -179,10 +188,75 @@ export function LessonFlow({
     );
   }
 
+  const pathSteps = path.lessons.map((l) => ({ id: l.id, title: l.title, done: Boolean(profile?.lessonsPassed?.[l.id]) }));
+  // «Lesson 2/3 · Joining a conversation»: where this lesson stands on the path, said wherever the lesson is.
+  const place = index >= 0 ? `${header.eyebrow} ${index + 1}/${path.lessons.length}${path.title ? ` · ${path.title}` : ""}` : header.eyebrow;
+
+  // A PASSED LESSON IS A MOMENT, in the shape every sitting ends in. It was one line of text on a page.
+  if (step === "result" && (!hasTest || passes(given.filter((g) => g.outcome === "right").length, given.length))) {
+    const right = given.filter((g) => g.outcome === "right").length;
+    const steps = pathSteps.map((s) => (s.id === lesson ? { ...s, done: true } : s));
+    const last = !next || !nextHref;
+    return (
+      <SessionFrame t={sessionT} closeHref={pathHref} scrollKey="result" bleed>
+        <div data-lesson={lesson} data-lesson-step="result" data-lesson-result="passed">
+          <PassedMark onPass={markPassed} />
+          <Ending
+            kicker={place}
+            title={hasTest ? fill(t.passed, { score: String(right), total: String(given.length) }) : header.title}
+            line={last ? t.pathDone : undefined}
+            mark={<PathSteps steps={steps} just={lesson} label={place} />}
+            primary={
+              last ? (
+                <CloseLink href={pathHref} className={ENDING_PRIMARY}>
+                  {after?.choosePath ?? t.pathDone}
+                </CloseLink>
+              ) : (
+                <Link href={nextHref} className={ENDING_PRIMARY} data-lesson-next>
+                  {fill(t.next, { title: next.title })}
+                </Link>
+              )
+            }
+            secondary={
+              after?.rolePlay ? (
+                <Link href={after.rolePlay.href} prefetch={false} className={ENDING_QUIET} data-lesson-role-play>
+                  {after.rolePlay.label}
+                </Link>
+              ) : (
+                <CloseLink href={pathHref} className={ENDING_QUIET}>
+                  {after?.finish ?? sessionT.finish}
+                </CloseLink>
+              )
+            }
+          >
+            {after?.challenge && (
+              <Link href={after.challenge.href} prefetch={false} className="inline-flex min-h-11 items-center self-start text-base text-link underline underline-offset-4 hover:text-accent" data-lesson-challenge>
+                {after.challenge.label} →
+              </Link>
+            )}
+            {hasTest && given.length > 0 && (
+              <EndingPart title={t.reviewTitle}>
+                <ExerciseWordsProvider {...words}>
+                  <AnswerReview given={given} />
+                </ExerciseWordsProvider>
+              </EndingPart>
+            )}
+          </Ending>
+        </div>
+      </SessionFrame>
+    );
+  }
+
   return (
     <Shell>
-      <PageHeader eyebrow={header.eyebrow} title={header.title} lead={step === "start" ? header.lead : undefined} />
+      <PageHeader eyebrow={place} title={header.title} lead={step === "start" ? header.lead : undefined} />
       <div className="max-w-measure pb-16" data-lesson={lesson} data-lesson-step={step}>
+        {step === "start" && pathSteps.length > 1 && (
+          <div className="mb-6">
+            <p className="kicker mb-3 md:hidden">{place}</p>
+            <PathSteps steps={pathSteps} current={lesson} label={place} />
+          </div>
+        )}
         <StepBar steps={steps} current={step} label={t.kicker} />
         {passed && (
           <p className="mb-6 mt-0 text-sm text-fg-secondary" data-lesson-passed>
@@ -271,6 +345,14 @@ function StepBar({ steps, current, label }: { steps: readonly { id: Step; label:
       ))}
     </ol>
   );
+}
+
+/** Writes the pass once, as the moment shows: it moves the path on everywhere. */
+function PassedMark({ onPass }: { onPass: () => void }) {
+  // Once per result.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => onPass(), []);
+  return null;
 }
 
 /** A step with nothing to ask goes on by itself, after the render that found it empty. */

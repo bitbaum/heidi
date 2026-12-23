@@ -1,3 +1,4 @@
+import { GuidedPathSection } from "./_components/profile/guided-path-section";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href, WELCOME } from "@/lib/i18n/routes";
@@ -142,6 +143,10 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
           </Link>
         </p>
+        {/* The path, for somebody who has been here before: where they are on it, as ticks (`PathSteps`). */}
+        <div className="mt-6 hidden [[data-home]:has([data-welcome-back])_&]:block" data-hero-path>
+          <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
+        </div>
         <div data-first-visit>
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
               real message somebody gets, and what it means. The line is the
