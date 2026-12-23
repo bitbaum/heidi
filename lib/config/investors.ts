@@ -140,8 +140,8 @@ export const SECTIONS: readonly Section[] = [
       "A small sample, said plainly: five lines on the live site on 29 November 2026, the same free models with and without Heidi. All 8 messages of that run were answered, in 0.7 seconds at the median.",
     ],
     figures: [
-      { value: "5 of 5", label: "lines without a finding, with Heidi" },
-      { value: "3 of 5", label: "the same models without Heidi" },
+      { value: "5 of 5", label: "lines without a finding, with the rules" },
+      { value: "3 of 5", label: "the same models without them" },
     ],
     links: [{ label: "Every line and every verdict", href: "/en/models" }],
   },
