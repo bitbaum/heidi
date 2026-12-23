@@ -28,6 +28,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - /plans names only what exists: no «coming» lines on the Plus and Max cards, and no comparison row for a model or recordings that are not there.
 - The preview picture of a shared link carries its title in the language of the page (#567).
 - The chat has its own state for «the free models are all taken» (`crowded`), with the way to practice and to a key of one's own, instead of «could not answer». Our own example lines are answered once and kept for a day (`lib/domain/chat/starter-answers.ts`).
+- A link to a page of your own, opened signed out, only said the page does not exist. It now also offers to sign in and takes you on to that page. In the back office, the form for what AI may cost comes first and keeps what was typed when a number has to be corrected.
 
 ## 2026-12-17
 

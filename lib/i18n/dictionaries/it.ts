@@ -1910,6 +1910,7 @@ export const it: Dictionary = {
   errors: {
     notFoundTitle: "Questa pagina non esiste",
     notFoundBody: "Forse il link è vecchio, forse abbiamo spostato qualcosa.",
+    notFoundYours: "Questa pagina fa parte del tuo account?",
     backHome: "Tornare all'inizio",
     failedTitle: "Non ha funzionato",
     failedBody: "Non è stato possibile caricare questa pagina in questo momento. Dipende da noi. Riprova, oppure torna all’inizio.",

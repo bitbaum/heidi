@@ -1910,6 +1910,7 @@ export const fr: Dictionary = {
   errors: {
     notFoundTitle: "Cette page n'existe pas",
     notFoundBody: "Le lien est peut-être ancien, ou nous avons déplacé quelque chose.",
+    notFoundYours: "Cette page fait partie de ton compte ?",
     backHome: "Retour à l'accueil",
     failedTitle: "Cela n’a pas fonctionné",
     failedBody: "Cette page n’a pas pu être chargée à l’instant. Cela vient de nous. Réessaie, ou retourne à l’accueil.",

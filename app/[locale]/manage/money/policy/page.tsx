@@ -18,15 +18,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * and the most that may be lost on people who do not pay. The meter reads it
  * (`lib/domain/spend/policy.ts`). Admins only (`Frame`).
  */
-export default async function Policy({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ saved?: string; problem?: string }> }) {
+export default async function Policy({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale: raw } = await params;
-  const { saved, problem } = await searchParams;
+  const search = await searchParams;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
     <Frame locale={locale} current="money" lead="">
       {async () => {
         const { AiMoney } = await import("@bitbaum/adminkit/react");
-        const { isPolicyField } = await import("@bitbaum/adminkit/spend");
+        const { typedPolicy } = await import("@bitbaum/adminkit/spend");
         const { backOfficeLang } = await import("@bitbaum/adminkit");
         const { brand } = await import("@/lib/config/brand");
         const { moneyPolicy, planCeilingMicro } = await import("@/lib/domain/spend/policy");
@@ -63,8 +63,8 @@ export default async function Policy({ params, searchParams }: { params: Promise
               month={month ? { paidInMicro: month.revenueMicro, paidAiMicro: month.costMicro - month.lossMicro, lossAiMicro: month.lossMicro } : null}
               plans={plans}
               save={savePolicy.bind(null, locale)}
-              problem={isPolicyField(problem) ? problem : null}
-              saved={saved === "1"}
+              {...typedPolicy(search)}
+              saved={search.saved === "1"}
             />
           </div>
         );
