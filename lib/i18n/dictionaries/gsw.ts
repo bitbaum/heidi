@@ -1930,6 +1930,7 @@ export const gsw: Dictionary = {
   errors: {
     notFoundTitle: "Die Siite git es nöd",
     notFoundBody: "Villicht isch de Link alt, villicht händ mir öppis verschobe.",
+    notFoundYours: "Ghört d Siite zu dim Konto?",
     backHome: "Zrugg zum Afang",
     failedTitle: "Das hät nöd klappet",
     failedBody: "Die Siite hät grad nöd chöne glade werde. Das liit a eus. Probier s nomal, oder gang zrugg zum Start.",

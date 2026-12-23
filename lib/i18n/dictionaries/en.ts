@@ -1911,6 +1911,7 @@ export const en: Dictionary = {
   errors: {
     notFoundTitle: "This page does not exist",
     notFoundBody: "Maybe the link is old, maybe we moved something.",
+    notFoundYours: "Does this page belong to your account?",
     backHome: "Back to the start",
     failedTitle: "That did not work",
     failedBody: "This page could not be loaded just now. That is on us. Try again, or go back to the start.",

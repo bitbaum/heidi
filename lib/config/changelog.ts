@@ -52,6 +52,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "/plans nannte bei Plus und Max Dinge, die es noch nicht gibt, mit «bald» dahinter. Sie stehen dort erst wieder, wenn es sie gibt.",
         "Wer einen Link teilt, sieht im Vorschaubild den Titel in der Sprache der Seite. Bisher war er überall Englisch.",
         "Sind die kostenlosen Modelle alle besetzt, sagt der Chat das und führt zu den Übungen, die ohne sie laufen. Die Beispielfragen im leeren Chat werden wiederverwendet, damit mehr für deine eigenen Fragen bleibt.",
+        "Wer abgemeldet einem Link auf eine eigene Seite folgte, las nur, dass es sie nicht gibt. Jetzt steht dort auch der Weg zum Anmelden, und danach geht es auf dieser Seite weiter.",
       ],
     },
     {
@@ -1497,6 +1498,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "/plans listed things under Plus and Max that do not exist yet, marked «coming». They return when they exist.",
         "The preview picture of a shared link now carries its title in the language of the page. It used to be English everywhere.",
         "When the free models are all taken, the chat says so and leads to the exercises, which run without them. The example questions in an empty chat are reused, which leaves more for your own questions.",
+        "Following a link to a page of your own while signed out only said the page does not exist. It now also offers to sign in, and takes you on to that page.",
       ],
     },
     {

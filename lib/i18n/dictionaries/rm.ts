@@ -1926,6 +1926,7 @@ export const rm: Dictionary = {
   errors: {
     notFoundTitle: "Questa pagina n'exista betg",
     notFoundBody: "Forsa è il link vegl, forsa avain nus spustà insatge.",
+    notFoundYours: "Fa questa pagina part da tes conto?",
     backHome: "Turnar al cumenzament",
     failedTitle: "Quai n’ha betg funcziunà",
     failedBody: "Questa pagina n’ha betg pudì vegnir chargiada gist ussa. Quai è nossa culpa. Emprova anc ina giada, u turna a l’entschatta.",
