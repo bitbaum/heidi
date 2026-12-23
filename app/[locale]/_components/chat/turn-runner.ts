@@ -47,6 +47,8 @@ export type Words = {
   guestLimit?: string;
   /** The free side resting until tomorrow (`spend/teaser.ts`). */
   paused?: string;
+  /** Every free model taken for now (`respond.ts`, `crowded`). */
+  crowded?: string;
   cannotSeePicture: string;
   /** A translation that came back in the wrong language twice (`translate-guard.ts`). */
   untranslated?: string;
@@ -105,6 +107,8 @@ export function createTurnRunner({
       ? w.dailyLimit
       : result.kind === "paused"
       ? (w.paused ?? w.dailyLimit)
+      : result.kind === "crowded"
+      ? (w.crowded ?? w.failed)
       : result.kind === "unconfigured"
         ? w.notConfigured
         : result.kind === "unreachable"

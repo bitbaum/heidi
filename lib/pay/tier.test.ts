@@ -36,11 +36,12 @@ test("the three tiers and nothing else", () => {
   for (const bad of ["pro", "", null, 1, "Max"]) assert.equal(isTier(bad), false);
 });
 
-test("Max's card promises only what is there: the model and the recordings are «soon» until they exist", () => {
+test("Max's card promises only what is there: no model and no recordings until they exist", () => {
   const benefits = paidBenefits("max", {}, { model: false, recordings: NATIVE_RECORDINGS_EXIST });
-  assert.equal(benefits.find((b) => b.id === "model" && b.soon) !== undefined, true);
-  // No recording by a native speaker exists yet: the card must say «soon».
+  assert.ok(!benefits.some((b) => b.id === "model"));
+  // No recording by a native speaker exists yet: the card must not list any.
   assert.equal(NATIVE_RECORDINGS_EXIST, false);
-  assert.deepEqual(benefits.find((b) => b.id === "recordings"), { id: "recordings", soon: true });
-  assert.deepEqual(paidBenefits("max", {}, { model: true, recordings: true }).find((b) => b.id === "model"), { id: "model", soon: false });
+  assert.ok(!benefits.some((b) => b.id === "recordings"));
+  const there = paidBenefits("max", {}, { model: true, recordings: true }).map((b) => b.id);
+  assert.ok(there.includes("model") && there.includes("recordings"));
 });

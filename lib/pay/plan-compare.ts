@@ -10,8 +10,8 @@ import type { Tier } from "./tier.ts";
  * here only with the place in the code that makes it true, and every number
  * is read from that place (`lib/config/caps.ts`, the Stammtisch rulebook,
  * `REVIEW_EVERY_DAYS_BY_TIER`), never typed into a dictionary. What a plan
- * is meant to have and does not have yet is `soon`: the table says «soon»,
- * never that it is included.
+ * is meant to have and does not have yet has no row (launch plan, 2026-12-23):
+ * what is planned is on /roadmap.
  *
  * WHERE EACH ROW IS TRUE:
  *   course      nothing in practice, the situations or the levels reads a
@@ -25,22 +25,22 @@ import type { Tier } from "./tier.ts";
  *   dictation   free: `caps().freeDictationDaily` a day; paid:
  *               `capsFor(tier).dictationBlock` per 30 days
  *   voice       free: the browser's own; paid: `capsFor(tier).voiceSeconds`
- *               of Heidi's voice per 30 days
+ *               of Heidi's voice per 30 days, while it is
+ *               switched on; off, the browser's own too
  *   review      `REVIEW_EVERY_DAYS_BY_TIER` (`app/api/coach/route.ts`)
- *   model       the paid route (`lib/domain/model/pass-model.ts`); «soon»
- *               until it is configured on this deployment
+ *   model       the paid route (`lib/domain/model/pass-model.ts`); no
+ *               row until it is configured on this deployment
  *   ownKey      a key of one's own, in the browser (`/settings#model`): open
  *               to everyone, with or without a plan
- *   strong      Max's stronger model: «soon» until `HEIDI_MAX_MODELS`
- *   recordings  recordings by native speakers: none exist yet
- *               (`NATIVE_RECORDINGS_EXIST`)
+ *   strong      Max's stronger model: no row until `HEIDI_MAX_MODELS`
+ *   recordings  recordings by native speakers: no row until some
+ *               exist (`NATIVE_RECORDINGS_EXIST`)
  *
  * Pure: the page hands in what only the deployment knows.
  */
 export type Cell =
   | { kind: "yes" }
   | { kind: "no" }
-  | { kind: "soon" }
   /** A count in some unit the page has words for. */
   | { kind: "perDay"; n: number }
   | { kind: "perBlock"; n: number }
@@ -79,7 +79,7 @@ export type Deployment = {
   maxModel: boolean;
   /** Recordings by native speakers exist (`NATIVE_RECORDINGS_EXIST`). */
   recordings: boolean;
-  /** The paid server voice is switched on (`serverVoiceConfigured`); off, its minutes are «soon». */
+  /** The paid server voice is switched on (`serverVoiceConfigured`); off, its minutes are not named. */
   serverVoice: boolean;
   /** The free dictation count a day (`caps().freeDictationDaily`). */
   freeDictationDaily: number;
@@ -89,7 +89,6 @@ export type Deployment = {
 
 const YES: Cell = { kind: "yes" };
 const NO: Cell = { kind: "no" };
-const SOON: Cell = { kind: "soon" };
 const all = (cell: Cell): Record<Tier, Cell> => ({ free: cell, plus: cell, max: cell });
 
 export function compareRows(env: Env, on: Deployment): CompareRow[] {
@@ -98,10 +97,10 @@ export function compareRows(env: Env, on: Deployment): CompareRow[] {
   const max = capsFor("max", env);
   const daily = (n: number): Cell => (n > 0 ? { kind: "perDay", n } : { kind: "uncounted" });
   const block = (n: number | null): Cell => (n ? { kind: "perBlock", n } : NO);
-  const voice = (seconds: number): Cell => (seconds < 60 ? { kind: "browserVoice" } : on.serverVoice ? { kind: "minutes", n: Math.floor(seconds / 60) } : SOON);
+  const voice = (seconds: number): Cell => (on.serverVoice && seconds >= 60 ? { kind: "minutes", n: Math.floor(seconds / 60) } : { kind: "browserVoice" });
   const paidTalk: Cell = on.stammtischFactor > 1 ? { kind: "times", factor: on.stammtischFactor } : { kind: "dailyAllowance" };
-  const everyday: Cell = on.plusModel ? YES : SOON;
-  return [
+  const there: Partial<Record<CompareRowId, boolean>> = { model: on.plusModel, strong: on.maxModel, recordings: on.recordings };
+  const rows: CompareRow[] = [
     { id: "course", cells: all(YES) },
     { id: "reading", cells: all(YES) },
     { id: "speaking", cells: all(YES) },
@@ -120,11 +119,12 @@ export function compareRows(env: Env, on: Deployment): CompareRow[] {
         max: { kind: "everyDays", days: REVIEW_EVERY_DAYS_BY_TIER.max },
       },
     },
-    { id: "model", cells: { free: NO, plus: everyday, max: everyday } },
+    { id: "model", cells: { free: NO, plus: YES, max: YES } },
     { id: "ownKey", cells: all(YES) },
-    { id: "strong", cells: { free: NO, plus: NO, max: on.maxModel ? YES : SOON } },
-    { id: "recordings", cells: { free: NO, plus: NO, max: on.recordings ? YES : SOON } },
+    { id: "strong", cells: { free: NO, plus: NO, max: YES } },
+    { id: "recordings", cells: { free: NO, plus: NO, max: YES } },
   ];
+  return rows.filter((row) => there[row.id] !== false);
 }
 
 /**

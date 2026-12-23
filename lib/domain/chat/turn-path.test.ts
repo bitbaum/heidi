@@ -23,7 +23,7 @@ const GEMMA = link("openrouter", "google/gemma-4-26b-a4b-it:free");
 const ROUTER = link("openrouter", "openrouter/free");
 const OK = JSON.stringify({ mode: "answer", text: "Grüezi mitenand isch d Begrüessig für e Gruppe." });
 
-type Script = "ok" | "busy" | "empty" | "404" | "hang";
+type Script = "ok" | "busy" | "empty" | "404" | "hang" | "spent";
 let script: Record<string, Script> = {};
 const asked: { model: string; timeoutMs: number | undefined; maxTokens: number | undefined }[] = [];
 
@@ -47,6 +47,7 @@ describe("a turn over a chain that is mostly broken", () => {
             throw new ChainExhaustedError([{ link: l, message }]);
           };
           if (how === "busy") fail("429 rate limit: try again in 12s", { status: 429, kind: "capacity", retryAfter: 12 });
+          if (how === "spent") fail("429 daily limit: try again in 3h", { status: 429, kind: "capacity", retryAfter: 10_800 });
           if (how === "empty") fail("200 with empty content — model produced no output (finish_reason: length)");
           if (how === "404") fail("404 — This model is unavailable for free", { status: 404 });
           if (how === "hang") fail(`no response within ${call.timeoutMs}ms — abandoned, trying the next link`);
@@ -114,6 +115,11 @@ describe("a turn over a chain that is mostly broken", () => {
     const r = await turn(GEMMA.model);
     assert.equal(r.status, "answered");
     assert.equal(asked[0].model, GEMMA.model);
+  });
+
+  test("every link busy for longer than a reader waits: the turn says the free models are taken", async () => {
+    script = Object.fromEntries([G120, G20, QW, LIGHT, GEMMA, ROUTER].map((l) => [l.model, "spent" as Script]));
+    assert.deepEqual(await turn(), { status: "crowded" });
   });
 
   test("a turn where nothing answers ends in one thrown failure, within the budget of calls", async () => {

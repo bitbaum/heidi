@@ -13,6 +13,9 @@ const teaser = {
   daily: "That was today's free share. It comes back tomorrow, and Plus has more.",
   plus: "See Plus",
   paused: "Heidi's free answers are resting until tomorrow. Practice, lessons and games work as usual.",
+  crowded: "The free answers are all taken at the moment. Try again later. Practice, lessons and games work as usual.",
+  crowdedPractice: "Keep practising",
+  crowdedKey: "Use your own AI key",
 };
 
 export const en: Dictionary = {
@@ -60,6 +63,7 @@ export const en: Dictionary = {
     settings: "Settings",
     privacy: "Privacy",
     impressum: "Legal notice",
+    help: "Help",
     investors: "Investors",
     pass: "Pay Heidi",
     models: "Models",
@@ -1629,6 +1633,8 @@ export const en: Dictionary = {
     freeNoLimit: "No daily question limit",
     freeLessons: "All situations, practice and the dialect check",
     freeVoice: "Course lines read aloud by a synthetic voice, or else by your browser’s; a server voice in Standard German comes with Plus and Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Course lines read aloud by a synthetic voice, or else by your browser’s",
     freeCtaOut: "Create your free account",
     freeCtaIn: "Start",
     passName: "Heidi Pass",
@@ -1702,10 +1708,9 @@ export const en: Dictionary = {
       title: "Free, Plus and Max compared",
       lead: "Row by row, what each plan has today.",
       feature: "Feature",
-      note: "Counts are per person. «Soon» means it is being built and is not part of the plan yet.",
+      note: "Counts are per person.",
       yes: "Included",
       no: "Not included",
-      soon: "Soon",
       perDay: "{n} a day",
       perBlock: "{n} per 30 days",
       minutes: "{n} minutes per 30 days",
@@ -1811,7 +1816,6 @@ export const en: Dictionary = {
       model: "The best AI models",
       recordings: "Recordings by people who speak {variety}",
       plusAll: "Everything in Plus",
-      soon: "{line} (coming)",
       continue: "Continue with Heidi Max",
       joinTitle: "Create your account for Heidi Max",
       paid: "Paid. Heidi Max is active until {date} and then renews automatically.",

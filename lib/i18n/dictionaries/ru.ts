@@ -21,6 +21,9 @@ const teaser = {
   daily: "Бесплатная часть на сегодня закончилась. Завтра она появится снова, а с Plus её больше.",
   plus: "Посмотреть Plus",
   paused: "Бесплатные ответы Heidi отдыхают до завтра. Упражнения, уроки и игры работают как обычно.",
+  crowded: "Бесплатные ответы сейчас все заняты. Попробуй позже. Упражнения, уроки и игры работают как обычно.",
+  crowdedPractice: "Продолжить упражнения",
+  crowdedKey: "Использовать свой ключ ИИ",
 };
 
 export const ru: Dictionary = {
@@ -68,6 +71,7 @@ export const ru: Dictionary = {
     settings: "Настройки",
     privacy: "Защита данных",
     impressum: "Правовая информация",
+    help: "Помощь",
     investors: "Инвесторам",
     pass: "Оплатить Heidi",
     models: "Модели",
@@ -1636,6 +1640,8 @@ export const ru: Dictionary = {
     freeNoLimit: "Без дневного лимита вопросов",
     freeLessons: "Все ситуации, практика и проверка диалекта",
     freeVoice: "Фразы курса читает синтетический голос, а если записи нет — твой браузер; серверный голос на литературном немецком — в Plus и Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Фразы курса читает синтетический голос, а если записи нет — твой браузер",
     freeCtaOut: "Создай бесплатный аккаунт",
     freeCtaIn: "Начать",
     passName: "Heidi Pass",
@@ -1709,10 +1715,9 @@ export const ru: Dictionary = {
       title: "Сравнение: Бесплатно, Plus и Max",
       lead: "Строка за строкой: что есть в каждом плане сегодня.",
       feature: "Функция",
-      note: "Числа указаны на одного человека. «Скоро» значит: это строится и пока не входит в план.",
+      note: "Числа указаны на одного человека.",
       yes: "Входит",
       no: "Не входит",
-      soon: "Скоро",
       perDay: "{n} в день",
       perBlock: "{n} за 30 дней",
       minutes: "{n} мин за 30 дней",
@@ -1818,7 +1823,6 @@ export const ru: Dictionary = {
       model: "Лучшие модели ИИ",
       recordings: "Записи людей, говорящих на {varietyPrep}",
       plusAll: "Всё, что есть в Plus",
-      soon: "{line} (скоро)",
       continue: "Продолжить с Heidi Max",
       joinTitle: "Создай аккаунт для Heidi Max",
       paid: "Оплачено. Heidi Max активен до {date} и затем продлится автоматически.",

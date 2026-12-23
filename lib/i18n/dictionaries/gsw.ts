@@ -36,6 +36,9 @@ const teaser = {
   daily: "Das isch de Gratis-Teil für hüt gsi. Morn isch er wider da, und mit Plus häsch meh.",
   plus: "Plus aaluege",
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
+  crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
+  crowdedPractice: "Wiiter üebe",
+  crowdedKey: "Eigene KI-Schlüssel bruuche",
 };
 
 export const gsw: Dictionary = {
@@ -83,6 +86,7 @@ export const gsw: Dictionary = {
     settings: "Iistellige",
     privacy: "Datenschutz",
     impressum: "Impressum",
+    help: "Hilf",
     investors: "Investore",
     pass: "Heidi zahle",
     models: "Modell",
@@ -1648,6 +1652,8 @@ export const gsw: Dictionary = {
     freeNoLimit: "Kei Tagesgränze für Frage",
     freeLessons: "Alli Situatione, Üebe und d Dialäktprüefig",
     freeVoice: "Sätz vom Kurs list dir e synthetischi Stimm vor, susch din Browser; e Server-Stimm uf Hochdütsch git s mit Plus und Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Sätz vom Kurs list dir e synthetischi Stimm vor, susch din Browser",
     freeCtaOut: "Mach dis Gratis-Konto",
     freeCtaIn: "Los gaht's",
     passName: "Heidi Pass",
@@ -1721,10 +1727,9 @@ export const gsw: Dictionary = {
       title: "Gratis, Plus und Max im Verglich",
       lead: "Ziile für Ziile, was jede Plan hüt hät.",
       feature: "Funktion",
-      note: "D Zahle gälted pro Person. «Bald» heisst: Es wird bout und ghört na nöd zum Plan.",
+      note: "D Zahle gälted pro Person.",
       yes: "Debii",
       no: "Nöd debii",
-      soon: "Bald",
       perDay: "{n} pro Tag",
       perBlock: "{n} pro 30 Täg",
       minutes: "{n} Minute pro 30 Täg",
@@ -1830,7 +1835,6 @@ export const gsw: Dictionary = {
       model: "Di beschte KI-Modäll",
       recordings: "Ufnahme vo Lüüt, wo {variety} reded",
       plusAll: "Alles us Plus",
-      soon: "{line} (bald)",
       continue: "Wiiter mit Heidi Max",
       joinTitle: "Mach dis Konto für Heidi Max",
       paid: "Zalt. Heidi Max isch aktiv bis {date} und verlängered sich dänn automatisch.",

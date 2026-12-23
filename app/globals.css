@@ -321,9 +321,10 @@
 
 /* A turn the free allowance refused draws Heidi's calm card in its footer
    (`chat-cap.tsx`): chatkit's red failure line and its Retry / link row are
-   hidden beside it, so the state is said once, as a state, not an error. */
+   hidden beside it, so the state is said once, as a state, not an error.
+   Retry stays when the free models are only taken for now (`crowded`). */
 .ck-turn:has([data-chat-cap]) > .ck-failed,
-.ck-turn:has([data-chat-cap]) > .ck-turn-actions {
+.ck-turn:has([data-chat-cap]):not(:has([data-chat-cap="crowded"])) > .ck-turn-actions {
   display: none;
 }
 
