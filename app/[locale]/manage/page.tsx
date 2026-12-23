@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/config/seo";
 import Link from "next/link";
-import { BUTTON, Frame, PRIMARY } from "./frame";
+import { BUTTON, Frame, PRIMARY, SCREENS } from "./frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -28,7 +28,6 @@ export default async function Overview({ params, searchParams }: { params: Promi
         const { DISPLAY } = await import("@/lib/variety/display");
         const { SITE_URL } = await import("@/lib/config/site");
         const { fill } = await import("@/lib/i18n/fill");
-        const { PITCH } = await import("@/lib/config/pitch");
         const w = operatorWords(locale);
         const first = DISPLAY.reviewInvitations[0];
         const invitation = first ? fill(first.text, { url: `${SITE_URL}/de/situations/review?via=${first.via}`, min: "2" }) : null;
@@ -112,23 +111,17 @@ export default async function Overview({ params, searchParams }: { params: Promi
               </div>
             )}
 
-            <div className="mt-10 max-w-measure" data-manage-pitch>
-              <h2 className="kicker">{w.pitch.title}</h2>
-              <p className="mb-0 mt-2 text-sm text-fg-secondary">{w.pitch.lead}</p>
-              <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-                {PITCH.map((item) => (
-                  <li key={item.key} className="flex min-w-0 items-baseline justify-between gap-4 border-b border-border-subtle pb-2">
-                    <a href={item.url} target="_blank" rel="noreferrer" className="min-w-0 font-medium text-link underline underline-offset-4">
-                      {w.pitch.items[item.key]}
-                    </a>
-                    <span className="shrink-0 text-caption text-fg-muted">{item.shared ? w.pitch.shared : w.pitch.private}</span>
+            <div className="mt-10 max-w-measure" data-manage-guide>
+              <h2 className="kicker">{w.guide.title}</h2>
+              <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                {SCREENS.filter((s) => s.id in w.guide.screens && (!s.admin || who.role === "admin")).map((s) => (
+                  <li key={s.id}>
+                    <Link href={`${base}/${s.id}`} prefetch={false} className="block py-3 hover:text-accent">
+                      <span className="font-medium text-fg-primary">{(w.screens as Record<string, string>)[s.id] ?? s.title} →</span>
+                      <span className="block text-sm text-fg-secondary">{(w.guide.screens as Record<string, string>)[s.id]}</span>
+                    </Link>
                   </li>
                 ))}
-                <li className="flex min-w-0 items-baseline justify-between gap-4 pb-2">
-                  <Link href={`/${locale}/investors`} prefetch={false} className="min-w-0 font-medium text-link underline underline-offset-4">
-                    {w.pitch.page}
-                  </Link>
-                </li>
               </ul>
             </div>
           </>
