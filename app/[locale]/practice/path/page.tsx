@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { pageMetadata } from "@/lib/config/seo";
+import { pageDictionary } from "@/lib/course/request";
+import { GuidedPathSection } from "../../_components/profile/guided-path-section";
+import { Shell } from "../../_components/shell/page-shell";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  return pageMetadata(raw, "practice/path", { title: dict.learning.path.title, noindex: true });
+}
+
+/** The whole learning path, on a screen of its own: on a phone the practice screen shows its next lesson only. */
+export default async function PathPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const dict = await pageDictionary(locale);
+  return (
+    <Shell>
+      <h1 className="sr-only">{dict.learning.path.title}</h1>
+      <GuidedPathSection locale={locale} titles={dict.situations.scenes} />
+    </Shell>
+  );
+}

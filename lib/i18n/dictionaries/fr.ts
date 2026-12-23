@@ -5282,6 +5282,16 @@ export const fr: Dictionary = {
     registers: { formal: "poli, avec «{polite}»", informal: "familier, avec «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Aujourd’hui",
+    me: "Moi",
+    back: "Retour",
+    team: "Équipe",
+    progress: "Progrès",
+    invite: "Inviter",
+    morePractice: "À explorer aussi",
+  },
+
   shell: {
     feedback: "Donner un avis",
     more: "Plus",

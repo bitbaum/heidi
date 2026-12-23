@@ -284,7 +284,8 @@ for (const scheme of ["light", "dark"]) {
       if (name === "home") {
         await page.goto(BASE + path, { waitUntil: "networkidle" });
         r.footer = await footerFacts(page);
-        if (scheme === "light" || w === 390) {
+        // On a phone a page of the app has no footer on the screen (`lib/phone/frame.ts`).
+        if ((scheme === "light" || w === 390) && (await page.locator("body > footer").isVisible())) {
           const footer = page.locator("footer");
           await footer.scrollIntoViewIfNeeded();
           await footer.screenshot({ path: `${OUT}/${key}-footer.png` });

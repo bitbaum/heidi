@@ -4,6 +4,10 @@ import { NavScroll } from "@bitbaum/adminkit/react";
 import { caller, claimFirstAdmin, type Caller } from "@/lib/domain/admin/access";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
+import { AppTabs } from "../_components/shell/phone-frame";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { MANAGE_TABS } from "@/lib/phone/frame";
 
 /**
  * The back office's frame (fleet AGENTS.md, "The back office"): the gate, the
@@ -27,6 +31,10 @@ export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] 
   { id: "stammtisch", title: "Stammtisch", admin: true },
 ];
 
+/** The phone's fifth button: the screens that are not one of the first four. */
+const MORE = { id: "more", title: "More", admin: false };
+const ICONS: Readonly<Record<string, string>> = { "": "home", inbox: "chat", people: "about", money: "plans", more: "settings" };
+
 export async function Frame({
   locale,
   current,
@@ -42,10 +50,14 @@ export async function Frame({
   // The first admin's old way in (env, the earlier owner link) becomes the role here, once.
   await claimFirstAdmin().catch(() => undefined);
   const who = await caller();
-  const screen = SCREENS.find((s) => s.id === current);
+  const screen = current === MORE.id ? MORE : SCREENS.find((s) => s.id === current);
   if (!who || !screen || (screen.admin && who.role !== "admin")) notFound();
   const w = operatorWords(locale);
-  const titleOf = (id: string) => (w.screens as Record<string, string>)[id] ?? SCREENS.find((s) => s.id === id)!.title;
+  const titleOf = (id: string) => (w.screens as Record<string, string>)[id] ?? SCREENS.find((s) => s.id === id)?.title ?? MORE.title;
+  const allowed = (id: string) => !SCREENS.find((s) => s.id === id)?.admin || who.role === "admin";
+  const today = getDictionary(isLocale(locale) ? locale : DEFAULT_LOCALE).phone.today;
+  // A screen that is not a button itself was opened from «More».
+  const tab = (MANAGE_TABS as readonly string[]).includes(current) ? current : MORE.id;
   return (
     <Shell>
       <div lang={wordsLocale(locale)} data-manage={current || "overview"}>
@@ -54,7 +66,7 @@ export async function Frame({
             shape per kind"): six screens do not fit a phone. `NavScroll`
             brings the screen somebody is on into view; no browser does that
             for `aria-current` by itself, as this comment used to claim. */}
-        <nav aria-label={w.eyebrow} data-nav-scroll className="-mx-5 overflow-x-auto border-b border-border-subtle px-5 py-3 sm:mx-0 sm:px-0">
+        <nav aria-label={w.eyebrow} data-nav-scroll className="-mx-5 overflow-x-auto border-b border-border-subtle px-5 py-3 max-md:hidden sm:mx-0 sm:px-0">
           <ul className="m-0 flex w-max list-none gap-2 p-0">
             {SCREENS.filter((s) => !s.admin || who.role === "admin").map((s) => (
               <li key={s.id}>
@@ -73,7 +85,11 @@ export async function Frame({
           </ul>
         </nav>
         <NavScroll />
-        <div className="py-8">{await children(who)}</div>
+        <div className="py-6 md:py-8">{await children(who)}</div>
+        <AppTabs
+          label={w.eyebrow}
+          items={MANAGE_TABS.filter(allowed).map((id) => ({ href: `/${locale}/manage${id ? `/${id}` : ""}`, label: id === "" ? today : titleOf(id), icon: ICONS[id]!, current: id === tab }))}
+        />
       </div>
     </Shell>
   );

@@ -5298,6 +5298,16 @@ export const rm: Dictionary = {
     registers: { formal: "cun «{polite}»", informal: "cun «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Oz",
+    me: "Jau",
+    back: "Enavos",
+    team: "Team",
+    progress: "Progress",
+    invite: "Envidar",
+    morePractice: "Anc dapli exercizis",
+  },
+
   shell: {
     feedback: "Dar in resun",
     more: "Dapli",

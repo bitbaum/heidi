@@ -67,7 +67,7 @@ const PROBE = ["", "/portal"];
 
 /** Every page below a locale. A route missing here is a route nobody measures. */
 const PATHS = [
-  "", "/chat", "/portal", "/about", "/contribute", "/dialect", "/dialect/zueriduetsch",
+  "", "/chat", "/portal", "/me", "/me/words", "/me/habits", "/together", "/practice/path", "/about", "/contribute", "/dialect", "/dialect/zueriduetsch",
   // Basel is the one area on the far side of the first isogloss, and the one
   // whose branch panel shows two identical forms; Bündnerdütsch is the one
   // that belongs to no branch. Both render a path the taught area does not.

@@ -5291,6 +5291,16 @@ export const ru: Dictionary = {
     registers: { formal: "вежливо, на «{polite}»", informal: "неформально, на «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Сегодня",
+    me: "Я",
+    back: "Назад",
+    team: "Команда",
+    progress: "Успехи",
+    invite: "Пригласить",
+    morePractice: "Что ещё потренировать",
+  },
+
   shell: {
     feedback: "Оставить отзыв",
     more: "Ещё",

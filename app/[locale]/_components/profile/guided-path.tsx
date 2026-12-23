@@ -54,7 +54,7 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * The lesson texts are the course's, in the reader's language where it wrote
  * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
  */
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, warmupLadder, skills, pathT }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, short = false, warmupScenes, warmupLadder, skills, pathT }: {
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
   skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
   pathT?: Dictionary["learningPath"];
@@ -69,6 +69,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   pair?: { t: Dictionary["stammtisch"]["exchange"]["activity"]; byLesson: Readonly<Record<string, readonly Activity[]>>; exchange: boolean };
   course: string;
   compact?: boolean;
+  short?: boolean;
   checkpoints: Readonly<Record<string, Texts>>;
   paths: readonly LearningPath[];
   scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: Texts; lesson: GuidedLesson & Texts }>;
@@ -141,7 +142,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           const status = isNext ? lt.next : passed ? lt.passed : done ? lt.done : fill(lt.lesson, { n: String(index + 1) });
           const button = isNext ? NEXT : OUTLINED;
           return (
-            <li key={id} className="py-4" data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
+            <li key={id} className={`py-4 ${short && !isNext ? "max-md:hidden" : ""}`} data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
               <div className={`flex min-w-0 items-start gap-3 ${skipped ? "opacity-60" : ""}`}>
                 <span
                   aria-hidden="true"
@@ -222,6 +223,11 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           );
         })}
       </ol>
+      {short && (
+        <Link href={href(locale, "practice/path")} prefetch={false} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 md:hidden" data-path-all>
+          {lt.view} <span aria-hidden="true" className="ml-1">→</span>
+        </Link>
+      )}
 
       {/* The path's end: the same task in a conversation, without hints. A
           quiet question while lessons are open, a card once none is. */}

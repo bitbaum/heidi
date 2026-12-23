@@ -5302,6 +5302,16 @@ export const gsw: Dictionary = {
     registers: { formal: "mit «{polite}»", informal: "mit «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Hüt",
+    me: "Ich",
+    back: "Zrugg",
+    team: "Team",
+    progress: "Fortschritt",
+    invite: "Iilade",
+    morePractice: "No meh zum Üebe",
+  },
+
   shell: {
     feedback: "Rückmäldig gä",
     more: "Meh",

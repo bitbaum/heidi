@@ -5282,6 +5282,16 @@ export const it: Dictionary = {
     registers: { formal: "di cortesia, con «{polite}»", informal: "informale, con «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Oggi",
+    me: "Io",
+    back: "Indietro",
+    team: "Team",
+    progress: "Progressi",
+    invite: "Invita",
+    morePractice: "Altri modi per esercitarsi",
+  },
+
   shell: {
     feedback: "Lasciare un commento",
     more: "Altro",

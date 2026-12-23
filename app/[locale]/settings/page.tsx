@@ -104,7 +104,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
 
       {/* Plain anchors: they work with no JavaScript, they are in the tab
           order, and the browser handles the scroll. */}
-      <nav aria-label={t.title} className="border-b border-border-subtle pb-6">
+      <nav aria-label={t.title} className="border-b border-border-subtle pb-6 max-md:hidden">
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
           {Object.entries(sections).map(([id, title]) => (
             <li key={id} className="min-w-0">
@@ -119,7 +119,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         </ul>
       </nav>
 
-      <Section id="language" title={sections.language}>
+      <Section fold id="language" title={sections.language}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.languageBody}</p>
         {/* Equal cells in an even grid, the last one across the row: a wrapping
             box of pills put «Schwiizerdütsch» and «Rumantsch» in cells as wide
@@ -152,7 +152,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       </Section>
 
       {(courses || admin) && (
-        <Section id="course" title={t.course.title}>
+        <Section fold id="course" title={t.course.title}>
           <div className="flex flex-col gap-6">
             {courses && <CourseSection t={t.course} courses={courses} />}
             {admin && <PreviewSection on={access.pass} t={t.course.previewPass} />}
@@ -165,7 +165,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           and a learner looking under Settings for the length of a round or how
           Heidi corrects found nothing (walked as Raj, 2026-12-16). The same
           controls and the same stores as there, so the two cannot disagree. */}
-      <Section id="practice" title={sections.practice}>
+      <Section fold id="practice" title={sections.practice}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.practiceBody}</p>
         <div className="mt-4 flex max-w-md flex-col gap-6" data-settings-practice>
           <DifficultyControl t={dict.practice.fresh} levels={levelNames(dict.progressBy, data.course.entry)} />
@@ -175,7 +175,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
 
       {/* `id` on every section, so an answer or a link can point at the one
           setting it is about rather than at the top of the page. */}
-      <Section id="appearance" title={sections.appearance}>
+      <Section fold id="appearance" title={sections.appearance}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.appearanceBody}</p>
         <div className="mt-4">
           <ThemeControl t={t.theme} />
@@ -185,22 +185,22 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       {/* Above the model and below appearance: this is the setting most
           likely to be looked for, because it is the one that changes what the
           product DOES rather than how it looks. */}
-      <Section id="voice" title={sections.voice}>
+      <Section fold id="voice" title={sections.voice}>
         <VoiceSection t={dict.voice} />
       </Section>
 
-      <Section id="model" title={sections.model}>
+      <Section fold id="model" title={sections.model}>
         <ModelSection t={t} model={dict.model} passHref={href(locale, "plans")} />
       </Section>
 
       {/* Between the model and the account: the one setting that reaches a
           phone when Heidi is closed, and the only thing it ever says is that
           a followed channel has a new video. */}
-      <Section id="notifications" title={sections.notifications}>
+      <Section fold id="notifications" title={sections.notifications}>
         <PushCard t={dict.channels.notifications} locale={locale} signedIn={Boolean(session?.actorId)} hasChannels />
       </Section>
 
-      <Section id="account" title={sections.account}>
+      <Section fold id="account" title={sections.account} anchors={["reminders", "subscription"]}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{withGuestLimit(t.accountBody, dict.auth, locale, chatAllowance())}</p>
         <div className="mt-4">
           {!authEnabled ? (
@@ -266,7 +266,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           account by default; «keep on this device only» is chosen here, and a
           choice somebody already made is shown as it is (it is stored in the
           browser and read as before). It used to sit on the personal page. */}
-      <Section id="privacy" title={sections.privacy}>
+      <Section fold id="privacy" title={sections.privacy}>
         <p className="max-w-measure text-base leading-relaxed text-fg-secondary">{t.privacyBody}</p>
         <div className="mt-4" data-settings="privacy">
           <SyncLine t={dict.profile.sync} signedIn={Boolean(session?.actorId)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
@@ -274,7 +274,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         {authEnabled && <SyncSection t={dict.sync} signedIn={Boolean(session?.actorId)} />}
       </Section>
 
-      <Section id="data" title={sections.data}>
+      <Section fold id="data" title={sections.data}>
         {/* What is actually here, and how to be rid of it — rather than a
             paragraph about it and a link somewhere else. The labels come from
             the privacy page's own translations, so both pages name the same

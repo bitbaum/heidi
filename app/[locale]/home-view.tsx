@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
+import { href, WELCOME } from "@/lib/i18n/routes";
 import { DISPLAY } from "@/lib/variety/display";
 import { Chat } from "./_components/home/chat";
 import { CorrespondenceFigure } from "./_components/dialect/correspondence-figure";
 import { Shell } from "./_components/shell/page-shell";
+import { AppGroup, AppRow } from "./_components/shell/app-rows";
 import { Dashboard } from "./_components/dashboard/dashboard";
 import { ProblemsSection } from "./_components/home/problems-section";
 import { WelcomeBack } from "./_components/home/welcome-back";
@@ -210,7 +211,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           <div id="try" className="scroll-mt-anchor lg:col-start-2 lg:row-start-1">
             <Chat locale={locale} dict={dict} dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }} />
           </div>
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className={`min-w-0 lg:col-start-1 lg:row-start-1 ${tour ? "" : "max-md:hidden"}`}>
             <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{subheadline}</p>
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.then}</p>
             <RowList className="mt-8 max-w-measure">
@@ -225,6 +226,20 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           </div>
         </section>
 
+        {/* ON A PHONE THE START IS AN APP'S FIRST SCREEN: the one thing to do,
+            a place to try, and rows. What makes the case for the product is the
+            homepage, one tap away and whole (`/welcome`). */}
+        {!tour && (
+          <div className="pb-10 md:hidden" data-home-rows>
+            <AppGroup>
+              <AppRow href={href(locale, WELCOME)} icon="welcome" title={dict.nav.welcome} body={t.trust.title} />
+              <AppRow href={href(locale, "situations")} icon="situations" title={dict.nav.situations} body={dict.nav.blurbs.situations} />
+              <AppRow href={href(locale, "organisations")} icon="organisations" title={dict.nav.organisations} body={dict.nav.blurbs.organisations} />
+              {authEnabled && <AppRow href={href(locale, "me")} icon="about" title={dict.auth.signInWith} />}
+            </AppGroup>
+          </div>
+        )}
+        <div className={tour ? undefined : "max-md:hidden"}>
         {/* HOW IT GOES, as a path: five stops from a message you cannot read
             to meeting its words outside without help. The page said what
             Heidi is and why to trust her, and nowhere what happens to a
@@ -326,6 +341,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             </ul>
           </div>
         </section>
+        </div>
       </Shell>
     </div>
   );
