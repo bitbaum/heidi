@@ -134,9 +134,25 @@ for (const theme of THEMES) {
       colorScheme: theme,
     });
     const page = await context.newPage();
+    // What the page is still asking for. A page that never goes quiet timed
+    // out here with no word on WHY (twice, 2026-12-24): now the timeout names
+    // the requests that were open and the ones that kept coming.
+    const open = new Map();
+    const recent = [];
+    page.on("request", (r) => {
+      open.set(r, r.url());
+      recent.push(r.url());
+      if (recent.length > 40) recent.shift();
+    });
+    for (const done of ["requestfinished", "requestfailed"]) page.on(done, (r) => open.delete(r));
     for (const path of PAGES) {
       const url = BASE + path;
-      const response = await page.goto(url, { waitUntil: "networkidle" });
+      const response = await page.goto(url, { waitUntil: "networkidle" }).catch((error) => {
+        console.error(`${theme} ${width} ${path}: never went quiet.`);
+        console.error(`  still open (${open.size}):\n    ${[...open.values()].slice(0, 15).join("\n    ")}`);
+        console.error(`  the last requests:\n    ${recent.slice(-15).join("\n    ")}`);
+        throw error;
+      });
       if (!response?.ok()) {
         problems.push(`${theme} ${width} ${path}: HTTP ${response?.status()}`);
         continue;
