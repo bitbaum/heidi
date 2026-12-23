@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { brand } from "./brand.ts";
 import { HELP, HELP_CONTACT, HELP_LEAD } from "./help.ts";
 
 const said = [...HELP.flatMap((e) => [e.q, e.a, ...(e.link ? [e.link.words] : [])]), HELP_LEAD, HELP_CONTACT.de, HELP_CONTACT.en];
@@ -17,6 +18,10 @@ test("the two counts are filled from the caps, never typed", () => {
   const page = readFileSync("app/[locale]/help/page.tsx", "utf8");
   assert.match(page, /guestTurns\(\)/);
   assert.match(page, /freeDaily/);
+});
+
+test("the name is the brand's, never typed", () => {
+  for (const text of said.flatMap((t) => Object.values(t))) assert.doesNotMatch(text, new RegExp(brand.name));
 });
 
 test("German is written as in Switzerland", () => {

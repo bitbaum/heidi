@@ -27,6 +27,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - /contribute: «Read our lines» leads to the checking page (`/situations/review`) instead of the list of situations, where nothing could be checked.
 - /plans names only what exists: no «coming» lines on the Plus and Max cards, and no comparison row for a model or recordings that are not there.
 - The preview picture of a shared link carries its title in the language of the page (#567).
+- The chat has its own state for «the free models are all taken» (`crowded`), with the way to practice and to a key of one's own, instead of «could not answer». Our own example lines are answered once and kept for a day (`lib/domain/chat/starter-answers.ts`).
 
 ## 2026-12-17
 

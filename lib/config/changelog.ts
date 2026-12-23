@@ -50,7 +50,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Neu: /help beantwortet die Fragen, die am häufigsten kommen, und nennt die Adresse für alle anderen. Der Link steht unten auf jeder Seite.",
         "/contribute führte unter «Zeilen gegenlesen» zur Liste der Situationen, wo man nichts prüfen konnte. Jetzt führt es zur Prüfseite: ein Tipp pro Satz, ohne Konto.",
         "/plans nannte bei Plus und Max Dinge, die es noch nicht gibt, mit «bald» dahinter. Sie stehen dort erst wieder, wenn es sie gibt.",
-        "Wer einen Link zu Heidi teilt, sieht im Vorschaubild den Titel in der Sprache der Seite. Bisher war er überall Englisch.",
+        "Wer einen Link teilt, sieht im Vorschaubild den Titel in der Sprache der Seite. Bisher war er überall Englisch.",
+        "Sind die kostenlosen Modelle alle besetzt, sagt der Chat das und führt zu den Übungen, die ohne sie laufen. Die Beispielfragen im leeren Chat werden wiederverwendet, damit mehr für deine eigenen Fragen bleibt.",
       ],
     },
     {
@@ -1494,7 +1495,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "New: /help answers the questions that come up most, and gives the address for the rest. It is linked at the foot of every page.",
         "On /contribute, «Read our lines» led to the list of situations, where nothing could be checked. It now leads to the checking page: one tap per sentence, no account.",
         "/plans listed things under Plus and Max that do not exist yet, marked «coming». They return when they exist.",
-        "The preview picture of a shared Heidi link now carries its title in the language of the page. It used to be English everywhere.",
+        "The preview picture of a shared link now carries its title in the language of the page. It used to be English everywhere.",
+        "When the free models are all taken, the chat says so and leads to the exercises, which run without them. The example questions in an empty chat are reused, which leaves more for your own questions.",
       ],
     },
     {

@@ -29,6 +29,9 @@ const teaser = {
   daily: "Quai era la part gratuita dad oz. Damaun è ella puspè qua, e cun Plus has ti dapli.",
   plus: "Guardar Plus",
   paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  crowded: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova pli tard anc ina giada. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  crowdedPractice: "Cuntinuar cun exercitar",
+  crowdedKey: "Duvrar tia atgna clav IA",
 };
 
 export const rm: Dictionary = {

@@ -32,6 +32,9 @@ const teaser = {
   daily: "Das war der kostenlose Teil für heute. Morgen ist er wieder da, und mit Plus hast du mehr.",
   plus: "Plus ansehen",
   paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
+  crowded: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es später nochmals. Üben, Lektionen und Spiele gehen wie immer.",
+  crowdedPractice: "Weiter üben",
+  crowdedKey: "Eigenen KI-Schlüssel verwenden",
 };
 
 export const de = {

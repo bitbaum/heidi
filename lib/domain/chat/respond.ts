@@ -383,7 +383,13 @@ export type RespondResult =
    * twice (`translate-guard.ts`). Nothing was shown and nothing is stored; the
    * reader is told so and can try again.
    */
-  | { status: "untranslated" };
+  | { status: "untranslated" }
+  /**
+   * Our own models refused because their free allowance is used up for now, and
+   * nothing was shown. Not a failure of ours or the reader's: the screen says so
+   * and leads to what works without a model. Never for a brought key.
+   */
+  | { status: "crowded" };
 
 /** The taught variety's language subtag. */
 const TAUGHT = () => packInScope().tag.split("-")[0]!;
@@ -892,6 +898,8 @@ export async function respondInThread(args: {
   // is decided once it is whole (`talkShape`), and it is three sentences long.
   // A scene, a review and a draft in a named language are judged whole before anything is shown.
   const live = guarded || conversing || play || reviewing || out ? undefined : args.onText;
+  /** Some link of ours said "busy" and none answered: the free allowance is taken (`crowded`). */
+  const crowdedOut = () => !own && !shown && !args.signal?.aborted && linkKinds.includes("busy");
   let turn;
   try {
     turn = await ask("", live);
@@ -912,6 +920,7 @@ export async function respondInThread(args: {
     const wait = shown ? null : (briefWait(chain, linkCooldown.cooling()) ?? retryWait(chain, linkCooldown.cooling(), linkKinds, BUSY_RETRY_MS));
     if (wait === null || args.signal?.aborted) {
       if (!args.signal?.aborted) recordOutcome(false);
+      if (crowdedOut()) return { status: "crowded" };
       throw error;
     }
     await new Promise((resolve) => setTimeout(resolve, wait + 250));
@@ -922,6 +931,7 @@ export async function respondInThread(args: {
     } catch (again) {
       if (again instanceof NoVisionLinkError) return { status: "blind" };
       if (!args.signal?.aborted) recordOutcome(false);
+      if (crowdedOut()) return { status: "crowded" };
       throw again;
     }
   }

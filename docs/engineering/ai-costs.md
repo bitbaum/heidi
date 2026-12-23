@@ -39,7 +39,7 @@ Known gaps: the meter prices tokens at list price (an unpriced model at the dear
 | Audience | What they get | Where it is set |
 |---|---|---|
 | guest (no account) | a teaser, **for the life of the `heidi_guest` cookie**: chat 2, speaking check 2, written-for-you text 1, server dictation 3, weekly review 1; nothing else | `HEIDI_GUEST_TURNS` (chat), `HEIDI_GUEST_SPEAKING`, `HEIDI_GUEST_READING`, `HEIDI_GUEST_DICTATION`, `HEIDI_GUEST_COACH`, … (0 switches a feature off for guests) |
-| free account | 100 questions a day (chat and speaking checks and written texts together), 10 dictation clips a day, a review every 30 days; on the free model route, which bills Heidi nothing | `HEIDI_CAP_FREE_DAILY`, `HEIDI_CAP_FREE_DICTATION_DAILY` (`lib/config/caps.ts`) |
+| free account | 100 questions a day (chat and speaking checks and written texts together), 10 dictation clips a day, a review every 30 days; on the free model route (our own example lines are answered once and kept for a day, `lib/domain/chat/starter-answers.ts`), which bills Heidi nothing | `HEIDI_CAP_FREE_DAILY`, `HEIDI_CAP_FREE_DICTATION_DAILY` (`lib/config/caps.ts`) |
 | Plus | 3× free a day, 1200 s server voice and 200 clips per 30-day block, and a franc cap of CHF 1.80 per 30 days (or 12 % of what they paid, if less) | `HEIDI_CAP_PASS_*`, `lib/config/spend.ts` |
 | Max | 3× Plus, franc cap CHF 2.95 | `HEIDI_CAP_MAX_*`, `lib/config/spend.ts` |
 | organisation member | their own tier's numbers, and every billed call also fits the organisation's cap | `organisations.monthly_cap_micro` |

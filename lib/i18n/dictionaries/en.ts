@@ -13,6 +13,9 @@ const teaser = {
   daily: "That was today's free share. It comes back tomorrow, and Plus has more.",
   plus: "See Plus",
   paused: "Heidi's free answers are resting until tomorrow. Practice, lessons and games work as usual.",
+  crowded: "The free answers are all taken at the moment. Try again later. Practice, lessons and games work as usual.",
+  crowdedPractice: "Keep practising",
+  crowdedKey: "Use your own AI key",
 };
 
 export const en: Dictionary = {

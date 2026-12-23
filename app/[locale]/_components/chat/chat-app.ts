@@ -102,14 +102,16 @@ export function fromRows(rows: unknown): HeidiMessage[] {
 }
 
 /** Why a turn brought no answer, as the four sentences the reader can act on. */
-export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated";
+export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated" | "crowded";
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string } },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string; crowded?: string } },
 ): string {
   // The free side rests until tomorrow (`spend/teaser.ts`): nothing the reader did, nothing to retry.
   if (kind === "paused") return t.caps?.paused ?? t.dailyLimit;
+  // The free models are all taken for now: what still works is said, and Retry stays.
+  if (kind === "crowded") return t.caps?.crowded ?? t.failed;
   // A visitor without an account has had their answers: the way on is a free account.
   if (kind === "guest") return t.guest?.limit ?? t.dailyLimit;
   // The day's free questions are used up. The thread's footer links the pass.

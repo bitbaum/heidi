@@ -13,6 +13,9 @@ const teaser = {
   daily: "C'était la part gratuite d'aujourd'hui. Elle revient demain, et avec Plus tu en as davantage.",
   plus: "Voir Plus",
   paused: "Les réponses gratuites de Heidi font une pause jusqu'à demain. Exercices, leçons et jeux marchent comme d'habitude.",
+  crowded: "Les réponses gratuites sont toutes prises en ce moment. Réessaie plus tard. Exercices, leçons et jeux marchent comme d'habitude.",
+  crowdedPractice: "Continuer à s'exercer",
+  crowdedKey: "Utiliser ta propre clé IA",
 };
 
 export const fr: Dictionary = {

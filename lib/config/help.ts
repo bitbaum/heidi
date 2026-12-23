@@ -7,7 +7,8 @@ import type { SectorLocale } from "./sectors.ts";
  * product rather than interface copy (`sectorLocale` in `sectors.ts`).
  *
  * EVERY ANSWER IS TRUE OF THE PRODUCT TODAY and says nothing a setting can
- * turn false: the two counts are filled from the caps (`{guest}`, `{daily}`),
+ * turn false: the two counts are filled from the caps (`{guest}`, `{daily}`), the
+ * name from the brand (`{brand}`),
  * and what is on sale is left to /plans. No reply time is promised, because
  * nobody has agreed to keep one.
  */
@@ -32,7 +33,7 @@ export const HELP_CONTACT: Record<SectorLocale, { title: string; body: string }>
 export const HELP: readonly HelpEntry[] = [
   {
     id: "who",
-    q: { de: "Für wen ist Heidi?", en: "Who is Heidi for?" },
+    q: { de: "Für wen ist {brand}?", en: "Who is {brand} for?" },
     a: {
       de: "Für Erwachsene, die Deutsch können und das Zürichdeutsch um sie herum verstehen wollen: Nachrichten, Gespräche, die Arbeit. Wer noch kein Deutsch kann, fängt besser mit einem Deutschkurs an.",
       en: "Adults who know German and want to understand the Zurich German around them: messages, conversations, work. If you do not know any German yet, a German course is the better start.",
@@ -51,13 +52,13 @@ export const HELP: readonly HelpEntry[] = [
     id: "account",
     q: { de: "Brauche ich ein Konto?", en: "Do I need an account?" },
     a: {
-      de: "Zum Üben nicht. Antworten von Heidi im Chat gibt es ohne Konto {guest}, mit einem Gratis-Konto bis zu {daily} am Tag. Mit Konto bleibt dein Fortschritt auf allen Geräten.",
-      en: "Not for practising. Without an account the chat gives {guest} of Heidi’s answers; with a free account, up to {daily} a day. An account also keeps your progress on every device.",
+      de: "Zum Üben nicht. Antworten von {brand} im Chat gibt es ohne Konto {guest}, mit einem Gratis-Konto bis zu {daily} am Tag. Mit Konto bleibt dein Fortschritt auf allen Geräten.",
+      en: "Not for practising. Without an account the chat gives {guest} of {brand}’s answers; with a free account, up to {daily} a day. An account also keeps your progress on every device.",
     },
   },
   {
     id: "cost",
-    q: { de: "Was kostet Heidi?", en: "What does Heidi cost?" },
+    q: { de: "Was kostet {brand}?", en: "What does {brand} cost?" },
     a: {
       de: "Der ganze Kurs ist gratis. Was die bezahlten Pläne zusätzlich geben und ob sie schon zu kaufen sind, steht bei den Plänen.",
       en: "The whole course is free. What the paid plans add, and whether they are on sale yet, is on the plans page.",
@@ -66,7 +67,7 @@ export const HELP: readonly HelpEntry[] = [
   },
   {
     id: "right",
-    q: { de: "Stimmt immer, was Heidi antwortet?", en: "Is Heidi always right?" },
+    q: { de: "Stimmt immer, was {brand} antwortet?", en: "Is {brand} always right?" },
     a: {
       de: "Nein. Die Antworten im Chat schreibt eine KI, und sie kann sich irren. Ein Programm prüft sie auf Formen aus anderen Dialekten, nicht auf den Sinn. Frag bei Medizin, Verträgen und Behörden immer einen Menschen.",
       en: "No. An AI writes the answers in the chat, and it can be wrong. A program checks them for forms from other dialects, not for their meaning. For medicine, contracts and official matters, always ask a person.",
@@ -74,7 +75,7 @@ export const HELP: readonly HelpEntry[] = [
   },
   {
     id: "voice",
-    q: { de: "Spricht Heidi Zürichdeutsch?", en: "Does Heidi speak Zurich German?" },
+    q: { de: "Spricht {brand} Zürichdeutsch?", en: "Does {brand} speak Zurich German?" },
     a: {
       de: "Nein. Die Computerstimme spricht Hochdeutsch und hilft dir nur, die Wörter im Satz zu finden. Wie es wirklich klingt, hörst du von Menschen: auf der Seite Hören findest du Sendungen.",
       en: "No. The computer voice speaks Standard German and only helps you find the words in the sentence. For the real sound you need people: the listening page has programmes.",
@@ -83,10 +84,10 @@ export const HELP: readonly HelpEntry[] = [
   },
   {
     id: "busy",
-    q: { de: "Der Chat sagt, er sei gerade ausgelastet. Was nun?", en: "The chat says it is busy. What now?" },
+    q: { de: "Der Chat sagt, die kostenlosen Antworten seien vergeben. Was nun?", en: "The chat says the free answers are taken. What now?" },
     a: {
-      de: "Alle teilen sich dieselben Modelle, und bei viel Andrang sind sie kurz besetzt. Versuch es in ein paar Minuten wieder. Übungen, Lektionen und Spiele laufen weiter.",
-      en: "Everybody shares the same models, and when many people come at once they are taken for a while. Try again in a few minutes. Practice, lessons and games keep working.",
+      de: "Alle teilen sich dieselben kostenlosen Modelle, und bei viel Andrang sind sie besetzt. Versuch es später wieder. Übungen, Lektionen und Spiele laufen weiter.",
+      en: "Everybody shares the same free models, and when many people come at once they are taken. Try again later. Practice, lessons and games keep working.",
     },
     link: { segment: "practice", words: { de: "Zu den Übungen", en: "To practice" } },
   },
