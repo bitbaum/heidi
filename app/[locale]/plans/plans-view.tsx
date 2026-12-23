@@ -64,7 +64,7 @@ export type TierWords = { name: string; tagline: string; badge?: string; periods
 
 export type SimpleTier = { name: string; tagline: string; price: string; per?: string; benefits: string[]; href: string; label: string };
 
-export type CompareCell = { text: string; tone: "yes" | "no" | "soon" | "value" };
+export type CompareCell = { text: string; tone: "yes" | "no" | "value" };
 export type CompareView = {
   title: string;
   lead: string;
@@ -551,9 +551,6 @@ function Column({
 }
 
 function CellText({ cell }: { cell: CompareCell }) {
-  if (cell.tone === "soon") {
-    return <span className="inline-block rounded-full border border-border-strong px-2.5 py-0.5 text-sm font-medium text-fg-secondary">{cell.text}</span>;
-  }
   if (cell.tone === "no") return <span className="text-fg-muted">{cell.text}</span>;
   return <span className={cell.tone === "yes" ? "font-medium text-fg-primary" : "text-fg-primary"}>{cell.text}</span>;
 }

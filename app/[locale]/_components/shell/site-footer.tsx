@@ -123,7 +123,7 @@ export function SiteFooter({ locale, dict, endonym, hidden = [] }: { locale: Loc
             {/* `plans` always: the page says what is true, and while nothing is
                 sold it offers to tell people when. `investors` is here because
                 it was reachable from nowhere else. */}
-            {(["plans", "organisations", "settings", "privacy", "impressum", "investors"] as const).map((key) => (
+            {(["help", "plans", "organisations", "settings", "privacy", "impressum", "investors"] as const).map((key) => (
               <Link key={key} href={href(locale, key)} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center text-sm hover:text-fg-primary">
                 {dict.nav[key]}
               </Link>

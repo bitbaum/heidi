@@ -82,10 +82,11 @@ export const ROLES: readonly Role[] = [
       en: "All {lines} lines from everyday and care scenes are machine-checked for Zurich forms. An ear from here hears what no rule can: a sentence that is correct and that still nobody says. And these are sentences somebody says to a frightened person at half past six in the morning.",
     },
     today: {
-      de: "Jede Situation ist offen zum Lesen. Zeig über das Rückmelde-Fenster auf den Satz, der nicht stimmt.",
-      en: "Every situation is open to read. Point at the line that is wrong through the feedback window on the page.",
+      de: "Die Sätze sind auf einer eigenen Seite bereit: ein Tipp pro Satz, ohne Konto. Du kannst jederzeit aufhören.",
+      en: "The sentences are ready on a page of their own: one tap per sentence, no account. You can stop whenever you like.",
     },
-    segment: "situations",
+    // The checking page itself: this row linked to the list of situations, where nothing can be checked.
+    segment: "situations/review",
   },
   {
     id: "record",

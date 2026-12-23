@@ -329,6 +329,8 @@ test("route segments are the same in every language", () => {
       // The two pages an institution looks for, and the gated room.
       "privacy",
       "impressum",
+      // `help`: the questions people have, linked from the footer.
+      "help",
       // `organisations` is its own door since 2026-12-01: Heidi for
       // organisations beside Heidi for learners, not a row under `about`.
       "organisations",
