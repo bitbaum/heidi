@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 const NEXT = ["ArrowRight", "ArrowDown", "PageDown", " "];
 const BACK = ["ArrowLeft", "ArrowUp", "PageUp"];
+const never = () => () => {};
 
 /**
  * «Show as slides»: the same page, full screen, one part at a time, moved with
@@ -12,10 +13,10 @@ const BACK = ["ArrowLeft", "ArrowUp", "PageUp"];
  */
 export function SlidesButton() {
   const button = useRef<HTMLButtonElement>(null);
-  const [can, setCan] = useState(false);
+  // Not on the server, and it never changes afterwards.
+  const can = useSyncExternalStore(never, () => document.fullscreenEnabled === true, () => false);
 
   useEffect(() => {
-    setCan(document.fullscreenEnabled === true);
     const onKey = (event: KeyboardEvent) => {
       const deck = document.fullscreenElement;
       const step = NEXT.includes(event.key) ? 1 : BACK.includes(event.key) ? -1 : 0;
