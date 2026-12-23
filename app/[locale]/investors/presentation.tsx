@@ -3,6 +3,7 @@ import { CONTACT_EMAIL, SITE_HOST, SITE_URL } from "@/lib/config/site";
 import { brand } from "@/lib/config/brand";
 import { METRICS, METRICS_READ_ON, offersFor, SECTIONS, type Interest, type Section } from "@/lib/config/investors";
 import { PrintButton } from "../_components/groups/print-button";
+import { SlidesButton } from "./slides-button";
 
 /**
  * THE PRESENTATION, one component for both doors: the password page
@@ -17,9 +18,11 @@ import { PrintButton } from "../_components/groups/print-button";
  * ENGLISH, and marked so (`lang`), whatever language the site around it is in.
  *
  * ON PAPER each part is one landscape page (`[data-deck]` in globals.css), so
- * "Save as PDF" gives a file somebody can forward.
+ * "Save as PDF" gives a file somebody can forward. FULL SCREEN each part is one
+ * slide (`slides-button.tsx`). `numbers` is where the costs and the 24-month
+ * model are, for this reader.
  */
-export function Presentation({ interest, preparedFor, about, ask }: { interest: Interest; preparedFor?: string; about?: string; ask?: string }) {
+export function Presentation({ interest, preparedFor, numbers, about, ask }: { interest: Interest; preparedFor?: string; numbers: string; about?: string; ask?: string }) {
   return (
     <div lang="en" data-deck>
       <header data-slide className="grid grid-cols-safe items-center gap-10 py-10 sm:py-16 lg:grid-cols-[1.4fr_1fr] print:grid-cols-[1.6fr_1fr] print:py-0">
@@ -33,7 +36,11 @@ export function Presentation({ interest, preparedFor, about, ask }: { interest: 
             <a href={`${SITE_URL}/en`} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
               Try it: {SITE_HOST}
             </a>
-            <span className="print:hidden">
+            <span data-screen-only className="flex flex-wrap gap-x-6 print:hidden">
+              <a href={numbers} className="inline-flex min-h-12 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
+                The numbers
+              </a>
+              <SlidesButton />
               <PrintButton label="Save as PDF" quiet />
             </span>
           </div>
@@ -41,7 +48,7 @@ export function Presentation({ interest, preparedFor, about, ask }: { interest: 
         <figure className="m-0 justify-self-center lg:justify-self-end">
           <Image
             src="/investors/home-phone.webp"
-            alt="The start page on a phone: a message in Zurich German, and what it means"
+            alt="The start page on a phone: a message in dialect, and what it means"
             width={780}
             height={1688}
             priority

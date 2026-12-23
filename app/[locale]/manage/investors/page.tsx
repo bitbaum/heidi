@@ -18,7 +18,7 @@ const H2 = "m-0 font-heading text-2xl font-semibold text-fg-primary";
 /**
  * SENDING THE PRESENTATION, in one place: a name, a button, and a link with a
  * message to go with it. Below: who has one and whether they opened it, the
- * two parts only the owner can write, and the private documents.
+ * two parts only the owner can write, and the pages themselves to look at.
  */
 export default async function Investors({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ made?: string; failed?: string; saved?: string }> }) {
   const { locale: raw } = await params;
@@ -30,11 +30,10 @@ export default async function Investors({ params, searchParams }: { params: Prom
         const { run } = await import("@/lib/db/run");
         const { INTERESTS, isLive, LINK_DAYS, listInvestorLinks } = await import("@/lib/domain/owner/investor-links");
         const { INVESTOR_TEXT_MAX, investorTexts } = await import("@/lib/domain/owner/investor-texts");
-        const { investorWords } = await import("@/lib/i18n/dictionaries/portal-investors");
+        const { investorWords } = await import("@/lib/i18n/dictionaries/operator-investors");
         const { operatorWords } = await import("@/lib/i18n/dictionaries/operator");
         const { formatDate } = await import("@/lib/i18n/dates");
         const { SITE_URL } = await import("@/lib/config/site");
-        const { PITCH } = await import("@/lib/config/pitch");
         const w = investorWords(locale);
         const copy = operatorWords(locale).copy;
         const [links, texts] = await Promise.all([listInvestorLinks(run).catch(() => null), investorTexts()]);
@@ -156,10 +155,10 @@ export default async function Investors({ params, searchParams }: { params: Prom
               <h2 id="papers-title" className={H2}>{w.papersTitle}</h2>
               <p className="mb-0 mt-2 text-fg-secondary">{w.papersLead}</p>
               <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
-                {PITCH.map((item) => (
-                  <li key={item.key} className="py-3">
-                    <a href={item.url} target="_blank" rel="noreferrer" className="font-medium text-link underline underline-offset-4">{w.papers[item.key].title}</a>
-                    <span className="block text-sm text-fg-secondary">{w.papers[item.key].body}</span>
+                {(["presentation", "numbers"] as const).map((key) => (
+                  <li key={key} className="py-3">
+                    <a href={`/en/investors/room${key === "numbers" ? "/numbers" : ""}`} target="_blank" rel="noreferrer" className="font-medium text-link underline underline-offset-4">{w.papers[key].title}</a>
+                    <span className="block text-sm text-fg-secondary">{w.papers[key].body}</span>
                   </li>
                 ))}
                 <li className="py-3">

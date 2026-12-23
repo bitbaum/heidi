@@ -1,5 +1,4 @@
 import type { Interest } from "../../config/investors.ts";
-import type { PitchItem } from "../../config/pitch.ts";
 import { brand } from "../../config/brand.ts";
 import { wordsLocale } from "./operator.ts";
 
@@ -44,7 +43,7 @@ type Words = {
   saved: string;
   papersTitle: string;
   papersLead: string;
-  papers: Record<PitchItem["key"], { title: string; body: string }>;
+  papers: Record<"presentation" | "numbers", { title: string; body: string }>;
   feed: { title: string; body: string };
 };
 
@@ -91,13 +90,11 @@ const de: Words = {
   askHint: "Zum Beispiel ein Betrag und wofür, oder unter welchen Bedingungen du verkaufen würdest. Alle mit einem Link lesen das.",
   save: "Speichern",
   saved: "Gespeichert. Steht ab sofort in der Präsentation.",
-  papersTitle: "Weitere Unterlagen",
-  papersLead: "Nur du kannst sie öffnen. Um eine weiterzugeben: öffnen, oben rechts auf «Share» tippen, den Zugang wählen und den Link kopieren.",
+  papersTitle: "Selbst ansehen",
+  papersLead: "Beide Seiten stehen auf dieser Website. Wer einen Link von dir hat, sieht beide.",
   papers: {
-    deck: { title: "Folien", body: "Dieselbe Geschichte als klassische Folien, zum Vorführen am Bildschirm." },
-    model: { title: "Finanzmodell", body: "24 Monate zum Durchrechnen: Preis, Zahl der Zahlenden, Kosten. Alles Annahmen, solange niemand bezahlt hat." },
-    economics: { title: "Kosten pro Person", body: "Was eine Person kostet und was von einem Abo übrig bleibt." },
-    application: { title: "Bewerbung bei Y Combinator", body: "Ein Entwurf für dich, nicht zum Weitergeben." },
+    presentation: { title: "Die Präsentation", body: "Am Computer auch als Folien im Vollbild («Show as slides»), oder als PDF zum Weiterleiten." },
+    numbers: { title: "Die Zahlen", body: "Was von einem Abo übrig bleibt, was eine Person kostet, und 24 Monate zum Durchrechnen." },
   },
   feed: { title: "Kennzahlen für fremde Programme", body: "Technisch: ein Schlüssel, mit dem die Software einer Bank oder eines Fonds die Kennzahlen abruft. Für eine Person brauchst du ihn nicht." },
 };
@@ -140,13 +137,11 @@ const en: Words = {
   askHint: "For example an amount and what it is for, or the terms on which you would sell. Everybody with a link reads this.",
   save: "Save",
   saved: "Saved. It is in the presentation from now on.",
-  papersTitle: "Further documents",
-  papersLead: "Only you can open these. To pass one on: open it, tap «Share» at the top right, choose who may see it and copy the link.",
+  papersTitle: "Look at it yourself",
+  papersLead: "Both pages are on this website. Whoever has a link from you sees both.",
   papers: {
-    deck: { title: "Slides", body: "The same story as classic slides, to show on a screen." },
-    model: { title: "Financial model", body: "24 months to play through: price, number of people paying, costs. All assumptions until somebody has paid." },
-    economics: { title: "Cost per person", body: "What one person costs, and what is left of a subscription." },
-    application: { title: "Y Combinator application", body: "A draft for you, not to pass on." },
+    presentation: { title: "The presentation", body: "On a computer also as full-screen slides («Show as slides»), or as a PDF to pass on." },
+    numbers: { title: "The numbers", body: "What is left of a subscription, what one person costs, and 24 months to play through." },
   },
   feed: { title: "Figures for other people’s software", body: "Technical: a key with which a bank’s or a fund’s software reads the figures. You do not need it for a person." },
 };

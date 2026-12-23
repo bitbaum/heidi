@@ -14,6 +14,7 @@ import {
 import { Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
 import { Presentation } from "./presentation";
+import { ROOM } from "./reader";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -100,7 +101,7 @@ export default async function InvestorsPage({ params }: { params: Promise<{ loca
   const { investorTexts } = await import("@/lib/domain/owner/investor-texts");
   return (
     <Shell>
-      <Presentation interest="invest" {...await investorTexts()} />
+      <Presentation interest="invest" numbers={`/en/investors/${ROOM}/numbers`} {...await investorTexts()} />
       {room && (
         <p lang="en" className="m-0 border-t border-border-subtle py-8 text-base print:hidden">
           <a href={room} className="text-link underline underline-offset-4 hover:text-accent">

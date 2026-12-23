@@ -1592,6 +1592,24 @@ body:has([data-focus="open"]) #loki-feedback-host {
   margin: 10mm 14mm;
 }
 
+/* The presentation shown as slides (`investors/slides-button.tsx`): one part fills the screen. */
+[data-deck]:fullscreen {
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  padding-inline: 8vw;
+  background: var(--color-surface-page);
+}
+[data-deck]:fullscreen [data-slide] {
+  min-height: 100vh;
+  align-content: center;
+  scroll-margin: 0;
+  scroll-snap-align: start;
+  border: 0;
+}
+[data-deck]:fullscreen [data-screen-only] {
+  display: none;
+}
+
 /**
  * The language exchange's messenger (`exchange/messenger.tsx`).
  *
