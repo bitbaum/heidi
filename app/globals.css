@@ -1513,15 +1513,15 @@ body:has([data-focus="open"]) #loki-feedback-host {
 /*
  * A team poster (`join/[token]/poster`) and the one page for an
  * organisation's management (`organisations/brief`) print as the sheet
- * alone: the site's header, footer and the bar at the foot of the screen are
+ * alone, and so does the presentation (`investors`): the site's header, footer and the bar at the foot of the screen are
  * for the screen. The brief's own <header> is part of the sheet, so only the
  * site's — outside it — is hidden.
  */
 @media print {
-  body:has(:is([data-poster], [data-brief])) > *:not(:has(:is([data-poster], [data-brief]))),
-  body:has(:is([data-poster], [data-brief])) header:not([data-brief] header),
-  body:has(:is([data-poster], [data-brief])) footer,
-  body:has(:is([data-poster], [data-brief])) nav {
+  body:has(:is([data-poster], [data-brief], [data-deck])) > *:not(:has(:is([data-poster], [data-brief], [data-deck]))),
+  body:has(:is([data-poster], [data-brief], [data-deck])) header:not(:is([data-brief], [data-deck]) header),
+  body:has(:is([data-poster], [data-brief], [data-deck])) footer,
+  body:has(:is([data-poster], [data-brief], [data-deck])) nav {
     display: none !important;
   }
   /*
@@ -1553,6 +1553,39 @@ body:has([data-focus="open"]) #loki-feedback-host {
     font-size: 7.5pt;
     color: var(--color-fg-muted);
   }
+  /*
+   * The presentation: one landscape page per part, light whatever the screen
+   * is set to, so «Save as PDF» gives a file to forward. Type is set for the
+   * page here: the screen's sizes follow the window, and a sheet has none.
+   */
+  html:root:has([data-deck]) {
+    color-scheme: light;
+    --color-surface-page: var(--primitive-white);
+    --color-fg-primary: var(--primitive-black);
+    --color-fg-secondary: var(--primitive-grey-800);
+    --color-fg-muted: var(--primitive-grey-600);
+    --color-border-subtle: var(--primitive-grey-200);
+    --color-border-strong: var(--primitive-black);
+    --color-link: var(--primitive-black);
+    --color-action: var(--primitive-black);
+    --color-on-action: var(--primitive-white);
+  }
+  [data-deck] {
+    page: deck;
+    --text-title: 27pt;
+    --text-lead: 13pt;
+  }
+  [data-deck] [data-slide] {
+    break-after: page;
+    break-inside: avoid;
+  }
+  [data-deck] [data-slide]:last-child {
+    break-after: auto;
+  }
+}
+@page deck {
+  size: A4 landscape;
+  margin: 16mm 18mm;
 }
 @page brief {
   size: A4;

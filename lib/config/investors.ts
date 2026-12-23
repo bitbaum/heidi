@@ -29,6 +29,7 @@ import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
+import { SUBSCRIPTION_PRICE_DEFAULTS as PRICES } from "./payments.ts";
 import { SITE_HOST, SOURCE_URL } from "./site.ts";
 
 export type Metric = {
@@ -49,9 +50,9 @@ export type Metric = {
  *
  * Dated, a stale figure is merely old. Undated, it is false.
  */
-export const METRICS_READ_ON = "30 November 2026";
+export const METRICS_READ_ON = "23 December 2026";
 
-export const ADVERTISED_TEST_FILES = 270;
+export const ADVERTISED_TEST_FILES = 614;
 
 /** Counted from the packs the pages render, so these cannot drift from the product. */
 const SCENES = SITUATIONS.flatMap((pack) => pack.situations);
@@ -64,113 +65,195 @@ const REVIEWED = DISPLAY_SCENES.reduce((sum, scene) => sum + scene.review.review
 /** Where the source can be read without an account: the forge's public mirror. */
 const SOURCE = SOURCE_URL.replace("https://", "");
 
+const priceLine = (d: { month: string; year: string }) => `CHF ${d.month} a month or CHF ${d.year} a year`;
+
 export const METRICS: readonly Metric[] = [
   { label: "Live at", value: SITE_HOST, verify: "Open it." },
   { label: "Built since", value: "10 September 2026", verify: "git log" },
-  { label: "Merged pull requests", value: "387", verify: SOURCE },
-  { label: "Automated tests", value: `2462 across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },
+  { label: "Merged changes", value: "500", verify: SOURCE },
+  { label: "Automated tests", value: `Over 4,500 across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },
   { label: "Chat benchmark, live, 29 Nov 2026", value: "8 of 8 answered, median 0.7 s", verify: "/models" },
   { label: "Zurich lines passing the rule check, 29 Nov 2026", value: "5 of 5 with Heidi; 3 of 5 for the same models without it", verify: "/models" },
-  { label: "Model cost today", value: "CHF 0: free model tiers only", verify: "/models" },
+  { label: "Model cost today", value: "CHF 0: free models only", verify: "/models" },
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
   { label: "Lines in the situations", value: `${LINES}, of which ${CARE_LINES} in ${CARE.length} care scenes`, verify: "/situations" },
-  { label: "Lines read by a native speaker", value: `${REVIEWED} of ${LINES}; review tool live since 28 Nov 2026`, verify: "/situations/review" },
+  { label: "Lines read by a native speaker", value: `${REVIEWED} of ${LINES}`, verify: "/situations/review" },
   { label: "Practice questions", value: String(INVENTORY.questions), verify: "/practice" },
   { label: "Vocabulary entries", value: String(INVENTORY.vocabulary.words), verify: "/vocabulary" },
   { label: "Interface languages", value: "7", verify: "The language switcher." },
-  { label: "Paying users", value: "None yet: passes are built, prices not yet set", verify: "/pass" },
+  { label: "Paying users", value: "None yet: prices are set, sales are not switched on", verify: "/plans" },
 ];
 
 export type Section = {
   id: string;
+  /** The short name over the headline, and the section's title in the room on OrangeCat. */
   title: string;
+  /** What this page of the presentation says, in one sentence. */
+  headline: string;
   body: readonly string[];
+  /** Short facts set side by side under the text. */
+  points?: readonly { title: string; text: string }[];
+  /** Large figures. */
+  figures?: readonly { value: string; label: string }[];
   /** Pages on this site that demonstrate the claim rather than describe it. */
   links?: readonly { label: string; href: string }[];
 };
 
+/**
+ * One page of the presentation each (`app/[locale]/investors/presentation.tsx`),
+ * in the order it is told. Short on purpose: somebody reads it on a phone,
+ * from a link in a message.
+ */
 export const SECTIONS: readonly Section[] = [
   {
     id: "problem",
-    title: "The trap",
+    title: "The problem",
+    headline: "The Swiss switch to Standard German or English the moment they notice you struggling.",
     body: [
-      "An adult moves to Zurich with good German and cannot follow a lunch table. The mechanism that would fix that is exposure — and the environment withdraws exposure precisely when it detects they need it. The Swiss switch to Hochdeutsch or English the moment they notice you struggling.",
-      "So the learner is denied the input because they are a learner. That sentence is the entire reason a product is justified here rather than a recommendation to watch local television.",
-      "The second consequence is commercially the interesting one: the learner cannot audit what they are sold. They are buying Zurich German because they do not know Zurich German. Hand them Bernese forms or Standard German and they will never find out. Language models do exactly that, which is why the deterministic check in this product exists at all.",
+      "An adult moves to Zurich with good German and cannot follow a lunch table. What would fix that is hearing the language, and the people around them take it away exactly when they see it is needed.",
+      "The learner also cannot check what they are sold. Hand them Bernese forms or Standard German as Zurich German and they will never find out. Language models do exactly that, which is why Heidi checks every line it shows.",
     ],
   },
   {
-    id: "built",
-    title: "What exists today",
-    body: [
-      "A chat that does the job people arrive with: paste the message you got, or a screenshot of it, and Heidi explains it; say what you want to answer and Heidi writes it in Zurich German. One tap switches between \"translate this\" and \"talk to me about it\". Every Zurich line passes a fixed rule check before anybody sees it; Standard German words and forms from other dialects are caught, repaired where the rule is unambiguous, and marked where they are not.",
-      `Situations, the unit the product teaches in: ${SCENES.length} of them with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift. Each is a guided run: follow the conversation, take your turn by tapping words into place, say it aloud. Practice in twenty-one kinds of question, asked in both directions (Zurich German to meaning and meaning to Zurich German), with near-miss wrong answers built from the pack's own rules and spaced review in a different form each time.`,
-      "Native-speaker review, built for organisations: anyone who speaks Zurich German can check a scene line by line in about ten minutes, without an account. Disagreements between readers are kept apart as variants and corrections, and invitation codes tell one care home's staff from a link passed among friends.",
-      "Accounts with progress across devices, certificates per situation that anyone can check, team groups, passes payable by card, TWINT or Bitcoin, and organisation passes issued as codes. Seven interface languages.",
+    id: "product",
+    title: "The product, live today",
+    headline: "Paste the message you got. Understand it. Answer it.",
+    body: [],
+    points: [
+      { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in Zurich German." },
+      { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
+      { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
+      { title: "For teams", text: "Places, teams and join links for an organisation, with a check that shows what somebody can follow at work." },
     ],
     links: [
-      { label: "The chat", href: "/de/chat" },
-      { label: "Situations", href: "/de/situations" },
-      { label: "Native-speaker review", href: "/de/situations/review" },
-      { label: "Which model answers, measured", href: "/de/models" },
-      { label: "Source", href: SOURCE_URL },
+      { label: "Try the chat", href: "/en/chat" },
+      { label: "Situations", href: "/en/situations" },
+      { label: "For organisations", href: "/en/organisations" },
     ],
   },
   {
-    id: "engine",
-    title: "The part that is not about Swiss German",
+    id: "check",
+    title: "What makes it different",
+    headline: "Same models. With Heidi’s rules, every Zurich line passed.",
     body: [
-      "The language being taught is DATA, not code. A variety pack carries the forms, the correspondences, the grammar topics, the vocabulary and the rules the checker enforces; the engine names no language anywhere, and the model's instructions are generated from the pack.",
-      "There is a second pack in the repository — Ukrainian — and it exists to keep that abstraction honest: a contract with one implementation is a guess. It has already forced two fields that Swiss German alone would never have revealed.",
-      "The next markets are the same shape: other Swiss dialects first (Bern and Basel), then every place where the language people speak is not the one schools teach.",
+      "Every line of Zurich German passes a fixed rule check before anybody sees it. Standard German and forms from other dialects are caught, repaired where the rule is clear, and marked where it is not.",
+      "A small sample, said plainly: five lines on the live site on 29 November 2026, the same free models with and without Heidi. All 8 messages of that run were answered, in 0.7 seconds at the median.",
     ],
-    links: [{ label: "How the method works", href: "/de/method" }],
+    figures: [
+      { value: "5 of 5", label: "lines without a finding, with Heidi" },
+      { value: "3 of 5", label: "the same models without Heidi" },
+    ],
+    links: [{ label: "Every line and every verdict", href: "/en/models" }],
   },
   {
     id: "market",
     title: "Who needs this",
+    headline: "Work runs in Swiss German. Courses teach the language that is written.",
     body: [
-      "Switzerland has over nine million permanent residents, and a little more than a quarter of them are foreign nationals (Federal Statistical Office, population stock and development). Over 40% of residents aged 15 and over have a migration background (FSO, integration).",
-      "Swiss German is the language of work: in 2024, 61% of the employed population usually spoke Swiss German at work, against 36% Standard German. Yet among people learning a language for work, 32% learn German and 6% Swiss German (FSO, languages). Courses teach the language that is written; the job runs in the one that is spoken.",
-      "Two kinds of customer for one product. Individuals: a free daily allowance and a pass for more. Organisations: care homes, hospitals, relocation firms and employers of international staff, who pay for seats and for situation packs of their own workplace. An employer cannot judge a language level, but it can judge whether someone follows a handover — and the situation is the unit Heidi teaches in.",
+      "Switzerland has over nine million permanent residents, a little more than a quarter of them foreign nationals. Over 40% of residents aged 15 and over have a migration background.",
+    ],
+    figures: [
+      { value: "61%", label: "of employed people usually speak Swiss German at work (2024)" },
+      { value: "36%", label: "usually speak Standard German at work" },
+      { value: "32%", label: "of people learning a language for work learn German" },
+      { value: "6%", label: "learn Swiss German" },
     ],
     links: [
-      { label: "FSO: population stock and development", href: "https://statistik.admin.ch/de/themen/bevoelkerung/bevoelkerungsstand-entwicklung" },
-      { label: "FSO: languages", href: "https://statistik.admin.ch/de/themen/bevoelkerung/sprachen" },
-      { label: "FSO: integration", href: "https://statistik.admin.ch/de/themen/bevoelkerung/integration" },
-      { label: "For organisations", href: "/de/organisations" },
+      { label: "Federal Statistical Office: languages", href: "https://statistik.admin.ch/de/themen/bevoelkerung/sprachen" },
+      { label: "Population", href: "https://statistik.admin.ch/de/themen/bevoelkerung/bevoelkerungsstand-entwicklung" },
+      { label: "Integration", href: "https://statistik.admin.ch/de/themen/bevoelkerung/integration" },
+    ],
+  },
+  {
+    id: "business",
+    title: "How it earns",
+    headline: "Free to start. Plus and Max for more. Places for organisations.",
+    body: [
+      "Models are paid for only out of what a subscriber paid: at most 12% of each payment, so 88% stays before payment fees, hosting and tax. People who do not pay get free models. The owner can allow a loss up to a set amount; today that amount is zero.",
+    ],
+    points: [
+      { title: "Plus", text: `${priceLine(PRICES.plus)}.` },
+      { title: "Max", text: `${priceLine(PRICES.max)}: about three times the allowance of Plus.` },
+      { title: "Organisations", text: "Care homes, hospitals, relocation firms and employers of international staff: places for their people, and situations written for their own workplace. The price is agreed with the first ones." },
+    ],
+    links: [{ label: "The plans, side by side", href: "/en/plans" }],
+  },
+  {
+    id: "engine",
+    title: "Beyond Zurich",
+    headline: "The language is data, not code.",
+    body: [
+      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. They open once people who speak them have checked the lines.",
+      "Next come the other Swiss dialects, then every place where the language people speak is not the one schools teach.",
+    ],
+    links: [
+      { label: "Languages, today and planned", href: "/en/languages" },
+      { label: "How the method works", href: "/en/method" },
+    ],
+  },
+  {
+    id: "built",
+    title: "What exists",
+    headline: "Counted from the product itself.",
+    body: [],
+    figures: [
+      { value: String(SCENES.length), label: "situations" },
+      { value: LINES.toLocaleString("en-US"), label: "lines in them" },
+      { value: INVENTORY.questions.toLocaleString("en-US"), label: "practice questions" },
+      { value: String(INVENTORY.vocabulary.words), label: "vocabulary entries" },
+      { value: "7", label: "interface languages" },
+      { value: "500", label: "merged changes since 10 September 2026" },
+      { value: "4,500+", label: "automated tests" },
+      { value: "CHF 0", label: "spent on models" },
+    ],
+    links: [
+      { label: "The source", href: SOURCE_URL },
+      { label: "What changed, and when", href: "/en/changelog" },
     ],
   },
   {
     id: "stage",
     title: "Where it stands, plainly",
-    body: [
-      "Pre-launch. The product is live and complete enough to use every day; it has not yet been put in front of users at scale, so there are no usage or retention figures worth printing yet. The numbers page that will show weekly active accounts, retention and passes sold is built.",
-      "The chat runs on free model tiers, at zero model cost. On the live benchmark of 29 November 2026 it answered 8 of 8 messages, median 0.7 seconds; capacity on free tiers is the limit, and a paid fallback is built and switched off until there is revenue or funding.",
-      `${REVIEWED === 0 ? "None" : `${REVIEWED}`} of the ${LINES} lines has yet been read by a native speaker. The review tool to fix that went live on 28 November 2026, and the pages say so openly.`,
-      "The next six weeks: a soft launch to 30–50 people reached personally, prices switched on, native review of the care scenes, and one care-home pilot.",
+    headline: "Before launch: complete enough to use every day, no paying users yet.",
+    body: [],
+    points: [
+      { title: "Users", text: "Not yet put in front of people at scale, so there are no usage or retention figures worth printing. The page that will show them is built." },
+      { title: "Native speakers", text: `${REVIEWED} of ${LINES} lines have been read by somebody who grew up with the dialect. The checking page is live, and the site says so openly.` },
+      { title: "Sales", text: "Prices are set and the checkout is built. Selling is not switched on." },
+      { title: "Next", text: "Native review of the care scenes, a launch to people reached personally, sales switched on, and a first pilot with a care home." },
     ],
-    links: [{ label: "What changed, including what was broken", href: "/de/changelog" }],
-  },
-  {
-    id: "speech",
-    title: "Speech and the technology position",
-    body: [
-      "Dictation is live: a learner says what they want to say and Heidi writes it down. After saying a line aloud in a situation, one tap shows what a recogniser understood — in Standard German, because no recogniser writes Zurich German, and the page says so. A register of fifty-six Swiss programmes, films and podcasts says for each one whether it is actually dialect.",
-      "Swiss German speech data is scarce, and most of it is licensed for research only. Heidi keeps a public, cited map of which corpora and models can be used commercially — the knowledge a competitor would have to rebuild before shipping anything with a voice.",
-    ],
-    links: [{ label: "What the field can do, with citations", href: "/de/technology" }],
-  },
-  {
-    id: "verify",
-    title: "How to check all of this",
-    body: [
-      "Open the site and paste a real Swiss German message into it. Read the source. Run the test suite. Every number on this page has a command or a URL beside it.",
-      "If something here turns out to be overstated, that is a defect and we would like to hear about it — the project keeps a written register of claims it must not make, for exactly this reason.",
-    ],
-    links: [
-      { label: "Source", href: SOURCE_URL },
-      { label: "How it is built, and how to check it", href: "/de/paper" },
-    ],
+    links: [{ label: "Roadmap", href: "/en/roadmap" }],
   },
 ];
+
+/** What a link was made for (`domain/owner/investor-links.ts`): it decides how the presentation ends. */
+export type Interest = "invest" | "buy" | "both";
+
+/**
+ * The last page, by what the reader is here for. No price, no valuation and no
+ * terms: this file is public, and those belong in a conversation.
+ */
+export const OFFERS: Record<"invest" | "buy", { title: string; text: string; points: readonly string[] }> = {
+  invest: {
+    title: "Investing",
+    text: "What money would speed up, in this order:",
+    points: [
+      "Native speakers checking every line, starting with the care scenes",
+      "The first organisations: pilots, and situations written for their workplace",
+      "The four written courses opened, then the next dialects",
+    ],
+  },
+  buy: {
+    title: "Taking it over",
+    text: "What a buyer would run from the first day:",
+    points: [
+      "The live product with its address, its accounts and its admin area",
+      "The courses: situations, exercises, vocabulary and the dialect rules",
+      "The engine, ready for further languages. The code is open source (MIT), so its value is in the content, the name and running it",
+      "The full history: every change, its tests and its documentation",
+    ],
+  },
+};
+
+/** Which offers a reader sees. */
+export const offersFor = (interest: Interest) => (interest === "both" ? [OFFERS.invest, OFFERS.buy] : [OFFERS[interest]]);

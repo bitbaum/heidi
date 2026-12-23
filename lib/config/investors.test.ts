@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ADVERTISED_TEST_FILES, METRICS, METRICS_READ_ON, SECTIONS } from "./investors.ts";
+import { ADVERTISED_TEST_FILES, METRICS, METRICS_READ_ON, OFFERS, offersFor, SECTIONS } from "./investors.ts";
 import { FORBIDDEN_CLAIMS } from "./sectors.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { PACK_ITEMS } from "../domain/practice/published.ts";
@@ -74,9 +74,15 @@ describe("the data room", () => {
     const said = words[KINDS.length];
     assert.ok(said, `the registry has ${KINDS.length} kinds; teach this test the word and fix the sentence`);
     assert.ok(
-      JSON.stringify(SECTIONS).includes(`${said} kinds of question`),
+      JSON.stringify(SECTIONS).toLowerCase().includes(`${said} kinds of question`),
       `the investor page should say "${said} kinds of question"`,
     );
+  });
+
+  test("the last page names no price, no valuation and no terms: the file is public", () => {
+    assert.doesNotMatch(JSON.stringify(OFFERS), /CHF|valuation|\d+ ?%/i);
+    assert.deepEqual(offersFor("buy"), [OFFERS.buy]);
+    assert.deepEqual(offersFor("both"), [OFFERS.invest, OFFERS.buy]);
   });
 
   test("the numbers say when they were counted", () => {
@@ -107,7 +113,8 @@ describe("the data room", () => {
      */
     const prose = [
       ...METRICS.map((m) => `${m.label} ${m.value} ${m.verify}`),
-      ...SECTIONS.flatMap((s) => [s.title, ...s.body]),
+      JSON.stringify(SECTIONS),
+      JSON.stringify(OFFERS),
     ]
       .join(" ")
       .toLowerCase();

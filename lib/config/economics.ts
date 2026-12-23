@@ -24,6 +24,8 @@
  * and the person who notices is the one you were pitching.
  */
 
+import { SUBSCRIPTION_PRICE_DEFAULTS } from "./payments.ts";
+
 /** How much weight a number can bear. */
 export type Basis = "measured" | "comparable" | "assumed";
 
@@ -88,20 +90,20 @@ export const INPUTS: readonly Assumption[] = [
   {
     id: "price",
     label: "Price",
-    value: 12,
+    value: Number(SUBSCRIPTION_PRICE_DEFAULTS.plus.month),
     unit: "CHF / month",
     kind: "assumed",
     basis:
-      "Chosen, not tested. Nobody has been asked to pay anything and there is no pricing page. Swiss consumer subscriptions carry more than EU equivalents; this sits deliberately below what a single hour of tutoring costs here.",
+      "Plus, decided on 6 December 2026 and shown on /plans. Decided, not tested: sales are not switched on, so nobody has been asked to pay it.",
   },
   {
     id: "gross-margin",
     label: "Gross margin (assumed)",
-    value: 85,
+    value: 82,
     unit: "%",
     kind: "assumed",
     basis:
-      "Assumed, not measured: nobody has paid, so there is no revenue to take a margin of. What IS measured is one cost: HEIDI.md §9 records a model call at roughly five hundredths of a rappen, and hosting is a shared box, not per-tenant. 85% is chosen deliberately below what that single measurement implies, to leave room for the paid models a scaled product would need.",
+      "Models may use at most 12% of a payment (the owner’s rule, held by the code), which leaves 88%. A card fee of roughly CHF 0.56 on CHF 9 takes about six points more; that fee is the provider’s list price, not yet a bill of ours. Hosting is a shared server and not counted per person.",
   },
   {
     id: "monthly-churn",
@@ -191,9 +193,9 @@ export function sensitivity(): Array<{ churnPct: number } & Economics> {
  * arithmetic, and every one of these would move the answer.
  */
 export const NOT_MODELLED: readonly string[] = [
-  "Free-to-paid conversion: there is no paid tier, so no funnel and no rate.",
+  "Free-to-paid conversion: sales are not switched on, so there is no rate.",
   "Acquisition channel: nothing has been spent, so CAC is a ceiling here and not an estimate.",
-  "Expansion revenue: no second product, no seats, no upsell.",
+  "Max, yearly plans and the one-time pass: the model prices one Plus month.",
   "Group and institutional pricing, which is the likeliest real route and is unpriced.",
   "The cost of the recorded-speaker corpus §7 argues for, which is a capital cost and not a per-user one.",
 ];

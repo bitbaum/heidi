@@ -2272,6 +2272,33 @@ export const metricShares = pgTable(
 );
 
 /**
+ * LINKS TO THE PRESENTATION (`/investors/<token>`), one per person it was sent
+ * to, made on `/manage/investors`. The token is stored as it is, unlike a
+ * metrics key's hash: what it opens holds nothing that would hurt if read by a
+ * stranger (`lib/config/investors.ts`), and the owner must be able to copy a
+ * link again after losing it. `opens` counts readers, not link previews and
+ * not the owner (`lib/domain/owner/investor-links.ts`).
+ */
+export const investorLinks = pgTable(
+  "investor_links",
+  {
+    id: text("id").primaryKey(),
+    /** Whoever it was made for, as the owner wrote it; the presentation greets them with it. */
+    label: text("label").notNull(),
+    /** `Interest` in `lib/config/investors.ts`: how the presentation ends. */
+    interest: text("interest").notNull().default("invest"),
+    token: text("token").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }),
+    opens: integer("opens").notNull().default(0),
+  },
+  (t) => [uniqueIndex("investor_links_token_idx").on(t.token)],
+);
+
+/**
  * THE OWNER'S DEADLINES (`/manage/money/deadlines`, `lib/kits/deadlines`):
  * what is due, when, to whom, and what happens if it is missed, entered once.
  * `every_months` null is once, on `first_due`; otherwise it repeats from

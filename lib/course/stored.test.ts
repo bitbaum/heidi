@@ -432,6 +432,8 @@ describe("every stored record type names its course", () => {
     // What the company spends and holds (`domain/owner/costs.ts`): the company's books, not a course.
     "cost_entries",
     "metric_shares",
+    // Links to the presentation (`domain/owner/investor-links.ts`): the company, not a course.
+    "investor_links",
     // The executive portal (`lib/kits/deadlines`, `@bitbaum/adminkit/metrics, plan.ts`): the company's deadlines, its log and its plan.
     "portal_deadlines",
     "portal_sent",

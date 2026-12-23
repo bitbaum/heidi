@@ -1,6 +1,6 @@
 /**
  * Where the pitch lives, so it is found in one place: the back office's
- * Overview lists these for the people who run Heidi, and the investor room on
+ * Investors page lists these for the people who run Heidi, and the investor room on
  * OrangeCat takes the deck from here (`investor-room.ts`).
  *
  * WHY HERE AND NOT ON /investors. The deck, the application draft and the

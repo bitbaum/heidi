@@ -77,6 +77,7 @@ export const ERASED = {
   activity_days: "deleted: which days they used Heidi and where (the active-people counts lose them)",
   cost_entries: "kept: the company's costs and cash stay in its books, no longer attributed to whoever entered them",
   metric_shares: "kept: the keys outside readers hold keep working until revoked, no longer attributed to whoever made them",
+  investor_links: "kept: a link already sent to an investor keeps working until revoked, no longer attributed to whoever made it",
   portal_deadlines: "kept: the company's deadlines stay, no longer attributed to whoever entered them",
   portal_sent: "kept: what the company sent and when stays in its log, no longer attributed to whoever recorded it",
   plan_lines: "kept: the company's plan stays, no longer attributed to whoever entered it",

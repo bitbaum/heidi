@@ -41,7 +41,10 @@ export function investorRoomContent() {
 
   return {
     headline: ROOM_HEADLINE,
-    sections: SECTIONS.map((s) => ({ title: s.title, body: s.body.join("\n\n") })),
+    sections: SECTIONS.map((s) => ({
+      title: s.title,
+      body: [s.headline, ...s.body, ...(s.figures ?? []).map((f) => `${f.value} ${f.label}`), ...(s.points ?? []).map((p) => `${p.title}: ${p.text}`)].join("\n\n"),
+    })),
     metrics: METRICS.map((m) => ({ label: m.label, value: m.value, verify: m.verify })),
     metrics_as_of: isoDate(METRICS_READ_ON),
     // The deck only once its page is shared (`pitch.ts`): a private link is a broken one for an investor.
