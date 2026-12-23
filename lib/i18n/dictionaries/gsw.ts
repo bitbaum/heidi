@@ -36,7 +36,7 @@ const teaser = {
   daily: "Das isch de Gratis-Teil für hüt gsi. Morn isch er wider da, und mit Plus häsch meh.",
   plus: "Plus aaluege",
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
-  crowded: "D Gratis-Antworte sind grad ali vergää. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
+  crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedPractice: "Wiiter üebe",
   crowdedKey: "Eigene KI-Schlüssel bruuche",
 };
