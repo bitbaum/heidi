@@ -43,6 +43,7 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const { productWords } = await import("@/lib/i18n/dictionaries/portal-product");
         const pf = productWords(locale).funnel;
         const links = [
+          { href: "manage/money/policy", title: sfw.policy, body: sfw.policyBody },
           { href: "manage/money/safety", title: sfw.link, body: sfw.linkBody },
           { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
           { href: "manage/money/funnel", title: pf.link, body: pf.linkBody },

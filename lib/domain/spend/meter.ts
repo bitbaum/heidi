@@ -41,12 +41,15 @@ export type Reservation =
  *   global  the owner's cap across every account (`pools.ts`,
  *           `HEIDI_SPEND_GLOBAL_CAP_CHF`)
  *
- * Each pool is locked in a fixed order (person, organisation, global) inside
+ *   loss    the owner's loss budget (`policy.ts`): every free account's billed
+ *           calls together, and nobody else's
+ *
+ * Each pool is locked in a fixed order (person, organisation, loss, global) inside
  * the same transaction and its sum read after the lock, so two requests from
  * different people cannot both take the last room of a shared pool.
  */
-export type PoolKind = "person" | "org" | "global";
-export type Pool = { kind: "org"; orgId: string; cap: number } | { kind: "global"; cap: number };
+export type PoolKind = "person" | "org" | "loss" | "global";
+export type Pool = { kind: "org"; orgId: string; cap: number } | { kind: "loss"; cap: number } | { kind: "global"; cap: number };
 
 export type SpendState = { spent: number; resetsAt: Date | null };
 
@@ -68,7 +71,7 @@ export function spendMeterOn(database: typeof db) {
   /** A shared pool's last thirty days, Heidi's francs only. */
   async function poolWindow(reader: Tx | typeof database, pool: Pool, now: Date): Promise<SpendState> {
     const since = new Date(now.getTime() - SPEND_WINDOW_MS);
-    const whose: SQL | undefined = pool.kind === "org" ? eq(spendLedger.orgId, pool.orgId) : undefined;
+    const whose: SQL | undefined = pool.kind === "org" ? eq(spendLedger.orgId, pool.orgId) : pool.kind === "loss" ? eq(spendLedger.tier, "free") : undefined;
     const [row] = await reader
       .select({ spent: sql<string | number>`coalesce(sum(${spendLedger.micro}), 0)`, oldest: sql<Date | string | null>`min(${spendLedger.createdAt})` })
       .from(spendLedger)
@@ -76,8 +79,8 @@ export function spendMeterOn(database: typeof db) {
     return { spent: Number(row?.spent ?? 0), resetsAt: row?.oldest ? new Date(new Date(row.oldest).getTime() + SPEND_WINDOW_MS) : null };
   }
 
-  const poolLock = (pool: Pool) => (pool.kind === "org" ? `spend:pool:org:${pool.orgId}` : "spend:pool:global");
-  const ORDER: Record<Pool["kind"], number> = { org: 0, global: 1 };
+  const poolLock = (pool: Pool) => (pool.kind === "org" ? `spend:pool:org:${pool.orgId}` : `spend:pool:${pool.kind}`);
+  const ORDER: Record<Pool["kind"], number> = { org: 0, loss: 1, global: 2 };
 
   return {
     /** What this person's last thirty days come to, holds included. */

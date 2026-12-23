@@ -30,7 +30,8 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { aiCostReport, allowanceSetting, francs, monthRange, shiftMonth, AI_FEATURES } = await import("@/lib/domain/admin/ai-costs");
-        const { spendCapMicro } = await import("@/lib/config/spend");
+        const { moneyPolicy, planCeilingMicro } = await import("@/lib/domain/spend/policy");
+        const policy = await moneyPolicy();
         const { aiCostWords } = await import("@/lib/i18n/dictionaries/portal-ai");
         const w = aiCostWords(locale);
         const tag = LOCALE_TAGS[locale];
@@ -321,8 +322,8 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
               </dl>
 
               <ul className="m-0 mt-8 grid list-none gap-1 p-0 text-sm text-fg-secondary">
-                <li>{w.francCap(w.tiers.plus, chf(spendCapMicro("plus")))}</li>
-                <li>{w.francCap(w.tiers.max, chf(spendCapMicro("max")))}</li>
+                <li>{w.francCap(w.tiers.plus, chf(planCeilingMicro("plus", policy)))}</li>
+                <li>{w.francCap(w.tiers.max, chf(planCeilingMicro("max", policy)))}</li>
                 <li>
                   {w.ceilingSetting}: {ceiling.micro === null ? w.noCeiling : `${chf(ceiling.micro)} · ${w.basisIs[ceiling.basis]}`}
                 </li>
