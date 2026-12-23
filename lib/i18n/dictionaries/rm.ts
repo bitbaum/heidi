@@ -29,6 +29,9 @@ const teaser = {
   daily: "Quai era la part gratuita dad oz. Damaun è ella puspè qua, e cun Plus has ti dapli.",
   plus: "Guardar Plus",
   paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  crowded: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova pli tard anc ina giada. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  crowdedPractice: "Cuntinuar cun exercitar",
+  crowdedKey: "Duvrar tia atgna clav IA",
 };
 
 export const rm: Dictionary = {
@@ -76,6 +79,7 @@ export const rm: Dictionary = {
     settings: "Configuraziuns",
     privacy: "Protecziun da datas",
     impressum: "Infurmaziuns legalas",
+    help: "Agid",
     investors: "Investiders",
     pass: "Pajar Heidi",
     models: "Models",
@@ -1644,6 +1648,8 @@ export const rm: Dictionary = {
     freeNoLimit: "Nagina limita da dumondas per di",
     freeLessons: "Tut las situaziuns, exercizis e la controlla dal dialect",
     freeVoice: "Las frasas dal curs legidas d'ina vusch sintetica, uschiglio da tes navigatur; ina vusch dal server en tudestg da standard vegn cun Plus e Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Las frasas dal curs legidas d'ina vusch sintetica, uschiglio da tes navigatur",
     freeCtaOut: "Creescha tes conto gratuit",
     freeCtaIn: "Cumenzar",
     passName: "Heidi Pass",
@@ -1717,10 +1723,9 @@ export const rm: Dictionary = {
       title: "Gratuit, Plus e Max en cumparegliaziun",
       lead: "Lingia per lingia, tge che mintga plan ha oz.",
       feature: "Funcziun",
-      note: "Las cifras valan per persuna. «Prest» vul dir: i vegn construì e na fa anc betg part dal plan.",
+      note: "Las cifras valan per persuna.",
       yes: "Cumpiglià",
       no: "Betg cumpiglià",
-      soon: "Prest",
       perDay: "{n} per di",
       perBlock: "{n} per 30 dis",
       minutes: "{n} minutas per 30 dis",
@@ -1826,7 +1831,6 @@ export const rm: Dictionary = {
       model: "Ils megliers models d’IA",
       recordings: "Registraziuns da persunas che discurran {variety}",
       plusAll: "Tut quai che Plus porscha",
-      soon: "{line} (prest)",
       continue: "Vinavant cun Heidi Max",
       joinTitle: "Creescha tes conto per Heidi Max",
       paid: "Pajà. Heidi Max è activ fin ils {date} e vegn lura renovà automaticamain.",

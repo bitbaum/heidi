@@ -13,6 +13,9 @@ const teaser = {
   daily: "Questa era la parte gratuita di oggi. Domani torna, e con Plus ne hai di più.",
   plus: "Scopri Plus",
   paused: "Le risposte gratuite di Heidi fanno una pausa fino a domani. Esercizi, lezioni e giochi funzionano come sempre.",
+  crowded: "Al momento le risposte gratuite sono tutte occupate. Riprova più tardi. Esercizi, lezioni e giochi funzionano come sempre.",
+  crowdedPractice: "Continua a esercitarti",
+  crowdedKey: "Usa la tua chiave IA",
 };
 
 export const it: Dictionary = {
@@ -60,6 +63,7 @@ export const it: Dictionary = {
     settings: "Impostazioni",
     privacy: "Protezione dei dati",
     impressum: "Note legali",
+    help: "Aiuto",
     investors: "Investitori",
     pass: "Pagare Heidi",
     models: "Modelli",
@@ -1628,6 +1632,8 @@ export const it: Dictionary = {
     freeNoLimit: "Nessun limite giornaliero di domande",
     freeLessons: "Tutte le situazioni, esercizi e controllo del dialetto",
     freeVoice: "Le frasi del corso lette da una voce sintetica, altrimenti dal tuo browser; una voce del server in tedesco standard arriva con Plus e Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Le frasi del corso lette da una voce sintetica, altrimenti dal tuo browser",
     freeCtaOut: "Crea il tuo account gratuito",
     freeCtaIn: "Inizia",
     passName: "Heidi Pass",
@@ -1701,10 +1707,9 @@ export const it: Dictionary = {
       title: "Gratis, Plus e Max a confronto",
       lead: "Riga per riga, che cosa ha oggi ogni piano.",
       feature: "Funzione",
-      note: "I numeri valgono per persona. «Presto» significa: è in costruzione e non fa ancora parte del piano.",
+      note: "I numeri valgono per persona.",
       yes: "Incluso",
       no: "Non incluso",
-      soon: "Presto",
       perDay: "{n} al giorno",
       perBlock: "{n} ogni 30 giorni",
       minutes: "{n} minuti ogni 30 giorni",
@@ -1810,7 +1815,6 @@ export const it: Dictionary = {
       model: "I migliori modelli di IA",
       recordings: "Registrazioni di persone che parlano lo svizzero {variety}",
       plusAll: "Tutto ciò che c’è in Plus",
-      soon: "{line} (presto)",
       continue: "Continua con Heidi Max",
       joinTitle: "Crea il tuo account per Heidi Max",
       paid: "Pagato. Heidi Max è attivo fino al {date} e poi si rinnova automaticamente.",

@@ -13,6 +13,9 @@ const teaser = {
   daily: "C'était la part gratuite d'aujourd'hui. Elle revient demain, et avec Plus tu en as davantage.",
   plus: "Voir Plus",
   paused: "Les réponses gratuites de Heidi font une pause jusqu'à demain. Exercices, leçons et jeux marchent comme d'habitude.",
+  crowded: "Les réponses gratuites sont toutes prises en ce moment. Réessaie plus tard. Exercices, leçons et jeux marchent comme d'habitude.",
+  crowdedPractice: "Continuer à s'exercer",
+  crowdedKey: "Utiliser ta propre clé IA",
 };
 
 export const fr: Dictionary = {
@@ -60,6 +63,7 @@ export const fr: Dictionary = {
     settings: "Réglages",
     privacy: "Protection des données",
     impressum: "Mentions légales",
+    help: "Aide",
     investors: "Investisseurs",
     pass: "Payer Heidi",
     models: "Modèles",
@@ -1628,6 +1632,8 @@ export const fr: Dictionary = {
     freeNoLimit: "Pas de limite quotidienne de questions",
     freeLessons: "Toutes les situations, l'entraînement et la vérification du dialecte",
     freeVoice: "Les phrases du cours lues par une voix de synthèse, sinon par ton navigateur ; une voix du serveur en allemand standard vient avec Plus et Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Les phrases du cours lues par une voix de synthèse, sinon par ton navigateur",
     freeCtaOut: "Crée ton compte gratuit",
     freeCtaIn: "Commencer",
     passName: "Heidi Pass",
@@ -1701,10 +1707,9 @@ export const fr: Dictionary = {
       title: "Gratuit, Plus et Max comparés",
       lead: "Ligne par ligne, ce que chaque offre contient aujourd’hui.",
       feature: "Fonction",
-      note: "Les chiffres valent par personne. « Bientôt » signifie : c’est en construction et pas encore dans l’offre.",
+      note: "Les chiffres valent par personne.",
       yes: "Inclus",
       no: "Non inclus",
-      soon: "Bientôt",
       perDay: "{n} par jour",
       perBlock: "{n} par 30 jours",
       minutes: "{n} minutes par 30 jours",
@@ -1810,7 +1815,6 @@ export const fr: Dictionary = {
       model: "Les meilleurs modèles d’IA",
       recordings: "Des enregistrements de personnes qui parlent le {variety}",
       plusAll: "Tout ce qui est dans Plus",
-      soon: "{line} (bientôt)",
       continue: "Continuer avec Heidi Max",
       joinTitle: "Crée ton compte pour Heidi Max",
       paid: "Payé. Heidi Max est actif jusqu’au {date}, puis se renouvelle automatiquement.",

@@ -17,11 +17,12 @@ import type { ChatCapKind } from "./chat-cap-kind";
  *   guest   a free account, which keeps this conversation (`signUpToKeep`)
  *   limit   the plans: a pass gives more today
  *   paused  nothing to buy is pushed: the person did nothing wrong
+ *   crowded every free model is taken for now: practice, which needs none, and a key of one's own
  */
 export function ChatCap({ kind, t, locale }: { kind: ChatCapKind; t: Dictionary["chat"]; locale: Locale }) {
   const main = "inline-flex min-h-11 items-center rounded-control bg-action px-4 text-sm font-medium text-on-action no-underline";
   const quiet = "inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent";
-  const sentence = kind === "guest" ? t.guest.limit : kind === "limit" ? t.dailyLimit : t.caps.paused;
+  const sentence = kind === "guest" ? t.guest.limit : kind === "limit" ? t.dailyLimit : t.caps[kind];
   return (
     <div data-chat-cap={kind} role="status" className="mt-1 rounded-control border border-border-strong bg-surface-raised p-4">
       <p className="m-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{sentence}</p>
@@ -34,6 +35,15 @@ export function ChatCap({ kind, t, locale }: { kind: ChatCapKind; t: Dictionary[
               </Link>
               <Link href={signInToKeep(locale)} className={quiet}>
                 {t.guest.signIn}
+              </Link>
+            </>
+          ) : kind === "crowded" ? (
+            <>
+              <Link href={href(locale, "practice")} className={main}>
+                {t.caps.crowdedPractice}
+              </Link>
+              <Link href={`${href(locale, "settings")}#model`} className={quiet}>
+                {t.caps.crowdedKey}
               </Link>
             </>
           ) : (

@@ -73,7 +73,7 @@ const PATHS = [
   // that belongs to no branch. Both render a path the taught area does not.
   "/dialect/baseldytsch", "/dialect/buendnerdueuetsch",
   "/essays", "/essays/warum-die-schweiz-ihre-mundarten-behalten-hat",
-  "/grammar", "/impressum", "/investors", "/listen", "/method", "/organisations",
+  "/grammar", "/help", "/impressum", "/investors", "/listen", "/method", "/organisations",
   // The pass page: one card per pass, a price and a button per way of paying
   // (francs and Bitcoin both, where both are on), the code field below.
   "/pass",

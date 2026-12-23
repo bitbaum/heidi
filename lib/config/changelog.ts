@@ -41,6 +41,20 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-23",
+      tag: "feature",
+      title: "Eine Hilfeseite, Sätze prüfen mit einem Tipp, und Pläne ohne «bald»",
+      summary:
+        "Was die Pläne aufzählen, gibt es heute auch. Wer mit Zürichdeutsch aufgewachsen ist, kommt jetzt direkt zu den Sätzen, die jemand prüfen muss.",
+      items: [
+        "Neu: /help beantwortet die Fragen, die am häufigsten kommen, und nennt die Adresse für alle anderen. Der Link steht unten auf jeder Seite.",
+        "/contribute führte unter «Zeilen gegenlesen» zur Liste der Situationen, wo man nichts prüfen konnte. Jetzt führt es zur Prüfseite: ein Tipp pro Satz, ohne Konto.",
+        "/plans nannte bei Plus und Max Dinge, die es noch nicht gibt, mit «bald» dahinter. Sie stehen dort erst wieder, wenn es sie gibt.",
+        "Wer einen Link teilt, sieht im Vorschaubild den Titel in der Sprache der Seite. Bisher war er überall Englisch.",
+        "Sind die kostenlosen Modelle alle besetzt, sagt der Chat das und führt zu den Übungen, die ohne sie laufen. Die Beispielfragen im leeren Chat werden wiederverwendet, damit mehr für deine eigenen Fragen bleibt.",
+      ],
+    },
+    {
       date: "2026-12-17",
       tag: "feature",
       title: "Vier weitere Kurse geschrieben; ein klarerer erster Besuch",
@@ -1471,6 +1485,20 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-23",
+      tag: "feature",
+      title: "A help page, checking sentences with one tap, and plans without «soon»",
+      summary:
+        "What the plans list is there today. Anybody who grew up with Zurich German now lands directly on the sentences that need checking.",
+      items: [
+        "New: /help answers the questions that come up most, and gives the address for the rest. It is linked at the foot of every page.",
+        "On /contribute, «Read our lines» led to the list of situations, where nothing could be checked. It now leads to the checking page: one tap per sentence, no account.",
+        "/plans listed things under Plus and Max that do not exist yet, marked «coming». They return when they exist.",
+        "The preview picture of a shared link now carries its title in the language of the page. It used to be English everywhere.",
+        "When the free models are all taken, the chat says so and leads to the exercises, which run without them. The example questions in an empty chat are reused, which leaves more for your own questions.",
+      ],
+    },
     {
       date: "2026-12-17",
       tag: "feature",
