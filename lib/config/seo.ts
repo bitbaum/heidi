@@ -18,13 +18,10 @@ import { ASSISTANT_NAME, SITE_URL } from "./site.ts";
 /** The product name, from the one place it is written (`site.ts`). */
 const BRAND = ASSISTANT_NAME;
 
-/** Absolute, because a crawler reading a share card resolves nothing. */
-export const OG_IMAGE = {
-  url: `${SITE_URL}/opengraph-image`,
-  width: 1200,
-  height: 630,
-  type: "image/png",
-} as const;
+/** In the page's language. Absolute, because a crawler reading a share card resolves nothing. */
+export function ogImage(locale: Locale) {
+  return { url: `${SITE_URL}/${locale}/share-card`, width: 1200, height: 630, type: "image/png" };
+}
 
 export type PageMeta = {
   /** The page's own title, without the brand. Omitted: the site title. */
@@ -79,9 +76,9 @@ export function pageMetadata(rawLocale: string, path: string | null, meta: PageM
       title: shareTitle,
       description,
       ...(url ? { url } : {}),
-      images: [OG_IMAGE],
+      images: [ogImage(locale)],
     },
-    twitter: { card: "summary_large_image", title: shareTitle, description, images: [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title: shareTitle, description, images: [ogImage(locale).url] },
     ...(noindex ? { robots: { index: false, follow: false } } : {}),
   };
 }
