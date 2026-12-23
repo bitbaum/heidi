@@ -4,7 +4,9 @@ import { dbConfigured } from "../../db/index.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { readByok, type ByokConfig } from "../model/byok.ts";
 import { chainFor } from "../model/chain.ts";
+import { lossBudget } from "@bitbaum/adminkit/spend";
 import { capFor, type CapOf } from "./cap.ts";
+import { moneyPolicy, type PolicyOf } from "./policy.ts";
 import { costMicro, holdMicro, type Tokens } from "./price.ts";
 import { spendMeter, type SpendKind, type SpendMeter } from "./meter.ts";
 import { DEFAULT_OWN_CAP_USD, ownCapMicro, ownCostMicro, ownHoldMicro, ownKeyId } from "./own-key.ts";
@@ -24,7 +26,10 @@ import { actorOf, recordingUsage, type UsageStore } from "./usage.ts";
  *    Over it, the key is not used: the work runs as if no key had been
  *    brought, and `meter` says so.
  * 1. Somebody on Free: the work runs as it always did. Nothing is reserved,
- *    because nothing of theirs bills Heidi. A paying tier with no person or
+ *    because nothing of theirs bills Heidi. ONLY when the owner has set a loss
+ *    budget (`policy.ts`: 0 until then) does an account on Free walk the Plus
+ *    route, held against its own share of that budget and the whole of it;
+ *    without room it is Free as ever, and nothing is said. A paying tier with no person or
  *    no database to count on: a billed link is NOT asked (step 4).
  * 2. A paying person whose route has no billed link today (no pass model is
  *    named, the pass key is the shared free one): the same. Nothing can cost
@@ -106,6 +111,8 @@ export type MeteredDeps = {
   capOf?: CapOf;
   /** The shared pools the hold must also fit in (`pools.ts`): their organisation's cap, the global cap. */
   poolsOf?: PoolsOf;
+  /** The owner's money policy (`policy.ts`). */
+  policyOf?: PolicyOf;
   /** Where the use is written (`usage.ts`); the app's store by default. */
   usage?: UsageStore;
 };
@@ -134,24 +141,33 @@ async function meteredWork<T>(
   if (own?.ok) return ownKeyMetered(own.config, who, kind, work, deps);
   // A caller that knows only that a key was brought, not the key: it is the reader's bill, not Heidi's.
   if (who.ownKey && who.byok === undefined) return { result: await work(who.tier, undefined), meter: null };
-  if (who.tier === "free") return { result: await work(who.tier, undefined), meter: null };
+  const counted = Boolean(who.actorId) && (deps.database ?? dbConfigured());
+  // What the owner lets free accounts cost, if anything; a policy that cannot be read is no loss.
+  const policy = who.tier === "free" && counted ? await (deps.policyOf ?? moneyPolicy)().catch(() => null) : null;
+  const loss = policy ? { total: lossBudget(policy, deps.now), person: policy.perPersonMicro } : null;
+  if (who.tier === "free" && !loss?.total) return { result: await work(who.tier, undefined), meter: null };
+  /** The route walked if the hold fits: a free account on the loss budget gets Plus's. */
+  const route: Tier = who.tier === "free" ? "plus" : who.tier;
+  /** Only somebody who pays is told that their plan has no room; for Free the free route is the plan. */
+  const told = (note: MeterNote) => (who.tier === "free" ? null : note);
   const budget = BUDGETS[kind];
-  const hold = holdMicro(deps.chain ?? chainFor(who.tier, env), budget, env);
+  const hold = holdMicro(deps.chain ?? chainFor(route, env), budget, env);
   if (hold === 0) return { result: await work(who.tier), meter: null };
   // A billed call nobody can count is not made: without a person or a database there is no ledger to hold it on.
-  if (!who.actorId || !(deps.database ?? dbConfigured())) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
+  if (!who.actorId || !counted) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
 
   const meter = deps.meter ?? spendMeter;
-  const cap = await (deps.capOf ?? capFor)(who.actorId, who.tier, deps.now).catch(() => null);
-  const pools = await poolsForHold(who.actorId, deps);
+  const cap = loss ? loss.person : await (deps.capOf ?? capFor)(who.actorId, who.tier, deps.now).catch(() => null);
+  const shared = await poolsForHold(who.actorId, deps);
+  const pools = shared && loss ? [...shared, { kind: "loss" as const, cap: loss.total }] : shared;
   const reserved = cap === null || pools === null ? null : await meter.reserve(who.actorId, kind, hold, cap, deps.now, { tier: who.tier, pools }).catch(() => null);
-  if (!reserved) return { result: await work("free"), meter: { state: "unavailable", resetsAt: null } };
-  if (!reserved.ok) return { result: await work("free"), meter: { state: "spent", resetsAt: reserved.resetsAt.toISOString() } };
+  if (!reserved) return { result: await work("free"), meter: told({ state: "unavailable", resetsAt: null }) };
+  if (!reserved.ok) return { result: await work("free"), meter: told({ state: "spent", resetsAt: reserved.resetsAt.toISOString() }) };
 
   install();
   const open: Scope = { micro: 0, perCall: budget.tokens, env, models: [], price: heidiPrice };
   try {
-    return { result: await scope.run(open, () => work(who.tier)), meter: null };
+    return { result: await scope.run(open, () => work(route)), meter: null };
   } finally {
     // Whatever happened to the work, the calls that were made are paid for. A settle that fails leaves the full hold counting.
     await meter.settle(reserved.id, open.micro, deps.now, open.models).catch(() => undefined);

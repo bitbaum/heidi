@@ -47,6 +47,15 @@ Known gaps: the meter prices tokens at list price (an unpriced model at the dear
 
 Practice, lessons, games, the course's pre-rendered audio files (`public/audio/<course>/`, rendered once with an open voice by `scripts/media/build-audio.ts`, `lib/voice/audio-files.ts`), the device's voice and on-device speech measurement cost nothing and are never counted.
 
+## The money policy (the owner's screen)
+
+`/manage/money/policy` (admins; `AiMoney` from `@bitbaum/adminkit`) sets two things, stored as `AI_MONEY_POLICY` with the payment settings and read by `lib/domain/spend/policy.ts`:
+
+- **the share kept of every payment** (default 88 %). The rest is what models may cost for the person who paid; the CHF 1.80 and CHF 2.95 ceilings above move with it. It cannot go below the package's floor, so a paying person never costs more than they paid.
+- **the loss budget** (default 0): the most that free accounts may cost together in 30 days, the most for one of them, and the last day it runs. While it is 0, over, or unreadable, no free account reaches a billed model. With one, a free account walks the Plus route until its own share or the whole budget is used, then the free route again. Guests never draw on it. The ledger rows carry tier `free`, and the global cap still holds above it.
+
+The fleet's rule behind it is in `bitbaum/fleet` `AGENTS.md`, "Money".
+
 ## The teaser ceiling (no funding: cap total exposure)
 
 `HEIDI_TEASER_DAILY_CEILING_CHF` (default **1**; `off` or empty: none; `0`: every teaser paused) is the most guests and free accounts together may cost in one UTC day. Once reached, their AI features answer `429` with `x-heidi-limit: paused` and the screens say "Heidi's free answers are resting until tomorrow; practice, lessons and games work as usual". Paying people and own keys are never paused.

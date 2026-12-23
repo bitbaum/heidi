@@ -81,5 +81,6 @@ export function spendSafety(env: Env): SpendSafety {
  * really cost in the window (`owner/margin.ts`).
  */
 export function fundedBudget(people: readonly { tier: string | null; revenueMicro: number; costMicro: number }[], capOf: (tier: "plus" | "max", paidMicro: number) => number): Funded {
-  return fundedBudgetOf(people, capOf, (tier) => (tier === "max" ? "max" : "plus"));
+  // A free account's models run on the owner's loss budget (`spend/policy.ts`), which has its own ceiling.
+  return fundedBudgetOf(people.filter((p) => p.tier !== "free"), capOf, (tier) => (tier === "max" ? "max" : "plus"));
 }

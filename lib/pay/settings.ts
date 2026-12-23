@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { openSecret, sealSecret } from "@bitbaum/ai-kit/seal";
 import { priceNames, stripeKeyMode, SUBSCRIPTION_TIERS, type SubscriptionPlanId } from "../config/payments.ts";
+import { POLICY_SETTING } from "../domain/spend/policy.ts";
 import { sessionSecret } from "../auth/secret.ts";
 import { db, dbConfigured } from "../db/index.ts";
 import { paySettings } from "../db/schema.ts";
@@ -44,6 +45,8 @@ export const STRIPE_PRICE_SETTING = (plan: SubscriptionPlanId) => `STRIPE_PRICE_
 export const STRIPE_PORTAL_SETTING = "STRIPE_PORTAL_CONFIGURATION";
 export const STRIPE_WEBHOOK_ENDPOINT_SETTING = "STRIPE_WEBHOOK_ENDPOINT";
 const SETUP_SETTINGS: readonly string[] = [
+  // The owner's money policy, set on its own page (`/manage/money/policy`).
+  POLICY_SETTING,
   ...SUBSCRIPTION_TIERS.flatMap((tier) => (["month", "year"] as const).map((i) => STRIPE_PRICE_SETTING(`${tier}-${i}`))),
   STRIPE_PORTAL_SETTING,
   STRIPE_WEBHOOK_ENDPOINT_SETTING,

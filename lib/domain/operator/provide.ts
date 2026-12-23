@@ -161,18 +161,20 @@ export function heidiProviders(deps: {
   // the running settings and the margin window; calls nothing.
   const spending: Provider = async () => {
     if (!deps.admin) return [];
-    const [{ spendSafety, fundedBudget, spendAlarm }, { spendActions }, { payEnv }, { marginReport }, { capFromPaid }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+    const [{ spendSafety, fundedBudget, spendAlarm }, { spendActions }, { payEnv }, { marginReport }, { capFromPaid }, { moneyPolicy }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
       import("../admin/spend-safety.ts"),
       import("@bitbaum/adminkit/spend"),
       import("../../pay/settings.ts"),
       import("../owner/margin.ts"),
       import("../spend/cap.ts"),
+      import("../spend/policy.ts"),
       import("../admin/ai-costs.ts"),
       import("../../i18n/locales.ts"),
     ]);
     const env = await payEnv().catch(() => process.env);
+    const policy = await moneyPolicy();
     const margin = await marginReport(run).catch(() => null);
-    const alarm = spendAlarm(spendSafety(env), margin ? fundedBudget(margin.all, capFromPaid) : null);
+    const alarm = spendAlarm(spendSafety(env), margin ? fundedBudget(margin.all, (tier, paid) => capFromPaid(tier, paid, policy)) : null);
     const tag = LOCALE_TAGS[deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE];
     return spendActions(
       alarm,

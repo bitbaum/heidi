@@ -54,8 +54,10 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
         const { marginReport } = await import("@/lib/domain/owner/margin");
         const { capFromPaid } = await import("@/lib/domain/spend/cap");
         const { francs } = await import("@/lib/domain/admin/ai-costs");
+        const { moneyPolicy } = await import("@/lib/domain/spend/policy");
+        const policy = await moneyPolicy();
         const margin = await marginReport(run).catch(() => null);
-        const funded = margin ? fundedBudget(margin.all, capFromPaid) : null;
+        const funded = margin ? fundedBudget(margin.all, (tier, paid) => capFromPaid(tier, paid, policy)) : null;
 
         return (
           <div lang={tag} className="grid max-w-measure grid-cols-[minmax(0,1fr)] gap-12" data-spend-safety>
