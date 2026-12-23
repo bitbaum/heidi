@@ -383,12 +383,15 @@ function Result({ t, tested, given, need, onPass, next, runHref, onRead, onAgain
   }, []);
   return (
     <section data-lesson-result={ok ? "passed" : "failed"}>
-      {tested && (
-        <p className="mb-4 font-heading text-xl font-semibold text-fg-primary">
-          {ok
-            ? fill(t.passed, { score: String(right), total: String(of) })
-            : fill(runHref ? t.failed : t.failedRead, { score: String(right), total: String(of), pass: String(need) })}
-        </p>
+      {tested && ok && (
+        <p className="mb-4 font-heading text-xl font-semibold text-fg-primary">{fill(t.passed, { score: String(right), total: String(of) })}</p>
+      )}
+      {/* NOT YET, and the way back. It was the score as the headline («2 of 6. You need 5»): a verdict, where the next step belongs. */}
+      {tested && !ok && (
+        <div className="mb-6" data-lesson-not-yet>
+          <p className="mb-2 font-heading text-2xl font-semibold leading-tight text-fg-primary">{fill(t.notYet, { score: String(right), total: String(of) })}</p>
+          <p className="mb-0 text-base leading-relaxed text-fg-secondary">{fill(runHref ? t.notYetLine : t.notYetRead, { pass: String(need) })}</p>
+        </div>
       )}
       {/* Stacked and full width on a phone: two half-width buttons wrapped
           their labels onto two lines each at 360px. */}
@@ -404,7 +407,7 @@ function Result({ t, tested, given, need, onPass, next, runHref, onRead, onAgain
         ) : (
           <>
             {runHref ? (
-              <Link href={`${runHref}?lesson=1`} className={PRIMARY} data-lesson-run>
+              <Link href={`${runHref}?lesson=1`} className={`${PRIMARY} inline-flex items-center justify-center text-center`} data-lesson-run>
                 {t.practiceGo}
               </Link>
             ) : (
