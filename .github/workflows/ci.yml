@@ -2,17 +2,17 @@ name: CI
 on:
   workflow_dispatch: {}
 jobs:
-  profile:
+  compare:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      matrix:
-        course: [de-ch, fr-ch]
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with: { node-version-file: ".nvmrc", cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: node --no-warnings --experimental-strip-types --cpu-prof --cpu-prof-dir=prof scripts/audit/bank-kinds.ts ${{ matrix.course }}
-      - run: node scripts/audit/prof-top.mjs
+      - run: |
+          cp scripts/audit/bank-hash.ts /tmp/h.ts; cp scripts/audit/prof-top.mjs scripts/audit/bank-kinds.ts /tmp/
+          for c in 4bf0683645d44bc9ade7e10479a41bf18e57096b 8bfd63008b8be317b02a848ece163a0c94b022ea; do git checkout -q -f $c; cp /tmp/h.ts scripts/audit/bank-hash.ts; echo "REV $c"; for i in 1 2; do node --no-warnings --experimental-strip-types scripts/audit/bank-hash.ts; done; rm scripts/audit/bank-hash.ts; done
+          cp /tmp/bank-kinds.ts scripts/audit/; node --no-warnings --experimental-strip-types --cpu-prof --cpu-prof-dir=prof scripts/audit/bank-kinds.ts fr-ch >/dev/null; node /tmp/prof-top.mjs
