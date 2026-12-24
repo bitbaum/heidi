@@ -114,13 +114,18 @@ describe("its scenes, written for a learner from zero", () => {
     }
   });
 
-  test("no scene or domain id of this course clashes with another course's", () => {
-    // Other courses may share ids with each other (fr-ch and it-ch reuse the
-    // Zurich ids for the same moments); this course's ids are its own.
-    const mine = new Set(SCENES.map((s) => s.id));
+  test("an id this course shares with another brings its own words; every other id is its own", () => {
+    // A shared id is the same moment of the same sector (the care home's
+    // shift), so an organisation finds its sector in every course. What the
+    // shared dictionary says of it was written for Zurich, so it must not be read here.
+    for (const pack of DE_CH_SITUATIONS.filter((p) => p.words)) {
+      for (const locale of LOCALES) assert.ok(pack.words![locale]?.title.trim() && pack.words![locale]?.lead?.trim(), `${pack.id}: ${locale}`);
+      for (const s of pack.situations) for (const locale of LOCALES) assert.ok(s.words?.[locale]?.title.trim() && s.words[locale]?.scene?.trim(), `${s.id}: ${locale}`);
+    }
+    const mine = new Set(SCENES.filter((s) => !s.words).map((s) => s.id));
     const others = ALL_SITUATION_PACKS.filter((p) => !DE_CH_SITUATIONS.includes(p));
     assert.deepEqual(others.flatMap((p) => p.situations.map((s) => s.id)).filter((id) => mine.has(id)), []);
-    const myDomains = new Set(DE_CH_SITUATIONS.map((p) => p.id));
+    const myDomains = new Set(DE_CH_SITUATIONS.filter((p) => !p.words).map((p) => p.id));
     assert.deepEqual(others.map((p) => p.id).filter((id) => myDomains.has(id)), []);
   });
 
@@ -193,8 +198,8 @@ describe("its words", () => {
 describe("its guided paths", () => {
   const scenes = new Set(SCENES.map((s) => s.id));
 
-  test("the seven paths, each of this course, each lesson a scene with a goal and a role play in both languages", () => {
-    assert.deepEqual(guided.paths.map((p) => p.id), ["ankommen", "arbeit", "familie", "gesundheit", "amt-wohnen", "schreiben", "fide"]);
+  test("the eight paths, each of this course, each lesson a scene with a goal and a role play in both languages", () => {
+    assert.deepEqual(guided.paths.map((p) => p.id), ["ankommen", "arbeit", "familie", "gesundheit", "amt-wohnen", "schreiben", "fide", "pflege"]);
     for (const path of guided.paths) {
       assert.equal(path.course, "de-ch");
       assert.ok(path.lessons.length >= 2, path.id);
@@ -220,18 +225,19 @@ describe("its guided paths", () => {
     }
   });
 
-  test("writing is its own path, and fide preparation spans every domain", () => {
+  test("writing is its own path, and fide preparation spans every domain of daily life", () => {
     const writing = guided.paths.find((p) => p.id === "schreiben")!;
     for (const id of ["landlord-letter", "email-to-manager", "appointment-email", "insurer-letter"]) assert.ok(writing.lessons.includes(id), id);
     const fide = guided.paths.find((p) => p.id === "fide")!;
     const domainOf = new Map(SCENES.map((s) => [s.id, s.domain]));
-    assert.deepEqual(new Set(fide.lessons.map((id) => domainOf.get(id))), new Set(DE_CH_SITUATIONS.map((p) => p.id)));
+    assert.deepEqual(new Set(fide.lessons.map((id) => domainOf.get(id))), new Set(DE_CH_SITUATIONS.map((p) => p.id).filter((id) => id !== "care")), "a sector's scenes are no field of the test");
   });
 
   test("a learner's reason chooses the path, and something coming up chooses it for now", () => {
     assert.equal(recommendPath(guided.paths, "de-ch", ["work"])?.id, "arbeit");
     assert.equal(recommendPath(guided.paths, "de-ch", ["moving"])?.id, "ankommen");
     assert.equal(recommendPath(guided.paths, "de-ch", ["family"])?.id, "familie");
+    assert.equal(recommendPath(guided.paths, "de-ch", ["care"])?.id, "pflege");
     assert.equal(recommendPath(guided.paths, "de-ch", ["everyday"], [], "appointment")?.id, "gesundheit");
     assert.equal(recommendPath(guided.paths, "de-ch", ["moving"], [], "letter")?.id, "schreiben");
     assert.equal(recommendPath(guided.paths, "de-ch", ["everyday"], [], "school")?.id, "familie");

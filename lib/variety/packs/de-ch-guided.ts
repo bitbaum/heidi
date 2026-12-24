@@ -1,5 +1,6 @@
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
+import { CARE_CHECKPOINT, CARE_LESSONS, CARE_ROLE_PLAYS, carePath } from "./care-guided.ts";
 
 /**
  * The guided paths of the Swiss Standard German course (A09): what a learner
@@ -11,7 +12,7 @@ import type { Texts } from "../../i18n/hand-written.ts";
  * list, and a test holds every lesson to a scene the course has, a role play
  * and a goal in both explanation languages.
  *
- * WHY THESE SEVEN. The fide test's fields of action (housing, work, job
+ * WHY THESE EIGHT. The fide test's fields of action (housing, work, job
  * search, authorities, transport, shopping, post/bank/insurance, health,
  * children) grouped by what a newcomer arrives with:
  *
@@ -24,6 +25,7 @@ import type { Texts } from "../../i18n/hand-written.ts";
  *                     e-mail to a manager, the insurer's letter: the written half
  *                     of the fide test, which must be Swiss Standard German
  *   fide              one scene from each field, A1 to B1, the test's order
+ *   pflege            a shift in a care home (`care-guided.ts`, shared by the courses)
  *
  * The first path a learner's reasons match is recommended (`recommendPath`),
  * so the broad ones come first and the specialised ones (writing, fide) are
@@ -119,6 +121,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
       "job-interview",
     ],
   },
+  carePath("de-ch"),
 ];
 
 type Lesson = { focus: LessonFocus; after?: string; why?: Texts } & Texts;
@@ -226,6 +229,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     after: "registration-office",
     why: { de: "Am Schalter füllst du ein Formular aus; jetzt schreibst du selbst eine Antwort.", en: "At the counter you fill in a form; now you write a reply yourself.", ru: "У окошка ты заполняешь анкету; теперь пишешь ответ без посторонней помощи.", fr: "Au guichet, tu remplis un formulaire ; maintenant, tu écris toi-même une réponse.", it: "Allo sportello compili un modulo; adesso scrivi tu una risposta.", rm: "Al spurtegl empleneschas ti in formular; uss scrivas ti ina resposta." },
   },
+  ...CARE_LESSONS,
 };
 
 /** What to play with a partner, or with the chat, for each lesson. */
@@ -342,6 +346,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     it: "L’altra persona propone un appuntamento per e-mail. Rispondi per scritto: non puoi e proponi un altro giorno. L’altra persona conferma. Poi scambiatevi i ruoli.",
     rm: "L’autra persuna propona in termin per e-mail. Respunda en scrit: ti na pos betg e proponas in auter di. L’autra persuna conferma. Lura barattai las rollas.",
   },
+  ...CARE_ROLE_PLAYS,
 };
 
 /** One new situation per path, played without help and judged at the end (L10). */
@@ -402,6 +407,7 @@ export const SWISS_STANDARD_CHECKPOINTS: Readonly<Record<string, Texts>> = {
     rm: "Ti vuls t’inscriver per in curs da tudestg. Telefonescha e dumonda ils dis, l’ura ed il pretsch, e lura scriva in curt e-mail per t’inscriver.",
     ru: "Ты хочешь записаться на курс немецкого. Позвони, спроси о днях, времени и цене, а потом напиши короткое письмо, чтобы записаться.",
   },
+  pflege: CARE_CHECKPOINT,
 };
 
 /** The chat's opening draft for a lesson or a checkpoint: Swiss Standard German, never dialect. */
