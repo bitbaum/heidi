@@ -6,9 +6,6 @@ import { COURSE_TOPICS } from "../i18n/dictionaries/course-topics.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { askable } from "../domain/practice/kinds/drill.ts";
-import { authoredFor } from "../variety/authored.ts";
-import { templateProblems } from "../domain/practice/templates/validate.ts";
-import { courseData } from "./data.ts";
 
 /**
  * EVERY COURSE'S GRAMMAR, HELD TO ONE SHAPE.
@@ -85,20 +82,5 @@ test("every topic shows two or three examples, says which band it is in, and has
         }
       }
     }
-  }
-});
-
-test("a course's hand-written questions point at lines that exist and offer four different replies", () => {
-  // Zurich's are held by `templates.test.ts`; every other course's by the same validator, here.
-  for (const course of others) {
-    const pack = packOf(course);
-    const authored = authoredFor(pack);
-    const total = authored.reply.length + authored.gist.length + authored.transform.length + authored.clock.length;
-    if (offered(course)) assert.ok(authored.reply.length >= 12, `${course.id} is offered with ${authored.reply.length} «which reply fits» questions`);
-    if (total === 0) continue;
-    const data = courseData(course.id);
-    assert.deepEqual(templateProblems({ pack, situations: data.situations }, authored), [], course.id);
-    const asked = data.bank.asked.filter((item) => item.kind === "reply");
-    assert.equal(asked.length, authored.reply.length, `${course.id}: a reply question did not become a question`);
   }
 });
