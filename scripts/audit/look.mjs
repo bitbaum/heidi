@@ -4,7 +4,7 @@ const B = process.env.SITE_URL ?? "http://127.0.0.1:3000", out = process.env.OUT
 mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
 const english = /\b(the|you|is|are|my|have|please|what|your|would|with)\b/i;
-const jobs = [["fr-ch", "de"], ["fr-ch", "gsw"], ["fr-ch", "en"], ["gsw-zh", "en"]];
+const jobs = [["de-ch", "fr"], ["de-ch", "it"], ["de-ch", "ru"], ["en", "fr"], ["en", "it"], ["gsw-zh", "ru"]];
 await Promise.all(jobs.map(async ([course, loc]) => {
   const x = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: loc === "gsw" ? "light" : "dark" });
   await x.addCookies([{ name: "heidi-course", value: course, url: B }]);
