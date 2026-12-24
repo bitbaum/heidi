@@ -39,7 +39,7 @@ export default async function NeedsPeople({ params }: { params: Promise<{ locale
         const jobs: Job[] = [];
         const care = LISTENING.get("care");
         if (care) {
-          const status = await listeningStatus(run, ACTIVE_COURSE.id, care).catch(() => null);
+          const status = await listeningStatus(run, ACTIVE_COURSE.id, care, false).catch(() => null);
           const url = `${SITE_URL}/de/situations/review/listening`;
           jobs.push({ id: "record", title: w.record.title, why: w.record.why, done: status?.recorded ?? 0, of: status?.needed ?? care.A.length + care.B.length, url, subject: w.record.subject, message: fill(w.record.text, { url }) });
         }

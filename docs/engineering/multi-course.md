@@ -236,6 +236,11 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   everyday life and care; Swiss Standard German and Swiss French have
   relocation, employers, schools, care and hospitals; English has employers.
   `/check/<sector>` answers 404 where a course has none.
+  Each of these sectors has a listening check as well (`check/listening.ts`):
+  the wrong meanings are written by hand in `packs/heard-misses-*.ts`, keyed
+  by the meaning, so courses that share a meaning share the question. A
+  machine voice reads them where it speaks the course's language; Zurich
+  German waits for recordings by people.
 - Sectors for organisations are built on the default course's situations.
 - Usage totals for a run scene are keyed by scene id without the course
   (`api/usage`): two courses with a scene of the same id add to one total.

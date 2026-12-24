@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { sceneById } from "@/lib/situations/display";
 import { recordingNeeds } from "@/lib/domain/check/listening";
+import { machineMayRead } from "@/lib/domain/check/listening-voices";
 import { ReviewLines } from "../../../_components/review/review-lines";
 import { Welcome } from "../../../_components/review/welcome";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
@@ -36,7 +37,8 @@ export default async function ListeningRecordPage({ params }: { params: Promise<
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
   const forms = course.bank.listening.get(DOMAIN);
-  if (!forms) notFound();
+  // Asked only of a dialect: elsewhere a machine voice reads the check, and this page promises that none does.
+  if (!forms || machineMayRead(course.pack)) notFound();
   const needs = recordingNeeds(forms);
   const byScene = new Map<string, number[]>();
   for (const n of needs) byScene.set(n.scene, [...(byScene.get(n.scene) ?? []), n.line]);

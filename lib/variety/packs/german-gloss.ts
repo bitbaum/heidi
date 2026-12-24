@@ -1,5 +1,6 @@
 import type { Bridge } from "../pack.ts";
 import { DAYS, GUARDED, NUMBERS, PAIRS } from "./near-miss-de.ts";
+import { HEARD_MISSES_DE } from "./heard-misses-de.ts";
 import { INFINITIVE, WORD_CLASSES } from "./word-class-de.ts";
 
 /**
@@ -11,5 +12,5 @@ export const GERMAN_GLOSS: Bridge = {
   tag: "de",
   name: "German",
   relation: "gloss",
-  grammar: { wordClasses: WORD_CLASSES, infinitive: INFINITIVE, nearMiss: { days: DAYS, numbers: NUMBERS, pairs: PAIRS, guarded: GUARDED } },
+  grammar: { wordClasses: WORD_CLASSES, infinitive: INFINITIVE, nearMiss: { days: DAYS, numbers: NUMBERS, pairs: PAIRS, guarded: GUARDED, written: HEARD_MISSES_DE } },
 };

@@ -16,7 +16,7 @@ import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { CheckRun } from "../../_components/check/check-run";
 import { ListeningRun } from "../../_components/check/listening-run";
-import { listeningStatus } from "@/lib/domain/check/listening-voices";
+import { listeningStatus, machineMayRead } from "@/lib/domain/check/listening-voices";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export const dynamic = "force-dynamic";
@@ -72,9 +72,9 @@ export default async function CheckPage({ params }: Params) {
   // The written check's own: a listening score is another measure (`check/store.ts`).
   const mine = all.filter((s) => s.kind === "read");
   const before = mine.find((s) => s.form === "before");
-  // The listening check, when this sector has one (`check/listening.ts`): heard only once real voices exist.
+  // The listening check, when this sector has one (`check/listening.ts`): dialect is heard only once real voices exist.
   const listenForms = course.bank.listening.get(domain);
-  const listening = listenForms ? await listeningStatus(run, course.course.id, listenForms).catch(() => null) : null;
+  const listening = listenForms ? await listeningStatus(run, course.course.id, listenForms, machineMayRead(course.pack)).catch(() => null) : null;
   const heard = all.filter((s) => s.kind === "listen");
   const heardNext: CheckForm | null = !heard.some((s) => s.form === "before") ? "before" : !heard.some((s) => s.form === "after") ? "after" : null;
   const after = mine.find((s) => s.form === "after");
@@ -119,14 +119,14 @@ export default async function CheckPage({ params }: Params) {
             {listening.ready && heardNext ? (
               <>
                 <p className="max-w-measure text-base text-fg-secondary">{fill(t.listen.lead, { size: String(listening.size) })}</p>
-                <ListeningRun domain={domain} form={heardNext} t={t.listen} failedText={t.failed} />
+                <ListeningRun domain={domain} form={heardNext} t={t.listen} failedText={t.failed} machine={listening.machine} voiceT={dict.voice} />
               </>
             ) : listening.ready ? (
               <p className="max-w-measure text-base text-fg-primary" data-listen-both>
                 {fill(t.after, { before: String(heard.find((s) => s.form === "before")!.score), after: String(heard.find((s) => s.form === "after")!.score), total: String(listening.size) })}
               </p>
             ) : (
-              // Honest until real voices exist: no machine voice, no «listening check» that is read.
+              // Honest until real voices exist: no machine voice over dialect, no «listening check» that is read.
               <p className="max-w-measure text-base text-fg-secondary" data-listen-not-yet>
                 {fill(t.listen.notYet, { recorded: String(listening.recorded), needed: String(listening.needed) })}
               </p>
