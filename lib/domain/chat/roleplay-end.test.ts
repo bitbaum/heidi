@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeRoleplay, readRoleplayStart } from "./roleplay.ts";
+import { aboutTheirLines, activeRoleplay, asLinesToJudge, readRoleplayStart, roleplayPrompt } from "./roleplay.ts";
+import { courseData } from "../../course/data.ts";
 import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "./types.ts";
 
 const START = "Let us do a role-play. You are the baker, I am the customer. You start.";
@@ -33,4 +34,28 @@ test("what is said IN a scene does not end it", () => {
 test("a new role-play can still be started after one", () => {
   assert.ok(readRoleplayStart("Let us do another role-play. You are the doctor, I am the patient."));
   assert.ok(readRoleplayStart("Rollenspiel: Sie sind am Schalter, ich kaufe ein Billett."));
+});
+
+test("the feedback judges what they said in the scene, never the message that ended it", () => {
+  const messages = thread(START, "Bonjour !", "Je veux deux croissant.", "Et avec ceci ?", "Hint", "Say «C'est tout».", "C'est tout.", "Huit francs.", "End the role-play");
+  const play = activeRoleplay(messages)!;
+  assert.deepEqual(play.lines, ["Je veux deux croissant.", "C'est tout."]);
+  const read = asLinesToJudge(messages, play);
+  assert.equal(read.length, messages.length);
+  assert.match(read.at(-1)!.body, /1\. Je veux deux croissant\.\n2\. C'est tout\./);
+  assert.doesNotMatch(read.at(-1)!.body, /End the role-play/);
+  const prompt = roleplayPrompt(play, courseData("fr-ch").pack, { level: "beginner", explainIn: "English" });
+  assert.match(prompt, /ALL 2 of their numbered lines/);
+});
+
+test("a role-play ended before a line was said gets no verdict", () => {
+  const play = activeRoleplay(thread(START, "Bonjour !", "End the role-play"))!;
+  assert.equal(play.phase, "feedback");
+  assert.match(roleplayPrompt(play, courseData("fr-ch").pack, { level: "beginner", explainIn: "English" }), /before saying a line/);
+});
+
+test("a fix about a line nobody said is dropped", () => {
+  const play = activeRoleplay(thread(START, "Bonjour !", "Je veux deux croissant.", "Et avec ceci ?", "End the role-play"))!;
+  const fix = (said: string) => ({ said, better: "x", means: "y" });
+  assert.deepEqual(aboutTheirLines([fix("je veux deux croissant"), fix("deux croissant"), fix("End the role-play"), fix("Bonjour !"), fix("crois")], play).map((f) => f.said), ["je veux deux croissant", "deux croissant"]);
 });
