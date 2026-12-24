@@ -98,7 +98,9 @@ test("a course's hand-written questions point at lines that exist and offer four
     if (total === 0) continue;
     const data = courseData(course.id);
     assert.deepEqual(templateProblems({ pack, situations: data.situations }, authored), [], course.id);
-    const asked = data.bank.asked.filter((item) => item.kind === "reply");
+    // Asked in practice, or held for a sector's check: either way somebody is asked it.
+    const checked = [...data.bank.checks.values()].flatMap((forms) => [...forms.before, ...forms.after]);
+    const asked = [...data.bank.asked, ...checked].filter((item) => item.kind === "reply");
     assert.equal(asked.length, authored.reply.length, `${course.id}: a reply question did not become a question`);
   }
 });
