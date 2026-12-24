@@ -7,9 +7,8 @@
  * the line instead.
  *
  * This deployment's own copy, which is why it is here and not in the engine.
- * There is none for the taught variety: nobody here makes up dialect, so a
- * line in it with no kind version left is held. German is in the familiar
- * form and written the Swiss way.
+ * German is in the familiar form and written the Swiss way. The taught
+ * variety has its own pair below, by pack.
  */
 export const SAFE_TEMPLATES: Readonly<Record<string, readonly [string, string]>> = {
   en: ["That one was tricky for me 😅 Shall we try it again together?", "I did not quite follow. Could we go over it once more?"],
@@ -17,4 +16,18 @@ export const SAFE_TEMPLATES: Readonly<Record<string, readonly [string, string]>>
   fr: ["C’était un peu difficile pour moi 😅 On réessaie ensemble ?", "Je n’ai pas tout compris. On peut le revoir encore une fois ?"],
   it: ["Questa era difficile per me 😅 Ci riproviamo insieme?", "Non ho capito tutto. Possiamo rivederlo ancora una volta?"],
   ru: ["Это было непросто для меня 😅 Попробуем ещё раз вместе?", "Мне не всё понятно. Давай посмотрим ещё раз?"],
+};
+
+/**
+ * The same pair for a message written in a taught variety, by the PACK'S OWN
+ * TAG: another dialect's message is never answered with Zurich German lines,
+ * and a pack with no pair here is held as before.
+ *
+ * Until 24 Dec 2026 there was none, and «Du bisch en Tubel, häär uf schriibe.»
+ * was held with nothing to pick while the same insult in English got two kind
+ * versions. Nobody here makes up dialect: a change to these lines is read by a
+ * Zurich German speaker before it is released.
+ */
+export const VARIETY_SAFE_TEMPLATES: Readonly<Record<string, readonly [string, string]>> = {
+  "gsw-u-sd-chzh": ["Das isch für mich chli schwirig gsi 😅 Wämmer s nomal zäme probiere?", "Ich ha nöd alles verstande. Chönd mer s nomal zäme aaluege?"],
 };

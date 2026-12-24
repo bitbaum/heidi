@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
-import type { Complete } from "../stammtisch/mediate.ts";
+import { gatedRendering, type Complete } from "../stammtisch/mediate.ts";
 import { readMessage } from "../stammtisch/reading.ts";
 import { TICKET_MS } from "../stammtisch/ticket.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
@@ -12,7 +12,7 @@ import { used } from "../usage-meter.ts";
 import { VARIETY_LANG } from "./languages.ts";
 import { optIn, read, send, start } from "./service.ts";
 import { enter } from "./inflight.ts";
-import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, SAFE_TEMPLATES, SELF_CHECK, check, dismisses, forcedPrompt, looksRude, safeTemplates, selfCheckPrompt, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
+import { DEFAULT_CHECK_CAP, DEFAULT_TONE_CAP, SAFE_TEMPLATES, SELF_CHECK, VARIETY_SAFE_TEMPLATES, check, dismisses, forcedPrompt, looksRude, safeTemplates, selfCheckPrompt, rewriter, toneCap, toneCheckCap, tonePrompt, type ToneCode, type ToneDeps, type ToneVerdict } from "./tone.ts";
 
 /**
  * NASTY TO NICE IS A GATE (`tone.ts`): every private message is read by a
@@ -278,11 +278,12 @@ describe("the send-time tone gate", () => {
       assert.equal(await meter("closed-3", "tone-rewrites"), 0);
     });
 
-    test("a line in the variety must come back through the variety's gate, or it is held", async () => {
+    test("a line in the variety must come back through the variety's gate, or its safe lines are offered", async () => {
       const rude = "Du bisch en Idiot, ich gang hüt go poschte.";
       assert.equal(readMessage(rude, VARIETY).kind, "own", "the test line is read as the variety");
-      // Standard German back that the gate cannot repair: nothing is offered.
-      assert.deepEqual(await ask("gate-1", rude, kind("Ich gehe heute nicht, weil ich keine Zeit habe und das Wetter schlecht ist.", "")), HELD);
+      // Standard German back that the gate cannot repair: it is not offered, the variety's own safe lines are.
+      const bridge = await ask("gate-1", rude, kind("Ich gehe heute nicht, weil ich keine Zeit habe und das Wetter schlecht ist.", ""));
+      assert.deepEqual(bridge.status === "nicer" && bridge.options.map((o) => o.text), [...VARIETY_SAFE_TEMPLATES[VARIETY.tag]!]);
       // The variety back: it passes.
       const verdict = await ask("gate-1", rude, kind("Ich gang hüt go poschte.", "Mir gönd hüt go poschte."));
       assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), ["Ich gang hüt go poschte.", "Mir gönd hüt go poschte."]);
@@ -471,7 +472,7 @@ describe("the send-time tone gate", () => {
       assert.equal(second.length, 0);
     });
 
-    test("the templates are kind by the gate's own lists, one line each, playful then calm, and none is made up in the variety", () => {
+    test("the templates are kind by the gate's own lists, one line each, playful then calm", () => {
       assert.deepEqual(Object.keys(SAFE_TEMPLATES).sort(), ["de", "en", "fr", "it", "ru"]);
       for (const [lang, pair] of Object.entries(SAFE_TEMPLATES)) {
         assert.equal(pair.length, 2, lang);
@@ -489,6 +490,53 @@ describe("the send-time tone gate", () => {
       assert.deepEqual(safeTemplates("Your writing is hopeless.", null, VARIETY), []);
       assert.deepEqual(safeTemplates("Твой немецкий безнадёжен.", "en", VARIETY), [], "never a template in another script");
       assert.deepEqual(safeTemplates("Your writing is hopeless.", "en", VARIETY), SAFE_TEMPLATES.en);
+    });
+
+    describe("a line in the variety has safe lines of its own (QA, 23 Dec 2026: held with nothing to pick)", () => {
+      const TUBEL = "Du bisch en Tubel, häär uf schriibe.";
+      const PAIR = VARIETY_SAFE_TEMPLATES[VARIETY.tag]!;
+      const BAD = kind("Häär doch eifach uf 😄", "Ich gehe heute nicht, weil ich keine Zeit habe und das Wetter schlecht ist.");
+
+      test("both lines pass the variety's gate as written, both word lists, and read as the variety", () => {
+        assert.equal(PAIR.length, 2);
+        for (const line of PAIR) {
+          assert.equal(gatedRendering(line, VARIETY), line);
+          assert.equal(readMessage(line, VARIETY).kind, "own", line);
+          assert.equal(looksRude(line), false, line);
+          assert.equal(dismisses(line), false, line);
+          assert.doesNotMatch(line, /\n|ß/);
+          assert.ok(Array.from(line).length <= 120, line);
+        }
+        assert.match(PAIR[0], /😅/);
+      });
+
+      test("the reported line gets the pair, whether the second pass calls it the dialect or German, and a pick is sent", async () => {
+        for (const lang of [String(VARIETY.tag).split("-")[0]!, "de"]) {
+          const verdict = await withSecond(AFFIRM(lang), () => ask(`zh-${lang}`, TUBEL, [BAD, BAD]));
+          assert.deepEqual(verdict.status === "nicer" && verdict.options.map((o) => o.text), [...PAIR], lang);
+          assert.ok(codes.includes("tone_template"), lang);
+          const [first] = verdict.status === "nicer" ? verdict.options : [];
+          assert.deepEqual(await ask(`zh-${lang}`, first!.text, FINE, {}, first!.ticket), { status: "picked" });
+        }
+      });
+
+      test("only for a message in the variety, and only from its own pack", () => {
+        const code = String(VARIETY.tag).split("-")[0]!;
+        for (const other of ["Your writing is hopeless.", "Dein Deutsch ist nutzlos, hör einfach auf.", "Твой немецкий безнадёжен."]) {
+          for (const lang of [code, "en", "de", "ru"]) assert.ok(!safeTemplates(other, lang, VARIETY).some((line) => PAIR.includes(line)), `${lang}: ${other}`);
+        }
+        assert.deepEqual(safeTemplates(TUBEL, code, { ...VARIETY, tag: "gsw-XX" as typeof VARIETY.tag }), [], "another dialect's pack is never given these lines");
+      });
+
+      test("still fails closed: no chain, no first answer, no second answer, a spent meter", async () => {
+        const code = String(VARIETY.tag).split("-")[0]!;
+        const empty = { ...chain, chain: [] as unknown as ToneDeps["chain"]["chain"] };
+        assert.deepEqual(await withSecond(AFFIRM(code), () => ask("zh-closed", TUBEL, [BAD, BAD], { chain: empty })), HELD);
+        assert.deepEqual(await withSecond(AFFIRM(code), () => ask("zh-closed", TUBEL, new Error("model down"))), HELD);
+        assert.deepEqual(await withSecond(new Error("model down"), () => ask("zh-closed", TUBEL, [BAD, BAD])), HELD);
+        assert.deepEqual(await withSecond(AFFIRM(code), () => ask("zh-closed", TUBEL, [BAD, BAD], { checkCap: 0 })), { status: "held", code: "cap" });
+        assert.deepEqual(await withSecond(AFFIRM(code), () => ask("zh-closed", TUBEL, [BAD, BAD], { cap: 0 })), { status: "held", code: "cap" });
+      });
     });
 
     test("English in gives English out: both prompts say so, and a version in another language is not offered", async () => {
@@ -591,21 +639,29 @@ describe("the send-time tone gate", () => {
     };
 
     test("the five rude lines are never stored or delivered as written, whatever the model does", async () => {
-      const failures: (string | Error)[] = [new Error("model down"), Object.assign(new Error("timeout"), { name: "TimeoutError" }), kind("You absolute idiot 😄", "Just stop, you moron."), "not a verdict"];
+      const STILL_RUDE = kind("You absolute idiot 😄", "Just stop, you moron.");
+      const failures: (string | Error)[] = [new Error("model down"), Object.assign(new Error("timeout"), { name: "TimeoutError" }), STILL_RUDE, "not a verdict"];
       for (const line of RUDE) {
         const { a, b, id } = await pair();
         // The model answers properly: the writer gets options, the partner nothing.
         reply(kind(line.playful, line.calm));
         const offered = await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) });
         assert.ok(!offered.ok && offered.error === "nicer", line.text);
-        // It throws, times out, answers still-rude text, or no verdict at all: held.
+        // Answered, but with nothing usable: held, or for the line in the variety its own safe lines. Never stored.
+        const unusable = async () => {
+          const result = await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) });
+          if (readMessage(line.text, VARIETY).kind === "own") assert.deepEqual(!result.ok && result.error === "nicer" && result.options.map((o) => o.text), [...VARIETY_SAFE_TEMPLATES[VARIETY.tag]!], line.text);
+          else assert.deepEqual(result, { ok: false, error: "held", code: "unchecked" }, line.text);
+        };
+        // It throws, times out, or answers no verdict at all: held. Still-rude text: unusable.
         for (const failure of failures) {
           reply(failure);
-          assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) }), { ok: false, error: "held", code: "unchecked" }, line.text);
+          if (failure === STILL_RUDE) await unusable();
+          else assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) }), { ok: false, error: "held", code: "unchecked" }, line.text);
         }
-        // It answers in the wrong script: held.
+        // It answers in the wrong script: unusable.
         reply(latin(line.text) ? kind("Ты загадка 😄", "Давай попробуем ещё раз.") : kind("You are a riddle 😄", "Let us try again."));
-        assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps()) }), { ok: false, error: "held", code: "unchecked" }, line.text);
+        await unusable();
         // The rewrite cap is spent: held.
         reply(kind(line.playful, line.calm));
         assert.deepEqual(await send(run, a.actorId, id, line.text, NOW, { rewrite: rewriter(deps({ cap: 0 })) }), { ok: false, error: "held", code: "cap" }, line.text);
