@@ -700,7 +700,15 @@ export function planSession({
         moved = false;
         const next = (kind: string) => {
           const bucket = buckets.get(kind) ?? [];
-          const first = distinct ? bucket.findIndex((item) => !subjects.has(subjectOf(item))) : bucket.length > 0 ? 0 : -1;
+          const free = (item: PracticeItem) => !distinct || !subjects.has(subjectOf(item));
+          let first = bucket.findIndex(free);
+          // Grammar's turn is one seat a sitting, so its head may not cost it: a topic just missed comes first, and
+          // where all it has left is two levels up the level guard below skipped the turn, with fifty questions
+          // within reach behind it (seen in the Zurich course, whose grammar starts at level 2).
+          if (onLevel && kind === GRAMMAR_TURN && first !== -1 && levelCost(bucket[first]!, target) > STRETCH) {
+            const within = bucket.findIndex((item) => free(item) && levelCost(item, target) <= STRETCH);
+            if (within !== -1) first = within;
+          }
           return first === -1 || !balance ? first : fairest(bucket, first, distinct);
         };
         const costs = onLevel
