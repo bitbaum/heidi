@@ -49,8 +49,8 @@ export const BRIEF = {
   },
   whatTitle: { de: "Was Heidi ist", en: "What Heidi is" },
   what: {
-    de: "Eine Web-App, in der Pflegende das Zürichdeutsch ihrer Arbeit üben: den Rapport, eine Bewohnerin mit Schmerzen, Angehörige am Telefon. Jede Situation ist ein Gespräch, Satz für Satz, mit dem Hochdeutsch daneben. Eine dauert etwa fünf Minuten, auf dem eigenen Handy, im Browser.",
-    en: "A web app in which care staff practise the Zurich German of their work: the handover, a resident in pain, relatives on the phone. Each situation is a conversation, line by line, with Standard German beside it. One takes about five minutes, on their own phone, in the browser.",
+    de: "Eine Web-App, in der Pflegende das Zürichdeutsch ihrer Arbeit üben: den Rapport, eine Bewohnerin mit Schmerzen, Angehörige am Telefon. Jede Situation ist ein Gespräch, Satz für Satz, mit dem Hochdeutsch daneben. Wer noch kein Deutsch kann, lernt dieselbe Arbeit auf Hochdeutsch oder auf Französisch, von Anfang an. Eine Situation dauert etwa fünf Minuten, auf dem eigenen Handy, im Browser.",
+    en: "A web app in which care staff practise the Zurich German of their work: the handover, a resident in pain, relatives on the phone. Each situation is a conversation, line by line, with Standard German beside it. Whoever has no German yet learns the same work in Standard German or in French, from the beginning. One situation takes about five minutes, on their own phone, in the browser.",
   },
   problemTitle: { de: "Das Problem im Alltag", en: "The problem on the floor" },
   problemLead: {

@@ -22,6 +22,10 @@ import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
 import { DISPLAY } from "@/lib/variety/display";
 import { wordPath } from "@/lib/domain/practice/slug";
 import { CTA } from "../../_components/shared/cta";
+import { CourseRowLink } from "../../_components/course/course-row-link";
+import { sectorCourses } from "@/lib/domain/orgs/sector-courses";
+import { courseName } from "@/lib/course/choice";
+import { courseById } from "@/lib/course/registry";
 
 /**
  * Where each sector's page opens: a place its people know, from the catalogue
@@ -133,6 +137,23 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
               </a>
             </p>
           )}
+        </Section>
+
+        <Section>
+          <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.coursesTitle[lang]}</h2>
+          <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{p.coursesLead[lang]}</p>
+          <RowList className="mt-6" data-sector-courses>
+            {sectorCourses(sector).map((row) => (
+              <CourseRowLink
+                key={row.course}
+                course={row.course}
+                href={`${href(locale, "situations")}/${row.first}`}
+                title={courseName(courseById(row.course)!, lang)}
+                body={row.entry === "sibling" ? p.courseSibling[lang] : p.courseZero[lang]}
+                meta={[`${row.situations} ${p.statusSituations[lang]}`, `${row.lines} ${p.lines[lang]}`, ...(row.check ? [p.courseCheck[lang]] : [])].join(" · ")}
+              />
+            ))}
+          </RowList>
         </Section>
 
         <Section>

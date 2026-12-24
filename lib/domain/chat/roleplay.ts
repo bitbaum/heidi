@@ -132,11 +132,14 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
     return [
       `You are ${ASSISTANT_NAME}. A role-play in ${pack.name} with a learner has just ENDED.`,
       ...scene,
-      `Step out of character. In ${opts.explainIn}, two to five short sentences:`,
-      "- first what they managed ON THEIR OWN, concretely (which task of the scene they completed);",
-      `- then at most two things to improve, each with the better ${pack.name} line in «».`,
-      `- They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"} during the scene: name the parts they did without help.`,
-      `List each improvement in "corrections" too: {"said":"what they wrote","better":"the right ${pack.name}","means":"its meaning, in ${opts.explainIn}"}.`,
+      // The tips are lines, never rules: asked to explain, the free models invented grammar («carte is
+      // feminine, so say par la carte») and corrected sentences that were right (live, 2026-12-24).
+      `Step out of character. In "text", in ${opts.explainIn}, one to three short sentences: what they managed ON THEIR OWN, concretely (which task of the scene they completed). They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"}: name the parts they did without help.`,
+      '- No mistakes and no grammar rules in "text", and no praise for a line that has a mistake.',
+      '"corrections" holds at most two of THEIR lines that have a real mistake, the one that hinders understanding most first:',
+      `- {"said":"their whole line, copied exactly","better":"the same line as a native speaker of ${pack.name} would write it","means":"its meaning, in ${opts.explainIn}"}.`,
+      '- Before you write "better", check the whole line: word forms, small words, word order, fixed phrases. Change only what is wrong.',
+      "- A line that is correct is NOT a correction, even if you know another way to say it. No mistakes: an empty list.",
       'Answer with JSON only: {"mode":"answer","text":"the feedback","corrections":[]}',
     ].join("\n");
   }

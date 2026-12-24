@@ -70,6 +70,7 @@ export const FIGURES: Partial<Record<string, Figure[]>> = {
     { label: "Mitarbeitende in Alters- und Pflegeheimen", value: 27044, unit: "Personen", area: "ZH", year: 2025, source: "BFS, SOMED", url: SOMED_STAFF, quote: "Zürich | Ausbildung - Total | Anzahl Personen per Ende Jahr | 2025 => 27044", seen: SEEN, note: "Alle Funktionen, auch Hausdienst und Verwaltung." },
     { label: "Pflegefachpersonen (Tertiärstufe) in Heimen mit ausländischem Abschluss", value: 26.3, unit: "%", area: "ZH", year: 2024, source: "Obsan, Monitoring Pflegepersonal", url: OBSAN_DIPL, quote: "Zürich, Alters- und Pflegeheime, Tertiärstufe: 26.3 % (Vollzeitäquivalente)", seen: SEEN },
     { label: "Alters- und Pflegeheime", value: 1465, unit: "Betriebe", area: "CH", year: 2025, source: "BFS, SOMED", url: "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37010213/master", quote: "Anzahl Betriebe | Schweiz | 2025 => 1465", seen: SEEN },
+    { label: "Alters- und Pflegeheime", value: 337, unit: "Betriebe", area: "ROM", year: 2025, source: "BFS, SOMED", url: "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37010213/master", quote: "Anzahl Betriebe | 2025 | Vaud 137, Genève 52, Neuchâtel 48, Valais 47, Fribourg 41, Jura 12", seen: "2026-12-24", note: "Summe der sechs Kantone. Freiburg und Wallis sind zweisprachig; ihre deutschsprachigen Heime sind mitgezählt, die französischsprachigen im Kanton Bern nicht." },
     { label: "Bewohnende Ende Jahr", value: 91973, unit: "Personen", area: "CH", year: 2025, source: "BFS, Medienmitteilung vom 23.11.2026", url: BFS_MM, quote: "Die 91 973 Personen, die Ende 2025 in einem Alters- oder Pflegeheim lebten", seen: SEEN },
     { label: "Mitarbeitende in Alters- und Pflegeheimen", value: 151705, unit: "Personen", area: "CH", year: 2025, source: "BFS, SOMED", url: SOMED_STAFF, quote: "Schweiz | Ausbildung - Total | Anzahl Personen per Ende Jahr | 2025 => 151705", seen: SEEN },
   ],
@@ -110,7 +111,7 @@ const WORDS: Record<string, Words> = {
     audience: "Bildungsverantwortliche, Pflegedienstleitungen und Heimleitungen von Alters- und Pflegeheimen im Kanton Zürich",
     roles: ["Leitung Bildung", "Pflegedienstleitung", "Leitung Pflege und Betreuung", "Heimleitung", "Personal"],
     pain: "Neue Mitarbeitende sprechen Hochdeutsch, aber Bewohnerinnen, Bewohner und das Team sprechen Mundart: im Rapport, bei Schmerzen, am Telefon mit Angehörigen.",
-    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende genau diese Situationen auf Zürichdeutsch verstehen lernen.",
+    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende genau diese Situationen auf Zürichdeutsch verstehen lernen. Dazu die wichtigsten Pflege-Situationen auf Hochdeutsch und Französisch, von Anfang an, erklärt auf Englisch.",
     offer: sector("care").pilot.de,
     avoid: [...NO_CLAIMS, "Dialekt als Einstellungsbedingung darstellen"],
     proof: page("care"),
@@ -119,7 +120,7 @@ const WORDS: Record<string, Words> = {
     audience: "Geschäftsleitungen, Pflegedienstleitungen und Bildungsverantwortliche von Spitex-Organisationen im Kanton Zürich",
     roles: ["Geschäftsleitung", "Leitung Pflege", "Bildungsverantwortliche", "Personal"],
     pain: "Spitex-Mitarbeitende sind allein bei Klientinnen und Klienten zu Hause. Wer dort die Mundart nicht versteht, hat niemanden, der übersetzt.",
-    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende Situationen aus der Pflege auf Zürichdeutsch verstehen lernen.",
+    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende Situationen aus der Pflege auf Zürichdeutsch verstehen lernen. Dazu die wichtigsten Pflege-Situationen auf Hochdeutsch und Französisch, von Anfang an, erklärt auf Englisch.",
     offer: sector("care").pilot.de,
     avoid: [...NO_CLAIMS, "Spitex-Szenen versprechen (es gibt noch keine; die Pflege-Szenen spielen im Heim)"],
     proof: page("care"),
@@ -128,7 +129,7 @@ const WORDS: Record<string, Words> = {
     audience: "Bildung Pflege, Pflegedirektionen und Personalentwicklung von Spitälern und Kliniken im Kanton Zürich",
     roles: ["Bildung Pflege", "Pflegedirektion", "Personalentwicklung", "Personal"],
     pain: "Ausländische Fachpersonen verstehen Hochdeutsch, aber Übergabe, Patientengespräch und Notfall laufen oft in Mundart.",
-    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall.",
+    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall. Schmerzen, Übergabe und das Telefon mit Angehörigen gibt es auch auf Hochdeutsch und Französisch, von Anfang an, erklärt auf Englisch.",
     offer: sector("hospitals").pilot.de,
     avoid: [...NO_CLAIMS, "Heidi als Ersatz für professionelles Dolmetschen darstellen"],
     proof: page("hospitals"),
@@ -200,7 +201,7 @@ export function segmentDefaults(lang: "de" | "en"): Profile[] {
 }
 
 /** What Heidi is, in one sentence: what the writer is told when it drafts a new customer type. */
-export const PRODUCT_LINE = "Heidi ist eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, Mundart verstehen lernen: kurze Übungen auf dem Handy, jede Mundartform mit ihrer Quelle.";
+export const PRODUCT_LINE = "Heidi ist eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, die Sprache ihres Alltags und ihrer Arbeit lernen: Zürichdeutsch verstehen, Schweizer Hochdeutsch und Französisch von Anfang an. Kurze Übungen auf dem Handy, und jede Mundartform nennt ihre Quelle.";
 
 /** The type's words for a draft, whatever the workspace stored. */
 export const wordsOf = (id: string): Words | undefined => WORDS[id];

@@ -55,6 +55,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Für Organisationen: Eine Organisation kann einen oder mehrere Kurse haben, und wer beitritt, beginnt gleich im richtigen. Der Test vorher und nachher wird für jeden Kurs einzeln ausgewertet.",
         "«Welche Antwort passt?», jetzt auch auf Hochdeutsch und Französisch: einen Satz hören und wählen, was man darauf sagt.",
         "Für Pflegeheime: Der Test vorher und nachher ist jetzt auch auf Hochdeutsch und Französisch da.",
+        "Für Organisationen: Jede Seite zeigt jetzt, in welchen Sprachen Ihr Team üben kann und was jede enthält.",
+        "Nach einem Rollenspiel bekommst du deine Sätze verbessert zurück, ohne Grammatikregeln, die nicht stimmen.",
       ],
     },
     {
@@ -1522,6 +1524,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "For organisations: an organisation can hold one course or several, and whoever joins starts in the right one. The check before and after is counted for each course on its own.",
         "«Which reply fits?», now in Standard German and French too: hear a sentence and choose what to say back.",
         "For care homes: the check before and after is now there in Standard German and French too.",
+        "For organisations: every page now shows which languages your team can practise and what each one holds.",
+        "After a role play you get your own lines back, corrected, without grammar rules that are not right.",
       ],
     },
     {

@@ -3478,7 +3478,7 @@ export const gsw: Dictionary = {
   progressCheck: {
     eyebrow: "Check vorher und nachher",
     title: "Check: {sector}",
-    lead: "Zäh churzi Frage zu Sätz us em Alltag. Eimal am Aafang, eimal nach es paar Wuche Üebe: so gsehsch, was du dezueglernt häsch.",
+    lead: "Zäh churzi Frage zu Sätz, wo du det ghörsch. Eimal am Aafang, eimal nach es paar Wuche Üebe: so gsehsch, was du dezueglernt häsch.",
     why: "Die Frage chömed i de Üebige nie vor. De Check misst, was du verstahsch, nöd was du uswändig weisch.",
     start: "Check starte",
     startAfter: "Zweite Check starte",
@@ -4527,7 +4527,7 @@ export const gsw: Dictionary = {
 
   organisations: {
     title: "Heidi für Organisatione",
-    lead: "Wo Mundart nöd dis Problem isch, sondern das vo dine Lüt.",
+    lead: "Wo d Sprach nöd dis Problem isch, sondern das vo dine Lüt.",
     stakeLabel: "Was es Missverständnis choschtet",
     offerLabel: "Was d Heidi macht",
     unknownLabel: "Was mir dich fraage müessted",
@@ -4542,7 +4542,7 @@ export const gsw: Dictionary = {
     passesBody: "Mit emene Pass cha öpper Heidi im Chat drüümal so vill fröge. Schriib is, für wie vill Lüüt und wie lang. De Priis und wie zahlt wird, mached mir diräkt mit dir ab, und du überchunsch ein Code pro Person. Jedi Person löst ihre Code im eigene Konto ii.",
     passesCta: "Päss aafröge",
     talk: "Schriib is",
-    heroTitle: "Dini Lüüt üebed s Züridütsch, wo sie bi de Arbet ghöred",
+    heroTitle: "Dini Lüüt üebed d Sprach, wo sie bi de Arbet bruuched",
     heroLead: "Uf em eigene Handy, jedesmal öppe füf Minute, i de Situatione vo ihrer Arbet: de Rapport, e Bewohnerin mit Schmärze, en Aagehörige am Telefon. Du gsehsch, wer mitmacht, nie, was öpper falsch gmacht hät.",
     pilotTerms: "En Pilot: 4 Wuche · ei Team · gratis · e Prüefig vorher und nachher",
     pilotLabel: "Was en Pilot isch",
@@ -4555,7 +4555,7 @@ export const gsw: Dictionary = {
     pilotCta: "Pilot aafrööge",
     briefLink: "Ei Siite für dini Leitig, zum Uusdrucke",
     plansTitle: "Heidi für es Team",
-    plansFor: "Für Pflegeheim, Spitäler, Schuele, Sprachschuele, Relocation-Dienscht und Arbetgeber, wo ihri Lüüt bi de Arbet Züridütsch begägned.",
+    plansFor: "Für Pflegeheim, Spitäler, Schuele, Sprachschuele, Relocation-Dienscht und Arbetgeber, wo ihri Lüüt bi de Arbet e Landessprach oder d Mundart bruuched.",
     plansPilot: "Am Aafang staht en Pilot: vier Wuche mit eme Team, gratis. D Lüüt chömed über en Link derzue, uf em eigene Handy, und mached am Aafang und am Schluss di gliich churz Prüefig. D Organisation gseht de Durchschnitt, nie d Antworte vo ere einzelne Person.",
     plansPasses: "Nach em Pilot wird de Priis pro Platz diräkt mit de Organisation abgmacht; en Listepriis gits ersch, wänn ihn öpper zahlt hät. Jedi Person löst en Code im eigene Konto ii, und wer gaht, git de Platz für öpper Neus frei.",
   },

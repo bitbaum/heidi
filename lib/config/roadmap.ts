@@ -46,17 +46,12 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
     eyebrow: "Fahrplan",
     title: "Was als Nächstes kommt",
-    lede: "Heidi beginnt mit Zürichdeutsch für Arbeit und Alltag. Wir verbessern Lektionen, Alltagshilfe und gemeinsames Üben und nutzen dasselbe System dann für weitere Kurse.",
+    lede: "Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen. Wir bauen Sprechen, Hören und Grammatik in allen dreien aus und öffnen dann die nächsten Sprachen auf demselben System.",
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Zürichdeutsch im Alltag und in den Lektionen verbessern, und die geschriebenen Kurse prüfen lassen.",
+        summary: "Die drei offenen Kurse ausbauen und die nächsten zwei öffnen.",
         items: [
-          {
-            id: "native-review",
-            title: "Zürichdeutsch gegenlesen",
-            line: "Situationen und Aufnahmen mit Menschen prüfen, die Zürichdeutsch sprechen. Den Anfang macht die Pflege. Herkunft und Prüfstand bleiben sichtbar."
-          },
           {
             id: "zurich-lexicon",
             title: "Antworten mit Zürcher Wortschatz prüfen",
@@ -70,7 +65,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Schweizer Hochdeutsch und Westschweizer Französisch: offen, werden ausgebaut",
-            line: "Beide Kurse sind offen, mit Lernwegen fürs Ankommen, die Arbeit, die Familie, die Gesundheit und Ämter. Als Nächstes kommen mehr Grammatik, Hörübungen und Sprechen dazu."
+            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test für die Pflege, vorher und nachher. Als Nächstes kommen mehr Sprechen, mehr Situationen und Tests für weitere Berufe dazu."
           },
           {
             id: "french",
@@ -83,6 +78,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         title: "Als Nächstes",
         summary: "Hören, Sprechen und gemeinsames Üben ausbauen.",
         items: [
+          {
+            id: "english",
+            title: "Englisch als eigener Kurs",
+            line: "Englisch für Arbeit und Alltag in der Schweiz, auf demselben Kurssystem. Dazu Erklärungen in der Sprache der Lernenden statt nur auf Englisch."
+          },
           {
             id: "listening-lab",
             title: "Mehr Stimmen und bessere Rückmeldung beim Sprechen",
@@ -105,9 +105,14 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         summary: "Weitere Kurse und Zielgruppen erschliessen.",
         items: [
           {
+            id: "native-review",
+            title: "Zürichdeutsch gegenlesen",
+            line: "Situationen und Aufnahmen mit Menschen prüfen, die Zürichdeutsch sprechen. Den Anfang macht die Pflege. Herkunft und Prüfstand bleiben sichtbar."
+          },
+          {
             id: "more-languages",
             title: "Weitere Sprachen im selben Kurssystem",
-            line: "Mit geprüftem Material und Rückmeldungen von Lernenden weitere Sprachen ergänzen, etwa Dänisch, Englisch, Spanisch, Ukrainisch und Russisch."
+            line: "Mit Rückmeldungen von Lernenden weitere Sprachen ergänzen, etwa Dänisch, Spanisch, Ukrainisch und Russisch."
           },
           {
             id: "audiences",
@@ -126,17 +131,12 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   en: {
     eyebrow: "Roadmap",
     title: "What comes next",
-    lede: "Start with Zürich German for work and daily life. Improve the lessons, everyday help and practice with other people, then use the same system for more courses.",
+    lede: "Zürich German, Swiss Standard German and Swiss French are open. We build out speaking, listening and grammar in all three, then open the next languages on the same system.",
     buckets: [
       {
         title: "In progress",
-        summary: "Improve Zürich German lessons and everyday help, and have the written courses checked.",
+        summary: "Build out the three open courses and open the next two.",
         items: [
-          {
-            id: "native-review",
-            title: "Review Zürich German with speakers",
-            line: "Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material."
-          },
           {
             id: "zurich-lexicon",
             title: "Ground answers in Zürich vocabulary",
@@ -150,7 +150,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Swiss Standard German and Swiss French: open, being built out",
-            line: "Both courses are open, with paths for arriving, work, family, health and offices. More grammar, listening and speaking practice come next."
+            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care. More speaking, more situations and checks for other kinds of work come next."
           },
           {
             id: "french",
@@ -163,6 +163,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         title: "Next",
         summary: "Build out listening, speaking and practice with other people.",
         items: [
+          {
+            id: "english",
+            title: "English as a course of its own",
+            line: "English for work and daily life in Switzerland, on the same course system. With it, explanations in the learner’s own language instead of English only."
+          },
           {
             id: "listening-lab",
             title: "More voices and better speaking feedback",
@@ -185,9 +190,14 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         summary: "Extend the system to more courses and audiences.",
         items: [
           {
+            id: "native-review",
+            title: "Review Zürich German with speakers",
+            line: "Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material."
+          },
+          {
             id: "more-languages",
             title: "More languages through the same course system",
-            line: "Extend to languages such as Danish, English, Spanish, Ukrainian and Russian as reviewed material and learner testing allow."
+            line: "Extend to languages such as Danish, Spanish, Ukrainian and Russian as learner testing allows."
           },
           {
             id: "audiences",
