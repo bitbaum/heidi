@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { emitUsage, setUsageSink, type UsageEvent } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
 import { sweepDue } from "../limit-counter.ts";
+import type { RoleplayPhase } from "./roleplay.ts";
+import { ROLEPLAY_TURNS } from "./roleplay-length.ts";
 
 /**
  * THE GUEST TEASER: a visitor without an account gets a reply, then exactly
@@ -18,11 +20,19 @@ import { sweepDue } from "../limit-counter.ts";
  * how many guests there are, how many came back for the second answer, and
  * what their answers cost, can be read from one table.
  *
+ * ONE ROLE PLAY, TO ITS END (owner's decision, 2026-12-24). Speaking in a
+ * scene is the best of Heidi, and a visitor was stopped after the second
+ * line of it. So one role play per browser is counted apart from the two
+ * answers (`scene_turns`), from its first line to the feedback, and the
+ * sign-up card comes under the feedback. The server reads the phase from the
+ * thread it was sent (`roleplay.ts`), which a script can make up: the bound
+ * is `SCENE_TURNS`, once, whatever the thread says.
+ *
  * A cookie can be cleared, so the address keeps a backstop
  * (`guestPerAddress` in `limits.ts`), set high enough for a class or a care
  * home behind one address.
  *
- * WHAT IS STORED: the random id, two timestamps and four numbers. No text,
+ * WHAT IS STORED: the random id, two timestamps and five numbers. No text,
  * no address, no account. The id is not linked to the account made later.
  * A row that never brought an answer is deleted when its turn is given back,
  * and a row nobody has used for a year (the cookie's life) is swept.
@@ -48,6 +58,13 @@ export function guestTurns(env: Record<string, string | undefined> = process.env
   const n = Number(raw);
   return Number.isInteger(n) && n >= 0 && n <= 1000 ? n : GUEST_TURNS_DEFAULT;
 }
+
+/** Hints a visitor may ask for in their role play before the scene has to go on without. */
+const SCENE_HINTS = 3;
+/** Heidi's answers in one role play: her first line, one per turn of theirs, the hints. */
+const SCENE_ANSWERS = 1 + ROLEPLAY_TURNS + SCENE_HINTS;
+/** What `scene_turns` holds once the feedback was given: over, for good. The feedback always has its place. */
+export const SCENE_TURNS = SCENE_ANSWERS + 1;
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -77,6 +94,10 @@ export type GuestStore = {
   take(id: string, cap: number): Promise<number | null>;
   /** Give back a turn that brought no answer; a guest left with no answer at all leaves no row. */
   refund(id: string): Promise<void>;
+  /** Take the next answer of the guest's one role play. False: it was played, or is not running. */
+  takeScene(id: string, phase: RoleplayPhase): Promise<boolean>;
+  /** Give back an answer of the role play that did not come. */
+  refundScene(id: string): Promise<void>;
   /** Add what an answered turn's model calls used. */
   spend(id: string, tokens: GuestTokens): Promise<void>;
 };
@@ -92,6 +113,16 @@ const TAKE = `
     where guest_usage.turns < $2
   returning turns`;
 
+/** The role play begins once: only on a row that has none. */
+const START_SCENE = `
+  insert into guest_usage (guest_id, turns, scene_turns) values ($1, 0, 1)
+  on conflict (guest_id) do update set scene_turns = 1, last_at = now()
+    where guest_usage.scene_turns = 0
+  returning scene_turns`;
+/** A line or a hint, while there is room; the feedback closes the scene and has a place of its own. */
+const NEXT_IN_SCENE = `update guest_usage set scene_turns = scene_turns + 1, last_at = now() where guest_id = $1 and scene_turns between 1 and $2 returning scene_turns`;
+const END_SCENE = `update guest_usage set scene_turns = $2, last_at = now() where guest_id = $1 and scene_turns between 1 and $2 - 1 returning scene_turns`;
+
 /** As long as the cookie lives: after that the browser has a new id and the old row counts nobody. */
 export const GUEST_KEEP_DAYS = 365;
 const swept = { last: 0 };
@@ -106,8 +137,17 @@ export function postgresGuestStore(run: Run, now: () => number = Date.now): Gues
     },
     async refund(id) {
       // The row goes when this was its only turn and nothing was ever answered on it; else one turn comes back.
-      const gone = await run(`delete from guest_usage where guest_id = $1 and turns <= 1 and calls = 0 returning guest_id`, [id]);
+      const gone = await run(`delete from guest_usage where guest_id = $1 and turns <= 1 and scene_turns = 0 and calls = 0 returning guest_id`, [id]);
       if (gone.length === 0) await run(`update guest_usage set turns = greatest(turns - 1, 0) where guest_id = $1`, [id]);
+    },
+    async takeScene(id, phase) {
+      const rows =
+        phase === "start" ? await run(START_SCENE, [id]) : phase === "feedback" ? await run(END_SCENE, [id, SCENE_TURNS]) : await run(NEXT_IN_SCENE, [id, SCENE_ANSWERS - 1]);
+      return rows.length > 0;
+    },
+    async refundScene(id) {
+      const gone = await run(`delete from guest_usage where guest_id = $1 and turns = 0 and scene_turns <= 1 and calls = 0 returning guest_id`, [id]);
+      if (gone.length === 0) await run(`update guest_usage set scene_turns = greatest(scene_turns - 1, 0) where guest_id = $1`, [id]);
     },
     async spend(id, t) {
       await run(
@@ -119,8 +159,8 @@ export function postgresGuestStore(run: Run, now: () => number = Date.now): Gues
 }
 
 /** For a test, and for a deployment without a database (counted until the process restarts). */
-export function memoryGuestStore(): GuestStore & { rows: Map<string, { turns: number } & GuestTokens> } {
-  const rows = new Map<string, { turns: number } & GuestTokens>();
+export function memoryGuestStore(): GuestStore & { rows: Map<string, { turns: number; scene?: number } & GuestTokens> } {
+  const rows = new Map<string, { turns: number; scene?: number } & GuestTokens>();
   return {
     rows,
     async take(id, cap) {
@@ -134,7 +174,21 @@ export function memoryGuestStore(): GuestStore & { rows: Map<string, { turns: nu
       const row = rows.get(id);
       if (!row) return;
       row.turns = Math.max(0, row.turns - 1);
-      if (row.turns === 0 && row.calls === 0) rows.delete(id);
+      if (row.turns === 0 && !row.scene && row.calls === 0) rows.delete(id);
+    },
+    async takeScene(id, phase) {
+      const row = rows.get(id) ?? { turns: 0, calls: 0, input: 0, output: 0 };
+      const at = row.scene ?? 0;
+      if (phase === "start" ? at !== 0 : at === 0 || at >= (phase === "feedback" ? SCENE_TURNS : SCENE_ANSWERS)) return false;
+      row.scene = phase === "feedback" ? SCENE_TURNS : at + 1;
+      rows.set(id, row);
+      return true;
+    },
+    async refundScene(id) {
+      const row = rows.get(id);
+      if (!row) return;
+      row.scene = Math.max(0, (row.scene ?? 0) - 1);
+      if (row.turns === 0 && row.scene === 0 && row.calls === 0) rows.delete(id);
     },
     async spend(id, t) {
       const row = rows.get(id);
@@ -199,7 +253,7 @@ export type GuestTurn =
   | { kind: "none" }
   /** No turns left: the client shows the sign-up prompt. */
   | { kind: "full" }
-  | { kind: "taken"; id: string; fresh: boolean; left: number };
+  | { kind: "taken"; id: string; fresh: boolean; left: number; /** An answer of their one role play, not of the two. */ scene?: true };
 
 /**
  * Take a guest turn for this request. A request with no valid cookie is a
@@ -216,7 +270,7 @@ export type GuestTurn =
 export async function takeGuestTurn(
   request: Request,
   store: GuestStore,
-  opts: { signedIn: boolean; ownKey: boolean; cap?: number; newId?: () => string; admit?: () => Promise<boolean> },
+  opts: { signedIn: boolean; ownKey: boolean; cap?: number; newId?: () => string; admit?: () => Promise<boolean>; /** Where the thread's role play stands, when it is one. */ scene?: RoleplayPhase | null },
 ): Promise<GuestTurn> {
   const cap = opts.cap ?? guestTurns();
   if (opts.signedIn || opts.ownKey || cap === 0) return { kind: "none" };
@@ -226,6 +280,15 @@ export async function takeGuestTurn(
   const id = existing ?? (opts.newId ?? randomUUID)();
   let taken: number | null;
   try {
+    if (opts.scene && (await store.takeScene(id, opts.scene))) {
+      // The address is asked once per role play, at its start: a scene that began is played to its end.
+      if (opts.scene === "start" && existing && !(await admit())) {
+        await store.refundScene(id).catch(() => undefined);
+        return { kind: "full" };
+      }
+      // The feedback says «none left», so the sign-up card stands under it; before that a scene is never the last answer.
+      return { kind: "taken", id, fresh: !existing, left: opts.scene === "feedback" ? 0 : 1, scene: true };
+    }
     taken = await store.take(id, cap);
   } catch (error) {
     console.error("[heidi/guest] the guest counter could not be reached; letting the turn through", (error as Error).name);

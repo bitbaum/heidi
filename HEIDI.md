@@ -770,6 +770,10 @@ which of the two it is in, next to the button, in the learner's language. See
   used (`lib/domain/chat/guest.ts`); an address backstop
   (`guestPerAddress`, 40 a day) covers cleared cookies. A failed turn gives
   its answer back. `HEIDI_GUEST_TURNS` changes the number; 0 turns it off.
+  Beside the two answers a visitor plays ONE role play to its end, feedback
+  included (owner's decision, 2026-12-24: speaking in a scene is the best of
+  Heidi). It is counted apart (`scene_turns`), and the card comes under the
+  feedback.
 - **Share is on the phrase, and only on a phrase** (2026-12-16, PRD §11).
   The row under every answer used to carry chatkit's Share, which shared any
   answer, a received letter's explanation included; it is off

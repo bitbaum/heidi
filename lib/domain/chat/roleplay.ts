@@ -26,11 +26,11 @@ import { ASSISTANT_NAME } from "../../config/site.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { LEVEL_RULES, type ChatLevel } from "../../variety/prompt.ts";
 import { readAction } from "./actions.ts";
+import { ROLEPLAY_TURNS } from "./roleplay-length.ts";
 import { HEIDI_ID, type ChatMessage } from "./types.ts";
 import type { CorrectionStyle } from "../profile/preferences.ts";
 
-/** The agreed end: after this many of the learner's own turns, Heidi gives feedback. */
-export const ROLEPLAY_TURNS = 6;
+export { ROLEPLAY_TURNS };
 
 const ROLEPLAY =
   /(?<![\p{L}])(?:rollenspiel\p{L}*|rollespiil\p{L}*|role-?play\p{L}*|roleplay\p{L}*|jeu de rôles?|jeux de rôles?|gioco di ruol[oi]|giochi di ruolo|ролев\p{L}*\s+игр\p{L}*|gieu da rollas)(?![\p{L}])/iu;

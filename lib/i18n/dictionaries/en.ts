@@ -1250,7 +1250,7 @@ export const en: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Keep asking Heidi: {daily} answers a day instead of {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Without an account, the chat answers once; with one, up to {daily} times a day.", few: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", many: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", other: "Without an account, the chat answers {n} times; with one, up to {daily} times a day." },
+    guestLimit: { one: "Without an account, the chat answers once and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", few: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", many: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", other: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Your account is ready",

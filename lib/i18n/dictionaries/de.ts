@@ -1325,7 +1325,7 @@ export const de = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Frag Heidi weiter: {daily} Antworten am Tag statt {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Ohne Konto antwortet der Chat einmal, mit Konto bis zu {daily}-mal am Tag.", few: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", many: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", other: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag." },
+    guestLimit: { one: "Ohne Konto antwortet der Chat einmal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag.", few: "Ohne Konto antwortet der Chat {n}-mal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag.", many: "Ohne Konto antwortet der Chat {n}-mal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag.", other: "Ohne Konto antwortet der Chat {n}-mal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Dein Konto ist bereit",

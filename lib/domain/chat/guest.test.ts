@@ -14,8 +14,10 @@ import {
   readGuestId,
   recordGuestCallForTest,
   takeGuestTurn,
+  SCENE_TURNS,
   withGuest,
 } from "./guest.ts";
+import { ROLEPLAY_TURNS } from "./roleplay-length.ts";
 
 const ID = "0b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
 const withCookie = (cookie: string) => new Request("http://localhost/api/chat", { method: "POST", headers: { cookie } });
@@ -162,6 +164,44 @@ describe("the guest counter in Postgres", () => {
     await store.refund(other);
     const [row] = await run(`select turns from guest_usage where guest_id = $1`, [other]);
     assert.deepEqual(row, { turns: 1 });
+  });
+
+  test("one role play: from its first line to the feedback, once, and the two answers stay", async () => {
+    const store = postgresGuestStore(run);
+    const id = "3b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+    const req = withCookie(`${GUEST_COOKIE}=${id}`);
+    const at = (scene: "start" | "turn" | "hint" | "feedback") => takeGuestTurn(req, store, { signedIn: false, ownKey: false, cap: 2, scene });
+    assert.equal(await store.takeScene(id, "turn"), false, "no scene runs yet");
+    assert.deepEqual(await at("start"), { kind: "taken", id, fresh: false, left: 1, scene: true });
+    for (let i = 1; i < ROLEPLAY_TURNS; i++) assert.equal((await at("turn") as { scene?: true }).scene, true, `turn ${i}`);
+    assert.equal((await at("hint") as { scene?: true }).scene, true);
+    // A line that brought no answer is given back.
+    assert.equal(await store.takeScene(id, "turn"), true);
+    await store.refundScene(id);
+    assert.deepEqual(await at("feedback"), { kind: "taken", id, fresh: false, left: 0, scene: true }, "the card stands under the feedback");
+    // A second role play uses the two ordinary answers, then the account is asked for.
+    assert.deepEqual(await at("start"), { kind: "taken", id, fresh: false, left: 1 });
+    assert.deepEqual(await at("turn"), { kind: "taken", id, fresh: false, left: 0 });
+    assert.deepEqual(await at("turn"), { kind: "full" });
+  });
+
+  test("a scene that never ends is bounded, its feedback always has a place, and both stores agree", async () => {
+    for (const store of [postgresGuestStore(run), memoryGuestStore()]) {
+      const id = "4b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+      assert.equal(await store.takeScene(id, "start"), true);
+      let lines = 0;
+      while (await store.takeScene(id, "hint")) lines += 1;
+      assert.equal(lines, SCENE_TURNS - 2);
+      assert.equal(await store.takeScene(id, "feedback"), true);
+      await store.refundScene(id);
+      assert.equal(await store.takeScene(id, "turn"), false);
+      assert.equal(await store.takeScene(id, "feedback"), true, "feedback that failed can be asked for again");
+      assert.equal(await store.takeScene(id, "feedback"), false);
+      const lone = "5b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+      assert.equal(await store.takeScene(lone, "start"), true);
+      await store.refundScene(lone);
+      assert.equal(await store.takeScene(lone, "start"), true, "a start that failed can be tried again");
+    }
   });
 
   test("rows nobody used for a year are swept", async () => {
