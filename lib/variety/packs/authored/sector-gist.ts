@@ -8,6 +8,10 @@ import type { GistTemplate } from "../../../domain/practice/templates/template.t
  * the word its own line turns on. `sector-gist.test.ts` holds the lines to
  * each other: a line that moves in one course fails there, not in front of a
  * learner. A new sector is one more file of rows.
+ *
+ * PICK LINES THAT ARE CLOSED TO SOMEBODY WITHOUT THE LANGUAGE. The bank drops a
+ * reading whose line gives itself away («On prend vite un café ?»), however
+ * good its answers are (`asksAnOpaqueLine`, `domain/questions/bank.ts`).
  */
 export type GistCourse = "de-ch" | "fr-ch";
 type Word = readonly [word: string, means: string];
