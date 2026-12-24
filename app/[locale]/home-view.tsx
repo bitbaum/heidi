@@ -1,4 +1,5 @@
-import { GuidedPathSection } from "./_components/profile/guided-path-section";
+import { textIn } from "@/lib/i18n/hand-written";
+import { HomePath } from "./_components/lessons/home-path";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href, WELCOME } from "@/lib/i18n/routes";
@@ -87,6 +88,14 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   // Just signed up (`joinedHome`): the dashboard greets the account once.
   if (session?.actorId && !tour) return <Dashboard locale={locale} joined={query[JOINED_PARAM] === "1"} />;
   const course = await pageCourseData();
+  // The course's paths by name only, for the marks on Today (`HomePath`): nothing computed per lesson.
+  const sceneTitles = dict.situations.scenes as Record<string, { title: string } | undefined>;
+  const homePaths = course.guided.paths
+    .filter((path) => path.course === course.course.id)
+    .map((path) => {
+      const title = textIn(path.title, locale);
+      return { id: path.id, title: title.text, lang: title.lang, lessons: path.lessons.map((id) => ({ id, title: sceneTitles[id]?.title ?? id })) };
+    });
   const offers = courseOffers(course);
 
   // The care scenes, counted from the pack: the figure on the page is the figure in the product.
@@ -145,7 +154,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         </p>
         {/* The path, for somebody who has been here before: where they are on it, as ticks (`PathSteps`). */}
         <div className="mt-6 hidden [[data-home]:has([data-welcome-back])_&]:block" data-hero-path>
-          <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
+          <HomePath paths={homePaths} words={{ title: dict.learning.path.title, progress: dict.learning.path.progress }} />
         </div>
         <div data-first-visit>
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
