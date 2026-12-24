@@ -34,11 +34,11 @@ export const EN_WORK_SCENES: readonly Situation[] = [
     id: "coffee-break",
     reasons: ["work"],
     phrases: [
-      A1.hear("Fancy a coffee?", "Lust auf einen Kaffee?", { register: "casual" }),
+      A1.hear("Fancy a coffee?", "Lust auf einen Kaffee?", { register: "informal" }),
       A1.say("Yes, good idea. White, please.", "Ja, gute Idee. Mit Milch, bitte."),
       A1.hear("How was your weekend?", "Wie war dein Wochenende?"),
       A1.say("Lovely, thanks. We went hiking above Thun.", "Schön, danke. Wir sind oberhalb von Thun wandern gegangen."),
-      A2.hear("Lucky you! I spent the whole time doing laundry.", "Du Glückliche! Ich habe die ganze Zeit Wäsche gemacht."),
+      A2.hear("Lucky you! I spent the whole time doing laundry.", "Hast du ein Glück! Ich habe die ganze Zeit Wäsche gemacht."),
       A1.say("Oh no. And how are your kids?", "Oh nein. Und wie geht es deinen Kindern?"),
       A2.hear("They've both got a cold, but they're on the mend.", "Beide sind erkältet, aber es geht ihnen schon besser."),
       A2.say("Glad to hear it.", "Das freut mich zu hören."),

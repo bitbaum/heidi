@@ -201,7 +201,7 @@ export function segmentDefaults(lang: "de" | "en"): Profile[] {
 }
 
 /** What Heidi is, in one sentence: what the writer is told when it drafts a new customer type. */
-export const PRODUCT_LINE = "Heidi ist eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, die Sprache ihres Alltags und ihrer Arbeit lernen: Zürichdeutsch verstehen, Schweizer Hochdeutsch und Französisch von Anfang an. Kurze Übungen auf dem Handy, und jede Mundartform nennt ihre Quelle.";
+export const PRODUCT_LINE = "Heidi ist eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, die Sprache ihres Alltags und ihrer Arbeit lernen: Zürichdeutsch verstehen, Schweizer Hochdeutsch, Französisch und Englisch von Anfang an. Kurze Übungen auf dem Handy, und jede Mundartform nennt ihre Quelle.";
 
 /** The type's words for a draft, whatever the workspace stored. */
 export const wordsOf = (id: string): Words | undefined => WORDS[id];

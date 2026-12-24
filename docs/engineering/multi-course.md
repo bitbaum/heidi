@@ -1,17 +1,17 @@
 # Many courses in one deployment
 
-Last verified: 2026-12-18
+Last verified: 2026-12-24
 
 Heidi serves several courses from one build: Zurich German (`gsw-zh`, the
-deployment's own), Swiss Standard German, Swiss Italian, Swiss French and
-Romansh (`lib/course/registry.ts`). This page says how a request gets its
+deployment's own), Swiss Standard German, Swiss French and English, all
+offered, and Swiss Italian and Romansh, `building` (`lib/course/registry.ts`). This page says how a request gets its
 course, how to add a course, and what each test guards. Product rules for
 courses are in HEIDI.md §4; the stored-progress contract is in
 [plumbing-architecture.md](../plumbing-architecture.md).
 
 ## How a request gets its course
 
-With `HEIDI_MULTI_COURSE` off (the default) every request is in the
+With `HEIDI_MULTI_COURSE` off (it is on unless set to `0`, `false` or `off`) every request is in the
 deployment's own course, `ACTIVE_COURSE`, and the `heidi-course` cookie
 decides nothing. Everything below is what happens with it on, or on a device
 that holds an admin's preview pass («The preview pass» below).

@@ -23,7 +23,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German and Swiss French are open now; Italian and Romansh are written and open next.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German, Swiss French and English are open now; Italian and Romansh are written and open next.",
   },
 
   language: {
@@ -1126,7 +1126,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German and Swiss French are open now; Swiss Italian and Romansh are written and open next.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
     sections: [
       {
         title: "Why it exists",
@@ -1285,7 +1285,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine, and so is English, which many teams here share; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -5332,8 +5332,8 @@ export const en: Dictionary = {
   languages: {
     title: "The languages of Switzerland and Liechtenstein",
     tagline: "Heidi. The language you live in.",
-    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
-    homeLead: "Today you learn Zurich German, Swiss Standard German and Swiss French here. Italian and Romansh are written and open next.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French, with English for work and travel beside them. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
+    homeLead: "Today you learn Zurich German, Swiss Standard German, Swiss French and English here. Italian and Romansh are written and open next.",
     homeCta: "See all languages",
     builtBy: "Built in Zurich, by someone who moved here too.",
     status: {

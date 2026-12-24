@@ -1,6 +1,6 @@
 # Roadmap
 
-Zürich German, Swiss Standard German and Swiss French are open. We build out speaking, listening and grammar in all three, then open the next languages on the same system.
+Zürich German, Swiss Standard German, Swiss French and English are open. We build out speaking, listening and grammar in all four, then open the next languages on the same system.
 
 The site renders the bilingual roadmap in `lib/config/roadmap.ts`. This English export is checked against it for fleet ingestion.
 
@@ -20,8 +20,8 @@ The Swiss Italian and Romansh courses are written and open next.
 
 ## Next
 
-### English as a course of its own
-English for work and daily life in Switzerland, on the same course system. With it, explanations in the learner’s own language instead of English only.
+### Explanations in your own language
+Each course explains in one language today: English in German, Standard German and French in English. Meanings in the learner’s own language come next.
 
 ### More voices and better speaking feedback
 Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it.
