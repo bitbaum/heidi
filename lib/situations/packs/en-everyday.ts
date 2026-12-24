@@ -45,7 +45,7 @@ export const EN_EVERYDAY_SCENES: readonly Situation[] = [
       A2.hear("What about the pushchair? Is it steep?", "Und mit dem Kinderwagen? Ist es steil?"),
       A2.say("Yes, but there's a lift behind the church.", "Ja, aber hinter der Kirche hat es einen Lift."),
       A2.hear("Brilliant. And where could we get a bite to eat?", "Super. Und wo könnten wir eine Kleinigkeit essen?"),
-      A2.say("There's a nice café on the corner, next to the station.", "An der Ecke neben dem Bahnhof gibt es ein schönes Café."),
+      A2.say("There's a nice bakery on the corner, next to the station.", "An der Ecke neben dem Bahnhof gibt es eine schöne Bäckerei."),
       A2.hear("Do they take euros, do you know?", "Wissen Sie, ob man dort mit Euro zahlen kann?"),
       A2.say("I'm not sure. But you can pay by card.", "Ich bin nicht sicher. Aber Sie können mit Karte zahlen."),
       A1.hear("You've been very kind. Cheers!", "Sie waren sehr nett. Danke!"),

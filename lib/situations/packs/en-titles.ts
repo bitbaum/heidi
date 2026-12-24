@@ -75,7 +75,7 @@ export const EN_SCENE_WORDS: Readonly<Record<string, Readonly<Record<string, Sce
   "job-interview": {
     en: { title: "The job interview", scene: "Tell us about yourself, why this job, your notice period, and one question of your own." },
     de: { title: "Das Vorstellungsgespräch", scene: "Erzählen Sie von sich, warum diese Stelle, deine Kündigungsfrist und eine eigene Frage." },
-    gsw: { title: "S Vorstelligsgspröch", scene: "Verzelled Si vo sich, warum die Stell, dini Kündigungsfrischt und en eigeti Fraag." },
+    gsw: { title: "S Vorstelligsgspröch", scene: "Verzelled Si vo sich, wieso die Stell, dini Kündigungsfrischt und en eigeti Fraag." },
     fr: { title: "L’entretien d’embauche", scene: "Parlez-nous de vous, pourquoi ce poste, ton délai de congé et une question à toi." },
     it: { title: "Il colloquio di lavoro", scene: "Ci parli di Lei, perché questo posto, il tuo termine di disdetta e una domanda tua." },
     rm: { title: "Il discurs da preschentaziun", scene: "Raquintai da Vus, pertge questa plazza, tes termin da desditga ed ina atgna dumonda." },

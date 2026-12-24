@@ -200,7 +200,6 @@ export const COURSES: readonly Course[] = [
     id: "en",
     pack: "en",
     entry: "zero",
-    status: "building",
     names: {
       en: { name: "English", in: "in English" },
       de: { name: "Englisch", in: "auf Englisch" },

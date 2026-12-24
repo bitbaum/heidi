@@ -1,6 +1,6 @@
 import { LADDER_PACKS } from "../../../lexicon/active.ts";
 import { safeFormFor, type Entry, type Ladder, type LadderPack, type Style } from "../../../lexicon/ladder.ts";
-import type { VarietyPack } from "../../../variety/pack.ts";
+import { standardPairs, type VarietyPack } from "../../../variety/pack.ts";
 import { QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
 import { place } from "../templates/template.ts";
 import type { ExerciseKind } from "./kind.ts";
@@ -43,8 +43,10 @@ export function laddersFor(pack: VarietyPack, packs: readonly LadderPack[] = LAD
   const exact = packs.filter((p) => p.variety === pack.tag && p.ladders.length > 0);
   const own = exact.length > 0 ? exact : packs.filter((p) => p.variety === primary(pack.tag) && p.ladders.length > 0);
   if (own.length > 0) return own.map((p) => ({ pack: p, optionsIn: "target" }));
+  // The bridge's ladders stand in only where the bridge is a standard of the taught language (German for Zurich German).
+  // A bridge that only explains is another language: an English course asked which German word for «pissen» is polite (2026-12-24).
   const bridge = pack.bridges[0]?.tag;
-  if (!bridge) return [];
+  if (!bridge || !standardPairs(pack)) return [];
   return packs
     .filter((p) => primary(p.variety) === primary(bridge) && p.ladders.length > 0)
     .map((p) => ({ pack: p, optionsIn: "bridge" }));

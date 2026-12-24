@@ -72,7 +72,7 @@ export const EN_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = {
     choose("have-time", "They have time on Friday.", "Sie haben am Freitag Zeit.", "have", ["has", "are", "is"]),
     choose("is-cold", "It is cold today.", "Es ist heute kalt.", "is", ["has", "are", "have"]),
     build("my-boss-is", "My boss is on holiday.", "Meine Chefin ist in den Ferien.", "are"),
-    build("are-you-tired", "Are you tired?", "Bist du müde?", "is"),
+    build("are-you-tired", "Are you tired this evening?", "Bist du heute Abend müde?", "is"),
     build("she-has-meeting", "She has a meeting at ten.", "Sie hat um zehn eine Sitzung.", "have"),
     write("im-new", "I am new here.", "Ich bin neu hier."),
   ],
