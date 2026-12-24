@@ -222,10 +222,14 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   (`lib/variety/packs/glosses/<course>.<locale>.ts`), registered in
   `glosses/index.ts`; `glosses.test.ts` names every text still missing, for
   every course. As of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
-  de. A Swiss German page reads the German set (`READ_IN`). Wrong meanings
+  de; Swiss Standard German fr, it, ru (its bridge is English); English fr, it
+  (its bridge is German). A Swiss German page reads the German set (`READ_IN`). Wrong meanings
   that are MADE by turning a sentence are made in the reader's language, with
-  the tables of `near-miss-tables.ts` (de, en); a language without tables is
-  not asked «Is that right?».
+  the tables of `near-miss-tables.ts` (de, en, and `near-miss-readers.ts` for
+  fr, it, ru); a language without tables is not asked «Is that right?». What no
+  table can turn in a guided situation is written by hand
+  (`heard-misses-*.ts`). Before a new language's tables go in, read every
+  sentence they make: French «neuf» is also «new», Russian declines.
 - Retold news articles carry no course (`api/cron/reading`).
 - A reading text must end on a word question. A text no practised «meaning»
   question can end asks one of the course's other meaning questions

@@ -8,6 +8,7 @@ import type { ExerciseViewProps } from "./view";
 import { useExerciseWords, type ExerciseWords } from "./words";
 import { OptionMark, PROMPT_TEXT, Verdict, ignoreKey, optionClass, person } from "./chrome";
 import { Meaning } from "../shared/meaning";
+import { withItsArticle } from "@/lib/variety/elision";
 import { ArticleStep } from "./article-step";
 
 type ChoiceItem = Extract<PracticeItem, { kind: "pair" | "article" | "form" | "pick" | QuestionKind }>;
@@ -292,7 +293,7 @@ function QuestionPrompt({ item }: { item: QuestionItem }) {
 
   return (
     <p lang={display.tag} dir={display.dir} className={`${PROMPT_TEXT} wrap-anywhere text-dialect`}>
-      {item.said === item.focus ? `${item.focusArticle ? `${item.focusArticle} ` : ""}${item.said}` : `«${item.said}»`}
+      {item.said === item.focus ? (item.focusArticle ? withItsArticle(item.focusArticle, item.said) : item.said) : `«${item.said}»`}
     </p>
   );
 }

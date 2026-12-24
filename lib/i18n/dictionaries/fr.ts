@@ -5365,7 +5365,7 @@ export const fr: Dictionary = {
       },
       en: {
         name: "Anglais",
-        body: "Pour les séances, les appels, les voyages et les visites. Expliqué en allemand : situations, grammaire, vocabulaire et exercices.",
+        body: "Pour les séances, les appels, les voyages et les visites. Expliqué en français, en allemand ou en italien : situations, grammaire, vocabulaire et exercices.",
       },
     },
     start: "Commence",
