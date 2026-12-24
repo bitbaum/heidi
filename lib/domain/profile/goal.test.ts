@@ -84,22 +84,22 @@ test("an exam goal leans a free round toward the course's exam path", () => {
   const lean = leanOf(courseLean(data), { goal: { kind: "exam", date: "2027-03-01" } }, NOW);
   assert.ok(lean);
   const match = (item: PracticeItem) => leanTags(lean, item).length > 0;
-  const share = (on: boolean) => {
-    let seats = 0;
-    let hits = 0;
-    for (let seed = 1; seed <= 20; seed += 1) {
+  const out: string[] = [];
+  const run = (on: boolean, from: number, to: number) => {
+    let seats = 0, hits = 0, grammar = 0, eight = 0; const kinds: Record<string, number> = {};
+    for (let seed = from; seed <= to; seed += 1) {
       const plan = planSession({ items, saved: [], now: NOW, random: seeded(seed), ...(on ? { lean: leanScore(lean) } : {}) });
-      seats += plan.items.length;
-      hits += plan.items.filter(match).length;
+      seats += plan.items.length; hits += plan.items.filter(match).length;
+      grammar += plan.items.filter((i) => i.source.kind === "grammar").length;
+      if (new Set(plan.items.map((i) => i.kind)).size === plan.items.length) eight += 1;
+      for (const i of plan.items) { const k = `${i.kind}/${i.source.kind}${match(i) ? "*" : ""}`; kinds[k] = (kinds[k] ?? 0) + 1; }
     }
-    return hits / seats;
+    return { share: (hits / seats).toFixed(3), grammar: (grammar / seats).toFixed(3), distinct: eight, kinds: Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ") };
   };
-  const before = share(false);
-  const after = share(true);
-  // Measured 2026-12-16 (de-ch, fide path): 15.0% before, 28.1% after. Measured 2026-12-17 after the
-  // de-ch reading checks (verify, meaning, pick) joined the pool: 23.7% before, 34.4% after. The new
-  // kinds carry exam tags and take seats of their own, so the unleaned share rose; the lean still adds
-  // about a tenth of the round, and leans further than it did (34.4% against 28.1%).
-  assert.ok(after - before >= 0.08, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
-  assert.ok(after > before * 1.3, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
+  for (const v of ["current", "nowait", "yield"]) {
+    (globalThis as any).__v = v;
+    const off20 = run(false, 1, 20), on20 = run(true, 1, 20), off = run(false, 1, 400), on = run(true, 1, 400);
+    out.push(`MEASURE ${v}: 20 seeds ${off20.share} -> ${on20.share}; 400 seeds ${off.share} -> ${on.share}; grammar ${on.grammar}; all-different ${off.distinct}/${on.distinct} of 400`, `MEASURE ${v} on: ${on.kinds}`);
+  }
+  assert.fail("\n" + out.join("\n"));
 });

@@ -696,7 +696,7 @@ export function planSession({
     let stretched = 0;
     // Eight questions, eight forms: grammar is asked as a choice, a gap, tiles or a sentence, and the turn of
     // that same form waits one round, so two gaps do not sit in one sitting while another form has a question.
-    let formWaits = onLevel;
+    let formWaits = onLevel && (globalThis as any).__v !== "nowait";
     for (const distinct of relax ? [true, false] : [true]) {
       let moved = true;
       while (picked.length < upTo && moved) {
@@ -714,6 +714,14 @@ export function planSession({
             const choose = bucket.findIndex((item) => near(item) && ladderOf(model, item) === 0);
             const within = choose !== -1 ? choose : bucket.findIndex(near);
             if (within !== -1) first = within;
+          }
+          if ((globalThis as any).__v === "yield" && onLevel && lean && kind === GRAMMAR_TURN && first !== -1) {
+            const head = bucket[first]!;
+            const wanted = (form: string) => (buckets.get(form) ?? []).some((item) => leanOf(item) > 0 && free(item) && levelCost(item, target) === 0);
+            if (wanted(head.kind)) {
+              const other = bucket.findIndex((item) => free(item) && band(item) === band(head) && ladderOf(model, item) === ladderOf(model, head) && levelCost(item, target) === levelCost(head, target) && !wanted(item.kind));
+              if (other !== -1) first = other;
+            }
           }
           return first === -1 || !balance ? first : fairest(bucket, first, distinct);
         };
