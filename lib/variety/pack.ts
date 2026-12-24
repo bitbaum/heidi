@@ -113,6 +113,8 @@ export type NearMissTables = {
   numbers: readonly (readonly [string, string])[];
   pairs: readonly (readonly [string, string])[];
   guarded: readonly (readonly [string, string] | readonly [string, string, "cased"])[];
+  /** Written by hand for whole sentences, one place in braces, the truth first: «I fell off my {bicycle|horse|ladder}.» */
+  written?: readonly string[];
 };
 
 export type Bridge = {

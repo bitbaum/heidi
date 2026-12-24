@@ -309,8 +309,8 @@ export const SECTORS: readonly Sector[] = [
       en: "Somebody who cannot follow that part is present without taking part. That is a question of promotion and retention, not of wellbeing.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch.",
-      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch und Englisch.",
+      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French and English too.",
     },
     unknown: {
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",

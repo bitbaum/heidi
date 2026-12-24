@@ -94,6 +94,23 @@ function swapsOf(tables: NearMissTables): readonly Swap[] {
   return swaps;
 }
 
+const WRITTEN = new WeakMap<NearMissTables, ReadonlyMap<string, readonly string[]>>();
+
+/** The hand-written misses by the meaning they turn: «I fell off my {bicycle|horse|ladder}.», the first being what is true. */
+export function writtenMisses(tables: NearMissTables): ReadonlyMap<string, readonly string[]> {
+  const known = WRITTEN.get(tables);
+  if (known) return known;
+  const made = new Map<string, readonly string[]>();
+  for (const entry of tables.written ?? []) {
+    const slot = /\{([^{}]+)\}/u.exec(entry);
+    if (!slot) continue;
+    const [truth, ...wrong] = slot[1]!.split("|").map((put) => entry.slice(0, slot.index) + put + entry.slice(slot.index + slot[0].length));
+    made.set(truth!, wrong);
+  }
+  WRITTEN.set(tables, made);
+  return made;
+}
+
 function hash(text: string): number {
   let h = 2166136261;
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
@@ -112,6 +129,9 @@ function hash(text: string): number {
  */
 export function nearMisses(truth: string, key: string, tables: NearMissTables | undefined, most = 2, said?: string): string[] {
   if (!tables) return [];
+  // Written for this very meaning: better than any turn of a table, and both turn one place (`missSets`).
+  const written = writtenMisses(tables).get(truth);
+  if (written) return written.slice(0, most);
   const out: string[] = [];
   const pick = hash(`${key}:${truth}`);
   for (const swap of swapsOf(tables)) {
