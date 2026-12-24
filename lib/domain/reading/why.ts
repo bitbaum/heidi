@@ -71,9 +71,11 @@ export function whyNot(question: WhySource, chosen: number, show: (meaning: stri
     const meaning = show(question.line);
     // A one-word meaning is marked however short («or»); a longer one by its words that say something.
     const words = runs(show(right));
-    const means = new Set(words.length === 1 ? words : words.filter((word) => word.length >= SHORTEST));
     // «What's» holds «what»: a word of the line is marked when one of its letter runs is the meaning's.
-    const marked = [...new Set(tokensOf(meaning).filter((token) => runs(token).some((run) => means.has(run))).map(bare))];
+    const markedBy = (means: readonly string[]) => [...new Set(tokensOf(meaning).filter((token) => runs(token).some((run) => means.includes(run))).map(bare))];
+    const long = markedBy(words.length === 1 ? words : words.filter((word) => word.length >= SHORTEST));
+    // «to do, to make» in «What do I have to do?»: no long word of it is there, so the short one is, without the word it opens with.
+    const marked = long.length > 0 ? long : markedBy(words.filter((word) => word !== words[0]));
     return { meaning, marked, ...(instead ? { instead } : {}) };
   }
   const meaning = show(right);
