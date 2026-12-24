@@ -9,7 +9,8 @@ import { pageMetadata } from "@/lib/config/seo";
 import { SOURCES, type SourceId } from "@/lib/research/sources";
 import { defaultCourseData } from "@/lib/course/data";
 import { glossaryOf } from "@/lib/variety/gloss";
-import { hasGlosses, loadGlosses } from "@/lib/variety/packs/glosses";
+import { learnerLanguage } from "@/lib/domain/meaning/meaning";
+import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import type { Course } from "@/lib/course/registry";
 import { wordByPath, wordPath } from "@/lib/domain/practice/slug";
@@ -59,8 +60,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /** The meaning in the reader's language, from the course's own glosses; none where the course has none (a German reader). */
 async function glossIn(locale: Locale, bridge: string, course: Course): Promise<string | undefined> {
-  if (!hasGlosses(course.id, locale)) return undefined;
-  const set = await loadGlosses(course.id, locale).catch(() => null);
+  const language = learnerLanguage(locale, glossLocales(course.id));
+  if (!language) return undefined;
+  const set = await loadGlosses(course.id, language).catch(() => null);
   const gloss = set ? glossaryOf(set)[bridge]?.trim() : undefined;
   return gloss || undefined;
 }

@@ -218,6 +218,14 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 - The language exchange's list of languages is the same for every course
   (`lib/domain/exchange/languages.ts`): it is about people. Only the order
   and the first «I learn» follow the page's course (`learnLangsFor`).
+- Meanings in a reader's own language are one file per course and language
+  (`lib/variety/packs/glosses/<course>.<locale>.ts`), registered in
+  `glosses/index.ts`; `glosses.test.ts` names every text still missing, for
+  every course. As of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
+  de. A Swiss German page reads the German set (`READ_IN`). Wrong meanings
+  that are MADE by turning a sentence are made in the reader's language, with
+  the tables of `near-miss-tables.ts` (de, en); a language without tables is
+  not asked «Is that right?». The team checks still print the course's bridge.
 - Retold news articles carry no course (`api/cron/reading`).
 - A reading text must end on a word question. A text no practised «meaning»
   question can end asks one of the course's other meaning questions

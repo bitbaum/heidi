@@ -10,6 +10,7 @@ import { itemsFor } from "@/lib/domain/practice/mode";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
+import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { readingOf } from "@/lib/domain/lessons/reading";
 import type { PracticeItem } from "@/lib/domain/practice/types";
@@ -60,7 +61,7 @@ export default async function LessonPage({
   const language = learnerLanguage(locale, glossLocales(course.id));
   const glosses = language ? await loadGlosses(course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
-  const poolOf = (scene: string): PracticeItem[] => glossedOnly(itemsFor(data.pool.sittingPool({ kind: "scene", id: scene }), "mixed", "test"), glossary);
+  const poolOf = (scene: string): PracticeItem[] => glossedOnly(itemsFor(data.pool.sittingPool({ kind: "scene", id: scene }), "mixed", "test"), glossary, nearMissTablesFor(language));
 
   const lessonPaths: LessonPath[] = paths.map((p) => {
     const at = p.lessons.indexOf(id);

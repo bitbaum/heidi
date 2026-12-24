@@ -133,7 +133,7 @@ export function ListeningRun({ domain, form, t, startLabel, failedText, machine,
 
   const line = lines[at]!;
   return (
-    <div ref={toTop} className="mt-6 flex scroll-mt-anchor flex-col gap-4" data-listen-run data-listen-at={at}>
+    <div ref={toTop} className="mt-6 flex scroll-mt-anchor flex-col gap-4 max-md:min-h-svh" data-listen-run data-listen-at={at}>
       {(failed || broke) && <p className="mb-0 text-sm text-fg-primary" data-listen-failed>{failed ? failedText : claimText(voiceT.claim, NO_VOICE)}</p>}
       <p className="mb-0 text-sm text-fg-muted">
         {at + 1} / {lines.length}

@@ -114,16 +114,25 @@ export function useBridgeLevel(): {
   answered: boolean;
   /** Whether there is a language to gloss in (the chosen one or the page's), so the question is worth asking. */
   offered: boolean;
+  /**
+   * Whether to ASK how good that language is. Only a course entered from a
+   * related language (`Course.entry`) rests on it; a course from zero shows
+   * the reader's own language, and «How good is your German?» would be a
+   * question about nothing.
+   */
+  asked: boolean;
   set: (level: BridgeLevel) => void;
 } {
   const stored = useBrowserStore(bridgeLevelStore);
   const german = useBrowserStore(germanBridgeStore);
   const language = useExplainLanguage();
+  const course = useCourse();
   const set = useCallback((level: BridgeLevel) => setBridgeLevel(level), []);
   return {
     level: shownBridgeLevel(stored, german, language),
     answered: stored !== null || german !== null,
     offered: language !== null,
+    asked: language !== null && course.entry === "sibling",
     set,
   };
 }

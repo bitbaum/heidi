@@ -1,4 +1,4 @@
-/** As `heard-misses-en.ts`, for meanings written in German: the English course. */
+/** As `heard-misses-en.ts`, for meanings written in German: the English course's, and the German glosses of the French one. */
 export const HEARD_MISSES_DE: readonly string[] = [
   // Büro
   "Haben Sie {gut zu uns gefunden|gut geschlafen|lange gewartet}?",
@@ -33,4 +33,9 @@ export const HEARD_MISSES_DE: readonly string[] = [
   "Warum nicht? Such dir einen aus und sag mir, {was er kostet|wo er ist|wann er beginnt}.",
   "Und nächstes Jahr könntest du ein eigenes Projekt {leiten|vorschlagen|abschliessen}.",
   "Das muss ich mit Priya besprechen. Gib mir bis Ende {Monat|Woche|Jahr} Zeit.",
+  // Französisch, auf Deutsch erklärt (`glosses/fr-ch.de.ts`)
+  "Das macht {achtundzwanzig|achtzehn|zweiundachtzig} Franken neunzig.",
+  "Für Sie sind es also {vierunddreissig|vierundzwanzig|dreiundvierzig} Franken neunzig.",
+  "Ich habe alles {in die Akte|an die Tafel|in die E-Mail} geschrieben.",
+  "Ja, aber es {tut sehr weh|blutet stark|juckt stark}.",
 ];
