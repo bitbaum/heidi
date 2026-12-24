@@ -47,3 +47,8 @@ test("an answer that is a meaning is read in the reader's language; one in the v
   assert.equal(answerOf(meaning), "to take");
   assert.equal(answerOf(reply, read), "to take");
 });
+
+test("an elided article is written against its noun", () => {
+  const item = { kind: "article", options: ["l'", "le"], answer: 0, noun: "ordonnance" } as unknown as PracticeItem;
+  assert.equal(answerOf(item), "l'ordonnance");
+});
