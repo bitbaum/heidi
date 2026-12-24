@@ -186,8 +186,14 @@ export function switchCourse(course: CourseId, storage: ChoiceStorage = window.l
   reload();
 }
 
-/** Whether the learner has ever chosen a course on this device: onboarding asks once (`CourseAsk`). */
-export function hasChosen(storage: ChoiceStorage): boolean {
+/**
+ * Whether the learner has ever chosen a course on this device: onboarding asks
+ * once (`CourseAsk`). `cookies`: a cookie that names a course counts too (a
+ * link, a team's invitation, a cleared storage): the server is serving that
+ * course, so nobody is asked again.
+ */
+export function hasChosen(storage: ChoiceStorage, cookies: string | null = null): boolean {
+  if (courseCookieOf(cookies) !== null) return true;
   try {
     return storage.getItem(CHOICE_KEY) !== null;
   } catch {
