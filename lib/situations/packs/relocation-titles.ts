@@ -9,7 +9,7 @@ import type { DomainWords, SceneWords } from "../pack.ts";
 export const RELOCATION_DOMAIN_WORDS: Readonly<Record<string, DomainWords>> = {
   en: { title: "New here: flat, insurance, doctor", lead: "The viewing, the keys, something that breaks, the health insurer and a family doctor: what you hear in the first weeks, and what you say back." },
   de: { title: "Neu hier: Wohnung, Krankenkasse, Praxis", lead: "Die Besichtigung, die Schlüssel, etwas, das kaputtgeht, die Krankenkasse und die Hausarztpraxis: was du in den ersten Wochen hörst und was du antwortest." },
-  gsw: { title: "Neu da: Wonig, Chrankekasse, Praxis", lead: "D Bsichtigung, d Schlüssel, öppis, wo kaputt gaat, d Chrankekasse und d Huusarztpraxis: was du i de erschte Wuche ghörsch und was du antwortisch." },
+  gsw: { title: "Nöi da: Wonig, Chrankekasse, Praxis", lead: "D Wonig aaluege, d Schlüssel, öppis, wo kaputt gaat, d Chrankekasse und d Huusarztpraxis: was du i de erschte Wuche ghörsch und was du antwortisch." },
   fr: { title: "Tout nouveau ici : logement, assurance, médecin", lead: "La visite, les clés, quelque chose qui casse, la caisse maladie et le médecin de famille : ce que tu entends les premières semaines, et ce que tu réponds." },
   it: { title: "Nuovi qui: casa, cassa malati, medico", lead: "La visita, le chiavi, qualcosa che si rompe, la cassa malati e il medico di famiglia: che cosa senti nelle prime settimane, e che cosa rispondi." },
   rm: { title: "Nov qua: abitaziun, cassa da malsauns, medi", lead: "La visita, las clavs, insatge che va en paglia, la cassa da malsauns ed il medi da chasa: tge che ti audas en las emprimas emnas e tge che ti respundas." },
