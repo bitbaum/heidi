@@ -30,6 +30,7 @@
  * Pure, no DOM, no product types — so every layer can import it and a test can
  * call it directly.
  */
+import { remembered } from "./memo.ts";
 
 /**
  * A literal string, safe to paste into a pattern.
@@ -55,14 +56,18 @@ export function wordPattern(word: string, flags = ""): RegExp {
   return new RegExp(`(?<!\\p{L})${escapeLiteral(word)}(?!\\p{L})`, forced);
 }
 
+// Kept per word: without `g` a pattern holds no state, and `replace` starts a `g` pattern at 0 every time.
+const sayPattern = remembered((word) => wordPattern(word));
+const everyPattern = remembered((word) => wordPattern(word, "g"));
+
 /** Whether `sentence` actually says `word` — not merely contains its letters. */
 export function saysWord(sentence: string, word: string): boolean {
-  return wordPattern(word).test(sentence);
+  return sayPattern(word).test(sentence);
 }
 
 /** Replace every whole-word occurrence of `word`, for gapped exercises. */
 export function replaceWord(sentence: string, word: string, with_: string): string {
-  return sentence.replace(wordPattern(word, "g"), with_);
+  return sentence.replace(everyPattern(word), with_);
 }
 
 /** A word without the punctuation its tile carries: «bstelle?» is the word «bstelle». */

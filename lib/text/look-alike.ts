@@ -1,3 +1,5 @@
+import { remembered } from "./memo.ts";
+
 /**
  * How much two words or lines look alike, 0 to 1: shared letter pairs
  * (Dice), with case, accents and umlauts folded.
@@ -19,14 +21,15 @@ export function lookAlike(a: string, b: string): number {
  * letter of another script is part of the letter («й» is not «и», «が» is
  * not «か») and stays.
  */
-export const fold = (s: string) =>
+export const fold = remembered((s) =>
   s
     .toLowerCase()
     .normalize("NFD")
     .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, "$1")
     .normalize("NFC")
     .replace(/[^\p{L}]/gu, "")
-    .replace(/(?=\p{Script=Latin})[^a-z]/gu, "");
+    .replace(/(?=\p{Script=Latin})[^a-z]/gu, ""),
+);
 
 /**
  * The consonants of a word, as a reader who skims for them sees it: folded,
@@ -42,10 +45,10 @@ export function skeleton(word: string): string {
   return foldedSkeleton(fold(word));
 }
 
-function foldedSkeleton(word: string): string {
+const foldedSkeleton = remembered((word) => {
   const bare = word.replace(/ch/g, "k").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
   return bare.length > 1 ? bare.replace(/n$/, "") : bare;
-}
+});
 
 /**
  * How much a word looks like another to a reader who knows the second and
