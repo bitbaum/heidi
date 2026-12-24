@@ -14,7 +14,7 @@
 
 import { conjugationLeaks } from "./conjugation-leaks.ts";
 import { SEVERITY_RANK, type Severity, type VarietyPack, type VarietyRule } from "./pack.ts";
-import { wordPattern } from "../text/words.ts";
+import { holdsLetters, wordPattern } from "../text/words.ts";
 
 export type Finding = {
   /** The offending form as it appears in the text. */
@@ -87,8 +87,10 @@ export function checkAgainst(
   threshold: Threshold = "foreign",
 ): CheckResult {
   const findings: Finding[] = [];
+  const lowered = text.toLowerCase();
 
   for (const rule of rules) {
+    if (typeof rule.match === "string" && !holdsLetters(lowered, rule.match)) continue;
     for (const m of text.matchAll(patternOf(rule))) {
       findings.push({
         form: m[0],
