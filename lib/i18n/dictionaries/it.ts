@@ -5365,7 +5365,7 @@ export const it: Dictionary = {
       },
       en: {
         name: "Inglese",
-        body: "Per riunioni, telefonate, viaggi e ospiti. Spiegato in tedesco: situazioni, grammatica, vocabolario ed esercizi.",
+        body: "Per riunioni, telefonate, viaggi e ospiti. Spiegato in italiano, tedesco o francese: situazioni, grammatica, vocabolario ed esercizi.",
       },
     },
     start: "Inizia ora",

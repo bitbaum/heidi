@@ -17,6 +17,14 @@ import type { VerifyItem } from "./types.ts";
 const PAIRS = [
   ["fr-ch", "de"],
   ["gsw-zh", "en"],
+  ["gsw-zh", "fr"],
+  ["gsw-zh", "it"],
+  ["gsw-zh", "ru"],
+  ["de-ch", "fr"],
+  ["de-ch", "it"],
+  ["de-ch", "ru"],
+  ["en", "fr"],
+  ["en", "it"],
 ] as const;
 
 for (const [course, locale] of PAIRS) {

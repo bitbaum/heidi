@@ -5385,7 +5385,7 @@ export const gsw: Dictionary = {
       },
       en: {
         name: "Änglisch",
-        body: "Für Sitzige, Aarüef, Reise und Gescht. Uf Dütsch erklärt: Situatione, Grammatik, Wortschatz und Üebige.",
+        body: "Für Sitzige, Aarüef, Reise und Gescht. Uf Dütsch, Französisch oder Italienisch erklärt: Situatione, Grammatik, Wortschatz und Üebige.",
       },
     },
     start: "Jetzt aafange",

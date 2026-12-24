@@ -5369,7 +5369,7 @@ export const en: Dictionary = {
       },
       en: {
         name: "English",
-        body: "For meetings, calls, travel and visitors. Explained in German: situations, grammar, vocabulary and exercises.",
+        body: "For meetings, calls, travel and visitors. Explained in German, French or Italian: situations, grammar, vocabulary and exercises.",
       },
     },
     start: "Start now",

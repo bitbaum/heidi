@@ -36,7 +36,9 @@ function falseClaim(item: VerifyItem, truth: string, tables: NearMissTables): Ve
  * Every claim of a pool in the reader's language, with AS MANY FALSE ONES AS
  * THE POOL HAD: a turn the bridge sentence allows and the gloss does not
  * would leave nearly only true ones, and «yes» would be the way to pass.
- * The true claims that can be turned make up for them, in the pool's order.
+ * The true claims that can be turned make up for them, in the pool's order,
+ * and where too few can (Russian declines, so its tables are short), true
+ * ones are left out, evenly over the pool, until the shares are the pool's.
  */
 export function claimsIn(items: readonly VerifyItem[], glossary: Glossary, tables: NearMissTables | undefined): Map<string, VerifyItem> {
   const out = new Map<string, VerifyItem>();
@@ -54,5 +56,16 @@ export function claimsIn(items: readonly VerifyItem[], glossary: Glossary, table
     out.set(id, made);
     owed -= 1;
   }
+  if (owed > 0) thinTrue(out, items);
   return out;
+}
+
+function thinTrue(claims: Map<string, VerifyItem>, pool: readonly VerifyItem[]): void {
+  const wrong = pool.filter((item) => !item.correct).length;
+  const truths = [...claims].filter(([, item]) => item.correct).map(([id]) => id);
+  const keep = Math.round(((claims.size - truths.length) * (pool.length - wrong)) / wrong);
+  // The n-th stays where the running share passes a whole number, so what goes is spread over the pool.
+  truths.forEach((id, n) => {
+    if (keep < truths.length && Math.floor(((n + 1) * keep) / truths.length) === Math.floor((n * keep) / truths.length)) claims.delete(id);
+  });
 }
