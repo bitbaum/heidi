@@ -24,6 +24,7 @@ import { ladderItemsOf } from "@/lib/domain/practice/ladder";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
+import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { courseLean } from "@/lib/course/lean";
 
@@ -79,7 +80,8 @@ export default async function PracticeSessionPage({
   const language = learnerLanguage(locale, glossLocales(data.course.id));
   const glosses = language ? await loadGlosses(data.course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
-  const items = glossedOnly(itemsFor(pool, mode, flow), glossary);
+  const tables = nearMissTablesFor(language);
+  const items = glossedOnly(itemsFor(pool, mode, flow), glossary, tables);
 
   const sitting = sittingQuery({ scope, mode, flow, goal, order });
   const hub = sitting ? `${href(locale, "practice")}?${sitting}` : href(locale, "practice");
@@ -164,9 +166,9 @@ export default async function PracticeSessionPage({
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}
       scope={scope}
-      beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
+      beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary, tables)}
       // A card run seats cards only (`use-sitting.ts`): nothing to send for the ladder.
-      ladderItems={mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...data.bank.asked, ...data.bank.say]), glossary)}
+      ladderItems={mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...data.bank.asked, ...data.bank.say]), glossary, tables)}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, data.course.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}

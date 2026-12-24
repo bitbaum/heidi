@@ -93,8 +93,8 @@ function Levels({ t, current }: { t: Dictionary["meaning"]; current: boolean }) 
  */
 export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
   const ready = useStorageReady();
-  const { offered, answered } = useBridgeLevel();
-  if (!ready || !offered || answered) return null;
+  const { asked, answered } = useBridgeLevel();
+  if (!ready || !asked || answered) return null;
   return (
     <aside className="mb-6 rounded-control border border-border-subtle bg-surface-base p-4">
       <p className="mb-0 text-base font-semibold text-fg-primary">{t.question}</p>
@@ -118,8 +118,8 @@ export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
  */
 export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; children: React.ReactNode }) {
   const ready = useStorageReady();
-  const { offered, answered } = useBridgeLevel();
-  if (!offered) return <>{children}</>;
+  const { asked, answered } = useBridgeLevel();
+  if (!asked) return <>{children}</>;
   if (!ready) return null;
   if (answered) return <>{children}</>;
   return (
@@ -149,8 +149,8 @@ export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; childre
  */
 export function GlossOffer({ label, offLabel }: { label: string; offLabel: string }) {
   const ready = useStorageReady();
-  const { level, offered, set } = useBridgeLevel();
-  if (!ready || !offered) return null;
+  const { level, asked, set } = useBridgeLevel();
+  if (!ready || !asked) return null;
   const on = level !== "none";
   return (
     <button

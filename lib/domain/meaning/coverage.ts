@@ -1,6 +1,7 @@
 import type { SituationPack } from "../../situations/pack.ts";
 import type { GlossSet } from "../../variety/gloss.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
+import { bridgeTextsOf } from "../practice/glossed.ts";
 import type { PracticeItem, QuestionItem, QuestionKind } from "../practice/types.ts";
 
 /**
@@ -59,6 +60,11 @@ export function glossable(
       const bridge = drill.bridge;
       if (drill.ask === "choose" && !vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
     }
+  }
+  // And whatever else a question prints as a meaning: the session does not ask
+  // it in a language that lacks one of these (`glossedOnly`).
+  for (const bridge of items.flatMap(bridgeTextsOf)) {
+    if (!vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
   }
   return { vocabulary, phrases, authored, examples };
 }

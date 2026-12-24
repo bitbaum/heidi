@@ -13,6 +13,11 @@ import { SituationRun } from "../../../_components/situations/run/situation-run"
 import { situationKit } from "../../../_components/situations/situation-kit";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
+import { learnerLanguage } from "@/lib/domain/meaning/meaning";
+import { runSceneIn } from "@/lib/domain/situations/run-language";
+import { glossaryOf } from "@/lib/variety/gloss";
+import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
+import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { defaultCourseData } from "@/lib/course/data";
 
 export function generateStaticParams() {
@@ -49,8 +54,11 @@ export default async function SituationRunPage({
   const dict = await pageDictionary(locale);
   // The request's course (A06): its run of this scene, or 404 where it has none.
   const data = await pageCourseData();
-  const scene = courseRunScene(data, id);
-  if (!scene || !(scene.id in dict.situations.scenes)) notFound();
+  const written = courseRunScene(data, id);
+  if (!written || !(written.id in dict.situations.scenes)) notFound();
+  const language = learnerLanguage(locale, glossLocales(data.course.id));
+  const glosses = language ? await loadGlosses(data.course.id, language).catch(() => null) : null;
+  const scene = runSceneIn(written, glosses ? glossaryOf(glosses) : null, nearMissTablesFor(language));
   // The same moment as a text to read, when the shelf has it (`/reading`).
   const text = textForScene(data.reading.shelf, scene.id);
   // A round on the same situation's questions, when it has enough for one (G01).

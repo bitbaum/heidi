@@ -1,4 +1,6 @@
 import type { Glossary } from "../meaning/meaning.ts";
+import type { NearMissTables } from "../../variety/pack.ts";
+import { claimsIn } from "./claim-language.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -10,6 +12,9 @@ import type { PracticeItem } from "./types.ts";
  * gloss would show its German instead, silently — a third language on a
  * screen that has two. So the session drops such an item (`glossedOnly`)
  * rather than falling back, and a gloss added later brings the item back.
+ *
+ * A «Stimmt das?» is not here: its false meaning is made, not written, and is
+ * made again in the reader's language (`claim-language.ts`).
  *
  * Only the kinds that print a bridge-language MEANING are listed; the others
  * show only Zurich German or numbers.
@@ -25,6 +30,9 @@ export function bridgeTextsOf(item: PracticeItem): string[] {
       return [...item.bridges];
     case "auxiliary":
       return item.verbs.map((v) => v.bridge);
+    case "build":
+    case "translate":
+      return [item.prompt];
     case "card":
       return [item.direction === "recognise" ? item.answer : item.prompt];
     case "meaning":
@@ -45,12 +53,18 @@ export function isGlossed(item: PracticeItem, glossary: Glossary): boolean {
   return bridgeTextsOf(item).every((text) => Object.hasOwn(glossary, text) && glossary[text]!.trim() !== "");
 }
 
-/** The items a reader of this glossary can be asked without a German fallback. Null glossary: nothing to filter by. */
-export function glossedOnly<T extends PracticeItem>(items: readonly T[], glossary: Glossary | null): T[] {
+/**
+ * The items a reader of this glossary can be asked without a German fallback.
+ * Null glossary: nothing to filter by. `tables` are those of the glossary's
+ * language (`nearMissTablesFor`).
+ */
+export function glossedOnly<T extends PracticeItem>(items: readonly T[], glossary: Glossary | null, tables?: NearMissTables): T[] {
   if (!glossary) return [...items];
+  const claims = claimsIn(items.filter((item) => item.kind === "verify"), glossary, tables);
   const has = (text: string) => Object.hasOwn(glossary, text) && glossary[text]!.trim() !== "";
   return items
     .filter((item) => isGlossed(item, glossary))
+    .flatMap((item) => (item.kind === "verify" ? ((claims.get(item.id) ?? []) as T | T[]) : item))
     // A matching board's extra meanings are shown in the same language as the
     // rest: one without a gloss is left out, the board itself stays.
     .map((item) => (item.kind === "match" && item.decoys ? { ...item, decoys: item.decoys.filter(has) } : item));

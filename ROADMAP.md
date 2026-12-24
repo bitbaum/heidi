@@ -21,7 +21,7 @@ The Swiss Italian and Romansh courses are written and open next.
 ## Next
 
 ### Explanations in your own language
-Each course explains in one language today: English in German, Standard German and French in English. Meanings in the learner’s own language come next.
+French explains in German or English, Zurich German in five languages, Standard German in English, English in German. Meanings in more languages come next.
 
 ### More voices and better speaking feedback
 Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it.

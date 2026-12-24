@@ -9,6 +9,7 @@ import { itemsFor } from "@/lib/domain/practice/mode";
 import { sittingPool } from "@/lib/domain/practice/pool";
 import { parseScope, subjectsIn } from "@/lib/domain/practice/scope";
 import { glossaryOf } from "@/lib/variety/gloss";
+import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
@@ -43,7 +44,7 @@ export default async function RetentionCheckPage({ params, searchParams }: Props
   const language = learnerLanguage(locale, glossLocales(course.course.id));
   const glosses = language ? await loadGlosses(course.course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
-  const pool = rested.length > 0 ? glossedOnly(itemsFor(sittingPool(scope), "mixed", "test"), glossary) : [];
+  const pool = rested.length > 0 ? glossedOnly(itemsFor(sittingPool(scope), "mixed", "test"), glossary, nearMissTablesFor(language)) : [];
   const items = drawProbe(pool, rested);
 
   return (
