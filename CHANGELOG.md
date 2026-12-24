@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-24
 
+- The chat no longer uses up the free allowance by asking for it. OpenRouter counts refused requests against the day's 50 for all our products, and every message on a full day asked four models there, twice. A spent day is now left alone until it turns, a busy free model until it is back (`lib/domain/model/free-pool.ts`).
 - The chat gets answers from the free OpenRouter models. On a day Groq's allowance was gone it answered nobody: one free model had been retired (`@bitbaum/ai-kit` 1.40.2 has the current list), and the others spent the whole answer thinking. They now have room and time for both (`link-caps.ts`, `turn-walk.ts`).
 - In a role play Heidi opens as the other person. The scene is written to the learner («Check in at a hotel»), and she read it as her own part and asked for a room herself (found on the live site); the instructions now say who is who (`roleplay.ts`).
 - The printable figures fit a phone: a wide table scrolls in its own section (`@bitbaum/adminkit` 0.9.1).

@@ -1,4 +1,5 @@
 import { linkId, type Link } from "@bitbaum/ai-kit";
+import { countsRequests, withoutSpentPool } from "./free-pool.ts";
 import { isWeakFallback } from "./stats.ts";
 
 /**
@@ -99,7 +100,7 @@ export function plan(
   const back = (l: Link): number => Math.max(until.get(linkId(l)) ?? 0, rows.get(linkId(l))?.benchedUntil ?? 0);
   const seen = new Set<string>();
   // Each link once: the same model twice in a pass is the same refusal twice.
-  const alive = chain.filter((l) => !isDropped(l.model) && !seen.has(linkId(l)) && !!seen.add(linkId(l)));
+  const alive = withoutSpentPool(chain, now).filter((l) => !isDropped(l.model) && !seen.has(linkId(l)) && !!seen.add(linkId(l)));
   const open = alive.filter((l) => back(l) <= now);
   if (open.length === 0) {
     // Everything is out. A rate-limited link refuses in a fraction of a second,
@@ -107,11 +108,14 @@ export function plan(
     // timed out) costs ~10 s to ask again, so it is asked only when nothing
     // else is left, and then only the one coming back first.
     const benched = (l: Link) => (rows.get(linkId(l))?.benchedUntil ?? 0) > now;
-    const cooling = alive.filter((l) => !benched(l)).sort((a, b) => back(a) - back(b));
+    // Where a refusal costs one of the day's requests, a busy link is left alone until it is back (`free-pool.ts`).
+    const busy = (l: Link) => (until.get(linkId(l)) ?? 0) > now;
+    const worth = alive.filter((l) => !(countsRequests(l) && busy(l)));
+    const cooling = worth.filter((l) => !benched(l)).sort((a, b) => back(a) - back(b));
     if (cooling.length > 0) return cooling;
     // Nothing else is left: all of them, the first back first. The turn's own
     // clock (`turn-walk.ts`) bounds what that costs.
-    return [...alive].sort((a, b) => back(a) - back(b));
+    return [...worth].sort((a, b) => back(a) - back(b));
   }
   const rank = new Map(open.map((l, i) => [linkId(l), i]));
   const score = (l: Link) => latencyOf(l) ?? 3000 + (rank.get(linkId(l)) ?? 0) * 500;
