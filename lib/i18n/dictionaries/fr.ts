@@ -4588,10 +4588,6 @@ export const fr: Dictionary = {
         title: "Travail",
         lead: "L’entretien d’embauche, le premier jour, l’e-mail quand tu es malade. Écrit en allemand standard, parlé en allemand standard ou en dialecte.",
       },
-      "family-and-school": {
-        title: "Famille et école",
-        lead: "L’entretien avec l’enseignante et l’e-mail de la crèche : ce que l’école attend des parents, et comment répondre par écrit.",
-      },
       "first-steps": {
         title: "Premiers pas en romanche",
         lead: "Saluer, le magasin, le chemin et le bus, l’accueil chez le médecin, la commune : les premiers moments d’une nouvelle vie dans les Grisons romanches, en rumantsch grischun, la langue écrite commune.",

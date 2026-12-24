@@ -4608,10 +4608,6 @@ export const gsw: Dictionary = {
         title: "Arbet",
         lead: "S Vorstelligsgspröch, de erscht Tag, s Mail, wänn du chrank bisch. Gschribe uf Hochdütsch, gredt uf Hochdütsch oder im Dialäkt.",
       },
-      "family-and-school": {
-        title: "Familie und Schuel",
-        lead: "S Elteregspröch und s Mail vo de Chita: was d Schuel vo de Elteren erwartet und wie du schriftlich antwortisch.",
-      },
       "first-steps": {
         title: "Erschti Schritt uf Rätoromanisch",
         lead: "Grüesse, de Lade, de Wäg und de Bus, de Empfang bim Dokter, d Gmeind: di erschte Momänt vomene neue Läbe im romanischsprachige Graubünde, uf Rumantsch Grischun, de gmeinsame Schriftsprach.",

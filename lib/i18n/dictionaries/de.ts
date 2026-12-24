@@ -4815,10 +4815,6 @@ export const de = {
         title: "Arbeit",
         lead: "Das Vorstellungsgespräch, der erste Tag, das E-Mail, wenn du krank bist. Geschrieben auf Hochdeutsch, gesprochen auf Hochdeutsch oder im Dialekt.",
       },
-      "family-and-school": {
-        title: "Familie und Schule",
-        lead: "Das Elterngespräch und das E-Mail der Kita: was die Schule von Eltern erwartet und wie du schriftlich antwortest.",
-      },
       "first-steps": {
         title: "Erste Schritte auf Rätoromanisch",
         lead: "Grüssen, der Laden, der Weg und der Bus, der Empfang beim Arzt, die Gemeinde: die ersten Momente eines neuen Lebens im romanischsprachigen Graubünden, auf Rumantsch Grischun, der gemeinsamen Schriftsprache.",

@@ -1,6 +1,7 @@
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { CARE_CHECKPOINT, CARE_LESSONS, CARE_ROLE_PLAYS, carePath } from "./care-guided.ts";
+import { SCHOOL_LESSON_IDS, SCHOOL_LESSONS, SCHOOL_ROLE_PLAYS } from "./school-guided.ts";
 import { HOSPITAL_CHECKPOINT, HOSPITAL_LESSONS, HOSPITAL_ROLE_PLAYS, hospitalPath } from "./hospital-guided.ts";
 
 /**
@@ -76,7 +77,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
     course: "de-ch",
     reasons: ["family"],
     immediate: ["school"],
-    lessons: ["new-neighbours", "parent-teacher-talk", "appointment-email"],
+    lessons: [...SCHOOL_LESSON_IDS, "parent-teacher-talk", "appointment-email"],
   },
   {
     id: "gesundheit",
@@ -217,8 +218,8 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     fr: "Comprends, lors de l’entretien avec l’enseignante, comment va ton enfant, et demande comment tu peux aider.",
     it: "Al colloquio con la docente capisci come sta tuo figlio o tua figlia e chiedi come puoi aiutare.",
     rm: "Chapescha en il discurs cun la scolasta co ch’i va a tes uffant, e dumonda co che ti pos gidar.",
-    after: "new-neighbours",
-    why: { de: "Mit der Nachbarin führst du ein erstes kurzes Gespräch; mit der Lehrerin hörst du länger zu und fragst nach.", en: "With the neighbour you have a first short conversation; with the teacher you listen for longer and ask questions.", ru: "С соседкой у тебя первый короткий разговор; с учительницей ты дольше слушаешь и задаёшь вопросы.", fr: "Avec la voisine, tu as une première courte conversation ; avec l’enseignante, tu écoutes plus longtemps et tu poses des questions.", it: "Con la vicina fai una prima breve conversazione; con la docente ascolti più a lungo e fai domande.", rm: "Cun la vischina has ti in emprim curt discurs; cun la scolasta taidlas ti pli ditg e fas dumondas." },
+    after: "parents-evening",
+    why: { de: "Am Elternabend geht es um die ganze Klasse; im Elterngespräch geht es um dein Kind, und du fragst selbst nach.", en: "The parents’ evening is about the whole class; the talk is about your child, and you ask the questions yourself.", ru: "На собрании речь идёт о всём классе; на встрече — о твоём ребёнке, и вопросы задаёшь ты.", fr: "La réunion de parents concerne toute la classe ; l’entretien concerne ton enfant, et c’est toi qui poses les questions.", it: "La serata dei genitori riguarda tutta la classe; il colloquio riguarda tuo figlio o tua figlia, e le domande le fai tu.", rm: "La saira da geniturs pertutga l’entira classa; il discurs pertutga tes uffant, e las dumondas fas ti." },
   },
   "appointment-email": {
     focus: "transfer",
@@ -231,6 +232,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     after: "registration-office",
     why: { de: "Am Schalter füllst du ein Formular aus; jetzt schreibst du selbst eine Antwort.", en: "At the counter you fill in a form; now you write a reply yourself.", ru: "У окошка ты заполняешь анкету; теперь пишешь ответ без посторонней помощи.", fr: "Au guichet, tu remplis un formulaire ; maintenant, tu écris toi-même une réponse.", it: "Allo sportello compili un modulo; adesso scrivi tu una risposta.", rm: "Al spurtegl empleneschas ti in formular; uss scrivas ti ina resposta." },
   },
+  ...SCHOOL_LESSONS,
   ...CARE_LESSONS,
   ...HOSPITAL_LESSONS,
 };
@@ -349,6 +351,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     it: "L’altra persona propone un appuntamento per e-mail. Rispondi per scritto: non puoi e proponi un altro giorno. L’altra persona conferma. Poi scambiatevi i ruoli.",
     rm: "L’autra persuna propona in termin per e-mail. Respunda en scrit: ti na pos betg e proponas in auter di. L’autra persuna conferma. Lura barattai las rollas.",
   },
+  ...SCHOOL_ROLE_PLAYS,
   ...CARE_ROLE_PLAYS,
   ...HOSPITAL_ROLE_PLAYS,
 };
