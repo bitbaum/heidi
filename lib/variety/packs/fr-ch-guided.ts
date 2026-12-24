@@ -1,6 +1,7 @@
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { CARE_CHECKPOINT, CARE_LESSONS, CARE_ROLE_PLAYS, carePath } from "./care-guided.ts";
+import { HOSPITAL_CHECKPOINT, HOSPITAL_LESSONS, HOSPITAL_ROLE_PLAYS, hospitalPath } from "./hospital-guided.ts";
 
 /**
  * The Swiss French course's guided paths: «Everyday in Romandie», «Work»,
@@ -64,6 +65,7 @@ export const FR_CH_PATHS: readonly LearningPath[] = [
     lessons: ["school-parents", "sick-call", "neighbours"],
   },
   carePath(COURSE),
+  hospitalPath(COURSE),
 ];
 
 /** German and English for the chat prompt, French for a reader on `/fr` (`i18n/hand-written.ts`). */
@@ -123,6 +125,7 @@ export const FR_CH_LESSONS: Record<string, Lesson> = {
   "sick-call": { focus: "respond", de: "Melde dein Kind am Telefon krank und frag nach den Hausaufgaben.", en: "Report your child sick on the phone and ask about the homework.", fr: "Annonce au téléphone que ton enfant est malade et demande les devoirs.", after: "school-parents", why: { de: "Beim Abholen hörst du zu; am Telefon sprichst du selbst mit der Schule.", en: "At pick-up you listen; on the phone you speak to the school yourself.", fr: "À la sortie de l’école, tu écoutes ; au téléphone, tu parles toi-même à l’école." } },
   "school-parents": { focus: "understand", de: "Verstehe beim Abholen, was die Lehrerin dir mitteilt und was morgen mitkommen muss.", en: "Understand at pick-up what the teacher tells you and what to bring tomorrow.", fr: "Comprends à la sortie de l’école ce que l’enseignante te dit et ce qu’il faut apporter demain." },
   ...CARE_LESSONS,
+  ...HOSPITAL_LESSONS,
 };
 
 export const FR_CH_ROLE_PLAYS: Record<string, Bilingual> = {
@@ -148,6 +151,7 @@ export const FR_CH_ROLE_PLAYS: Record<string, Bilingual> = {
   "sick-call": { de: "Ruf in der Schule an und melde dein Kind krank. Dein Gegenüber fragt, was es hat, und sagt, was es verpasst. Tauscht danach die Rollen.", en: "Call the school and report your child sick. Your partner asks what's wrong and says what they'll miss. Then swap roles.", fr: "Appelle l’école et annonce que ton enfant est malade. L’autre personne demande ce qui ne va pas et dit ce que l’enfant va manquer. Ensuite, échangez les rôles." },
   "school-parents": { de: "Du holst dein Kind ab. Die Lehrerin sagt, was morgen mitkommen muss und wann der Elternabend ist. Frag nach der Uhrzeit. Tauscht danach die Rollen.", en: "You pick up your child. The teacher says what to bring tomorrow and when the parents' evening is. Ask about the time. Then swap roles.", fr: "Tu viens chercher ton enfant. L’enseignante dit ce qu’il faut apporter demain et quand a lieu la soirée de parents. Demande l’heure. Ensuite, échangez les rôles." },
   ...CARE_ROLE_PLAYS,
+  ...HOSPITAL_ROLE_PLAYS,
 };
 
 export const FR_CH_CHECKPOINTS: Record<string, Bilingual> = {
@@ -157,6 +161,7 @@ export const FR_CH_CHECKPOINTS: Record<string, Bilingual> = {
   "commune-housing": { de: "Die Verwaltung ruft wegen deiner Bewerbung an und fragt nach einem fehlenden Papier. Frag, welches, und sag, bis wann du es schickst.", en: "The property management calls about your application and asks for a missing paper. Ask which one and say by when you'll send it.", fr: "La gérance appelle au sujet de ton dossier et demande un papier qui manque. Demande lequel et dis d’ici quand tu l’envoies." },
   school: { de: "Die Lehrerin sagt dir beim Abholen, dass der Ausflug auf Freitag verschoben ist. Frag nach, was dein Kind mitnehmen muss, und wiederhole es.", en: "At pick-up the teacher tells you the outing has moved to Friday. Ask what your child needs to bring and repeat it back.", fr: "À la sortie de l’école, l’enseignante te dit que l’excursion est déplacée à vendredi. Demande ce que ton enfant doit emporter et répète-le." },
   pflege: CARE_CHECKPOINT,
+  spital: HOSPITAL_CHECKPOINT,
 };
 
 /** The chat's opening draft for a lesson or a checkpoint, in the explanation language. */

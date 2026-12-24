@@ -1,0 +1,120 @@
+import type { SituationPack } from "../pack.ts";
+import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
+import { HOSPITAL_DOMAIN_WORDS, HOSPITAL_SCENE_WORDS } from "./hospital-titles.ts";
+
+/**
+ * The hospital, in Swiss Standard German: arriving, the ward, going home, the
+ * team. The learner is the one at work there.
+ *
+ * WHAT THE LINES DO NOT DO, as in care (`de-ch-care.ts`): no diagnosis, no
+ * dose, no medical advice. Asked for one, the learner says who decides.
+ */
+export const DE_CH_HOSPITAL: SituationPack = {
+  id: "hospitals",
+  words: HOSPITAL_DOMAIN_WORDS,
+  variety: DE_CH_TAG,
+  provenance: { nativeReviewed: false },
+
+  situations: [
+    {
+      id: "emergency",
+      words: HOSPITAL_SCENE_WORDS.emergency,
+      reasons: ["care", "work"],
+      beats: [8],
+      phrases: [
+        say("Guten Abend. Was ist passiert?", "Good evening. What happened?", "A1"),
+        hear("Ich bin vom Velo gefallen.", "I fell off my bicycle.", "A2"),
+        say("Wo tut es weh?", "Where does it hurt?", "A1"),
+        hear("Hier am Handgelenk. Es ist ganz geschwollen.", "Here on the wrist. It's all swollen.", "A2"),
+        say("Seit wann haben Sie die Schmerzen?", "How long have you been in pain?", "A2"),
+        hear("Seit gestern Abend.", "Since yesterday evening.", "A1"),
+        hear("Ich habe gedacht, es geht von selbst vorbei.", "I thought it would go away by itself.", "B1"),
+        say("Können Sie die Finger bewegen?", "Can you move your fingers?", "A2"),
+        hear("Ja, aber es tut sehr weh.", "Yes, but it hurts a lot.", "A2"),
+        say("Haben Sie Ihre Versicherungskarte dabei?", "Do you have your insurance card with you?", "A2"),
+        hear("Ja, sie ist in meiner Tasche.", "Yes, it's in my bag.", "A1"),
+        say("Sind Sie auf etwas allergisch?", "Are you allergic to anything?", "A2"),
+        hear("Nein, soviel ich weiss, nicht.", "No, not as far as I know.", "B1"),
+        hear("Muss ich lange warten?", "Do I have to wait long?", "A2"),
+        say("Leider kann ich nicht genau sagen, wie lange es dauert.", "Unfortunately I can't say exactly how long it will take.", "B1"),
+        say("Bitte sagen Sie es mir sofort, wenn es schlimmer wird.", "Please tell me straight away if it gets worse.", "B1"),
+        hear("Gut, ich warte hier.", "All right, I'll wait here.", "A2"),
+      ],
+    },
+    {
+      id: "admission",
+      words: HOSPITAL_SCENE_WORDS.admission,
+      reasons: ["care", "work"],
+      beats: [9],
+      phrases: [
+        say("Guten Tag, Frau Berger. Ich bin heute für Sie da.", "Hello, Mrs Berger. I'm looking after you today.", "A2"),
+        hear("Guten Tag. Wo ist mein Zimmer?", "Hello. Where is my room?", "A1"),
+        say("Zimmer 8, das Bett am Fenster.", "Room 8, the bed by the window.", "A2"),
+        hear("Ist noch jemand im Zimmer?", "Is there anyone else in the room?", "A2"),
+        say("Ja, noch eine Patientin.", "Yes, one other patient.", "A2"),
+        hear("Ich schlafe schlecht, wenn es laut ist.", "I sleep badly when it's noisy.", "B1"),
+        say("Ich kann Ihnen Ohrstöpsel bringen.", "I can bring you earplugs.", "B1"),
+        hear("Wohin kann ich meine Sachen legen?", "Where can I put my things?", "A2"),
+        say("In den Schrank neben der Tür.", "In the cupboard next to the door.", "A2"),
+        say("Ich messe jetzt Ihren Blutdruck.", "I'm going to take your blood pressure now.", "A2"),
+        hear("Ist er zu hoch?", "Is it too high?", "A2"),
+        say("Die Ärztin bespricht das nachher mit Ihnen.", "The doctor will talk to you about it afterwards.", "B1"),
+        hear("Wann kommt sie?", "When is she coming?", "A1"),
+        say("Heute Nachmittag.", "This afternoon.", "A1"),
+        hear("Und wenn ich in der Nacht etwas brauche?", "And if I need something in the night?", "B1"),
+        say("Dann läuten Sie. Die Glocke ist hier am Bett.", "Then you ring. The bell is here by the bed.", "A2"),
+        hear("Danke, das ist gut zu wissen.", "Thank you, that's good to know.", "A1"),
+      ],
+    },
+    {
+      id: "discharge",
+      words: HOSPITAL_SCENE_WORDS.discharge,
+      reasons: ["care", "work"],
+      beats: [7],
+      phrases: [
+        say("Guten Morgen, Herr Weber. Sie dürfen heute nach Hause.", "Good morning, Mr Weber. You can go home today.", "A2"),
+        hear("Endlich! Darauf habe ich gewartet.", "At last! I've been waiting for that.", "B1"),
+        say("Holt Sie jemand ab?", "Is somebody picking you up?", "A2"),
+        hear("Ja, mein Sohn kommt um zwei Uhr.", "Yes, my son is coming at two o'clock.", "A2"),
+        hear("Muss ich die Tabletten weiter nehmen?", "Do I have to keep taking the tablets?", "A2"),
+        say("Es steht alles auf diesem Blatt. Die Ärztin erklärt es Ihnen noch.", "It's all on this sheet. The doctor will explain it to you as well.", "B1"),
+        hear("Gut, denn ich vergesse solche Sachen schnell.", "Good, because I forget things like that quickly.", "B1"),
+        hear("Muss ich noch einmal kommen?", "Do I have to come back?", "A2"),
+        say("Ja, zur Kontrolle. Der Termin steht auch auf dem Blatt.", "Yes, for a check-up. The appointment is on the sheet too.", "A2"),
+        hear("Darf ich wieder arbeiten?", "Can I go back to work?", "A2"),
+        say("Das entscheidet die Ärztin. Fragen Sie sie bitte.", "The doctor decides that. Please ask her.", "B1"),
+        hear("Ich brauche ein Arztzeugnis für meine Chefin.", "I need a medical certificate for my boss.", "B1"),
+        say("Ich sage es der Ärztin.", "I'll tell the doctor.", "A2"),
+        hear("Kann ich im Zimmer warten?", "Can I wait in the room?", "A2"),
+        say("Ja, bis zum Mittag. Danach gibt es einen Aufenthaltsraum.", "Yes, until noon. After that there is a waiting room.", "A2"),
+        hear("Vielen Dank für alles.", "Thank you very much for everything.", "A1"),
+        say("Gern geschehen. Alles Gute!", "You're welcome. All the best!", "A1"),
+      ],
+    },
+    {
+      id: "shift-colleagues",
+      words: HOSPITAL_SCENE_WORDS["shift-colleagues"],
+      reasons: ["care", "work"],
+      beats: [9],
+      phrases: [
+        hear("Kannst du am Samstag für mich arbeiten?", "Can you work for me on Saturday?", "A2", { register: "informal" }),
+        hear("Ich muss mit meinem Sohn zum Arzt.", "I have to take my son to the doctor.", "A2"),
+        say("Am Samstag habe ich frei. Das geht.", "I'm off on Saturday. That's fine.", "A2"),
+        hear("Super, dann arbeite ich am Sonntag für dich.", "Great, then I'll work for you on Sunday.", "A2", { register: "informal" }),
+        say("Müssen wir das der Stationsleitung sagen?", "Do we have to tell the ward manager?", "B1"),
+        hear("Ja, sie muss den Dienstplan ändern.", "Yes, she has to change the rota.", "B1"),
+        say("Wer hat heute Nachtdienst?", "Who is on the night shift tonight?", "A2"),
+        hear("Sandra und ich.", "Sandra and me.", "A1"),
+        hear("Trinken wir schnell einen Kaffee?", "Shall we have a quick coffee?", "A2", { register: "informal" }),
+        say("Gern, aber ich habe nur fünf Minuten.", "Gladly, but I only have five minutes.", "A2"),
+        hear("Wie war es gestern?", "How was it yesterday?", "A2"),
+        say("Streng. Wir waren zu wenig Leute.", "Tough. There weren't enough of us.", "B1"),
+        hear("Zimmer 4 läutet schon wieder.", "Room 4 is ringing again.", "A2"),
+        say("Ich gehe.", "I'll go.", "A1"),
+        hear("Kannst du mir nachher bei der Übergabe helfen?", "Can you help me with the handover afterwards?", "B1", { register: "informal" }),
+        say("Klar. Um wie viel Uhr?", "Of course. What time?", "A2"),
+        hear("Um drei, nach der Pause.", "At three, after the break.", "A2"),
+      ],
+    },
+  ],
+};

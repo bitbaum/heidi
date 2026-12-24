@@ -5,6 +5,8 @@ import { FR_CH_RELOCATION_SCENES } from "./fr-ch-relocation.ts";
 import { FR_CH_WORK_SCENES } from "./fr-ch-work.ts";
 import { FR_CH_SCHOOL_SCENES } from "./fr-ch-school.ts";
 import { FR_CH_CARE_SCENES } from "./fr-ch-care.ts";
+import { FR_CH_HOSPITAL_SCENES } from "./fr-ch-hospital.ts";
+import { HOSPITAL_DOMAIN_WORDS, HOSPITAL_SCENE_WORDS } from "./hospital-titles.ts";
 import { CARE_DOMAIN_WORDS, CARE_SCENE_WORDS } from "./care-titles.ts";
 import { FR_CH_DOMAIN_WORDS, FR_CH_SCENE_WORDS } from "./fr-ch-titles.ts";
 
@@ -28,15 +30,16 @@ const DOMAIN_OF: Readonly<Record<string, string>> = {
   "team-meeting": "employers",
   "coffee-break": "employers",
   ...Object.fromEntries(FR_CH_CARE_SCENES.map((scene) => [scene.id, "care"])),
+  ...Object.fromEntries(FR_CH_HOSPITAL_SCENES.map((scene) => [scene.id, "hospitals"])),
 };
 
 /** In the order the index shows them: everyday life first, it applies to everybody. */
-const DOMAINS = ["everyday", "relocation", "employers", "schools", "care"] as const;
+const DOMAINS = ["everyday", "relocation", "employers", "schools", "care", "hospitals"] as const;
 
-const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES, ...FR_CH_CARE_SCENES];
+const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES, ...FR_CH_CARE_SCENES, ...FR_CH_HOSPITAL_SCENES];
 
-const DOMAIN_WORDS = { ...FR_CH_DOMAIN_WORDS, care: CARE_DOMAIN_WORDS };
-const SCENE_WORDS = { ...FR_CH_SCENE_WORDS, ...CARE_SCENE_WORDS };
+const DOMAIN_WORDS = { ...FR_CH_DOMAIN_WORDS, care: CARE_DOMAIN_WORDS, hospitals: HOSPITAL_DOMAIN_WORDS };
+const SCENE_WORDS = { ...FR_CH_SCENE_WORDS, ...CARE_SCENE_WORDS, ...HOSPITAL_SCENE_WORDS };
 
 export function domainOf(sceneId: string): string {
   return DOMAIN_OF[sceneId] ?? "everyday";

@@ -57,6 +57,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Für Pflegeheime: Der Test vorher und nachher ist jetzt auch auf Hochdeutsch und Französisch da.",
         "Für Organisationen: Jede Seite zeigt jetzt, in welchen Sprachen Ihr Team üben kann und was jede enthält.",
         "Nach einem Rollenspiel bekommst du deine Sätze verbessert zurück, ohne Grammatikregeln, die nicht stimmen.",
+        "Vier Situationen aus dem Spital auf Hochdeutsch und Französisch, mit eigenem Lernweg und einem Test vorher und nachher.",
       ],
     },
     {
@@ -1526,6 +1527,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "For care homes: the check before and after is now there in Standard German and French too.",
         "For organisations: every page now shows which languages your team can practise and what each one holds.",
         "After a role play you get your own lines back, corrected, without grammar rules that are not right.",
+        "Four hospital situations in Standard German and French, with a learning path of their own and a check before and after.",
       ],
     },
     {

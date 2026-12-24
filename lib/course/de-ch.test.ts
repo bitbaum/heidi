@@ -198,8 +198,8 @@ describe("its words", () => {
 describe("its guided paths", () => {
   const scenes = new Set(SCENES.map((s) => s.id));
 
-  test("the eight paths, each of this course, each lesson a scene with a goal and a role play in both languages", () => {
-    assert.deepEqual(guided.paths.map((p) => p.id), ["ankommen", "arbeit", "familie", "gesundheit", "amt-wohnen", "schreiben", "fide", "pflege"]);
+  test("the paths, each of this course, each lesson a scene with a goal and a role play in both languages", () => {
+    assert.deepEqual(guided.paths.map((p) => p.id), ["ankommen", "arbeit", "familie", "gesundheit", "amt-wohnen", "schreiben", "fide", "pflege", "spital"]);
     for (const path of guided.paths) {
       assert.equal(path.course, "de-ch");
       assert.ok(path.lessons.length >= 2, path.id);
@@ -230,7 +230,7 @@ describe("its guided paths", () => {
     for (const id of ["landlord-letter", "email-to-manager", "appointment-email", "insurer-letter"]) assert.ok(writing.lessons.includes(id), id);
     const fide = guided.paths.find((p) => p.id === "fide")!;
     const domainOf = new Map(SCENES.map((s) => [s.id, s.domain]));
-    assert.deepEqual(new Set(fide.lessons.map((id) => domainOf.get(id))), new Set(DE_CH_SITUATIONS.map((p) => p.id).filter((id) => id !== "care")), "a sector's scenes are no field of the test");
+    assert.deepEqual(new Set(fide.lessons.map((id) => domainOf.get(id))), new Set(DE_CH_SITUATIONS.map((p) => p.id).filter((id) => id !== "care" && id !== "hospitals")), "a sector's scenes are no field of the test");
   });
 
   test("a learner's reason chooses the path, and something coming up chooses it for now", () => {
