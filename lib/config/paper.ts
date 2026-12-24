@@ -84,7 +84,7 @@ const EN: Paper = {
   title: "How Heidi is built, and how to check it",
   standfirst:
     "A working document about the engineering. It lives on the site rather than as a PDF, because a snapshot drifts from the product the day it is posted — and every section here ends in something you can open.",
-  lead: "Heidi teaches Zurich German to people who already speak German and still cannot follow the lunch table. This is how it works, and how to verify any of it.",
+  lead: "Heidi teaches the languages people live and work in here: Zurich German for those who already speak German and still cannot follow the lunch table, and Swiss Standard German and Swiss French from the very beginning. This is how it works, and how to verify any of it.",
   sections: [
     {
       id: "what",
@@ -188,7 +188,7 @@ const DE: Paper = {
   title: "Wie Heidi gebaut ist, und wie man das prüft",
   standfirst:
     "Ein Arbeitsdokument über die Technik. Es steht auf der Website und nicht als PDF, weil eine Momentaufnahme ab dem Tag der Veröffentlichung vom Produkt abdriftet — und jeder Abschnitt hier endet in etwas, das du öffnen kannst.",
-  lead: "Heidi bringt Zürichdeutsch Menschen bei, die bereits Deutsch können und am Mittagstisch trotzdem nichts verstehen. Hier steht, wie das funktioniert und wie du jede einzelne Aussage nachprüfst.",
+  lead: "Heidi bringt Menschen die Sprachen bei, in denen man hier lebt und arbeitet: Zürichdeutsch für alle, die schon Deutsch können und am Mittagstisch trotzdem nichts verstehen, und Schweizer Hochdeutsch und Französisch der Romandie von Anfang an. Hier steht, wie das funktioniert und wie du jede einzelne Aussage nachprüfst.",
   sections: [
     {
       id: "what",

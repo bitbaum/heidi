@@ -51,6 +51,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Der Kurs lässt sich im Kopf der Seite und in den Einstellungen wechseln. Jeder Kurs behält seinen eigenen Fortschritt.",
         "Auf der Seite «Sprachen» starten «Hochdeutsch» und «Français» jetzt direkt ihren Kurs.",
         "Grammatik in beiden neuen Kursen: je zehn Themen von «sein und haben» bis zur Vergangenheit, jedes mit Regel, Beispielen und zwölf Übungssätzen zum Auswählen, Bauen und Schreiben.",
+        "Arbeiten in der Pflege, jetzt auch auf Hochdeutsch und Französisch: der Morgen, Schmerzen, die Übergabe und Angehörige am Telefon, als eigener Lernweg mit Rollenspielen.",
+        "Für Organisationen: Eine Organisation kann einen oder mehrere Kurse haben, und wer beitritt, beginnt gleich im richtigen.",
       ],
     },
     {
@@ -1514,6 +1516,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "The course can be switched in the header and in the settings. Each course keeps its own progress.",
         "On the «Languages» page, «Hochdeutsch» and «Français» now start their course directly.",
         "Grammar in both new courses: ten topics each, from «to be and to have» to the past, every one with its rule, examples and twelve practice sentences to choose, build and write.",
+        "Working in care, now in Standard German and French too: the morning, pain, the handover and relatives on the phone, as a learning path of its own with role plays.",
+        "For organisations: an organisation can hold one course or several, and whoever joins starts in the right one.",
       ],
     },
     {
