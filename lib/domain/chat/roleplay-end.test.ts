@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aboutTheirLines, activeRoleplay, asLinesToJudge, readRoleplayStart, roleplayPrompt } from "./roleplay.ts";
 import { courseData } from "../../course/data.ts";
+import { guidedFor } from "../../variety/guided.ts";
 import { HEIDI_ID, LEARNER_ID, type ChatMessage } from "./types.ts";
 
 const START = "Let us do a role-play. You are the baker, I am the customer. You start.";
@@ -58,4 +59,18 @@ test("a fix about a line nobody said is dropped", () => {
   const play = activeRoleplay(thread(START, "Bonjour !", "Je veux deux croissant.", "Et avec ceci ?", "End the role-play"))!;
   const fix = (said: string) => ({ said, better: "x", means: "y" });
   assert.deepEqual(aboutTheirLines([fix("je veux deux croissant"), fix("deux croissant"), fix("End the role-play"), fix("Bonjour !"), fix("crois")], play).map((f) => f.said), ["je veux deux croissant", "deux croissant"]);
+});
+
+test("the scene's tasks are the learner's: Heidi opens as the other person, in every course", () => {
+  for (const id of ["gsw-zh", "de-ch", "fr-ch", "en"] as const) {
+    const { pack } = courseData(id);
+    const guided = guidedFor(pack);
+    for (const scene of Object.keys(guided.rolePlays)) {
+      const play = activeRoleplay(thread(guided.conversationPrompt(scene, undefined, "en")!));
+      assert.equal(play?.phase, "start", `${id}: ${scene} does not start a role-play`);
+      const prompt = roleplayPrompt(play!, pack, { level: "beginner", explainIn: "English" });
+      assert.match(prompt, /WHO IS WHO: the scene is written TO THE LEARNER/);
+      assert.match(prompt, /BEGIN the scene now with the other person's first line/);
+    }
+  }
 });
