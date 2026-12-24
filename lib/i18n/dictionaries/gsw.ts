@@ -38,6 +38,7 @@ const teaser = {
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
   crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedPractice: "Wiiter üebe",
+  crowdedRun: "Die Situation ohni Chat spile",
   crowdedKey: "Eigene KI-Schlüssel bruuche",
 };
 

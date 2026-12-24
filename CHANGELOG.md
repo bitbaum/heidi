@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-24
 
+- A role play that finds every free model taken offers the same situation as a guided run, which needs no model, instead of practice in general. Found on the live site, where the free answers were used up in all four courses.
 - **Every answer in one language.** For readers with their own meanings, a guided run printed the right answer in the course's bridge language and the wrong ones in the reader's: the language gave the answer away (found on the live site). All of them are the reader's now, and so are true and false statements, whatever the reader said about their German. The test had asked for the mistake; it now asks for one language.
 - A newcomer's first question shows what it means. Over 150 first sittings per course, 48 to 58 opened on a screen with no word in the learner's language; now none.
 - Paths, lessons and role plays exist in every language a course is explained in: the English course in French and Italian, 28 Swiss Standard German role plays in Russian. `guided-texts.test.ts` holds every open course to it.
