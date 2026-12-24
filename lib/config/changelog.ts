@@ -53,6 +53,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Grammatik in beiden neuen Kursen: je zehn Themen von «sein und haben» bis zur Vergangenheit, jedes mit Regel, Beispielen und zwölf Übungssätzen zum Auswählen, Bauen und Schreiben.",
         "Arbeiten in der Pflege, jetzt auch auf Hochdeutsch und Französisch: der Morgen, Schmerzen, die Übergabe und Angehörige am Telefon, als eigener Lernweg mit Rollenspielen.",
         "Für Organisationen: Eine Organisation kann einen oder mehrere Kurse haben, und wer beitritt, beginnt gleich im richtigen. Der Test vorher und nachher wird für jeden Kurs einzeln ausgewertet.",
+        "«Welche Antwort passt?», jetzt auch auf Hochdeutsch und Französisch: einen Satz hören und wählen, was man darauf sagt.",
       ],
     },
     {
@@ -1518,6 +1519,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Grammar in both new courses: ten topics each, from «to be and to have» to the past, every one with its rule, examples and twelve practice sentences to choose, build and write.",
         "Working in care, now in Standard German and French too: the morning, pain, the handover and relatives on the phone, as a learning path of its own with role plays.",
         "For organisations: an organisation can hold one course or several, and whoever joins starts in the right one. The check before and after is counted for each course on its own.",
+        "«Which reply fits?», now in Standard German and French too: hear a sentence and choose what to say back.",
       ],
     },
     {
