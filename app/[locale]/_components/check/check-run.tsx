@@ -73,7 +73,7 @@ function Run({ domain, form, questions, before, practiseHref, words, t, play }: 
       <div className="flex min-w-0 flex-col gap-4">
         <button
           type="button"
-          className={`${PRIMARY} self-start`}
+          className={`${PRIMARY} mt-6 self-start`}
           onClick={() => {
             picks.current = [];
             setStage({ kind: "play", at: 0 });

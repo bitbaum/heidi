@@ -144,6 +144,7 @@ export const HEARD_MISSES_EN: readonly string[] = [
   "Mostly, yes. Sometimes she forgets her {exercise book|gym shoes|snack}.",
   "Nothing, just come {hungry|early|on foot}.",
   "Please sit down at your child's {place|table|computer}.",
+  "Read together for {ten minutes|half an hour|an hour} every evening, in your own language too.",
   "She already has lots of {friends|ideas|homework}.",
   "She {cried|coughed|shouted} a little this morning, but not for long.",
   "She didn't eat the {bread|cheese|yoghurt}, only the apple.",

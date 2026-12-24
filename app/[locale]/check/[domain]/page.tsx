@@ -119,7 +119,7 @@ export default async function CheckPage({ params }: Params) {
             {listening.ready && heardNext ? (
               <>
                 <p className="max-w-measure text-base text-fg-secondary">{fill(t.listen.lead, { size: String(listening.size) })}</p>
-                <ListeningRun domain={domain} form={heardNext} t={t.listen} failedText={t.failed} machine={listening.machine} voiceT={dict.voice} />
+                <ListeningRun domain={domain} form={heardNext} t={t.listen} startLabel={heardNext === "before" ? t.start : t.startAfter} failedText={t.failed} machine={listening.machine} voiceT={dict.voice} />
               </>
             ) : listening.ready ? (
               <p className="max-w-measure text-base text-fg-primary" data-listen-both>
