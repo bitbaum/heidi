@@ -203,10 +203,11 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   its own bank): only the default course has one yet. The others link to no
   warm-up (home page, practice, profile), and `/warmup` says so and offers
   practice.
-- Grammar topics are the pack's (`VarietyPack.grammar`): only the default
-  course has any. The others have no grammar entry in the menu or footer, and
-  `/grammar` says so and offers the article and verb-form drills their bank
-  has (`lib/course/offers.ts` decides all three doors).
+- Grammar topics are the pack's (`VarietyPack.grammar`): Zurich German,
+  Swiss Standard German, Swiss French and English have them (2026-12-24).
+  Swiss Italian and Romansh have none, so they have no grammar entry in the
+  menu or footer, and `/grammar` says so and offers the article and verb-form
+  drills their bank has (`lib/course/offers.ts` decides every such door).
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media. A
   row serves a course when every language heard in it (`HEARD`) is the one
   the course teaches or its sibling (`lib/listening/course.ts`): the default
@@ -231,8 +232,10 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   Romansh lines declare no band yet, so their texts all stay at the last
   level and are ordered by length.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
-  distinct lines (`check/forms.ts`); no course but Zurich German has enough
-  yet, so `/check/<sector>` answers 404 in the others.
+  distinct lines (`check/forms.ts`). As of 2026-12-24 Zurich German has
+  everyday life and care; Swiss Standard German and Swiss French have
+  relocation, employers, schools, care and hospitals; English has employers.
+  `/check/<sector>` answers 404 where a course has none.
 - Sectors for organisations are built on the default course's situations.
 - Usage totals for a run scene are keyed by scene id without the course
   (`api/usage`): two courses with a scene of the same id add to one total.
