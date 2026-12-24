@@ -69,7 +69,7 @@ jobs:
 
       - name: Screenshots
         run: |
-          BETTER_AUTH_SECRET="$(openssl rand -base64 48)" pnpm run start > server.log 2>&1 &
+          SITE_URL=http://127.0.0.1:3000 BETTER_AUTH_SECRET="$(openssl rand -base64 48)" pnpm run start > server.log 2>&1 &
           npx --yes wait-on -t 60000 http://127.0.0.1:3000/de
           node scripts/audit/look.mjs http://127.0.0.1:3000 chrome-ledger | tee chrome-ledger.txt; cp chrome-ledger.txt server.log chrome-ledger/
           git rev-parse HEAD > chrome-ledger/sha.txt
