@@ -1,3 +1,4 @@
+import { holdsLetters } from "../text/words.ts";
 import { check } from "./check.ts";
 import { bridgeGrammar, standardPairs, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { resembles } from "../text/look-alike.ts";
@@ -91,7 +92,7 @@ function perPack<V>(make: (pack: VarietyPack) => V): (pack: VarietyPack) => V {
 }
 
 const wordInPattern = remembered((word) => new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, "iu"));
-const wordIn = (word: string, line: string) => wordInPattern(word).exec(line);
+const wordIn = (word: string, line: string) => (holdsLetters(line.toLowerCase(), word) ? wordInPattern(word).exec(line) : null);
 
 /** The words of some texts, lower case: what the course writes in the variety. */
 export function writtenWords(texts: Iterable<string>): Set<string> {
@@ -123,6 +124,19 @@ function makeLexicon(pack: VarietyPack): (readonly [string, string])[] {
   }
   return [...out.values()];
 }
+
+/**
+ * The pairs a look-alike may be made from, whatever the line: decided once per
+ * pack. It was decided again for every line of the course, a third of the time
+ * the first visitor after a release waited (2026-12-24).
+ */
+const usablePairs = perPack((pack: VarietyPack) => {
+  const shared = new Set((pack.sharedWithBridge ?? []).map((w) => w.toLowerCase()));
+  const twoWords = ambiguous(pack);
+  return lexicon(pack).filter(
+    ([target, bridge]) => bridge.length >= 3 && !shared.has(bridge.toLowerCase()) && !twoWords.has(target.toLowerCase()) && (resembles(target, bridge) >= COGNATE || /en$/i.test(bridge)),
+  );
+});
 
 /**
  * Variety words that stand for two DIFFERENT standard words: «bi» is «bin»
@@ -207,11 +221,8 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
   //    English word for the learner to find (77 such questions, 2026-12-16).
   const written = standardPairs(pack) ? context.written : undefined;
   if (written) {
-    const shared = new Set((pack.sharedWithBridge ?? []).map((w) => w.toLowerCase()));
-    for (const [target, bridge] of lexicon(pack)) {
-      const lower = bridge.toLowerCase();
-      if (bridge.length < 3 || written.has(lower) || shared.has(lower) || twoWords.has(target.toLowerCase())) continue;
-      if (resembles(target, bridge) < COGNATE && !/en$/i.test(bridge)) continue;
+    for (const [target, bridge] of usablePairs(pack)) {
+      if (written.has(bridge.toLowerCase())) continue;
       const at = wordIn(target, line);
       if (!at) continue;
       push(at, withCaseOf(at[0], bridge), "standard");
