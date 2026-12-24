@@ -9,6 +9,8 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { courseById } from "@/lib/course/registry";
+import { orgStarts } from "@/lib/domain/orgs/start";
+import { CourseStartLink } from "../../_components/course/course-row-link";
 import { CopyText } from "../../manage/copy-text";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { AppTabs } from "../../_components/shell/phone-frame";
@@ -114,12 +116,15 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
   }
 
   const { orgs } = await import("@/lib/domain/orgs/store");
-  const [members, teams, { done, figures }, usage] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null)]);
+  const [members, teams, checked, usage] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null)]);
   const chf = (micro: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
-  const courseNames = org.courses.map((c) => {
+  const nameOf = (c: string) => {
     const course = courseById(c);
     return course ? (course.names[locale] ?? course.names.en).name : c;
-  });
+  };
+  const courseNames = org.courses.map(nameOf);
+  // The courses that have this sector's check; the others are taught and not measured (`orgStarts`).
+  const checkedCourses = orgStarts(org).filter((start) => start.check);
   const taken = members.filter((m) => m.role === "member").length;
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
@@ -176,26 +181,36 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
       </Section>
       </div>
 
+      {checkedCourses.length > 0 && (
       <div className={on("progress")}>
       <Section>
         <div className="max-w-measure" data-org-check>
           <h2 className="text-xl font-semibold text-fg-primary">{t.check}</h2>
           <p className="mt-2 text-sm text-fg-muted">{t.checkLead}</p>
-          {figures.before || figures.after ? (
-            <ul className="mt-3 space-y-1 text-base text-fg-primary">
-              {figures.before && <li>{fill(t.before, { mean: tenths(figures.before.mean), n: String(figures.before.n) })}</li>}
-              {figures.after && <li>{fill(t.after, { mean: tenths(figures.after.mean), n: String(figures.after.n) })}</li>}
-              {figures.change && <li className="font-medium">{fill(t.change, { change: signed(figures.change.mean), n: String(figures.change.n) })}</li>}
-            </ul>
-          ) : (
-            <p className="mt-3 text-base text-fg-secondary">{t.tooFew}</p>
-          )}
-          <a href={href(locale, `check/${org.sector}`)} className={`${BUTTON} mt-4`}>
-            {t.openCheck}
-          </a>
+          {checkedCourses.map(({ course, path }) => {
+            const { figures } = checked.get(course)!;
+            return (
+              <div key={course} className="mt-4" data-org-check-course={course}>
+                {org.courses.length > 1 && <h3 className="text-base font-semibold text-fg-primary">{nameOf(course)}</h3>}
+                {figures.before || figures.after ? (
+                  <ul className="mt-3 space-y-1 text-base text-fg-primary">
+                    {figures.before && <li>{fill(t.before, { mean: tenths(figures.before.mean), n: String(figures.before.n) })}</li>}
+                    {figures.after && <li>{fill(t.after, { mean: tenths(figures.after.mean), n: String(figures.after.n) })}</li>}
+                    {figures.change && <li className="font-medium">{fill(t.change, { change: signed(figures.change.mean), n: String(figures.change.n) })}</li>}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-base text-fg-secondary">{t.tooFew}</p>
+                )}
+                <CourseStartLink course={course} href={href(locale, path)} className={`${BUTTON} mt-4`}>
+                  {t.openCheck}
+                </CourseStartLink>
+              </div>
+            );
+          })}
         </div>
       </Section>
       </div>
+      )}
 
       <div className={on("team")}>
       <Section>
@@ -203,8 +218,13 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
           <h2 className="text-xl font-semibold text-fg-primary">{t.people}</h2>
           <ul className="mt-3 divide-y divide-border-subtle">
             {members.map((m) => {
-              const d = done.get(m.actorId);
-              const status = d?.after ? t.checkAfter : d?.before ? t.checkBefore : t.checkNone;
+              const status = checkedCourses
+                .map(({ course }) => {
+                  const d = checked.get(course)?.done.get(m.actorId);
+                  const words = d?.after ? t.checkAfter : d?.before ? t.checkBefore : t.checkNone;
+                  return checkedCourses.length > 1 ? `${nameOf(course)}: ${words}` : words;
+                })
+                .join(" · ");
               return (
                 <li key={m.actorId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
@@ -214,7 +234,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
                     </p>
                     <p className="mb-0 text-sm text-fg-muted">
                       {fill(t.joinedOn, { date: formatDate(m.joinedAt, locale) })}
-                      {m.role === "member" && ` · ${status}`}
+                      {m.role === "member" && status && ` · ${status}`}
                     </p>
                   </div>
                   {m.role === "member" && (
