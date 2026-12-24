@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { LOCALES } from "./locales.ts";
 
 /**
@@ -41,5 +41,21 @@ test("the redirect cannot swallow an API route", () => {
       !/^\/:[a-zA-Z]+\//.test(src[1]),
       `redirect source "${src[1]}" starts with an unconstrained wildcard, which also matches /api/...`,
     );
+  }
+});
+
+test("/terms and /gifts move permanently to the pages that exist, in every language", async () => {
+  const { default: config } = await import(new URL("../../next.config.mjs", import.meta.url).href);
+  const rules: { source: string; destination: string; permanent: boolean }[] = await config.redirects();
+  for (const [from, to] of [["terms", "stammtisch/terms"], ["gifts", "gift"]] as const) {
+    const rule = rules.find((r) => r.source.endsWith(`)/${from}`));
+    assert.ok(rule, `/${from} has a redirect`);
+    const match = rule.source.match(/^\/:locale\(([^)]+)\)\//);
+    assert.deepEqual(match?.[1]!.split("|").sort(), [...LOCALES].sort(), from);
+    assert.equal(rule.destination, `/:locale/${to}`);
+    assert.equal(rule.permanent, true);
+    // The target is a page, and the old address is not one that the redirect would hide.
+    assert.ok(existsSync(`app/[locale]/${to}/page.tsx`), to);
+    assert.ok(!existsSync(`app/[locale]/${from}`), from);
   }
 });
