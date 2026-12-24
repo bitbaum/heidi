@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../../db/schema.ts";
-import { orgCheck, orgsOn, readNewOrg } from "./store.ts";
+import { checksPerCourse, orgCheck, orgsOn, readNewOrg } from "./store.ts";
 
 const NOW = new Date("2026-12-14T09:00:00.000Z");
 const DAY = 86_400_000;
@@ -92,4 +92,22 @@ test("the organisation's check: first sittings only, out of ten, and no average 
   assert.equal(figures.after, null, "two people only");
   assert.equal(figures.change, null);
   assert.deepEqual(orgCheck([...rows, { actorId: "c", form: "after", score: 9, total: 10 }]).change, { mean: 3, n: 3 });
+});
+
+test("two courses are two checks: neither lends the other people, scores or a finished form", () => {
+  const row = (actorId: string, course: string, form: string, score: number) => ({ actorId, course, form, score, total: 10 });
+  const rows = [
+    row("a", "de-ch", "before", 4),
+    row("b", "de-ch", "before", 6),
+    row("c", "de-ch", "before", 5),
+    row("a", "fr-ch", "before", 9),
+    row("a", "fr-ch", "after", 10),
+    row("b", "fr-ch", "before", 9),
+  ];
+  const checked = checksPerCourse(["de-ch", "fr-ch", "gsw-zh"], rows);
+  assert.deepEqual(checked.get("de-ch")!.figures.before, { mean: 5, n: 3 });
+  assert.equal(checked.get("fr-ch")!.figures.before, null, "two people in French, however many sat High German");
+  assert.deepEqual(checked.get("de-ch")!.done.get("a"), { before: true, after: false });
+  assert.deepEqual(checked.get("fr-ch")!.done.get("a"), { before: true, after: true });
+  assert.equal(checked.get("gsw-zh")!.done.size, 0, "a course nobody sat is there, and empty");
 });

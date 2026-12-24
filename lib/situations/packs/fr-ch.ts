@@ -4,6 +4,8 @@ import { FR_CH_EVERYDAY_SCENES } from "./fr-ch-everyday.ts";
 import { FR_CH_RELOCATION_SCENES } from "./fr-ch-relocation.ts";
 import { FR_CH_WORK_SCENES } from "./fr-ch-work.ts";
 import { FR_CH_SCHOOL_SCENES } from "./fr-ch-school.ts";
+import { FR_CH_CARE_SCENES } from "./fr-ch-care.ts";
+import { CARE_DOMAIN_WORDS, CARE_SCENE_WORDS } from "./care-titles.ts";
 import { FR_CH_DOMAIN_WORDS, FR_CH_SCENE_WORDS } from "./fr-ch-titles.ts";
 
 /**
@@ -25,23 +27,27 @@ const DOMAIN_OF: Readonly<Record<string, string>> = {
   "sick-call": "schools",
   "team-meeting": "employers",
   "coffee-break": "employers",
+  ...Object.fromEntries(FR_CH_CARE_SCENES.map((scene) => [scene.id, "care"])),
 };
 
 /** In the order the index shows them: everyday life first, it applies to everybody. */
-const DOMAINS = ["everyday", "relocation", "employers", "schools"] as const;
+const DOMAINS = ["everyday", "relocation", "employers", "schools", "care"] as const;
 
-const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES];
+const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES, ...FR_CH_CARE_SCENES];
+
+const DOMAIN_WORDS = { ...FR_CH_DOMAIN_WORDS, care: CARE_DOMAIN_WORDS };
+const SCENE_WORDS = { ...FR_CH_SCENE_WORDS, ...CARE_SCENE_WORDS };
 
 export function domainOf(sceneId: string): string {
   return DOMAIN_OF[sceneId] ?? "everyday";
 }
 
 /** A scene with its own titles where the shared ones were written for Zurich (`fr-ch-titles.ts`). */
-const titled = (scene: Situation): Situation => (scene.words || !FR_CH_SCENE_WORDS[scene.id] ? scene : { ...scene, words: FR_CH_SCENE_WORDS[scene.id] });
+const titled = (scene: Situation): Situation => (scene.words || !SCENE_WORDS[scene.id] ? scene : { ...scene, words: SCENE_WORDS[scene.id] });
 
 export const FR_CH_SITUATIONS: readonly SituationPack[] = DOMAINS.map((id) => ({
   id,
-  ...(FR_CH_DOMAIN_WORDS[id] ? { words: FR_CH_DOMAIN_WORDS[id] } : {}),
+  ...(DOMAIN_WORDS[id as keyof typeof DOMAIN_WORDS] ? { words: DOMAIN_WORDS[id as keyof typeof DOMAIN_WORDS] } : {}),
   variety: FR_CH_TAG,
   provenance: { nativeReviewed: false },
   situations: ALL_SCENES.filter((s) => domainOf(s.id) === id).map(titled),
