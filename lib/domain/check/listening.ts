@@ -16,11 +16,16 @@ const grammar = () => bridgeGrammar(packInScope());
  * (fide Testhandbuch, pp. 4–5, 32–33) — with written meanings instead of
  * pictures.
  *
- * IT EXISTS ONLY WITH REAL VOICES. A browser or a model voice is never
- * dialect (`voice/variety.ts`), so a form is offered only when every one of
- * its lines has an approved recording of a person saying it, in its current
- * wording (`review/recordings.ts` `voicesOf`). Until then the check says so,
- * and the reading check (`forms.ts`) is the only one, called what it is.
+ * DIALECT ONLY WITH REAL VOICES. A browser or a model voice is never
+ * dialect (`voice/variety.ts`), so a Zurich form is offered only when every
+ * one of its lines has an approved recording of a person saying it, in its
+ * current wording (`review/recordings.ts` `voicesOf`). Until then the check
+ * says so, and the reading check (`forms.ts`) is the only one, called what
+ * it is. Where a machine voice speaks the course's own language (Swiss
+ * Standard German, Swiss French, English: `voice/read-aloud.ts`, `target`),
+ * it reads the lines, and the screen says that it is a machine. One set is
+ * never a mix of the two: people when they have recorded it all, else the
+ * machine.
  *
  * WHAT MAKES BEFORE AND AFTER COMPARABLE.
  *   - Two parallel sets, A and B, paired line by line: from the same scene
@@ -181,8 +186,8 @@ export type Voiced = { id: string; scene: string; line: number };
 
 /**
  * A set with the recording each line is heard in, or the lines still
- * missing one. Ready only when none is missing: a check with one line read
- * by a machine is not a listening check.
+ * missing one. Ready only when none is missing: one line in another kind of
+ * voice than the rest would be a different task.
  */
 export function voicedSet(items: readonly ListenItem[], voices: readonly Voiced[]): { ready: true; audio: string[] } | { ready: false; missing: ListenItem[] } {
   const audio: string[] = [];

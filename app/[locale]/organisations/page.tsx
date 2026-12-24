@@ -176,17 +176,18 @@ export default async function OrganisationsPage({
             const scenes = sector.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
             const m = moduleOf(sector.id, scenes, []).status;
             return (
-              <li key={sector.id} className="flex min-w-0 flex-col bg-surface-page p-5 sm:p-6">
-                <h3 className="m-0 font-heading text-section leading-tight tracking-display text-fg-primary">
-                  <Link href={`${base}/${sector.id}`} className="hover:underline hover:underline-offset-4">
+              <li key={sector.id} className="relative flex min-w-0 flex-col bg-surface-page p-4 sm:p-6">
+                <h3 className="m-0 font-heading text-lg font-semibold leading-tight tracking-display text-fg-primary sm:text-section sm:font-normal">
+                  {/* On a phone the whole row is the link; the moment is on the sector's own page. */}
+                  <Link href={`${base}/${sector.id}`} className="hover:underline hover:underline-offset-4 max-sm:after:absolute max-sm:after:inset-0">
                     {sector.name[lang]}
                   </Link>
                 </h3>
-                <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{sector.moment[lang]}</p>
+                <p className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary max-sm:hidden">{sector.moment[lang]}</p>
                 {/* A real space between the badge and the count: a margin
                     alone read «Own module14 Situations» to a screen reader
                     and to a copy-paste (walk, 2026-12-17). */}
-                <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-primary" data-module-glance>
+                <p className="mb-0 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-primary sm:mb-4 sm:mt-4" data-module-glance>
                   <span className={`inline-block rounded-control border px-2 py-0.5 text-caption font-medium ${m.own > 0 ? "border-border-strong" : "border-border-subtle text-fg-secondary"}`}>
                     {m.own > 0 ? SECTOR_PAGE.glanceOwn[lang] : SECTOR_PAGE.glanceShared[lang]}
                   </span>{" "}
@@ -196,7 +197,7 @@ export default async function OrganisationsPage({
                 </p>
                 <Link
                   href={`${base}/${sector.id}`}
-                  className="mt-auto inline-flex min-h-11 items-center pt-3 text-sm text-link underline underline-offset-4 hover:text-accent"
+                  className="mt-auto inline-flex min-h-11 items-center pt-3 text-sm text-link underline underline-offset-4 hover:text-accent max-sm:hidden"
                 >
                   {t.readMore} →
                 </Link>
@@ -313,7 +314,7 @@ export default async function OrganisationsPage({
         {/* What it costs a society when people cannot follow — moved here
             from the home page, where it came between a learner and the
             exercises. This is the page that argues it. */}
-        <ProblemsSection locale={locale} dict={dict} scales={["society"]} />
+        <ProblemsSection locale={locale} dict={dict} scales={["society"]} compact />
 
         <section className="mt-14 border-t border-border-subtle pt-10">
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />

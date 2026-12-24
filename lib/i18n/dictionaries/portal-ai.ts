@@ -43,6 +43,8 @@ export type AiCostWords = {
   notCounted: string;
   where: string;
   francCap: (tier: string, amount: string) => string;
+  /** A visitor's one role play (`chat/guest.ts`), beside the two answers of the table. */
+  guestScene: (answers: number) => string;
   ceilingSetting: string;
 };
 
@@ -87,6 +89,7 @@ const en: AiCostWords = {
   notCounted: "not counted",
   where: "Where each number is set",
   francCap: (tier, amount) => `${tier}: at most ${amount} of AI per 30 days (or a share of what they paid, if less)`,
+  guestScene: (n) => `Visitors also play one role play to its end: at most ${n} answers, once`,
   ceilingSetting: "Ceiling",
 };
 
@@ -131,6 +134,7 @@ const de: AiCostWords = {
   notCounted: "nicht gezählt",
   where: "Wo jede Zahl eingestellt wird",
   francCap: (tier, amount) => `${tier}: höchstens ${amount} KI pro 30 Tage (oder ein Anteil dessen, was bezahlt wurde, wenn weniger)`,
+  guestScene: (n) => `Besuchende spielen dazu ein Rollenspiel bis zum Schluss: höchstens ${n} Antworten, einmal`,
   ceilingSetting: "Grenze",
 };
 
@@ -184,6 +188,7 @@ const fr: AiCostWords = {
   notCounted: "non compté",
   where: "Où chaque nombre se règle",
   francCap: (tier, amount) => `${tier} : au plus ${amount} d’IA par 30 jours (ou une part de ce qui a été payé, si c’est moins)`,
+  guestScene: (n) => `Sans compte, on joue aussi un jeu de rôle jusqu’au bout : au plus ${n} réponses, une seule fois`,
   ceilingSetting: "Plafond",
 };
 
@@ -228,6 +233,7 @@ const it: AiCostWords = {
   notCounted: "non contato",
   where: "Dove si imposta ogni numero",
   francCap: (tier, amount) => `${tier}: al massimo ${amount} di IA ogni 30 giorni (o una parte di ciò che è stato pagato, se inferiore)`,
+  guestScene: (n) => `Chi non ha un conto fa anche un gioco di ruolo fino alla fine: al massimo ${n} risposte, una volta`,
   ceilingSetting: "Tetto",
 };
 
@@ -272,6 +278,7 @@ const rm: AiCostWords = {
   notCounted: "betg quintà",
   where: "Nua che mintga dumber vegn fixà",
   francCap: (tier, amount) => `${tier}: maximalmain ${amount} IA per 30 dis (u ina part da quai ch’è vegnì pajà, sche quai è main)`,
+  guestScene: (n) => `Visitaders fan era in gieu da rolla fin a la fin: maximalmain ${n} respostas, ina giada`,
   ceilingSetting: "Limit",
 };
 
@@ -316,6 +323,7 @@ const ru: AiCostWords = {
   notCounted: "не считается",
   where: "Где задаётся каждое число",
   francCap: (tier, amount) => `${tier}: не больше ${amount} на ИИ за 30 дней (или доля оплаченного, если она меньше)`,
+  guestScene: (n) => `Без аккаунта можно пройти ещё одну ролевую игру до конца: не больше ${n} ответов, один раз`,
   ceilingSetting: "Потолок",
 };
 
