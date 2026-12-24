@@ -1,7 +1,7 @@
 import type { Glossary } from "../meaning/meaning.ts";
 import type { NearMissTables } from "../../variety/pack.ts";
 import { claimsIn } from "./claim-language.ts";
-import type { PracticeItem } from "./types.ts";
+import type { PracticeItem, VerifyItem } from "./types.ts";
 
 /**
  * The meanings an item shows in the BRIDGE language (Standard German): the
@@ -60,7 +60,7 @@ export function isGlossed(item: PracticeItem, glossary: Glossary): boolean {
  */
 export function glossedOnly<T extends PracticeItem>(items: readonly T[], glossary: Glossary | null, tables?: NearMissTables): T[] {
   if (!glossary) return [...items];
-  const claims = claimsIn(items.filter((item) => item.kind === "verify"), glossary, tables);
+  const claims = claimsIn((items as readonly PracticeItem[]).filter((item): item is VerifyItem => item.kind === "verify"), glossary, tables);
   const has = (text: string) => Object.hasOwn(glossary, text) && glossary[text]!.trim() !== "";
   return items
     .filter((item) => isGlossed(item, glossary))
