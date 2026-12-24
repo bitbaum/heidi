@@ -71,7 +71,7 @@ jobs:
         run: |
           BETTER_AUTH_SECRET="$(openssl rand -base64 48)" pnpm run start > server.log 2>&1 &
           npx --yes wait-on -t 60000 http://127.0.0.1:3000/de
-          node scripts/audit/chrome-ledger.mjs http://127.0.0.1:3000 chrome-ledger
+          node scripts/audit/look.mjs http://127.0.0.1:3000 chrome-ledger
           git rev-parse HEAD > chrome-ledger/sha.txt
 
       - uses: actions/upload-artifact@v4
