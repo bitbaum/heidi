@@ -27,7 +27,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - Grammar for the two new courses: ten topics each for Swiss Standard German and Swiss French, with rule, examples and twelve practice sentences per topic. A course's grammar is now content only (`lib/variety/drill-kit.ts`, `lib/i18n/dictionaries/course-topics.ts`), held to one shape by `lib/course/grammar.test.ts`.
 - Pages that still said only Zurich German is offered now name the three open courses.
 - Care homes in the two new courses: four scenes each (`de-ch-care.ts`, `fr-ch-care.ts`) under the sector id every course shares, with titles, goals, role plays and the checkpoint written once (`care-titles.ts`, `care-guided.ts`).
-- Organisations: the owner picks the courses on /manage/orgs, and the join page starts each member in them (`lib/domain/orgs/start.ts`); before, every organisation was Zurich German.
+- Organisations: the owner picks the courses on /manage/orgs, and the join page starts each member in them (`lib/domain/orgs/start.ts`); before, every organisation was Zurich German. The workplace check is counted and opened per course (`checksPerCourse`).
 
 ## 2026-12-23
 
