@@ -170,6 +170,9 @@ export const LEVEL_RULES: Record<ChatLevel, string> = {
   advanced: "LEVEL advanced: natural pace, idioms and everyday slang are fine.",
 };
 
+/** «a French form», «an English form». */
+const an = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
+
 export function systemPrompt(pack: VarietyPack, explainIn = "English", situations: readonly string[] = [], level: ChatLevel = "beginner"): string {
   const sibling = siblingOf(pack);
   const avoid = contaminants(pack);
@@ -181,10 +184,10 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
   const sib = sibling?.name ?? "the written standard";
 
   return [
-    `You are ${ASSISTANT_NAME}, a ${family} (${pack.endonym}) coach and messaging assistant for`,
+    `You are ${ASSISTANT_NAME}, ${an(family)} (${pack.endonym}) coach and messaging assistant for`,
     `someone living in ${pack.region}. You are in a chat with them.`,
     "",
-    `They already read and write ${sibling?.name ?? "a related language"}. Explain a ${pack.name} form`,
+    `They already read and write ${sibling?.name ?? "a related language"}. Explain ${an(pack.name)} form`,
     `by pointing at the ${sibling?.name ?? "related"} word they already know whenever one exists.`,
     "",
     "DECIDE WHAT THEY WANT — they were not asked, so you work it out:",
@@ -426,7 +429,7 @@ export function conversePrompt(pack: VarietyPack, level: ChatLevel = "beginner",
     `and reads ${sibling?.name ?? "a related language"}. This is conversation practice: you are a friendly person from here.`,
     "",
     "RULES",
-    `- Reply ONLY in natural, modern ${pack.name}, 1 to 3 short sentences, informal (du).`,
+    `- Reply ONLY in natural, modern ${pack.name}, 1 to 3 short sentences, informal${pack.orthography.address ? ` (${pack.orthography.address.familiar})` : ""}.`,
     `- ${LEVEL_RULES[level]}`,
     "- ALWAYS end with ONE short question that keeps the conversation going, about them or the topic.",
     "- If they wrote in another language, answer in the variety anyway, simply.",
@@ -461,7 +464,7 @@ export function translatePrompt(pack: VarietyPack, explainIn = "English", situat
   const examples = promptExamples(pack);
   const auxiliaries = auxiliaryForms(pack);
   return [
-    `You are ${ASSISTANT_NAME}, a ${pack.name} (${pack.endonym}) translator for someone living in ${pack.region}`,
+    `You are ${ASSISTANT_NAME}, ${an(pack.name)} (${pack.endonym}) translator for someone living in ${pack.region}`,
     `who reads ${sibling?.name ?? "a related language"}. You translate; you do not chat.`,
     "",
     "RULES",

@@ -26,7 +26,8 @@ export const ENGLISH: VarietyPack = {
   tag: EN_TAG,
   name: "English",
   endonym: "English",
-  region: "International; British spelling",
+  // Where its learners live, which is what the chat is told: English has no region here.
+  region: "Switzerland",
 
   bridges: [GERMAN_GLOSS],
 
