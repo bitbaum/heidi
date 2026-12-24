@@ -55,6 +55,17 @@ import { subjectOf } from "../practice/subject.ts";
  */
 export const KIND_CAP: Readonly<Record<string, number>> = { pick: 5, spot: 6, reply: 1 };
 
+/**
+ * The caps of a course that has no «find the German word»: a course taught
+ * from zero plants no other language in its lines, so its check asks what is
+ * meant instead. Its readings are written for the check (`care-gist.ts`),
+ * which is why they may fill it. A course that has the kind keeps `KIND_CAP`,
+ * so a check already taken still compares with its second form.
+ */
+export const MEANING_CAP: Readonly<Record<string, number>> = { gist: 10, pick: 5, reply: 1 };
+
+export const capsFor = (bank: readonly PracticeItem[]): Readonly<Record<string, number>> => (bank.some((item) => item.kind === "spot") ? KIND_CAP : MEANING_CAP);
+
 export const CHECK_SIZE = 10;
 export const FORMS = ["before", "after"] as const;
 export type CheckForm = (typeof FORMS)[number];

@@ -7,7 +7,7 @@ import { inCourse, packItems } from "./generate.ts";
 import type { PracticeItem } from "./types.ts";
 import { createQuestionStandard, standardInScope } from "../questions/bank.ts";
 import { sayItems } from "./kinds/question.ts";
-import { checkForms, heldOut, type CheckForms } from "../check/forms.ts";
+import { capsFor, checkForms, heldOut, type CheckForms } from "../check/forms.ts";
 import { listeningCandidates, listeningForms, listeningLineKeys, type ListeningForms } from "../check/listening.ts";
 import { holdListeningLines } from "../check/held.ts";
 import { DOMAINS, domainsOf } from "../../situations/display.ts";
@@ -93,9 +93,10 @@ export function courseBank(course: Course, variety: VarietyPack, situations: rea
      * questions are then held out of everything that asks: a question practised
      * is an answer remembered, and the check would measure the key.
      */
+    const caps = capsFor(pool);
     const checks: ReadonlyMap<string, CheckForms> = new Map(
       situations.flatMap((domain) => {
-        const forms = checkForms(pool, new Set(domain.situations.map((s) => s.id)), { practised });
+        const forms = checkForms(pool, new Set(domain.situations.map((s) => s.id)), { practised, caps });
         return forms ? [[domain.id, forms] as const] : [];
       }),
     );
