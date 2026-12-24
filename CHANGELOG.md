@@ -23,6 +23,8 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-24
 
+- In a role play Heidi opens as the other person. The scene is written to the learner («Check in at a hotel»), and she read it as her own part and asked for a room herself (found on the live site); the instructions now say who is who (`roleplay.ts`).
+- The printable figures fit a phone: a wide table scrolls in its own section (`@bitbaum/adminkit` 0.9.1).
 - A role play that finds every free model taken offers the same situation as a guided run, which needs no model, instead of practice in general. Found on the live site, where the free answers were used up in all four courses.
 - **Every answer in one language.** For readers with their own meanings, a guided run printed the right answer in the course's bridge language and the wrong ones in the reader's: the language gave the answer away (found on the live site). All of them are the reader's now, and so are true and false statements, whatever the reader said about their German. The test had asked for the mistake; it now asks for one language.
 - A newcomer's first question shows what it means. Over 150 first sittings per course, 48 to 58 opened on a screen with no word in the learner's language; now none.
