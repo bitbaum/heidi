@@ -1,5 +1,5 @@
 import { courseData } from "../../course/data.ts";
-import { COURSES, courseById, offered, type Course, type CourseId, type EntryMode } from "../../course/registry.ts";
+import { ACTIVE_COURSE, COURSES, courseById, offered, type Course, type CourseId, type EntryMode } from "../../course/registry.ts";
 import { SECTORS, type Sector } from "../../config/sectors.ts";
 
 /**
@@ -12,10 +12,8 @@ import { SECTORS, type Sector } from "../../config/sectors.ts";
  */
 export type SectorCourse = { course: CourseId; entry: EntryMode; situations: number; lines: number; check: boolean; first: string };
 
-/** The course whose scenes `Sector.scenes` names. */
-const OWN = "gsw-zh";
-
-export const sceneIdsOf = (sector: Sector, course: CourseId): readonly string[] => (course === OWN ? sector.scenes : (sector.courseScenes[course] ?? []));
+/** `Sector.scenes` names the scenes of the build's own course, which every page shows by default. */
+export const sceneIdsOf = (sector: Sector, course: CourseId): readonly string[] => (course === ACTIVE_COURSE.id ? sector.scenes : (sector.courseScenes[course] ?? []));
 
 export function sectorCourses(sector: Sector): SectorCourse[] {
   return COURSES.filter(offered).flatMap((course) => {
