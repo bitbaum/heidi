@@ -19,7 +19,8 @@ test("a course menu exists only with the switch on and more than one course to o
   assert.deepEqual(courseOptions("en", true, [ACTIVE_COURSE]), []);
   const options = courseOptions("fr", true, COURSES);
   assert.deepEqual(options.map((o) => o.id), COURSES.map((c) => c.id));
-  assert.equal(options.find((o) => o.id === "de-ch")?.preview, true, "a building course is marked a preview");
+  assert.equal(options.find((o) => o.id === "fr-ch")?.preview, true, "a building course is marked a preview");
+  assert.equal(options.find((o) => o.id === "de-ch")?.preview, undefined, "an offered course is not");
   assert.equal(options.find((o) => o.id === ACTIVE_COURSE.id)?.preview, undefined);
   for (const o of options) assert.equal(o.name.charAt(0), o.name.charAt(0).toLocaleUpperCase("fr"), "capitalised for a menu");
   assert.equal(courseName(COURSES.find((c) => c.id === "gsw-zh")!, "xx"), "Zurich German", "a locale without names reads English");

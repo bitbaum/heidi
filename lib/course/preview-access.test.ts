@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { ACTIVE_COURSE, COURSES, courseById, offered } from "./registry.ts";
-import { accessCourse, courseAccess, courseOptions, selectableCourses } from "./choice.ts";
+import { accessCourse, courseAccess, courseOptions, multiCourse, selectableCourses } from "./choice.ts";
 import { namedCourse, previewAccess, routeAccess, routeCourse } from "./route.ts";
 import { PASS_MS, PREVIEW_COOKIE, passFor, passHolder } from "./preview-pass.ts";
 import { COURSE_HEADER, courseOfRequest } from "../domain/progress/sync.ts";
@@ -35,17 +35,17 @@ const asking = (cookie?: string) => ({ headers: new Headers(cookie ? { cookie } 
 
 describe("who may choose which course", () => {
   test("there is something to preview: building courses are registered", () => {
-    assert.ok(BUILDING.length >= 4, BUILDING.map((c) => c.id).join());
+    assert.ok(BUILDING.length >= 3, BUILDING.map((c) => c.id).join());
     assert.equal(offered(FRENCH), false);
   });
 
   test("without a pass, access is exactly the switches' (off, on, on with a preview list)", () => {
-    for (const env of [{}, { HEIDI_MULTI_COURSE: "1" }, { HEIDI_MULTI_COURSE: "1", HEIDI_COURSES_PREVIEW: "de-ch" }, { HEIDI_COURSES_PREVIEW: "fr-ch" }]) {
+    for (const env of [{}, { HEIDI_MULTI_COURSE: "0" }, { HEIDI_MULTI_COURSE: "1" }, { HEIDI_MULTI_COURSE: "1", HEIDI_COURSES_PREVIEW: "it-ch" }, { HEIDI_COURSES_PREVIEW: "fr-ch" }] as Record<string, string>[]) {
       const access = courseAccess(false, env);
-      const multi = env.HEIDI_MULTI_COURSE === "1";
+      const multi = multiCourse(env);
       assert.deepEqual(access, { multi, courses: selectableCourses(multi, COURSES, new Set((env.HEIDI_COURSES_PREVIEW ?? "").split(",").filter(Boolean))), pass: false }, JSON.stringify(env));
     }
-    assert.deepEqual(courseAccess(false, {}).courses, [ACTIVE_COURSE]);
+    assert.deepEqual(courseAccess(false, { HEIDI_MULTI_COURSE: "0" }).courses, [ACTIVE_COURSE]);
   });
 
   test("a valid pass: a menu with every registered course, building ones marked as previews", () => {
@@ -66,7 +66,7 @@ describe("who may choose which course", () => {
   });
 
   test("the course follows the access: the cookie chooses only among what the request may choose", () => {
-    const off = courseAccess(false, {});
+    const off = courseAccess(false, { HEIDI_MULTI_COURSE: "0" });
     for (const stored of ["fr-ch", "rm", "de-ch", "it-ch", "gsw-zh", "nope", undefined]) assert.equal(accessCourse(off, stored), ACTIVE_COURSE, String(stored));
     const pass = courseAccess(true, {});
     for (const course of COURSES) assert.equal(accessCourse(pass, course.id), course);
@@ -87,8 +87,8 @@ describe("API routes: the course cookie alone reaches no building course", () =>
   });
 
   test("routeCourse and namedCourse: only a valid pass opens a building course", () => {
-    // The switch is off here, as in production (no HEIDI_MULTI_COURSE in this process's env).
-    assert.equal(routeAccess(asking()).multi, process.env.HEIDI_MULTI_COURSE === "1");
+    // The switch is on unless the environment says no, as in production.
+    assert.equal(routeAccess(asking()).multi, multiCourse(process.env));
     for (const course of BUILDING) {
       assert.equal(routeCourse(asking(`heidi-course=${course.id}`), courseAccess(false, {})), ACTIVE_COURSE, course.id);
       assert.equal(namedCourse(asking(), course.id, courseAccess(false, {})), ACTIVE_COURSE, course.id);

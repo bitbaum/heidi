@@ -148,7 +148,7 @@ const WORDS: Record<string, Words> = {
     pain: `${sector("languageSchools").moment.de} ${sector("languageSchools").stake.de}`,
     promise: sector("languageSchools").offer.de,
     offer: sector("languageSchools").pilot.de,
-    avoid: [...NO_CLAIMS, "Hochdeutsch-Unterricht anbieten (Heidi unterrichtet kein Hochdeutsch)"],
+    avoid: [...NO_CLAIMS],
     proof: page("languageSchools"),
   },
   relocation: {

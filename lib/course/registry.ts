@@ -83,11 +83,11 @@ export const COURSES: readonly Course[] = [
     },
   },
   {
-    // A09: Swiss Standard German from zero. Building, not offered (`status`); see `lib/variety/packs/de-ch.ts`.
+    // A09: Swiss Standard German from zero. Offered since 2026-12-24 (owner's decision: ship what is
+    // written, review it while people learn); see `lib/variety/packs/de-ch.ts`.
     id: "de-ch",
     pack: "de-CH",
     entry: "zero",
-    status: "building",
     names: {
       en: { name: "Swiss Standard German", in: "in Swiss Standard German", short: "Standard German" },
       de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch", short: "Hochdeutsch" },
