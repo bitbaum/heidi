@@ -5378,6 +5378,10 @@ export const rm: Dictionary = {
         name: "Rumantsch",
         body: "La quarta lingua naziunala, discurrida en il Grischun.",
       },
+      en: {
+        name: "Englais",
+        body: "Per sesidas, telefonats, viadis e giasts. Explitgà en tudestg: situaziuns, grammatica, vocabulari ed exercizis.",
+      },
     },
     start: "Cumenza ussa",
     notify: "Fa a savair a mai",

@@ -5362,6 +5362,10 @@ export const fr: Dictionary = {
         name: "Romanche",
         body: "La quatrième langue nationale, parlée dans les Grisons.",
       },
+      en: {
+        name: "Anglais",
+        body: "Pour les séances, les appels, les voyages et les visites. Expliqué en allemand : situations, grammaire, vocabulaire et exercices.",
+      },
     },
     start: "Commence",
     notify: "Préviens-moi",

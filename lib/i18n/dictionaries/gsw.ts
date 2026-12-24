@@ -5382,6 +5382,10 @@ export const gsw: Dictionary = {
         name: "Rätoromanisch",
         body: "Di viert Landessprach, gredt im Bündnerland.",
       },
+      en: {
+        name: "Änglisch",
+        body: "Für Sitzige, Aarüef, Reise und Gescht. Uf Dütsch erklärt: Situatione, Grammatik, Wortschatz und Üebige.",
+      },
     },
     start: "Jetzt aafange",
     notify: "Säg mer Bscheid",

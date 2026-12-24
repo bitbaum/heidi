@@ -5362,6 +5362,10 @@ export const it: Dictionary = {
         name: "Romancio",
         body: "La quarta lingua nazionale, parlata nei Grigioni.",
       },
+      en: {
+        name: "Inglese",
+        body: "Per riunioni, telefonate, viaggi e ospiti. Spiegato in tedesco: situazioni, grammatica, vocabolario ed esercizi.",
+      },
     },
     start: "Inizia ora",
     notify: "Avvisami",

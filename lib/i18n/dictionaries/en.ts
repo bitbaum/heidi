@@ -5366,6 +5366,10 @@ export const en: Dictionary = {
         name: "Romansh",
         body: "The fourth national language, spoken in Graubünden.",
       },
+      en: {
+        name: "English",
+        body: "For meetings, calls, travel and visitors. Explained in German: situations, grammar, vocabulary and exercises.",
+      },
     },
     start: "Start now",
     notify: "Let me know",

@@ -5620,6 +5620,10 @@ export const de = {
         name: "Rätoromanisch",
         body: "Die vierte Landessprache, gesprochen in Graubünden.",
       },
+      en: {
+        name: "Englisch",
+        body: "Für Sitzungen, Anrufe, Reisen und Gäste. Auf Deutsch erklärt: Situationen, Grammatik, Wortschatz und Übungen.",
+      },
     },
     start: "Fang jetzt an",
     notify: "Sag mir Bescheid",
