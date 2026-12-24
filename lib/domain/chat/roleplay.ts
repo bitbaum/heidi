@@ -40,14 +40,22 @@ const CAST =
   /(?:\b(?:du bist|du bisch|you are|you're|you play|tu es|tu joues|tu sei|sei|ты)\s+(?:\p{L}+\s+){0,6}?(?:und ich|und i|and i|et je|et moi|e io|а я)\b)/iu;
 const HINT_FREE = /keine hinweise|kei hiiwiis|no hints|without hints|sans indices?|senza suggeriment\p{L}*|без подсказ\p{L}*|nagins cussegls/iu;
 const TYPED_HINT = /^\s*(?:(?:a|ein(?:en)?|en|un|uno?|une)\s+)?(?:hint|tipp|tip|hinweis|indice|suggerimento|aiuto|подсказк\p{L}*|cussegl)\s*(?:bitte|please|stp|per favore|пожалуйста)?\s*[?!.]*\s*$/iu;
-const TYPED_END = /^\s*(?:(?:stop|end|ende|fertig|beenden|terminer|fin|finire|basta|стоп|хватит|закончи\p{L}*)\b[^\n]{0,40}|(?:end|stop) the (?:role-?play|scene)[^\n]{0,30})$/iu;
+const TYPED_END = /^\s*(?:(?:stop|end|ende|fertig|beenden|terminer|fin|finire|basta|стоп|хватит|закончи\p{L}*)(?!\p{L})[^\n]{0,40}|(?:end|stop) the (?:role-?play|scene)[^\n]{0,30})$/iu;
+/**
+ * «End the role-play», «Beende das Rollenspiel», «Termine le jeu de rôle»: an
+ * end that NAMES the role-play. Kept apart from `TYPED_END`, because the verb
+ * alone is an ordinary word in a scene («Termine habe ich keine»).
+ */
+const NAMED_END =
+  /^\s*(?:please\s+|bitte\s+)?(?:stop|end|finish|quit|beende\p{L}*|stopp\p{L}*|hör\p{L}*|termin\p{L}*|arrête\p{L}*|fini\p{L}*|закончи\p{L}*|останови\p{L}*)(?!\p{L})[^\n]{0,30}?(?:role-?\s?play|rollenspiel|rollespiil|jeu de rôles?|gioco di ruolo|ролев\p{L}*\s+игр\p{L}*|gieu da rollas|(?<!\p{L})(?:scene|szene|scène|scena|сцен\p{L}*))(?!\p{L})[^\n]{0,60}$/iu;
 
 export type RoleplayStart = { scenario: string; hintFree: boolean };
 
 /** The message starts a role-play: its scene, and whether help was ruled out. */
 export function readRoleplayStart(body: string): RoleplayStart | null {
   const text = body.trim();
-  if (!text || readAction(text)) return null;
+  // An end names the role-play too, and was read as the start of another one (live, 2026-12-24).
+  if (!text || readAction(text) || NAMED_END.test(text)) return null;
   if (!ROLEPLAY.test(text) && !OTHER_ROLE.test(text) && !CAST.test(text)) return null;
   return { scenario: text.slice(0, 1500), hintFree: HINT_FREE.test(text) };
 }
@@ -64,7 +72,7 @@ export type Roleplay = RoleplayStart & {
 };
 
 const isHint = (body: string) => readAction(body) === "hint" || TYPED_HINT.test(body);
-const isEnd = (body: string) => readAction(body) === "end-roleplay" || TYPED_END.test(body);
+const isEnd = (body: string) => readAction(body) === "end-roleplay" || TYPED_END.test(body) || NAMED_END.test(body);
 
 /**
  * The role-play the thread is in, read from the whole thread rather than the
