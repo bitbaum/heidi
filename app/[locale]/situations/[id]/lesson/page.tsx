@@ -10,7 +10,7 @@ import { itemsFor } from "@/lib/domain/practice/mode";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
-import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
+import { nearMissTablesFor } from "@/lib/variety/packs/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { readingOf } from "@/lib/domain/lessons/reading";
 import type { PracticeItem } from "@/lib/domain/practice/types";

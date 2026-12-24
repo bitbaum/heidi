@@ -27,6 +27,8 @@ export function glossable(
   pack: VarietyPack,
   situations: readonly SituationPack[],
   items: readonly PracticeItem[],
+  /** The answers of the listening checks people can take (`check/listening.ts`): their wrong meanings are in no scene. */
+  heard: readonly string[] = [],
 ): Glossable {
   const vocabulary = new Set((pack.vocabulary ?? []).map((w) => w.bridge));
   const phrases = new Set(situations.flatMap((p) => p.situations).flatMap((s) => s.phrases.map((l) => l.bridge)));
@@ -45,6 +47,7 @@ export function glossable(
   // used or not today: which ones a question picks moves with the fields, and
   // a decoy without its gloss would drop that question for the reader.
   for (const decoy of Object.values(pack.fieldDecoys ?? {}).flat()) add(decoy);
+  heard.forEach(add);
   // A word's example sentence: shown under an answer and on the word's page.
   const examples = new Set<string>();
   for (const word of pack.vocabulary ?? []) {

@@ -61,7 +61,7 @@ export const HEARD_MISSES_EN: readonly string[] = [
   "I need a medical certificate for my {boss|school|insurance}.",
   "I sleep badly when it's {noisy|hot|bright}.",
   "Is it too {high|low|late}?",
-  "Is there anyone else in the {room|lift|waiting room}?",
+  "Is there anyone else in the {room|lift|corridor}?",
   "Room 4 is {ringing|free|asleep} again.",
   "Shall we have a quick {coffee|chat|lunch}?",
   "Since yesterday {evening|morning|lunchtime}.",
@@ -134,7 +134,7 @@ export const HEARD_MISSES_EN: readonly string[] = [
   // Schools
   "A backpack, something to {eat|drink|read} and good shoes.",
   "After that she {played|argued|ate} with Noah.",
-  "Does Mia go to {kindergarten|swimming|music lessons} here too?",
+  "Does Mia go {to kindergarten|swimming|to music lessons} here too?",
   "He'll be six in {March|May|August}.",
   "Her {jacket|cap|sports bag} is wet. Please bring another one tomorrow.",
   "Hi! Is that your daughter, the one with the red {bicycle|cap|scarf}?",

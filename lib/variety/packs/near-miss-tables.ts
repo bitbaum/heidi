@@ -1,6 +1,6 @@
-import type { NearMissTables } from "./pack.ts";
-import { ENGLISH_GLOSS } from "./packs/english-gloss.ts";
-import { GERMAN_GLOSS } from "./packs/german-gloss.ts";
+import type { NearMissTables } from "../pack.ts";
+import { ENGLISH_GLOSS } from "./english-gloss.ts";
+import { GERMAN_GLOSS } from "./german-gloss.ts";
 
 /**
  * The tables that turn one thing in a sentence, by the language of the

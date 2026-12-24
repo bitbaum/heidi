@@ -2,6 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { courseData } from "../../../course/data.ts";
 import { COURSES, DEFAULT_COURSE } from "../../../course/registry.ts";
+import { machineMayRead } from "../../../domain/check/listening-voices.ts";
 import { coverageOf, glossable, GLOSS_SECTIONS, orphans, type Glossable } from "../../../domain/meaning/coverage.ts";
 import { meaningOf, shownMeaning } from "../../../domain/meaning/meaning.ts";
 import { LOCALES } from "../../../i18n/locales.ts";
@@ -13,7 +14,9 @@ const SETS: [course: string, locale: string, set: GlossSet, expected: Glossable]
 for (const { id } of COURSES) {
   if (glossLocales(id).length === 0) continue;
   const data = courseData(id);
-  const expected = glossable(data.pack, data.situations, data.bank.items);
+  // A course whose lines a machine may say has listening checks open to everybody.
+  const heard = machineMayRead(data.pack) ? [...data.bank.listening.values()].flatMap((forms) => Object.values(forms).flat().flatMap((item) => item.options)) : [];
+  const expected = glossable(data.pack, data.situations, data.bank.items, heard);
   for (const locale of glossLocales(id)) SETS.push([id, locale, (await loadGlosses(id, locale))!, expected]);
 }
 

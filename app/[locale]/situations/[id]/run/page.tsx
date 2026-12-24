@@ -16,7 +16,7 @@ import { playablePool } from "@/lib/domain/play/subject";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { runSceneIn } from "@/lib/domain/situations/run-language";
 import { glossaryOf } from "@/lib/variety/gloss";
-import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
+import { nearMissTablesFor } from "@/lib/variety/packs/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { defaultCourseData } from "@/lib/course/data";
 

@@ -5,6 +5,7 @@ import { claimText, NO_VOICE } from "@/lib/voice/variety";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useDisplay } from "../course/use-display";
+import { Meaning } from "../shared/meaning";
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { playFile, useListen } from "../voice/listen-line";
 import { Actions, PRIMARY, SECONDARY } from "../exercises/actions";
@@ -100,7 +101,7 @@ export function ListeningRun({ domain, form, t, startLabel, failedText, machine,
                 <span lang={display.tag} className="font-medium text-dialect">
                   {said}
                 </span>
-                {lines?.[i] && <span className="text-sm text-fg-secondary">{lines[i]!.options[done.answers[i]!]}</span>}
+                {lines?.[i] && <span className="text-sm text-fg-secondary"><Meaning text={lines[i]!.options[done.answers[i]!]!} /></span>}
               </span>
             </li>
           ))}
@@ -150,7 +151,7 @@ export function ListeningRun({ domain, form, t, startLabel, failedText, machine,
           <legend className="mb-2 font-medium text-fg-primary">{t.choose}</legend>
           {line.options.map((option, i) => (
             <button key={i} type="button" className="min-h-11 rounded-control border border-border-strong bg-surface-card px-4 py-3 text-left text-base text-fg-primary hover:bg-surface-raised" onClick={() => choose(i)} data-listen-option={i}>
-              {option}
+              <Meaning text={option} />
             </button>
           ))}
         </fieldset>
