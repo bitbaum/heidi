@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BY_ID, DEFINITION_CHANGES, DEFINITIONS_VERSION, DEPARTURES } from "./catalog.ts";
-import { covenantTests, tightest } from "./covenants.ts";
-import { toFeed } from "./feed.ts";
-import { covenantTestsFor, readout } from "./readout.ts";
-import { ties, tiesOk } from "./ties.ts";
-import type { Facts, Payment } from "./types.ts";
+import { BY_ID, DEFINITION_CHANGES, DEFINITIONS_VERSION, DEPARTURES } from "@bitbaum/adminkit/metrics";
+import { covenantTests, tightest } from "@bitbaum/adminkit/metrics";
+import { toFeed } from "@bitbaum/adminkit/metrics";
+import { covenantTestsFor, readout } from "@bitbaum/adminkit/metrics";
+import { ties, tiesOk } from "@bitbaum/adminkit/metrics";
+import type { Facts, Payment } from "@bitbaum/adminkit/metrics";
 
 const D = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const monthly = (customer: string, from: string, amount = 1500): Payment => {

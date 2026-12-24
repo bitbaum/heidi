@@ -1,6 +1,6 @@
 "use server";
 
-import type { Explanation } from "@/lib/kits/metrics/explain";
+import type { Explanation } from "@bitbaum/adminkit/metrics";
 
 export type ExplainState = { result: Explanation | null; error: boolean };
 

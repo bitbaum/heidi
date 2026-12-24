@@ -32,6 +32,7 @@
  * needs a running server and a browser. CI runs it after the build.
  */
 import { chromium } from "playwright";
+import { answeredCourse } from "./visitor.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const PAGES = (process.env.PAGES ?? "/de,/de/chat,/de/practice,/de/vocabulary,/de/situations,/de/portal").split(",");
@@ -54,8 +55,16 @@ function inspect(trigger) {
     return false;
   };
   const id = trigger.getAttribute("aria-controls");
+  // A <summary> opens its own <details>: the panel is what the details holds
+  // besides the summary (@bitbaum/sitekit's section panels, phone menu and
+  // language list are disclosures of this kind).
+  const disclosed =
+    trigger.tagName === "SUMMARY" && trigger.parentElement?.tagName === "DETAILS"
+      ? [...trigger.parentElement.children].find((el) => el !== trigger && el.getBoundingClientRect().height > 0)
+      : null;
   const panel =
     (id && document.getElementById(id)) ||
+    disclosed ||
     trigger.parentElement?.querySelector('[role="menu"],[role="dialog"],[role="listbox"]');
   if (!panel) return ["NONE"];
   const r = panel.getBoundingClientRect();
@@ -125,10 +134,27 @@ for (const theme of THEMES) {
       viewport: { width, height: 900 },
       colorScheme: theme,
     });
+    await answeredCourse(context);
     const page = await context.newPage();
+    // What the page is still asking for. A page that never goes quiet timed
+    // out here with no word on WHY (twice, 2026-12-24): now the timeout names
+    // the requests that were open and the ones that kept coming.
+    const open = new Map();
+    const recent = [];
+    page.on("request", (r) => {
+      open.set(r, r.url());
+      recent.push(r.url());
+      if (recent.length > 40) recent.shift();
+    });
+    for (const done of ["requestfinished", "requestfailed"]) page.on(done, (r) => open.delete(r));
     for (const path of PAGES) {
       const url = BASE + path;
-      const response = await page.goto(url, { waitUntil: "networkidle" });
+      const response = await page.goto(url, { waitUntil: "networkidle" }).catch((error) => {
+        console.error(`${theme} ${width} ${path}: never went quiet.`);
+        console.error(`  still open (${open.size}):\n    ${[...open.values()].slice(0, 15).join("\n    ")}`);
+        console.error(`  the last requests:\n    ${recent.slice(-15).join("\n    ")}`);
+        throw error;
+      });
       if (!response?.ok()) {
         problems.push(`${theme} ${width} ${path}: HTTP ${response?.status()}`);
         continue;

@@ -13,6 +13,9 @@ const teaser = {
   daily: "That was today's free share. It comes back tomorrow, and Plus has more.",
   plus: "See Plus",
   paused: "Heidi's free answers are resting until tomorrow. Practice, lessons and games work as usual.",
+  crowded: "The free answers are all taken at the moment. Try again later. Practice, lessons and games work as usual.",
+  crowdedPractice: "Keep practising",
+  crowdedKey: "Use your own AI key",
 };
 
 export const en: Dictionary = {
@@ -20,7 +23,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German is open now; four more courses in the languages of Switzerland are written and open once people who speak them have checked them.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German and Swiss French are open now; Italian and Romansh are written and open next.",
   },
 
   language: {
@@ -60,6 +63,7 @@ export const en: Dictionary = {
     settings: "Settings",
     privacy: "Privacy",
     impressum: "Legal notice",
+    help: "Help",
     investors: "Investors",
     pass: "Pay Heidi",
     models: "Models",
@@ -1122,7 +1126,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German is open now; courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written and open once people who speak them have checked the lines.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German and Swiss French are open now; Swiss Italian and Romansh are written and open next.",
     sections: [
       {
         title: "Why it exists",
@@ -1246,7 +1250,7 @@ export const en: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Keep asking Heidi: {daily} answers a day instead of {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Without an account, the chat answers once; with one, up to {daily} times a day.", few: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", many: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", other: "Without an account, the chat answers {n} times; with one, up to {daily} times a day." },
+    guestLimit: { one: "Without an account, the chat answers once and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", few: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", many: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", other: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Your account is ready",
@@ -1281,7 +1285,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: the languages of this country first. Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same machine; they open once people who speak them have checked the lines. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -1629,6 +1633,8 @@ export const en: Dictionary = {
     freeNoLimit: "No daily question limit",
     freeLessons: "All situations, practice and the dialect check",
     freeVoice: "Course lines read aloud by a synthetic voice, or else by your browser’s; a server voice in Standard German comes with Plus and Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Course lines read aloud by a synthetic voice, or else by your browser’s",
     freeCtaOut: "Create your free account",
     freeCtaIn: "Start",
     passName: "Heidi Pass",
@@ -1702,10 +1708,9 @@ export const en: Dictionary = {
       title: "Free, Plus and Max compared",
       lead: "Row by row, what each plan has today.",
       feature: "Feature",
-      note: "Counts are per person. «Soon» means it is being built and is not part of the plan yet.",
+      note: "Counts are per person.",
       yes: "Included",
       no: "Not included",
-      soon: "Soon",
       perDay: "{n} a day",
       perBlock: "{n} per 30 days",
       minutes: "{n} minutes per 30 days",
@@ -1811,7 +1816,6 @@ export const en: Dictionary = {
       model: "The best AI models",
       recordings: "Recordings by people who speak {variety}",
       plusAll: "Everything in Plus",
-      soon: "{line} (coming)",
       continue: "Continue with Heidi Max",
       joinTitle: "Create your account for Heidi Max",
       paid: "Paid. Heidi Max is active until {date} and then renews automatically.",
@@ -1907,6 +1911,7 @@ export const en: Dictionary = {
   errors: {
     notFoundTitle: "This page does not exist",
     notFoundBody: "Maybe the link is old, maybe we moved something.",
+    notFoundYours: "Does this page belong to your account?",
     backHome: "Back to the start",
     failedTitle: "That did not work",
     failedBody: "This page could not be loaded just now. That is on us. Try again, or go back to the start.",
@@ -3287,7 +3292,7 @@ export const en: Dictionary = {
       },
       marks: {
         title: "You follow these — you would never say them",
-        lead: "These give you no trouble when listening. Never using them yourself is what keeps somebody sounding like Standard German with Zurich words in it.",
+        lead: "These give you no trouble when listening. Using them yourself is what makes you sound at home in the language.",
       },
     },
     allTopics: "All topics",
@@ -3456,7 +3461,7 @@ export const en: Dictionary = {
   progressCheck: {
     eyebrow: "Check before and after",
     title: "Check: {sector}",
-    lead: "Ten short questions on everyday lines. Once at the start, once after a few weeks of practice: that is how you see what you have learned.",
+    lead: "Ten short questions on lines you hear there. Once at the start, once after a few weeks of practice: that is how you see what you have learned.",
     why: "These questions never come up in practice. The check measures what you understand, not what you remember by heart.",
     start: "Start the check",
     startAfter: "Start the second check",
@@ -3501,7 +3506,6 @@ export const en: Dictionary = {
     testStart: "Start the test",
     progress: "Question {n} of {total}",
     passed: "Passed: {score} of {total}.",
-    failed: "{score} of {total}. You need {pass} to pass: practise the situation again, then retake the test.",
     again: "Take the test again",
     next: "Next lesson: {title}",
     pathDone: "That was the last lesson of this path.",
@@ -3511,7 +3515,10 @@ export const en: Dictionary = {
     passedMark: "Passed",
     start: "Start the lesson",
     skipWarmup: "Skip",
-    failedRead: "{score} of {total}. You need {pass} to pass: read the lesson again, then retake the test.",
+    /** A test not passed yet: said as «not yet», with the way back, never as a verdict. */
+    notYet: "Not yet: {score} of {total}.",
+    notYetLine: "{pass} right passes. Practise the situation once more, then try again. You can take the test as often as you like.",
+    notYetRead: "{pass} right passes. Read the lesson once more, then try again. You can take the test as often as you like.",
     readAgain: "Read it again",
     reviewTitle: "Your answers, explained",
   },
@@ -4504,7 +4511,7 @@ export const en: Dictionary = {
 
   organisations: {
     title: "Heidi for organisations",
-    lead: "Give people a way to practise the Zürich German they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
+    lead: "Give people a way to practise the language they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
     stakeLabel: "What a misunderstanding costs",
     offerLabel: "What Heidi does",
     unknownLabel: "What we would have to ask you",
@@ -4519,7 +4526,7 @@ export const en: Dictionary = {
     passesBody: "With a pass, a person can ask Heidi three times as much in the chat. Write to us for how many people and for how long. We agree the price and the way you pay with you directly, and you get one code per person. Each person redeems their code in their own account.",
     passesCta: "Ask for passes",
     talk: "Write to us",
-    heroTitle: "Your staff practise the Zurich German they hear at work",
+    heroTitle: "Your staff practise the language they need at work",
     heroLead: "On their own phones, about five minutes at a time, in the situations of their work: a handover, a resident in pain, a relative on the phone. You see who takes part, never what anyone got wrong.",
     pilotTerms: "A pilot: 4 weeks · one team · free · a check before and after",
     pilotLabel: "What a pilot is",
@@ -4532,7 +4539,7 @@ export const en: Dictionary = {
     pilotCta: "Ask for a pilot",
     briefLink: "One page for your management, to print",
     plansTitle: "Heidi for a team",
-    plansFor: "For care homes, hospitals, schools, language schools, relocation services and employers whose people meet Zurich German at work.",
+    plansFor: "For care homes, hospitals, schools, language schools, relocation services and employers whose people need a national language or the dialect at work.",
     plansPilot: "It starts with a pilot: four weeks with one team, free. People join by a link, on their own phone, and take the same short check at the start and at the end. The organisation sees the average, never one person's answers.",
     plansPasses: "After the pilot, the price per seat is agreed with the organisation directly; a list price is published once someone has paid it. Each person redeems a code in their own account, and whoever leaves frees their seat for someone new.",
   },
@@ -4576,18 +4583,6 @@ export const en: Dictionary = {
       "health": {
         title: "Health and insurance",
         lead: "The call to the practice, the pharmacy and the health insurer’s letter: the words you need when you are unwell, and the ones on the bill.",
-      },
-      "housing": {
-        title: "Housing",
-        lead: "The viewing with twenty others in the stairwell, then the letter when the heating breaks. Rent, service charges and the caretaker.",
-      },
-      "working-life": {
-        title: "Work",
-        lead: "The interview, the first day, the e-mail when you are ill. Written in Standard German, spoken in Standard German or in dialect.",
-      },
-      "family-and-school": {
-        title: "Family and school",
-        lead: "The parent–teacher talk and the day-care centre’s e-mail: what school expects of parents, and how to answer in writing.",
       },
       "first-steps": {
         title: "First steps in Romansh",
@@ -5136,6 +5131,8 @@ export const en: Dictionary = {
     fresh: "Nothing practised here yet. After your first round you see what holds.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "With this situation", begin: "Begin" },
     turnLoop: {
       title: "In conversation",
       offer: "If the line works on its own, now in conversation: the other side says their line, you answer, they answer you.",
@@ -5280,6 +5277,17 @@ export const en: Dictionary = {
     registers: { formal: "formal, with «{polite}»", informal: "informal, with «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Today",
+    practise: "Practise",
+    me: "Me",
+    back: "Back",
+    team: "Team",
+    progress: "Progress",
+    invite: "Invite",
+    morePractice: "More to practise",
+  },
+
   shell: {
     feedback: "Give feedback",
     more: "More",
@@ -5324,13 +5332,13 @@ export const en: Dictionary = {
   languages: {
     title: "The languages of Switzerland and Liechtenstein",
     tagline: "Heidi. The language you live in.",
-    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there is one of them: Zurich German. Standard German, French, Italian and Romansh are written and stay closed until people who speak them have checked the lines; the other dialects are planned. There are no dates here.",
-    homeLead: "Today you learn Zurich German here. Courses in four more of the country’s languages are written and being checked.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
+    homeLead: "Today you learn Zurich German, Swiss Standard German and Swiss French here. Italian and Romansh are written and open next.",
     homeCta: "See all languages",
     builtBy: "Built in Zurich, by someone who moved here too.",
     status: {
       available: "Available now",
-      written: "Written — being checked",
+      written: "Written — opens next",
       planned: "Planned",
     },
     items: {

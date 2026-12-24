@@ -91,17 +91,17 @@ export function heidiProviders(deps: {
     return growthProvider(() => today.heidiGrowthToday(run, new Date(), deps.from), w.act)();
   };
 
-  // The money watch (`lib/kits/metrics/watch.ts`): covenants, ties, stale
+  // The money watch (`@bitbaum/adminkit/metrics, watch.ts`): covenants, ties, stale
   // cash, runway. Deterministic, read when the Overview opens; the note to a
   // lender is written from the covenant test's own numbers.
   const money: Provider = async () => {
     if (!deps.admin) return [];
     const [{ heidiFacts }, { readout, covenantTestsFor }, { ties }, { averageNetBurn, monthEnd }, { watch, urgent, lenderNote }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
       import("../owner/metrics-source.ts"),
-      import("../../kits/metrics/readout.ts"),
-      import("../../kits/metrics/ties.ts"),
-      import("../../kits/metrics/compute.ts"),
-      import("../../kits/metrics/watch.ts"),
+      import("@bitbaum/adminkit/metrics"),
+      import("@bitbaum/adminkit/metrics"),
+      import("@bitbaum/adminkit/metrics"),
+      import("@bitbaum/adminkit/metrics"),
       import("../../i18n/locales.ts"),
     ]);
     const now = new Date();
@@ -161,24 +161,60 @@ export function heidiProviders(deps: {
   // the running settings and the margin window; calls nothing.
   const spending: Provider = async () => {
     if (!deps.admin) return [];
-    const [{ spendSafety, fundedBudget, spendAlarm }, { payEnv }, { marginReport }, { capFromPaid }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+    const [{ spendSafety, fundedBudget, spendAlarm }, { spendActions }, { payEnv }, { marginReport }, { capFromPaid }, { moneyPolicy }, { francs }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
       import("../admin/spend-safety.ts"),
+      import("@bitbaum/adminkit/spend"),
       import("../../pay/settings.ts"),
       import("../owner/margin.ts"),
       import("../spend/cap.ts"),
+      import("../spend/policy.ts"),
       import("../admin/ai-costs.ts"),
       import("../../i18n/locales.ts"),
     ]);
     const env = await payEnv().catch(() => process.env);
+    const policy = await moneyPolicy();
     const margin = await marginReport(run).catch(() => null);
-    const alarm = spendAlarm(spendSafety(env), margin ? fundedBudget(margin.all, capFromPaid) : null);
+    const alarm = spendAlarm(spendSafety(env), margin ? fundedBudget(margin.all, (tier, paid) => capFromPaid(tier, paid, policy)) : null);
     const tag = LOCALE_TAGS[deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE];
-    const act = { label: w.act.spendDo, href: "money/safety" };
-    return [
-      ...(alarm.open.length ? [{ id: "money:spend-open", area: "money" as const, urgency: "now" as const, title: w.act.spendOpen(alarm.open.length), detail: w.act.spendOpenDetail, act }] : []),
-      ...(alarm.overMicro !== null ? [{ id: "money:spend-over", area: "money" as const, urgency: "now" as const, title: w.act.spendOver(francs(alarm.overMicro, tag)), detail: w.act.spendOverDetail, act }] : []),
-    ];
+    return spendActions(
+      alarm,
+      { open: w.act.spendOpen, openDetail: w.act.spendOpenDetail, over: w.act.spendOver, overDetail: w.act.spendOverDetail, act: w.act.spendDo },
+      { money: (micro) => francs(micro, tag) },
+    );
   };
 
-  return [customers, quality, health, people, growth, money, spending];
+  // Has the funnel broken, or the first model started failing
+  // (`owner/product-alarms.ts`)? Last 7 days against the 7 before; two reads
+  // of the product's own counts, no model call.
+  const product: Provider = async () => {
+    if (!deps.admin) return [];
+    const [{ funnelReport, fallbackReport }, alarms, { productWords }, { LOCALE_TAGS, isLocale, DEFAULT_LOCALE }] = await Promise.all([
+      import("../owner/product-metrics.ts"),
+      import("../owner/product-alarms.ts"),
+      import("../../i18n/dictionaries/portal-product.ts"),
+      import("../../i18n/locales.ts"),
+    ]);
+    const locale = deps.locale && isLocale(deps.locale) ? deps.locale : DEFAULT_LOCALE;
+    const now = new Date();
+    const days = alarms.ALARM_DAYS;
+    const [funnel, fallback, fallbackBefore] = await Promise.all([
+      funnelReport(run, now, null, days).catch(() => null),
+      fallbackReport(run, now, days).catch(() => null),
+      fallbackReport(run, new Date(now.getTime() - days * 86_400_000), days).catch(() => null),
+    ]);
+    const out: PreparedAction[] = [];
+    const drop = funnel ? alarms.funnelDrop(funnel.rows) : null;
+    if (drop) {
+      const steps = productWords(locale).funnel.steps;
+      out.push({ id: `growth:funnel-drop:${drop.step}`, area: "growth", urgency: "soon", title: w.act.funnelDrop(steps[drop.step], steps[drop.from], drop.per100, drop.before), detail: w.act.funnelDropDetail, act: { label: w.act.funnelDo, href: "money/funnel" } });
+    }
+    const rise = fallback && fallbackBefore ? alarms.fallbackRise(fallback.all, fallbackBefore.all) : null;
+    if (rise) {
+      const pct = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "percent", maximumFractionDigits: 0 });
+      out.push({ id: "quality:fallback-rise", area: "quality", urgency: rise.urgent ? "now" : "soon", title: w.act.fallbackUp(pct.format(rise.rate), rise.before === null ? null : pct.format(rise.before)), detail: w.act.fallbackUpDetail, act: { label: w.act.fallbackDo, href: "money/ai" } });
+    }
+    return out;
+  };
+
+  return [customers, quality, health, people, growth, money, spending, product];
 }

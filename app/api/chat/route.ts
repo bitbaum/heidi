@@ -1,14 +1,16 @@
+import { readIntent } from "../../../lib/domain/chat/intent.ts";
+import { activeRoleplay } from "../../../lib/domain/chat/roleplay.ts";
 import { llmHealth } from "../../../lib/domain/model/chain.ts";
 import { sseResponse } from "@bitbaum/ai-kit/sse";
 import type { StreamEvent } from "../../../lib/domain/chat/events.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
 import { soloThread } from "../../../lib/domain/chat/thread.ts";
-import { respondInThread } from "../../../lib/domain/chat/respond.ts";
+import { answerOrRecall } from "../../../lib/domain/chat/starter-answers.ts";
 import { HEIDI_ID, LEARNER_ID, type Answer, type ChatMessage } from "../../../lib/domain/chat/types.ts";
 import { readByok, redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer, readAnswerTask } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
-import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, guestPerAddress, signedIn, tooMany } from "../../../lib/domain/limits.ts";
+import { DAILY_LIMIT_HEADER, allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, guestPerAddress, signedIn, tooMany } from "../../../lib/domain/limits.ts";
 import {
   countingTokens,
   guestLimitReached,
@@ -62,7 +64,7 @@ async function asGuest<T extends { result: { status: string } }>(turn: GuestTurn
     if (answered) await store.spend(turn.id, tokens).catch(() => undefined);
     return result;
   } finally {
-    if (!answered) await store.refund(turn.id).catch(() => undefined);
+    if (!answered) await (turn.scene ? store.refundScene(turn.id) : store.refund(turn.id)).catch(() => undefined);
   }
 }
 
@@ -180,11 +182,15 @@ async function answerTurn(request: Request) {
 
   /*
     THE GUEST TEASER (`lib/domain/chat/guest.ts`): without an account, two
-    answers, then the chat asks for a free account. Taken here, after every
+    answers and one role play to its end, then the chat asks for a free account. Taken here, after every
     check that could refuse the turn for another reason, so a refused turn
     never uses one up. A brought key spends nothing of ours and is not a
     guest turn.
   */
+  const messages: ChatMessage[] = [
+    ...sanitise(history),
+    { id: "now", authorId: LEARNER_ID, body: text, createdAt: new Date().toISOString() },
+  ];
   const guests = guestStore();
   const account = holder?.actorId ?? (await signedIn(request).catch(() => null));
   // The day's teaser ceiling (`spend/teaser.ts`), before a guest's turn is taken, so a paused turn uses none up.
@@ -194,18 +200,14 @@ async function answerTurn(request: Request) {
     signedIn: Boolean(account),
     ownKey,
     admit: async () => (await allow(guestPerAddress, request, "chat-guest")).allowed,
+    // One role play goes to its end without an account; a translation is never a scene.
+    scene: readIntent(intent) === "talk" ? (activeRoleplay(messages)?.phase ?? null) : null,
   });
   if (guest.kind === "full") return guestLimitReached();
   const secure = new URL(request.url).protocol === "https:";
   // An answer that could become a share page carries the server's seal on it (`share/seal.ts`).
   const course = routeCourse(request).id;
   const sealed = <A extends Answer>(answer: A): A => withShareSeal(answer, text, course);
-
-  const now = new Date();
-  const messages: ChatMessage[] = [
-    ...sanitise(history),
-    { id: "now", authorId: LEARNER_ID, body: text, createdAt: now.toISOString() },
-  ];
 
   const turn = {
     thread: soloThread(new Date(messages[0].createdAt)),
@@ -262,7 +264,7 @@ async function answerTurn(request: Request) {
     return withGuest(sseResponse<StreamEvent>(
       async (emit) => {
         const { result, meter } = await asGuest(guest, guests, () => metered(who, "chat", (served, own) =>
-          respondInThread({
+          answerOrRecall({
             ...turn,
             pass: served,
             // The key only while it is inside the reader's own limit (`spend/own-key.ts`).
@@ -280,6 +282,7 @@ async function answerTurn(request: Request) {
         else if (result.status === "blind") emit({ type: "error", kind: "blind" });
         // A translation in the wrong language twice (`translate-guard.ts`): nothing was streamed, nothing is shown.
         else if (result.status === "untranslated") emit({ type: "error", kind: "untranslated" });
+        else if (result.status === "crowded") emit({ type: "error", kind: "crowded" });
         else if (result.status === "silent") emit({ type: "silent" });
         else emit({ type: "answer", answer: sealed(meter ? { ...result.answer, meter } : result.answer) });
       },
@@ -299,7 +302,7 @@ async function answerTurn(request: Request) {
   }
 
   try {
-    const { result, meter } = await asGuest(guest, guests, () => metered(who, "chat", (served, own) => respondInThread({ ...turn, pass: served, byok: own })));
+    const { result, meter } = await asGuest(guest, guests, () => metered(who, "chat", (served, own) => answerOrRecall({ ...turn, pass: served, byok: own })));
 
     if (result.status === "unconfigured") {
       // The honest answer, not a crash and not a fake one. The deterministic
@@ -321,6 +324,11 @@ async function answerTurn(request: Request) {
       // 422, and the status is the signal (`errorFor` in transports.ts): the
       // translation came back in the wrong language twice and is not shown.
       return bad("The translation came back in the wrong language. Try again.", 422, true);
+    }
+
+    if (result.status === "crowded") {
+      // 429 with its own header value (`errorFor`): the free models are taken, nobody did anything wrong.
+      return Response.json({ error: "The free answers are all taken at the moment. Try again later." }, { status: 429, headers: { [DAILY_LIMIT_HEADER]: "crowded" } });
     }
 
     if (result.status === "silent") {

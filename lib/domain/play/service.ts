@@ -13,7 +13,7 @@ import { roomView, type RoomView } from "./view.ts";
 import { cueOf, drawListening, heardLineItems, lineKey, listenableLines, parseStored, storedSubject, type ChallengeFormat, type Cue, type HeardLine } from "./listening.ts";
 import { voicesOf } from "../review/recordings.ts";
 import { sceneById, type DisplayScene } from "../../situations/display.ts";
-import { courseVoice } from "../../voice/read-aloud.ts";
+import { courseVoice, type VoiceReads } from "../../voice/read-aloud.ts";
 import { listeningCandidates } from "../check/listening.ts";
 import { inPack } from "../../variety/scope.ts";
 import { fieldsFor } from "../../variety/fields.ts";
@@ -205,14 +205,16 @@ export async function createChallenge(
  * What the screen needs to play a question by ear: the line, and for a reply
  * question the heard line's Standard German meaning, which the machine voice
  * reads when nobody has recorded the line. Never for a question about the
- * line's meaning: there the meaning is the answer.
+ * line's meaning: there the meaning is the answer. And never in a course whose
+ * voice reads the line itself (`reads` "target"): nothing there reads the
+ * meaning, and one sent along lets a player skip the listening.
  */
 export type HeardCue = Cue & { bridge?: string };
 
-export function heardCueOf(item: PlayItem, scenes: readonly DisplayScene[]): HeardCue | null {
+export function heardCueOf(item: PlayItem, scenes: readonly DisplayScene[], reads: VoiceReads): HeardCue | null {
   const cue = cueOf(item);
   if (!cue) return null;
-  if (item.kind !== "reply") return cue;
+  if (item.kind !== "reply" || reads !== "meaning") return cue;
   const bridge = sceneById(cue.scene, scenes)?.phrases[cue.line]?.bridge;
   return bridge ? { ...cue, bridge } : cue;
 }
@@ -241,7 +243,7 @@ export async function challengeToPlay(run: Run, id: string, now: number) {
   const questions = laid.map(({ item }) => blind(item));
   const { format, subject } = parseStored(challenge.subject);
   // A listening challenge: what each question plays (`listening.ts`).
-  const cues = format === "listen" ? laid.map(({ item }) => heardCueOf(item, data.scenes)) : undefined;
+  const cues = format === "listen" ? laid.map(({ item }) => heardCueOf(item, data.scenes, courseVoice(data.pack).reads)) : undefined;
   return { id: challenge.id, course: data.course.id, subject, format, createdAt: challenge.createdAt, questions, ...(cues ? { cues } : {}) };
 }
 

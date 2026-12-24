@@ -32,6 +32,9 @@ const teaser = {
   daily: "Das war der kostenlose Teil für heute. Morgen ist er wieder da, und mit Plus hast du mehr.",
   plus: "Plus ansehen",
   paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
+  crowded: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es später nochmals. Üben, Lektionen und Spiele gehen wie immer.",
+  crowdedPractice: "Weiter üben",
+  crowdedKey: "Eigenen KI-Schlüssel verwenden",
 };
 
 export const de = {
@@ -39,7 +42,7 @@ export const de = {
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch ist offen; vier weitere Kurse in den Sprachen der Schweiz sind geschrieben und gehen auf, sobald Menschen, die sie sprechen, sie geprüft haben.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
   },
 
   /**
@@ -85,6 +88,7 @@ export const de = {
     settings: "Einstellungen",
     privacy: "Datenschutz",
     impressum: "Impressum",
+    help: "Hilfe",
     investors: "Investoren",
     pass: "Heidi bezahlen",
     models: "Modelle",
@@ -1187,7 +1191,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch ist offen; Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen auf, sobald Menschen, die sie sprechen, die Sätze geprüft haben.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1321,7 +1325,7 @@ export const de = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Frag Heidi weiter: {daily} Antworten am Tag statt {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Ohne Konto antwortet der Chat einmal, mit Konto bis zu {daily}-mal am Tag.", few: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", many: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag.", other: "Ohne Konto antwortet der Chat {n}-mal, mit Konto bis zu {daily}-mal am Tag." },
+    guestLimit: { one: "Ohne Konto antwortet der Chat einmal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag.", few: "Ohne Konto antwortet der Chat {n}-mal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag.", many: "Ohne Konto antwortet der Chat {n}-mal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag.", other: "Ohne Konto antwortet der Chat {n}-mal und spielt ein Rollenspiel mit dir zu Ende. Mit Konto antwortet er bis zu {daily}-mal am Tag." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Dein Konto ist bereit",
@@ -1356,7 +1360,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst die Sprachen dieses Landes. Kurse in Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind auf derselben Maschine geschrieben; sie gehen auf, sobald Menschen, die sie sprechen, die Sätze geprüft haben. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -1721,6 +1725,8 @@ export const de = {
     freeNoLimit: "Keine Tagesgrenze für Fragen",
     freeLessons: "Alle Situationen, Üben und die Dialektprüfung",
     freeVoice: "Kurssätze liest dir eine synthetische Stimme vor, sonst dein Browser; eine Server-Stimme auf Hochdeutsch gibt es mit Plus und Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Kurssätze liest dir eine synthetische Stimme vor, sonst dein Browser",
     freeCtaOut: "Erstell dein Gratis-Konto",
     freeCtaIn: "Los geht's",
     passName: "Heidi Pass",
@@ -1794,10 +1800,9 @@ export const de = {
       title: "Gratis, Plus und Max im Vergleich",
       lead: "Zeile für Zeile, was jeder Plan heute hat.",
       feature: "Funktion",
-      note: "Die Zahlen gelten pro Person. «Bald» heisst: Es wird gebaut und gehört noch nicht zum Plan.",
+      note: "Die Zahlen gelten pro Person.",
       yes: "Dabei",
       no: "Nicht dabei",
-      soon: "Bald",
       perDay: "{n} pro Tag",
       perBlock: "{n} pro 30 Tage",
       minutes: "{n} Minuten pro 30 Tage",
@@ -1903,7 +1908,6 @@ export const de = {
       model: "Die besten KI-Modelle",
       recordings: "Aufnahmen von Menschen, die {variety} sprechen",
       plusAll: "Alles aus Plus",
-      soon: "{line} (bald)",
       continue: "Weiter mit Heidi Max",
       joinTitle: "Erstelle dein Konto für Heidi Max",
       paid: "Bezahlt. Heidi Max ist aktiv bis {date} und verlängert sich dann automatisch.",
@@ -1999,6 +2003,7 @@ export const de = {
   errors: {
     notFoundTitle: "Diese Seite gibt es nicht",
     notFoundBody: "Vielleicht ist der Link alt, vielleicht haben wir etwas verschoben.",
+    notFoundYours: "Gehört die Seite zu deinem Konto?",
     backHome: "Zurück zum Start",
     failedTitle: "Das hat nicht geklappt",
     failedBody: "Diese Seite konnte gerade nicht geladen werden. Das liegt an uns. Versuch es noch einmal, oder geh zurück zum Start.",
@@ -3480,7 +3485,7 @@ export const de = {
       },
       marks: {
         title: "Verstehen ja — selbst sagen nie",
-        lead: "Diese verstehst du beim Hören problemlos. Wer sie nie selbst benutzt, klingt dauerhaft nach Hochdeutsch mit Zürcher Wörtern drin.",
+        lead: "Diese verstehst du beim Hören problemlos. Wer sie selbst benutzt, klingt in der Sprache zu Hause.",
       },
     },
     allTopics: "Alle Themen",
@@ -3649,7 +3654,7 @@ export const de = {
   progressCheck: {
     eyebrow: "Check vorher und nachher",
     title: "Check: {sector}",
-    lead: "Zehn kurze Fragen zu Sätzen aus dem Alltag. Einmal am Anfang, einmal nach ein paar Wochen Üben: so siehst du, was du dazugelernt hast.",
+    lead: "Zehn kurze Fragen zu Sätzen, die du dort hörst. Einmal am Anfang, einmal nach ein paar Wochen Üben: so siehst du, was du dazugelernt hast.",
     why: "Diese Fragen kommen in den Übungen nie vor. Der Check misst, was du verstehst, nicht was du auswendig weisst.",
     start: "Check starten",
     startAfter: "Zweiten Check starten",
@@ -3694,7 +3699,6 @@ export const de = {
     testStart: "Test starten",
     progress: "Frage {n} von {total}",
     passed: "Bestanden: {score} von {total}.",
-    failed: "{score} von {total}. Zum Bestehen brauchst du {pass}: Übe die Situation noch einmal und mach den Test dann neu.",
     again: "Test noch einmal",
     next: "Nächste Lektion: {title}",
     pathDone: "Das war die letzte Lektion dieses Lernwegs.",
@@ -3704,7 +3708,10 @@ export const de = {
     passedMark: "Bestanden",
     start: "Lektion beginnen",
     skipWarmup: "Überspringen",
-    failedRead: "{score} von {total}. Zum Bestehen brauchst du {pass}: Lies die Lektion noch einmal und mach den Test dann neu.",
+    /** A test not passed yet: said as «not yet», with the way back, never as a verdict. */
+    notYet: "Noch nicht: {score} von {total}.",
+    notYetLine: "Mit {pass} richtigen ist die Lektion bestanden. Übe die Situation noch einmal und versuch es dann wieder. Den Test kannst du so oft machen, wie du willst.",
+    notYetRead: "Mit {pass} richtigen ist die Lektion bestanden. Lies die Lektion noch einmal und versuch es dann wieder. Den Test kannst du so oft machen, wie du willst.",
     readAgain: "Noch einmal lesen",
     reviewTitle: "Deine Antworten, mit Erklärung",
   },
@@ -4707,7 +4714,7 @@ export const de = {
 
   organisations: {
     title: "Heidi für Organisationen",
-    lead: "Ihre Mitarbeitenden üben das Zürichdeutsch, das ihnen bei der Arbeit und im Alltag begegnet. Wählen Sie Situationen für Ihr Team und sagen Sie uns, was ein Pilotprojekt ermöglichen soll.",
+    lead: "Ihre Mitarbeitenden üben die Sprache, die ihnen bei der Arbeit und im Alltag begegnet. Wählen Sie Situationen für Ihr Team und sagen Sie uns, was ein Pilotprojekt ermöglichen soll.",
     stakeLabel: "Was ein Missverständnis kostet",
     offerLabel: "Was Heidi tut",
     unknownLabel: "Was wir Sie fragen müssten",
@@ -4722,7 +4729,7 @@ export const de = {
     passesBody: "Mit einem Pass kann jemand Heidi im Chat dreimal so viel fragen. Schreiben Sie uns, für wie viele Leute und wie lange. Den Preis und die Zahlungsart vereinbaren wir direkt mit Ihnen, und Sie bekommen einen Code pro Person. Jede Person löst ihren Code im eigenen Konto ein.",
     passesCta: "Fragen Sie Pässe an",
     talk: "Schreiben Sie uns",
-    heroTitle: "Ihr Team übt das Zürichdeutsch, das es bei der Arbeit hört",
+    heroTitle: "Ihr Team übt die Sprache, die es bei der Arbeit braucht",
     heroLead: "Auf dem eigenen Handy, jeweils etwa fünf Minuten, in den Situationen ihrer Arbeit: der Rapport, eine Bewohnerin mit Schmerzen, ein Angehöriger am Telefon. Sie sehen, wer mitmacht, nie, was jemand falsch gemacht hat.",
     pilotTerms: "Ein Pilot: 4 Wochen · ein Team · kostenlos · eine Prüfung vorher und nachher",
     pilotLabel: "Was ein Pilot ist",
@@ -4735,7 +4742,7 @@ export const de = {
     pilotCta: "Pilot anfragen",
     briefLink: "Eine Seite für Ihre Leitung, zum Ausdrucken",
     plansTitle: "Heidi für ein Team",
-    plansFor: "Für Pflegeheime, Spitäler, Schulen, Sprachschulen, Relocation-Dienste und Arbeitgeber, deren Leute bei der Arbeit Zürichdeutsch begegnen.",
+    plansFor: "Für Pflegeheime, Spitäler, Schulen, Sprachschulen, Relocation-Dienste und Arbeitgeber, deren Leute bei der Arbeit eine Landessprache oder die Mundart brauchen.",
     plansPilot: "Am Anfang steht ein Pilot: vier Wochen mit einem Team, kostenlos. Die Leute treten über einen Link bei, auf dem eigenen Handy, und machen am Anfang und am Ende dieselbe kurze Prüfung. Die Organisation sieht den Durchschnitt, nie die Antworten einer einzelnen Person.",
     plansPasses: "Nach dem Piloten wird der Preis pro Platz direkt mit der Organisation vereinbart; einen Listenpreis gibt es erst, wenn ihn jemand bezahlt hat. Jede Person löst einen Code im eigenen Konto ein, und wer geht, gibt den Platz für jemand Neues frei.",
   },
@@ -4799,18 +4806,6 @@ export const de = {
       "health": {
         title: "Gesundheit und Versicherung",
         lead: "Der Anruf in der Praxis, die Apotheke und der Brief der Krankenkasse: die Wörter, die du brauchst, wenn es dir nicht gut geht, und die auf der Rechnung.",
-      },
-      "housing": {
-        title: "Wohnen",
-        lead: "Die Besichtigung mit zwanzig anderen im Treppenhaus, dann der Brief, wenn die Heizung ausfällt. Miete, Nebenkosten und der Abwart.",
-      },
-      "working-life": {
-        title: "Arbeit",
-        lead: "Das Vorstellungsgespräch, der erste Tag, das E-Mail, wenn du krank bist. Geschrieben auf Hochdeutsch, gesprochen auf Hochdeutsch oder im Dialekt.",
-      },
-      "family-and-school": {
-        title: "Familie und Schule",
-        lead: "Das Elterngespräch und das E-Mail der Kita: was die Schule von Eltern erwartet und wie du schriftlich antwortest.",
       },
       "first-steps": {
         title: "Erste Schritte auf Rätoromanisch",
@@ -5377,6 +5372,8 @@ export const de = {
     fresh: "Hier noch nichts geübt. Nach der ersten Runde siehst du, was sitzt.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Mit dieser Situation", begin: "Anfangen" },
     turnLoop: {
       title: "Im Gespräch",
       offer: "Klappt der Satz allein, dann jetzt im Gespräch: Die andere Seite sagt ihren Satz, du antwortest, sie antwortet dir.",
@@ -5533,6 +5530,18 @@ export const de = {
     registers: { formal: "mit «{polite}»", informal: "mit «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  /** The phone's frame (`shell/phone-frame.tsx`): the buttons at the foot, and the way back. One short word each. */
+  phone: {
+    today: "Heute",
+    practise: "Üben",
+    me: "Ich",
+    back: "Zurück",
+    team: "Team",
+    progress: "Fortschritt",
+    invite: "Einladen",
+    morePractice: "Mehr üben",
+  },
+
   shell: {
     feedback: "Rückmeldung geben",
     more: "Mehr",
@@ -5577,13 +5586,13 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es eine davon: Zürichdeutsch. Hochdeutsch, Französisch, Italienisch und Rätoromanisch sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, die Sätze geprüft haben; die anderen Mundarten sind geplant. Daten stehen hier keine.",
-    homeLead: "Heute lernst du hier Zürichdeutsch. Kurse in vier weiteren Sprachen des Landes sind geschrieben und werden geprüft.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {
       available: "Jetzt verfügbar",
-      written: "Geschrieben — wird geprüft",
+      written: "Geschrieben — als Nächstes",
       planned: "Geplant",
     },
     items: {

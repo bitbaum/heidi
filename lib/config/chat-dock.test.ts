@@ -45,6 +45,12 @@ test("the dock is hidden only where the page IS the chat window", () => {
       screen.
     */
     'body:has([data-focus="open"]) [data-dock="heidi"]',
+    /*
+      The phone's own frame: Heidi is the middle one of the five buttons at
+      the foot of every screen, so the launcher would be a second bar. The
+      dock stays: «Ask Heidi, why» still opens its panel over the page.
+    */
+    'body:has([data-app-frame]) [data-dock="heidi"] [data-dock-launcher]',
   ]);
 });
 

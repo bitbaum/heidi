@@ -32,17 +32,17 @@ test("the one input nobody can know is labelled as unknown, not as measured", ()
   assert.match(churn.basis, /no data/i);
 
   const price = INPUTS.find((a) => a.id === "price");
-  assert.equal(price?.kind, "assumed", "nobody has been asked to pay anything");
+  assert.equal(price?.kind, "assumed", "nobody has been asked to pay it");
 });
 
 test("the model computes, and agrees with itself", () => {
   const e = economics(8);
-  // 12 CHF at 85% margin = 10.20 contribution a month.
-  assert.equal(e.contributionPerMonth, 10.2);
+  // CHF 9 at 82% = 7.38 a month.
+  assert.equal(e.contributionPerMonth, 7.38);
   // 8% monthly churn is a 12.5 month expected life.
   assert.equal(e.lifetimeMonths, 12.5);
-  assert.equal(e.ltv, 127.5, "10.20 x 12.5");
-  assert.equal(e.cacCeiling, 42.5, "a third of LTV, at the 3x target");
+  assert.equal(e.ltv, 92.25, "7.38 x 12.5");
+  assert.equal(e.cacCeiling, 30.75, "a third of LTV, at the 3x target");
   // And the ceiling is earned back in a bit over four months.
   assert.ok(e.paybackMonths > 4 && e.paybackMonths < 4.3, `payback ${e.paybackMonths}`);
 });
@@ -67,8 +67,8 @@ test("churn is what the business turns on, and the range shows it", () => {
   assert.ok(low && high);
 
   assert.ok(low.ltv > high.ltv * 2, `LTV ${high.ltv} to ${low.ltv} — a factor of more than two`);
-  assert.equal(low.ltv, 204, "10.20 over 5%");
-  assert.equal(high.ltv, 85, "10.20 over 12%");
+  assert.equal(low.ltv, 147.6, "7.38 over 5%");
+  assert.equal(high.ltv, 61.5, "7.38 over 12%");
 });
 
 test("the sensitivity table and the headline run the same arithmetic", () => {

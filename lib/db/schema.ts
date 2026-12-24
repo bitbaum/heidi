@@ -994,6 +994,8 @@ export const guestUsage = pgTable(
   {
     guestId: text("guest_id").primaryKey(),
     turns: integer("turns").notNull().default(0),
+    /** Answers of their one role play, counted apart; full once its feedback was given. */
+    sceneTurns: integer("scene_turns").notNull().default(0),
     calls: integer("calls").notNull().default(0),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
@@ -2251,7 +2253,7 @@ export const costEntries = pgTable(
  * reader: an investor, a lender, a funder. The owner makes and revokes them
  * on `/manage/money/sharing`. Only the key's SHA-256 is stored: the key is
  * shown once, when it is made. `lens` is what the reader sees
- * (`lib/kits/metrics/lenses.ts`); `uses` and `last_used_at` say whether and
+ * (`@bitbaum/adminkit/metrics, lenses.ts`); `uses` and `last_used_at` say whether and
  * when they read it.
  */
 export const metricShares = pgTable(
@@ -2269,6 +2271,33 @@ export const metricShares = pgTable(
     uses: integer("uses").notNull().default(0),
   },
   (t) => [uniqueIndex("metric_shares_token_idx").on(t.tokenHash)],
+);
+
+/**
+ * LINKS TO THE PRESENTATION (`/investors/<token>`), one per person it was sent
+ * to, made on `/manage/investors`. The token is stored as it is, unlike a
+ * metrics key's hash: what it opens holds nothing that would hurt if read by a
+ * stranger (`lib/config/investors.ts`), and the owner must be able to copy a
+ * link again after losing it. `opens` counts readers, not link previews and
+ * not the owner (`lib/domain/owner/investor-links.ts`).
+ */
+export const investorLinks = pgTable(
+  "investor_links",
+  {
+    id: text("id").primaryKey(),
+    /** Whoever it was made for, as the owner wrote it; the presentation greets them with it. */
+    label: text("label").notNull(),
+    /** `Interest` in `lib/config/investors.ts`: how the presentation ends. */
+    interest: text("interest").notNull().default("invest"),
+    token: text("token").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }),
+    opens: integer("opens").notNull().default(0),
+  },
+  (t) => [uniqueIndex("investor_links_token_idx").on(t.token)],
 );
 
 /**
@@ -2315,7 +2344,7 @@ export const portalSent = pgTable(
 );
 
 /**
- * THE OWNER'S PLAN (`/manage/money/plan`, `lib/kits/metrics/plan.ts`): one
+ * THE OWNER'S PLAN (`/manage/money/plan`, `@bitbaum/adminkit/metrics, plan.ts`): one
  * line per figure and span of months, an amount per month in rappen. A later
  * line wins where two cover the same month, so a re-plan keeps the old one.
  */
@@ -2334,7 +2363,7 @@ export const planLines = pgTable("plan_lines", {
 
 /**
  * THE MONTHLY UPDATE, AS DRAFTED AND AS SENT (`/manage/money/update`,
- * `lib/kits/metrics/update.ts`): `audience` insider or outsider, `body` the
+ * `@bitbaum/adminkit/metrics, update.ts`): `audience` insider or outsider, `body` the
  * text the owner kept, `model` what drafted it (empty: written without a
  * model). Sent only when the owner presses send; `sent_to` lists to whom.
  */

@@ -17,6 +17,7 @@ const NEVER = [
   "/account",
   "/privacy",
   "/impressum",
+  "/help",
   "/sag/abc123",
   "/sag/abc123/card",
   "/organisations",

@@ -74,8 +74,9 @@ describe("the site's own identity", () => {
     walk("lib");
 
     for (const path of files) {
-      // `site.ts` is where it is allowed to be written down.
-      if (path.endsWith(join("lib", "config", "site.ts"))) continue;
+      // The brand file is where it is written down; `site.ts` passes it on
+      // (and its doc comment tells the story of the old address).
+      if (path.endsWith(join("lib", "config", "brand.ts")) || path.endsWith(join("lib", "config", "site.ts"))) continue;
       const text = readFileSync(path, "utf8");
 
       for (const [index, line] of text.split("\n").entries()) {

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { auth, authEnabled, signIn } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
-import { askableLines } from "@/lib/domain/practice/situation-strength";
 import { SituationList } from "../situations/situation-list";
 import { situationKit } from "../situations/situation-kit";
 import { type Locale } from "@/lib/i18n/locales";
@@ -10,9 +9,7 @@ import { href, WELCOME } from "@/lib/i18n/routes";
 import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { Shell } from "../shell/page-shell";
-import { SavedWords } from "../vocabulary/saved-words";
 import { GroupList } from "../groups/group-list";
-import { ReviewPanel } from "../vocabulary/review-panel";
 import { FocusPanel } from "./focus-panel";
 import { PatternsPanel } from "../vocabulary/patterns-panel";
 import { MasteredPanel } from "./mastered-panel";
@@ -23,14 +20,10 @@ import { conversationsFor } from "@/lib/domain/conversations/store";
 import { GuidedPathSection } from "../profile/guided-path-section";
 import { TodayPanel } from "./today-panel";
 import { MoreSection } from "./more-section";
+import { HabitsPart, WordsPart } from "./parts";
 import { ChannelsPanel } from "../channels/channels-panel";
 import { recentVideosFor } from "@/lib/channels/store";
 import { ProgressBy } from "./progress-by";
-import { CourseMastery } from "../mastery/course-mastery";
-import { CourseMap } from "../profile/course-map";
-import { suggested } from "@/lib/listening/suggested";
-import { UsagePanel } from "../profile/usage-panel";
-import { CoachPanel } from "../profile/coach-panel";
 import { ProfileCard } from "../profile/card";
 import { profileKit } from "../profile/profile-kit";
 import { NextActionSection } from "../next/next-action-section";
@@ -58,17 +51,12 @@ import { allowanceWords, withGuestLimit } from "@/lib/i18n/allowance";
 export async function Dashboard({ locale, joined = false }: { locale: Locale; joined?: boolean }) {
   // The request's course (A06).
   const data = await pageCourseData();
-  const { domains: DOMAINS, display: DISPLAY } = data;
-  const PACK_ITEMS = data.bank.items;
-  const PRACTISABLE = data.pool.practisable;
+  const { domains: DOMAINS } = data;
   const scenes = DOMAINS.flatMap((domain) =>
     domain.scenes.map((scene) => ({
       id: scene.id,
       title: getDictionary(locale).situations.scenes[scene.id as keyof ReturnType<typeof getDictionary>["situations"]["scenes"]]?.title ?? scene.id,
     })),
-  );
-  const askableByScene = Object.fromEntries(
-    [...askableLines(PACK_ITEMS)].map(([scene, lines]) => [scene, [...lines].sort((a, b) => a - b)]),
   );
   const dict = await pageDictionary(locale);
   const t = dict.auth;
@@ -115,7 +103,7 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
 
         The gap between blocks is set HERE, once. Panels carry no outer margin.
       */}
-      <div className="flex flex-col gap-12 pb-12 pt-8 sm:gap-16 sm:pt-12">
+      <div className="flex flex-col gap-10 pb-12 pt-6 sm:gap-16 md:pt-12">
         {/* ONE NEXT ACTION (L01): capability, about how long, and why; free
             conversation beside it. The same card as on /progress. Everything
             under it is still here, demoted: outlined, not filled. */}
@@ -135,6 +123,9 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
             the next action's button, on the first screen of a phone. It was
             also a card here, the same words twice on one screen. */}
         </div>
+        {/* A PHONE STOPS HERE: today is one next step and what is due. The rest
+            has screens of its own there, listed under «Me» (`/me`). */}
+        <div className="flex flex-col gap-12 max-md:hidden sm:gap-16" data-dashboard-rest>
         {/* «Was willst du üben?» — the owner, 2026-12-03, from this page:
             "There are no ways for me to choose what I want to exercise." */}
         {/* Folded, as on /practice: one closed row that says what it holds. */}
@@ -149,43 +140,7 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
             <PracticeBuilder t={dict.practice.builder} targets={builderTargets(locale, data)} locale={locale} back={href(locale, "")} />
           </div>
         </details>
-        <CourseMap
-          scenes={scenes}
-          askable={askableByScene}
-          t={dict.profile.map}
-          resume={dict.shell.resumeOpen}
-          reading={{ texts: data.reading.shelf.map((text) => ({ id: text.id })), t: { map: dict.reading.map, mapOf: dict.reading.mapOf, mapStart: dict.reading.mapStart, home: dict.reading.home } }}
-          locale={locale}
-          overall={<CourseMastery t={dict.mastery} />}
-        />
-        {/* A second «Dein nächster Schritt» stood here (`NextStep`), from a
-            different selector than the one at the top, and named a different
-            situation: two next steps on one page. The top one is the step;
-            the whole picture is one row away. */}
-        <RowList className="max-w-measure">
-          <RowLink href={href(locale, "progress")} title={dict.knowledge.practiceLink.title} body={dict.knowledge.practiceLink.body} />
-        </RowList>
-        <UsagePanel
-          t={dict.profile.usage}
-          locale={locale}
-          scenes={scenes.filter((scene) => PRACTISABLE.scene.includes(scene.id))}
-          firstSkill={DISPLAY.frontDoor}
-          listening={{
-            t: dict.listening.forYou,
-            options: dict.profile.interests.options,
-            channelsT: dict.channels,
-            spokenT: dict.listening.spoken,
-            candidates: suggested(data.pack).map(({ candidate, source }) => ({ ...candidate, name: source.name, publisher: source.publisher, url: source.url, spoken: source.spoken })),
-          }}
-        />
-        <CoachPanel
-          t={dict.profile.coach}
-          usageT={dict.profile.usage}
-          locale={locale}
-          topics={Object.fromEntries(DISPLAY.grammar.map((topic) => [topic.id, (dict.grammar.topics as Record<string, { title: string } | undefined>)[topic.id]?.title ?? topic.id]))}
-          scenes={Object.fromEntries(scenes.map((scene) => [scene.id, scene.title]))}
-          skills={dict.progressBy.skills}
-        />
+        <HabitsPart locale={locale} />
         <ProfileCard kit={profileKit(locale, { signedIn, canMail: Boolean(session?.user?.email), accounts: authEnabled }, data)} />
 
         {/* TOGETHER, and the way back to the public home page: the two things
@@ -222,18 +177,8 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
           {/* The channels they follow, once they follow one. Server-rendered. */}
           <ChannelsPanel t={dict.channels} s={dict.shell} locale={locale} videos={videos} />
 
-          {/* THEIR WORDS, one section: the ones due are asked first, then the
-              whole list. It works signed out — it all lives in this browser. */}
-          <section aria-labelledby="words-heading" id="words" className="scroll-mt-anchor">
-            <h2 id="words-heading" className="subhead">
-              {dict.saved.title}
-            </h2>
-            <p className="mb-5 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{dict.saved.lead}</p>
-            <ReviewPanel t={dict.review} />
-            <div className="mt-6">
-              <SavedWords t={dict.saved} locale={locale} />
-            </div>
-          </section>
+          {/* THEIR WORDS, one section: the ones due are asked first, then the whole list. */}
+          <WordsPart locale={locale} />
 
           {/* The people side: what you were talking about, and your groups. */}
           <div className={`grid gap-12 ${resumable ? "lg:grid-cols-2" : ""}`}>
@@ -259,6 +204,8 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
             </section>
           </div>
         </MoreSection>
+
+        </div>
 
         {/* Signed OUT, the account is the one thing this page cannot give, so
             the door to it closes the page. */}

@@ -94,7 +94,7 @@ test("both chat routes apply it after reading which key the turn brings, and the
   const workspace = read("../../app/[locale]/_components/chat/workspace.tsx");
   assert.match(workspace, /if \(cap\) return <ChatCap kind=\{cap\}/);
   const card = read("../../app/[locale]/_components/chat/chat-cap.tsx");
-  assert.match(card, /kind === "guest" \?[\s\S]{0,400}href=\{href\(locale, "plans"\)\}/);
+  assert.match(card, /kind === "guest" \?[\s\S]{0,1100}href=\{href\(locale, "plans"\)\}/);
 });
 
 test("the speaking judgement draws on the same daily count as the chat", () => {

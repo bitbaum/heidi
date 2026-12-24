@@ -14,7 +14,7 @@
 
 import { conjugationLeaks } from "./conjugation-leaks.ts";
 import { SEVERITY_RANK, type Severity, type VarietyPack, type VarietyRule } from "./pack.ts";
-import { wordPattern } from "../text/words.ts";
+import { holdsLetters, wordPattern } from "../text/words.ts";
 
 export type Finding = {
   /** The offending form as it appears in the text. */
@@ -51,7 +51,16 @@ export type CheckResult = {
  */
 export type Threshold = Severity;
 
+/** One pattern per rule, made once: `matchAll` reads a copy, so the kept one is never moved. */
+const PATTERNS = new WeakMap<VarietyRule, RegExp>();
+
 function patternOf(rule: VarietyRule): RegExp {
+  let pattern = PATTERNS.get(rule);
+  if (!pattern) PATTERNS.set(rule, (pattern = makePattern(rule)));
+  return pattern;
+}
+
+function makePattern(rule: VarietyRule): RegExp {
   if (typeof rule.match === "string") return wordPattern(rule.match, "g");
   // A pack-supplied RegExp must be global to enumerate every occurrence, and
   // sticky would anchor it — normalise rather than trust the pack author.
@@ -78,8 +87,10 @@ export function checkAgainst(
   threshold: Threshold = "foreign",
 ): CheckResult {
   const findings: Finding[] = [];
+  const lowered = text.toLowerCase();
 
   for (const rule of rules) {
+    if (typeof rule.match === "string" && !holdsLetters(lowered, rule.match)) continue;
     for (const m of text.matchAll(patternOf(rule))) {
       findings.push({
         form: m[0],

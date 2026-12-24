@@ -41,6 +41,7 @@ export type RouteKey =
   | "settings"
   | "privacy"
   | "impressum"
+  | "help"
   | "organisations"
   | "investors"
   | "pass"
@@ -248,6 +249,8 @@ export const ROUTES: readonly Route[] = [
   // privacy page nobody finds when it matters.
   { key: "privacy", segment: "privacy", indexed: true, priority: 0.4 },
   { key: "impressum", segment: "impressum", indexed: true, priority: 0.4 },
+  // The questions people have, and the address for the rest. In the footer, first: whoever needs it is looking for it.
+  { key: "help", segment: "help", indexed: true, priority: 0.5 },
   // Not indexed and not in the sitemap: it is a password-gated room, and a
   // sitemap entry advertising it would contradict its own robots meta — the
   // disagreement search engines treat as a reason to distrust both signals.
@@ -380,6 +383,8 @@ export const MENU_GROUPS: readonly MenuGroup[] = ["learn", "practise", "together
  * and `/en/learn` were typed from the heading's word on the walk of 9f8de40
  * (2026-12-05) and answered 404. They redirect (`next.config.mjs`) to the page
  * at the centre of their group; `nav-parents.test.ts` holds the two together.
+ * «Together» is a page of its own (`app/[locale]/together`): one of the
+ * phone's five buttons.
  */
 export const GROUP_LANDING: Readonly<Record<MenuGroup, string>> = { learn: "situations", practise: "practice", together: "stammtisch" };
 

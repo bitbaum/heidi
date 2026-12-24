@@ -3,6 +3,8 @@ import { FR_CH_RULES, FR_CH_WRITTEN } from "./fr-ch-conventions.ts";
 import { FR_CH_VOCABULARY } from "./fr-ch-words.ts";
 import { ENGLISH_GLOSS } from "./english-gloss.ts";
 import { FR_CH_FIELD_DECOYS, FR_CH_SEMANTIC_FIELDS } from "./fr-ch-semantic.ts";
+import { withDrills } from "../drill-kit.ts";
+import { FR_CH_DRILLS, FR_CH_GRAMMAR } from "./fr-ch-grammar.ts";
 
 /**
  * Swiss French («français de Suisse romande») as a course of its own, from
@@ -59,6 +61,8 @@ export const SWISS_FRENCH: VarietyPack = {
   articles: { target: ["le", "la", "l'"], fromBridge: {} },
   vocabularyGroups: ["greetings", "function", "verbs", "everyday", "helvetisms"],
   vocabulary: FR_CH_VOCABULARY,
+  // The course's grammar: topics and their drill sets (`fr-ch-grammar.ts`), their words in `i18n/dictionaries/topics/fr-ch.ts`.
+  grammar: withDrills(FR_CH_GRAMMAR, FR_CH_DRILLS),
   semanticFields: FR_CH_SEMANTIC_FIELDS,
   fieldDecoys: FR_CH_FIELD_DECOYS,
   vocabularySources: ["tlfi-cnrtl", "wiktionnaire-suisse"],

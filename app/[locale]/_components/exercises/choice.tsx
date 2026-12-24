@@ -106,7 +106,7 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
                   which point it is a label for something you can no longer
                   do. */}
               {chose === null && (
-                <span aria-hidden="true" className="mr-2 font-mono text-caption font-normal text-fg-muted">
+                <span aria-hidden="true" className="mr-2 font-mono text-caption font-normal text-fg-muted pointer-coarse:hidden">
                   {index + 1}
                 </span>
               )}

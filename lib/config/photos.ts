@@ -658,7 +658,7 @@ const GRAUBUENDEN: CoursePhotos = {
  */
 const BERN_LUCERNE: CoursePhotos = {
   place: { light: "bernDay", dark: "bernDay", position: "50% 50%" },
-  domains: { "working-life": { light: "luzernDay", dark: "luzernNight", position: "52% 50%" } },
+  domains: { employers: { light: "luzernDay", dark: "luzernNight", position: "52% 50%" } },
   situations: { light: "luzernDay", dark: "luzernNight", position: "52% 50%" },
 };
 

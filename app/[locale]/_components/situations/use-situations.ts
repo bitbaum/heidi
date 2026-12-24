@@ -11,6 +11,7 @@ import { RUN_RESUME_WITHIN_MS, runOver } from "@/lib/domain/situations/run";
 import { portrait } from "@/lib/domain/warmup/run";
 import { profileStore } from "../profile/profile-store";
 import { useMemoryView, useModelView } from "../sync/sync-stores";
+import { startHref } from "./scene-flow";
 import type { SituationKit } from "./situation-kit";
 
 /** A run left unfinished: which situation, and how far. */
@@ -82,5 +83,5 @@ const OWN_REASONS: ReadonlySet<string> = new Set(["started", "due", "warmup", "c
 export function useNextSituation(kit: SituationKit, { own = false }: { own?: boolean } = {}): { next: NextSituation; title: string; href: string } | null {
   const { ready, next } = useSituations(kit);
   if (!ready || !next || (own && !OWN_REASONS.has(next.why))) return null;
-  return { next, title: kit.titles[next.scene] ?? next.scene, href: `/${kit.locale}/situations/${next.scene}` };
+  return { next, title: kit.titles[next.scene] ?? next.scene, href: startHref(kit, next.scene) };
 }

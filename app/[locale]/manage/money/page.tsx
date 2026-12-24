@@ -42,22 +42,43 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
         const sfw = safetyWords(locale);
         const { productWords } = await import("@/lib/i18n/dictionaries/portal-product");
         const pf = productWords(locale).funnel;
-        const links = [
-          { href: "manage/money/safety", title: sfw.link, body: sfw.linkBody },
-          { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
-          { href: "manage/money/funnel", title: pf.link, body: pf.linkBody },
-          { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
-          { href: "manage/money/update", title: uw.link, body: uw.linkBody },
-          { href: "manage/money/foundation", title: fw.link, body: fw.linkBody },
-          { href: "manage/money/plan", title: pw.link, body: pw.linkBody },
-          { href: "manage/money/customers", title: iw.link, body: iw.linkBody },
-          { href: "manage/money/costs", title: w.costs, body: w.costsBody },
-          { href: "manage/money/ai", title: aw.link, body: aw.linkBody },
-          { href: "manage/money/bank", title: bw.link, body: bw.linkBody },
-          { href: "manage/money/sharing", title: w.sharing, body: w.sharingBody },
-          { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
-          { href: "owner/payments", title: w.payments, body: w.paymentsBody },
-          { href: "owner/pass-codes", title: w.codes, body: w.codesBody },
+        const groups = [
+          {
+            title: w.groups.rules,
+            links: [
+              { href: "manage/money/payments", title: w.settings, body: w.settingsBody },
+              { href: "manage/money/policy", title: sfw.policy, body: sfw.policyBody },
+              { href: "owner/payments", title: w.payments, body: w.paymentsBody },
+              { href: "owner/pass-codes", title: w.codes, body: w.codesBody },
+            ],
+          },
+          {
+            title: w.groups.spending,
+            links: [
+              { href: "manage/money/safety", title: sfw.link, body: sfw.linkBody },
+              { href: "manage/money/ai", title: aw.link, body: aw.linkBody },
+              { href: "manage/money/costs", title: w.costs, body: w.costsBody },
+              { href: "manage/money/bank", title: bw.link, body: bw.linkBody },
+            ],
+          },
+          {
+            title: w.groups.figures,
+            links: [
+              { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
+              { href: "manage/money/funnel", title: pf.link, body: pf.linkBody },
+              { href: "manage/money/customers", title: iw.link, body: iw.linkBody },
+              { href: "manage/money/plan", title: pw.link, body: pw.linkBody },
+            ],
+          },
+          {
+            title: w.groups.duties,
+            links: [
+              { href: "manage/money/deadlines", title: dw.link, body: dw.linkBody },
+              { href: "manage/money/update", title: uw.link, body: uw.linkBody },
+              { href: "manage/money/foundation", title: fw.link, body: fw.linkBody },
+              { href: "manage/money/sharing", title: w.sharing, body: w.sharingBody },
+            ],
+          },
         ];
         return (
           <div className="max-w-measure">
@@ -72,18 +93,23 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
               </div>
             </dl>
             {!n && <p role="status" className="mb-0 mt-3 text-sm text-fg-secondary">{w.unreadable}</p>}
+            {groups.map((group) => (
+              <section key={group.title} data-money-group className="mt-10">
+                <h2 className="m-0 font-heading text-xl font-semibold text-fg-primary">{group.title}</h2>
+                <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                  {group.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={`/${locale}/${l.href}`} prefetch={false} className="block py-3 hover:text-accent">
+                        <span className="font-medium text-fg-primary">{l.title} →</span>
+                        <span className="block text-sm text-fg-secondary">{l.body}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
             <MarginView w={w} m={m} locale={locale} />
             <EconomicsView w={w} plans={economics} locale={locale} />
-            <ul className="m-0 mt-8 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
-              {links.map((l) => (
-                <li key={l.href}>
-                  <Link href={`/${locale}/${l.href}`} prefetch={false} className="block py-3 hover:text-accent">
-                    <span className="font-medium text-fg-primary">{l.title} →</span>
-                    <span className="block text-sm text-fg-secondary">{l.body}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         );
       }}
@@ -174,7 +200,7 @@ function MarginView({ w, m, locale }: { w: ReturnType<typeof operatorWords>["mon
   );
 }
 
-type PlanEconomics = import("@/lib/kits/metrics/plan-economics").PlanEconomics;
+type PlanEconomics = import("@bitbaum/adminkit/metrics").PlanEconomics;
 type PlanFigure = PlanEconomics["medianCost"];
 
 /** AI06: model cost per person by plan, middle and heavy end, and contribution after variable costs. Never a guessed number. */

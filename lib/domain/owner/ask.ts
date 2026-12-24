@@ -1,14 +1,14 @@
 import { complete as kitComplete } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
-import { askMetric, type AskAnswer } from "../../kits/metrics/ask.ts";
-import { computeReport } from "../../kits/metrics/compute.ts";
-import type { Ask } from "../../kits/metrics/explain.ts";
+import { askMetric, type AskAnswer } from "@bitbaum/adminkit/metrics";
+import { computeReport } from "@bitbaum/adminkit/metrics";
+import type { Ask } from "@bitbaum/adminkit/metrics";
 import { llmHealth, modelChain } from "../model/chain.ts";
 import { heidiFacts } from "./metrics-source.ts";
 
 /**
  * "Ask a question" for Heidi's owner (`/manage/money/metrics`): the question
- * picks one figure of the board (`kits/metrics/ask.ts`); the figure, its
+ * picks one figure of the board (`@bitbaum/adminkit/metrics, ask.ts`); the figure, its
  * history and its formula come from the report, never from a model.
  *
  * COST: only when the owner asks, never on a timer, and only on the FREE

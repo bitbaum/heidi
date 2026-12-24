@@ -14,6 +14,10 @@ import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { readingOf } from "@/lib/domain/lessons/reading";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { exerciseWords } from "../../../_components/exercises/words-of";
+import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
+import { playablePool } from "@/lib/domain/play/subject";
+import { textIn } from "@/lib/i18n/hand-written";
+import { sceneFormHref } from "../../../_components/situations/scene-flow";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
 import { SceneReading } from "../../../_components/lessons/scene-reading";
 
@@ -63,6 +67,7 @@ export default async function LessonPage({
     const before = at > 0 ? p.lessons[at - 1]! : undefined;
     return {
       id: p.id,
+      title: textIn(p.title, locale).text,
       lessons: p.lessons.map((lesson) => ({ id: lesson, title: titles[lesson]?.title ?? lesson })),
       before: before ? poolOf(before) : [],
     };
@@ -80,6 +85,12 @@ export default async function LessonPage({
       lessonHref={(href(locale, "situations") + "/{id}/lesson")}
       pathHref={`${href(locale, "practice")}#guided-path`}
       entry={entry}
+      after={{
+        rolePlay: id in data.guided.rolePlays ? { href: sceneFormHref(locale, id, "talk"), label: dict.prepare.rolePlay } : undefined,
+        challenge: playablePool({ kind: "scene", id }, data).length >= CHALLENGE_SIZE ? { href: `${href(locale, "play/new")}?subject=${encodeURIComponent(`scene:${id}`)}`, label: dict.session.challenge } : undefined,
+        finish: dict.session.finish,
+        choosePath: dict.learning.path.view,
+      }}
       t={dict.lesson}
       sessionT={dict.session}
       words={exerciseWords(dict, locale)}

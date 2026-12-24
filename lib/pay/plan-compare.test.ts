@@ -8,11 +8,11 @@ const row = (rows: ReturnType<typeof compareRows>, id: (typeof COMPARE_ROWS)[num
 
 test("every number in the table is read from the caps: 100 / 300 / 900 questions, 20 and 60 minutes, a weekly review on Max", () => {
   const rows = compareRows({}, OFF);
-  assert.deepEqual(rows.map((r) => r.id), [...COMPARE_ROWS]);
+  assert.deepEqual(compareRows({}, { ...OFF, plusModel: true, maxModel: true, recordings: true }).map((r) => r.id), [...COMPARE_ROWS]);
   assert.deepEqual(row(rows, "questions"), { free: { kind: "perDay", n: 100 }, plus: { kind: "perDay", n: 300 }, max: { kind: "perDay", n: 900 } });
   assert.deepEqual(row(rows, "voice"), { free: { kind: "browserVoice" }, plus: { kind: "minutes", n: 20 }, max: { kind: "minutes", n: 60 } });
-  // With the paid server voice switched off (the owner's no-spend rule), its minutes are promised, not there.
-  assert.deepEqual(row(compareRows({}, { ...OFF, serverVoice: false }), "voice"), { free: { kind: "browserVoice" }, plus: { kind: "soon" }, max: { kind: "soon" } });
+  // With the paid server voice switched off (the owner's no-spend rule), no plan names minutes of it.
+  assert.deepEqual(row(compareRows({}, { ...OFF, serverVoice: false }), "voice"), { free: { kind: "browserVoice" }, plus: { kind: "browserVoice" }, max: { kind: "browserVoice" } });
   // Plus never gets fewer dictations in 30 days than Free does (10 a day): 300, not 200 (`caps.ts`).
   assert.deepEqual(row(rows, "dictation"), { free: { kind: "perDay", n: 10 }, plus: { kind: "perBlock", n: 300 }, max: { kind: "perBlock", n: 600 } });
   assert.deepEqual(row(rows, "review"), { free: { kind: "everyDays", days: 30 }, plus: { kind: "everyDays", days: 30 }, max: { kind: "everyDays", days: 7 } });
@@ -21,11 +21,9 @@ test("every number in the table is read from the caps: 100 / 300 / 900 questions
   assert.deepEqual(row(compareRows({ HEIDI_CAP_FREE_DAILY: "50" }, OFF), "questions").free, { kind: "perDay", n: 50 });
 });
 
-test("what is not there yet is «soon», never included: the paid models and the native recordings", () => {
-  const rows = compareRows({}, OFF);
-  assert.deepEqual(row(rows, "model"), { free: { kind: "no" }, plus: { kind: "soon" }, max: { kind: "soon" } });
-  assert.deepEqual(row(rows, "strong"), { free: { kind: "no" }, plus: { kind: "no" }, max: { kind: "soon" } });
-  assert.deepEqual(row(rows, "recordings").max, { kind: "soon" });
+test("what is not there yet has no row: the paid models and the native recordings", () => {
+  const ids = compareRows({}, OFF).map((r) => r.id);
+  for (const id of ["model", "strong", "recordings"] as const) assert.ok(!ids.includes(id), id);
   const on = compareRows({}, { ...OFF, plusModel: true, maxModel: true });
   assert.deepEqual(row(on, "model").plus, { kind: "yes" });
   assert.deepEqual(row(on, "strong").max, { kind: "yes" });

@@ -70,6 +70,11 @@ test("a machine text names the other word or the other sentence a wrong option i
   assert.deepEqual(machineWhy(word, sentences, meanings), { line: "The break is at nine.", whose: { kind: "word", of: ["Termin", null] } });
 });
 
+test("a short verb is marked too: «to do» in «What do I have to do?» marks «do», never «to»", () => {
+  const why = whyNot({ options: ["to do, to make", "to be"], answer: 0, line: "That interests me a lot. What do I have to do?" }, 1);
+  assert.deepEqual(why?.marked, ["do"]);
+});
+
 test("every wrong answer to every question on every course's shelf carries a reason", () => {
   for (const course of COURSES) {
     const data = courseData(course.id);

@@ -3,10 +3,13 @@ import { WIKT, at } from "./fr-ch-lines.ts";
 
 const A1 = at("A1");
 const A2 = at("A2");
+const B1 = at("B1");
 
 /**
  * The first weeks in Romandie: registering at the commune, the apartment
- * viewing, the health insurer on the phone.
+ * viewing, the health insurer on the phone, a repair, a family doctor. All but
+ * the commune and the viewing run line by line with the High German course
+ * (`de-ch-relocation.ts`).
  *
  * WHAT THE LINES MAY SAY ABOUT INSTITUTIONS. Only what a source opened on
  * 2026-12-16 shows to exist, and no number: «s'annoncer» at the «contrôle
@@ -118,6 +121,56 @@ export const FR_CH_RELOCATION_SCENES: readonly Situation[] = [
       A2.hear("Bien sûr, et je vous envoie une copie par e-mail.", "Of course, and I'll send you a copy by email."),
       A2.hear("N'oubliez pas de vous annoncer à la commune.", "Don't forget to register at the commune.", { source: WIKT }),
       A1.say("Merci, j'ai déjà pris rendez-vous.", "Thanks, I've already made an appointment."),
+    ],
+  },
+  {
+    id: "repair",
+    reasons: ["moving"],
+    beats: [11],
+    phrases: [
+      A1.hear("Conciergerie, bonjour.", "Caretaker's office, hello."),
+      A2.say("Bonjour, c'est Silva, au troisième étage. Chez nous, le robinet goutte.", "Hello, this is Silva from the third floor. Our tap is dripping."),
+      A1.hear("À la cuisine ou à la salle de bains ?", "In the kitchen or in the bathroom?"),
+      A2.say("À la cuisine. Et dans la chambre, le radiateur est froid.", "In the kitchen. And in the bedroom the radiator is cold."),
+      A1.hear("Depuis quand ?", "Since when?"),
+      A1.say("Depuis hier soir.", "Since yesterday evening."),
+      A2.hear("Mettez un seau sous le robinet, s'il vous plaît.", "Please put a bucket under the tap."),
+      A2.hear("Je passe demain entre huit et dix heures.", "I'll come by tomorrow between eight and ten."),
+      A2.say("Je travaille à cette heure-là. C'est possible l'après-midi ?", "I'm working then. Would the afternoon be possible too?"),
+      A2.hear("Malheureusement non. Il y a quelqu'un d'autre à la maison ?", "I'm afraid not. Is anybody else at home?"),
+      B1.say("Non, mais je peux laisser la clé chez la voisine.", "No, but I can leave the key with the neighbour."),
+      A2.hear("Le robinet ne goutte plus.", "The tap isn't dripping any more."),
+      B1.hear("Mais pour le radiateur, il me manque encore une pièce.", "But I'm still missing a part for the radiator."),
+      A2.say("Ça prend combien de temps ?", "How long will that take?"),
+      B1.hear("Environ une semaine. En attendant, je vous prête un petit chauffage.", "About a week. I'll lend you a small heater in the meantime."),
+      A2.say("Est-ce que je dois payer quelque chose ?", "Do I have to pay anything?"),
+      B1.hear("Non, c'est la gérance qui s'en occupe.", "No, the property management takes care of that."),
+      A1.say("Merci beaucoup pour votre aide.", "Thank you very much for your help."),
+    ],
+  },
+  {
+    id: "new-doctor",
+    reasons: ["moving"],
+    beats: [8],
+    phrases: [
+      A1.hear("Cabinet du Lac, bonjour.", "Lakeside practice, hello."),
+      A2.say("Bonjour, je viens d'arriver et je cherche un médecin de famille.", "Hello, I'm new here and I'm looking for a family doctor."),
+      B1.hear("En ce moment, nous ne prenons malheureusement plus personne.", "I'm afraid we aren't taking anybody new at the moment."),
+      A2.say("Vous connaissez un autre cabinet ?", "Do you know another practice?"),
+      B1.hear("Essayez à la rue de la Gare. Une médecin vient d'y commencer.", "Try on Station Street. A doctor has just started there."),
+      A2.say("Vous pouvez me donner le numéro ?", "Could you give me the number?"),
+      A2.hear("Vous le trouverez sur notre site.", "You'll find it on our website."),
+      A1.say("Merci beaucoup. Au revoir.", "Thank you very much. Goodbye."),
+      A1.hear("Cabinet de la rue de la Gare, bonjour.", "Station Street practice, hello."),
+      B1.say("Bonjour. Vous prenez encore de nouveaux patients ?", "Hello. Are you still taking new patients?"),
+      A2.hear("Oui. Vous avez besoin d'un rendez-vous rapidement ?", "Yes. Do you need an appointment soon?"),
+      A2.say("Non, ce n'est pas pressé. Je voudrais juste m'inscrire.", "No, there's no hurry. I'd just like to register."),
+      A2.hear("Alors je vous envoie d'abord un questionnaire.", "Then I'll send you a questionnaire first."),
+      B1.hear("Apportez une liste de vos médicaments, s'il vous plaît.", "Please bring a list of your medicines."),
+      B1.hear("Le premier entretien dure un peu plus longtemps que d'habitude.", "The first talk takes a little longer than usual."),
+      A2.say("D'accord. Vous avez de la place quand ?", "All right. When do you have time?"),
+      B1.hear("Seulement dans trois semaines. Appelez si vous ne vous sentez pas bien avant.", "Not for three weeks. Call if you feel unwell before then."),
+      A1.say("Ça me va. Merci beaucoup.", "That suits me. Thank you very much."),
     ],
   },
 ];

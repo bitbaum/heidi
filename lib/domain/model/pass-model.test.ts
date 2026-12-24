@@ -85,10 +85,10 @@ test("both chat routes tell the turn which tier its asker holds", () => {
   // The asker is the pass holder, else the signed-in account (a guest has neither), and a guest's turn carries its guest id.
   assert.match(chat, /const account = holder\?\.actorId \?\? /);
   assert.match(chat, /const who: Who = \{ actorId: account, tier: tier === "max" \|\| tier === "plus" \? tier : "free", ownKey, byok, guestId: /);
-  assert.equal(chat.split(/metered\(who, "chat", \(served, own\) =>\s*respondInThread\(\{[\s\S]{0,40}?pass: served/).length, 3, "both chat replies (streamed and not) pass the served tier");
+  assert.equal(chat.split(/metered\(who, "chat", \(served, own\) =>\s*answerOrRecall\(\{[\s\S]{0,40}?pass: served/).length, 3, "both chat replies (streamed and not) pass the served tier");
   assert.match(
     read("../../../app/api/conversations/[id]/messages/route.ts"),
-    /const tier = await tierOf\(who\.actorId\)[\s\S]*metered\(\{ actorId: who\.actorId, tier, ownKey: readByok\(byok\)\.ok, byok \}, "chat", \(served, own\) => respondInThread\(\{[\s\S]*?\n\s+pass: served,\n/,
+    /const tier = await tierOf\(who\.actorId\)[\s\S]*metered\(\{ actorId: who\.actorId, tier, ownKey: readByok\(byok\)\.ok, byok \}, "chat", \(served, own\) => answerOrRecall\(\{[\s\S]*?\n\s+pass: served,\n/,
   );
   assert.match(read("../chat/respond.ts"), /modelChain\(args\.byok, process\.env, args\.pass \?\? false[,)]/);
 });

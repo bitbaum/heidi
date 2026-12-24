@@ -171,7 +171,7 @@ const de: SalesWords = {
     reach: "{p} mit Telefon",
     open: "Ansehen",
     total: "Alle Listen zusammen",
-    areas: { ZH: "Kanton Zürich", CH: "Schweiz" },
+    areas: { ZH: "Kanton Zürich", CH: "Schweiz", ROM: "Westschweiz (VD, GE, NE, VS, FR, JU)" },
     back: "Wachstum",
   },
   type: {
@@ -346,7 +346,7 @@ const en: SalesWords = {
     reach: "{p} with a phone",
     open: "Open",
     total: "All lists together",
-    areas: { ZH: "Canton of Zurich", CH: "Switzerland" },
+    areas: { ZH: "Canton of Zurich", CH: "Switzerland", ROM: "French-speaking Switzerland (VD, GE, NE, VS, FR, JU)" },
     back: "Growth",
   },
   type: {

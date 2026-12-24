@@ -1,8 +1,8 @@
-import { BOARD_ENGLISH, type BoardWords } from "../../kits/metrics/board-words.ts";
-import { PACK_ENGLISH, type PackWords } from "../../kits/metrics/pack-words.ts";
+import { BOARD_ENGLISH, type BoardWords } from "@bitbaum/adminkit/metrics";
+import { PACK_ENGLISH, type PackWords } from "@bitbaum/adminkit/metrics";
 
 /**
- * The board's German (`lib/kits/metrics/board.tsx`): lens, domain and stream
+ * The board's German (`Board` in `@bitbaum/adminkit/metrics/react`): lens, domain and stream
  * names, and every figure's label and reason. Swiss spelling (ss, no ß).
  * Formulas stay in English, as the kit computes them with their months; the
  * owner and investors read them the same way.
@@ -229,8 +229,8 @@ export type SharingWords = {
 };
 
 const SHARING_EN: SharingWords = {
-  title: "Access for investors and banks",
-  lead: "A key lets one outside reader fetch the figures as JSON, with every formula and status, computed fresh on each read. You choose what they see; you can revoke it any time.",
+  title: "Figures for other people’s software",
+  lead: "For a person, send the presentation instead (Investors, at the top). A key here lets a program fetch the figures as JSON, with every formula and status, computed fresh on each read. You choose what they see; you can revoke it any time.",
   back: "Metrics",
   makeTitle: "New key",
   who: "Who is it for",
@@ -263,8 +263,8 @@ const SHARING_EN: SharingWords = {
 };
 
 const SHARING_DE: SharingWords = {
-  title: "Zugang für Investoren und Banken",
-  lead: "Ein Schlüssel lässt eine Leserin, einen Leser von aussen die Kennzahlen als JSON abrufen, mit jeder Formel und jedem Status, bei jedem Abruf frisch gerechnet. Sie wählen, was sie sehen; Sie können ihn jederzeit widerrufen.",
+  title: "Kennzahlen für fremde Programme",
+  lead: "Einem Menschen sendest du besser die Präsentation (oben unter «Investoren»). Ein Schlüssel von hier lässt ein Programm die Kennzahlen als JSON abrufen, mit jeder Formel und jedem Status, bei jedem Abruf frisch gerechnet. Sie wählen, was sie sehen; Sie können ihn jederzeit widerrufen.",
   back: "Kennzahlen",
   makeTitle: "Neuer Schlüssel",
   who: "Für wen",

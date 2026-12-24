@@ -16,6 +16,7 @@ import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { composerOptions } from "./composer";
+import { SceneTalkBar, SceneTalkStart, type SceneTalk } from "./scene-talk";
 import { PasteButton } from "./paste-button";
 import { AnswerFooter } from "./transcript";
 import { WordPick } from "./word-pick";
@@ -89,6 +90,7 @@ export function ChatWorkspace({
   conversationId: opened = null,
   converse = false,
   initialDraft = "",
+  scene = null,
   sharePages = false,
 }: {
   /** Share makes a public phrase page after a preview (`HEIDI_SHARE_PAGES=1`, read by the server page). */
@@ -96,6 +98,8 @@ export function ChatWorkspace({
   /** «Talk with Heidi» (`/chat?talk=1`): every message asks for a conversation (`useWorkspaceTransport`). */
   converse?: boolean;
   initialDraft?: string;
+  /** The situation this conversation plays (`/chat?lesson=<scene>`). */
+  scene?: SceneTalk | null;
   locale: Locale;
   dict: Dictionary;
   /** Each site language's «Explanations in …», from the server (`explanationsInLabels`). */
@@ -137,10 +141,10 @@ export function ChatWorkspace({
     (id: string | null) => {
       setOpenId(id);
       // «Talk with Heidi» stays in the address, so a reload of the conversation is still one.
-      const talk = converse ? "?talk=1" : "";
+      const talk = converse ? `?talk=1${scene ? `&lesson=${encodeURIComponent(scene.scene)}` : ""}` : "";
       if (signedIn) window.history.replaceState(null, "", `${id ? `${href(locale, "chat")}/${id}` : href(locale, "chat")}${talk}`);
     },
-    [locale, signedIn, converse],
+    [locale, signedIn, converse, scene],
   );
 
   const openAdopted = useCallback((id: string) => {
@@ -177,8 +181,8 @@ export function ChatWorkspace({
   const defaultStarters = useMemo(() => chatStarters(t.examples, display.showcase?.line, display.tag), [t.examples, display]);
   // «Talk with Heidi»: openers for a conversation, in the reader's language; Heidi answers in Züridütsch.
   const starters = useMemo(
-    () => (converse ? [...t.talk.starters] : defaultStarters),
-    [converse, t.talk.starters, defaultStarters],
+    () => (scene ? [] : converse ? [...t.talk.starters] : defaultStarters),
+    [scene, converse, t.talk.starters, defaultStarters],
   );
 
   const labels = useMemo(() => chatAppLabels(t), [t]);
@@ -212,6 +216,8 @@ export function ChatWorkspace({
         />
       )}
 
+      {scene && <SceneTalkBar talk={scene} locale={locale} />}
+
       <ChatApp
         ref={chatRef}
         key={generation}
@@ -222,12 +228,13 @@ export function ChatWorkspace({
         transport={transport}
         conversationId={openId}
         onConversationChange={onConversationChange}
-        rememberKey={OPEN_CHAT_KEY}
+        // A situation opens on its own start, not on the chat left open last.
+        rememberKey={scene ? null : OPEN_CHAT_KEY}
         locale={LOCALE_TAGS[locale]}
         placeholder={t.composer}
         labels={labels}
         starters={starters}
-        startersTitle={
+        startersTitle={scene ? <SceneTalkStart talk={scene} onBegin={() => void chatRef.current?.send(scene.opening, undefined, { newChat: true })} /> : (
           <div className="flex flex-col gap-3 text-left">
             <h1 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{converse ? t.talk.title : t.emptyTitle}</h1>
             {/* What to do here, in one sentence: the examples below are lines a
@@ -239,7 +246,7 @@ export function ChatWorkspace({
               <EarlierRow t={t.earlier} locale={locale} line={earlier.line} when={earlier.when} onResume={earlier.resume} />
             )}
           </div>
-        }
+        )}
         // Signed out, the chat list says where these chats live and how to keep them.
         historySlot={
           signedIn ? null : (

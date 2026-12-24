@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pageMetadata, OG_IMAGE } from "./seo.ts";
+import { pageMetadata, ogImage } from "./seo.ts";
 import { SITE_URL } from "./site.ts";
 import { LOCALES, LOCALE_TAGS } from "../i18n/locales.ts";
 
@@ -24,10 +24,13 @@ describe("pageMetadata", () => {
     assert.equal(languages["x-default"], `${SITE_URL}/de/practice`);
   });
 
-  test("the share image is absolute, on both cards", () => {
-    assert.match(OG_IMAGE.url, /^https:\/\//);
-    assert.deepEqual((meta.openGraph as { images: unknown[] }).images, [OG_IMAGE]);
-    assert.deepEqual((meta.twitter as { images: unknown[] }).images, [OG_IMAGE.url]);
+  test("the share image is absolute and in the page's language, on both cards", () => {
+    for (const l of LOCALES) {
+      const page = pageMetadata(l, "practice", { title: "Practice" });
+      assert.equal(ogImage(l).url, `${SITE_URL}/${l}/share-card`);
+      assert.deepEqual((page.openGraph as { images: unknown[] }).images, [ogImage(l)]);
+      assert.deepEqual((page.twitter as { images: unknown[] }).images, [ogImage(l).url]);
+    }
   });
 
   test("a personal page is self-canonical, unlisted and without hreflang", () => {

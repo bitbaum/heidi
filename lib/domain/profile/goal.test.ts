@@ -74,7 +74,7 @@ test("a goal ahead chooses the path marked for it, after this week's need and be
 /**
  * MEASURED (house rule): in the course with an exam path, a learner with an
  * exam goal ahead and nothing else said. Share of a first round's questions
- * from that path's lessons, over 20 seeds: 15.0% before, 28.1% after.
+ * from that path's lessons, over 400 seeds: 20.2% before, 29.4% after.
  */
 test("an exam goal leans a free round toward the course's exam path", () => {
   const course = COURSES.find((c) => courseData(c.id).guided.paths.some((p) => p.goals?.includes("exam")));
@@ -87,7 +87,7 @@ test("an exam goal leans a free round toward the course's exam path", () => {
   const share = (on: boolean) => {
     let seats = 0;
     let hits = 0;
-    for (let seed = 1; seed <= 20; seed += 1) {
+    for (let seed = 1; seed <= 400; seed += 1) {
       const plan = planSession({ items, saved: [], now: NOW, random: seeded(seed), ...(on ? { lean: leanScore(lean) } : {}) });
       seats += plan.items.length;
       hits += plan.items.filter(match).length;
@@ -100,6 +100,8 @@ test("an exam goal leans a free round toward the course's exam path", () => {
   // de-ch reading checks (verify, meaning, pick) joined the pool: 23.7% before, 34.4% after. The new
   // kinds carry exam tags and take seats of their own, so the unleaned share rose; the lean still adds
   // about a tenth of the round, and leans further than it did (34.4% against 28.1%).
+  // Measured 2026-12-24, with a grammar seat in every round: 20.2% before, 29.4% after over 400 seeds. 20 seeds
+  // were too few to judge by: the same planner read 22.5% and 28.7% there. The two bounds below are unchanged.
   assert.ok(after - before >= 0.08, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
   assert.ok(after > before * 1.3, `before ${before.toFixed(3)}, after ${after.toFixed(3)}`);
 });

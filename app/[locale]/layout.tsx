@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 // The fleet's cross-product layout grammar (opt-in `bb-*` classes, no brand).
 import "@bitbaum/design-tokens/composition.css";
+// The header, its menus and the footer (`shell/site-header.tsx`, `shell/site-footer.tsx`);
+// their look is the `--sk-*` tokens in globals.css.
+import "@bitbaum/sitekit/styles.css";
 // Self-hosted faces from @bitbaum/design-tokens: no build fetches a font, and
 // every device draws the same letters (see the note on --font-sans).
 import { ibmPlexMono, inter } from "../fonts";
@@ -17,8 +20,10 @@ import { ZOD_JITLESS_SCRIPT } from "@/lib/browser/zod-jitless";
 import { SiteHeader } from "./_components/shell/site-header";
 import { AccountControl } from "./_components/shell/account-control";
 import { SiteFooter } from "./_components/shell/site-footer";
+import { PhoneTabs, PhoneTop } from "./_components/shell/phone-frame";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
+import { ROUTES } from "@/lib/i18n/routes";
 import { courseOptions } from "@/lib/course/choice";
 import { pageCourseData, requestAccess } from "@/lib/course/request";
 import { courseOffers, unoffered } from "@/lib/course/offers";
@@ -48,6 +53,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   interactiveWidget: "resizes-content",
+  // The page runs to the edges of the glass; the frame and every pinned bar keep clear of them (`env(safe-area-inset-*)`).
+  viewportFit: "cover",
 };
 
 export function generateStaticParams() {
@@ -170,6 +177,13 @@ export default async function LocaleLayout({
             hidden={hidden}
           />
 
+          {/* The phone's own frame, below 48rem (`lib/phone/frame.ts`): the way back here, five buttons at the foot. */}
+          <PhoneTop
+            locale={locale}
+            back={dict.phone.back}
+            names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.phone.practise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
+          />
+
           <main id="main" className="flex-1">
             {/* The words of this segment's error, loading and 404 screens, which
                 cannot read the dictionary themselves (`shell-words.tsx`). */}
@@ -179,6 +193,8 @@ export default async function LocaleLayout({
           </main>
 
           <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} hidden={hidden} />
+
+          <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.phone.practise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me }} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
           <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />

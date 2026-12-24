@@ -5,6 +5,9 @@ import { pick, type PerLocale } from "./portal.ts";
 export type SafetyWords = {
   link: string;
   linkBody: string;
+  /** The owner's money policy (`/manage/money/policy`). */
+  policy: string;
+  policyBody: string;
   title: string;
   lead: string;
   safe: string;
@@ -40,6 +43,8 @@ export type SafetyWords = {
 const en: SafetyWords = {
   link: "Spending safety",
   linkBody: "Can anything cost money today? Every way Heidi could run up a bill, its switch, and what is left before people can pay.",
+  policy: "What AI may cost",
+  policyBody: "Who pays for the models, how much of every payment you keep, and the most you are ready to lose.",
   title: "Spending safety",
   lead: "Every way this deployment could cost money, read from its settings right now. Only names are shown, never values.",
   safe: "Nothing can bill the owner today.",
@@ -100,6 +105,8 @@ const en: SafetyWords = {
 const de: SafetyWords = {
   link: "Kostenschutz",
   linkBody: "Kann heute etwas Geld kosten? Jeder Weg, auf dem Heidi eine Rechnung auslösen könnte, sein Schalter, und was bis zum Bezahlen noch fehlt.",
+  policy: "Was KI kosten darf",
+  policyBody: "Wer die Modelle bezahlt, wie viel du von jeder Zahlung behältst und wie viel du höchstens verlieren willst.",
   title: "Kostenschutz",
   lead: "Jeder Weg, auf dem diese Installation Geld kosten könnte, gelesen aus ihren Einstellungen in diesem Moment. Gezeigt werden nur Namen, nie Werte.",
   safe: "Heute kann nichts dem Inhaber etwas verrechnen.",
@@ -160,6 +167,8 @@ const de: SafetyWords = {
 const gsw: SafetyWords = {
   ...de,
   linkBody: "Chan hüt öppis Gäld choschte? Jede Wäg, wo Heidi e Rächnig chönnt uslöse, sin Schalter, und was bis zum Zahle no fehlt.",
+  policy: "Was KI choschte dörf",
+  policyBody: "Wer d Modäll zahlt, wie vil du vo jedere Zahlig bhaltsch und wie vil du höchschtens verlüüre wotsch.",
   safe: "Hüt cha nüt em Inhaber öppis verrächne.",
   open: "Hüt cha öppis Gäld choschte, innerhalb vo de Tageslimite unde.",
   last: "De letschti Schritt, wänn alles anderi parat isch",
@@ -168,6 +177,8 @@ const gsw: SafetyWords = {
 const fr: SafetyWords = {
   link: "Protection des coûts",
   linkBody: "Quelque chose peut-il coûter de l’argent aujourd’hui ? Chaque voie par laquelle Heidi pourrait générer une facture, son interrupteur, et ce qui manque avant que l’on puisse payer.",
+  policy: "Ce que l’IA peut coûter",
+  policyBody: "Qui paie les modèles, ce que tu gardes de chaque paiement et ce que tu acceptes de perdre au plus.",
   title: "Protection des coûts",
   lead: "Chaque voie par laquelle ce déploiement pourrait coûter de l’argent, lue dans ses réglages à l’instant. Seuls les noms sont affichés, jamais les valeurs.",
   safe: "Rien ne peut être facturé au propriétaire aujourd’hui.",
@@ -228,6 +239,8 @@ const fr: SafetyWords = {
 const it: SafetyWords = {
   link: "Protezione dai costi",
   linkBody: "Qualcosa può costare denaro oggi? Ogni via con cui Heidi potrebbe generare una fattura, il suo interruttore e cosa manca prima che si possa pagare.",
+  policy: "Quanto può costare l’IA",
+  policyBody: "Chi paga i modelli, quanto trattieni di ogni pagamento e quanto vuoi perdere al massimo.",
   title: "Protezione dai costi",
   lead: "Ogni via con cui questa installazione potrebbe costare denaro, letta dalle sue impostazioni in questo momento. Si mostrano solo i nomi, mai i valori.",
   safe: "Oggi nulla può essere addebitato al proprietario.",
@@ -288,6 +301,8 @@ const it: SafetyWords = {
 const rm: SafetyWords = {
   link: "Protecziun dals custs",
   linkBody: "Po insatge custar daners oz? Mintga via, sin la quala Heidi pudess chaschunar in quint, ses interruptur e quai che manca anc avant ch’ins po pajar.",
+  policy: "Quant che la IA dastga custar",
+  policyBody: "Tgi che paja ils models, quant che ti tegnas da mintga pajament e quant che ti vuls perder il maximum.",
   title: "Protecziun dals custs",
   lead: "Mintga via, sin la quala questa installaziun pudess custar daners, legida ord ses parameters en quest mument. Mussads vegnan mo nums, mai valurs.",
   safe: "Oz na po nagut vegnir mess a quint al possessur.",
@@ -348,6 +363,8 @@ const rm: SafetyWords = {
 const ru: SafetyWords = {
   link: "Защита от расходов",
   linkBody: "Может ли сегодня что-то стоить денег? Каждый путь, которым Heidi может создать счёт, его выключатель и что осталось до приёма оплаты.",
+  policy: "Сколько может стоить ИИ",
+  policyBody: "Кто платит за модели, сколько остаётся от каждого платежа и сколько можно потерять самое большее.",
   title: "Защита от расходов",
   lead: "Каждый путь, которым эта установка может стоить денег, прочитан из её настроек прямо сейчас. Показаны только имена, никогда значения.",
   safe: "Сегодня владельцу ничего не может быть выставлено.",

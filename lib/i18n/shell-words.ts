@@ -21,9 +21,14 @@ export type ShellWords = {
   loading: string;
   notFoundTitle: string;
   notFoundBody: string;
+  /** The 404 to somebody signed out: some pages exist only for their owner. */
+  notFoundYours: string;
+  signIn: string;
+  signedInAs: string;
 };
 
 export function shellWords(dict: Dictionary): ShellWords {
-  const { failedTitle, failedBody, retry, backHome, loading, notFoundTitle, notFoundBody } = dict.errors;
-  return { failedTitle, failedBody, retry, backHome, loading, notFoundTitle, notFoundBody };
+  const { failedTitle, failedBody, retry, backHome, loading, notFoundTitle, notFoundBody, notFoundYours } = dict.errors;
+  const { signIn, signedInAs } = dict.auth;
+  return { failedTitle, failedBody, retry, backHome, loading, notFoundTitle, notFoundBody, notFoundYours, signIn, signedInAs };
 }

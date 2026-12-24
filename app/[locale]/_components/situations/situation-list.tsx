@@ -6,6 +6,7 @@ import { href } from "@/lib/i18n/routes";
 import { PREVIEW_SIZE, previewOf, type ListedSituation } from "@/lib/domain/situations/next";
 import { RowLink, RowList } from "../shared/rows";
 import { SectionHeading } from "../shared/section-heading";
+import { PhoneFold } from "../shell/phone-fold";
 import type { SituationKit } from "./situation-kit";
 import { useSituations } from "./use-situations";
 
@@ -133,7 +134,7 @@ export function SituationList({
       )}
 
       {variant === "all" && sections.length > 1 && (
-        <nav aria-label={contentsLabel} className="-mb-6 sm:-mb-10">
+        <nav aria-label={contentsLabel} className="-mb-6 max-md:hidden sm:-mb-10">
           <p className="mb-0 flex flex-wrap gap-x-6 gap-y-1">
             {sections.map(({ domain, rest }) => (
               <a key={domain.id} href={`#${domain.id}`} className="group inline-flex min-h-11 items-center gap-2 text-base text-link hover:text-accent">
@@ -145,18 +146,19 @@ export function SituationList({
         </nav>
       )}
 
-      {variant === "all" &&
-        sections.map(({ domain, rest }) => {
-          return (
-            <section key={domain.id} id={domain.id} aria-labelledby={`${domain.id}-heading`} className="scroll-mt-anchor">
-              <SectionHeading id={`${domain.id}-heading`} title={domain.title} />
+      {/* On a phone the areas are rows, each opening its situations; from 48rem all of them are open. */}
+      {variant === "all" && (
+        <div className="flex flex-col max-md:divide-y max-md:divide-border-subtle max-md:border-y max-md:border-border-subtle md:gap-20">
+          {sections.map(({ domain, rest }) => (
+            <PhoneFold key={domain.id} id={domain.id} title={domain.title} meta={String(rest.length)} labelledBy={`${domain.id}-heading`} className="scroll-mt-anchor" heading={<SectionHeading id={`${domain.id}-heading`} title={domain.title} />}>
               {/* Said once per domain, where its lines are listed: nobody who
                   speaks the variety has read them yet. */}
               {!domain.reviewed && <p className="mb-0 mt-3 max-w-measure text-sm leading-relaxed text-fg-muted">{t.review.none}</p>}
-              <RowList className="mt-6">{rest.map(row)}</RowList>
-            </section>
-          );
-        })}
+              <RowList className="mt-3 md:mt-6">{rest.map(row)}</RowList>
+            </PhoneFold>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

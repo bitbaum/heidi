@@ -41,13 +41,18 @@ export function LanguageLink({
       href={keepPage ? (rest ? `/${language}/${rest}` : `/${language}`) : props.href}
       onClick={(event) => {
         onClick?.(event);
-        void fetch(LANGUAGE_ROUTE, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ locale: language }),
-          keepalive: true,
-        }).catch(() => {});
+        rememberLanguage(language);
       }}
     />
   );
+}
+
+/** Tells the account which language was chosen: the save every language link makes (the header's too, `onLocaleChoose`). */
+export function rememberLanguage(language: string): void {
+  void fetch(LANGUAGE_ROUTE, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ locale: language }),
+    keepalive: true,
+  }).catch(() => {});
 }

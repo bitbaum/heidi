@@ -1,6 +1,6 @@
 import type { Run } from "../../db/run.ts";
-import type { Cost } from "../../kits/metrics/types.ts";
-import { planEconomics, type PlanEconomics } from "../../kits/metrics/plan-economics.ts";
+import type { Cost } from "@bitbaum/adminkit/metrics";
+import { planEconomics, type PlanEconomics } from "@bitbaum/adminkit/metrics";
 import { costFacts, entries } from "./costs.ts";
 import { marginReport, type PersonLine } from "./margin.ts";
 

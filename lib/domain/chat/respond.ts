@@ -57,7 +57,7 @@ import { readPage, webSearch } from "@bitbaum/ai-kit/web";
 import { ASSISTANT_NAME, SITE_TIME_ZONE } from "../../config/site.ts";
 import { fill } from "../../i18n/fill.ts";
 import { readAction, type TaskAction } from "./actions.ts";
-import { activeRoleplay, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
+import { aboutTheirLines, activeRoleplay, asLinesToJudge, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
 import { DEFAULT_CORRECTION, isCorrectionStyle, type CorrectionStyle } from "../profile/preferences.ts";
 import { asksOtherTime, hasTime, isScheduling } from "./schedule.ts";
 import { agreedFacts, factsAnchor, factsCorrection, missingChoice, missingFacts } from "./facts.ts";
@@ -383,7 +383,13 @@ export type RespondResult =
    * twice (`translate-guard.ts`). Nothing was shown and nothing is stored; the
    * reader is told so and can try again.
    */
-  | { status: "untranslated" };
+  | { status: "untranslated" }
+  /**
+   * Our own models refused because their free allowance is used up for now, and
+   * nothing was shown. Not a failure of ours or the reader's: the screen says so
+   * and leads to what works without a model. Never for a brought key.
+   */
+  | { status: "crowded" };
 
 /** The taught variety's language subtag. */
 const TAUGHT = () => packInScope().tag.split("-")[0]!;
@@ -396,9 +402,10 @@ const TAUGHT = () => packInScope().tag.split("-")[0]!;
 export function roleplayAnswer(play: Roleplay, answer: Answer, correction: CorrectionStyle = "after"): Answer {
   const scene = play.phase === "start" || play.phase === "turn";
   const shaped = scene ? talkShape(answer, packInScope()) : { ...answer, dialect: "", glosses: [], suggestions: [] };
-  const { corrections, next: _next, ...rest } = shaped;
+  const { corrections: fixes, next: _next, ...rest } = shaped;
   void _next;
   // A scene without help keeps its fixes for the feedback; «off» keeps none at all.
+  const corrections = play.phase === "feedback" ? aboutTheirLines(fixes ?? [], play) : fixes;
   const keepFixes = !(scene && play.hintFree) && correction !== "off";
   const actions: TaskAction[] = play.phase === "feedback" ? [] : play.phase === "hint" ? ["end-roleplay"] : ["hint", "end-roleplay"];
   return { ...rest, ...(keepFixes && corrections?.length ? { corrections } : {}), task: "roleplay", ...(actions.length ? { actions } : {}) };
@@ -742,7 +749,9 @@ export async function respondInThread(args: {
   const agreed = everyday && (everyday.task === "draft" || everyday.task === "reply")
     ? agreedFacts({ source: everyday.source, instructions: everyday.instructions ?? [], previousDraft: everyday.previousDraft })
     : [];
-  const turnMessages = reviewing
+  const turnMessages = play?.phase === "feedback"
+    ? asLinesToJudge(args.messages, play)
+    : reviewing
     ? asTextToReview(args.messages, reviewing)
     : translating
     ? asTextToTranslate(args.messages, packInScope().name, automatic ? { source: automatic.source, ...(elsewhere ? { into: elsewhere } : {}) } : redo ? { source: redo.source, ...(elsewhere ? { into: elsewhere } : {}) } : knownPhrase ? { source: knownPhrase } : undefined)
@@ -789,7 +798,7 @@ export async function respondInThread(args: {
         : conversing
           ? [conversePrompt(packInScope(), level, correctionStyle), known, localLine, extra].filter(Boolean).join("\n\n")
           : [systemPrompt(packInScope(), explainIn, onOffer, level), ...(!wantsVisuals(args.messages) ? [] : [RICH_ANSWERS_INSTRUCTION, 'Put any chat_ui blocks ONLY inside the free-text "text" string of the existing answer JSON, escaped as JSON string content. Keep all dialect, gloss, translation and move fields unchanged. Never put visual blocks outside the JSON envelope.']), pasted, hasTranslatedTexts(args.messages) ? TEXTS_IN_HISTORY : "", known, aboutLearner, args.suggestReplies === false ? "" : repliesPrompt(), localLine, extra].filter(Boolean).join("\n\n"),
-      ...(play ? { maxTokens: play.phase === "feedback" ? 900 : CONVERSE_MAX_TOKENS } : reviewing || everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
+      ...(play ? { maxTokens: play.phase === "feedback" ? 1400 : CONVERSE_MAX_TOKENS } : reviewing || everyday ? { maxTokens: 1800 } : translating ? { maxTokens: TRANSLATE_MAX_TOKENS } : conversing ? { maxTokens: CONVERSE_MAX_TOKENS } : {}),
       model: chain[0]?.model ?? "unknown",
       complete: async ({ system, prompt, maxTokens, temperature }) => {
         const call = {
@@ -892,6 +901,8 @@ export async function respondInThread(args: {
   // is decided once it is whole (`talkShape`), and it is three sentences long.
   // A scene, a review and a draft in a named language are judged whole before anything is shown.
   const live = guarded || conversing || play || reviewing || out ? undefined : args.onText;
+  /** Some link of ours said "busy" and none answered: the free allowance is taken (`crowded`). */
+  const crowdedOut = () => !own && !shown && !args.signal?.aborted && linkKinds.includes("busy");
   let turn;
   try {
     turn = await ask("", live);
@@ -912,6 +923,7 @@ export async function respondInThread(args: {
     const wait = shown ? null : (briefWait(chain, linkCooldown.cooling()) ?? retryWait(chain, linkCooldown.cooling(), linkKinds, BUSY_RETRY_MS));
     if (wait === null || args.signal?.aborted) {
       if (!args.signal?.aborted) recordOutcome(false);
+      if (crowdedOut()) return { status: "crowded" };
       throw error;
     }
     await new Promise((resolve) => setTimeout(resolve, wait + 250));
@@ -922,6 +934,7 @@ export async function respondInThread(args: {
     } catch (again) {
       if (again instanceof NoVisionLinkError) return { status: "blind" };
       if (!args.signal?.aborted) recordOutcome(false);
+      if (crowdedOut()) return { status: "crowded" };
       throw again;
     }
   }

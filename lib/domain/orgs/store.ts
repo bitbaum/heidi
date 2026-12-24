@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, asc, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { SPEND_WINDOW_MS } from "../../config/spend.ts";
 import { checks, organisations, orgMembers, spendLedger, studyGroups } from "../../db/schema.ts";
@@ -54,6 +54,30 @@ export type Org = {
   joinToken: string;
   createdAt: string;
 };
+
+/** One course's check in an organisation: who sat which form, and the averages. */
+export type CourseChecks = { done: Map<string, { before: boolean; after: boolean }>; figures: OrgCheck };
+
+/**
+ * Each course is counted on its own: a score in High German says nothing about
+ * French, so the two never share an average, and the smallest group an average
+ * is shown for (`orgCheck`) holds in each course separately.
+ */
+export function checksPerCourse<R extends Parameters<typeof orgCheck>[0][number] & { course: string }>(courses: readonly string[], rows: readonly R[]): Map<string, CourseChecks> {
+  return new Map(
+    courses.map((course) => {
+      const own = rows.filter((row) => row.course === course);
+      const done: CourseChecks["done"] = new Map();
+      for (const row of own) {
+        const d = done.get(row.actorId) ?? { before: false, after: false };
+        if (row.form === "before") d.before = true;
+        if (row.form === "after") d.after = true;
+        done.set(row.actorId, d);
+      }
+      return [course, { done, figures: orgCheck(own) }];
+    }),
+  );
+}
 
 /** The largest cap an admin can set, in francs per thirty days: a typo must not read as a blank cheque. */
 export const MAX_ORG_CAP_CHF = 5_000;
@@ -319,22 +343,15 @@ export function orgsOn(database: typeof db) {
         .orderBy(asc(studyGroups.createdAt));
     },
 
-    /** Who has done which check form (first sitting), for the members now in it; and the averages. */
-    async checks(org: Org): Promise<{ done: Map<string, { before: boolean; after: boolean }>; figures: OrgCheck }> {
+    /** The sector's check in each of the organisation's courses (`checksPerCourse`), for the members now in it. */
+    async checks(org: Org): Promise<Map<string, CourseChecks>> {
       const rows = await database
-        .select({ actorId: checks.actorId, form: checks.form, score: checks.score, total: checks.total, takenAt: checks.takenAt })
+        .select({ actorId: checks.actorId, course: checks.course, form: checks.form, score: checks.score, total: checks.total, takenAt: checks.takenAt })
         .from(checks)
         .innerJoin(orgMembers, and(eq(orgMembers.actorId, checks.actorId), eq(orgMembers.orgId, org.id), isNull(orgMembers.leftAt)))
-        .where(and(eq(checks.domain, org.sector), eq(checks.course, org.course)))
+        .where(and(eq(checks.domain, org.sector), inArray(checks.course, org.courses)))
         .orderBy(asc(checks.takenAt));
-      const done = new Map<string, { before: boolean; after: boolean }>();
-      for (const r of rows) {
-        const d = done.get(r.actorId) ?? { before: false, after: false };
-        if (r.form === "before") d.before = true;
-        if (r.form === "after") d.after = true;
-        done.set(r.actorId, d);
-      }
-      return { done, figures: orgCheck(rows) };
+      return checksPerCourse(org.courses, rows);
     },
   };
 }

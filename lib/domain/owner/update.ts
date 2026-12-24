@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { complete as kitComplete } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
-import type { Ask } from "../../kits/metrics/explain.ts";
-import { costBound, draftUpdate, updateFacts, updateMessages, type Audience, type Draft, type UpdateFacts, type UpdateInput } from "../../kits/metrics/update.ts";
+import type { Ask } from "@bitbaum/adminkit/metrics";
+import { costBound, draftUpdate, updateFacts, updateMessages, type Audience, type Draft, type UpdateFacts, type UpdateInput } from "@bitbaum/adminkit/metrics";
 import { llmHealth, modelChain } from "../model/chain.ts";
 
 /**
- * Heidi's monthly update (`/manage/money/update`, `lib/kits/metrics/update.ts`).
+ * Heidi's monthly update (`/manage/money/update`, `@bitbaum/adminkit/metrics, update.ts`).
  *
  * COST: a model is asked only when the owner presses "draft", never on a
  * timer, and only on the FREE chain (`modelChain(null, env, "free")`), like
