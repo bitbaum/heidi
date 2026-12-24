@@ -123,7 +123,7 @@ const EN: Paper = {
       body: [
         "The course registry gives each course a permanent name and a language pack: its words, its grammar, its spelling and what speech technology can do for it. The exercises are built from situations written for that course, and the builder refuses a situation written for another language.",
         "That is what makes the product reviewable by the people qualified to review it. A native speaker can read the whole of what Heidi asserts about Zurich German in an afternoon and mark what is wrong, without reading a line of code. A linguist can check a rule against an atlas. Neither has to take our word for anything.",
-        `${COURSE_COUNT} courses run on this engine, from Zurich German to Romansh, and ${OPEN_COURSES} of them can be learnt here today. The others are written and stay closed until people who speak them have checked their lines. Progress is kept per course, on the device and on the server, and the choice between courses exists behind a setting that is off on this site. A Ukrainian test pack exercises the same question builder from a language outside Switzerland.`,
+        `${COURSE_COUNT} courses run on this engine, from Zurich German to Romansh, and ${OPEN_COURSES} of them can be learnt here today. The others are written and open next. Progress is kept per course, on the device and on the server, and a learner chooses between the open courses. A Ukrainian test pack exercises the same question builder from a language outside Switzerland.`,
       ],
       check: [{ label: "The twenty-one grammar topics", segment: "grammar" }],
     },
@@ -227,7 +227,7 @@ const DE: Paper = {
       body: [
         "Die Kursregistrierung verbindet eine feste Kurskennung mit einem Sprachpaket. Das Paket enthält Wortschatz, Grammatik, Schreibweisen und Angaben zur Sprachtechnik. Aus den passenden Situationspaketen erzeugt Heidi die Übungen. Beim Aufbau der Aufgabenbank prüft Heidi die Zuordnung von Kurs und Mundart.",
         "Genau das macht das Produkt für die Leute prüfbar, die es prüfen können. Eine Muttersprachlerin liest an einem Nachmittag alles, was Heidi über Zürichdeutsch behauptet, und streicht an, was nicht stimmt — ohne eine Zeile Code zu lesen. Eine Linguistin hält eine Regel gegen einen Atlas. Keine von beiden muss uns etwas glauben.",
-        `Auf dieser Maschine laufen ${COURSE_COUNT} Kurse, von Zürichdeutsch bis Rätoromanisch; ${OPEN_COURSES} davon kann man hier heute lernen. Die anderen sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, ihre Sätze geprüft haben. Der Fortschritt wird pro Kurs gespeichert, auf dem Gerät und auf dem Server, und die Wahl zwischen Kursen gibt es hinter einer Einstellung, die auf dieser Seite aus ist. Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator mit einer Sprache von ausserhalb der Schweiz.`,
+        `Auf dieser Maschine laufen ${COURSE_COUNT} Kurse, von Zürichdeutsch bis Rätoromanisch; ${OPEN_COURSES} davon kann man hier heute lernen. Die anderen sind geschrieben und gehen als Nächstes auf. Der Fortschritt wird pro Kurs gespeichert, auf dem Gerät und auf dem Server, und Lernende wählen zwischen den offenen Kursen. Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator mit einer Sprache von ausserhalb der Schweiz.`,
       ],
       check: [{ label: "Die einundzwanzig Grammatikthemen", segment: "grammar" }],
     },

@@ -39,7 +39,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg è avert; quatter ulteriurs curs en las linguas da la Svizra èn scrits e vegnan averts uschespert che persunas che las discurran als han controllà.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda èn averts; il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
   },
 
   language: {
@@ -1296,7 +1296,7 @@ export const rm: Dictionary = {
       },
     ],
     closing:
-      "Concretamain: l'emprim las linguas da quest pajais. Curs da tudestg standard svizzer, franzos da la Svizra romanda, talian svizzer e rumantsch èn scrits cun la medema maschina; els vegnan averts uschespert che persunas che als discurran han controllà las frasas. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
+      "Concretamain: l'emprim las linguas da quest pajais. Ils curs da tudestg standard svizzer e da franzos da la Svizra romanda èn averts, scrits cun la medema maschina; il talian svizzer ed il rumantsch èn scrits e vegnan averts sco proxims. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
   },
 
   meaning: {
@@ -5356,13 +5356,13 @@ export const rm: Dictionary = {
   languages: {
     title: "Las linguas da la Svizra e dal Liechtenstein",
     tagline: "Heidi. La lingua, en la quala ti vivas.",
-    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti ina da quellas: il tudestg da Turitg. Il tudestg standard, il franzos, il talian ed il rumantsch èn scrits e restan serrads fin che persunas che als discurran han controllà las frasas; ils auters dialects èn planisads. Qua na stattan naginas datas.",
-    homeLead: "Oz emprendas ti qua il tudestg da Turitg. Curs en quatter ulteriuras linguas dal pajais èn scrits e vegnan controllads.",
+    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti trais da quellas: il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims; ils auters dialects èn planisads. Qua na stattan naginas datas.",
+    homeLead: "Oz emprendas ti qua il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
     homeCta: "Guarda tut las linguas",
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {
       available: "Disponibel ussa",
-      written: "Scrit — vegn controllà",
+      written: "Scrit — vegn avert sco proxim",
       planned: "Planisà",
     },
     items: {

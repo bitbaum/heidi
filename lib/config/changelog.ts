@@ -50,6 +50,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Neuer Kurs: Französisch der Romandie, ebenfalls von null: 21 Situationen aus Alltag, Umzug, Schule und Arbeit, fünf Lernwege, zu jeder Lektion ein Rollenspiel.",
         "Der Kurs lässt sich im Kopf der Seite und in den Einstellungen wechseln. Jeder Kurs behält seinen eigenen Fortschritt.",
         "Auf der Seite «Sprachen» starten «Hochdeutsch» und «Français» jetzt direkt ihren Kurs.",
+        "Grammatik in beiden neuen Kursen: je zehn Themen von «sein und haben» bis zur Vergangenheit, jedes mit Regel, Beispielen und zwölf Übungssätzen zum Auswählen, Bauen und Schreiben.",
       ],
     },
     {
@@ -1512,6 +1513,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "New course: Swiss French, also from zero: 21 situations from everyday life, relocation, school and work, five learning paths, and a role play for every lesson.",
         "The course can be switched in the header and in the settings. Each course keeps its own progress.",
         "On the «Languages» page, «Hochdeutsch» and «Français» now start their course directly.",
+        "Grammar in both new courses: ten topics each, from «to be and to have» to the past, every one with its rule, examples and twelve practice sentences to choose, build and write.",
       ],
     },
     {

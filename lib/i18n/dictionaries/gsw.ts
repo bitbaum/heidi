@@ -46,7 +46,7 @@ export const gsw: Dictionary = {
   meta: {
     title: "Heidi — Schwiizerdütsch verstaa",
     description:
-      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. Züridütsch isch offe; vier wiiteri Kürs i de Sprache vo de Schwiiz sind gschribe und gönd uf, sobald Lüüt, wo si redet, si prüeft händ.",
+      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. Züridütsch, Schwiizer Hochdütsch und Wältsch sind offe; Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
   },
 
   language: {
@@ -1304,7 +1304,7 @@ export const gsw: Dictionary = {
       },
     ],
     closing:
-      "Konkret heisst das: zerscht d Sprache vo däm Land. Kürs in Schwiizer Hochdütsch, Wältsch, Tessiner Italiänisch und Rätoromanisch sind uf de gliiche Maschine gschribe; si gönd uf, sobald Lüüt, wo si redet, d Sätz prüeft händ. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
+      "Konkret heisst das: zerscht d Sprache vo däm Land. D Kürs in Schwiizer Hochdütsch und Wältsch sind offe, gschribe uf de gliiche Maschine; Tessiner Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
   },
 
   meaning: {
@@ -5360,13 +5360,13 @@ export const gsw: Dictionary = {
   languages: {
     title: "D Sprache vo de Schwiiz und vo Liechtenstein",
     tagline: "Heidi. D Sprach, i dere du läbsch.",
-    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s eini devo: Züridütsch. Hochdütsch, Französisch, Italiänisch und Rätoromanisch sind gschribe und bliibed zue, bis Lüüt, wo si redet, d Sätz prüeft händ; di andere Mundarte sind planet. Datum staht da keis.",
-    homeLead: "Hüt lernsch du da Züridütsch. Kürs i vier wiitere Sprache vom Land sind gschribe und werdet prüeft.",
+    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s drü devo: Züridütsch, Schwiizer Hochdütsch und Wältsch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf; di andere Mundarte sind planet. Datum staht da keis.",
+    homeLead: "Hüt lernsch du da Züridütsch, Schwiizer Hochdütsch und Wältsch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
     homeCta: "Lueg alli Sprache aa",
     builtBy: "Bout z Züri, vo öpperem, wo sälber da ane zoge isch.",
     status: {
       available: "Jetzt verfüegbar",
-      written: "Gschribe — wird prüeft",
+      written: "Gschribe — gaht als Nächschts uf",
       planned: "Planet",
     },
     items: {

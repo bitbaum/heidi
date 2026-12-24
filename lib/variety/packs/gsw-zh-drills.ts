@@ -1,4 +1,5 @@
 import type { GrammarDrill, GrammarTopic } from "../pack.ts";
+import { build, choose, withDrills as attach, write } from "../drill-kit.ts";
 
 /**
  * The drill sets of the Zurich German grammar topics (`GrammarDrill`).
@@ -32,17 +33,6 @@ import type { GrammarDrill, GrammarTopic } from "../pack.ts";
  * IDS ARE PERMANENT. A drill's id is part of its question's id, which keys a
  * learner's history; reword a sentence freely, never rename it.
  */
-const choose = (id: string, target: string, bridge: string, gap: string, decoys: readonly [string, string, string]): GrammarDrill => ({
-  id,
-  target,
-  bridge,
-  ask: "choose",
-  gap,
-  decoys,
-});
-const build = (id: string, target: string, bridge: string, ...decoys: string[]): GrammarDrill => ({ id, target, bridge, ask: "build", decoys });
-const write = (id: string, target: string, bridge: string): GrammarDrill => ({ id, target, bridge, ask: "write" });
-
 export const GSW_ZH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = {
   /**
    * MODALS. Every person (ich, du, er/si/es, mir, ihr, si, Sie) of chönne,
@@ -276,7 +266,7 @@ export const GSW_ZH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = 
   ],
 };
 
-/** Each topic with its drill set attached; a topic without one is returned as it is. */
+/** The Zurich topics with their drill sets (`drill-kit.ts`). */
 export function withDrills(topics: readonly GrammarTopic[], drills: Readonly<Record<string, readonly GrammarDrill[]>> = GSW_ZH_DRILLS): GrammarTopic[] {
-  return topics.map((topic) => (drills[topic.id] ? { ...topic, drills: drills[topic.id] } : topic));
+  return attach(topics, drills);
 }

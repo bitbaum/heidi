@@ -10,6 +10,7 @@ import type { Course } from "../course/registry.ts";
 import { currentCourse } from "../course/current.ts";
 import { courseWords, overlay, withCourse } from "./course-words.ts";
 import { COURSE_TEXT } from "./dictionaries/course-text.ts";
+import { topicWords } from "./dictionaries/course-topics.ts";
 
 /**
  * Every dictionary is loaded statically. There are five of a few kilobytes
@@ -34,6 +35,9 @@ export function getDictionary(locale: Locale, course: Pick<Course, "id" | "names
   let dict = FILLED.get(at);
   if (!dict) {
     dict = withCourse(overlay(DICTIONARIES[key], COURSE_TEXT[course.id]?.[key]), courseWords(course, key));
+    // A course with grammar topics of its own (`course-topics.ts`) reads THEM where every page looks.
+    const topics = topicWords(course.id, key);
+    if (topics) dict = { ...dict, grammar: { ...dict.grammar, topics: topics as unknown as Dictionary["grammar"]["topics"] } };
     FILLED.set(at, dict);
   }
   return dict;

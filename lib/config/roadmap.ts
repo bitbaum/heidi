@@ -69,13 +69,13 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "swiss-standard",
-            title: "Schweizer Hochdeutsch: geschrieben, wird geprüft",
-            line: "Der Kurs ist geschrieben, mit Lernwegen fürs Ankommen, die Arbeit, die Familie, die Gesundheit, Ämter, das Schreiben und den fide-Test. Er geht auf, sobald Menschen, die Schweizer Hochdeutsch sprechen, seine Sätze geprüft haben."
+            title: "Schweizer Hochdeutsch und Westschweizer Französisch: offen, werden ausgebaut",
+            line: "Beide Kurse sind offen, mit Lernwegen fürs Ankommen, die Arbeit, die Familie, die Gesundheit und Ämter. Als Nächstes kommen mehr Grammatik, Hörübungen und Sprechen dazu."
           },
           {
             id: "french",
-            title: "Französisch, Italienisch und Rätoromanisch: geschrieben, werden geprüft",
-            line: "Die Kurse in Westschweizer Französisch, Schweizer Italienisch und Rätoromanisch sind geschrieben und bleiben zu, bis Menschen, die sie sprechen, die Sätze geprüft haben."
+            title: "Italienisch und Rätoromanisch: geschrieben, gehen als Nächstes auf",
+            line: "Die Kurse in Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf."
           }
         ]
       },
@@ -149,13 +149,13 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "swiss-standard",
-            title: "Swiss Standard German: written, being checked",
-            line: "The course is written, with paths for arriving, work, family, health, offices, writing and the fide test. It opens once people who speak Swiss Standard German have checked its lines."
+            title: "Swiss Standard German and Swiss French: open, being built out",
+            line: "Both courses are open, with paths for arriving, work, family, health and offices. More grammar, listening and speaking practice come next."
           },
           {
             id: "french",
-            title: "French, Italian and Romansh: written, being checked",
-            line: "The Swiss French, Swiss Italian and Romansh courses are written and stay closed until people who speak them have checked the lines."
+            title: "Italian and Romansh: written, open next",
+            line: "The Swiss Italian and Romansh courses are written and open next."
           }
         ]
       },
