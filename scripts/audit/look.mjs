@@ -6,7 +6,8 @@ const b = await chromium.launch();
 const fake = (lang) => {
   const said = (window.__said = []);
   const voice = { lang, name: `Test ${lang}`, localService: true, default: true, voiceURI: "test" };
-  const synth = { getVoices: () => [voice], speaking: false, pending: false, paused: false, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, speak(u) { said.push(u.text); setTimeout(() => { u.onstart?.({}); setTimeout(() => u.onend?.({}), 50); }, 10); } };
+  const synth = { getVoices: () => [voice], speaking: false, pending: false, paused: false, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, speak(u) { said.push(`${u.voice?.lang}: ${u.text}`); setTimeout(() => { u.onstart?.({}); setTimeout(() => u.onend?.({}), 50); }, 10); } };
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
 };
 const stamp = Date.now();
