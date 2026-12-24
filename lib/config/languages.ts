@@ -29,15 +29,15 @@ export type SwissLanguage = {
   status: LanguageStatus;
   /** Where a learner starts, below the locale — only when `available`. */
   start?: string;
-  /** The course that teaches it — only when `written`: a `building` course of the registry. */
+  /** The course that teaches it: a `building` course of the registry when `written`, an offered one when `available` (the row then starts THAT course). */
   course?: string;
 };
 
 export const SWISS_LANGUAGES = [
   { id: "gsw-zh", tag: "gsw", endonym: "Züridütsch", status: "available", start: "situations" },
   { id: "gsw", tag: "gsw", endonym: "Schwiizerdütsch", status: "planned" },
-  { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "written", course: "de-ch" },
-  { id: "fr", tag: "fr-CH", endonym: "Français", status: "written", course: "fr-ch" },
+  { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "available", start: "situations", course: "de-ch" },
+  { id: "fr", tag: "fr-CH", endonym: "Français", status: "available", start: "situations", course: "fr-ch" },
   { id: "it", tag: "it-CH", endonym: "Italiano", status: "written", course: "it-ch" },
   { id: "rm", tag: "rm", endonym: "Rumantsch", status: "written", course: "rm" },
 ] as const satisfies readonly SwissLanguage[];
@@ -55,7 +55,7 @@ export function isPlannedLanguage(value: unknown): value is PlannedLanguageId {
  * The national languages Heidi does not teach yet that have a region of their
  * own on the language map, each with a page at `/languages/<id>`.
  */
-export const MAPPED_LANGUAGES = ["fr", "it", "rm"] as const satisfies readonly PlannedLanguageId[];
+export const MAPPED_LANGUAGES = ["fr", "it", "rm"] as const satisfies readonly (typeof SWISS_LANGUAGES)[number]["id"][];
 export type MappedLanguageId = (typeof MAPPED_LANGUAGES)[number];
 
 export function isMappedLanguageId(value: unknown): value is MappedLanguageId {

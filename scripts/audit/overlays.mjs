@@ -32,6 +32,7 @@
  * needs a running server and a browser. CI runs it after the build.
  */
 import { chromium } from "playwright";
+import { answeredCourse } from "./visitor.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const PAGES = (process.env.PAGES ?? "/de,/de/chat,/de/practice,/de/vocabulary,/de/situations,/de/portal").split(",");
@@ -133,6 +134,7 @@ for (const theme of THEMES) {
       viewport: { width, height: 900 },
       colorScheme: theme,
     });
+    await answeredCourse(context);
     const page = await context.newPage();
     // What the page is still asking for. A page that never goes quiet timed
     // out here with no word on WHY (twice, 2026-12-24): now the timeout names

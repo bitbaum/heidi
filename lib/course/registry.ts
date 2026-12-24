@@ -83,11 +83,11 @@ export const COURSES: readonly Course[] = [
     },
   },
   {
-    // A09: Swiss Standard German from zero. Building, not offered (`status`); see `lib/variety/packs/de-ch.ts`.
+    // A09: Swiss Standard German from zero. Offered since 2026-12-24 (owner's decision: ship what is
+    // written, review it while people learn); see `lib/variety/packs/de-ch.ts`.
     id: "de-ch",
     pack: "de-CH",
     entry: "zero",
-    status: "building",
     names: {
       en: { name: "Swiss Standard German", in: "in Swiss Standard German", short: "Standard German" },
       de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch", short: "Hochdeutsch" },
@@ -145,11 +145,10 @@ export const COURSES: readonly Course[] = [
     },
   },
   {
-    // Swiss French from zero. Building, not offered (`status`); see `lib/variety/packs/fr-ch.ts`.
+    // Swiss French from zero. Offered since 2026-12-24, with Swiss Standard German; see `lib/variety/packs/fr-ch.ts`.
     id: "fr-ch",
     pack: "fr-CH",
     entry: "zero",
-    status: "building",
     names: {
       en: { name: "Swiss French", in: "in Swiss French" },
       de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch", short: "Französisch" },

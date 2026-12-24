@@ -81,7 +81,7 @@
   "bitbaum": {
     "brand": {
       "file": "lib/config/brand.ts",
-      "baseline": 3590
+      "baseline": 3589
     }
   }
 }

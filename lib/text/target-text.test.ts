@@ -65,9 +65,10 @@ describe("direction", () => {
     // The components that print target text: every `lang={DISPLAY.tag}` also says `dir={DISPLAY.dir}`.
     for (const file of ["app/[locale]/home-view.tsx", "app/[locale]/dialect/[area]/page.tsx"]) {
       const code = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
-      const spans = code.match(/lang=\{DISPLAY\.tag\}[^>]*/g) ?? [];
+      // The home page reads the request's course (`course.display`), the dialect page the build's (`DISPLAY`).
+      const spans = code.match(/lang=\{(?:course\.display|DISPLAY)\.tag\}[^>]*/g) ?? [];
       assert.ok(spans.length > 0, file);
-      for (const span of spans) assert.match(span, /dir=\{DISPLAY\.dir\}/, `${file}: ${span}`);
+      for (const span of spans) assert.match(span, /dir=\{(?:course\.display|DISPLAY)\.dir\}/, `${file}: ${span}`);
     }
   });
 });

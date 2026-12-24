@@ -19,7 +19,8 @@ test("a course menu exists only with the switch on and more than one course to o
   assert.deepEqual(courseOptions("en", true, [ACTIVE_COURSE]), []);
   const options = courseOptions("fr", true, COURSES);
   assert.deepEqual(options.map((o) => o.id), COURSES.map((c) => c.id));
-  assert.equal(options.find((o) => o.id === "de-ch")?.preview, true, "a building course is marked a preview");
+  assert.equal(options.find((o) => o.id === "it-ch")?.preview, true, "a building course is marked a preview");
+  assert.equal(options.find((o) => o.id === "de-ch")?.preview, undefined, "an offered course is not");
   assert.equal(options.find((o) => o.id === ACTIVE_COURSE.id)?.preview, undefined);
   for (const o of options) assert.equal(o.name.charAt(0), o.name.charAt(0).toLocaleUpperCase("fr"), "capitalised for a menu");
   assert.equal(courseName(COURSES.find((c) => c.id === "gsw-zh")!, "xx"), "Zurich German", "a locale without names reads English");
@@ -48,5 +49,14 @@ test("switching keeps the choice, tells the server, and reloads; onboarding asks
     assert.equal(reloaded, 1);
   } finally {
     delete (globalThis as { document?: unknown }).document;
+  }
+});
+
+test("the browser audits answer the course question under the key the page reads", async () => {
+  const { readFileSync } = await import("node:fs");
+  const visitor = readFileSync(new URL("../../scripts/audit/visitor.mjs", import.meta.url), "utf8");
+  assert.ok(visitor.includes(`"${CHOICE_KEY}"`), "scripts/audit/visitor.mjs names another key than CHOICE_KEY");
+  for (const audit of ["overlays", "responsive", "browsers"]) {
+    assert.match(readFileSync(new URL(`../../scripts/audit/${audit}.mjs`, import.meta.url), "utf8"), /answeredCourse\(context\)/, audit);
   }
 });

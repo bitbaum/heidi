@@ -34,15 +34,15 @@ const LEVELS: readonly DeclaredLevel[] = ["A1", "A2", "B1"];
 const guided = SWISS_STANDARD_CONTENT.guided!;
 
 describe("the course", () => {
-  test("is registered, building, never the default and never offered", () => {
+  test("is registered and offered (since 2026-12-24), and never the default", () => {
     assert.ok(COURSE);
-    assert.equal(COURSE.status, "building");
-    assert.equal(offered(COURSE), false);
+    assert.equal(COURSE.status, undefined);
+    assert.equal(offered(COURSE), true);
     assert.notEqual(DEFAULT_COURSE, COURSE);
     assert.equal(COURSES[0], DEFAULT_COURSE);
     assert.equal(courseFromEnv("de-ch"), COURSE, "a de-ch deployment can be built");
     assert.equal(packOf(COURSE), SWISS_STANDARD_GERMAN);
-    assert.equal(statusOf(catalogueCourse("de-ch")!), "building");
+    assert.equal(statusOf(catalogueCourse("de-ch")!), "live");
     assert.equal(parseScopedId("de-ch/verify:tram:0").course, "de-ch");
     for (const locale of ["en", "de", "gsw", "fr", "it", "rm", "ru"]) assert.ok(COURSE.names[locale]?.name, `no name in ${locale}`);
   });
@@ -249,11 +249,11 @@ describe("its guided paths", () => {
   });
 });
 
-test("the scorecard says building, not served, and counts the written lines as the course's", () => {
+test("the scorecard says served, and counts the written lines as the course's", () => {
   const row = scorecard().find((r) => r.subject.id === "de-ch")!;
-  assert.equal(row.gates.find((g) => g.id === "A-served")?.passed, false);
+  assert.equal(row.gates.find((g) => g.id === "A-served")?.passed, true);
   assert.equal(row.gates.find((g) => g.id === "L10-path")?.passed, false, "no level bands with exit forms yet");
   assert.equal(row.parts.find((p) => p.id === "lines")?.have, LINES.length);
   assert.equal(row.parts.find((p) => p.id === "scenes")?.have, SCENES.length);
-  assert.ok(row.groundwork.some((g) => g.includes("not offered")));
+  assert.ok(!row.groundwork.some((g) => g.includes("not offered")));
 });

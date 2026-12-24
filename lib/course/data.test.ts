@@ -95,15 +95,16 @@ test("another course builds its own bank and runs, with none of the default cour
   assert.equal(courseData("de-ch").bank, other.bank, "built once, then kept");
 });
 
-test("an API request's course comes from its cookie, and only with the switch on", async () => {
+test("an API request's course comes from its cookie, and not with the switch off", async () => {
   const { routeCourse } = await import("./route.ts");
   const { courseAccess } = await import("./choice.ts");
   const asking = (cookie?: string) => ({ headers: new Headers(cookie ? { cookie } : {}) });
   const on = { HEIDI_MULTI_COURSE: "1" };
-  assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, {})), ACTIVE_COURSE);
+  assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, { HEIDI_MULTI_COURSE: "0" })), ACTIVE_COURSE);
+  assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, {})).id, "de-ch", "on by default, and the course is offered");
   assert.equal(routeCourse(asking(), courseAccess(false, on)), ACTIVE_COURSE);
-  assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, on)), ACTIVE_COURSE, "a building course needs the preview list");
-  assert.equal(routeCourse(asking("a=1; heidi-course=de-ch"), courseAccess(false, { ...on, HEIDI_COURSES_PREVIEW: "de-ch" })).id, "de-ch");
+  assert.equal(routeCourse(asking("heidi-course=it-ch"), courseAccess(false, on)), ACTIVE_COURSE, "a building course needs the preview list");
+  assert.equal(routeCourse(asking("a=1; heidi-course=it-ch"), courseAccess(false, { ...on, HEIDI_COURSES_PREVIEW: "it-ch" })).id, "it-ch");
 });
 
 test("another course's pool, map and mastery draw on its own questions and scenes", async () => {

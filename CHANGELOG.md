@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-24
+
+- **Swiss Standard German is offered** (`de-ch` no longer `building`, owner's decision: ship what is written and review while people learn). The course menu is on by default (`HEIDI_MULTI_COURSE`: on unless `0`/`false`/`off`). `/languages` lists Hochdeutsch as available and its row starts that course (`course/course-row-link.tsx`). **Swiss French is offered too** (`fr-ch`: 21 scenes, 1,105 questions, 5 paths, 21 role plays, counted 2026-12-24); `/languages/fr` starts the course instead of taking a wish. Italian and Romansh stay `building`; the tests that needed a closed course use Italian now.
+
 ## 2026-12-23
 
 - The path is drawn (`lessons/path-steps.tsx`): a mark per lesson on Today (also for a returning guest) from the lesson names alone (`lessons/home-path.tsx`; the whole path section there stalled the server under load, and `audit:overlays` now names the requests a page is stuck on), on the lesson and when it is passed. A passed lesson is an `Ending` in the session frame (next lesson, role play, a challenge, the answers explained) instead of a line on a page; a test not passed says «Not yet» with the way back (`lesson.notYet`), not the score as a verdict; the ending's height follows its frame (`100cqh`), so its words are never behind a two-row action bar.

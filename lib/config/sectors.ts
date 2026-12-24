@@ -231,8 +231,8 @@ export const SECTORS: readonly Sector[] = [
       en: "It is not her fault and not your teaching — she learned the other language. But nobody told her that, and the disappointment lands with you.",
     },
     offer: {
-      de: "Der Dialektteil, den kein Hochdeutsch-Lehrmittel abdeckt, als Ergänzung statt als Konkurrenz. Wir unterrichten kein Hochdeutsch und haben es nicht vor.",
-      en: "The dialect half no Standard German course covers, as a complement rather than a competitor. We do not teach Standard German and do not intend to.",
+      de: "Der Dialektteil, den kein Hochdeutsch-Lehrmittel abdeckt, als Ergänzung zu Ihrem Unterricht statt als Konkurrenz.",
+      en: "The dialect half no Standard German course covers, as a complement to your teaching rather than a competitor.",
     },
     unknown: {
       de: "Ob Sie so etwas lieber weiterverkaufen oder empfehlen. Das ändert das ganze Modell.",

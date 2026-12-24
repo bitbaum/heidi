@@ -1,3 +1,4 @@
+import { CourseRowLink } from "../_components/course/course-row-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
@@ -98,26 +99,23 @@ export default async function LanguagesPage({
         {SWISS_LANGUAGES.map((language) => {
           const item = t.items[language.id];
           const available = language.status === "available";
-          return (
-            <RowLink
-              key={language.id}
-              href={rowHref(language)}
-              lang={language.tag}
-              title={language.endonym}
-              body={
-                <>
-                  {item.name !== language.endonym && <span className="block text-sm text-fg-muted">{item.name}</span>}
-                  <span className="mt-1 block">{item.body}</span>
-                </>
-              }
-              meta={
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <LanguageStatusMark status={language.status} t={t.status} />
-                  <span>{available ? t.start : opens(language.id) ? t.more : t.notify}</span>
-                </span>
-              }
-            />
+          const body = (
+            <>
+              {item.name !== language.endonym && <span className="block text-sm text-fg-muted">{item.name}</span>}
+              <span className="mt-1 block">{item.body}</span>
+            </>
           );
+          const meta = (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <LanguageStatusMark status={language.status} t={t.status} />
+              <span>{available ? t.start : opens(language.id) ? t.more : t.notify}</span>
+            </span>
+          );
+          // An available language with a course of its own starts THAT course.
+          if (available && "course" in language) {
+            return <CourseRowLink key={language.id} course={language.course} href={rowHref(language)} lang={language.tag} title={language.endonym} body={body} meta={meta} />;
+          }
+          return <RowLink key={language.id} href={rowHref(language)} lang={language.tag} title={language.endonym} body={body} meta={meta} />;
         })}
       </RowList>
 
