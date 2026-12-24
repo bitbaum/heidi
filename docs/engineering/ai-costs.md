@@ -38,7 +38,7 @@ Known gaps: the meter prices tokens at list price (an unpriced model at the dear
 
 | Audience | What they get | Where it is set |
 |---|---|---|
-| guest (no account) | a teaser, **for the life of the `heidi_guest` cookie**: chat 2, speaking check 2, written-for-you text 1, server dictation 3, weekly review 1; nothing else | `HEIDI_GUEST_TURNS` (chat), `HEIDI_GUEST_SPEAKING`, `HEIDI_GUEST_READING`, `HEIDI_GUEST_DICTATION`, `HEIDI_GUEST_COACH`, … (0 switches a feature off for guests) |
+| guest (no account) | a teaser, **for the life of the `heidi_guest` cookie**: chat 2 and one role play to its end (at most 11 answers, `SCENE_TURNS`), speaking check 2, written-for-you text 1, server dictation 3, weekly review 1; nothing else | `HEIDI_GUEST_TURNS` (chat), `HEIDI_GUEST_SPEAKING`, `HEIDI_GUEST_READING`, `HEIDI_GUEST_DICTATION`, `HEIDI_GUEST_COACH`, … (0 switches a feature off for guests) |
 | free account | 100 questions a day (chat and speaking checks and written texts together), 10 dictation clips a day, a review every 30 days; on the free model route (our own example lines are answered once and kept for a day, `lib/domain/chat/starter-answers.ts`), which bills Heidi nothing | `HEIDI_CAP_FREE_DAILY`, `HEIDI_CAP_FREE_DICTATION_DAILY` (`lib/config/caps.ts`) |
 | Plus | 3× free a day, 1200 s server voice and 200 clips per 30-day block, and a franc cap of CHF 1.80 per 30 days (or 12 % of what they paid, if less) | `HEIDI_CAP_PASS_*`, `lib/config/spend.ts` |
 | Max | 3× Plus, franc cap CHF 2.95 | `HEIDI_CAP_MAX_*`, `lib/config/spend.ts` |
@@ -117,3 +117,24 @@ Divide micro amounts by 1,000,000 for francs. Do not show franc amounts to learn
 | Stammtisch writing help, tone gate, table | free chain (Groq) | per-day taps, franc meter | yes (`meteredOn`, `metered`) |
 | `/api/example` | the reader's own key only | — | not Heidi's cost |
 | `/api/cron/reading` | free chain, once a day | daily batch size | as `system` |
+
+## How many people the free models carry (estimate, 2026-12-24)
+
+The free side has two pools: three Groq models and OpenRouter's `:free` models. Nothing here was measured under load; it is arithmetic from the vendors' pages and the size of our own requests.
+
+| | Groq, per model | OpenRouter `:free`, all together |
+|---|---|---|
+| Requests a minute | 10 | 20 |
+| Requests a day | 100 | 50 (1000 once an account has bought 10 credits) |
+| Tokens a minute | 8,000 | not stated |
+| Tokens a day | 200,000 | not stated |
+
+Sources, opened 2026-12-24: [Groq rate limits](https://console.groq.com/docs/rate-limits) (per organisation; the page has a free and a paid tab and it was not clear which one the table showed), [OpenRouter limits](https://openrouter.ai/docs/api-reference/limits). **Unsure:** on 2026-09-13 our own Groq key reported 1,000 requests a day per model, ten times the page. Read the account's own limits page before relying on either.
+
+One role play is 8 requests (first line, six turns, feedback) and roughly 6,000 tokens: 300 to 700 tokens go in per request (measured from the request itself), the answers are estimated.
+
+- **A day, if the page is right:** 3 × 100 + 50 = 350 answers, about 40 role plays.
+- **A day, if the old reading still holds:** the tokens run out first, at about 100 role plays.
+- **At the same moment:** about ten people in a role play, at two lines a minute each. The three Groq models allow 30 requests a minute, and each request holds up to about 1,100 tokens of the minute's 8,000.
+
+The Groq key is shared with the other products on the server, so Heidi gets less than this. One free account may ask 100 questions a day, which is up to a third of the smaller figure. When the pool is empty people are told that the free answers are taken; practice, situations and checks do not use a model and go on.

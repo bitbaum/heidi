@@ -762,7 +762,7 @@ export const gsw: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Frög d Heidi wiiter: {daily} Antworte am Tag statt {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Ohni Konto antwortet de Chat eimal, mit Konto bis zu {daily} Mal am Tag.", few: "Ohni Konto antwortet de Chat {n} Mal, mit Konto bis zu {daily} Mal am Tag.", many: "Ohni Konto antwortet de Chat {n} Mal, mit Konto bis zu {daily} Mal am Tag.", other: "Ohni Konto antwortet de Chat {n} Mal, mit Konto bis zu {daily} Mal am Tag." },
+    guestLimit: { one: "Ohni Konto antwortet de Chat eimal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag.", few: "Ohni Konto antwortet de Chat {n} Mal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag.", many: "Ohni Konto antwortet de Chat {n} Mal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag.", other: "Ohni Konto antwortet de Chat {n} Mal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Dis Konto isch parat",
@@ -4599,14 +4599,6 @@ export const gsw: Dictionary = {
       "health": {
         title: "Gsundheit und Versicherig",
         lead: "De Aaruef i de Praxis, d Apiteegg und de Brief vo de Krankekasse: d Wörter, wo du bruuchsch, wänn s dir nöd guet gaht, und die uf de Rächnig.",
-      },
-      "housing": {
-        title: "Wohne",
-        lead: "D Bsichtigig mit zwänzg andere im Stägehuus, dänn de Brief, wänn d Heizig nüme gaht. Miete, Nebechöschte und de Abwart.",
-      },
-      "working-life": {
-        title: "Arbet",
-        lead: "S Vorstelligsgspröch, de erscht Tag, s Mail, wänn du chrank bisch. Gschribe uf Hochdütsch, gredt uf Hochdütsch oder im Dialäkt.",
       },
       "first-steps": {
         title: "Erschti Schritt uf Rätoromanisch",

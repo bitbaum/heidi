@@ -1,0 +1,1 @@
+ALTER TABLE "guest_usage" ADD COLUMN "scene_turns" integer DEFAULT 0 NOT NULL;

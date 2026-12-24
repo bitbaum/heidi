@@ -59,6 +59,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Nach einem Rollenspiel bekommst du deine Sätze verbessert zurück, ohne Grammatikregeln, die nicht stimmen.",
         "Vier Situationen aus dem Spital auf Hochdeutsch und Französisch, mit eigenem Lernweg und einem Test vorher und nachher.",
         "Schule für Eltern, auf Hochdeutsch und Französisch: das Abholen, der Elternabend, der Spielplatz und ein krankes Kind abmelden. Mit Test vorher und nachher.",
+        "Neu hier, auf Hochdeutsch und Französisch: die Wohnungsübergabe, die Krankenkasse, etwas ist kaputt und eine Hausarztpraxis finden. Mit Test vorher und nachher.",
+        "Bei der Arbeit, auf Hochdeutsch und Französisch: Kaffeepause, Bürotelefon, Teamsitzung und Jahresgespräch. Mit Test vorher und nachher.",
+        "Ohne Konto kannst du jetzt ein ganzes Rollenspiel spielen, bis zur Rückmeldung am Schluss.",
       ],
     },
     {
@@ -1530,6 +1533,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "After a role play you get your own lines back, corrected, without grammar rules that are not right.",
         "Four hospital situations in Standard German and French, with a learning path of their own and a check before and after.",
         "School for parents, in Standard German and French: the pickup, the parents’ evening, the playground and calling in a sick child. With a check before and after.",
+        "New here, in Standard German and French: getting the keys, the health insurer, something is broken, and finding a family doctor. With a check before and after.",
+        "At work, in Standard German and French: the coffee break, the office phone, the team meeting and the yearly review. With a check before and after.",
+        "Without an account you can now play one whole role play, up to the feedback at the end.",
       ],
     },
     {

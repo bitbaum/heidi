@@ -994,6 +994,8 @@ export const guestUsage = pgTable(
   {
     guestId: text("guest_id").primaryKey(),
     turns: integer("turns").notNull().default(0),
+    /** Answers of their one role play, counted apart; full once its feedback was given. */
+    sceneTurns: integer("scene_turns").notNull().default(0),
     calls: integer("calls").notNull().default(0),
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),

@@ -1250,7 +1250,7 @@ export const en: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Keep asking Heidi: {daily} answers a day instead of {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Without an account, the chat answers once; with one, up to {daily} times a day.", few: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", many: "Without an account, the chat answers {n} times; with one, up to {daily} times a day.", other: "Without an account, the chat answers {n} times; with one, up to {daily} times a day." },
+    guestLimit: { one: "Without an account, the chat answers once and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", few: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", many: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day.", other: "Without an account, the chat answers {n} times and plays one role play with you to the end. With an account, it answers up to {daily} times a day." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Your account is ready",
@@ -4583,14 +4583,6 @@ export const en: Dictionary = {
       "health": {
         title: "Health and insurance",
         lead: "The call to the practice, the pharmacy and the health insurer’s letter: the words you need when you are unwell, and the ones on the bill.",
-      },
-      "housing": {
-        title: "Housing",
-        lead: "The viewing with twenty others in the stairwell, then the letter when the heating breaks. Rent, service charges and the caretaker.",
-      },
-      "working-life": {
-        title: "Work",
-        lead: "The interview, the first day, the e-mail when you are ill. Written in Standard German, spoken in Standard German or in dialect.",
       },
       "first-steps": {
         title: "First steps in Romansh",

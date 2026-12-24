@@ -1245,7 +1245,7 @@ export const it: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Continua a chiedere a Heidi: {daily} risposte al giorno invece di {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Senza account la chat risponde una volta; con un account, fino a {daily} volte al giorno.", few: "Senza account la chat risponde {n} volte; con un account, fino a {daily} volte al giorno.", many: "Senza account la chat risponde {n} volte; con un account, fino a {daily} volte al giorno.", other: "Senza account la chat risponde {n} volte; con un account, fino a {daily} volte al giorno." },
+    guestLimit: { one: "Senza account la chat risponde una volta e fa con te un gioco di ruolo fino alla fine. Con un account risponde fino a {daily} volte al giorno.", few: "Senza account la chat risponde {n} volte e fa con te un gioco di ruolo fino alla fine. Con un account risponde fino a {daily} volte al giorno.", many: "Senza account la chat risponde {n} volte e fa con te un gioco di ruolo fino alla fine. Con un account risponde fino a {daily} volte al giorno.", other: "Senza account la chat risponde {n} volte e fa con te un gioco di ruolo fino alla fine. Con un account risponde fino a {daily} volte al giorno." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Il tuo account è pronto",
@@ -4579,14 +4579,6 @@ export const it: Dictionary = {
       "health": {
         title: "Salute e assicurazione",
         lead: "La telefonata allo studio medico, la farmacia e la lettera della cassa malati: le parole che ti servono quando non stai bene, e quelle sulla fattura.",
-      },
-      "housing": {
-        title: "Abitare",
-        lead: "La visita con altre venti persone sulle scale, poi la lettera quando si guasta il riscaldamento. Affitto, spese accessorie e custode.",
-      },
-      "working-life": {
-        title: "Lavoro",
-        lead: "Il colloquio, il primo giorno, l’e-mail quando sei malato. Scritto in tedesco standard, parlato in tedesco standard o in dialetto.",
       },
       "first-steps": {
         title: "Primi passi in romancio",

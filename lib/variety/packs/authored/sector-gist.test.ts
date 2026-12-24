@@ -5,6 +5,8 @@ import { subjectOf } from "../../../domain/practice/subject.ts";
 import { CHECK_SIZE, FORMS } from "../../../domain/check/forms.ts";
 import { CARE_READINGS } from "./care-gist.ts";
 import { HOSPITAL_READINGS } from "./hospital-gist.ts";
+import { EMPLOYERS_READINGS } from "./employers-gist.ts";
+import { RELOCATION_READINGS } from "./relocation-gist.ts";
 import { SCHOOL_READINGS } from "./school-gist.ts";
 
 const COURSES = ["de-ch", "fr-ch"] as const;
@@ -13,6 +15,8 @@ const SECTORS = [
   { id: "care", prefix: "care", readings: CARE_READINGS },
   { id: "hospitals", prefix: "hospital", readings: HOSPITAL_READINGS },
   { id: "schools", prefix: "school", readings: SCHOOL_READINGS },
+  { id: "relocation", prefix: "relocation", readings: RELOCATION_READINGS },
+  { id: "employers", prefix: "employers", readings: EMPLOYERS_READINGS },
 ] as const;
 
 test("every reading is on a line somebody says TO the learner, and holds the word it turns on, in each course", () => {

@@ -59,6 +59,22 @@ describe("a guest in the chat", () => {
     assert.equal(third.headers.get("x-heidi-limit"), "guest");
   });
 
+  test("one role play goes to its feedback, and only then the card is asked for", async () => {
+    const cookie = "heidi_guest=6b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
+    const history: { authorId: string; body: string }[] = [];
+    const say = async (input: string) => {
+      const res = await route.POST(new Request("http://localhost/api/chat", { method: "POST", headers: { "content-type": "application/json", cookie, "x-forwarded-for": "203.0.113.9" }, body: JSON.stringify({ input, history, locale: "en" }) }));
+      history.push({ authorId: "me", body: input }, { authorId: "heidi", body: "Grüezi" });
+      return res;
+    };
+    const lines = ["Let us do a role-play. You are the baker, I am the customer. You start.", "Guten Tag.", "Ein Brot, bitte.", "Was kostet das?", "Hier, bitte."];
+    for (const line of lines) assert.equal((await say(line)).headers.get("x-heidi-guest-left"), "1", line);
+    const end = await say("End the role-play");
+    assert.equal(end.status, 200);
+    assert.equal(end.headers.get("x-heidi-guest-left"), "0");
+    assert.equal((await ask(cookie)).status, 200, "the two ordinary answers are still theirs");
+  });
+
   test("a turn with no answer gives the turn back", async () => {
     const cookie = "heidi_guest=1b4c2a5e-8f0d-4c1a-9e2b-3d4f5a6b7c8d";
     answer = false;

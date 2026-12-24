@@ -52,8 +52,8 @@ export const HELP: readonly HelpEntry[] = [
     id: "account",
     q: { de: "Brauche ich ein Konto?", en: "Do I need an account?" },
     a: {
-      de: "Zum Üben nicht. Antworten von {brand} im Chat gibt es ohne Konto {guest}, mit einem Gratis-Konto bis zu {daily} am Tag. Mit Konto bleibt dein Fortschritt auf allen Geräten.",
-      en: "Not for practising. Without an account the chat gives {guest} of {brand}’s answers; with a free account, up to {daily} a day. An account also keeps your progress on every device.",
+      de: "Zum Üben nicht. Antworten von {brand} im Chat gibt es ohne Konto {guest}, dazu ein ganzes Rollenspiel; mit einem Gratis-Konto bis zu {daily} am Tag. Mit Konto bleibt dein Fortschritt auf allen Geräten.",
+      en: "Not for practising. Without an account the chat gives {guest} of {brand}’s answers and one whole role play; with a free account, up to {daily} a day. An account also keeps your progress on every device.",
     },
   },
   {

@@ -1,3 +1,5 @@
+import { readIntent } from "../../../lib/domain/chat/intent.ts";
+import { activeRoleplay } from "../../../lib/domain/chat/roleplay.ts";
 import { llmHealth } from "../../../lib/domain/model/chain.ts";
 import { sseResponse } from "@bitbaum/ai-kit/sse";
 import type { StreamEvent } from "../../../lib/domain/chat/events.ts";
@@ -62,7 +64,7 @@ async function asGuest<T extends { result: { status: string } }>(turn: GuestTurn
     if (answered) await store.spend(turn.id, tokens).catch(() => undefined);
     return result;
   } finally {
-    if (!answered) await store.refund(turn.id).catch(() => undefined);
+    if (!answered) await (turn.scene ? store.refundScene(turn.id) : store.refund(turn.id)).catch(() => undefined);
   }
 }
 
@@ -180,11 +182,15 @@ async function answerTurn(request: Request) {
 
   /*
     THE GUEST TEASER (`lib/domain/chat/guest.ts`): without an account, two
-    answers, then the chat asks for a free account. Taken here, after every
+    answers and one role play to its end, then the chat asks for a free account. Taken here, after every
     check that could refuse the turn for another reason, so a refused turn
     never uses one up. A brought key spends nothing of ours and is not a
     guest turn.
   */
+  const messages: ChatMessage[] = [
+    ...sanitise(history),
+    { id: "now", authorId: LEARNER_ID, body: text, createdAt: new Date().toISOString() },
+  ];
   const guests = guestStore();
   const account = holder?.actorId ?? (await signedIn(request).catch(() => null));
   // The day's teaser ceiling (`spend/teaser.ts`), before a guest's turn is taken, so a paused turn uses none up.
@@ -194,18 +200,14 @@ async function answerTurn(request: Request) {
     signedIn: Boolean(account),
     ownKey,
     admit: async () => (await allow(guestPerAddress, request, "chat-guest")).allowed,
+    // One role play goes to its end without an account; a translation is never a scene.
+    scene: readIntent(intent) === "talk" ? (activeRoleplay(messages)?.phase ?? null) : null,
   });
   if (guest.kind === "full") return guestLimitReached();
   const secure = new URL(request.url).protocol === "https:";
   // An answer that could become a share page carries the server's seal on it (`share/seal.ts`).
   const course = routeCourse(request).id;
   const sealed = <A extends Answer>(answer: A): A => withShareSeal(answer, text, course);
-
-  const now = new Date();
-  const messages: ChatMessage[] = [
-    ...sanitise(history),
-    { id: "now", authorId: LEARNER_ID, body: text, createdAt: now.toISOString() },
-  ];
 
   const turn = {
     thread: soloThread(new Date(messages[0].createdAt)),

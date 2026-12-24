@@ -58,40 +58,58 @@ const foldedSkeleton = remembered((word) => {
 /** What two short words with one consonant and the same start count as: a cognate, not a twin. */
 const COGNATE_BONES = 0.8;
 
+/** What a comparison reads off one word: folded, its skeleton, and the letter pairs of both. Kept per word. */
+const shapeOf = remembered((word) => {
+  const folded = fold(word);
+  const bones = foldedSkeleton(folded);
+  return { folded, bones, pairs: pairsOf(folded), bonePairs: pairsOf(bones) };
+});
+
 export function resembles(a: string, b: string): number {
-  const left = fold(a);
-  const right = fold(b);
-  const x = foldedSkeleton(left);
-  const y = foldedSkeleton(right);
+  const one = shapeOf(a);
+  const other = shapeOf(b);
+  const { folded: left, bones: x } = one;
+  const { folded: right, bones: y } = other;
   // A one-letter skeleton says little: «öb», «bin» and «be» all reduce to
   // «b». Scored as twins, a short option tied with the German word and the
   // «looks like the German» reader was not decisive (`pick:wil:1`,
   // `pick:chrank:0`; 2026-12-16). It counts only for two words that also
   // start alike and are about as long («nöi», «neu»).
   const short = x.length < 2 || y.length < 2;
-  const bones = short ? (x === y && x.length === 1 && left[0] === right[0] && Math.abs(left.length - right.length) <= 1 ? COGNATE_BONES : 0) : x === y ? 1 : lookAlikeRaw(x, y);
-  return Math.max(lookAlikeRaw(left, right), bones);
+  const bones = short ? (x === y && x.length === 1 && left[0] === right[0] && Math.abs(left.length - right.length) <= 1 ? COGNATE_BONES : 0) : x === y ? 1 : dice(one.bonePairs, other.bonePairs);
+  return Math.max(left.length > 1 && left === right ? 1 : dice(one.pairs, other.pairs), bones);
 }
 
 /** Dice over letter pairs of two already-folded strings. */
 function lookAlikeRaw(a: string, b: string): number {
   if (a.length < 2 || b.length < 2) return 0;
-  if (a === b) return 1;
+  return a === b ? 1 : dice(pairsOf(a), pairsOf(b));
+}
 
-  const counts = new Map<string, number>();
-  for (let i = 0; i < b.length - 1; i++) {
-    const pair = b.slice(i, i + 2);
-    counts.set(pair, (counts.get(pair) ?? 0) + 1);
-  }
+/** The letter pairs of a text, each as one number, in order of size: what `dice` walks. */
+function pairsOf(text: string): Float64Array {
+  const pairs = new Float64Array(Math.max(0, text.length - 1));
+  for (let i = 0; i < pairs.length; i++) pairs[i] = text.charCodeAt(i) * 65536 + text.charCodeAt(i + 1);
+  return pairs.sort();
+}
 
+/**
+ * Twice the shared pairs over all pairs, a repeated pair counted as often as
+ * both have it. Two sorted lists walked side by side: a course compares its
+ * words millions of times, and a map per comparison was half of its build.
+ */
+function dice(a: Float64Array, b: Float64Array): number {
+  if (a.length === 0 || b.length === 0) return 0;
   let shared = 0;
-  for (let i = 0; i < a.length - 1; i++) {
-    const pair = a.slice(i, i + 2);
-    const count = counts.get(pair) ?? 0;
-    if (count > 0) {
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    const left = a[i]!;
+    const right = b[j]!;
+    if (left === right) {
       shared++;
-      counts.set(pair, count - 1);
-    }
+      i++;
+      j++;
+    } else if (left < right) i++;
+    else j++;
   }
-  return (2 * shared) / (a.length + b.length - 2);
+  return (2 * shared) / (a.length + b.length);
 }
