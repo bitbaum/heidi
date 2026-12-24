@@ -1,18 +1,24 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { courseData } from "../../../course/data.ts";
 import { COURSES, DEFAULT_COURSE } from "../../../course/registry.ts";
-import { coverageOf, glossable, GLOSS_SECTIONS, orphans } from "../../../domain/meaning/coverage.ts";
+import { machineMayRead } from "../../../domain/check/listening-voices.ts";
+import { coverageOf, glossable, GLOSS_SECTIONS, orphans, type Glossable } from "../../../domain/meaning/coverage.ts";
 import { meaningOf, shownMeaning } from "../../../domain/meaning/meaning.ts";
-import { PACK_ITEMS } from "../../../domain/practice/published.ts";
 import { LOCALES } from "../../../i18n/locales.ts";
-import { SITUATIONS } from "../../../situations/active.ts";
-import { VARIETY } from "../../active.ts";
 import { glossaryOf, type GlossSet } from "../../gloss.ts";
 import { glossLocales, hasGlosses, loadGlosses } from "./index.ts";
 
-const EXPECTED = glossable(VARIETY, SITUATIONS, PACK_ITEMS);
-const SETS: [string, GlossSet][] = [];
-for (const locale of glossLocales(DEFAULT_COURSE.id)) SETS.push([locale, (await loadGlosses(DEFAULT_COURSE.id, locale))!]);
+/** Every set of every course, beside what that course expects of it. */
+const SETS: [course: string, locale: string, set: GlossSet, expected: Glossable][] = [];
+for (const { id } of COURSES) {
+  if (glossLocales(id).length === 0) continue;
+  const data = courseData(id);
+  // A course whose lines a machine may say has listening checks open to everybody.
+  const heard = machineMayRead(data.pack) ? [...data.bank.listening.values()].flatMap((forms) => Object.values(forms).flat().flatMap((item) => item.options)) : [];
+  const expected = glossable(data.pack, data.situations, data.bank.items, heard);
+  for (const locale of glossLocales(id)) SETS.push([id, locale, (await loadGlosses(id, locale))!, expected]);
+}
 
 describe("which interface languages have glosses", () => {
   test("only languages the site speaks, and never the bridge itself or its dialect", () => {
@@ -30,8 +36,8 @@ describe("which interface languages have glosses", () => {
   });
 });
 
-for (const [locale, set] of SETS) {
-  describe(`the ${locale} glosses`, () => {
+for (const [course, locale, set, EXPECTED] of SETS) {
+  describe(`the ${locale} glosses of ${course}`, () => {
     test("say which language they are and who wrote them, and claim no review that named nobody", () => {
       assert.equal(set.locale, locale);
       assert.match(set.provenance.date, /^\d{4}-\d{2}-\d{2}$/);

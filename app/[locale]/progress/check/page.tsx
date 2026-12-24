@@ -9,11 +9,13 @@ import { itemsFor } from "@/lib/domain/practice/mode";
 import { sittingPool } from "@/lib/domain/practice/pool";
 import { parseScope, subjectsIn } from "@/lib/domain/practice/scope";
 import { glossaryOf } from "@/lib/variety/gloss";
+import { nearMissTablesFor } from "@/lib/variety/packs/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { RetentionCheck } from "../../_components/knowledge/retention-check";
-import { MeaningGate } from "../../_components/shared/meaning";
+import { GlossSeed, MeaningGate } from "../../_components/shared/meaning";
+import { glossesIn } from "@/lib/domain/meaning/seed";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -43,16 +45,18 @@ export default async function RetentionCheckPage({ params, searchParams }: Props
   const language = learnerLanguage(locale, glossLocales(course.course.id));
   const glosses = language ? await loadGlosses(course.course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
-  const pool = rested.length > 0 ? glossedOnly(itemsFor(sittingPool(scope), "mixed", "test"), glossary) : [];
+  const pool = rested.length > 0 ? glossedOnly(itemsFor(sittingPool(scope), "mixed", "test"), glossary, nearMissTablesFor(language)) : [];
   const items = drawProbe(pool, rested);
 
   return (
     <Shell>
       <PageHeader title={t.checkTitle} lead={t.lead} />
       <div className="max-w-2xl pb-12">
+        <GlossSeed glosses={glossary && glossesIn(items, glossary)}>
         <MeaningGate t={dict.meaning}>
           <RetentionCheck items={items} words={exerciseWords(dict, locale)} t={t} backHref={href(locale, "progress")} />
         </MeaningGate>
+        </GlossSeed>
       </div>
     </Shell>
   );

@@ -30,6 +30,7 @@ import { Disagree } from "./disagree";
 import { SessionLink } from "../session/links";
 import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
 import { subjectOf } from "@/lib/domain/practice/subject";
+import { useMeaning } from "../shared/use-meaning";
 import { parseSubjectScope } from "@/lib/domain/play/scope-of";
 
 const readOrigin = () => window.location.origin;
@@ -112,6 +113,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   const [error, setError] = useState<string | null>(null);
   const origin = useClientValue(readOrigin, "");
   const total = questions.length;
+  const { text: read } = useMeaning();
   const yesNo = { yes: words.t.verifyYes, no: words.t.verifyNo };
 
   function begin() {
@@ -274,7 +276,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
         </h2>
         <ol className="flex flex-col gap-3">
           {questions.map((item, i) => {
-            const labels = optionLabels(item, yesNo);
+            const labels = optionLabels(item, yesNo, read);
             const right = result.answers[i];
             const said = promptLine(item);
             const mine = chosen[i] ?? -1;

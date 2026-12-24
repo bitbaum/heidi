@@ -65,7 +65,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Schweizer Hochdeutsch und Westschweizer Französisch: offen, werden ausgebaut",
-            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test für die Pflege, vorher und nachher. Als Nächstes kommen mehr Sprechen, mehr Situationen und Tests für weitere Berufe dazu."
+            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test vorher und nachher für Pflege, Spitäler, Schulen, Relocation und Arbeitgeber. Als Nächstes kommen mehr Sprechen und mehr Situationen dazu."
           },
           {
             id: "french",
@@ -81,7 +81,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "english",
             title: "Erklärungen in deiner Sprache",
-            line: "Jeder Kurs erklärt heute in einer Sprache: Englisch auf Deutsch, Hochdeutsch und Französisch auf Englisch. Als Nächstes kommen die Bedeutungen in der Sprache der Lernenden."
+            line: "Französisch wird auf Deutsch oder Englisch erklärt, Zürichdeutsch in fünf Sprachen, Hochdeutsch auf Englisch, Englisch auf Deutsch. Als Nächstes kommen Bedeutungen in weiteren Sprachen."
           },
           {
             id: "listening-lab",
@@ -150,7 +150,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Swiss Standard German and Swiss French: open, being built out",
-            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care. More speaking, more situations and checks for other kinds of work come next."
+            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care, hospitals, schools, relocation and employers. More speaking and more situations come next."
           },
           {
             id: "french",
@@ -166,7 +166,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "english",
             title: "Explanations in your own language",
-            line: "Each course explains in one language today: English in German, Standard German and French in English. Meanings in the learner’s own language come next."
+            line: "French explains in German or English, Zurich German in five languages, Standard German in English, English in German. Meanings in more languages come next."
           },
           {
             id: "listening-lab",

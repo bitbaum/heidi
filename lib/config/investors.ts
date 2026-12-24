@@ -126,7 +126,7 @@ export const SECTIONS: readonly Section[] = [
       { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
       { title: "Four courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French and English from the very beginning, with their own situations, grammar and listening questions." },
       { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
-      { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in Zurich German, Swiss Standard German and Swiss French." },
+      { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in Zurich German, Swiss Standard German and Swiss French; in the last two also for hospitals, schools, relocation and employers, and in English for employers." },
     ],
     links: [
       { label: "Try the chat", href: "/en/chat" },
@@ -243,7 +243,7 @@ export const OFFERS: Record<"invest" | "buy", { title: string; text: string; poi
     points: [
       "The first organisations: pilots, and situations written for their workplace",
       "Speakers reading and recording the lines, starting with the care scenes",
-      "Italian and Romansh opened, then English and the next dialects",
+      "Italian and Romansh opened, then the next dialects",
     ],
   },
   buy: {

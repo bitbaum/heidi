@@ -51,6 +51,12 @@ export const LANGUAGES = defineLanguages({
 });
 
 /**
+ * The language readers of a page read when a text does not exist in theirs:
+ * whoever reads the site in Swiss German reads Standard German.
+ */
+export const READ_IN: Readonly<Record<string, Locale>> = { gsw: "de" };
+
+/**
  * The interface language written in the variety a language tag names, if this
  * site has one: `gsw-u-sd-chzh` is read in `gsw`. Null for a variety nobody
  * has translated the interface into. For callers that hold a pack's tag and
