@@ -8,6 +8,25 @@ type Loki = { open(): void; status: LokiStatus };
 const loki = (): Loki | undefined => (window as unknown as { Loki?: Loki }).Loki;
 
 /**
+ * On a phone the page always draws the launcher: it is on «Me». A phone screen
+ * of the app has no footer, so the widget fell back to its edge tab and lay on
+ * the buttons of Practise and the chat (seen 2026-12-24). This empty element
+ * says «the page draws it» there. The owner keeps the tab: they point at what
+ * is on THIS screen.
+ */
+export function PhoneFeedbackPlace() {
+  const [owner, setOwner] = useState(false);
+  useEffect(() => {
+    const read = () => setOwner(loki()?.status?.owner ?? false);
+    read();
+    window.addEventListener("loki:status", read);
+    return () => window.removeEventListener("loki:status", read);
+  }, []);
+  if (owner || !process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN) return null;
+  return <div aria-hidden="true" data-fc-place="host" className="md:hidden" />;
+}
+
+/**
  * The feedback widget's launcher, drawn by the page instead of floating on it.
  *
  * WHY. The widget's edge tab sat mid-screen on a phone and lay on the text of
@@ -28,25 +47,6 @@ const loki = (): Loki | undefined => (window as unknown as { Loki?: Loki }).Loki
  * Renders nothing when the widget is not installed (no token), so a local run
  * and a fork carry no dead button.
  */
-/**
- * On a phone the page always draws the launcher: it is on «Me». A phone screen
- * of the app has no footer, so the widget fell back to its edge tab and lay on
- * the buttons of Practise and the chat (seen 2026-12-24). This empty element
- * says «the page draws it» there. The owner keeps the tab: they point at what
- * is on THIS screen.
- */
-export function PhoneFeedbackPlace() {
-  const [owner, setOwner] = useState(false);
-  useEffect(() => {
-    const read = () => setOwner(loki()?.status?.owner ?? false);
-    read();
-    window.addEventListener("loki:status", read);
-    return () => window.removeEventListener("loki:status", read);
-  }, []);
-  if (owner || !process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN) return null;
-  return <div aria-hidden="true" data-fc-place="host" className="md:hidden" />;
-}
-
 export function FeedbackLink({ label, className = "" }: { label: string; className?: string }) {
   const [status, setStatus] = useState<LokiStatus | null>(null);
 
