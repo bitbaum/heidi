@@ -161,6 +161,18 @@ export const SOURCES = {
    * bancomat, bonne-main) and where in Romandie a form is said (huitante).
    * Secondary, as the Swiss Standard German course's Wikipedia list is.
    */
+  /**
+   * For the English course: what the words a German speaker misreads mean in
+   * English (become, gift, chef, actually, sensible, eventually, receipt).
+   */
+  "wiktionary-en": {
+    kind: "reference",
+    authors: "Wiktionary contributors",
+    year: 2026,
+    title: "Wiktionary: English entries",
+    venue: "The English Wiktionary, thirteen entries read on 24 December 2026; a community dictionary, cited as secondary",
+    url: "https://en.wiktionary.org/wiki/Category:English_lemmas",
+  },
   "wiktionnaire-suisse": {
     kind: "reference",
     authors: "Wiktionnaire contributors",

@@ -429,3 +429,80 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(
   rm: "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en l’Italia. Funtauna: {source}.",
   ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют в Италии. Источник: {source}.",
 });
+
+/**
+ * The English course's own interface words. It is not a language of a place
+ * here, so nothing promises «like someone from here», and it says that its
+ * explanations are German. The chat's two examples are lines of its scenes
+ * (`asking-the-way`, `team-meeting`).
+ */
+const EN_VISITOR = "Excuse me, do you speak English?";
+const EN_COLLEAGUE = "Could you chase them if you haven't heard back by Friday?";
+export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
+  { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en allemand" },
+  {
+    en: {
+      home: { headline: "Speak English when it counts.", eyebrow: "English · explained in German", sub: "For people in Switzerland who need English at work, on the way and among people." },
+      grammar: { bands: { marks: { lead: "People understand you without them. With them it sounds like English and not like translated German." } } },
+      footer: { place: "English, as spoken in Switzerland's teams" },
+      situations: { verified: "The words are general English in British spelling, and every line is checked by machine against the course's writing rules." },
+      voice: { settingsBody: "Nothing is ever spoken until you ask for it. Heidi reads with an English voice from your device, a British one where it has one." },
+      writing: { lead: "How British English is written: numbers, francs, dates, times and letters. Every rule names its source, the Federal Chancellery's style guide.", lessons: { "writing-forms": "Numbers, dates and times" }, other: "Otherwise" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+    de: {
+      home: { headline: "Englisch reden, wenn es zählt.", eyebrow: "Englisch · auf Deutsch erklärt", sub: "Für alle in der Schweiz, die Englisch bei der Arbeit, unterwegs und unter Leuten brauchen." },
+      grammar: { bands: { marks: { lead: "Man versteht dich auch ohne sie. Mit ihnen klingt es nach Englisch und nicht nach übersetztem Deutsch." } } },
+      footer: { place: "Englisch in der Schweiz" },
+      situations: { verified: "Die Wörter sind allgemeines Englisch in britischer Schreibweise, und jeder Satz ist maschinell auf die Schreibregeln des Kurses geprüft." },
+      voice: { settingsBody: "Nichts wird gesprochen, bevor du darum bittest. Heidi liest mit einer englischen Stimme deines Geräts, mit einer britischen, wo es eine hat." },
+      writing: { lead: "Wie man britisches Englisch schreibt: Zahlen, Franken, Daten, Uhrzeiten und Briefe. Jede Regel nennt ihre Quelle, den Leitfaden der Bundeskanzlei.", lessons: { "writing-forms": "Zahlen, Daten und Uhrzeiten" }, other: "Anders" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+    gsw: {
+      home: { headline: "Änglisch rede, wänn s drufaachunnt.", eyebrow: "Änglisch · uf Tüütsch erklärt", sub: "Für alli i de Schwiiz, wo Änglisch bi de Arbet, underwägs und under Lüüt bruuched." },
+      grammar: { bands: { marks: { lead: "Mer verstaht dich au ohni si. Mit ine tönt s nach Änglisch und nöd nach übersetztem Tüütsch." } } },
+      footer: { place: "Änglisch i de Schwiiz" },
+      situations: { verified: "D Wörter sind allgemeins Änglisch i de britische Schriibwiis, und jede Satz isch maschinell uf d Schriibregle vom Kurs prüeft." },
+      voice: { settingsBody: "Nüt wird gseit, bevor du drum bittisch. D Heidi list mit ere änglische Stimm vo dim Grät, mit ere britische, wo s eini hät." },
+      writing: { lead: "Wie mer britisches Änglisch schriibt: Zahle, Franke, Date, Uhrziite und Brief. Jedi Regle seit, wohär si chunnt: us em Leitfade vo de Bundeskanzlei.", lessons: { "writing-forms": "Zahle, Date und Uhrziite" }, other: "Andersch" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+    fr: {
+      home: { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en allemand", sub: "Pour celles et ceux qui, en Suisse, ont besoin de l'anglais au travail, en route et avec les gens." },
+      grammar: { bands: { marks: { lead: "On te comprend sans elles. Avec elles, ça sonne anglais et pas comme de l'allemand traduit." } } },
+      footer: { place: "L'anglais en Suisse" },
+      situations: { verified: "Les mots sont de l'anglais général en orthographe britannique, et chaque phrase est vérifiée automatiquement selon les règles d'écriture du cours." },
+      voice: { settingsBody: "Rien n'est jamais lu avant que tu le demandes. Heidi lit avec une voix anglaise de ton appareil, une voix britannique s'il en a une." },
+      writing: { lead: "Comment s'écrit l'anglais britannique : les nombres, les francs, les dates, les heures et les lettres. Chaque règle cite sa source, le guide de la Chancellerie fédérale.", lessons: { "writing-forms": "Nombres, dates et heures" }, other: "Autrement" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+    it: {
+      home: { headline: "Parlare inglese quando conta.", eyebrow: "Inglese · spiegato in tedesco", sub: "Per chi in Svizzera ha bisogno dell'inglese al lavoro, in viaggio e tra la gente." },
+      grammar: { bands: { marks: { lead: "Ti capiscono anche senza. Con queste suona inglese e non tedesco tradotto." } } },
+      footer: { place: "L'inglese in Svizzera" },
+      situations: { verified: "Le parole sono inglese generale in ortografia britannica, e ogni frase è verificata automaticamente secondo le regole di scrittura del corso." },
+      voice: { settingsBody: "Nulla viene letto prima che tu lo chieda. Heidi legge con una voce inglese del tuo apparecchio, britannica se ne ha una." },
+      writing: { lead: "Come si scrive l'inglese britannico: numeri, franchi, date, orari e lettere. Ogni regola cita la sua fonte, la guida della Cancelleria federale.", lessons: { "writing-forms": "Numeri, date e orari" }, other: "Altrimenti" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+    rm: {
+      home: { headline: "Discurrer englais cura ch'i quinta.", eyebrow: "Englais · explitgà en tudestg", sub: "Per tuts en Svizra che dovran l'englais a la lavur, sin viadi e tranter la glieud." },
+      grammar: { bands: { marks: { lead: "Ins ta chapescha er senza els. Cun els tuna quai englais e betg sco tudestg translatà." } } },
+      footer: { place: "L'englais en Svizra" },
+      situations: { verified: "Ils pleds èn englais general en l'ortografia britannica, e mintga frasa vegn controllada automaticamain tenor las reglas da scriver dal curs." },
+      voice: { settingsBody: "Nagut na vegn prelegì avant che ti dumondas. Heidi legia cun ina vusch englaisa da tes apparat, ina britannica sch'el ha ina." },
+      writing: { lead: "Co ch'ins scriva l'englais britannic: numers, francs, datas, uras e brevs. Mintga regla numna sia funtauna, il manual da la Chanzlia federala.", lessons: { "writing-forms": "Numers, datas ed uras" }, other: "Auter" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+    ru: {
+      home: { headline: "Говорить по-английски, когда это важно.", eyebrow: "Английский · с объяснениями на немецком", sub: "Для тех, кому в Швейцарии нужен английский на работе, в дороге и среди людей." },
+      grammar: { bands: { marks: { lead: "Вас поймут и без них. С ними это звучит по-английски, а не как перевод с немецкого." } } },
+      footer: { place: "Английский в Швейцарии" },
+      situations: { verified: "Слова общеупотребительные, правописание британское, и каждая фраза автоматически проверена по правилам письма курса." },
+      voice: { settingsBody: "Ничего не звучит, пока ты не попросишь. Heidi читает английским голосом твоего устройства, британским, если он есть." },
+      writing: { lead: "Как пишут на британском английском: числа, франки, даты, время и письма. У каждого правила указан источник, руководство Федеральной канцелярии.", lessons: { "writing-forms": "Числа, даты и время" }, other: "Иначе" },
+      chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
+    },
+  },
+);

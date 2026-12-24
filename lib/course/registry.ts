@@ -195,6 +195,22 @@ export const COURSES: readonly Course[] = [
       },
     },
   },
+  {
+    // English for people here who read German: the first course explained in German (`lib/variety/packs/en.ts`).
+    id: "en",
+    pack: "en",
+    entry: "zero",
+    status: "building",
+    names: {
+      en: { name: "English", in: "in English" },
+      de: { name: "Englisch", in: "auf Englisch" },
+      gsw: { name: "Änglisch", in: "uf Änglisch" },
+      fr: { name: "anglais", in: "en anglais" },
+      it: { name: "inglese", in: "in inglese", forms: { theVariety: "l'inglese", ofTheVariety: "dell'inglese" } },
+      rm: { name: "englais", in: "en englais" },
+      ru: { name: "английский", in: "по-английски", forms: { varietyGen: "английского", varietyDat: "английскому", varietyPrep: "английском", varietyIns: "английским" } },
+    },
+  },
 ];
 
 /**

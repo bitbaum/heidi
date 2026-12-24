@@ -9,6 +9,7 @@ import { WORK } from "./packs/gsw-zh-work.ts";
 import { DE_CH_SITUATIONS } from "./packs/de-ch.ts";
 import { IT_CH_SITUATIONS } from "./packs/it-ch.ts";
 import { FR_CH_SITUATIONS } from "./packs/fr-ch.ts";
+import { EN_SITUATIONS } from "./packs/en.ts";
 import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
 
 /**
@@ -37,7 +38,7 @@ import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
  * somebody else.
  */
 /** Every pack the repo carries, in every variety: what a course catalogue counts. */
-export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING, ...DE_CH_SITUATIONS, ...IT_CH_SITUATIONS, ...FR_CH_SITUATIONS, ...RM_SITUATIONS];
+export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING, ...DE_CH_SITUATIONS, ...IT_CH_SITUATIONS, ...FR_CH_SITUATIONS, ...RM_SITUATIONS, ...EN_SITUATIONS];
 const ALL = ALL_SITUATION_PACKS;
 
 /** The situation packs written in a variety (`pack.variety` is its tag). */

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SWISS_FRENCH } from "./fr-ch.ts";
 import { SWISS_ITALIAN } from "./it-ch.ts";
+import { ENGLISH } from "./en.ts";
 import { ROMANSH } from "./rm.ts";
 import { SWISS_STANDARD_GERMAN } from "./de-ch.ts";
 import { meaningItems } from "../../domain/practice/kinds/question.ts";
@@ -16,7 +17,7 @@ import { resembles } from "../../text/look-alike.ts";
  * held to (`practice/kinds/distractors.test.ts`), and what they are for — a
  * heard line in a guided run has a question again.
  */
-const PACKS = [SWISS_STANDARD_GERMAN, SWISS_FRENCH, SWISS_ITALIAN, ROMANSH];
+const PACKS = [SWISS_STANDARD_GERMAN, SWISS_FRENCH, SWISS_ITALIAN, ROMANSH, ENGLISH];
 
 for (const pack of PACKS) {
   test(`${pack.name}: every word in a field is a one-word headword, in one field only`, () => {
@@ -65,7 +66,7 @@ for (const pack of PACKS) {
 test("a heard line of a guided run has a question again (2026-12-16: none had one)", () => {
   // Counted when the fields and the English near misses were added: 55, 26, 3
   // (2026-12-16), and 66 of 154 in Swiss Standard German (2026-12-17).
-  const floors: Readonly<Record<string, number>> = { "de-ch": 55, "fr-ch": 45, "it-ch": 20, rm: 3 };
+  const floors: Readonly<Record<string, number>> = { "de-ch": 55, "fr-ch": 45, "it-ch": 20, rm: 3, en: 40 };
   for (const [id, floor] of Object.entries(floors)) {
     assert.ok(COURSES.some((c) => c.id === id));
     const asked = courseData(id).runScenes.reduce((n, scene) => n + scene.follow.length, 0);

@@ -1,5 +1,6 @@
 import type { Locale } from "../locales.ts";
 import { DE_CH_TOPICS } from "./topics/de-ch.ts";
+import { EN_TOPICS } from "./topics/en.ts";
 import { FR_CH_TOPICS } from "./topics/fr-ch.ts";
 
 /**
@@ -26,6 +27,7 @@ export type CourseTopics = { en: Readonly<Record<string, TopicWords>> } & Partia
 export const COURSE_TOPICS: Readonly<Record<string, CourseTopics>> = {
   "de-ch": DE_CH_TOPICS,
   "fr-ch": FR_CH_TOPICS,
+  en: EN_TOPICS,
 };
 
 /** Where a locale's missing topic is read instead, in order. */
