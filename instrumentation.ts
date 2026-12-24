@@ -10,13 +10,17 @@ import type { Instrumentation } from "next";
  * - `startMemoryLog()`: one `[heidi/mem]` line every five minutes in the
  *   journal (`lib/server/memory.ts`), so the next climb is seen before it
  *   freezes the box.
+ * - `startWarming()`: each course's pages are asked for once, so no visitor
+ *   waits for a course to be built (`lib/server/warm-courses.ts`).
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { limitNativeMemory } = await import("./lib/server/native-memory.ts");
   const { startMemoryLog } = await import("./lib/server/memory.ts");
+  const { startWarming } = await import("./lib/server/warm-courses.ts");
   await limitNativeMemory();
   startMemoryLog();
+  startWarming();
 }
 
 /**
