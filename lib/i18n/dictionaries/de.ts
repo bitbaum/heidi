@@ -3485,7 +3485,7 @@ export const de = {
       },
       marks: {
         title: "Verstehen ja — selbst sagen nie",
-        lead: "Diese verstehst du beim Hören problemlos. Wer sie nie selbst benutzt, klingt dauerhaft nach Hochdeutsch mit Zürcher Wörtern drin.",
+        lead: "Diese verstehst du beim Hören problemlos. Wer sie selbst benutzt, klingt in der Sprache zu Hause.",
       },
     },
     allTopics: "Alle Themen",
@@ -5604,7 +5604,7 @@ export const de = {
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {
       available: "Jetzt verfügbar",
-      written: "Geschrieben — geht als Nächstes auf",
+      written: "Geschrieben — als Nächstes",
       planned: "Geplant",
     },
     items: {

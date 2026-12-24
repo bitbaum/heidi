@@ -300,6 +300,12 @@ export function recognised(model: LearnerModel, scene: string, line: number): bo
   return Boolean(trace && trace.asked >= 2 && trace.missed / trace.asked <= 0.25);
 }
 
+/** A grammar pattern told apart reliably, by the count that makes a line recognised. */
+export function patternHolds(model: LearnerModel, topic: string): boolean {
+  const trace = model.topics[topic];
+  return Boolean(trace && trace.asked >= 2 && trace.missed / trace.asked <= 0.25);
+}
+
 export function ladderOf(model: LearnerModel, item: PracticeItem): 0 | 1 {
   const source = item.source;
   // A card has the same two rungs, per WORD. Meaning → dialect asks for a
@@ -309,6 +315,19 @@ export function ladderOf(model: LearnerModel, item: PracticeItem): 0 | 1 {
   if (item.kind === "card") {
     if (item.direction !== "produce" || source.kind !== "word") return 0;
     return (model.words[source.word]?.asked ?? 0) > 0 ? 0 : 1;
+  }
+  // A grammar topic has the same two rungs, per TOPIC: a sentence is built
+  // or written on a pattern once the pattern has been told apart (a form
+  // chosen, a gap filled). A course from zero showed why: its first sitting
+  // asked a beginner to build «Ich habe eine Frage zum Formular.» from tiles
+  // before one form of «haben» had been met (2026-12-24, the day its grammar
+  // was written). It decides inside grammar's own turn (`GRAMMAR_TURN` in
+  // `session.ts`), where a topic's forms to choose and its sentences to build
+  // stand side by side. Like every rung it is a tie-break, never a filter: a
+  // topic with nothing to choose is still asked.
+  if (source.kind === "grammar") {
+    if (KIND_META[item.kind].rung !== "produce") return 0;
+    return patternHolds(model, source.topic) ? 0 : 1;
   }
   if (source.kind !== "situation" || source.line === undefined) return 0;
   const known = recognised(model, source.scene, source.line);

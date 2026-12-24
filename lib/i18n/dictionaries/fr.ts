@@ -3289,7 +3289,7 @@ export const fr: Dictionary = {
       },
       marks: {
         title: "Tu comprends — tu ne le dirais jamais",
-        lead: "À l'écoute, celles-ci ne posent aucun problème. Ne jamais les employer soi-même, c'est ce qui fait qu'on sonne durablement comme du bon allemand avec des mots zurichois dedans.",
+        lead: "À l'écoute, celles-ci ne posent aucun problème. Les employer soi-même, c'est ce qui fait qu'on sonne chez soi dans la langue.",
       },
     },
     allTopics: "Tous les sujets",

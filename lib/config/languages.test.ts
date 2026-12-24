@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { COURSES } from "../course/registry.ts";
-import { PLANNED_LANGUAGES, SWISS_LANGUAGES } from "./languages.ts";
+import { getDictionary } from "../i18n/index.ts";
+import { LOCALES } from "../i18n/locales.ts";
+import { PLANNED_LANGUAGES, STATUS_LABEL_MAX, SWISS_LANGUAGES, type LanguageStatus } from "./languages.ts";
 
 test("a language marked written names a course that exists and is still closed", () => {
   for (const language of SWISS_LANGUAGES.filter((l) => l.status === "written")) {
@@ -25,4 +27,20 @@ test("every closed course of the registry shows on the languages page as written
 
 test("written languages still take a wish: only the available one does not", () => {
   assert.deepEqual(PLANNED_LANGUAGES.map((l) => l.id), SWISS_LANGUAGES.filter((l) => l.status !== "available").map((l) => l.id));
+});
+
+test("a status label fits its one line on the narrowest phone, in every interface language", () => {
+  const states: LanguageStatus[] = ["available", "written", "planned"];
+  const long: string[] = [];
+  for (const course of COURSES) {
+    for (const locale of LOCALES) {
+      const labels = getDictionary(locale, course).languages.status;
+      for (const state of states) {
+        // The available one is shown with «✓ » in front of it.
+        const shown = (state === "available" ? "✓ " : "") + labels[state];
+        if ([...shown].length > STATUS_LABEL_MAX) long.push(`${course.id} ${locale} ${state}: «${shown}» is ${[...shown].length} letters`);
+      }
+    }
+  }
+  assert.deepEqual(long, []);
 });

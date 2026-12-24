@@ -3305,7 +3305,7 @@ export const rm: Dictionary = {
       },
       marks: {
         title: "Chapir gea — dir mai",
-        lead: "Questas na fan nagins problems cun ascultar. Tgi che n'las dovra mai sez tuna permanentamain sco tudestg standard cun pleds turitgais dentra.",
+        lead: "Questas na fan nagins problems cun ascultar. Tgi che las dovra sez tuna sco da chasa en la lingua.",
       },
     },
     allTopics: "Tut ils temas",
@@ -5362,7 +5362,7 @@ export const rm: Dictionary = {
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {
       available: "Disponibel ussa",
-      written: "Scrit — vegn avert sco proxim",
+      written: "Scrit — sco proxim",
       planned: "Planisà",
     },
     items: {

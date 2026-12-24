@@ -9,17 +9,29 @@ import type { SourceId } from "../research/sources.ts";
  *
  * THREE STATES. `available` means a learner can start today. `written`
  * means its course exists in this repository (`course`, a `building` course
- * of `lib/course/registry.ts`) and stays closed until people who speak the
- * language have checked its lines: a fact about work that is done, not a
- * promise. `planned` means it is intended and nothing more: no date, no
- * "soon", no progress bar. A date we do not have is a promise we would
- * break. `languages.test.ts` holds a `written` language to its course.
+ * of `lib/course/registry.ts`) and is the next to open: a fact about work
+ * that is done, not a promise of a day. `planned` means it is intended and
+ * nothing more: no date, no "soon", no progress bar. A date we do not have
+ * is a promise we would break. `languages.test.ts` holds a `written`
+ * language to its course.
  *
  * Names are endonyms — what the speakers call it — so they need no
  * translation and read the same on all seven interfaces. The sentence about
  * each language is translated and lives in the dictionaries, keyed by `id`.
  */
 export type LanguageStatus = "available" | "written" | "planned";
+
+/**
+ * THE LONGEST A STATUS LABEL MAY BE, in any interface language.
+ *
+ * The label is one line that never wraps (`LanguageStatusMark`), in capitals
+ * in the mono face: about 8.5 px a letter, in a row 244 px wide on a 320 px
+ * phone. «Geschrieben — geht als Nächstes auf» (35 letters, 297 px) ran out
+ * of its row in German and Russian, and only the layout audit saw it, after
+ * the push (2026-12-24). 28 letters fit; the check mark of the available one
+ * is counted in.
+ */
+export const STATUS_LABEL_MAX = 28;
 
 export type SwissLanguage = {
   id: string;

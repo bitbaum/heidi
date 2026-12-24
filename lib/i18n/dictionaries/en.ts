@@ -3292,7 +3292,7 @@ export const en: Dictionary = {
       },
       marks: {
         title: "You follow these — you would never say them",
-        lead: "These give you no trouble when listening. Never using them yourself is what keeps somebody sounding like Standard German with Zurich words in it.",
+        lead: "These give you no trouble when listening. Using them yourself is what makes you sound at home in the language.",
       },
     },
     allTopics: "All topics",

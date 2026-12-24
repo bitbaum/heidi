@@ -192,6 +192,27 @@ test("the ladder: a new line is recognised first, a recognised one is produced",
   assert.equal(ladderOf(shaky, build), 1, "missed half the time is not recognised yet");
 });
 
+test("the ladder: a grammar pattern is chosen first, a sentence is built on it once it holds", async () => {
+  const { ladderOf } = await import("./model.ts");
+  const source = { kind: "grammar" as const, topic: "sein-haben" };
+  const pick = { id: "pick:drill:sein-haben:bin-muede", kind: "pick", source } as never;
+  const build = { id: "build:drill:sein-haben:habe-frage", kind: "build", source } as never;
+  const write = { id: "translate:drill:sein-haben:bin-aus", kind: "translate", source } as never;
+  const fresh = { topics: {}, scenes: {}, groups: {}, words: {}, lines: {}, skills: {}, levels: {} };
+  assert.equal(ladderOf(fresh, pick), 0, "choosing the form is where a topic starts");
+  assert.equal(ladderOf(fresh, build), 1);
+  assert.equal(ladderOf(fresh, write), 1);
+  const met = { ...fresh, topics: { "sein-haben": { asked: 1, missed: 0 } } };
+  assert.equal(ladderOf(met, build), 1, "once is luck");
+  const holds = { ...fresh, topics: { "sein-haben": { asked: 3, missed: 0 } } };
+  assert.equal(ladderOf(holds, build), 0);
+  assert.equal(ladderOf(holds, write), 0);
+  assert.equal(ladderOf(holds, pick), 0, "a form to choose never waits");
+  const shaky = { ...fresh, topics: { "sein-haben": { asked: 4, missed: 2 } } };
+  assert.equal(ladderOf(shaky, build), 1, "missed half the time does not hold yet");
+  assert.equal(ladderOf(holds, { id: "build:drill:articles:x", kind: "build", source: { kind: "grammar", topic: "articles" } } as never), 1, "another topic has its own rung");
+});
+
 test("an answer is counted by skill and by distance from German, and old records still load", async () => {
   const { decodeModel } = await import("./model.ts");
   const item = {

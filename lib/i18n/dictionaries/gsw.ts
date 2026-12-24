@@ -3309,7 +3309,7 @@ export const gsw: Dictionary = {
       },
       marks: {
         title: "Verstah scho — sälber säge nie",
-        lead: "Die verstaasch du bim Lose problemlos. Wer si nie sälber bruucht, tönt daurhaft nach Hochdüütsch mit Züri-Wörter drin.",
+        lead: "Die verstaasch du bim Lose problemlos. Wer si sälber bruucht, tönt i de Spraach dihei.",
       },
     },
     allTopics: "Alli Theme",
@@ -5366,7 +5366,7 @@ export const gsw: Dictionary = {
     builtBy: "Bout z Züri, vo öpperem, wo sälber da ane zoge isch.",
     status: {
       available: "Jetzt verfüegbar",
-      written: "Gschribe — gaht als Nächschts uf",
+      written: "Gschribe — als Nächschts",
       planned: "Planet",
     },
     items: {
