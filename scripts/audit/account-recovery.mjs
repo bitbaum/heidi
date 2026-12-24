@@ -1,6 +1,6 @@
 // Password recovery in a real browser, in both states of account mail.
 //
-// Run by the fleet's shared account journey (.github/workflows/browser-smoke.yml,
+// Run by the fleet's shared account journey (.github/workflows/ci.yml,
 // `integration-check-script`), which starts this app's BUILT site with a
 // synthetic RESEND_API_KEY and an outbox that catches every message. The journey
 // itself then proves the emailed reset link sets a new password. This file

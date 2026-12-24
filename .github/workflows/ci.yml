@@ -279,6 +279,23 @@ jobs:
           BASE: http://127.0.0.1:3000
         run: pnpm -s run audit:browsers
 
+  # Accounts end to end in a browser (fleet's shared journey). A job here since
+  # 23 Dec 2026 rather than a run of its own; the job id keeps its check's name,
+  # `account / lifecycle`. NOT in `verify` below: it was never required, and a
+  # red one does not hold a merge. Pull requests only, as before, so a re-armed
+  # dispatch of this file on main does not run it; by hand: browser-smoke.yml.
+  account:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: bitbaum/fleet/.github/workflows/shared-auth-journey.yml@main
+    with:
+      sign-in-path: /de/sign-in
+      account-path: /de/account
+      migrate-command: for file in drizzle/[0-9]*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$file"; done
+      # Recovery as a person sees it: shown with mail, hidden without it.
+      integration-check-script: scripts/audit/account-recovery.mjs
+
   # The one check branch protection requires. Green only when every shard and
   # the site job are green — a skipped or cancelled job is not a pass.
   verify:
