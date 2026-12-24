@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { inventoryFor } from "@/lib/domain/inventory/current";
+import { courseName } from "@/lib/course/choice";
 import { ACTIVE_COURSE, COURSES, offered } from "@/lib/course/registry";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { questionsPerWord, thin, THIN_TOPIC, type Count } from "@/lib/domain/inventory/inventory";
@@ -68,7 +69,7 @@ export default async function Content({ params, searchParams }: { params: Promis
                 aria-current={c.id === course.id ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-control border px-4 text-sm font-medium ${c.id === course.id ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-border-strong"}`}
               >
-                {c.name}
+                {courseName(c, wordsLocale(locale))}
               </Link>
             ))}
           </nav>

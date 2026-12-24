@@ -31,6 +31,7 @@ const teaser = {
   paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowded: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova pli tard anc ina giada. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowdedPractice: "Cuntinuar cun exercitar",
+  crowdedRun: "Giugar questa situaziun senza il chat",
   crowdedKey: "Duvrar tia atgna clav IA",
 };
 

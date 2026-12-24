@@ -15,6 +15,7 @@ const teaser = {
   paused: "Le risposte gratuite di Heidi fanno una pausa fino a domani. Esercizi, lezioni e giochi funzionano come sempre.",
   crowded: "Al momento le risposte gratuite sono tutte occupate. Riprova più tardi. Esercizi, lezioni e giochi funzionano come sempre.",
   crowdedPractice: "Continua a esercitarti",
+  crowdedRun: "Gioca questa situazione senza la chat",
   crowdedKey: "Usa la tua chiave IA",
 };
 
