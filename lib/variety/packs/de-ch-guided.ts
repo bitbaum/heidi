@@ -1,6 +1,7 @@
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { CARE_CHECKPOINT, CARE_LESSONS, CARE_ROLE_PLAYS, carePath } from "./care-guided.ts";
+import { HOSPITAL_CHECKPOINT, HOSPITAL_LESSONS, HOSPITAL_ROLE_PLAYS, hospitalPath } from "./hospital-guided.ts";
 
 /**
  * The guided paths of the Swiss Standard German course (A09): what a learner
@@ -122,6 +123,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
     ],
   },
   carePath("de-ch"),
+  hospitalPath("de-ch"),
 ];
 
 type Lesson = { focus: LessonFocus; after?: string; why?: Texts } & Texts;
@@ -230,6 +232,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     why: { de: "Am Schalter füllst du ein Formular aus; jetzt schreibst du selbst eine Antwort.", en: "At the counter you fill in a form; now you write a reply yourself.", ru: "У окошка ты заполняешь анкету; теперь пишешь ответ без посторонней помощи.", fr: "Au guichet, tu remplis un formulaire ; maintenant, tu écris toi-même une réponse.", it: "Allo sportello compili un modulo; adesso scrivi tu una risposta.", rm: "Al spurtegl empleneschas ti in formular; uss scrivas ti ina resposta." },
   },
   ...CARE_LESSONS,
+  ...HOSPITAL_LESSONS,
 };
 
 /** What to play with a partner, or with the chat, for each lesson. */
@@ -347,6 +350,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     rm: "L’autra persuna propona in termin per e-mail. Respunda en scrit: ti na pos betg e proponas in auter di. L’autra persuna conferma. Lura barattai las rollas.",
   },
   ...CARE_ROLE_PLAYS,
+  ...HOSPITAL_ROLE_PLAYS,
 };
 
 /** One new situation per path, played without help and judged at the end (L10). */
@@ -408,6 +412,7 @@ export const SWISS_STANDARD_CHECKPOINTS: Readonly<Record<string, Texts>> = {
     ru: "Ты хочешь записаться на курс немецкого. Позвони, спроси о днях, времени и цене, а потом напиши короткое письмо, чтобы записаться.",
   },
   pflege: CARE_CHECKPOINT,
+  spital: HOSPITAL_CHECKPOINT,
 };
 
 /** The chat's opening draft for a lesson or a checkpoint: Swiss Standard German, never dialect. */

@@ -129,7 +129,7 @@ const WORDS: Record<string, Words> = {
     audience: "Bildung Pflege, Pflegedirektionen und Personalentwicklung von Spitälern und Kliniken im Kanton Zürich",
     roles: ["Bildung Pflege", "Pflegedirektion", "Personalentwicklung", "Personal"],
     pain: "Ausländische Fachpersonen verstehen Hochdeutsch, aber Übergabe, Patientengespräch und Notfall laufen oft in Mundart.",
-    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall. Schmerzen, Übergabe und das Telefon mit Angehörigen gibt es auch auf Hochdeutsch und Französisch, von Anfang an, erklärt auf Englisch.",
+    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall. Notfall, Eintritt, Austritt und das Gespräch im Team gibt es auch auf Hochdeutsch und Französisch, von Anfang an, erklärt auf Englisch.",
     offer: sector("hospitals").pilot.de,
     avoid: [...NO_CLAIMS, "Heidi als Ersatz für professionelles Dolmetschen darstellen"],
     proof: page("hospitals"),

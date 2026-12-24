@@ -188,7 +188,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
     scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
-    courseScenes: { "de-ch": ["pain", "handover", "relative-phone", "doctor-by-phone", "pharmacy-counter"], "fr-ch": ["pain", "handover", "relative-phone", "doctor", "pharmacy"] },
+    courseScenes: { "de-ch": ["emergency", "admission", "discharge", "shift-colleagues", "pain", "handover", "relative-phone"], "fr-ch": ["emergency", "admission", "discharge", "shift-colleagues", "pain", "handover", "relative-phone"] },
     pilot: {
       de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in Ihrem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
       en: "Four weeks with a team that volunteers, free. Practice only at first, away from patient contact, until it is clear what is permissible in your setting. Then we ask which moments on the ward are missing.",
