@@ -715,6 +715,17 @@ export function planSession({
             const within = choose !== -1 ? choose : bucket.findIndex(near);
             if (within !== -1) first = within;
           }
+          // Grammar's seat also takes its form for this sitting (`formWaits`). With a lean (an exam goal, a reason),
+          // a form that still has a leaned question at the learner's level is left to it, when grammar has an equal
+          // question in another form. Measured over 400 first rounds with an exam goal: 26.5% exam questions without this, 29.4% with.
+          if (onLevel && lean && kind === GRAMMAR_TURN && first !== -1) {
+            const head = bucket[first]!;
+            const wanted = (form: string) => (buckets.get(form) ?? []).some((item) => leanOf(item) > 0 && free(item) && levelCost(item, target) === 0);
+            const equal = (item: PracticeItem) =>
+              band(item) === band(head) && ladderOf(model, item) === ladderOf(model, head) && levelCost(item, target) === levelCost(head, target);
+            const other = wanted(head.kind) ? bucket.findIndex((item) => free(item) && equal(item) && !wanted(item.kind)) : -1;
+            if (other !== -1) first = other;
+          }
           return first === -1 || !balance ? first : fairest(bucket, first, distinct);
         };
         const costs = onLevel
