@@ -29,6 +29,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - Care homes in the two new courses: four scenes each (`de-ch-care.ts`, `fr-ch-care.ts`) under the sector id every course shares, with titles, goals, role plays and the checkpoint written once (`care-titles.ts`, `care-guided.ts`).
 - Organisations: the owner picks the courses on /manage/orgs, and the join page starts each member in them (`lib/domain/orgs/start.ts`); before, every organisation was Zurich German. The workplace check is counted and opened per course (`checksPerCourse`).
 - «Which reply fits» in the two new courses: 17 questions for Swiss Standard German, 24 for Swiss French (`lib/variety/packs/authored/{de-ch,fr-ch}/reply.ts`). Every line is one the scenes already say; none can be answered by length, by likeness or by matching a word.
+- The care check before and after, in Swiss Standard German and Swiss French: two forms of ten from 25 readings of the care scenes (`lib/variety/packs/authored/care-gist.ts`). A course without «find the German word» asks what is meant instead (`MEANING_CAP`); Zurich German's check is unchanged.
 
 ## 2026-12-23
 

@@ -21,7 +21,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
     home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word", sub: "For people who live here and are starting from scratch." },
     grammar: { lead: "The patterns {variety} is built from: first the ones a sentence needs to work at all, then the ones that make it sound right.", bands: { blocks: { title: "A sentence needs these", lead: "Without them a sentence does not hold together: who does what, when, and in which order." }, marks: { title: "These make it sound right", lead: "People understand you without them. With them you sound like someone who lives here." } } },
-    practice: { lessons: { "either-or": "A question that offers two things wants one of them back, not a yes or a no.", "yes-no": "A question without a question word wants a yes or a no first, or exactly the thing that was asked for.", "question-word": "The question word decides what the reply has to give: a place, a time, a reason, an amount. Listen for it first." } },
+    practice: { lessons: { "small-word": "One word decides the whole sentence, and it is shown above. Listen for it the next time.", "either-or": "A question that offers two things wants one of them back, not a yes or a no.", "yes-no": "A question without a question word wants a yes or a no first, or exactly the thing that was asked for.", "question-word": "The question word decides what the reply has to give: a place, a time, a reason, an amount. Listen for it first." } },
     situationRun: {
       turn: {
         speakNote: "You then hear yourself and see the line {varietyIn}. There is no mark.",
@@ -32,7 +32,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   de: {
     home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort", sub: "Für alle, die hier leben und bei null anfangen." },
     grammar: { lead: "Die Muster, aus denen {variety} gebaut ist: zuerst die, ohne die ein Satz nicht funktioniert, dann die, mit denen er richtig klingt.", bands: { blocks: { title: "Ohne diese geht kein Satz", lead: "Ohne sie hält ein Satz nicht zusammen: wer was tut, wann, und in welcher Reihenfolge." }, marks: { title: "Mit diesen klingt es richtig", lead: "Man versteht dich auch ohne sie. Mit ihnen klingst du wie jemand, der hier lebt." } } },
-    practice: { lessons: { "either-or": "Eine Frage mit zwei Möglichkeiten will eine davon zurück, kein Ja und kein Nein.", "yes-no": "Eine Frage ohne Fragewort will zuerst ein Ja oder ein Nein, oder genau das, wonach gefragt wurde.", "question-word": "Das Fragewort entscheidet, was die Antwort liefern muss: einen Ort, eine Zeit, einen Grund, eine Menge. Achte zuerst darauf." } },
+    practice: { lessons: { "small-word": "Ein Wort entscheidet den ganzen Satz, oben steht, welches. Hör beim nächsten Mal zuerst darauf.", "either-or": "Eine Frage mit zwei Möglichkeiten will eine davon zurück, kein Ja und kein Nein.", "yes-no": "Eine Frage ohne Fragewort will zuerst ein Ja oder ein Nein, oder genau das, wonach gefragt wurde.", "question-word": "Das Fragewort entscheidet, was die Antwort liefern muss: einen Ort, eine Zeit, einen Grund, eine Menge. Achte zuerst darauf." } },
     situationRun: {
       turn: {
         speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht.",
@@ -43,7 +43,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   gsw: {
     home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort", sub: "Für alli, wo do läbed und bi null aafanged." },
     grammar: { lead: "D Muster, us dene {variety} bout isch: zerscht die, ohni die en Satz nöd funktioniert, dänn die, mit dene er richtig tönt.", bands: { blocks: { title: "Ohni die gaht kei Satz", lead: "Ohni si hebt en Satz nöd zäme: wer was macht, wänn, und i wele Reihefolg." }, marks: { title: "Mit dene tönt s richtig", lead: "Mer verstaht dich au ohni si. Mit ine tönsch wie öpper, wo do läbt." } } },
-    practice: { lessons: { "either-or": "E Frag mit zwei Möglichkeite wott eini devo zrugg, kei Ja und kei Nei.", "yes-no": "E Frag ohni Fragewort wott zerscht es Ja oder es Nei, oder genau das, wo gfröget worde isch.", "question-word": "S Fragewort entscheidet, was d Antwort mues bringe: en Ort, e Ziit, en Grund, e Mängi. Los zerscht uf das." } },
+    practice: { lessons: { "small-word": "Eis Wort entscheidet de ganz Satz, obe staht, weles. Los s nächscht Mal zerscht druf.", "either-or": "E Frag mit zwei Möglichkeite wott eini devo zrugg, kei Ja und kei Nei.", "yes-no": "E Frag ohni Fragewort wott zerscht es Ja oder es Nei, oder genau das, wo gfröget worde isch.", "question-word": "S Fragewort entscheidet, was d Antwort mues bringe: en Ort, e Ziit, en Grund, e Mängi. Los zerscht uf das." } },
     situationRun: {
       turn: {
         speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz {varietyIn}. E Note gits nöd.",
@@ -54,7 +54,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   it: {
     home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola", sub: "Per chi vive qui e parte da zero." },
     grammar: { lead: "Le strutture di cui è fatto {theVariety}: prima quelle senza cui una frase non funziona, poi quelle che la fanno suonare giusta.", bands: { blocks: { title: "Senza queste la frase non sta in piedi", lead: "Senza di esse una frase non regge: chi fa che cosa, quando, e in quale ordine." }, marks: { title: "Con queste suona giusto", lead: "Ti capiscono anche senza. Con queste parli come chi vive qui." } } },
-    practice: { lessons: { "either-or": "Una domanda che offre due possibilità ne vuole una, non un sì o un no.", "yes-no": "Una domanda senza parola interrogativa vuole prima un sì o un no, oppure esattamente la cosa richiesta.", "question-word": "La parola interrogativa decide che cosa deve dare la risposta: un luogo, un momento, un motivo, una quantità. Ascolta prima quella." } },
+    practice: { lessons: { "small-word": "Una sola parola decide tutta la frase: è scritta qui sopra. La prossima volta ascolta prima quella.", "either-or": "Una domanda che offre due possibilità ne vuole una, non un sì o un no.", "yes-no": "Una domanda senza parola interrogativa vuole prima un sì o un no, oppure esattamente la cosa richiesta.", "question-word": "La parola interrogativa decide che cosa deve dare la risposta: un luogo, un momento, un motivo, una quantità. Ascolta prima quella." } },
     situationRun: {
       turn: {
         speakNote: "Poi ti riascolti e vedi la frase {varietyIn}. Non c'è un voto.",
@@ -65,7 +65,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   rm: {
     home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled", sub: "Per tuts che vivan qua e cumenzan dal emprim pled." },
     grammar: { lead: "Ils musters, or dals quals {variety} è construì: l'emprim quels, senza ils quals ina frasa na funcziuna betg, lura quels che la fan tunar endretg.", bands: { blocks: { title: "Senza quests na va nagina frasa", lead: "Senza els na tegna ina frasa betg ensemen: tgi che fa tge, cura, ed en tge urden." }, marks: { title: "Cun quests tuna quai endretg", lead: "Ins ta chapescha er senza els. Cun els tunas ti sco insatgi che viva qua." } } },
-    practice: { lessons: { "either-or": "Ina dumonda che porscha duas pussaivladads vul ina da quellas, betg in gea u in na.", "yes-no": "Ina dumonda senza pled interrogativ vul l'emprim in gea u in na, u exactamain quai ch'è vegnì dumandà.", "question-word": "Il pled interrogativ decida tge che la resposta sto dar: in lieu, in temp, in motiv, ina quantitad. Taidla l'emprim sin quel." } },
+    practice: { lessons: { "small-word": "In sulet pled decida l'entira frasa: el stat sura. Taidla la proxima giada l'emprim quel.", "either-or": "Ina dumonda che porscha duas pussaivladads vul ina da quellas, betg in gea u in na.", "yes-no": "Ina dumonda senza pled interrogativ vul l'emprim in gea u in na, u exactamain quai ch'è vegnì dumandà.", "question-word": "Il pled interrogativ decida tge che la resposta sto dar: in lieu, in temp, in motiv, ina quantitad. Taidla l'emprim sin quel." } },
     situationRun: {
       turn: {
         speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota.",
@@ -76,7 +76,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   ru: {
     home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова", sub: "Для тех, кто живёт здесь и начинает с нуля." },
     grammar: { lead: "Из чего построен {variety}: сначала то, без чего фраза не работает вовсе, потом то, с чем она звучит правильно.", bands: { blocks: { title: "Без этого фразы нет", lead: "Без них фраза не держится: кто что делает, когда и в каком порядке." }, marks: { title: "С этим звучит правильно", lead: "Вас поймут и без них. С ними вы говорите как человек, который здесь живёт." } } },
-    practice: { lessons: { "either-or": "Вопрос с двумя вариантами ждёт один из них, а не «да» или «нет».", "yes-no": "Вопрос без вопросительного слова ждёт сначала «да» или «нет» либо именно то, о чём спросили.", "question-word": "Вопросительное слово решает, что должен дать ответ: место, время, причину, количество. Сначала слушай его." } },
+    practice: { lessons: { "small-word": "Всё предложение решает одно слово, оно указано выше. В следующий раз слушай сначала его.", "either-or": "Вопрос с двумя вариантами ждёт один из них, а не «да» или «нет».", "yes-no": "Вопрос без вопросительного слова ждёт сначала «да» или «нет» либо именно то, о чём спросили.", "question-word": "Вопросительное слово решает, что должен дать ответ: место, время, причину, количество. Сначала слушай его." } },
     situationRun: {
       turn: {
         speakNote: "Потом ты слушаешь себя и видишь фразу {varietyIn}. Оценки нет.",
@@ -92,7 +92,7 @@ type FrenchNames = { headline: string; eyebrow: string };
 const french = (names: FrenchNames): CourseText => ({
   home: { headline: names.headline, eyebrow: names.eyebrow, sub: "Pour celles et ceux qui vivent ici et partent de zéro." },
   grammar: { lead: "Comment la langue fonctionne : d'abord les structures sans lesquelles une phrase ne tient pas, puis celles qui la font sonner juste.", bands: { blocks: { title: "Sans elles, pas de phrase", lead: "Sans elles, une phrase ne tient pas : qui fait quoi, quand, et dans quel ordre." }, marks: { title: "Avec elles, ça sonne juste", lead: "On te comprend sans elles. Avec elles, tu parles comme quelqu'un d'ici." } } },
-  practice: { lessons: { "either-or": "Une question qui propose deux choses en attend une, pas un oui ou un non.", "yes-no": "Une question sans mot interrogatif attend d'abord un oui ou un non, ou exactement ce qui est demandé.", "question-word": "Le mot interrogatif décide de ce que la réponse doit donner : un lieu, un moment, une raison, une quantité. Écoute-le d'abord." } },
+  practice: { lessons: { "small-word": "Un seul mot décide de toute la phrase : il est écrit ci-dessus. La prochaine fois, écoute-le d'abord.", "either-or": "Une question qui propose deux choses en attend une, pas un oui ou un non.", "yes-no": "Une question sans mot interrogatif attend d'abord un oui ou un non, ou exactement ce qui est demandé.", "question-word": "Le mot interrogatif décide de ce que la réponse doit donner : un lieu, un moment, une raison, une quantité. Écoute-le d'abord." } },
   situationRun: {
     turn: {
       speakNote: "Tu t'écoutes ensuite et tu vois la phrase {varietyIn}. Il n'y a pas de note.",

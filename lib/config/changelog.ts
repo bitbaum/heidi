@@ -54,6 +54,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Arbeiten in der Pflege, jetzt auch auf Hochdeutsch und Französisch: der Morgen, Schmerzen, die Übergabe und Angehörige am Telefon, als eigener Lernweg mit Rollenspielen.",
         "Für Organisationen: Eine Organisation kann einen oder mehrere Kurse haben, und wer beitritt, beginnt gleich im richtigen. Der Test vorher und nachher wird für jeden Kurs einzeln ausgewertet.",
         "«Welche Antwort passt?», jetzt auch auf Hochdeutsch und Französisch: einen Satz hören und wählen, was man darauf sagt.",
+        "Für Pflegeheime: Der Test vorher und nachher ist jetzt auch auf Hochdeutsch und Französisch da.",
       ],
     },
     {
@@ -1520,6 +1521,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Working in care, now in Standard German and French too: the morning, pain, the handover and relatives on the phone, as a learning path of its own with role plays.",
         "For organisations: an organisation can hold one course or several, and whoever joins starts in the right one. The check before and after is counted for each course on its own.",
         "«Which reply fits?», now in Standard German and French too: hear a sentence and choose what to say back.",
+        "For care homes: the check before and after is now there in Standard German and French too.",
       ],
     },
     {
