@@ -248,7 +248,7 @@ export const SECTORS: readonly Sector[] = [
       en: "Whether you would rather resell this or recommend it. That changes the entire model.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
-    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"] },
+    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
@@ -318,7 +318,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
-    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"] },
+    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",

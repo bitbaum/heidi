@@ -39,7 +39,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda èn averts; il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg, il tudestg standard svizzer, il franzos da la Svizra romanda e l’englais èn averts; il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
   },
 
   language: {
@@ -5344,8 +5344,8 @@ export const rm: Dictionary = {
   languages: {
     title: "Las linguas da la Svizra e dal Liechtenstein",
     tagline: "Heidi. La lingua, en la quala ti vivas.",
-    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti trais da quellas: il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims; ils auters dialects èn planisads. Qua na stattan naginas datas.",
-    homeLead: "Oz emprendas ti qua il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
+    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti trais da quellas: il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda, e latiers l’englais per la lavur ed ils viadis. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims; ils auters dialects èn planisads. Qua na stattan naginas datas.",
+    homeLead: "Oz emprendas ti qua il tudestg da Turitg, il tudestg standard svizzer, il franzos da la Svizra romanda e l’englais. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
     homeCta: "Guarda tut las linguas",
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {
@@ -5377,6 +5377,10 @@ export const rm: Dictionary = {
       rm: {
         name: "Rumantsch",
         body: "La quarta lingua naziunala, discurrida en il Grischun.",
+      },
+      en: {
+        name: "Englais",
+        body: "Per sesidas, telefonats, viadis e giasts. Explitgà en tudestg: situaziuns, grammatica, vocabulari ed exercizis.",
       },
     },
     start: "Cumenza ussa",

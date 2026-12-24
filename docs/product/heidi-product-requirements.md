@@ -9,7 +9,7 @@ Heidi helps adults learn Zürich German through a personal path, solve a real la
 | Evidence | What a learner or maintainer can rely on |
 |---|---|
 | Serving revision | Production health reports `ff061c4`, the head of `main`. Every branch of the 9–18 December work has landed or been closed (`docs/engineering/branch-cleanup-2026-12-18.md`). |
-| Courses | Zürich German (`gsw-zh`) is the one course visitors can learn. Swiss Standard German, Swiss French, Swiss Italian and Romansh are written, registered as `building` and hidden; an admin's preview pass opens them on the live site (`lib/course/preview-pass.ts`, `docs/engineering/multi-course.md`). No line of the four is native-reviewed. |
+| Courses | On 18 December Zürich German (`gsw-zh`) was the one course visitors could learn. Since 24 December Swiss Standard German, Swiss French and English are open too; Swiss Italian and Romansh are written, registered as `building` and hidden; an admin's preview pass opens them on the live site (`lib/course/preview-pass.ts`, `docs/engineering/multi-course.md`). No line of the four is native-reviewed. |
 | Audio | Course lines are read from files rendered once with open synthetic voices (`public/audio/<course>/`, `lib/config/voices.ts`), labelled as machine voices; Zürich German files carry the Standard German meaning, never the dialect line. Romansh has no open voice. |
 | Money | Sales are off; the buyer path had a dry run on 17 December (`docs/payments.md`). Guests and free accounts run on free models only; a billed call needs a paying person and two switches (`docs/engineering/ai-costs.md`). |
 | What no row has | Acceptance with real learners. «Built» below means the code is on `main` with tests; it does not mean the acceptance column was observed. |

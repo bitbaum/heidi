@@ -1,7 +1,7 @@
 import type { SourceId } from "../research/sources.ts";
 
 /**
- * The languages of Switzerland, and what Heidi can honestly say about each.
+ * The languages of Switzerland, and English beside them, and what Heidi can honestly say about each.
  *
  * ONE SOURCE. The home page section, the page at `/languages`, the form that
  * takes an address and the route that stores it all read this list, so a
@@ -52,6 +52,8 @@ export const SWISS_LANGUAGES = [
   { id: "fr", tag: "fr-CH", endonym: "Français", status: "available", start: "situations", course: "fr-ch" },
   { id: "it", tag: "it-CH", endonym: "Italiano", status: "written", course: "it-ch" },
   { id: "rm", tag: "rm", endonym: "Rumantsch", status: "written", course: "rm" },
+  // Not a language of the country, but the one many teams here share: last, and open.
+  { id: "en", tag: "en-GB", endonym: "English", status: "available", start: "situations", course: "en" },
 ] as const satisfies readonly SwissLanguage[];
 
 

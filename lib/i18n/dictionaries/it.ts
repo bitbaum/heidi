@@ -23,7 +23,7 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda sono aperti; italiano e romancio sono scritti e aprono per primi.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese, il tedesco standard svizzero, il francese della Svizzera romanda e l'inglese sono aperti; italiano e romancio sono scritti e aprono per primi.",
   },
 
   language: {
@@ -5328,8 +5328,8 @@ export const it: Dictionary = {
   languages: {
     title: "Le lingue della Svizzera e del Liechtenstein",
     tagline: "Heidi. La lingua in cui vivi.",
-    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce ne sono tre: lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda. Italiano e romancio sono scritti e aprono per primi; gli altri dialetti sono previsti. Qui non ci sono date.",
-    homeLead: "Oggi qui si imparano lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda. Italiano e romancio sono scritti e aprono per primi.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce ne sono tre: lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda, e in più l'inglese per il lavoro e i viaggi. Italiano e romancio sono scritti e aprono per primi; gli altri dialetti sono previsti. Qui non ci sono date.",
+    homeLead: "Oggi qui si imparano lo zurighese, il tedesco standard svizzero, il francese della Svizzera romanda e l'inglese. Italiano e romancio sono scritti e aprono per primi.",
     homeCta: "Guarda tutte le lingue",
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {
@@ -5361,6 +5361,10 @@ export const it: Dictionary = {
       rm: {
         name: "Romancio",
         body: "La quarta lingua nazionale, parlata nei Grigioni.",
+      },
+      en: {
+        name: "Inglese",
+        body: "Per riunioni, telefonate, viaggi e ospiti. Spiegato in tedesco: situazioni, grammatica, vocabolario ed esercizi.",
       },
     },
     start: "Inizia ora",

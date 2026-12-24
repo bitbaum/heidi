@@ -23,6 +23,8 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-24
 
+- **English is a course** (`en`, offered): thirteen scenes at work, on the way and among people, ten grammar topics on what German speakers get wrong, four guided paths, «Which reply fits?». The first course explained in German (`german-gloss.ts`), written as content on the same engine; British spelling after the Federal Chancellery's style guide (`en-conventions.ts`).
+- A course whose bridge only explains no longer asks for polite words of the bridge language (`laddersFor`), and a language with one «you» reads no register from its translation (`registerMarks`).
 - **Swiss Standard German is offered** (`de-ch` no longer `building`, owner's decision: ship what is written and review while people learn). The course menu is on by default (`HEIDI_MULTI_COURSE`: on unless `0`/`false`/`off`). `/languages` lists Hochdeutsch as available and its row starts that course (`course/course-row-link.tsx`). **Swiss French is offered too** (`fr-ch`: 21 scenes, 1,105 questions, 5 paths, 21 role plays, counted 2026-12-24); `/languages/fr` starts the course instead of taking a wish. Italian and Romansh stay `building`; the tests that needed a closed course use Italian now.
 - Grammar for the two new courses: ten topics each for Swiss Standard German and Swiss French, with rule, examples and twelve practice sentences per topic. A course's grammar is now content only (`lib/variety/drill-kit.ts`, `lib/i18n/dictionaries/course-topics.ts`), held to one shape by `lib/course/grammar.test.ts`.
 - Pages that still said only Zurich German is offered now name the three open courses.

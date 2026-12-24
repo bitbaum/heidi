@@ -42,7 +42,7 @@ export const de = {
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
   },
 
   /**
@@ -1191,7 +1191,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1360,7 +1360,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine, und dazu Englisch, das viele Teams hier teilen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -5586,8 +5586,8 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
-    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch, dazu Englisch für die Arbeit und unterwegs. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {
@@ -5619,6 +5619,10 @@ export const de = {
       rm: {
         name: "Rätoromanisch",
         body: "Die vierte Landessprache, gesprochen in Graubünden.",
+      },
+      en: {
+        name: "Englisch",
+        body: "Für Sitzungen, Anrufe, Reisen und Gäste. Auf Deutsch erklärt: Situationen, Grammatik, Wortschatz und Übungen.",
       },
     },
     start: "Fang jetzt an",

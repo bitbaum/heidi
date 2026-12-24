@@ -124,9 +124,9 @@ export const SECTIONS: readonly Section[] = [
     points: [
       { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in the language you are learning." },
       { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
-      { title: "Three courses", text: "Zurich German for people who already have German. Swiss Standard German and Swiss French from the very beginning, with their own situations, grammar and listening questions." },
+      { title: "Four courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French and English from the very beginning, with their own situations, grammar and listening questions." },
       { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
-      { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in all three languages." },
+      { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in Zurich German, Swiss Standard German and Swiss French." },
     ],
     links: [
       { label: "Try the chat", href: "/en/chat" },
@@ -186,7 +186,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Beyond Zurich",
     headline: "The language is data, not code.",
     body: [
-      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German and Swiss French are open; Swiss Italian and Romansh open next.",
+      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German and Swiss French are open; Swiss Italian and Romansh open next. English, the first course explained in German, is open too.",
       "Next come the other Swiss dialects, then every place where the language people speak is not the one schools teach.",
     ],
     links: [

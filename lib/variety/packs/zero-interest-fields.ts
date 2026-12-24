@@ -55,3 +55,12 @@ export const RM_FIELDS: Fields = {
   food: { words: ["paun", "chaschiel", "charn", "mail", "ov", "paintg", "tartuffel", "verdura", "sal", "zutger", "schuppa", "aua", "latg", "café", "té", "vin", "biera"], scenes: ["rm-shop"] },
   family: { words: ["mamma", "bab", "uffant", "figl", "figlia", "frar", "sora", "um", "dunna", "tatta", "tat", "famiglia"], scenes: ["rm-greetings"] },
 };
+
+export const EN_FIELDS: Fields = {
+  work: {
+    words: ["meeting", "colleague", "manager", "boss", "customer", "deadline", "invoice", "offer", "training", "salary", "agenda", "minutes", "suggest", "agree", "postpone"],
+    scenes: ["at-work", "coffee-break", "team-meeting", "video-call", "office-phone", "review-talk", "job-interview"],
+  },
+  everyday: { words: ["luggage", "suitcase", "ticket", "platform", "flight", "delay", "station", "corner", "receipt", "mobile", "key"], scenes: ["airport", "hotel", "asking-the-way", "small-talk", "doctor"] },
+  food: { words: ["breakfast", "lunch", "dinner", "starter", "menu", "dish", "bill"], scenes: ["restaurant"] },
+};

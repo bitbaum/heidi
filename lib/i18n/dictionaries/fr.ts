@@ -23,7 +23,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse et le français de Suisse romande sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse, le français de Suisse romande et l'anglais sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
   },
 
   language: {
@@ -5328,8 +5328,8 @@ export const fr: Dictionary = {
   languages: {
     title: "Les langues de la Suisse et du Liechtenstein",
     tagline: "Heidi. La langue dans laquelle tu vis.",
-    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
-    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite.",
+    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande, avec en plus l’anglais pour le travail et les voyages. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
+    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse, le français de Suisse romande et l’anglais. L’italien et le romanche sont écrits et ouvrent ensuite.",
     homeCta: "Découvre toutes les langues",
     builtBy: "Construit à Zurich, par quelqu’un qui est aussi venu s’installer ici.",
     status: {
@@ -5361,6 +5361,10 @@ export const fr: Dictionary = {
       rm: {
         name: "Romanche",
         body: "La quatrième langue nationale, parlée dans les Grisons.",
+      },
+      en: {
+        name: "Anglais",
+        body: "Pour les séances, les appels, les voyages et les visites. Expliqué en allemand : situations, grammaire, vocabulaire et exercices.",
       },
     },
     start: "Commence",

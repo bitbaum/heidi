@@ -46,11 +46,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
     eyebrow: "Fahrplan",
     title: "Was als Nächstes kommt",
-    lede: "Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen. Wir bauen Sprechen, Hören und Grammatik in allen dreien aus und öffnen dann die nächsten Sprachen auf demselben System.",
+    lede: "Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen. Wir bauen Sprechen, Hören und Grammatik in allen vieren aus und öffnen dann die nächsten Sprachen auf demselben System.",
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Die drei offenen Kurse ausbauen und die nächsten zwei öffnen.",
+        summary: "Die vier offenen Kurse ausbauen und die nächsten zwei öffnen.",
         items: [
           {
             id: "zurich-lexicon",
@@ -80,8 +80,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         items: [
           {
             id: "english",
-            title: "Englisch als eigener Kurs",
-            line: "Englisch für Arbeit und Alltag in der Schweiz, auf demselben Kurssystem. Dazu Erklärungen in der Sprache der Lernenden statt nur auf Englisch."
+            title: "Erklärungen in deiner Sprache",
+            line: "Jeder Kurs erklärt heute in einer Sprache: Englisch auf Deutsch, Hochdeutsch und Französisch auf Englisch. Als Nächstes kommen die Bedeutungen in der Sprache der Lernenden."
           },
           {
             id: "listening-lab",
@@ -131,11 +131,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   en: {
     eyebrow: "Roadmap",
     title: "What comes next",
-    lede: "Zürich German, Swiss Standard German and Swiss French are open. We build out speaking, listening and grammar in all three, then open the next languages on the same system.",
+    lede: "Zürich German, Swiss Standard German, Swiss French and English are open. We build out speaking, listening and grammar in all four, then open the next languages on the same system.",
     buckets: [
       {
         title: "In progress",
-        summary: "Build out the three open courses and open the next two.",
+        summary: "Build out the four open courses and open the next two.",
         items: [
           {
             id: "zurich-lexicon",
@@ -165,8 +165,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         items: [
           {
             id: "english",
-            title: "English as a course of its own",
-            line: "English for work and daily life in Switzerland, on the same course system. With it, explanations in the learner’s own language instead of English only."
+            title: "Explanations in your own language",
+            line: "Each course explains in one language today: English in German, Standard German and French in English. Meanings in the learner’s own language come next."
           },
           {
             id: "listening-lab",
