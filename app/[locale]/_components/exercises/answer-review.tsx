@@ -62,7 +62,7 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
             <p className="mt-1 text-base text-fg-primary">
               <span className="text-fg-muted">{t.testCorrectAnswer}: </span>
               <span lang={display.tag} dir={display.dir} className="font-heading font-semibold tracking-display">
-                {read(answerOf(item))}
+                {answerOf(item, text)}
               </span>
             </p>
 
