@@ -3474,7 +3474,7 @@ export const rm: Dictionary = {
   progressCheck: {
     eyebrow: "Test avant e suenter",
     title: "Test: {sector}",
-    lead: "Diesch curtas dumondas davart frasas da mintgadi. Ina giada al cumenzament, ina giada suenter in pèr emnas d’exercitar: uschia vesas ti tge che ti has emprendì.",
+    lead: "Diesch curtas dumondas davart frasas che ti audas là. Ina giada al cumenzament, ina giada suenter in pèr emnas d’exercitar: uschia vesas ti tge che ti has emprendì.",
     why: "Questas dumondas na cumparan mai en ils exercizis. Il test mesira tge che ti chapeschas, betg tge che ti sas ord il chau.",
     start: "Cumenzar il test",
     startAfter: "Cumenzar il segund test",

@@ -3654,7 +3654,7 @@ export const de = {
   progressCheck: {
     eyebrow: "Check vorher und nachher",
     title: "Check: {sector}",
-    lead: "Zehn kurze Fragen zu Sätzen aus dem Alltag. Einmal am Anfang, einmal nach ein paar Wochen Üben: so siehst du, was du dazugelernt hast.",
+    lead: "Zehn kurze Fragen zu Sätzen, die du dort hörst. Einmal am Anfang, einmal nach ein paar Wochen Üben: so siehst du, was du dazugelernt hast.",
     why: "Diese Fragen kommen in den Übungen nie vor. Der Check misst, was du verstehst, nicht was du auswendig weisst.",
     start: "Check starten",
     startAfter: "Zweiten Check starten",

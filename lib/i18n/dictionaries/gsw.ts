@@ -3478,7 +3478,7 @@ export const gsw: Dictionary = {
   progressCheck: {
     eyebrow: "Check vorher und nachher",
     title: "Check: {sector}",
-    lead: "Zäh churzi Frage zu Sätz us em Alltag. Eimal am Aafang, eimal nach es paar Wuche Üebe: so gsehsch, was du dezueglernt häsch.",
+    lead: "Zäh churzi Frage zu Sätz, wo du det ghörsch. Eimal am Aafang, eimal nach es paar Wuche Üebe: so gsehsch, was du dezueglernt häsch.",
     why: "Die Frage chömed i de Üebige nie vor. De Check misst, was du verstahsch, nöd was du uswändig weisch.",
     start: "Check starte",
     startAfter: "Zweite Check starte",

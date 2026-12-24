@@ -3461,7 +3461,7 @@ export const en: Dictionary = {
   progressCheck: {
     eyebrow: "Check before and after",
     title: "Check: {sector}",
-    lead: "Ten short questions on everyday lines. Once at the start, once after a few weeks of practice: that is how you see what you have learned.",
+    lead: "Ten short questions on lines you hear there. Once at the start, once after a few weeks of practice: that is how you see what you have learned.",
     why: "These questions never come up in practice. The check measures what you understand, not what you remember by heart.",
     start: "Start the check",
     startAfter: "Start the second check",

@@ -3458,7 +3458,7 @@ export const fr: Dictionary = {
   progressCheck: {
     eyebrow: "Test avant et après",
     title: "Test : {sector}",
-    lead: "Dix questions courtes sur des phrases du quotidien. Une fois au début, une fois après quelques semaines d’entraînement : tu vois ainsi ce que tu as appris.",
+    lead: "Dix questions courtes sur des phrases que tu y entends. Une fois au début, une fois après quelques semaines d’entraînement : tu vois ainsi ce que tu as appris.",
     why: "Ces questions ne reviennent jamais dans les exercices. Le test mesure ce que tu comprends, pas ce que tu sais par cœur.",
     start: "Commencer le test",
     startAfter: "Commencer le deuxième test",

@@ -3458,7 +3458,7 @@ export const it: Dictionary = {
   progressCheck: {
     eyebrow: "Verifica prima e dopo",
     title: "Verifica: {sector}",
-    lead: "Dieci brevi domande su frasi di tutti i giorni. Una volta all’inizio, una volta dopo alcune settimane di esercizio: così vedi che cosa hai imparato.",
+    lead: "Dieci brevi domande su frasi che senti lì. Una volta all’inizio, una volta dopo alcune settimane di esercizio: così vedi che cosa hai imparato.",
     why: "Queste domande non compaiono mai negli esercizi. La verifica misura che cosa capisci, non che cosa sai a memoria.",
     start: "Inizia la verifica",
     startAfter: "Inizia la seconda verifica",
