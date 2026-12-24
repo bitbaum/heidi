@@ -21,6 +21,8 @@ import { recordServed } from "./link-health.ts";
  */
 export const LINK_MS = 10_000;
 export const LAST_MS = 25_000;
+/** For a link that thinks before it writes (`link-caps.thinksFirst`): its first word took 11 s where `LINK_MS` stops at 10. */
+export const THINKING_MS = 20_000;
 /** Below this a link is not worth starting: the answer cannot arrive. */
 const MIN_MS = 2_000;
 
@@ -35,7 +37,7 @@ export async function walkWithBudget<T>({
 }: {
   links: readonly Link[];
   budgetMs: number;
-  linkMs?: number;
+  linkMs?: number | ((link: Link) => number);
   lastMs?: number;
   attempt: (link: Link, timeoutMs: number) => Promise<T>;
   /** An error that ends the walk at once (a cancelled request, a picture nobody can read, text already shown). */
@@ -50,7 +52,7 @@ export async function walkWithBudget<T>({
     // The first link is always asked, however short the budget is.
     if (i > 0 && left < MIN_MS) break;
     const last = i === links.length - 1;
-    const timeoutMs = Math.max(MIN_MS, Math.min(left, last ? lastMs : linkMs));
+    const timeoutMs = Math.max(MIN_MS, Math.min(left, last ? lastMs : typeof linkMs === "function" ? linkMs(link) : linkMs));
     const started = now();
     try {
       const result = await attempt(link, timeoutMs);

@@ -23,11 +23,29 @@ const learned: Map<string, number> = ((globalThis as Record<symbol, Map<string, 
 /** Below this a reasoning link spends the whole budget thinking and answers empty (ai-kit's own note). */
 const FLOOR = 256;
 
-/** The most `requested` may be for this link. */
+/**
+ * Room for a free OpenRouter model to think AND answer.
+ *
+ * WHY. Nearly every `:free` model there reasons first, and its thinking is
+ * spent from `max_tokens`: with the 600 of a role play it used them all and
+ * came back «200, empty content» (live 2026-12-24, on a day Groq's allowance
+ * was gone, so the chat answered nobody; OpenRouter's reasoning page says the
+ * same). These models are rationed by REQUESTS, never by tokens, so the room
+ * costs nothing. How long an answer is, the prompt says, not this number.
+ */
+export const THINKING_ROOM = 4000;
+
+/** A free OpenRouter model: it thinks before it answers, and is rationed by requests. */
+export function thinksFirst(link: Link): boolean {
+  return link.provider.id === "openrouter" && link.model.endsWith(":free");
+}
+
+/** What this link is asked for: `requested`, with room to think where thinking is spent from it, inside the link's own limit. */
 export function capFor(link: Link, requested: number | undefined): number | undefined {
   if (requested === undefined) return requested;
+  const wanted = thinksFirst(link) ? Math.max(requested, THINKING_ROOM) : requested;
   const limit = learned.get(linkId(link));
-  return limit === undefined ? requested : Math.max(FLOOR, Math.min(requested, limit));
+  return limit === undefined ? wanted : Math.max(FLOOR, Math.min(wanted, limit));
 }
 
 /** Read «output tokens per minute (OTPM): Limit 1000, Requested 1400» from a refusal and remember the limit. */

@@ -91,13 +91,14 @@ describe("a turn over a chain that is mostly broken", () => {
     assert.deepEqual(asked.map((a) => a.model), [GEMMA.model], "the next turn goes straight to the link that served");
   });
 
-  test("a link is given ~10 s, not 25; only the last standing gets the long wait", async () => {
+  test("a link is given ~10 s, one that thinks first 20, never 25; only the last standing gets the long wait", async () => {
     // The 20b and Qwen models are measured below the course's floor, so they stand behind the others (`chain.ts`).
     script = { [G120.model]: "hang", [LIGHT.model]: "hang" };
     await turn();
     const [a, b, c] = asked;
     assert.deepEqual([a.model, b.model], [G120.model, LIGHT.model], JSON.stringify(asked));
-    assert.ok((a.timeoutMs ?? Infinity) <= 10_000 && (b.timeoutMs ?? Infinity) <= 10_000, JSON.stringify(asked));
+    assert.ok((a.timeoutMs ?? Infinity) <= 10_000 && (b.timeoutMs ?? Infinity) <= 20_000, JSON.stringify(asked));
+    assert.ok((b.maxTokens ?? 0) >= 4000, "a free model that thinks first has room to answer after it");
     assert.equal(c?.model, GEMMA.model, "a model that cleared the floor answers before those below it");
   });
 

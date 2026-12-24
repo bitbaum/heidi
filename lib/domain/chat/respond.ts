@@ -27,9 +27,9 @@ import { courseStanding, modelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
-import { capFor, learnCap } from "../model/link-caps.ts";
+import { capFor, learnCap, thinksFirst } from "../model/link-caps.ts";
 import { plan, recordFailed } from "../model/link-health.ts";
-import { LAST_MS, LINK_MS, walkWithBudget } from "../model/turn-walk.ts";
+import { LAST_MS, LINK_MS, THINKING_MS, walkWithBudget } from "../model/turn-walk.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
@@ -845,7 +845,7 @@ export async function respondInThread(args: {
           walkWithBudget({
             links,
             budgetMs,
-            linkMs: own ? TIMEOUT_MS : LINK_MS,
+            linkMs: own ? TIMEOUT_MS : (link) => (thinksFirst(link) ? THINKING_MS : LINK_MS),
             lastMs: own ? TIMEOUT_MS : LAST_MS,
             fatal: (error) => error instanceof NoVisionLinkError || !!args.signal?.aborted || fatalToo(),
             attempt: (link, timeoutMs) => attemptOne(link, timeoutMs, capFor(link, maxTokens)),
