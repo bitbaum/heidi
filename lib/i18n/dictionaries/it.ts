@@ -3289,7 +3289,7 @@ export const it: Dictionary = {
       },
       marks: {
         title: "Le capisci — ma non le diresti mai",
-        lead: "All'ascolto queste non danno problemi. Non usarle mai è ciò che fa suonare qualcuno come tedesco standard con dentro parole zurighesi.",
+        lead: "All'ascolto queste non danno problemi. Usarle è ciò che ti fa suonare di casa nella lingua.",
       },
     },
     allTopics: "Tutti gli argomenti",
@@ -5346,7 +5346,7 @@ export const it: Dictionary = {
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {
       available: "Disponibile ora",
-      written: "Scritto — apre per primo",
+      written: "Scritto — tra i prossimi",
       planned: "Previsto",
     },
     items: {

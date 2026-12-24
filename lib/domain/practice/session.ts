@@ -101,6 +101,35 @@ export function orderSession(options: PlanOptions): PracticeItem[] {
 export const NEW_SHARE = 0.5;
 
 /**
+ * GRAMMAR TAKES ITS OWN TURN, AND ONE SEAT OF A SITTING.
+ *
+ * A grammar topic's questions are asked as a choice, as tiles or written
+ * whole (`kinds/drill.ts`), so they sat in the turns of `pick`, `build` and
+ * `translate`, and how much grammar a sitting held was nobody's decision. It
+ * followed the tie-breaks. Measured 2026-12-24, simulated learners, eight
+ * sittings each: in the Swiss Standard German course grammar was 15% of the
+ * first sitting, 33% of the third and 8% of the eighth; 32 of 34 sentences
+ * were to be built or written on a pattern before one form of it had been
+ * chosen, by somebody who starts from zero; and because a grammar sentence
+ * outranked every line of a scene for the `build` seat, a learner's exam goal
+ * no longer chose which sentences they built (`goal.test.ts` caught that).
+ *
+ * So a question whose source is a grammar topic takes the turn named here,
+ * whatever form it is asked in, and among the NEW questions that turn leads
+ * until the sitting holds one. One seat in eight, every sitting, while the
+ * course has grammar the learner has not met; inside the turn the ladder
+ * (`ladderOf`) puts choosing a form before building a sentence on it. The
+ * same learners after it: 13% of every sitting, and no sentence built before
+ * its pattern held. A review of a grammar question is seated on its day like
+ * any other review, and then the turn does not lead.
+ *
+ * One seat is OURS, not a finding: enough that no sitting is words and lines
+ * with no structure under them, little enough that practice does not turn
+ * into the grammar page, which a learner can open when they want more.
+ */
+export const GRAMMAR_TURN = "grammar";
+
+/**
  * How much of a sitting on the learner's own situations comes from the
  * situations NEXT to them (`adjacent.ts`). A quarter: enough that the chosen
  * scenes still own the sitting, and that it does not close in on the same
@@ -487,6 +516,9 @@ export function planSession({
   const rank = rankWith(false);
   const rankNew = rankWith(lean !== undefined);
 
+  /** Whose turn a question is seated on: its kind's, or grammar's (`GRAMMAR_TURN`). Read from the source, never from the id. */
+  const turnOf = (item: PracticeItem) => (item.source.kind === "grammar" ? GRAMMAR_TURN : item.kind);
+
   /**
    * PICK A MIX, THEN ORDER IT — not the other way round.
    *
@@ -501,9 +533,10 @@ export function planSession({
   const bucketsOf = (group: readonly PracticeItem[], order = rank): Buckets => {
     const buckets: Buckets = new Map();
     for (const item of group) {
-      const bucket = buckets.get(item.kind) ?? [];
+      const turn = turnOf(item);
+      const bucket = buckets.get(turn) ?? [];
       bucket.push(item);
-      buckets.set(item.kind, bucket);
+      buckets.set(turn, bucket);
     }
     for (const bucket of buckets.values()) bucket.sort(order);
     return buckets;
@@ -572,7 +605,7 @@ export function planSession({
   // never appeared in a mixed sitting at all. Now the kind asked LEAST
   // RECENTLY sits first. Item freshness cannot do this on its own: every kind
   // has an unseen item at its head for weeks, so they would all tie.
-  const kindOf = new Map(candidates.map((item) => [item.id, item.kind]));
+  const kindOf = new Map(candidates.map((item) => [item.id, turnOf(item)]));
   const lastAsked = new Map<string, number>();
   for (const [at, id] of seen.entries()) {
     const kind = kindOf.get(id);
@@ -655,7 +688,10 @@ export function planSession({
   };
 
   const deal = (buckets: Buckets, reason: keyof typeof why, upTo: number, onLevel = false, balance = false, relax = true) => {
-    const kinds = turnsOf(buckets);
+    const turns = turnsOf(buckets);
+    // New questions: grammar leads the turns until this sitting holds one (`GRAMMAR_TURN`).
+    const leads = onLevel && turns.includes(GRAMMAR_TURN) && !picked.some((item) => turnOf(item) === GRAMMAR_TURN);
+    const kinds = leads ? [GRAMMAR_TURN, ...turns.filter((turn) => turn !== GRAMMAR_TURN)] : turns;
     const stretchAtMost = Math.floor(Math.max(0, upTo - picked.length) / 2);
     let stretched = 0;
     for (const distinct of relax ? [true, false] : [true]) {
@@ -703,9 +739,9 @@ export function planSession({
     if (!choice) continue;
     const state = stateOf(choice);
     const home = state === "due" ? reviews : state === "new" ? fresh : resting;
-    const bucket = home.get(choice.kind)!;
+    const bucket = home.get(turnOf(choice))!;
     bucket.splice(bucket.indexOf(choice), 1);
-    if (bucket.length === 0) home.delete(choice.kind);
+    if (bucket.length === 0) home.delete(turnOf(choice));
     seat(choice, state === "due" ? "due" : state === "new" ? "fresh" : "early");
   }
   const seats = Math.max(size, picked.length);
