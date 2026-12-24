@@ -40,6 +40,8 @@ test("switching keeps the choice, tells the server, and reloads; onboarding asks
   };
   try {
     assert.equal(hasChosen(storage), false);
+    assert.equal(hasChosen(storage, "a=1; heidi-course=en"), true, "a cookie that names a course is a choice");
+    assert.equal(hasChosen(storage, "a=1"), false);
     let reloaded = 0;
     switchCourse("de-ch", storage, () => reloaded++);
     assert.equal(readChoice(storage).primary, "de-ch");
