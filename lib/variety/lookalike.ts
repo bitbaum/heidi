@@ -1,6 +1,7 @@
 import { check } from "./check.ts";
 import { bridgeGrammar, standardPairs, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { resembles } from "../text/look-alike.ts";
+import { remembered } from "../text/memo.ts";
 
 const NOTHING: ReadonlySet<string> = new Set();
 
@@ -79,7 +80,18 @@ function hash(text: string): number {
   return h;
 }
 
-const wordIn = (word: string, line: string) => new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, "iu").exec(line);
+/** What is read off a whole pack, read once per pack: a pack does not change while the app runs. */
+function perPack<V>(make: (pack: VarietyPack) => V): (pack: VarietyPack) => V {
+  const kept = new WeakMap<VarietyPack, { value: V }>();
+  return (pack) => {
+    let found = kept.get(pack);
+    if (!found) kept.set(pack, (found = { value: make(pack) }));
+    return found.value;
+  };
+}
+
+const wordInPattern = remembered((word) => new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, "iu"));
+const wordIn = (word: string, line: string) => wordInPattern(word).exec(line);
 
 /** The words of some texts, lower case: what the course writes in the variety. */
 export function writtenWords(texts: Iterable<string>): Set<string> {
@@ -94,7 +106,8 @@ export function writtenWords(texts: Iterable<string>): Set<string> {
  * (`si`, `mir`) is left out: which word it is depends on the line.
  */
 
-function lexicon(pack: VarietyPack): (readonly [string, string])[] {
+const lexicon = perPack(makeLexicon);
+function makeLexicon(pack: VarietyPack): (readonly [string, string])[] {
   const homographs = new Set(Object.keys(pack.homographs ?? {}).map((w) => w.toLowerCase()));
   const saidToo = bridgeGrammar(pack)?.saidToo ?? NOTHING;
   const out = new Map<string, readonly [string, string]>();
@@ -118,7 +131,8 @@ function lexicon(pack: VarietyPack): (readonly [string, string])[] {
  * has, so neither is used. Inflections of one word («bstelle»: «bestelle»,
  * «bestellen») are one word, not two.
  */
-function ambiguous(pack: VarietyPack): Set<string> {
+const ambiguous = perPack(makeAmbiguous);
+function makeAmbiguous(pack: VarietyPack): ReadonlySet<string> {
   const means = new Map<string, Set<string>>();
   const note = (variety: string, standard: string) => {
     if (!ONE_WORD.test(variety) || !ONE_WORD.test(standard)) return;
