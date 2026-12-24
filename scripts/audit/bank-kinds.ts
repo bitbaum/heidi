@@ -1,0 +1,6 @@
+const R="../../lib/";
+const {courseData}=await import(R+"course/data.ts"); const {inPack}=await import(R+"variety/scope.ts"); const {standardInScope}=await import(R+"domain/questions/scope.ts").catch(()=>({standardInScope:null})) as any;
+const {isPlayable}=await import(R+"domain/play/questions.ts"); const {subjectOf}=await import(R+"domain/practice/subject.ts");
+for(const c of [process.argv[2]!]){ const d:any=courseData(c); const t=Date.now(); const bank=d.bank; console.log(c,"bank ms",Date.now()-t,"items",bank.items.length,"checks",[...bank.checks.keys()].join(","),"listening",[...bank.listening.keys()].join(","));
+ let t2=Date.now(); d.runScenes; console.log(" runScenes ms",Date.now()-t2); t2=Date.now(); d.pool; console.log(" pool ms",Date.now()-t2); t2=Date.now(); d.reading; console.log(" reading ms",Date.now()-t2);
+ for(const dom of d.situations){ const s=new Set(dom.situations.map((x:any)=>x.id)); const n:Record<string,Set<string>>={}; for(const i of bank.items){ const sc=i.source.kind==="situation"?i.source.scene:i.scene; if(!sc||!s.has(sc)||!isPlayable(i)) continue; (n[i.kind]??=new Set()).add(subjectOf(i)); } console.log("  ",dom.id,Object.entries(n).map(([k,v])=>`${k}:${v.size}`).join(" ")); } }
