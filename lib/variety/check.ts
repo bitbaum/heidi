@@ -51,7 +51,16 @@ export type CheckResult = {
  */
 export type Threshold = Severity;
 
+/** One pattern per rule, made once: `matchAll` reads a copy, so the kept one is never moved. */
+const PATTERNS = new WeakMap<VarietyRule, RegExp>();
+
 function patternOf(rule: VarietyRule): RegExp {
+  let pattern = PATTERNS.get(rule);
+  if (!pattern) PATTERNS.set(rule, (pattern = makePattern(rule)));
+  return pattern;
+}
+
+function makePattern(rule: VarietyRule): RegExp {
   if (typeof rule.match === "string") return wordPattern(rule.match, "g");
   // A pack-supplied RegExp must be global to enumerate every occurrence, and
   // sticky would anchor it — normalise rather than trust the pack author.
