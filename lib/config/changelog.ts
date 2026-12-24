@@ -61,7 +61,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Schule für Eltern, auf Hochdeutsch und Französisch: das Abholen, der Elternabend, der Spielplatz und ein krankes Kind abmelden. Mit Test vorher und nachher.",
         "Neu hier, auf Hochdeutsch und Französisch: die Wohnungsübergabe, die Krankenkasse, etwas ist kaputt und eine Hausarztpraxis finden. Mit Test vorher und nachher.",
         "Bei der Arbeit, auf Hochdeutsch und Französisch: Kaffeepause, Bürotelefon, Teamsitzung und Jahresgespräch.",
-        "Ohne Konto kannst du jetzt ein ganzes Rollenspiel mit Heidi spielen, bis zur Rückmeldung am Schluss.",
+        "Ohne Konto kannst du jetzt ein ganzes Rollenspiel spielen, bis zur Rückmeldung am Schluss.",
       ],
     },
     {
@@ -1535,7 +1535,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "School for parents, in Standard German and French: the pickup, the parents’ evening, the playground and calling in a sick child. With a check before and after.",
         "New here, in Standard German and French: getting the keys, the health insurer, something is broken, and finding a family doctor. With a check before and after.",
         "At work, in Standard German and French: the coffee break, the office phone, the team meeting and the yearly review.",
-        "Without an account you can now play one whole role play with Heidi, up to the feedback at the end.",
+        "Without an account you can now play one whole role play, up to the feedback at the end.",
       ],
     },
     {

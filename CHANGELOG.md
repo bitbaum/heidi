@@ -37,6 +37,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - The first weeks in a new flat, in Swiss Standard German and Swiss French: the handover, the health insurer, something broken, a family doctor. They join the housing path each course had (`relocation-guided.ts`). A relocation service can check before and after, from 28 readings (`relocation-gist.ts`).
 - The office in Swiss Standard German (coffee break, phone, meeting) and the yearly review in Swiss Standard German and Swiss French, on the work path each course had (`office-guided.ts`).
 - After a release the app opens each course's pages itself (`lib/server/warm-courses.ts`): the first visitor in a course waited up to 12 seconds while its questions were built.
+- A course's questions are built about five times faster, and are the same ones (`text/look-alike.ts`, `variety/lookalike.ts`), so the first visits after a release wait less.
 - A visitor without an account can play one role play to its end, feedback included, beside the two answers (`scene_turns`, `lib/domain/chat/guest.ts`; owner's decision). Free models only; the sign-up card comes under the feedback.
 
 ## 2026-12-23
