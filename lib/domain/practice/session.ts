@@ -694,6 +694,9 @@ export function planSession({
     const kinds = leads ? [GRAMMAR_TURN, ...turns.filter((turn) => turn !== GRAMMAR_TURN)] : turns;
     const stretchAtMost = Math.floor(Math.max(0, upTo - picked.length) / 2);
     let stretched = 0;
+    // Eight questions, eight forms: grammar is asked as a choice, a gap, tiles or a sentence, and the turn of
+    // that same form waits one round, so two gaps do not sit in one sitting while another form has a question.
+    let formWaits = onLevel;
     for (const distinct of relax ? [true, false] : [true]) {
       let moved = true;
       while (picked.length < upTo && moved) {
@@ -706,7 +709,10 @@ export function planSession({
           // where all it has left is two levels up the level guard below skipped the turn, with fifty questions
           // within reach behind it (seen in the Zurich course, whose grammar starts at level 2).
           if (onLevel && kind === GRAMMAR_TURN && first !== -1 && levelCost(bucket[first]!, target) > STRETCH) {
-            const within = bucket.findIndex((item) => free(item) && levelCost(item, target) <= STRETCH);
+            const near = (item: PracticeItem) => free(item) && levelCost(item, target) <= STRETCH;
+            // A form to choose before a sentence to build, here too: the bucket's order put the missed topic first.
+            const choose = bucket.findIndex((item) => near(item) && ladderOf(model, item) === 0);
+            const within = choose !== -1 ? choose : bucket.findIndex(near);
             if (within !== -1) first = within;
           }
           return first === -1 || !balance ? first : fairest(bucket, first, distinct);
@@ -717,6 +723,10 @@ export function planSession({
         const nearest = Math.min(...costs);
         for (const [turn, kind] of kinds.entries()) {
           if (picked.length >= upTo) break;
+          if (formWaits && kind !== GRAMMAR_TURN && picked.some((item) => turnOf(item) === GRAMMAR_TURN && item.kind === kind)) {
+            moved = true;
+            continue;
+          }
           if (onLevel && costs[turn]! > nearest + STRETCH) continue;
           const stretch = onLevel && costs[turn]! > nearest;
           if (stretch && stretched >= stretchAtMost) continue;
@@ -726,6 +736,7 @@ export function planSession({
           if (stretch) stretched += 1;
           moved = true;
         }
+        formWaits = false;
       }
     }
   };
