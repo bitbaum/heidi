@@ -22,6 +22,13 @@ const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{
   "fr-ch": {
     de: () => import("./fr-ch.de.ts"),
   },
+  "de-ch": {
+    fr: () => import("./de-ch.fr.ts"),
+  },
+  en: {
+    fr: () => import("./en.fr.ts"),
+    it: () => import("./en.it.ts"),
+  },
 };
 
 /** The interface languages a course has glosses in. */
