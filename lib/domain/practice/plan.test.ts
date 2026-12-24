@@ -519,3 +519,17 @@ test("a brand-new learner's first question is answered with a tap", async () => 
     assert.equal(KIND_BY_ID.get(first.kind)?.answering, "tap", `sitting ${i} opened on ${first.kind}`);
   }
 });
+
+test("a brand-new learner's first question shows its meaning, in every course", async () => {
+  // Counted 2026-12-24 over 150 first sittings per course: 48 to 58 opened on a screen with no word in the learner's language.
+  const { courseData } = await import("../../course/data.ts");
+  const { bridgeTextsOf } = await import("./glossed.ts");
+  const now = new Date("2026-12-24T10:00:00Z");
+  for (const course of ["gsw-zh", "de-ch", "fr-ch", "en"] as const) {
+    const { items } = courseData(course).bank;
+    for (let i = 0; i < 40; i++) {
+      const first = planSession({ items, saved: [], now, random: seeded(i * 7919 + 3) }).items[0]!;
+      assert.ok(first.kind === "verify" || bridgeTextsOf(first).length > 0, `${course}, sitting ${i} opened on ${first.kind}`);
+    }
+  }
+});
