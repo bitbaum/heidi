@@ -20,7 +20,7 @@ export default async function Customers({ params }: { params: Promise<{ locale: 
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
@@ -37,7 +37,7 @@ export default async function Customers({ params }: { params: Promise<{ locale: 
         const fake = r.perPayer.churned - r.perCustomer.churned;
         return (
           <div lang={tag} className="grid max-w-measure gap-8">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

@@ -36,7 +36,7 @@ export default async function PaymentSettings({ params }: { params: Promise<{ lo
     };
   });
   return (
-    <Frame locale={locale} current="money" lead={words.money.lead}>
+    <Frame locale={locale} sub current="money" lead={words.money.lead}>
       {async () => {
         const { settingsView, storedSettings } = await import("@/lib/pay/settings");
         const view = await storedSettings()
@@ -44,7 +44,7 @@ export default async function PaymentSettings({ params }: { params: Promise<{ lo
           .catch(() => null);
         return (
           <div className="max-w-measure" data-manage-pay={view ? "read" : "unreadable"}>
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {w.back}
               </Link>

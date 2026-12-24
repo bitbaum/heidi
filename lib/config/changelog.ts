@@ -48,6 +48,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Behoben: In geführten Situationen stand die richtige Antwort manchmal in einer anderen Sprache als die falschen und verriet sich so. Jetzt stehen alle Antworten in deiner Sprache.",
         "Deine allererste Frage zeigt immer, was sie bedeutet.",
+        "Falsche Antworten im Englischkurs sind jetzt Sätze, die jemand sagen könnte, und derbe Wörter kommen erst, wenn du die üblichen kennst.",
         "Lernwege, Lektionen und Rollenspiele des Englischkurses gibt es auch auf Französisch und Italienisch, alle Rollenspiele auf Hochdeutsch auch auf Russisch.",
         "Neuer Kurs: Schweizer Hochdeutsch, für Leute, die bei null anfangen. Sieben Lernwege, darunter Arbeit, Gesundheit, Amt und Wohnen, Schreiben und die Vorbereitung auf den fide-Test.",
         "Neuer Kurs: Französisch der Romandie, ebenfalls von null: 21 Situationen aus Alltag, Umzug, Schule und Arbeit, fünf Lernwege, zu jeder Lektion ein Rollenspiel.",
@@ -1534,6 +1535,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Fixed: in guided situations the right answer was sometimes in a different language from the wrong ones, and gave itself away. All answers are in your language now.",
         "Your very first question always shows what it means.",
+        "Wrong answers in the English course are now sentences somebody could say, and crude words only come once you know the usual ones.",
         "The English course’s paths, lessons and role plays are there in French and Italian too, and every Standard German role play in Russian.",
         "New course: Swiss Standard German, for people starting from zero. Seven learning paths, among them work, health, offices and housing, writing, and preparing for the fide test.",
         "New course: Swiss French, also from zero: 21 situations from everyday life, relocation, school and work, five learning paths, and a role play for every lesson.",

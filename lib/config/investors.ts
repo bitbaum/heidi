@@ -25,7 +25,6 @@
  */
 
 /** A figure a reader can verify themselves, and where. */
-import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
 import { explainedIn } from "../course/explained.ts";

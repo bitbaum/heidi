@@ -39,12 +39,15 @@ export async function Frame({
   locale,
   current,
   lead,
+  sub = false,
   children,
 }: {
   locale: string;
   current: string;
   /** Used where the words catalogue has no lead for this screen yet. */
   lead: string;
+  /** A page inside a screen, with its own heading: on a phone the bar's way back already names the screen, so its title is only read aloud there. */
+  sub?: boolean;
   children: (who: Caller) => React.ReactNode | Promise<React.ReactNode>;
 }) {
   // The first admin's old way in (env, the earlier owner link) becomes the role here, once.
@@ -61,7 +64,9 @@ export async function Frame({
   return (
     <Shell>
       <div lang={wordsLocale(locale)} data-manage={current || "overview"}>
-        <PageHeader eyebrow={w.eyebrow} title={titleOf(current)} lead={(w.leads as Record<string, string>)[current] ?? lead} />
+        <div className={sub ? "max-md:sr-only" : undefined}>
+          <PageHeader eyebrow={w.eyebrow} title={titleOf(current)} lead={(w.leads as Record<string, string>)[current] ?? lead} />
+        </div>
         {/* ONE ROW THAT SCROLLS, never pills wrapping into a box (fleet "One
             shape per kind"): six screens do not fit a phone. `NavScroll`
             brings the screen somebody is on into view; no browser does that

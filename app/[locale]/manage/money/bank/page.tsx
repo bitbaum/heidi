@@ -21,7 +21,7 @@ export default async function Bank({ params }: { params: Promise<{ locale: strin
   const { locale: raw } = await params;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { bankWords } = await import("@/lib/i18n/dictionaries/portal-bank");
         const { formatDate } = await import("@/lib/i18n/dates");
@@ -39,7 +39,7 @@ export default async function Bank({ params }: { params: Promise<{ locale: strin
         const money = (minor: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "CHF" }).format(minor / 100);
         return (
           <div lang={LOCALE_TAGS[locale]} className="grid max-w-measure gap-8">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

@@ -218,7 +218,7 @@ export const GLOSSES: GlossSet = {
     "Vier, sieben, zwei, zwei.": "Quatre, sept, deux, deux.",
     "Vier, sieben, zwei, zwei. Ich sage es ihm, sobald er Zeit hat.": "Quatre, sept, deux, deux. Je le lui dirai dès qu'il sera libre.",
     "Wunderbar. Könnte er sich vor fünf Uhr britischer Zeit bei mir melden?": "Parfait. Pourrait-il me rappeler avant cinq heures, heure britannique ?",
-    "Ich sorge dafür.": "J'y veillerai.",
+    "Ich sorge dafür, dass er sich meldet.": "Je veillerai à ce qu'il vous rappelle.",
     "Danke für Ihre Hilfe. Auf Wiederhören.": "Merci de votre aide. Au revoir.",
     "Gern geschehen. Auf Wiederhören.": "Je vous en prie. Au revoir.",
     "Danke, dass Sie gekommen sind. Nehmen Sie doch Platz.": "Merci d'être venue. Asseyez-vous, je vous en prie.",

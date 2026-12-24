@@ -23,7 +23,7 @@ export default async function Funnel({ params, searchParams }: { params: Promise
   const query = await searchParams;
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { funnelReport } = await import("@/lib/domain/owner/product-metrics");
@@ -43,7 +43,7 @@ export default async function Funnel({ params, searchParams }: { params: Promise
 
         return (
           <div lang={tag} className="grid max-w-measure grid-cols-[minmax(0,1fr)] gap-10" data-funnel={r ? "read" : "unreadable"}>
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

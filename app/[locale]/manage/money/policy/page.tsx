@@ -23,7 +23,7 @@ export default async function Policy({ params, searchParams }: { params: Promise
   const search = await searchParams;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { AiMoney } = await import("@bitbaum/adminkit/react");
         const { typedPolicy } = await import("@bitbaum/adminkit/spend");
@@ -48,7 +48,7 @@ export default async function Policy({ params, searchParams }: { params: Promise
           });
         return (
           <div className="grid max-w-measure gap-8">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

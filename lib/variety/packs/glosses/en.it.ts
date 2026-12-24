@@ -218,7 +218,7 @@ export const GLOSSES: GlossSet = {
     "Vier, sieben, zwei, zwei.": "Quattro, sette, due, due.",
     "Vier, sieben, zwei, zwei. Ich sage es ihm, sobald er Zeit hat.": "Quattro, sette, due, due. Glielo dico appena è libero.",
     "Wunderbar. Könnte er sich vor fünf Uhr britischer Zeit bei mir melden?": "Perfetto. Potrebbe farsi sentire prima delle cinque, ora britannica?",
-    "Ich sorge dafür.": "Me ne occupo io.",
+    "Ich sorge dafür, dass er sich meldet.": "Farò in modo che la richiami.",
     "Danke für Ihre Hilfe. Auf Wiederhören.": "Grazie dell'aiuto. Arrivederci.",
     "Gern geschehen. Auf Wiederhören.": "Prego. Arrivederci.",
     "Danke, dass Sie gekommen sind. Nehmen Sie doch Platz.": "Grazie di essere venuta. Si accomodi.",
