@@ -20,6 +20,7 @@ import { merged } from "../course-words.ts";
 const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
     home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word", sub: "For people who live here and are starting from scratch." },
+    grammar: { lead: "The patterns {variety} is built from: first the ones a sentence needs to work at all, then the ones that make it sound right.", bands: { blocks: { title: "A sentence needs these", lead: "Without them a sentence does not hold together: who does what, when, and in which order." }, marks: { title: "These make it sound right", lead: "People understand you without them. With them you sound like someone who lives here." } } },
     situationRun: {
       turn: {
         speakNote: "You then hear yourself and see the line {varietyIn}. There is no mark.",
@@ -29,6 +30,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   },
   de: {
     home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort", sub: "Für alle, die hier leben und bei null anfangen." },
+    grammar: { lead: "Die Muster, aus denen {variety} gebaut ist: zuerst die, ohne die ein Satz nicht funktioniert, dann die, mit denen er richtig klingt.", bands: { blocks: { title: "Ohne diese geht kein Satz", lead: "Ohne sie hält ein Satz nicht zusammen: wer was tut, wann, und in welcher Reihenfolge." }, marks: { title: "Mit diesen klingt es richtig", lead: "Man versteht dich auch ohne sie. Mit ihnen klingst du wie jemand, der hier lebt." } } },
     situationRun: {
       turn: {
         speakNote: "Du hörst dich danach selbst an und siehst den Satz {varietyIn}. Eine Note gibt es nicht.",
@@ -38,6 +40,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   },
   gsw: {
     home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort", sub: "Für alli, wo do läbed und bi null aafanged." },
+    grammar: { lead: "D Muster, us dene {variety} bout isch: zerscht die, ohni die en Satz nöd funktioniert, dänn die, mit dene er richtig tönt.", bands: { blocks: { title: "Ohni die gaht kei Satz", lead: "Ohni si hebt en Satz nöd zäme: wer was macht, wänn, und i wele Reihefolg." }, marks: { title: "Mit dene tönt s richtig", lead: "Mer verstaht dich au ohni si. Mit ine tönsch wie öpper, wo do läbt." } } },
     situationRun: {
       turn: {
         speakNote: "Du losisch dich nachher sälber aa und gsehsch de Satz {varietyIn}. E Note gits nöd.",
@@ -47,6 +50,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   },
   it: {
     home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola", sub: "Per chi vive qui e parte da zero." },
+    grammar: { lead: "Le strutture di cui è fatto {theVariety}: prima quelle senza cui una frase non funziona, poi quelle che la fanno suonare giusta.", bands: { blocks: { title: "Senza queste la frase non sta in piedi", lead: "Senza di esse una frase non regge: chi fa che cosa, quando, e in quale ordine." }, marks: { title: "Con queste suona giusto", lead: "Ti capiscono anche senza. Con queste parli come chi vive qui." } } },
     situationRun: {
       turn: {
         speakNote: "Poi ti riascolti e vedi la frase {varietyIn}. Non c'è un voto.",
@@ -56,6 +60,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   },
   rm: {
     home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled", sub: "Per tuts che vivan qua e cumenzan dal emprim pled." },
+    grammar: { lead: "Ils musters, or dals quals {variety} è construì: l'emprim quels, senza ils quals ina frasa na funcziuna betg, lura quels che la fan tunar endretg.", bands: { blocks: { title: "Senza quests na va nagina frasa", lead: "Senza els na tegna ina frasa betg ensemen: tgi che fa tge, cura, ed en tge urden." }, marks: { title: "Cun quests tuna quai endretg", lead: "Ins ta chapescha er senza els. Cun els tunas ti sco insatgi che viva qua." } } },
     situationRun: {
       turn: {
         speakNote: "Suenter taidlas ti tatez e vesas la frasa {varietyIn}. I na dat nagina nota.",
@@ -65,6 +70,7 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   },
   ru: {
     home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова", sub: "Для тех, кто живёт здесь и начинает с нуля." },
+    grammar: { lead: "Из чего построен {variety}: сначала то, без чего фраза не работает вовсе, потом то, с чем она звучит правильно.", bands: { blocks: { title: "Без этого фразы нет", lead: "Без них фраза не держится: кто что делает, когда и в каком порядке." }, marks: { title: "С этим звучит правильно", lead: "Вас поймут и без них. С ними вы говорите как человек, который здесь живёт." } } },
     situationRun: {
       turn: {
         speakNote: "Потом ты слушаешь себя и видишь фразу {varietyIn}. Оценки нет.",
@@ -79,6 +85,7 @@ type FrenchNames = { headline: string; eyebrow: string };
 
 const french = (names: FrenchNames): CourseText => ({
   home: { headline: names.headline, eyebrow: names.eyebrow, sub: "Pour celles et ceux qui vivent ici et partent de zéro." },
+  grammar: { lead: "Comment la langue fonctionne : d'abord les structures sans lesquelles une phrase ne tient pas, puis celles qui la font sonner juste.", bands: { blocks: { title: "Sans elles, pas de phrase", lead: "Sans elles, une phrase ne tient pas : qui fait quoi, quand, et dans quel ordre." }, marks: { title: "Avec elles, ça sonne juste", lead: "On te comprend sans elles. Avec elles, tu parles comme quelqu'un d'ici." } } },
   situationRun: {
     turn: {
       speakNote: "Tu t'écoutes ensuite et tu vois la phrase {varietyIn}. Il n'y a pas de note.",

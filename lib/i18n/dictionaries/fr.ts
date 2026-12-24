@@ -23,7 +23,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois est ouvert ; quatre autres cours dans les langues de Suisse sont écrits et ouvriront quand des personnes qui les parlent les auront vérifiés.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse et le français de Suisse romande sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
   },
 
   language: {
@@ -1280,7 +1280,7 @@ export const fr: Dictionary = {
       },
     ],
     closing:
-      "Concrètement : d'abord les langues de ce pays. Des cours d'allemand standard suisse, de français de Suisse romande, d'italien de Suisse et de romanche sont écrits sur la même machine ; ils ouvriront quand des personnes qui les parlent auront vérifié les phrases. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
+      "Concrètement : d'abord les langues de ce pays. Les cours d'allemand standard suisse et de français de Suisse romande sont ouverts, écrits sur la même machine ; l'italien de Suisse et le romanche sont écrits et ouvrent ensuite. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
   },
 
   meaning: {
@@ -3289,7 +3289,7 @@ export const fr: Dictionary = {
       },
       marks: {
         title: "Tu comprends — tu ne le dirais jamais",
-        lead: "À l'écoute, celles-ci ne posent aucun problème. Ne jamais les employer soi-même, c'est ce qui fait qu'on sonne durablement comme du bon allemand avec des mots zurichois dedans.",
+        lead: "À l'écoute, celles-ci ne posent aucun problème. Les employer soi-même, c'est ce qui fait qu'on sonne chez soi dans la langue.",
       },
     },
     allTopics: "Tous les sujets",
@@ -5340,13 +5340,13 @@ export const fr: Dictionary = {
   languages: {
     title: "Les langues de la Suisse et du Liechtenstein",
     tagline: "Heidi. La langue dans laquelle tu vis.",
-    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a une : le zurichois. L’allemand standard, le français, l’italien et le romanche sont écrits et restent fermés jusqu’à ce que des personnes qui les parlent aient vérifié les phrases ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
-    homeLead: "Aujourd’hui, tu apprends ici le zurichois. Des cours dans quatre autres langues du pays sont écrits et en cours de vérification.",
+    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
+    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite.",
     homeCta: "Découvre toutes les langues",
     builtBy: "Construit à Zurich, par quelqu’un qui est aussi venu s’installer ici.",
     status: {
       available: "Disponible maintenant",
-      written: "Écrit — en vérification",
+      written: "Écrit — ouvre ensuite",
       planned: "Prévu",
     },
     items: {

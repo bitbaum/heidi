@@ -23,7 +23,7 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese è aperto; altri quattro corsi nelle lingue della Svizzera sono scritti e apriranno quando persone che le parlano li avranno controllati.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda sono aperti; italiano e romancio sono scritti e aprono per primi.",
   },
 
   language: {
@@ -1280,7 +1280,7 @@ export const it: Dictionary = {
       },
     ],
     closing:
-      "Concretamente: prima le lingue di questo paese. Corsi di tedesco standard svizzero, francese della Svizzera romanda, italiano svizzero e romancio sono scritti sulla stessa macchina; apriranno quando persone che li parlano avranno controllato le frasi. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
+      "Concretamente: prima le lingue di questo paese. I corsi di tedesco standard svizzero e di francese della Svizzera romanda sono aperti, scritti sulla stessa macchina; italiano svizzero e romancio sono scritti e aprono per primi. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
   },
 
   meaning: {
@@ -3289,7 +3289,7 @@ export const it: Dictionary = {
       },
       marks: {
         title: "Le capisci — ma non le diresti mai",
-        lead: "All'ascolto queste non danno problemi. Non usarle mai è ciò che fa suonare qualcuno come tedesco standard con dentro parole zurighesi.",
+        lead: "All'ascolto queste non danno problemi. Usarle è ciò che ti fa suonare di casa nella lingua.",
       },
     },
     allTopics: "Tutti gli argomenti",
@@ -5340,13 +5340,13 @@ export const it: Dictionary = {
   languages: {
     title: "Le lingue della Svizzera e del Liechtenstein",
     tagline: "Heidi. La lingua in cui vivi.",
-    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce n’è una: lo zurighese. Tedesco standard, francese, italiano e romancio sono scritti e restano chiusi finché persone che li parlano non avranno controllato le frasi; gli altri dialetti sono previsti. Qui non ci sono date.",
-    homeLead: "Oggi qui si impara lo zurighese. Corsi in altre quattro lingue del Paese sono scritti e in verifica.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce ne sono tre: lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda. Italiano e romancio sono scritti e aprono per primi; gli altri dialetti sono previsti. Qui non ci sono date.",
+    homeLead: "Oggi qui si imparano lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda. Italiano e romancio sono scritti e aprono per primi.",
     homeCta: "Guarda tutte le lingue",
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {
       available: "Disponibile ora",
-      written: "Scritto — in verifica",
+      written: "Scritto — tra i prossimi",
       planned: "Previsto",
     },
     items: {

@@ -48,7 +48,7 @@ export const CLAIMS: readonly Claim[] = [
   { page: "home", key: "home.orgPoints.teamBody", claim: "A team chooses situations; a certificate per situation checkable by link", evidence: [flow("lib/domain/progress/certificate.ts"), test("lib/domain/progress/certificate.test.ts")] },
 
   // ABOUT
-  { page: "about", key: "about.lead", claim: "Zurich German is open; four more courses are written and closed until checked by speakers", evidence: [flow("lib/course/registry.ts"), test("lib/course/registry.test.ts"), flow("lib/config/roadmap.ts")] },
+  { page: "about", key: "about.lead", claim: "Zurich German, Swiss Standard German and Swiss French are open; Swiss Italian and Romansh are written and open next", evidence: [flow("lib/course/registry.ts"), test("lib/course/registry.test.ts"), flow("lib/config/roadmap.ts")] },
   { page: "about", key: "about.sections", claim: "Research first, corrections published; what is live today and what is next", evidence: [flow("lib/research/sources.ts"), test("lib/research/sources.test.ts"), flow("lib/config/roadmap.ts")] },
 
   // METHOD

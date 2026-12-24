@@ -103,7 +103,12 @@ export function drillWrites(pack: VarietyPack): TranslateItem[] {
   return items;
 }
 
-/** Whether a question came from a drill set. */
+/**
+ * Whether a question came from a drill set. Read off the id, which another
+ * course's questions carry behind its own name (`de-ch/pick:drill:…`,
+ * `scopedId`): matching from the start of the id alone answered «no» for
+ * every course but the first.
+ */
 export function fromDrillSet(item: { id: string }): boolean {
-  return /^(pick|build|translate):drill:/.test(item.id);
+  return /(?:^|\/)(pick|build|translate):drill:/.test(item.id);
 }

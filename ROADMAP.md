@@ -15,11 +15,11 @@ Extend the vocabulary Heidi can use to check meanings in chat and exercises.
 ### Make Zürich practice useful in everyday life
 Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud.
 
-### Swiss Standard German: written, being checked
-The course is written, with paths for arriving, work, family, health, offices, writing and the fide test. It opens once people who speak Swiss Standard German have checked its lines.
+### Swiss Standard German and Swiss French: open, being built out
+Both courses are open, with paths for arriving, work, family, health and offices. More grammar, listening and speaking practice come next.
 
-### French, Italian and Romansh: written, being checked
-The Swiss French, Swiss Italian and Romansh courses are written and stay closed until people who speak them have checked the lines.
+### Italian and Romansh: written, open next
+The Swiss Italian and Romansh courses are written and open next.
 
 ## Next
 

@@ -183,7 +183,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Beyond Zurich",
     headline: "The language is data, not code.",
     body: [
-      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. They open once people who speak them have checked the lines.",
+      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German and Swiss French are open; Swiss Italian and Romansh open next.",
       "Next come the other Swiss dialects, then every place where the language people speak is not the one schools teach.",
     ],
     links: [
