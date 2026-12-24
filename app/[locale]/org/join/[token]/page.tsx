@@ -10,6 +10,10 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { isToken } from "@/lib/domain/orgs/store";
+import { orgStarts } from "@/lib/domain/orgs/start";
+import { courseById } from "@/lib/course/registry";
+import { courseName } from "@/lib/course/choice";
+import { CourseStartLink } from "../../../_components/course/course-row-link";
 import { PageHeader, Section, Shell } from "../../../_components/shell/page-shell";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +73,7 @@ export default async function OrgJoin({ params, searchParams }: { params: Promis
   const result = RESULTS.find((x) => x === r);
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const left = Math.max(0, org.seats - org.taken);
+  const starts = orgStarts(org).map((start) => ({ ...start, name: courseName(courseById(start.course)!, locale) }));
 
   return (
     <Shell>
@@ -78,15 +83,22 @@ export default async function OrgJoin({ params, searchParams }: { params: Promis
           <p className="text-base leading-relaxed text-fg-secondary" data-org-sees>
             {fill(t.joinSees, { org: org.name })}
           </p>
+          <p className="mt-3 text-base text-fg-primary" data-org-courses>
+            {starts.map((start) => start.name).join(" · ")}
+          </p>
           {result === "joined" || result === "already" ? (
             <div role="status" className="mt-6 rounded-control border border-border-strong bg-surface-raised px-4 py-5" data-org-result={result}>
               <p className="mb-0 text-base font-medium text-fg-primary">
                 {result === "joined" ? t.joined : t.already}
                 {result === "joined" && until && !Number.isNaN(Date.parse(until)) ? ` ${fill(t.until, { date: formatDate(until, locale) })}` : ""}
               </p>
-              <a href={href(locale, `check/${org.sector}`)} className={`${PRIMARY} mt-4`}>
-                {t.startCheck}
-              </a>
+              <div className="mt-4 flex flex-col items-start gap-3">
+                {starts.map((start) => (
+                  <CourseStartLink key={start.course} course={start.course} href={href(locale, start.path)} className={PRIMARY}>
+                    {starts.length > 1 ? start.name : start.check ? t.startCheck : dict.languages.start}
+                  </CourseStartLink>
+                ))}
+              </div>
             </div>
           ) : (
             <>
