@@ -266,5 +266,26 @@ describe("the exchange behind the messenger (migration 0042)", () => {
       await store.deleteProfile(run, a.actorId);
       assert.deepEqual(await run(`SELECT 1 FROM exchange_reads WHERE conversation_id = $1`, [id]), []);
     });
+
+    test("a report without the block leaves blocking one tap away: the person is off my lists, and «only block» still reaches them", async () => {
+      const { a, b, id } = await talking();
+      await say(b, id, "Hoi", NOW);
+      assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult" }, NOW), { ok: true, reported: true, blocked: false });
+      assert.equal(await rowOf(a, id), undefined, "gone from my list, so the button cannot be there");
+      const blocks = () => run(`SELECT 1 FROM stammtisch_blocks WHERE actor_id = $1 AND blocked_id = $2`, [a.actorId, b.actorId]);
+      assert.equal((await blocks()).length, 0);
+      // What the button on the confirmation sends: the profile and the block, no reason.
+      assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, block: true }, NOW + 1_000), { ok: true, reported: false, blocked: true });
+      assert.equal((await blocks()).length, 1);
+      assert.equal((await run(`SELECT 1 FROM stammtisch_reports WHERE reporter_id = $1`, [a.actorId])).length, 1, "the report stays, and there is no second one");
+    });
+
+    test("the confirmation of a report that did not block carries the «only block» button", () => {
+      const screen = readFileSync(new URL("../../../app/[locale]/_components/stammtisch/exchange/messenger.tsx", import.meta.url), "utf8");
+      assert.match(screen, /setNotice\(\{ text: x\[done\], block: done === "reported" \? reporting\.profile : undefined \}\)/);
+      assert.match(screen, /\{notice\?\.block && \(\s*<button[^>]*onClick=\{\(\) => blockReported\(notice\.block!\)\}[^>]*>\s*\{x\.blockOnly\}/);
+      // Never «No report was sent»: one was.
+      assert.match(screen, /got\.ok \? \{ text: x\.reportedBlocked \}/);
+    });
   });
 });
