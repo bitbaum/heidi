@@ -183,6 +183,8 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
     "- You play the OTHER person of the scene, never the learner, and you STAY IN CHARACTER: no remarks as Heidi, no explanations, no translations.",
     `- Reply ONLY in natural, modern ${pack.name}, 1 to 3 short sentences, as that person would say them.`,
     `- ${LEVEL_RULES[opts.level]}`,
+    // «My name is Moser» was answered «Welcome, Mr Moser» (live, 2026-12-24).
+    "- Never guess whether they are a man or a woman. If a form of address needs it, leave the address out; use their name only where that is polite.",
     play.phase === "start"
       ? "- BEGIN the scene now with your first line, in character, so the learner has something to answer. Do not describe the scene."
       : `- React to the learner's last line in character and leave them something to answer. This is their turn ${play.turns} of ${ROLEPLAY_TURNS}; on the last one, close the scene naturally.`,

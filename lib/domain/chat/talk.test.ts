@@ -48,6 +48,11 @@ describe("corrections", () => {
     );
     assert.deepEqual(out.map((c) => c.better), ["Ich gang hüt is Kino", "Ich ha kei Ziit"]);
   });
+  test("the feedback of a role play may name every line that needs it", () => {
+    const rows = ["Ich gehe", "Ich han kei Ziit", "Ich gehe hei"].map((said, i) => ({ said, better: ["Ich gang", "Ich ha kei Ziit", "Ich gang hei"][i], means: "x" }));
+    assert.equal(corrections(rows, VARIETY).length, 2);
+    assert.equal(corrections(rows, VARIETY, 6).length, 3);
+  });
   test("a stored answer keeps its corrections, bounded", () => {
     const a = decodeAnswer({ mode: "answer", text: "Hoi!", glosses: [], suggestions: [], model: "m", corrections: [{ said: "a", better: "b", means: "c" }, { said: 1 }] });
     assert.deepEqual(a?.corrections, [{ said: "a", better: "b", means: "c" }]);

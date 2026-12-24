@@ -230,7 +230,7 @@ export function parseAnswer(
   raw: string,
   pack: VarietyPack,
   model: string,
-  opts: { explainInVariety?: boolean } = {},
+  opts: { explainInVariety?: boolean; /** How many fixes may be kept: the feedback of a role play goes through every line. */ fixes?: number } = {},
 ): Answer {
   // The suggested replies ride AFTER the JSON, in chatkit's `quick_replies`
   // block (see `REPLIES_INSTRUCTION` in respond.ts). Taken out here, before
@@ -323,7 +323,7 @@ export function parseAnswer(
     ...(storedSituation(data.situation) ? { situation: storedSituation(data.situation) } : {}),
     ...(str(data.note) ? { note: str(data.note) } : {}),
     ...(replies.length ? { replies } : {}),
-    ...(corrections(data.corrections, pack).length ? { corrections: corrections(data.corrections, pack) } : {}),
+    ...(corrections(data.corrections, pack, opts.fixes).length ? { corrections: corrections(data.corrections, pack, opts.fixes) } : {}),
     // Bounded here; whether it was asked for and is worth showing is `withLocal`'s (`local-line.ts`).
     ...(readLocal(data.local) ? { local: readLocal(data.local) } : {}),
     model,
@@ -331,13 +331,15 @@ export function parseAnswer(
 }
 
 /**
- * «Talk with Heidi»'s gentle fixes (`conversePrompt`), at most two. Each
+ * «Talk with Heidi»'s gentle fixes (`conversePrompt`), at most two; the
+ * feedback of a role play, one per line that needs it (it said two and left
+ * the third mistake unnamed, live 2026-12-24). Each
  * `better` faces the dialect gate like any line Heidi writes in the variety,
  * and one that fails is dropped: it is filed into the learner's review, and a
  * wrong form learned on purpose is the worst outcome there is. A fix that
  * changes nothing is not a fix.
  */
-export function corrections(value: unknown, pack: VarietyPack): Correction[] {
+export function corrections(value: unknown, pack: VarietyPack, most = 2): Correction[] {
   const out: Correction[] = [];
   for (const raw of arr(value)) {
     if (!raw || typeof raw !== "object") continue;
@@ -349,7 +351,7 @@ export function corrections(value: unknown, pack: VarietyPack): Correction[] {
     if (said.toLowerCase().replace(/[\s.!?,]+/g, " ").trim() === better.toLowerCase().replace(/[\s.!?,]+/g, " ").trim()) continue;
     if (!check(better, pack).ok) continue;
     out.push({ said, better, means });
-    if (out.length === 2) break;
+    if (out.length === most) break;
   }
   return out;
 }

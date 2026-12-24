@@ -20,6 +20,7 @@ import { ZOD_JITLESS_SCRIPT } from "@/lib/browser/zod-jitless";
 import { SiteHeader } from "./_components/shell/site-header";
 import { AccountControl } from "./_components/shell/account-control";
 import { SiteFooter } from "./_components/shell/site-footer";
+import { PhoneFeedbackPlace } from "./_components/shell/feedback-link";
 import { PhoneTabs, PhoneTop } from "./_components/shell/phone-frame";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
@@ -194,6 +195,7 @@ export default async function LocaleLayout({
 
           <SiteFooter locale={locale} dict={dict} endonym={course.display.endonym} hidden={hidden} />
 
+          <PhoneFeedbackPlace />
           <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.phone.practise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me }} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}

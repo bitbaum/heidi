@@ -150,7 +150,7 @@ export function SituationList({
       {variant === "all" && (
         <div className="flex flex-col max-md:divide-y max-md:divide-border-subtle max-md:border-y max-md:border-border-subtle md:gap-20">
           {sections.map(({ domain, rest }) => (
-            <PhoneFold key={domain.id} id={domain.id} title={domain.title} meta={String(rest.length)} labelledBy={`${domain.id}-heading`} className="scroll-mt-anchor" heading={<SectionHeading id={`${domain.id}-heading`} title={domain.title} />}>
+            <PhoneFold key={domain.id} startOpen={sections.length <= 2} id={domain.id} title={domain.title} meta={String(rest.length)} labelledBy={`${domain.id}-heading`} className="scroll-mt-anchor" heading={<SectionHeading id={`${domain.id}-heading`} title={domain.title} />}>
               {/* Said once per domain, where its lines are listed: nobody who
                   speaks the variety has read them yet. */}
               {!domain.reviewed && <p className="mb-0 mt-3 max-w-measure text-sm leading-relaxed text-fg-muted">{t.review.none}</p>}

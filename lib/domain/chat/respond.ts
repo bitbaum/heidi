@@ -57,7 +57,7 @@ import { readPage, webSearch } from "@bitbaum/ai-kit/web";
 import { ASSISTANT_NAME, SITE_TIME_ZONE } from "../../config/site.ts";
 import { fill } from "../../i18n/fill.ts";
 import { readAction, type TaskAction } from "./actions.ts";
-import { aboutTheirLines, activeRoleplay, asLinesToJudge, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
+import { ROLEPLAY_TURNS, aboutTheirLines, activeRoleplay, asLinesToJudge, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
 import { DEFAULT_CORRECTION, isCorrectionStyle, type CorrectionStyle } from "../profile/preferences.ts";
 import { asksOtherTime, hasTime, isScheduling } from "./schedule.ts";
 import { agreedFacts, factsAnchor, factsCorrection, missingChoice, missingFacts } from "./facts.ts";
@@ -945,7 +945,7 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety }), writtenIn), learnerLang, localWanted);
+    const read = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety, ...(play?.phase === "feedback" ? { fixes: ROLEPLAY_TURNS } : {}) }), writtenIn), learnerLang, localWanted);
     const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(everyday ? { task: everyday.task } : {}), ...(translating ? { intent: "translate" as const } : {}) };
     // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
     // No language chip there: a chip's sentence is an instruction about the previous text,

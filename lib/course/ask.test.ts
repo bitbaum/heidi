@@ -74,3 +74,8 @@ test("the segment below the locale", () => {
   assert.equal(segmentOf("/de"), "");
   assert.equal(segmentOf("/practice"), "practice");
 });
+
+test("a device whose cookie names a course is never asked again", () => {
+  assert.equal(courseAskAllowed("/de/practice", false), true);
+  assert.equal(courseAskAllowed("/de/practice", false, "en"), false);
+});
