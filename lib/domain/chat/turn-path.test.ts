@@ -119,11 +119,7 @@ describe("a turn over a chain that is mostly broken", () => {
     assert.equal(asked[0].model, GEMMA.model);
   });
 
-  test("every link busy for longer than a reader waits: the turn says the free models are taken", async () => {
-    script = Object.fromEntries([G120, G20, QW, LIGHT, GEMMA, ROUTER].map((l) => [l.model, "spent" as Script]));
-    assert.deepEqual(await turn(), { status: "crowded" });
-  });
-
+  // Before the next test, which leaves every link cooling for hours.
   test("a spent day at OpenRouter costs one request, not one per model and message", async () => {
     script = Object.fromEntries([[G120, "spent"], [G20, "spent"], [QW, "spent"], [LIGHT, "pool"], [GEMMA, "pool"], [ROUTER, "pool"]].map(([l, s]) => [(l as Link).model, s as Script]));
     const free = () => asked.filter((a) => [LIGHT, GEMMA, ROUTER].some((l) => l.model === a.model)).length;
@@ -135,6 +131,11 @@ describe("a turn over a chain that is mostly broken", () => {
     } finally {
       resetPool();
     }
+  });
+
+  test("every link busy for longer than a reader waits: the turn says the free models are taken", async () => {
+    script = Object.fromEntries([G120, G20, QW, LIGHT, GEMMA, ROUTER].map((l) => [l.model, "spent" as Script]));
+    assert.deepEqual(await turn(), { status: "crowded" });
   });
 
   test("a turn where nothing answers ends in one thrown failure, within the budget of calls", async () => {
