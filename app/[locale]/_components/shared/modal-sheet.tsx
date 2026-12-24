@@ -56,8 +56,8 @@ export function ModalSheet({
     if (!(close instanceof HTMLElement) || !close.closest("dialog")) return;
     close.setAttribute("data-quiet-focus", "");
     const wake = () => close.removeAttribute("data-quiet-focus");
-    window.addEventListener("keydown", wake, { once: true });
-    return () => window.removeEventListener("keydown", wake);
+    close.addEventListener("keydown", wake, { once: true });
+    return () => close.removeEventListener("keydown", wake);
   }, [uninvited]);
 
   return (
