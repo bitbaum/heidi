@@ -161,7 +161,7 @@ const EN: Paper = {
       body: [
         "A learner who is good at tests can often pick the right answer without understanding a word: it is the longest, or the odd one out, or the one that repeats a word from the question. So every question is tried against such tricks by code before anybody sees it. One that a trick can solve is not asked.",
         `For an organisation there is a check before and after. It has two forms of ${CHECK_SIZE} questions, and the questions are never asked in practice, so a better result cannot come from having seen them. A manager sees the average, and only from three people; never what one person got wrong.`,
-        "What this does not show is whether somebody manages better at work. It measures understanding of written lines on a phone. That is why a pilot ends with asking the people themselves.",
+        "What this does not show is whether somebody manages better at work. It measures understanding on a phone: of written lines, and in a second part of lines that are heard. In Standard German, French and English a machine voice reads those, and the screen says so. Zurich German is never read by a machine, so its listening part waits until people have recorded the lines. That is why a pilot ends with asking the people themselves.",
       ],
       check: [{ label: "The check, for care homes", segment: "organisations/care" }],
     },
@@ -276,7 +276,7 @@ const DE: Paper = {
       body: [
         "Wer gut in Tests ist, findet die richtige Antwort oft, ohne ein Wort zu verstehen: Sie ist die längste, sie fällt auf, oder sie wiederholt ein Wort aus der Frage. Darum probiert Code solche Tricks an jeder Frage aus, bevor sie jemand sieht. Eine Frage, die ein Trick löst, wird nicht gestellt.",
         `Für Organisationen gibt es einen Test vorher und nachher. Er hat zwei Fassungen mit je ${CHECK_SIZE} Fragen, und diese Fragen kommen beim Üben nie vor; ein besseres Ergebnis kann also nicht daher kommen, dass jemand sie schon kannte. Die Leitung sieht den Durchschnitt, und den erst ab drei Personen; nie, was jemand falsch gemacht hat.`,
-        "Was das nicht zeigt: ob jemand bei der Arbeit besser zurechtkommt. Gemessen wird das Verstehen geschriebener Sätze auf dem Handy. Darum fragen wir am Ende eines Piloten die Leute selbst.",
+        "Was das nicht zeigt: ob jemand bei der Arbeit besser zurechtkommt. Gemessen wird das Verstehen auf dem Handy: bei geschriebenen Sätzen und in einem zweiten Teil bei gehörten. Auf Hochdeutsch, Französisch und Englisch liest sie eine Maschinenstimme vor, und das steht auf dem Bildschirm. Zürichdeutsch liest nie eine Maschine, darum wartet dieser Hörteil, bis Menschen die Sätze aufgenommen haben. Darum fragen wir am Ende eines Piloten die Leute selbst.",
       ],
       check: [{ label: "Der Test, für Pflegeheime", segment: "organisations/care" }],
     },

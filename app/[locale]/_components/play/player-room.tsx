@@ -21,6 +21,7 @@ import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { Podium } from "./podium";
 import { Explanation } from "../exercises/explanation";
 import { refusal, send } from "./api";
+import { useMeaning } from "../shared/use-meaning";
 import { secondsLeft, useRoom, useTick } from "./use-room";
 
 type PlayerProps = {
@@ -170,6 +171,7 @@ function Playing({ t, words, locale, code, token, subjects, onLeave }: PlayerPro
     room.refresh();
   }
 
+  const { text: read } = useMeaning();
   if (room.gone) {
     return (
       <div className="flex flex-col gap-4">
@@ -231,7 +233,7 @@ function Playing({ t, words, locale, code, token, subjects, onLeave }: PlayerPro
             </p>
             {me?.right && <p className="mb-0 font-mono text-lg tabular-nums text-fg-primary">{fill(t.plusPoints, { n: String(me.points ?? 0) })}</p>}
             {view.answer !== undefined && (
-              <p className="mb-0 wrap-anywhere text-base text-fg-secondary">{fill(t.rightAnswer, { answer: optionLabels(view.question, yesNo)[view.answer] ?? "" })}</p>
+              <p className="mb-0 wrap-anywhere text-base text-fg-secondary">{fill(t.rightAnswer, { answer: optionLabels(view.question, yesNo, read)[view.answer] ?? "" })}</p>
             )}
           </div>
           {/* Why: the same explanation as in practice, on every phone, before the board. */}

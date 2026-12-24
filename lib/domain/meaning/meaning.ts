@@ -24,6 +24,8 @@
  * course's.
  */
 
+import { READ_IN } from "../../i18n/locales.ts";
+
 /** How well the learner knows the course's bridge language, by their own account. */
 export type BridgeLevel = "good" | "some" | "none";
 
@@ -125,12 +127,16 @@ export function shownText(shown: ShownMeaning): string {
  * chrome and the meanings are in the same language by construction, and a
  * learner who wants another language opens the site in it.
  *
- * Null where the course has no glosses in the page's language — German,
- * Swiss German and Romansh readers, who read the bridge form itself.
- * `available` is the course's (`glossLocales`): nothing here names a language.
+ * Null where the course has no glosses in the page's language: the reader
+ * gets the bridge form itself. `available` is the course's (`glossLocales`),
+ * and `closest` the language a page's readers write (`READ_IN`): a Swiss
+ * German page of a course bridged through English shows German meanings, not
+ * English ones. Nothing here names a language.
  */
-export function learnerLanguage(page: string, available: readonly string[]): string | null {
-  return available.includes(page) ? page : null;
+export function learnerLanguage(page: string, available: readonly string[], closest: Readonly<Record<string, string>> = READ_IN): string | null {
+  if (available.includes(page)) return page;
+  const near = closest[page];
+  return near !== undefined && available.includes(near) ? near : null;
 }
 
 /**

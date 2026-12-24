@@ -5209,6 +5209,7 @@ export const gsw: Dictionary = {
       no: "Stimmt nöd",
       readOnly: "Zu dem Satz gits kei Frag. Lis en eifach.",
       knownToday: "De Satz häsch hüt scho richtig beantwortet. Lis en nomal und mach wiiter.",
+      meaning: "Das heisst",
       german: "Uf Dütsch",
       english: "Uf Änglisch",
       listen: "«{word}» heisst «{means}»",

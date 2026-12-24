@@ -5205,6 +5205,7 @@ export const rm: Dictionary = {
       no: "Betg gist",
       readOnly: "Tar questa frasa na datti nagina dumonda. Legia ella simplamain.",
       knownToday: "Questa frasa has ti gia respundì endretg oz. Legia ella anc ina giada e va vinavant.",
+      meaning: "Quai vul dir",
       german: "Per tudestg",
       english: "Per englais",
       listen: "«{word}» vul dir «{means}»",

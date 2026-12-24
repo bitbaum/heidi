@@ -125,7 +125,7 @@ export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "war
   const warmup = useBrowserStore(warmupStore);
   const syncOn = useBrowserStore(syncSettingStore)?.on === true;
   const streak = useStreakView();
-  const { offered } = useBridgeLevel();
+  const { asked } = useBridgeLevel();
   const { on } = useReminders(kit.canMail);
 
   const profile = useMemo(() => {
@@ -146,5 +146,5 @@ export function useProfile(kit: Pick<ProfileKit, "locale" | "sceneOfItem" | "war
     });
   }, [kit.canMail, kit.locale, kit.sceneOfItem, kit.warmupLadder, record, bridge, streak, focus, difficulty, warmup, on, syncOn]);
 
-  return { profile, ready, bridgeOffered: offered };
+  return { profile, ready, bridgeOffered: asked };
 }

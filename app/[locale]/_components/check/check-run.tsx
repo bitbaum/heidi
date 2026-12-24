@@ -9,6 +9,7 @@ import { optionLabels, promptLine, type PlayItem } from "@/lib/domain/play/quest
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { Actions, PRIMARY, QUIET } from "../exercises/actions";
+import { useMeaning } from "../shared/use-meaning";
 import { PlayQuestion } from "../play/play-question";
 
 type Marked = { score: number; total: number; correct: boolean[]; answers: number[]; counted: boolean };
@@ -39,6 +40,7 @@ export function CheckRun(props: {
 }
 
 function Run({ domain, form, questions, before, practiseHref, words, t, play }: Parameters<typeof CheckRun>[0]) {
+  const { text: read } = useMeaning();
   const display = useDisplay();
   const [stage, setStage] = useState<Stage>({ kind: "intro" });
   const [busy, setBusy] = useState(false);
@@ -143,7 +145,7 @@ function Run({ domain, form, questions, before, practiseHref, words, t, play }: 
         </h2>
         <ol className="flex flex-col gap-3">
           {questions.map((item, i) => {
-            const labels = optionLabels(item, yesNo);
+            const labels = optionLabels(item, yesNo, read);
             const right = marked.correct[i];
             const chose = mine[i] ?? -1;
             return (

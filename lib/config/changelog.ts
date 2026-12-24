@@ -67,6 +67,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Am Ende eines Rollenspiels bekommst du jeden Satz verbessert, der es braucht, nicht nur zwei.",
         "Für Teams gibt es jetzt auch auf Hochdeutsch, Französisch und Englisch einen Hörcheck: kurze Sätze hören und wählen, was gemeint war. Eine Maschinenstimme liest sie vor.",
         "Ohne Konto kannst du jetzt ein ganzes Rollenspiel spielen, bis zur Rückmeldung am Schluss.",
+        "Französisch, jetzt auf Deutsch erklärt: Wörter, Sätze, Antworten und Grammatikbeispiele, auf der deutschen und der schweizerdeutschen Seite.",
+        "Zürichdeutsch auf Englisch, Französisch, Italienisch und Russisch: 133 Übungstexte standen noch auf Deutsch oder fehlten. Und bei «Stimmt das?» verriet die Sprache die falsche Antwort; das ist behoben.",
       ],
     },
     {
@@ -1546,6 +1548,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "At the end of a role play every line that needs it comes back corrected, not just two.",
         "For teams there is now a listening check in Standard German, French and English too: hear short lines and choose what was meant. A machine voice reads them.",
         "Without an account you can now play one whole role play, up to the feedback at the end.",
+        "French, now explained in German: words, sentences, answers and grammar examples, on the German and the Swiss German pages.",
+        "Zurich German in English, French, Italian and Russian: 133 practice texts were still in German or missing. And in «Is that right?» the language gave the wrong answer away; that is fixed.",
       ],
     },
     {

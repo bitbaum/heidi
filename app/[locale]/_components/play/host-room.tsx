@@ -21,6 +21,7 @@ import { Board } from "./board";
 import { Podium } from "./podium";
 import { Explanation } from "../exercises/explanation";
 import { refusal, send } from "./api";
+import { useMeaning } from "../shared/use-meaning";
 import { secondsLeft, useRoom, useTick } from "./use-room";
 
 const readOrigin = () => window.location.origin;
@@ -298,8 +299,9 @@ function Lobby({
 
 /** How many chose each answer, the right one marked: the host's screen after a question. */
 function Counts({ t, view, words }: { t: Dictionary["play"]; view: RoomView; words: ExerciseWords }) {
+  const { text: read } = useMeaning();
   if (!view.question || !view.counts) return null;
-  const labels = optionLabels(view.question, { yes: words.t.verifyYes, no: words.t.verifyNo });
+  const labels = optionLabels(view.question, { yes: words.t.verifyYes, no: words.t.verifyNo }, read);
   const most = Math.max(1, ...view.counts);
   return (
     <ul className="flex min-w-0 flex-col gap-2" aria-label={t.countsLabel} data-host-counts>

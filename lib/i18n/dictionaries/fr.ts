@@ -5189,6 +5189,7 @@ export const fr: Dictionary = {
       no: "Ce n’est pas ça",
       readOnly: "Pas de question sur cette phrase. Lis-la simplement.",
       knownToday: "Tu as déjà bien répondu à cette phrase aujourd'hui. Relis-la et continue.",
+      meaning: "Cela veut dire",
       german: "En allemand",
       english: "En anglais",
       listen: "«{word}» veut dire «{means}»",

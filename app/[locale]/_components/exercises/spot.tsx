@@ -7,6 +7,7 @@ import { fill } from "@/lib/i18n/fill";
 import { bare } from "@/lib/text/words";
 import { Verdict, ignoreKey } from "./chrome";
 import type { ExerciseViewProps } from "./view";
+import { Meaning } from "../shared/meaning";
 import { useExerciseWords } from "./words";
 
 const TILE =
@@ -76,7 +77,7 @@ export function SpotView({ item, reveal, onAnswer }: ExerciseViewProps) {
             «{spot.line}»
           </p>
           <p lang={display.bridgeTag} className="wrap-anywhere text-base text-fg-secondary">
-            {spot.bridge}
+            <Meaning text={spot.bridge} />
           </p>
         </div>
       )}
