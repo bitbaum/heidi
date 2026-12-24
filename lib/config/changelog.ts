@@ -58,6 +58,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Für Organisationen: Jede Seite zeigt jetzt, in welchen Sprachen Ihr Team üben kann und was jede enthält.",
         "Nach einem Rollenspiel bekommst du deine Sätze verbessert zurück, ohne Grammatikregeln, die nicht stimmen.",
         "Vier Situationen aus dem Spital auf Hochdeutsch und Französisch, mit eigenem Lernweg und einem Test vorher und nachher.",
+        "Schule für Eltern, auf Hochdeutsch und Französisch: das Abholen, der Elternabend, der Spielplatz und ein krankes Kind abmelden. Mit Test vorher und nachher.",
       ],
     },
     {
@@ -1528,6 +1529,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "For organisations: every page now shows which languages your team can practise and what each one holds.",
         "After a role play you get your own lines back, corrected, without grammar rules that are not right.",
         "Four hospital situations in Standard German and French, with a learning path of their own and a check before and after.",
+        "School for parents, in Standard German and French: the pickup, the parents’ evening, the playground and calling in a sick child. With a check before and after.",
       ],
     },
     {

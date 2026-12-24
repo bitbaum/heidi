@@ -36,15 +36,6 @@ export const FR_CH_DOMAIN_WORDS: Readonly<Record<string, Domain>> = {
     rm: { title: "A la lavur", lead: "L’emprim di, la pausa da café, il telefon da biro e la sesida: franzos a la lavur en la Romandia." },
     ru: { title: "На работе", lead: "Первый день, перерыв на кофе, телефон в офисе и совещание: французский на работе в Романдии." },
   },
-  schools: {
-    en: { title: "School", lead: "Parents meet the school at pick-up and on the phone: what the teacher says, what to bring, and calling in a sick child." },
-    de: { title: "Schule", lead: "Eltern treffen die Schule beim Abholen und am Telefon: was die Lehrerin sagt, was mitkommen muss, und ein krankes Kind abmelden." },
-    gsw: { title: "Schuel", lead: "Eltere träffed d Schuel bim Abhole und am Telefon: was d Lehrerin seit, was mues mitcho, und es chrank Chind abmälde." },
-    fr: { title: "L’école", lead: "Les parents rencontrent l’école à la sortie et au téléphone : ce que dit l’enseignante, ce qu’il faut apporter, et annoncer un enfant malade." },
-    it: { title: "La scuola", lead: "I genitori incontrano la scuola all’uscita e al telefono: che cosa dice la docente, che cosa portare e come annunciare un’assenza per malattia." },
-    rm: { title: "La scola", lead: "Ils geniturs entaupan la scola cura ch’els van per l’uffant ed al telefon: tge che la scolasta di, tge ch’igl ha da manar e co annunziar in uffant malsaun." },
-    ru: { title: "Школа", lead: "Родители встречаются со школой, когда забирают ребёнка, и по телефону: что говорит учительница, что принести и как сообщить, что ребёнок заболел." },
-  },
 };
 
 export const FR_CH_SCENE_WORDS: Readonly<Record<string, Words>> = {

@@ -4588,10 +4588,6 @@ export const it: Dictionary = {
         title: "Lavoro",
         lead: "Il colloquio, il primo giorno, l’e-mail quando sei malato. Scritto in tedesco standard, parlato in tedesco standard o in dialetto.",
       },
-      "family-and-school": {
-        title: "Famiglia e scuola",
-        lead: "Il colloquio con l’insegnante e l’e-mail dell’asilo nido: che cosa la scuola si aspetta dai genitori e come rispondere per iscritto.",
-      },
       "first-steps": {
         title: "Primi passi in romancio",
         lead: "Salutare, il negozio, la strada e il bus, l’accettazione dal medico, il comune: i primi momenti di una nuova vita nei Grigioni di lingua romancia, in rumantsch grischun, la lingua scritta comune.",

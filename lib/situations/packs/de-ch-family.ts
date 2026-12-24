@@ -1,5 +1,7 @@
 import type { SituationPack } from "../pack.ts";
 import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
+import { DE_CH_SCHOOL_SCENES } from "./de-ch-school.ts";
+import { SCHOOL_DOMAIN_WORDS } from "./school-titles.ts";
 
 /**
  * Children, school and day care, in Swiss Standard German (fide field
@@ -8,7 +10,9 @@ import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
  * «Schulreise», «innert» and «das E-Mail» are the Swiss words.
  */
 export const DE_CH_FAMILY: SituationPack = {
-  id: "family-and-school",
+  // The id every course shares for this sector, so an organisation's check finds it.
+  id: "schools",
+  words: SCHOOL_DOMAIN_WORDS,
   variety: DE_CH_TAG,
   provenance: { nativeReviewed: false },
 
@@ -69,5 +73,6 @@ export const DE_CH_FAMILY: SituationPack = {
         say("Vielen Dank, ich bestätige den Termin.", "Thank you, I confirm the appointment.", "B1"),
       ],
     },
+    ...DE_CH_SCHOOL_SCENES,
   ],
 };

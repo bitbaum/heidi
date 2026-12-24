@@ -120,7 +120,7 @@ describe("its scenes, written for a learner from zero", () => {
     // shared dictionary says of it was written for Zurich, so it must not be read here.
     for (const pack of DE_CH_SITUATIONS.filter((p) => p.words)) {
       for (const locale of LOCALES) assert.ok(pack.words![locale]?.title.trim() && pack.words![locale]?.lead?.trim(), `${pack.id}: ${locale}`);
-      for (const s of pack.situations) for (const locale of LOCALES) assert.ok(s.words?.[locale]?.title.trim() && s.words[locale]?.scene?.trim(), `${s.id}: ${locale}`);
+      for (const s of pack.situations.filter((scene) => scene.words)) for (const locale of LOCALES) assert.ok(s.words?.[locale]?.title.trim() && s.words[locale]?.scene?.trim(), `${s.id}: ${locale}`);
     }
     const mine = new Set(SCENES.filter((s) => !s.words).map((s) => s.id));
     const others = ALL_SITUATION_PACKS.filter((p) => !DE_CH_SITUATIONS.includes(p));

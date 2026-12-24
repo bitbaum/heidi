@@ -4604,10 +4604,6 @@ export const rm: Dictionary = {
         title: "Lavur",
         lead: "L’intervista da lavur, l’emprim di, l’e-mail, cura che ti es malsaun. Scrit en tudestg da scrittira, discurrì en tudestg da scrittira u en dialect.",
       },
-      "family-and-school": {
-        title: "Famiglia e scola",
-        lead: "Il discurs cun la scolasta e l’e-mail da la canortga: tge che la scola spetga dals geniturs e co respunder en scrit.",
-      },
       "first-steps": {
         title: "Bainvegni",
         lead: "Ils emprims pleds: salidar, la butia, la via ed il bus, il medi, la chanzlia communala.",

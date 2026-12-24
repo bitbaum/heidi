@@ -33,6 +33,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - The organisation pages name every open course and count what each holds for a sector (`lib/domain/orgs/sector-courses.ts`). White paper: how a question is kept from giving its answer away, and what the check does not show. Roadmap and investor page brought up to date with three open courses.
 - Feedback after a role play gives corrected lines and no grammar rules: asked to explain, the free models made rules up. It goes through each line the learner said (`asLinesToJudge`, `roleplay.ts`); before, a small model judged the message that ended the scene and named no mistake. The market in the back office has the count of care homes in French-speaking Switzerland.
 - Hospital scenes in Swiss Standard German and Swiss French: emergency, arriving on the ward, going home, the team. Four scenes per course with their own learning path (`hospital-guided.ts`) and a check before and after from 21 readings (`hospital-gist.ts`).
+- School scenes for parents in Swiss Standard German and Swiss French: the pickup, the parents' evening, the playground, calling in a sick child. They join the family path each course had (`school-guided.ts`). A school can check before and after, from 27 readings (`school-gist.ts`).
 
 ## 2026-12-23
 

@@ -222,7 +222,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
     scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
-    courseScenes: { "de-ch": ["parent-teacher-talk", "appointment-email"], "fr-ch": ["school-parents", "sick-call", "appointment"] },
+    courseScenes: { "de-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "parent-teacher-talk", "appointment-email"], "fr-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment"] },
     pilot: {
       de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und Sie, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",

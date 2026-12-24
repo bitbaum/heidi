@@ -4592,10 +4592,6 @@ export const en: Dictionary = {
         title: "Work",
         lead: "The interview, the first day, the e-mail when you are ill. Written in Standard German, spoken in Standard German or in dialect.",
       },
-      "family-and-school": {
-        title: "Family and school",
-        lead: "The parent–teacher talk and the day-care centre’s e-mail: what school expects of parents, and how to answer in writing.",
-      },
       "first-steps": {
         title: "First steps in Romansh",
         lead: "Hello, the shop, the way and the bus, the doctor's desk, the municipal office: the first moments of a new life in Romansh-speaking Graubünden, in Rumantsch Grischun, the written standard.",
