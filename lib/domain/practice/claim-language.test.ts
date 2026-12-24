@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { courseData, courseRunScene } from "../../course/data.ts";
 import { glossaryOf } from "../../variety/gloss.ts";
-import { nearMissTablesFor } from "../../variety/near-miss-tables.ts";
+import { nearMissTablesFor } from "../../variety/packs/near-miss-tables.ts";
 import { loadGlosses } from "../../variety/packs/glosses/index.ts";
 import { learnerLanguage } from "../meaning/meaning.ts";
 import { runSceneIn } from "../situations/run-language.ts";

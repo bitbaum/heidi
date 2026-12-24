@@ -24,7 +24,7 @@ import { ladderItemsOf } from "@/lib/domain/practice/ladder";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
-import { nearMissTablesFor } from "@/lib/variety/near-miss-tables";
+import { nearMissTablesFor } from "@/lib/variety/packs/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { courseLean } from "@/lib/course/lean";
 

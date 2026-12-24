@@ -110,9 +110,14 @@ export function chosenIndex(item: PlayItem, chose: string | undefined, words: { 
 }
 
 /** What each answer says, in order: the options, or «yes» and «no». */
-export function optionLabels(item: PlayItem, words: { yes: string; no: string }): readonly string[] {
+/**
+ * `read` puts a meaning in the reader's language (`useMeaning().text`): the
+ * options stand in the course's bridge language, and a page prints them.
+ */
+export function optionLabels(item: PlayItem, words: { yes: string; no: string }, read: (bridge: string) => string = (bridge) => bridge): readonly string[] {
   if (item.kind === "verify") return [words.yes, words.no];
-  return item.kind === "spot" ? item.words : item.options;
+  if (item.kind === "spot") return item.words;
+  return "optionsIn" in item && item.optionsIn === "bridge" ? item.options.map(read) : item.options;
 }
 
 /** The question in one line, for the list at the end of a challenge. */
