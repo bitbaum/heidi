@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MeaningGate } from "../../../_components/shared/meaning";
+import { GlossSeed, MeaningGate } from "../../../_components/shared/meaning";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -18,6 +18,7 @@ import { runSceneIn } from "@/lib/domain/situations/run-language";
 import { glossaryOf } from "@/lib/variety/gloss";
 import { nearMissTablesFor } from "@/lib/variety/packs/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
+import { glossesIn } from "@/lib/domain/meaning/seed";
 import { defaultCourseData } from "@/lib/course/data";
 
 export function generateStaticParams() {
@@ -58,13 +59,15 @@ export default async function SituationRunPage({
   if (!written || !(written.id in dict.situations.scenes)) notFound();
   const language = learnerLanguage(locale, glossLocales(data.course.id));
   const glosses = language ? await loadGlosses(data.course.id, language).catch(() => null) : null;
-  const scene = runSceneIn(written, glosses ? glossaryOf(glosses) : null, nearMissTablesFor(language));
+  const glossary = glosses ? glossaryOf(glosses) : null;
+  const scene = runSceneIn(written, glossary, nearMissTablesFor(language));
   // The same moment as a text to read, when the shelf has it (`/reading`).
   const text = textForScene(data.reading.shelf, scene.id);
   // A round on the same situation's questions, when it has enough for one (G01).
   const playable = playablePool({ kind: "scene", id: scene.id }, data).length >= CHALLENGE_SIZE;
 
   return (
+    <GlossSeed glosses={glossary && glossesIn(scene, glossary)}>
     <MeaningGate t={dict.meaning}>
     <SituationRun
       key={scene.id}
@@ -91,5 +94,6 @@ export default async function SituationRunPage({
       }
     />
     </MeaningGate>
+    </GlossSeed>
   );
 }

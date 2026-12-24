@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import { createCourseStore } from "@/lib/browser/course-store";
 import { useBrowserStore } from "@/lib/browser/store";
@@ -95,6 +95,9 @@ export function useGlossary(locale: string | null): Glossary | null {
 
 const NOTHING = () => null;
 
+/** The glosses that came with the page (`GlossSeed`), used from the first paint until the whole set is here. */
+export const SeedContext = createContext<Glossary | null>(null);
+
 /**
  * Whether the reader's language is still on its way. A meaning is then held
  * back rather than printed in the bridge language: on a slow line a German
@@ -178,8 +181,10 @@ export function useMeaning(): {
   const { level } = useBridgeLevel();
   const wanted = language !== null && level !== "good";
 
-  const glossary = useGlossary(wanted ? locale : null);
-  const pending = useGlossaryPending(wanted ? locale : null);
+  const seed = useContext(SeedContext);
+  const whole = useGlossary(wanted ? locale : null);
+  const glossary = whole ?? (wanted ? seed : null);
+  const pending = useGlossaryPending(wanted ? locale : null) && !seed;
   const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);
   const text = useCallback((bridge: string) => meaningText(meaningOf(bridge, glossary), level), [glossary, level]);
   const line = useCallback((bridge: string) => shownLine(meaningOf(bridge, glossary), level, language), [glossary, level, language]);

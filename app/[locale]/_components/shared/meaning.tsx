@@ -3,7 +3,13 @@
 import { BRIDGE_LEVELS, bridgeOnScreen } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
-import { useBridgeLevel, useMeaning } from "./use-meaning";
+import type { Glossary } from "@/lib/domain/meaning/meaning";
+import { SeedContext, useBridgeLevel, useMeaning } from "./use-meaning";
+
+/** Meanings the server sent with the page (`glossesIn`), for everything inside. */
+export function GlossSeed({ glosses, children }: { glosses: Glossary | null; children: React.ReactNode }) {
+  return <SeedContext.Provider value={glosses}>{children}</SeedContext.Provider>;
+}
 
 /**
  * A meaning, in the language this learner reads it in.
