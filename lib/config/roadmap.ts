@@ -81,7 +81,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "english",
             title: "Erklärungen in deiner Sprache",
-            line: "Französisch wird auf Deutsch oder Englisch erklärt, Zürichdeutsch in fünf Sprachen, Hochdeutsch auf Englisch, Englisch auf Deutsch. Als Nächstes kommen Bedeutungen in weiteren Sprachen."
+            line: "Französisch wird auf Deutsch oder Englisch erklärt, Zürichdeutsch in fünf Sprachen, Hochdeutsch auf Englisch, Französisch, Italienisch und Russisch, Englisch auf Deutsch, Französisch und Italienisch. Als Nächstes kommen Bedeutungen in weiteren Sprachen."
           },
           {
             id: "listening-lab",
@@ -166,7 +166,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "english",
             title: "Explanations in your own language",
-            line: "French explains in German or English, Zurich German in five languages, Standard German in English, English in German. Meanings in more languages come next."
+            line: "French is explained in German or English, Zurich German in five languages, Standard German in English, French, Italian and Russian, English in German, French and Italian. Meanings in more languages come next."
           },
           {
             id: "listening-lab",

@@ -5624,7 +5624,7 @@ export const de = {
       },
       en: {
         name: "Englisch",
-        body: "Für Sitzungen, Anrufe, Reisen und Gäste. Auf Deutsch erklärt: Situationen, Grammatik, Wortschatz und Übungen.",
+        body: "Für Sitzungen, Anrufe, Reisen und Gäste. Auf Deutsch, Französisch oder Italienisch erklärt: Situationen, Grammatik, Wortschatz und Übungen.",
       },
     },
     start: "Fang jetzt an",

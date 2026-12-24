@@ -1,3 +1,4 @@
+import { withItsArticle } from "../../variety/elision.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -17,7 +18,7 @@ export function answerOf(item: PracticeItem, read: (bridge: string) => string = 
       return `${item.subject ? `${item.subject} ` : ""}${item.options[item.answer] ?? ""}`.trim();
     // The article WITH its noun, as it is said: «s Velo», not «s».
     case "article":
-      return `${item.options[item.answer] ?? ""} ${item.noun}`.trim();
+      return withItsArticle(item.options[item.answer] ?? "", item.noun).trim();
     case "pick":
     case "reply":
     case "gist":

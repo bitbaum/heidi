@@ -5381,7 +5381,7 @@ export const rm: Dictionary = {
       },
       en: {
         name: "Englais",
-        body: "Per sesidas, telefonats, viadis e giasts. Explitgà en tudestg: situaziuns, grammatica, vocabulari ed exercizis.",
+        body: "Per sesidas, telefonats, viadis e giasts. Explitgà en tudestg, franzos u talian: situaziuns, grammatica, vocabulari ed exercizis.",
       },
     },
     start: "Cumenza ussa",
