@@ -69,6 +69,8 @@ export type Roleplay = RoleplayStart & {
   turns: number;
   /** How many hints they asked for. */
   hints: number;
+  /** What they said in the scene, in order: no hint asked for, no «end». The feedback is about these and nothing else. */
+  lines: readonly string[];
 };
 
 const isHint = (body: string) => readAction(body) === "hint" || TYPED_HINT.test(body);
@@ -86,16 +88,38 @@ export function activeRoleplay(messages: readonly ChatMessage[]): Roleplay | nul
   if (at < 0) return null;
   const start = readRoleplayStart(humans[at]!.body)!;
   const after = humans.slice(at + 1);
-  if (after.length === 0) return { ...start, phase: "start", turns: 0, hints: 0 };
+  if (after.length === 0) return { ...start, phase: "start", turns: 0, hints: 0, lines: [] };
   const earlier = after.slice(0, -1);
   const latest = after.at(-1)!.body;
   if (earlier.some((m) => isEnd(m.body))) return null;
   const hints = after.filter((m) => isHint(m.body)).length;
-  const turns = after.filter((m) => !isHint(m.body) && !isEnd(m.body)).length;
+  const lines = after.filter((m) => !isHint(m.body) && !isEnd(m.body)).map((m) => m.body.trim());
+  const turns = lines.length;
   // The agreed end was reached with the previous turn: the scene is over.
   if (turns > ROLEPLAY_TURNS) return null;
   const phase: RoleplayPhase = isEnd(latest) || turns === ROLEPLAY_TURNS ? "feedback" : isHint(latest) ? "hint" : "turn";
-  return { ...start, phase, turns, hints };
+  return { ...start, phase, turns, hints, lines };
+}
+
+/**
+ * The thread as the feedback turn reads it: the learner's lines, numbered, in
+ * place of their last message. That message is usually «End the role-play», and
+ * the smaller free models judged IT: «You successfully ended the role-play», no
+ * mistake named, on a scene that held three (live, 2026-12-24).
+ */
+export function asLinesToJudge(messages: ChatMessage[], play: Roleplay): ChatMessage[] {
+  const at = messages.findLastIndex((m) => m.authorId !== HEIDI_ID);
+  if (at < 0 || play.lines.length === 0) return messages;
+  const body = ["The scene is over. THESE ARE MY LINES in it, to be judged one by one:", ...play.lines.map((line, i) => `${i + 1}. ${line}`)].join("\n");
+  return [...messages.slice(0, at), { ...messages[at]!, body }, ...messages.slice(at + 1)];
+}
+
+const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** A fix is about something the learner said in the scene; one about a line nobody said is dropped. */
+export function aboutTheirLines<T extends { said: string }>(fixes: readonly T[], play: Roleplay): T[] {
+  const lines = play.lines.map((line) => ` ${bare(line)} `);
+  return fixes.filter((fix) => bare(fix.said) !== "" && lines.some((line) => line.includes(` ${bare(fix.said)} `)));
 }
 
 /**
@@ -132,15 +156,24 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
     return [
       `You are ${ASSISTANT_NAME}. A role-play in ${pack.name} with a learner has just ENDED.`,
       ...scene,
-      // The tips are lines, never rules: asked to explain, the free models invented grammar («carte is
-      // feminine, so say par la carte») and corrected sentences that were right (live, 2026-12-24).
-      `Step out of character. In "text", in ${opts.explainIn}, one to three short sentences: what they managed ON THEIR OWN, concretely (which task of the scene they completed). They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"}: name the parts they did without help.`,
-      '- No mistakes and no grammar rules in "text", and no praise for a line that has a mistake.',
-      '"corrections" holds at most two of THEIR lines that have a real mistake, the one that hinders understanding most first:',
-      `- {"said":"their whole line, copied exactly","better":"the same line as a native speaker of ${pack.name} would write it","means":"its meaning, in ${opts.explainIn}"}.`,
-      '- Before you write "better", check the whole line: word forms, small words, word order, fixed phrases. Change only what is wrong.',
-      "- A line that is correct is NOT a correction, even if you know another way to say it. No mistakes: an empty list.",
-      'Answer with JSON only: {"mode":"answer","text":"the feedback","corrections":[]}',
+      "Step out of character.",
+      ...(play.lines.length === 0
+        ? [
+            `They ended it before saying a line. In "text", in ${opts.explainIn}: one friendly sentence that they can start again whenever they like. Nothing about how they did.`,
+            'Answer with JSON only: {"mode":"answer","corrections":[],"text":"the sentence"}',
+          ]
+        : [
+            // Line by line, and the page keeps only what changed (`parse.ts`): asked for «the mistakes»,
+            // a small model said there were none. Lines, never rules: asked to explain, it invented
+            // grammar («carte is feminine, so say par la carte», live 2026-12-24).
+            `FIRST go through ALL ${play.lines.length} of their numbered lines. "corrections" gets ONE entry PER LINE, in order:`,
+            `- {"said":"their line, copied exactly","better":"the line as a native speaker of ${pack.name} would write it","means":"its meaning, in ${opts.explainIn}"}.`,
+            '- For each line check: word forms and endings, small words, word order, fixed phrases. Change only what is wrong.',
+            '- A line that is correct stays WORD FOR WORD the same in "better", even if you know another way to say it.',
+            `THEN "text", in ${opts.explainIn}, one to three short sentences to the learner ("you"): what they managed ON THEIR OWN in the scene, concretely (which task they completed, from their lines). They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"}: name the parts they did without help.`,
+            '- No mistakes and no grammar rules in "text", no praise for a line you changed, and nothing about ending the role-play or asking for feedback.',
+            'Answer with JSON only: {"mode":"answer","corrections":[{"said":"","better":"","means":""}],"text":"the feedback"}',
+          ]),
     ].join("\n");
   }
   return [
