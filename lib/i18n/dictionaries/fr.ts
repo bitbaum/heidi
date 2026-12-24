@@ -4507,7 +4507,7 @@ export const fr: Dictionary = {
 
   organisations: {
     title: "Heidi pour les organisations",
-    lead: "Là où le dialecte n’est pas ton problème mais celui de tes équipes.",
+    lead: "Là où la langue n’est pas ton problème mais celui de tes équipes.",
     stakeLabel: "Ce que coûte un malentendu",
     offerLabel: "Ce que fait Heidi",
     unknownLabel: "Ce que nous devrions te demander",
@@ -4522,7 +4522,7 @@ export const fr: Dictionary = {
     passesBody: "Avec un pass, une personne peut demander trois fois plus à Heidi dans le chat. Écris-nous pour combien de personnes et pour combien de temps. Nous convenons directement avec toi du prix et du mode de paiement, et tu reçois un code par personne. Chaque personne utilise son code dans son propre compte.",
     passesCta: "Demande des pass",
     talk: "Écris-nous",
-    heroTitle: "Tes équipes s’exercent au zurichois qu’elles entendent au travail",
+    heroTitle: "Tes équipes s’exercent à la langue dont elles ont besoin au travail",
     heroLead: "Sur leur propre téléphone, environ cinq minutes à la fois, dans les situations de leur travail : la transmission, une résidente qui a mal, un proche au téléphone. Tu vois qui participe, jamais ce que quelqu’un a raté.",
     pilotTerms: "Un pilote : 4 semaines · une équipe · gratuit · un test avant et après",
     pilotLabel: "Ce qu’est un pilote",
@@ -4535,7 +4535,7 @@ export const fr: Dictionary = {
     pilotCta: "Demander un pilote",
     briefLink: "Une page pour ta direction, à imprimer",
     plansTitle: "Heidi pour une équipe",
-    plansFor: "Pour les EMS, les hôpitaux, les écoles, les écoles de langues, les services de relocation et les employeurs dont les équipes rencontrent le zurichois au travail.",
+    plansFor: "Pour les EMS, les hôpitaux, les écoles, les écoles de langues, les services de relocation et les employeurs dont les équipes ont besoin d’une langue nationale ou du dialecte au travail.",
     plansPilot: "Tout commence par un pilote : quatre semaines avec une équipe, gratuit. Chacun rejoint par un lien, sur son propre téléphone, et passe le même test court au début et à la fin. L’organisation voit la moyenne, jamais les réponses d’une seule personne.",
     plansPasses: "Après le pilote, le prix par place est convenu directement avec l’organisation ; un prix catalogue sera publié quand quelqu’un l’aura payé. Chaque personne active un code dans son propre compte, et qui part libère sa place pour quelqu’un d’autre.",
   },

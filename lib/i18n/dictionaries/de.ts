@@ -4714,7 +4714,7 @@ export const de = {
 
   organisations: {
     title: "Heidi für Organisationen",
-    lead: "Ihre Mitarbeitenden üben das Zürichdeutsch, das ihnen bei der Arbeit und im Alltag begegnet. Wählen Sie Situationen für Ihr Team und sagen Sie uns, was ein Pilotprojekt ermöglichen soll.",
+    lead: "Ihre Mitarbeitenden üben die Sprache, die ihnen bei der Arbeit und im Alltag begegnet. Wählen Sie Situationen für Ihr Team und sagen Sie uns, was ein Pilotprojekt ermöglichen soll.",
     stakeLabel: "Was ein Missverständnis kostet",
     offerLabel: "Was Heidi tut",
     unknownLabel: "Was wir Sie fragen müssten",
@@ -4729,7 +4729,7 @@ export const de = {
     passesBody: "Mit einem Pass kann jemand Heidi im Chat dreimal so viel fragen. Schreiben Sie uns, für wie viele Leute und wie lange. Den Preis und die Zahlungsart vereinbaren wir direkt mit Ihnen, und Sie bekommen einen Code pro Person. Jede Person löst ihren Code im eigenen Konto ein.",
     passesCta: "Fragen Sie Pässe an",
     talk: "Schreiben Sie uns",
-    heroTitle: "Ihr Team übt das Zürichdeutsch, das es bei der Arbeit hört",
+    heroTitle: "Ihr Team übt die Sprache, die es bei der Arbeit braucht",
     heroLead: "Auf dem eigenen Handy, jeweils etwa fünf Minuten, in den Situationen ihrer Arbeit: der Rapport, eine Bewohnerin mit Schmerzen, ein Angehöriger am Telefon. Sie sehen, wer mitmacht, nie, was jemand falsch gemacht hat.",
     pilotTerms: "Ein Pilot: 4 Wochen · ein Team · kostenlos · eine Prüfung vorher und nachher",
     pilotLabel: "Was ein Pilot ist",
@@ -4742,7 +4742,7 @@ export const de = {
     pilotCta: "Pilot anfragen",
     briefLink: "Eine Seite für Ihre Leitung, zum Ausdrucken",
     plansTitle: "Heidi für ein Team",
-    plansFor: "Für Pflegeheime, Spitäler, Schulen, Sprachschulen, Relocation-Dienste und Arbeitgeber, deren Leute bei der Arbeit Zürichdeutsch begegnen.",
+    plansFor: "Für Pflegeheime, Spitäler, Schulen, Sprachschulen, Relocation-Dienste und Arbeitgeber, deren Leute bei der Arbeit eine Landessprache oder die Mundart brauchen.",
     plansPilot: "Am Anfang steht ein Pilot: vier Wochen mit einem Team, kostenlos. Die Leute treten über einen Link bei, auf dem eigenen Handy, und machen am Anfang und am Ende dieselbe kurze Prüfung. Die Organisation sieht den Durchschnitt, nie die Antworten einer einzelnen Person.",
     plansPasses: "Nach dem Piloten wird der Preis pro Platz direkt mit der Organisation vereinbart; einen Listenpreis gibt es erst, wenn ihn jemand bezahlt hat. Jede Person löst einen Code im eigenen Konto ein, und wer geht, gibt den Platz für jemand Neues frei.",
   },

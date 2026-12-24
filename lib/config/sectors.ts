@@ -102,6 +102,12 @@ export type Sector = {
    */
   scenes: readonly string[];
   /**
+   * The same sector's situations in the OTHER open courses, by course id. A
+   * course has its own scenes with their own ids, so they are named, not
+   * guessed; `sector-courses.test.ts` holds every id to its course.
+   */
+  courseScenes: Readonly<Record<string, readonly string[]>>;
+  /**
    * What a pilot looks like for THIS sector: small, free, a few weeks, and a
    * question we answer together at the end. An offer, never a claim.
    */
@@ -155,6 +161,7 @@ export const SECTORS: readonly Sector[] = [
         en: "Recorded on 1 December 2026 in Heidi, on a phone-sized screen, sped up 1.5 times, no sound: practising the handover, then pasting a colleague's message into the chat and understanding it.",
       },
     },
+    courseScenes: { "de-ch": ["handover", "morning-care", "pain", "relative-phone"], "fr-ch": ["handover", "morning-care", "pain", "relative-phone"] },
     pilot: {
       de: "Vier Wochen, eine Station oder ein Team, zehn bis fünfzehn Mitarbeitende, kostenlos. Ihre Leute treten über einen Link bei und machen am Anfang und am Ende dieselbe kurze Prüfung: zehn Fragen zu den Pflege-Situationen. Wer bei Ihnen Zürichdeutsch spricht, liest die Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende sehen Sie das Ergebnis vorher und nachher als Durchschnitt, nie die Antworten einer einzelnen Person, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
       en: "Four weeks, one ward or team, ten to fifteen staff, free. Your people join by a link and take the same short check at the start and at the end: ten questions on the care situations. Whoever on your team speaks Zurich German checks the lines, and we correct what is wrong. At the end you see the result before and after as an average, never one person's answers, and we ask together whether it helped on the floor.",
@@ -181,6 +188,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
     scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
+    courseScenes: { "de-ch": ["pain", "handover", "relative-phone", "doctor-by-phone", "pharmacy-counter"], "fr-ch": ["pain", "handover", "relative-phone", "doctor", "pharmacy"] },
     pilot: {
       de: "Vier Wochen mit einem Team, das freiwillig mitmacht, kostenlos. Zuerst nur zum Üben, ausserhalb des Patientenkontakts, bis geklärt ist, was in Ihrem Setting zulässig ist. Dann fragen wir, welche Momente auf der Station fehlen.",
       en: "Four weeks with a team that volunteers, free. Practice only at first, away from patient contact, until it is clear what is permissible in your setting. Then we ask which moments on the ward are missing.",
@@ -214,6 +222,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
     scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
+    courseScenes: { "de-ch": ["parent-teacher-talk", "appointment-email"], "fr-ch": ["school-parents", "sick-call", "appointment"] },
     pilot: {
       de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und Sie, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",
@@ -239,6 +248,7 @@ export const SECTORS: readonly Sector[] = [
       en: "Whether you would rather resell this or recommend it. That changes the entire model.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
+    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
@@ -281,6 +291,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-moving.ts`), then what it shares with everyday life.
     scenes: ["apartment-viewing", "apartment-handover", "health-insurance", "new-doctor", "municipality", "neighbours", "laundry-room", "bank", "tram"],
+    courseScenes: { "de-ch": ["registration-office", "flat-viewing", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "neighbours", "laundry-room"] },
     pilot: {
       de: "Die nächsten fünf Fachkräfte, die Sie begleiten, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
       en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",
@@ -307,6 +318,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
+    courseScenes: { "de-ch": ["first-workday", "email-to-manager", "job-interview"], "fr-ch": ["at-work", "team-meeting", "coffee-break", "office-phone"] },
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",
@@ -397,8 +409,8 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
 export const DATA_BOUNDARY: { title: Copy; body: Copy; link: Copy } = {
   title: { de: "Wofür Heidi nicht da ist", en: "What Heidi is not for" },
   body: {
-    de: "Heidi ist zum Üben da und zum Verstehen von Mundart, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, die sie nach ihren eigenen Nutzungsbedingungen bearbeiten.",
-    en: "Heidi is for practising and for understanding dialect, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States, which process them under their own terms of service.",
+    de: "Heidi ist zum Üben da und zum Verstehen, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, die sie nach ihren eigenen Nutzungsbedingungen bearbeiten.",
+    en: "Heidi is for practising and for understanding, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States, which process them under their own terms of service.",
   },
   link: { de: "Was mit Ihren Worten geschieht", en: "What happens to your words" },
 };
@@ -443,6 +455,13 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
     },
   },
   {
+    q: { de: "Welche Sprachen gibt es?", en: "Which languages are there?" },
+    a: {
+      de: "Welche heute offen sind und was jede für Ihren Bereich enthält, steht auf der Seite Ihres Bereichs. Sie können Ihrem Team mehrere geben: zum Beispiel zuerst Hochdeutsch und danach Zürichdeutsch. Jede Person lernt in ihrem eigenen Tempo.",
+      en: "Your sector's page lists the ones open today and what each holds for your sector. You can give your team more than one: Standard German first and Zurich German after it, for example. Each person learns at their own pace.",
+    },
+  },
+  {
     q: { de: "Wie viel Zeit braucht es?", en: "How much time does it take?" },
     a: {
       de: "Eine Situation dauert etwa fünf Minuten, auf dem eigenen Handy, im Browser, ohne App aus einem Store. Wann und wie oft, entscheiden Ihre Leute; es gibt keinen Kurstermin, den eine Schicht verschieben müsste.",
@@ -480,6 +499,15 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
 ];
 
 export const SECTOR_PAGE = {
+  // The languages this sector can train in, each with what it has (`domain/orgs/sector-courses.ts`).
+  coursesTitle: { de: "In welcher Sprache?", en: "In which language?" },
+  coursesLead: {
+    de: "Sie wählen, was Ihr Team braucht, auch mehrere. Öffnen Sie eine Situation und urteilen Sie selbst.",
+    en: "You choose what your team needs, and it can be more than one. Open a situation and judge for yourself.",
+  },
+  courseSibling: { de: "Für Leute, die schon Deutsch können und die Mundart verstehen wollen.", en: "For people who already have German and want to follow the dialect." },
+  courseZero: { de: "Von Anfang an, ohne Vorkenntnisse. Erklärt wird heute auf Englisch.", en: "From the very beginning, no knowledge needed. Explained in English today." },
+  courseCheck: { de: "Test vorher und nachher", en: "check before and after" },
   videoTitle: { de: "So sieht es auf dem Handy aus", en: "What it looks like on a phone" },
   decisionTitle: { de: "Was eine Leitung wissen will", en: "What a manager wants to know" },
   back: { de: "Alle Bereiche", en: "All sectors" },

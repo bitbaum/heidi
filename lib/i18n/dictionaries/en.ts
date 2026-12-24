@@ -4511,7 +4511,7 @@ export const en: Dictionary = {
 
   organisations: {
     title: "Heidi for organisations",
-    lead: "Give people a way to practise the Zürich German they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
+    lead: "Give people a way to practise the language they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
     stakeLabel: "What a misunderstanding costs",
     offerLabel: "What Heidi does",
     unknownLabel: "What we would have to ask you",
@@ -4526,7 +4526,7 @@ export const en: Dictionary = {
     passesBody: "With a pass, a person can ask Heidi three times as much in the chat. Write to us for how many people and for how long. We agree the price and the way you pay with you directly, and you get one code per person. Each person redeems their code in their own account.",
     passesCta: "Ask for passes",
     talk: "Write to us",
-    heroTitle: "Your staff practise the Zurich German they hear at work",
+    heroTitle: "Your staff practise the language they need at work",
     heroLead: "On their own phones, about five minutes at a time, in the situations of their work: a handover, a resident in pain, a relative on the phone. You see who takes part, never what anyone got wrong.",
     pilotTerms: "A pilot: 4 weeks · one team · free · a check before and after",
     pilotLabel: "What a pilot is",
@@ -4539,7 +4539,7 @@ export const en: Dictionary = {
     pilotCta: "Ask for a pilot",
     briefLink: "One page for your management, to print",
     plansTitle: "Heidi for a team",
-    plansFor: "For care homes, hospitals, schools, language schools, relocation services and employers whose people meet Zurich German at work.",
+    plansFor: "For care homes, hospitals, schools, language schools, relocation services and employers whose people need a national language or the dialect at work.",
     plansPilot: "It starts with a pilot: four weeks with one team, free. People join by a link, on their own phone, and take the same short check at the start and at the end. The organisation sees the average, never one person's answers.",
     plansPasses: "After the pilot, the price per seat is agreed with the organisation directly; a list price is published once someone has paid it. Each person redeems a code in their own account, and whoever leaves frees their seat for someone new.",
   },

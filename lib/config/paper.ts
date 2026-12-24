@@ -2,6 +2,8 @@ import type { SourceId } from "../research/sources.ts";
 import type { SectorLocale } from "./sectors.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
 import { COURSES } from "../course/registry.ts";
+import { courseData } from "../course/data.ts";
+import { CHECK_SIZE } from "../domain/check/forms.ts";
 
 /**
  * Counted from the packs, not typed: this page said "nineteen scenes" and
@@ -13,7 +15,18 @@ const WORD_COUNT = INVENTORY.vocabulary.words;
 const TOPIC_COUNT = INVENTORY.grammar.topics;
 // Counted from the registry, so «one active course» cannot outlive the day a course is added.
 const COURSE_COUNT = COURSES.length;
-const OPEN_COURSES = COURSES.filter((course) => course.status !== "building").length;
+const OPEN = COURSES.filter((course) => course.status !== "building");
+const OPEN_COURSES = OPEN.length;
+/** «Swiss French: … scenes, … grammar topics»: the open courses beside the first, each counted from its own pack. */
+const otherCourses = (lang: "de" | "en") =>
+  OPEN.slice(1)
+    .map((course) => {
+      const data = courseData(course.id);
+      const scenes = data.situations.reduce((sum, pack) => sum + pack.situations.length, 0);
+      const topics = data.display.grammar.length;
+      return `${(course.names[lang] ?? course.names.en).name}: ${scenes} ${lang === "de" ? "Szenen" : "scenes"}, ${topics} ${lang === "de" ? "Grammatikthemen" : "grammar topics"}`;
+    })
+    .join("; ");
 
 /**
  * The white paper: what Heidi does, how it is built, and how to check it.
@@ -93,7 +106,7 @@ const EN: Paper = {
       body: [
         "The same learner can follow a guided path, use chat for a real message, or rehearse a situation with a partner. The path puts what you are learning for ahead of what you find interesting, keeps to a lesson you chose yourself, and finishes a session you left before it starts a new one. Feedback in a conversation is never counted as something you have mastered.",
         "Paste something a Zurich speaker actually sent you. Heidi explains it — what was said, which words did the work, and why the sentence is shaped the way it is. Then it offers the words worth keeping, and brings them back later on a schedule built from the spacing research rather than from a marketing calendar.",
-        `Around that sit the things a learner needs next: a grammar section of ${TOPIC_COUNT} topics, ${WORD_COUNT} words chosen because they block sentences rather than because they are common, ${SCENE_COUNT} scenes of what is actually said — at the Gemeinde, in the laundry room, at the doctor's and during a working shift — and ${QUESTION_COUNT} practice questions built from that same checked material and held to the same gate.`,
+        `Around that sit the things a learner needs next: a grammar section of ${TOPIC_COUNT} topics, ${WORD_COUNT} words chosen because they block sentences rather than because they are common, ${SCENE_COUNT} scenes of what is actually said — at the Gemeinde, in the laundry room, at the doctor's and during a working shift — and ${QUESTION_COUNT} practice questions built from that same checked material and held to the same gate. Those are the figures for Zurich German. The younger courses are smaller and growing: ${otherCourses("en")}.`,
         "Authored course material supplies the exercise bank. Conversational responses and drafts are generated, and the variety checks can catch some errors. They do not establish that every generated claim is correct.",
       ],
       check: [
@@ -125,7 +138,7 @@ const EN: Paper = {
         "That is what makes the product reviewable by the people qualified to review it. A native speaker can read the whole of what Heidi asserts about Zurich German in an afternoon and mark what is wrong, without reading a line of code. A linguist can check a rule against an atlas. Neither has to take our word for anything.",
         `${COURSE_COUNT} courses run on this engine, from Zurich German to Romansh, and ${OPEN_COURSES} of them can be learnt here today. The others are written and open next. Progress is kept per course, on the device and on the server, and a learner chooses between the open courses. A Ukrainian test pack exercises the same question builder from a language outside Switzerland.`,
       ],
-      check: [{ label: "The twenty-one grammar topics", segment: "grammar" }],
+      check: [{ label: `The ${TOPIC_COUNT} grammar topics`, segment: "grammar" }],
     },
     {
       id: "gate",
@@ -140,6 +153,17 @@ const EN: Paper = {
         { label: "The rules the gate enforces", segment: "method" },
         { label: "What is being built next", segment: "roadmap" },
       ],
+    },
+    {
+      id: "measure",
+      short: "How it is measured",
+      title: "A question must not give its answer away",
+      body: [
+        "A learner who is good at tests can often pick the right answer without understanding a word: it is the longest, or the odd one out, or the one that repeats a word from the question. So every question is tried against such tricks by code before anybody sees it. One that a trick can solve is not asked.",
+        `For an organisation there is a check before and after. It has two forms of ${CHECK_SIZE} questions, and the questions are never asked in practice, so a better result cannot come from having seen them. A manager sees the average, and only from three people; never what one person got wrong.`,
+        "What this does not show is whether somebody manages better at work. It measures understanding of written lines on a phone. That is why a pilot ends with asking the people themselves.",
+      ],
+      check: [{ label: "The check, for care homes", segment: "organisations/care" }],
     },
     {
       id: "refuse",
@@ -197,7 +221,7 @@ const DE: Paper = {
       body: [
         "Du kannst einem Lernweg folgen, im Chat eine echte Nachricht bearbeiten oder mit jemandem eine Situation üben. Heidi berücksichtigt deine Ziele und deine ausdrückliche Wahl. Eine unterbrochene Übung hat Vorrang. Rückmeldungen aus dem Gespräch werden nicht automatisch als Nachweis für eine Fähigkeit gespeichert.",
         "Füg ein, was dir jemand aus Zürich wirklich geschrieben hat. Heidi erklärt es — was gesagt wurde, welche Wörter die Arbeit tun und warum der Satz so gebaut ist. Danach bietet sie die Wörter an, die zu behalten sich lohnt, und bringt sie später zurück, nach einem Plan aus der Forschung zum verteilten Lernen und nicht aus einem Marketingkalender.",
-        `Darum herum steht, was eine Lernende als Nächstes braucht: ${TOPIC_COUNT} Grammatikthemen, ${WORD_COUNT} Wörter — ausgewählt, weil sie Sätze blockieren, nicht weil sie häufig sind —, ${SCENE_COUNT} Szenen aus dem Alltag und aus einer echten Schicht und ${QUESTION_COUNT} Übungsfragen, gebaut aus genau diesem geprüften Material und vom selben Gate geprüft.`,
+        `Darum herum steht, was eine Lernende als Nächstes braucht: ${TOPIC_COUNT} Grammatikthemen, ${WORD_COUNT} Wörter — ausgewählt, weil sie Sätze blockieren, nicht weil sie häufig sind —, ${SCENE_COUNT} Szenen aus dem Alltag und aus einer echten Schicht und ${QUESTION_COUNT} Übungsfragen, gebaut aus genau diesem geprüften Material und vom selben Gate geprüft. Das sind die Zahlen für Zürichdeutsch. Die jüngeren Kurse sind kleiner und wachsen: ${otherCourses("de")}.`,
         "Die Aufgabenbank entsteht aus erarbeitetem Kursmaterial. Heidi generiert Gesprächsantworten und Entwürfe. Die Sprachprüfung kann bestimmte Fehler erkennen. Sie bestätigt nicht, dass jede generierte Aussage stimmt.",
       ],
       check: [
@@ -229,7 +253,7 @@ const DE: Paper = {
         "Genau das macht das Produkt für die Leute prüfbar, die es prüfen können. Eine Muttersprachlerin liest an einem Nachmittag alles, was Heidi über Zürichdeutsch behauptet, und streicht an, was nicht stimmt — ohne eine Zeile Code zu lesen. Eine Linguistin hält eine Regel gegen einen Atlas. Keine von beiden muss uns etwas glauben.",
         `Auf dieser Maschine laufen ${COURSE_COUNT} Kurse, von Zürichdeutsch bis Rätoromanisch; ${OPEN_COURSES} davon kann man hier heute lernen. Die anderen sind geschrieben und gehen als Nächstes auf. Der Fortschritt wird pro Kurs gespeichert, auf dem Gerät und auf dem Server, und Lernende wählen zwischen den offenen Kursen. Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator mit einer Sprache von ausserhalb der Schweiz.`,
       ],
-      check: [{ label: "Die einundzwanzig Grammatikthemen", segment: "grammar" }],
+      check: [{ label: `Die ${TOPIC_COUNT} Grammatikthemen`, segment: "grammar" }],
     },
     {
       id: "gate",
@@ -244,6 +268,17 @@ const DE: Paper = {
         { label: "Die Regeln, die das Gate durchsetzt", segment: "method" },
         { label: "Was als Nächstes gebaut wird", segment: "roadmap" },
       ],
+    },
+    {
+      id: "measure",
+      short: "Wie gemessen wird",
+      title: "Eine Frage darf ihre Antwort nicht verraten",
+      body: [
+        "Wer gut in Tests ist, findet die richtige Antwort oft, ohne ein Wort zu verstehen: Sie ist die längste, sie fällt auf, oder sie wiederholt ein Wort aus der Frage. Darum probiert Code solche Tricks an jeder Frage aus, bevor sie jemand sieht. Eine Frage, die ein Trick löst, wird nicht gestellt.",
+        `Für Organisationen gibt es einen Test vorher und nachher. Er hat zwei Fassungen mit je ${CHECK_SIZE} Fragen, und diese Fragen kommen beim Üben nie vor; ein besseres Ergebnis kann also nicht daher kommen, dass jemand sie schon kannte. Die Leitung sieht den Durchschnitt, und den erst ab drei Personen; nie, was jemand falsch gemacht hat.`,
+        "Was das nicht zeigt: ob jemand bei der Arbeit besser zurechtkommt. Gemessen wird das Verstehen geschriebener Sätze auf dem Handy. Darum fragen wir am Ende eines Piloten die Leute selbst.",
+      ],
+      check: [{ label: "Der Test, für Pflegeheime", segment: "organisations/care" }],
     },
     {
       id: "refuse",

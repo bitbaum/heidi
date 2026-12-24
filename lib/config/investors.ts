@@ -28,6 +28,7 @@
 import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
+import { COURSES } from "../course/registry.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
 import { SUBSCRIPTION_PRICE_DEFAULTS as PRICES } from "./payments.ts";
 import { SITE_HOST, SOURCE_URL } from "./site.ts";
@@ -75,6 +76,7 @@ export const METRICS: readonly Metric[] = [
   { label: "Chat benchmark, live, 29 Nov 2026", value: "8 of 8 answered, median 0.7 s", verify: "/models" },
   { label: "Zurich lines passing the rule check, 29 Nov 2026", value: "5 of 5 with Heidi; 3 of 5 for the same models without it", verify: "/models" },
   { label: "Model cost today", value: "CHF 0: free models only", verify: "/models" },
+  { label: "Courses open", value: String(COURSES.filter((course) => course.status !== "building").length), verify: "/languages" },
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
   { label: "Lines in the situations", value: `${LINES}, of which ${CARE_LINES} in ${CARE.length} care scenes`, verify: "/situations" },
   { label: "Lines read by a native speaker", value: `${REVIEWED} of ${LINES}`, verify: "/situations/review" },
@@ -120,10 +122,11 @@ export const SECTIONS: readonly Section[] = [
     headline: "Paste the message you got. Understand it. Answer it.",
     body: [],
     points: [
-      { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in Zurich German." },
+      { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in the language you are learning." },
       { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
+      { title: "Three courses", text: "Zurich German for people who already have German. Swiss Standard German and Swiss French from the very beginning, with their own situations, grammar and listening questions." },
       { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
-      { title: "For teams", text: "Places, teams and join links for an organisation, with a check that shows what somebody can follow at work." },
+      { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in all three languages." },
     ],
     links: [
       { label: "Try the chat", href: "/en/chat" },
@@ -220,7 +223,7 @@ export const SECTIONS: readonly Section[] = [
       { title: "Users", text: "Not yet put in front of people at scale, so there are no usage or retention figures worth printing. The page that will show them is built." },
       { title: "Native speakers", text: `${REVIEWED} of ${LINES} lines have been read by somebody who grew up with the dialect. The checking page is live, and the site says so openly.` },
       { title: "Sales", text: "Prices are set and the checkout is built. Selling is not switched on." },
-      { title: "Next", text: "Native review of the care scenes, a launch to people reached personally, sales switched on, and a first pilot with a care home." },
+      { title: "Next", text: "A launch to people reached personally, a first pilot with a care home, Italian and Romansh opened, and sales switched on." },
     ],
     links: [{ label: "Roadmap", href: "/en/roadmap" }],
   },
@@ -238,9 +241,9 @@ export const OFFERS: Record<"invest" | "buy", { title: string; text: string; poi
     title: "Investing",
     text: "What money would speed up, in this order:",
     points: [
-      "Native speakers checking every line, starting with the care scenes",
       "The first organisations: pilots, and situations written for their workplace",
-      "The four written courses opened, then the next dialects",
+      "Speakers reading and recording the lines, starting with the care scenes",
+      "Italian and Romansh opened, then English and the next dialects",
     ],
   },
   buy: {

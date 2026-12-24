@@ -18,6 +18,8 @@ import { pageMetadata } from "@/lib/config/seo";
 import { auth, authEnabled } from "@/lib/auth";
 import { CountView } from "../_components/shared/count-view";
 import { CTA } from "../_components/shared/cta";
+import { organisationCourses } from "@/lib/domain/orgs/sector-courses";
+import { courseName } from "@/lib/course/choice";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -131,6 +133,10 @@ export default async function OrganisationsPage({
         measure="24ch"
         aside={<PilotFacts t={t} />}
       >
+        {/* The open courses, from the registry: a course that opens is named here by itself. */}
+        <p className="mb-5 mt-0 text-base font-medium text-fg-primary" data-org-courses>
+          {organisationCourses().map((course) => courseName(course, locale)).join(" · ")}
+        </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <a href="#pilot" className={CTA} data-org-cta>
             {t.pilotCta} ↓
