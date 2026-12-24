@@ -40,6 +40,10 @@ export { WRITING_NUDGE_AT, writingNudge, writingUpgrade, type WritingMeter, type
  * NEVER UNGATED DIALECT: the answer passes the deterministic gate
  * (`gatedRendering`, the Stammtisch's own) or is dropped. A model does not
  * get to invent a spelling.
+ *
+ * NEVER GARBAGE: the gate knows words, not sense, and «Tüüüüüü…» passed it
+ * (QA, 23 Dec 2026). An answer that repeats itself or runs on (`degenerate`)
+ * is dropped, and the next link of the chain is asked once.
  */
 export const ASSIST_MODES = ["fix", "reply"] as const;
 export type AssistMode = (typeof ASSIST_MODES)[number];
@@ -113,6 +117,29 @@ export function replyPrompt(pack: VarietyPack, lines: readonly { mine: boolean; 
   ].join("\n");
 }
 
+/** A reply is asked for in 25 words; this is far past any 25 words, and short of the box. */
+const REPLY_MAX = 300;
+
+/**
+ * Whether a model's line is a loop rather than a message: a letter, or a
+ * group of two to four, five times running («Tüüüüüü», «hahahahaha»); a word
+ * five times running; six words or more of which under four in ten differ;
+ * or a line longer than `max`. Emphasis people do write («neeei», «ha ha
+ * ha», «!!!») is not one.
+ */
+export function degenerate(line: string, max: number = REPLY_MAX): boolean {
+  if (Array.from(line).length > max) return true;
+  const text = line.normalize("NFKC").toLowerCase();
+  if (/(\p{L}{1,4})\1{4,}/u.test(text)) return true;
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  let same = 1;
+  for (let i = 1; i < words.length; i++) {
+    same = words[i] === words[i - 1] ? same + 1 : 1;
+    if (same >= 5) return true;
+  }
+  return words.length >= 6 && new Set(words).size / words.length < 0.4;
+}
+
 export type AssistDeps = {
   run: Run;
   pack: VarietyPack;
@@ -133,11 +160,14 @@ export type AssistResult = { ok: true; text: string; left: number } | { ok: fals
 
 export async function assist(deps: AssistDeps, actorId: string, ask: AssistAsk, now: number): Promise<AssistResult> {
   let prompt: string;
+  let max = REPLY_MAX;
   if (ask.mode === "fix") {
     const draft = typeof ask.draft === "string" ? ask.draft.replace(/\s+/g, " ").trim() : "";
     if (!draft) return { ok: false, error: "empty" };
     if (Array.from(draft).length > DRAFT_MAX) return { ok: false, error: "too-long" };
     prompt = fixPrompt(deps.pack, draft);
+    // A corrected draft is about as long as the draft.
+    max = Math.min(DRAFT_MAX, Array.from(draft).length * 2 + 60);
   } else {
     const lines = (ask.context ?? []).filter((l) => l.text.trim());
     if (lines.length === 0) return { ok: false, error: "context" };
@@ -156,17 +186,24 @@ export async function assist(deps: AssistDeps, actorId: string, ask: AssistAsk, 
 
   let line: string | null = null;
   try {
-    const { text: raw } = await deps.complete({
-      chain: deps.chain.chain,
-      env: deps.chain.env,
-      health: deps.health,
-      temperature: ask.mode === "fix" ? 0 : 0.7,
-      maxTokens: 160,
-      timeoutMs: TIMEOUT_MS,
-      signal: deps.signal,
-      messages: [{ role: "user", content: prompt }],
-    });
-    line = gatedRendering(raw.replace(/^["«»\s]+|["«»\s]+$/g, "").split("\n")[0], deps.pack);
+    // The chain, and once more from its next link when the answer was a loop. With no next link there is nobody else to ask.
+    for (const links of [deps.chain.chain, deps.chain.chain.slice(1)]) {
+      if (links.length === 0) break;
+      const { text: raw } = await deps.complete({
+        chain: links,
+        env: deps.chain.env,
+        health: deps.health,
+        temperature: ask.mode === "fix" ? 0 : 0.7,
+        maxTokens: 160,
+        timeoutMs: TIMEOUT_MS,
+        signal: deps.signal,
+        messages: [{ role: "user", content: prompt }],
+      });
+      const written = raw.replace(/^["«»\s]+|["«»\s]+$/g, "").split("\n")[0]!;
+      if (degenerate(written, max)) continue;
+      line = gatedRendering(written, deps.pack);
+      break;
+    }
   } catch (error) {
     deps.onError?.(error);
   }
@@ -174,7 +211,7 @@ export async function assist(deps: AssistDeps, actorId: string, ask: AssistAsk, 
     // The same gate a sent line meets. Rude: its first kind version that is still the variety. Unread: nothing.
     const written = line;
     const verdict = await deps.tone(deps.run, actorId, written, now, { conversation: "assist" }).catch(() => ({ status: "held" as const, code: "unchecked" as const }));
-    if (verdict.status === "nicer") line = verdict.options.map((o) => gatedRendering(o.text, deps.pack)).find((kind) => kind) ?? null;
+    if (verdict.status === "nicer") line = verdict.options.map((o) => gatedRendering(o.text, deps.pack)).find((kind) => kind && !degenerate(kind, max)) ?? null;
     else if (verdict.status !== "ok") line = null;
   }
   if (!line) {
