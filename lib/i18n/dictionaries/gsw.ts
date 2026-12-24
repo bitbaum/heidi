@@ -4600,10 +4600,6 @@ export const gsw: Dictionary = {
         title: "Gsundheit und Versicherig",
         lead: "De Aaruef i de Praxis, d Apiteegg und de Brief vo de Krankekasse: d Wörter, wo du bruuchsch, wänn s dir nöd guet gaht, und die uf de Rächnig.",
       },
-      "housing": {
-        title: "Wohne",
-        lead: "D Bsichtigig mit zwänzg andere im Stägehuus, dänn de Brief, wänn d Heizig nüme gaht. Miete, Nebechöschte und de Abwart.",
-      },
       "working-life": {
         title: "Arbet",
         lead: "S Vorstelligsgspröch, de erscht Tag, s Mail, wänn du chrank bisch. Gschribe uf Hochdütsch, gredt uf Hochdütsch oder im Dialäkt.",

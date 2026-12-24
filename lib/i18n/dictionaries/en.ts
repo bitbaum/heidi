@@ -4584,10 +4584,6 @@ export const en: Dictionary = {
         title: "Health and insurance",
         lead: "The call to the practice, the pharmacy and the health insurer’s letter: the words you need when you are unwell, and the ones on the bill.",
       },
-      "housing": {
-        title: "Housing",
-        lead: "The viewing with twenty others in the stairwell, then the letter when the heating breaks. Rent, service charges and the caretaker.",
-      },
       "working-life": {
         title: "Work",
         lead: "The interview, the first day, the e-mail when you are ill. Written in Standard German, spoken in Standard German or in dialect.",

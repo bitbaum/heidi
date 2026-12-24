@@ -4580,10 +4580,6 @@ export const it: Dictionary = {
         title: "Salute e assicurazione",
         lead: "La telefonata allo studio medico, la farmacia e la lettera della cassa malati: le parole che ti servono quando non stai bene, e quelle sulla fattura.",
       },
-      "housing": {
-        title: "Abitare",
-        lead: "La visita con altre venti persone sulle scale, poi la lettera quando si guasta il riscaldamento. Affitto, spese accessorie e custode.",
-      },
       "working-life": {
         title: "Lavoro",
         lead: "Il colloquio, il primo giorno, l’e-mail quando sei malato. Scritto in tedesco standard, parlato in tedesco standard o in dialetto.",

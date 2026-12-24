@@ -4596,10 +4596,6 @@ export const rm: Dictionary = {
         title: "Sanadad ed assicuranza",
         lead: "Il clom en la pratica, l’apoteca e la brev da la cassa da malsauns: ils pleds che ti dovras, sche ti na stas betg bain, e quels sin il quint.",
       },
-      "housing": {
-        title: "Abitar",
-        lead: "La visita cun ventg autras persunas en la stgala, lura la brev, cura che il stgaudament è defect. Fit, custs accessoris ed il chastellan.",
-      },
       "working-life": {
         title: "Lavur",
         lead: "L’intervista da lavur, l’emprim di, l’e-mail, cura che ti es malsaun. Scrit en tudestg da scrittira, discurrì en tudestg da scrittira u en dialect.",

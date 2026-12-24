@@ -1,5 +1,7 @@
 import type { SituationPack } from "../pack.ts";
 import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
+import { DE_CH_RELOCATION_SCENES } from "./de-ch-relocation.ts";
+import { RELOCATION_DOMAIN_WORDS } from "./relocation-titles.ts";
 
 /**
  * A flat, in Swiss Standard German (fide field «Wohnen»): the viewing, then
@@ -9,7 +11,9 @@ import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
  * Switzerland says it.
  */
 export const DE_CH_HOUSING: SituationPack = {
-  id: "housing",
+  // The id every course shares for this sector, so an organisation's check finds it.
+  id: "relocation",
+  words: RELOCATION_DOMAIN_WORDS,
   variety: DE_CH_TAG,
   provenance: { nativeReviewed: false },
 
@@ -73,5 +77,6 @@ export const DE_CH_HOUSING: SituationPack = {
         say("Ja, das ist in Ordnung. Ich lasse den Schlüssel beim Abwart.", "Yes, that's fine. I'll leave the key with the caretaker.", "B1"),
       ],
     },
+    ...DE_CH_RELOCATION_SCENES,
   ],
 };

@@ -4807,10 +4807,6 @@ export const de = {
         title: "Gesundheit und Versicherung",
         lead: "Der Anruf in der Praxis, die Apotheke und der Brief der Krankenkasse: die Wörter, die du brauchst, wenn es dir nicht gut geht, und die auf der Rechnung.",
       },
-      "housing": {
-        title: "Wohnen",
-        lead: "Die Besichtigung mit zwanzig anderen im Treppenhaus, dann der Brief, wenn die Heizung ausfällt. Miete, Nebenkosten und der Abwart.",
-      },
       "working-life": {
         title: "Arbeit",
         lead: "Das Vorstellungsgespräch, der erste Tag, das E-Mail, wenn du krank bist. Geschrieben auf Hochdeutsch, gesprochen auf Hochdeutsch oder im Dialekt.",

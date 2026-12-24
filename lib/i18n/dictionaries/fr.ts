@@ -4580,10 +4580,6 @@ export const fr: Dictionary = {
         title: "Santé et assurance",
         lead: "L’appel au cabinet, la pharmacie et la lettre de la caisse maladie : les mots dont tu as besoin quand tu ne vas pas bien, et ceux de la facture.",
       },
-      "housing": {
-        title: "Logement",
-        lead: "La visite avec vingt autres personnes dans la cage d’escalier, puis la lettre quand le chauffage tombe en panne. Loyer, charges et concierge.",
-      },
       "working-life": {
         title: "Travail",
         lead: "L’entretien d’embauche, le premier jour, l’e-mail quand tu es malade. Écrit en allemand standard, parlé en allemand standard ou en dialecte.",
