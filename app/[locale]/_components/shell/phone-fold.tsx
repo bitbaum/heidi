@@ -23,6 +23,7 @@ export function PhoneFold({
   anchors = [],
   className = "",
   labelledBy,
+  startOpen = false,
   children,
 }: {
   id?: string;
@@ -34,13 +35,15 @@ export function PhoneFold({
   anchors?: readonly string[];
   className?: string;
   labelledBy?: string;
+  /** Open on a phone from the start: a page of one or two sections has nothing to fold. */
+  startOpen?: boolean;
   children: React.ReactNode;
 }) {
   const body = useId();
   const hash = useSyncExternalStore(onHash, () => decodeURIComponent(location.hash.slice(1)), () => "");
   const linked = hash !== "" && (hash === id || anchors.includes(hash));
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const open = chosen ?? linked;
+  const open = chosen ?? (linked || startOpen);
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLButtonElement>(null);
   // It opens in the page, not over it: a tap elsewhere leaves it open.

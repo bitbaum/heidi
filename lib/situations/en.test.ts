@@ -2,6 +2,10 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { check } from "../variety/check.ts";
 import { purityProblems } from "../variety/purity.ts";
+import { courseData } from "../course/data.ts";
+import { CHECK_SIZE, FORMS } from "../domain/check/forms.ts";
+import { subjectOf } from "../domain/practice/subject.ts";
+import { EMPLOYERS_GIST_EN } from "../variety/packs/authored/en/employers-gist.ts";
 import { ENGLISH } from "../variety/packs/en.ts";
 import { SOURCES } from "../research/sources.ts";
 import { EN_SITUATIONS } from "./packs/en.ts";
@@ -116,5 +120,26 @@ describe("English guided paths", () => {
       assert.ok(enConversationPrompt(undefined, path.id, "en")?.includes("in English"));
     }
     for (const id of ["english-at-work", "english-job", "english-travel", "english-people"]) assert.ok(EN_PATHS.some((p) => p.id === id), id);
+  });
+});
+
+describe("English check for a team", () => {
+  test("every reading is on a line said TO the learner and meets the question standard", () => {
+    const { bank, situations } = courseData("en");
+    const scenes = new Map(situations.flatMap((d) => d.situations).map((s) => [s.id, s]));
+    const kept = new Set([...bank.asked, ...[...bank.checks.values()].flatMap((f) => FORMS.flatMap((form) => f[form]))].map((item) => item.id.split(":").at(-1)));
+    for (const row of EMPLOYERS_GIST_EN) assert.equal(scenes.get(row.heard.scene)?.phrases[row.heard.line]?.direction, "hear", row.id);
+    assert.deepEqual(EMPLOYERS_GIST_EN.map((row) => row.id).filter((id) => !kept.has(id)), []);
+  });
+
+  test("employers can measure English: two forms of ten, no line twice, held out of practice", () => {
+    const { checks, asked } = courseData("en").bank;
+    const check = checks.get("employers");
+    assert.ok(check, "no check");
+    const all = FORMS.flatMap((form) => check[form]);
+    assert.equal(all.length, 2 * CHECK_SIZE);
+    assert.equal(new Set(all.map(subjectOf)).size, all.length);
+    const practised = new Set(asked.map((item) => item.id));
+    assert.ok(all.every((item) => !practised.has(item.id)));
   });
 });

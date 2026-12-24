@@ -1284,6 +1284,12 @@ body:has([data-chrome="plans"], [data-chrome="settings"]) [data-dock="heidi"] [d
   display: none;
 }
 
+/* Focus a sheet took by opening itself: no ring until a key is pressed (`modal-sheet.tsx`). */
+[data-quiet-focus]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 body:has([data-chrome="session"]) #loki-feedback-host {
   display: none;
 }

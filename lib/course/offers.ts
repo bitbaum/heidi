@@ -27,19 +27,22 @@ export type CourseOffers = {
   culture: boolean;
   /** A warm-up ladder (`PackContent.warmup`): the warm-up and every link to it. */
   warmup: boolean;
+  /** A family of dialects with a map (`DisplayVariety.family`): the dialect pages. An English course opened «Dialects» on Swiss German's. */
+  dialects: boolean;
 };
 
 /** Pure over a course's display and content, so a test needs no pack. */
-export function offersOf(display: Pick<DisplayVariety, "grammar">, content: Pick<PackContent, "culture" | "warmup">): CourseOffers {
+export function offersOf(display: Pick<DisplayVariety, "grammar" | "family">, content: Pick<PackContent, "culture" | "warmup">): CourseOffers {
   return {
     grammar: display.grammar.length > 0,
     culture: (content.culture?.length ?? 0) > 0,
     warmup: content.warmup !== undefined && ladderIds(content.warmup).length > 0,
+    dialects: display.family?.atlas !== undefined,
   };
 }
 
 /** What the request's course offers (`pageCourseData()`). */
-export function courseOffers(data: { pack: VarietyPack; display: Pick<DisplayVariety, "grammar"> }): CourseOffers {
+export function courseOffers(data: { pack: VarietyPack; display: Pick<DisplayVariety, "grammar" | "family"> }): CourseOffers {
   return offersOf(data.display, contentFor(data.pack));
 }
 
@@ -48,5 +51,5 @@ export function courseOffers(data: { pack: VarietyPack; display: Pick<DisplayVar
  * menu, the footer and the wide bar together.
  */
 export function unoffered(offers: CourseOffers): RouteKey[] {
-  return [...(offers.grammar ? [] : (["grammar"] as const)), ...(offers.culture ? [] : (["culture"] as const))];
+  return [...(offers.grammar ? [] : (["grammar"] as const)), ...(offers.culture ? [] : (["culture"] as const)), ...(offers.dialects ? [] : (["dialect"] as const))];
 }
