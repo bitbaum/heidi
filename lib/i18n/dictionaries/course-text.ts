@@ -1,7 +1,7 @@
 import type { Dictionary } from "./de.ts";
 import { LOCALES, type Locale } from "../locales.ts";
 import { merged } from "../course-words.ts";
-import { FR_CH_TEXT, IT_CH_TEXT, RM_TEXT } from "./course-text-from-zero.ts";
+import { DE_CH_TEXT, FR_CH_TEXT, IT_CH_TEXT, RM_TEXT } from "./course-text-from-zero.ts";
 import { DIALECT_TEXT } from "./course-text-dialect.ts";
 
 /**
@@ -379,6 +379,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
   }),
   // The courses entered from zero (`course-text-from-zero.ts`).
+  "de-ch": DE_CH_TEXT,
   "fr-ch": FR_CH_TEXT,
   "it-ch": IT_CH_TEXT,
   rm: RM_TEXT,

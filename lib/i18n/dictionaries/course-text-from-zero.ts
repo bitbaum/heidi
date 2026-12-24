@@ -379,6 +379,23 @@ export const RM_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   },
 );
 
+/**
+ * The Swiss Standard German course's own interface words. It had none while it
+ * was closed, so its home page read «Understand Swiss German» over Zurich's
+ * introduction (seen 2026-12-24, the day it opened). The chat's two example
+ * messages are lines of its first scene (`registration-office`).
+ */
+const DE_CH_CLERK = "Willkommen! Haben Sie Ihren Pass dabei?";
+const DE_CH_NAME = "Wie schreibt man Ihren Namen?";
+const DE_CH_CHAT: CourseText = { chat: { examples: [{ text: DE_CH_CLERK }, {}, { text: DE_CH_NAME }] } };
+export const DE_CH_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
+  {
+    headline: "Comprendre l'allemand standard suisse. Puis écrire comme quelqu'un d'ici.",
+    eyebrow: "Allemand standard suisse · dès le premier mot",
+  },
+  Object.fromEntries(LOCALES.map((locale) => [locale, DE_CH_CHAT])),
+);
+
 export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(FR_CH_BASE, {
   en: "In Switzerland one writes «{right}»; «{other}» is the word used in France. Source: {source}.",
   de: "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Frankreich braucht. Quelle: {source}.",

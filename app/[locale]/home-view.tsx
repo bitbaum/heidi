@@ -3,7 +3,6 @@ import { HomePath } from "./_components/lessons/home-path";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href, WELCOME } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
 import { Chat } from "./_components/home/chat";
 import { CorrespondenceFigure } from "./_components/dialect/correspondence-figure";
 import { Shell } from "./_components/shell/page-shell";
@@ -160,10 +159,10 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
               real message somebody gets, and what it means. The line is the
               pack's showcase, so it is a line the product teaches. */}
-          {DISPLAY.showcase && (
+          {course.display.showcase && (
             <div className="mb-5 max-w-md rounded-control border border-border-subtle bg-surface-page/90 px-4 py-3 backdrop-blur-sm" data-hero-demo>
               <p className="kicker mb-1">{t.demo.got}</p>
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
+              <p lang={course.display.tag} dir={course.display.dir} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{course.display.showcase.line}»</p>
               <p className="mb-0 mt-1 text-base leading-snug text-fg-primary">
                 <span className="text-fg-muted">{t.demo.means}</span> {t.demo.meaning}
               </p>
@@ -223,7 +222,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             over it. Seen in a recording on a phone, 2026-11-28. */}
         <section className="grid grid-cols-safe items-start gap-x-16 gap-y-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr]" data-home-chat>
           <div id="try" className="scroll-mt-anchor lg:col-start-2 lg:row-start-1">
-            <Chat locale={locale} dict={dict} dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }} />
+            <Chat locale={locale} dict={dict} dialect={{ tag: course.display.tag, showcase: course.display.showcase?.line }} />
           </div>
           <div className={`min-w-0 lg:col-start-1 lg:row-start-1 ${tour ? "" : "max-md:hidden"}`}>
             <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{subheadline}</p>

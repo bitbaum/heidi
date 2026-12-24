@@ -19,7 +19,7 @@ const FILES = readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
 const MIGRATION = "0019_interest_confirmation.sql";
 const NOW = new Date("2026-11-25T12:00:00.000Z");
 const later = (ms: number) => new Date(NOW.getTime() + ms);
-const wish = (email: string, over: Partial<Interest> = {}): Interest => ({ email, language: "fr", region: null, locale: "de", ...over });
+const wish = (email: string, over: Partial<Interest> = {}): Interest => ({ email, language: "it", region: null, locale: "de", ...over });
 
 async function apply(db: PGlite, file: string): Promise<void> {
   for (const statement of readFileSync(new URL(file, DIR), "utf8").split("--> statement-breakpoint")) {
@@ -78,7 +78,7 @@ describe("double opt-in", () => {
   test("opening the link confirms, once; the token is used up", async () => {
     const link = newToken();
     await keepInterest(run, wish("bert@example.org", { locale: "fr" }), link.hash, NOW);
-    assert.deepEqual(await confirmInterest(run, link.token, later(3_600_000)), { language: "fr", locale: "fr" });
+    assert.deepEqual(await confirmInterest(run, link.token, later(3_600_000)), { language: "it", locale: "fr" });
     const confirmed = await row("bert@example.org");
     assert.ok(confirmed?.confirmed_at);
     assert.equal(confirmed?.confirm_token, null);
