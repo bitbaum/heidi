@@ -4559,7 +4559,7 @@ export const rm: Dictionary = {
   situations: {
     title: "Nua che ti als dovras",
     lead: "Betg ordinà tenor categorias da pleds, mabain tenor il mument: quai che vegn ditg propi en quella situaziun, en l'urden ch'i arriva.",
-    note: "La direcziun è la medema sco dapertut qua: emprim chapir. La gronda part da questas frasas audas ti; las paucas che ti dissas èn marcadas.",
+    note: "La gronda part da questas frasas audas ti. Las paucas che ti dis sez èn marcadas.",
     verified: "Mintga frasa è controllada automaticamain tenor las furmas dal {variety}: furmas d’auters dialects u da la Germania na passan betg.",
     hear: "Quai audas ti",
     say: "Quai dis ti",

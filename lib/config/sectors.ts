@@ -140,8 +140,8 @@ export const SECTORS: readonly Sector[] = [
      * minutes, which is a better argument than any sentence here could be.
      */
     offer: {
-      de: `Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu ${CARE.length} Szenen aus dem Heimalltag — von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht — mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Ihre eigenen Leute können sie gegenlesen. Lesen Sie sie, bevor Sie mit uns reden.`,
-      en: `Heidi translates and explains dialect — on a phone, in the corridor, in seconds. Plus ${CARE.length} scenes from a care home — from the handover through the medication round to the night round — ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
+      de: `Ihre Leute üben die Gespräche einer Schicht, bevor sie sie führen: ${CARE.length} Situationen aus dem Heimalltag, von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht, mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Ihre eigenen Leute können sie gegenlesen. Lesen Sie sie, bevor Sie mit uns reden.`,
+      en: `Your people practise the conversations of a shift before they have them: ${CARE.length} situations from a care home, from the handover through the medication round to the round at night, with ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
     },
     proof: {
       segment: "situations",
@@ -506,7 +506,9 @@ export const SECTOR_PAGE = {
     en: "You choose what your team needs, and it can be more than one. Open a situation and judge for yourself.",
   },
   courseSibling: { de: "Für Leute, die schon Deutsch können und die Mundart verstehen wollen.", en: "For people who already have German and want to follow the dialect." },
-  courseZero: { de: "Von Anfang an, ohne Vorkenntnisse. Erklärt wird heute auf Englisch.", en: "From the very beginning, no knowledge needed. Explained in English today." },
+  courseZero: { de: "Von Anfang an, ohne Vorkenntnisse.", en: "From the very beginning, no knowledge needed." },
+  // The languages are read from the course (`course/explained.ts`), never typed here.
+  courseExplained: { de: "Erklärt auf {languages}.", en: "Explained in {languages}." },
   courseCheck: { de: "Test vorher und nachher", en: "check before and after" },
   videoTitle: { de: "So sieht es auf dem Handy aus", en: "What it looks like on a phone" },
   decisionTitle: { de: "Was eine Leitung wissen will", en: "What a manager wants to know" },
