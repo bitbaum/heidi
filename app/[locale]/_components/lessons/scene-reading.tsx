@@ -1,5 +1,6 @@
 import type { Dictionary } from "@/lib/i18n";
 import { byLine, type ReadingPoint } from "@/lib/domain/lessons/reading";
+import { Meaning } from "../shared/meaning";
 import { ListenLine } from "../voice/listen-line";
 
 /**
@@ -14,11 +15,11 @@ export function SceneReading({ points, tag, bridgeTag, voiceT }: { points: reado
         <li key={line.target} className="py-4">
           {line.words.map((w) => (
             <p key={w.word} className="mb-1 font-heading text-lg font-semibold text-fg-primary">
-              <span lang={tag}>{w.word}</span> <span className="font-normal text-fg-secondary">=</span> <span lang={bridgeTag}>{w.means}</span>
+              <span lang={tag}>{w.word}</span> <span className="font-normal text-fg-secondary">=</span> <span lang={bridgeTag}><Meaning text={w.means} /></span>
             </p>
           ))}
           <p className="mb-0 text-dialect" lang={tag}>«{line.target}»</p>
-          <p className="mb-0 text-sm text-fg-secondary" lang={bridgeTag}>{line.bridge}</p>
+          <p className="mb-0 text-sm text-fg-secondary" lang={bridgeTag}><Meaning text={line.bridge} /></p>
           <ListenLine line={line} t={voiceT} labelled={index === 0} />
         </li>
       ))}

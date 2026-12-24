@@ -5440,6 +5440,8 @@ export const de = {
       no: "Stimmt nicht",
       readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
       knownToday: "Diesen Satz hast du heute schon richtig beantwortet. Lies ihn noch einmal und mach weiter.",
+      /** Over a meaning shown in the reader's own language, where a language has nothing to be named for. */
+      meaning: "Das heisst",
       german: "Auf Deutsch",
       english: "Auf Englisch",
       listen: "«{word}» heisst «{means}»",

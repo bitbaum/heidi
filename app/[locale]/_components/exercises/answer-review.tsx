@@ -6,6 +6,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import { answerOf, explainingTopic, Trace } from "./chrome";
 import { Explanation } from "./explanation";
 import { useExerciseWords } from "./words";
+import { useMeaning } from "../shared/use-meaning";
 import { useDisplay } from "../course/use-display";
 
 /** One question of a test, as it was answered. */
@@ -28,12 +29,15 @@ export type Given = { item: PracticeItem; outcome: Outcome; chose?: string };
 export function AnswerReview({ given }: { given: readonly Given[] }) {
   // The page's course (`CourseProvider`), so the server and the browser tag the same language.
   const display = useDisplay();
+  const { text } = useMeaning();
   const { t, grammarT } = useExerciseWords();
   const ordered = useMemo(() => [...given].sort((a, b) => rank(a.outcome) - rank(b.outcome)), [given]);
 
   return (
     <ul className="mt-3 flex flex-col gap-6" data-answer-review>
       {ordered.map(({ item, outcome, chose }) => {
+        // An answer that is a meaning stands in the reader's language, as it did when it was asked.
+        const read = item.kind === "verify" || ("optionsIn" in item && item.optionsIn === "bridge") ? text : (words: string) => words;
         const topicId = explainingTopic(item);
         const topic = topicId ? grammarT.topics[topicId as keyof typeof grammarT.topics] : undefined;
 
@@ -50,7 +54,7 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
               <p className="mt-1 text-base text-fg-secondary">
                 <span className="text-fg-muted">{t.testYourAnswer}: </span>
                 <span lang={display.tag} dir={display.dir} className="line-through">
-                  {chose}
+                  {read(chose)}
                 </span>
               </p>
             )}
@@ -58,7 +62,7 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
             <p className="mt-1 text-base text-fg-primary">
               <span className="text-fg-muted">{t.testCorrectAnswer}: </span>
               <span lang={display.tag} dir={display.dir} className="font-heading font-semibold tracking-display">
-                {answerOf(item)}
+                {read(answerOf(item))}
               </span>
             </p>
 
