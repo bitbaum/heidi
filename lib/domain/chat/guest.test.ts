@@ -98,7 +98,8 @@ describe("taking a guest turn", () => {
   });
 
   test("a store that cannot be reached lets the turn through rather than refuse a guest for our outage", async () => {
-    const broken = { take: async () => { throw new Error("down"); }, refund: async () => {}, spend: async () => {} };
+    const down = async () => { throw new Error("down"); };
+    const broken = { ...memoryGuestStore(), take: down, takeScene: down };
     const turn = await takeGuestTurn(withCookie(`${GUEST_COOKIE}=${ID}`), broken, { signedIn: false, ownKey: false, cap: 2 });
     assert.equal(turn.kind, "taken");
   });
