@@ -3523,7 +3523,6 @@ export const gsw: Dictionary = {
     testStart: "Test starte",
     progress: "Frag {n} vo {total}",
     passed: "Bestande: {score} vo {total}.",
-    failed: "{score} vo {total}. Zum Bestah bruuchsch {pass}: Üeb d Situation nomal und mach dänn de Test vo vorne.",
     again: "Test nomal",
     next: "Nächschti Lektion: {title}",
     pathDone: "Das isch di letscht Lektion vo dem Lärnwäg gsi.",
@@ -3533,7 +3532,9 @@ export const gsw: Dictionary = {
     passedMark: "Bestande",
     start: "Lektion afange",
     skipWarmup: "Überspringe",
-    failedRead: "{score} vo {total}. Zum Bestah bruuchsch {pass}: Lies d Lektion nomal und mach dänn de Test vo vorne.",
+    notYet: "Na nöd: {score} vo {total}.",
+    notYetLine: "Zum Bestah bruuchsch {pass}. Üeb d Situation nomal und probier s dänn wider. De Test chasch so oft mache, wie d wotsch.",
+    notYetRead: "Zum Bestah bruuchsch {pass}. Lies d Lektion nomal und probier s dänn wider. De Test chasch so oft mache, wie d wotsch.",
     readAgain: "Nomal läse",
     reviewTitle: "Dini Antworte, mit Erklärig",
   },
@@ -5158,6 +5159,8 @@ export const gsw: Dictionary = {
     fresh: "Da na nüt güebt. Nach de erschte Rundi gsehsch, was sitzt.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Mit dere Situation", begin: "Aafange" },
     turnLoop: {
       title: "Im Gspröch",
       offer: "Klappt de Satz elei, dänn jetzt im Gspröch: D anderi Siite seit ire Satz, du antwortisch, si antwortet dir.",

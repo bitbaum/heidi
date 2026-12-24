@@ -3512,7 +3512,6 @@ export const ru: Dictionary = {
     testStart: "Начать тест",
     progress: "Вопрос {n} из {total}",
     passed: "Сдано: {score} из {total}.",
-    failed: "{score} из {total}. Нужно {pass}: потренируй ситуацию ещё раз и пройди тест заново.",
     again: "Пройти тест ещё раз",
     next: "Следующий урок: {title}",
     pathDone: "Это был последний урок этого пути.",
@@ -3522,7 +3521,9 @@ export const ru: Dictionary = {
     passedMark: "Сдано",
     start: "Начать урок",
     skipWarmup: "Пропустить",
-    failedRead: "{score} из {total}. Нужно {pass}: прочитай урок ещё раз и пройди тест заново.",
+    notYet: "Пока нет: {score} из {total}.",
+    notYetLine: "Нужно {pass}. Потренируй ситуацию ещё раз и попробуй снова. Тест можно проходить сколько угодно раз.",
+    notYetRead: "Нужно {pass}. Прочитай урок ещё раз и попробуй снова. Тест можно проходить сколько угодно раз.",
     readAgain: "Прочитать ещё раз",
     reviewTitle: "Твои ответы с объяснениями",
   },
@@ -5147,6 +5148,8 @@ export const ru: Dictionary = {
     fresh: "Здесь пока нет ответов. После первого раунда будет видно, что усвоено.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "С этой ситуацией", begin: "Начать" },
     turnLoop: {
       title: "В разговоре",
       offer: "Если фраза получается сама по себе, теперь в разговоре: другая сторона говорит свою фразу, ты отвечаешь, она отвечает тебе.",

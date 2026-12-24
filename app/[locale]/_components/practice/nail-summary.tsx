@@ -3,6 +3,9 @@
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { useDisplay } from "../course/use-display";
+import type { Scope } from "@/lib/domain/practice/scope";
+import { RolePlayLink, SceneFlow } from "../situations/scene-flow";
+import type { SituationKit } from "../situations/situation-kit";
 import { recapOf } from "@/lib/domain/practice/answer";
 import { nailSummary } from "@/lib/domain/practice/nail";
 import type { SavedSession } from "@/lib/domain/practice/resume";
@@ -18,6 +21,8 @@ import { CloseLink } from "../session/links";
  * takes the next subjects not known yet.
  */
 export function NailSummary({
+  kit,
+  scope,
   t,
   sessionT,
   targets,
@@ -27,6 +32,8 @@ export function NailSummary({
   closeHref,
   onRestart,
 }: {
+  kit: SituationKit;
+  scope?: Scope;
   t: Dictionary["practice"]["nail"];
   sessionT: Dictionary["session"];
   targets: readonly string[];
@@ -39,6 +46,9 @@ export function NailSummary({
   onRestart: () => void;
 }) {
   const display = useDisplay();
+  /** The situation this drill was about, when it was about one: its lines hold, so the next step is to say them. */
+  const scene = scope?.kind === "scene" && scope.id in kit.titles ? scope.id : null;
+  const rolePlay = scene !== null && kit.rolePlays.includes(scene);
   const summary = nailSummary(targets, outcomes, once);
   const hardest = summary.hardest.map((id) => pool.get(id)).filter((item): item is PracticeItem => Boolean(item));
   return (
@@ -46,9 +56,13 @@ export function NailSummary({
       title={fill(t.doneTitle, { n: String(summary.nailed), total: String(summary.total) })}
       line={fill(t.answers, { answers: String(summary.answers), straight: String(summary.straight) })}
       primary={
-        <button type="button" onClick={onRestart} className={ENDING_PRIMARY}>
-          {t.again}
-        </button>
+        rolePlay ? (
+          <RolePlayLink kit={kit} scene={scene} className={ENDING_PRIMARY} />
+        ) : (
+          <button type="button" onClick={onRestart} className={ENDING_PRIMARY}>
+            {t.again}
+          </button>
+        )
       }
       secondary={
         <CloseLink href={closeHref} className={ENDING_QUIET}>
@@ -73,6 +87,12 @@ export function NailSummary({
             ))}
           </ul>
         </EndingPart>
+      )}
+      {scene && <SceneFlow kit={kit} scene={scene} done="practise" />}
+      {rolePlay && (
+        <button type="button" onClick={onRestart} className="inline-flex min-h-11 items-center self-start text-base text-link underline underline-offset-4 hover:text-accent">
+          {t.again}
+        </button>
       )}
     </Ending>
   );

@@ -52,7 +52,7 @@ export function Ending({
 }) {
   return (
     <div data-ending>
-      <section className="scene-ink relative isolate flex min-h-[calc(var(--app-height,100dvh)-5.5rem)] items-end overflow-hidden">
+      <section className="scene-ink relative isolate flex min-h-[calc(var(--app-height,100dvh)-5.5rem)] items-end supports-[height:1cqh]:min-h-[100cqh] overflow-hidden">
         <ScenePhoto light={light} dark={dark} alt={null} position="50% 30%" />
         <div className="scene-foot relative w-full pb-8 pt-32 sm:pb-10">
         <div className="scene-rise mx-auto w-full max-w-2xl px-5 sm:px-6">
@@ -83,6 +83,6 @@ export function EndingPart({ title, children }: { title: string; children: React
 }
 
 export const ENDING_PRIMARY =
-  "inline-flex min-h-14 flex-1 items-center justify-center rounded-control bg-action px-6 text-lg font-semibold text-on-action hover:opacity-90 sm:flex-none sm:min-w-64";
+  "inline-flex min-h-14 min-w-[56%] flex-1 items-center justify-center rounded-control bg-action px-4 text-center text-lg font-semibold text-on-action hover:opacity-90 sm:flex-none sm:min-w-64 sm:px-6";
 export const ENDING_QUIET =
-  "inline-flex min-h-14 items-center justify-center rounded-control px-4 text-base font-medium text-fg-secondary underline-offset-4 hover:text-fg-primary hover:underline";
+  "inline-flex min-h-14 min-w-0 items-center justify-center rounded-control px-2 max-[350px]:w-full text-center text-base font-medium text-fg-secondary sm:px-4 underline-offset-4 hover:text-fg-primary hover:underline";

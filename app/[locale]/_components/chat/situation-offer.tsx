@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { sceneHref } from "../situations/scene-flow";
 import { fill } from "@/lib/i18n/fill";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { focusStore } from "@/lib/browser/focus-store";
@@ -19,15 +22,19 @@ import { focusOf } from "@/lib/domain/practice/focus";
  * elsewhere since), and only where the dictionary has a title for it: an id
  * the model made up that slipped through has no title and draws nothing.
  */
-export function SituationOffer({ scene, title, t }: { scene: string; title: string | undefined; t: Dictionary["chat"]["addSituation"] }) {
+export function SituationOffer({ scene, title, t, locale }: { locale?: Locale; scene: string; title: string | undefined; t: Dictionary["chat"]["addSituation"] }) {
   const ready = useStorageReady();
   const chosen = useBrowserStore(focusStore)?.scenes ?? [];
   const [added, setAdded] = useState(false);
   if (!ready || !title) return null;
   if (added) {
     return (
-      <p role="status" className="mb-0 mt-3 text-sm leading-relaxed text-fg-secondary">
+      <p role="status" className="mb-0 mt-3 flex flex-wrap items-center gap-x-4 text-sm leading-relaxed text-fg-secondary">
         {fill(t.added, { scene: title })}
+        {/* On to it, now that they said they need it. */}
+        {locale && <Link href={sceneHref(locale, scene)} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+          {title} →
+        </Link>}
       </p>
     );
   }

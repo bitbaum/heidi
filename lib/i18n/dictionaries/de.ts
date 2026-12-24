@@ -3699,7 +3699,6 @@ export const de = {
     testStart: "Test starten",
     progress: "Frage {n} von {total}",
     passed: "Bestanden: {score} von {total}.",
-    failed: "{score} von {total}. Zum Bestehen brauchst du {pass}: Übe die Situation noch einmal und mach den Test dann neu.",
     again: "Test noch einmal",
     next: "Nächste Lektion: {title}",
     pathDone: "Das war die letzte Lektion dieses Lernwegs.",
@@ -3709,7 +3708,10 @@ export const de = {
     passedMark: "Bestanden",
     start: "Lektion beginnen",
     skipWarmup: "Überspringen",
-    failedRead: "{score} von {total}. Zum Bestehen brauchst du {pass}: Lies die Lektion noch einmal und mach den Test dann neu.",
+    /** A test not passed yet: said as «not yet», with the way back, never as a verdict. */
+    notYet: "Noch nicht: {score} von {total}.",
+    notYetLine: "Mit {pass} richtigen ist die Lektion bestanden. Übe die Situation noch einmal und versuch es dann wieder. Den Test kannst du so oft machen, wie du willst.",
+    notYetRead: "Mit {pass} richtigen ist die Lektion bestanden. Lies die Lektion noch einmal und versuch es dann wieder. Den Test kannst du so oft machen, wie du willst.",
     readAgain: "Noch einmal lesen",
     reviewTitle: "Deine Antworten, mit Erklärung",
   },
@@ -5382,6 +5384,8 @@ export const de = {
     fresh: "Hier noch nichts geübt. Nach der ersten Runde siehst du, was sitzt.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Mit dieser Situation", begin: "Anfangen" },
     turnLoop: {
       title: "Im Gespräch",
       offer: "Klappt der Satz allein, dann jetzt im Gespräch: Die andere Seite sagt ihren Satz, du antwortest, sie antwortet dir.",

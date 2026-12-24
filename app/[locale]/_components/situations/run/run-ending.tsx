@@ -12,6 +12,8 @@ import { CloseLink } from "../../session/links";
 import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../../shared/ending";
 import { Meaning } from "../../shared/meaning";
 import { NextSituationMark } from "../next-situation";
+import { RolePlayLink, SceneFlow, startHref } from "../scene-flow";
+import type { SituationKit } from "../situation-kit";
 
 /** The hand-over from a finished situation to the same moment as a text to read. */
 export type ReadingHandover = { href: string; kicker: string; body: string; facts: string };
@@ -32,7 +34,8 @@ export type LessonHandover = { href: string; label: string };
  * ONE NEXT STEP. While this situation has a part still ahead, it is that
  * part — «Weiter mit Teil 2» — before any other situation: what was begun is
  * finished first. After the last part it is another situation, named with its
- * reason (`nextSituation`). The quiet second goes to the list. The lines that were
+ * reason (`nextSituation`). The quiet second is the same situation with Heidi in
+ * the other role, or the list where there is no role play. The lines that were
  * missed are under the fold, each with its German: worth a second look, and
  * nothing more is asked of them here. Under them, when the shelf has a text
  * from this same situation, the way to read it (`reading`).
@@ -43,6 +46,8 @@ export type LessonHandover = { href: string; label: string };
  * second then.
  */
 export function RunEnding({
+  kit,
+  scene,
   ended,
   title,
   nextTitle,
@@ -54,6 +59,9 @@ export function RunEnding({
   lesson,
   onNextPart,
 }: {
+  kit: SituationKit;
+  /** This situation's id. */
+  scene: string;
   ended: Ended;
   /** This situation's name. */
   title: string;
@@ -107,7 +115,7 @@ export function RunEnding({
             {fill(e.nextPart, { n: String(onward + 1) })}
           </button>
         ) : ended.next && nextTitle ? (
-          <Link href={`${base}/${ended.next.scene}`} className={ENDING_PRIMARY}>
+          <Link href={startHref(kit, ended.next.scene)} className={ENDING_PRIMARY}>
             {t.brief.start} →
           </Link>
         ) : (
@@ -121,6 +129,9 @@ export function RunEnding({
           <button type="button" onClick={() => onNextPart(onward)} className={ENDING_QUIET}>
             {fill(e.nextPart, { n: String(onward + 1) })}
           </button>
+        ) : onward === null && kit.rolePlays.includes(scene) ? (
+          // The last part is done: say it yourself, now, while the lines are fresh. The list is the cross.
+          <RolePlayLink kit={kit} scene={scene} className={ENDING_QUIET} />
         ) : onward !== null || (ended.next && nextTitle) ? (
           <Link href={base} className={ENDING_QUIET}>
             {e.toList}
@@ -144,6 +155,7 @@ export function RunEnding({
           </ul>
         )}
       </EndingPart>
+      <SceneFlow kit={kit} scene={scene} done="run" />
       {reading && (
         <EndingPart title={reading.kicker}>
           <Link href={reading.href} data-reading-handover className="group flex min-h-14 items-center gap-4">

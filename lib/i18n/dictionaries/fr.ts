@@ -3503,7 +3503,6 @@ export const fr: Dictionary = {
     testStart: "Commencer le test",
     progress: "Question {n} sur {total}",
     passed: "Réussi : {score} sur {total}.",
-    failed: "{score} sur {total}. Il en faut {pass} : refais la situation, puis repasse le test.",
     again: "Refaire le test",
     next: "Leçon suivante : {title}",
     pathDone: "C’était la dernière leçon de ce parcours.",
@@ -3513,7 +3512,9 @@ export const fr: Dictionary = {
     passedMark: "Réussi",
     start: "Commencer la leçon",
     skipWarmup: "Passer",
-    failedRead: "{score} sur {total}. Il en faut {pass} : relis la leçon, puis repasse le test.",
+    notYet: "Pas encore : {score} sur {total}.",
+    notYetLine: "Il en faut {pass}. Refais la situation, puis réessaie. Tu peux repasser le test autant de fois que tu veux.",
+    notYetRead: "Il en faut {pass}. Relis la leçon, puis réessaie. Tu peux repasser le test autant de fois que tu veux.",
     readAgain: "Relire",
     reviewTitle: "Tes réponses, avec l’explication",
   },
@@ -5138,6 +5139,8 @@ export const fr: Dictionary = {
     fresh: "Rien pratiqué ici pour l’instant. Après ta première série, tu vois ce qui est acquis.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Avec cette situation", begin: "Commencer" },
     turnLoop: {
       title: "En conversation",
       offer: "Si la phrase marche seule, maintenant en conversation : l’autre personne dit sa phrase, tu réponds, elle te répond.",

@@ -30,10 +30,11 @@ import { DifficultyControl } from "./difficulty";
 import { CloseLink } from "./links";
 import { NextSituationMark } from "../situations/next-situation";
 import type { SituationKit } from "../situations/situation-kit";
+import { RolePlayLink, SceneFlow } from "../situations/scene-flow";
 import { useNextSituation } from "../situations/use-situations";
 import { ChallengeLink } from "../play/challenge-link";
 
-/** What the learner does next alone: a quiet link, under the one filled button (challenge a friend). */
+/** Everything that is not the next step: a quiet link under the fold. */
 const ONWARD = "inline-flex min-h-11 items-center text-base text-link underline underline-offset-4 hover:text-accent";
 
 /**
@@ -103,6 +104,8 @@ export function Summary({
   const onward = useNextSituation(kit, { own: true });
   // A newcomer's first «Fertig» opens the profile setup, once (`useSetupDoor`).
   const door = useSetupDoor(locale, closeHref);
+  /** The situation this round was about, when it was about one. */
+  const scene = scope?.kind === "scene" && scope.id in kit.titles ? scope.id : null;
   const summary = summarise(outcomes);
   const memory = useMemoryView();
   const [now] = useState(() => new Date());
@@ -143,13 +146,27 @@ export function Summary({
           {onward && <NextSituationMark title={onward.title} why={onward.next.why} t={kit.t} />}
         </div>
       }
-      // ONE filled button after a sitting: challenge a friend, with this sitting's subject already chosen
-      // (`ChallengeLink` carries the scene). What comes next for the learner alone is the row of links below.
-      primary={<ChallengeLink locale={locale} label={sessionT.challenge} className={ENDING_PRIMARY} />}
+      // ONE filled button after a sitting, and it is the learner's own next step: the situation named above it,
+      // or another round. It was «Challenge a friend», which ended the learning there (2026-12-23); that is a link below.
+      primary={
+        onward ? (
+          <Link href={onward.href} className={ENDING_PRIMARY}>
+            {kit.t.brief.start} →
+          </Link>
+        ) : (
+          <button type="button" onClick={onRestart} className={ENDING_PRIMARY}>
+            {f.nextRound}
+          </button>
+        )
+      }
       secondary={
-        <CloseLink href={door} className={ENDING_QUIET}>
-          {sessionT.finish}
-        </CloseLink>
+        scene && kit.rolePlays.includes(scene) ? (
+          <RolePlayLink kit={kit} scene={scene} className={ENDING_QUIET} />
+        ) : (
+          <CloseLink href={door} className={ENDING_QUIET}>
+            {sessionT.finish}
+          </CloseLink>
+        )
       }
     >
       {nearlyDone && (
@@ -204,21 +221,20 @@ export function Summary({
       )}
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1" data-summary="onward">
-        {onward ? (
-          <Link href={onward.href} className={ONWARD}>
-            {kit.t.brief.start} →
+        {nearlyDone && (
+          <Link href={widenHref!} replace className={ONWARD}>
+            {f.widen} →
           </Link>
-        ) : (
-          nearlyDone && (
-            <Link href={widenHref!} replace className={ONWARD}>
-              {f.widen} →
-            </Link>
-          )
         )}
-        <button type="button" onClick={onRestart} className={ONWARD}>
-          {f.nextRound}
-        </button>
+        {onward && (
+          <button type="button" onClick={onRestart} className={ONWARD}>
+            {f.nextRound}
+          </button>
+        )}
+        <ChallengeLink locale={locale} label={sessionT.challenge} />
       </div>
+
+      {scene && <SceneFlow kit={kit} scene={scene} done="practise" />}
 
       <div className="flex flex-col gap-6">
         {/* This topic first, then the whole course: the nearer number is the one asked for. */}

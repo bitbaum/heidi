@@ -3519,7 +3519,6 @@ export const rm: Dictionary = {
     testStart: "Cumenzar il test",
     progress: "Dumonda {n} da {total}",
     passed: "Reussì: {score} da {total}.",
-    failed: "{score} da {total}. I dovra {pass}: exercitescha anc ina giada la situaziun e fa lura il test da nov.",
     again: "Anc ina giada il test",
     next: "Proxima lecziun: {title}",
     pathDone: "Quai era l’ultima lecziun da quest percurs.",
@@ -3529,7 +3528,9 @@ export const rm: Dictionary = {
     passedMark: "Reussì",
     start: "Cumenzar la lecziun",
     skipWarmup: "Sursiglir",
-    failedRead: "{score} da {total}. I dovra {pass}: legia anc ina giada la lecziun e fa lura il test da nov.",
+    notYet: "Anc betg: {score} da {total}.",
+    notYetLine: "I dovra {pass}. Exercitescha anc ina giada la situaziun ed emprova lura danovamain. Ti pos far il test uschè savens sco che ti vuls.",
+    notYetRead: "I dovra {pass}. Legia anc ina giada la lecziun ed emprova lura danovamain. Ti pos far il test uschè savens sco che ti vuls.",
     readAgain: "Leger anc ina giada",
     reviewTitle: "Tias respostas, cun l’explicaziun",
   },
@@ -5154,6 +5155,8 @@ export const rm: Dictionary = {
     fresh: "Qua anc nagut exercità. Suenter l’emprima runda vesas ti tge che sesa.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Cun questa situaziun", begin: "Cumenzar" },
     turnLoop: {
       title: "En discurs",
       offer: "Sche la frasa funcziuna sulet, ussa en discurs: l’autra vart di sia frasa, ti respundas, ella ta respunda.",

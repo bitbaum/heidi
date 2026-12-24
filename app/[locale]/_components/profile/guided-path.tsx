@@ -20,6 +20,7 @@ import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
 import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
+import { PathSteps } from "../lessons/path-steps";
 import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
@@ -117,8 +118,8 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         <h2 id="guided-path" className="mb-0 text-sm font-medium text-fg-secondary">{lt.title}</h2>
         <p className="mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" lang={say(path.title).lang}>{say(path.title).text}</p>
         <p className="mb-0 mt-1 text-sm text-fg-secondary">{progress}</p>
-        <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-border-subtle" aria-hidden="true">
-          <div className="h-full bg-fg-primary" style={{ width: `${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}%` }} />
+        <div className="mt-3">
+          <PathSteps steps={lessons.map((row) => ({ id: row.id, title: row.scene.title, done: row.done }))} current={next?.id} label={progress} />
         </div>
         <Link href={href(locale, "practice") + "#guided-path"} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4">
           {lt.view} <span aria-hidden="true" className="ml-1">→</span>

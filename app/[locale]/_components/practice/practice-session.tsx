@@ -194,6 +194,8 @@ function Sitting({
         <UsedUp t={t} sessionT={sessionT} scopeLabel={scopeLabel} widenHref={widenHref} closeHref={closeHref} onAgain={() => sitting.build("fill")} />
       ) : !item && plan.nail ? (
         <NailSummary
+          kit={kit}
+          scope={scope}
           t={t.nail}
           sessionT={sessionT}
           targets={plan.nail}

@@ -1697,3 +1697,26 @@ body:has([data-focus="open"]) #loki-feedback-host {
     --sk-tab-label-size: 10px;
   }
 }
+
+/* A lesson just passed: its tick arrives on the path (`lessons/path-steps.tsx`). Once, and not at all for reduced motion. */
+@keyframes path-step-lands {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.path-step-lands {
+  animation: path-step-lands 600ms 250ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .path-step-lands {
+    animation: none;
+  }
+}
