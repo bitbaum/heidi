@@ -65,7 +65,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Schweizer Hochdeutsch und Westschweizer Französisch: offen, werden ausgebaut",
-            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test für die Pflege, vorher und nachher. Als Nächstes kommen mehr Sprechen, mehr Situationen und Tests für weitere Berufe dazu."
+            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test vorher und nachher für Pflege, Spitäler, Schulen, Relocation und Arbeitgeber. Als Nächstes kommen mehr Sprechen und mehr Situationen dazu."
           },
           {
             id: "french",
@@ -150,7 +150,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Swiss Standard German and Swiss French: open, being built out",
-            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care. More speaking, more situations and checks for other kinds of work come next."
+            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care, hospitals, schools, relocation and employers. More speaking and more situations come next."
           },
           {
             id: "french",

@@ -13,7 +13,7 @@ Extend the vocabulary Heidi can use to check meanings in chat and exercises.
 Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud.
 
 ### Swiss Standard German and Swiss French: open, being built out
-Both courses are open, with learning paths, grammar, listening questions and a check before and after for care. More speaking, more situations and checks for other kinds of work come next.
+Both courses are open, with learning paths, grammar, listening questions and a check before and after for care, hospitals, schools, relocation and employers. More speaking and more situations come next.
 
 ### Italian and Romansh: written, open next
 The Swiss Italian and Romansh courses are written and open next.
