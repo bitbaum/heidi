@@ -1,25 +1,16 @@
-import type { GistTemplate } from "../../../domain/practice/templates/template.ts";
+import { gistsOf, type GistCourse, type SectorReading } from "./sector-gist.ts";
 
 /**
- * «What is meant?» on the care scenes, for the courses glossed in English
- * (`de-ch-care.ts`, `fr-ch-care.ts`): a resident, a colleague or a daughter
- * says something, and the learner chooses what it means for the shift.
- *
- * ONE LIST FOR THE COURSES. The scenes tell the same shift line by line, so
- * the readings are written once and each course names the word its own line
- * turns on. `care-gist.test.ts` holds the lines to each other: a line that
- * moves in one course fails there, not in front of a learner.
+ * The care home's readings (`de-ch-care.ts`, `fr-ch-care.ts`): a resident, a
+ * colleague or a daughter says something, and the learner chooses what it
+ * means for the shift.
  *
  * THE WRONG READINGS ARE MISTAKES THAT WOULD COST SOMETHING on a shift: he
  * goes to the doctor instead of the doctor coming, she drank enough instead
  * of too little, leave him alone instead of come back soon. Never a joke and
  * never another topic, or the question is answered without the language.
  */
-type Course = "de-ch" | "fr-ch";
-type Word = readonly [word: string, means: string];
-type Row = { scene: string; line: number; id: string; de: Word; fr: Word; right: string; wrong: readonly [string, string, string] };
-
-export const CARE_READINGS: readonly Row[] = [
+export const CARE_READINGS: readonly SectorReading[] = [
   { scene: "handover", line: 0, id: "quiet-night", de: ["ruhig", "quiet"], fr: ["calme", "quiet"], right: "Little happened last night", wrong: ["A lot happened last night", "Nobody slept last night", "It was cold last night"] },
   { scene: "handover", line: 2, id: "rang-twice", de: ["geläutet", "rang"], fr: ["sonné", "rang"], right: "He needed somebody two times", wrong: ["He got out of bed two times", "He fell two times", "He asked for a second blanket"] },
   { scene: "handover", line: 4, id: "unsteady", de: ["unsicher", "unsteady"], fr: ["stable", "steady"], right: "He was not walking safely", wrong: ["He did not find the toilet", "He did not want to get up", "He went without any trouble"] },
@@ -47,9 +38,4 @@ export const CARE_READINGS: readonly Row[] = [
   { scene: "relative-phone", line: 16, id: "give-her-my-love", de: ["Gruss", "greeting"], fr: ["Embrassez", "give a kiss"], right: "You should greet her mother", wrong: ["You should wake her mother", "You should bring her mother to the phone", "You should visit her mother"] },
 ];
 
-export function careGist(course: Course): GistTemplate[] {
-  return CARE_READINGS.map((row) => {
-    const [word, means] = course === "de-ch" ? row.de : row.fr;
-    return { id: `care-${row.id}`, heard: { scene: row.scene, line: row.line }, right: row.right, wrong: row.wrong, lesson: "small-word", listen: { word, means } };
-  });
-}
+export const careGist = (course: GistCourse) => gistsOf("care", CARE_READINGS, course);

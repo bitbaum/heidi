@@ -32,7 +32,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - The care check before and after, in Swiss Standard German and Swiss French: two forms of ten from 25 readings of the care scenes (`lib/variety/packs/authored/care-gist.ts`). A course without «find the German word» asks what is meant instead (`MEANING_CAP`); Zurich German's check is unchanged.
 - The organisation pages name every open course and count what each holds for a sector (`lib/domain/orgs/sector-courses.ts`). White paper: how a question is kept from giving its answer away, and what the check does not show. Roadmap and investor page brought up to date with three open courses.
 - Feedback after a role play gives corrected lines and no grammar rules: asked to explain, the free models made rules up. The market in the back office has the count of care homes in French-speaking Switzerland.
-- Hospital scenes in Swiss Standard German and Swiss French: emergency, arriving on the ward, going home, the team. Four scenes per course with their own learning path (`hospital-guided.ts`).
+- Hospital scenes in Swiss Standard German and Swiss French: emergency, arriving on the ward, going home, the team. Four scenes per course with their own learning path (`hospital-guided.ts`) and a check before and after from 22 readings (`hospital-gist.ts`).
 
 ## 2026-12-23
 

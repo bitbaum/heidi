@@ -64,7 +64,7 @@ export const CLAIMS: readonly Claim[] = [
   // WHITE PAPER
   { page: "whitepaper", key: "paper#gate", claim: "Every line is checked before you see it", evidence: [flow("lib/variety/check.ts"), test("lib/variety/check.test.ts")] },
   { page: "whitepaper", key: "paper#variety", claim: "Course records and variety packs", evidence: [flow("lib/course/registry.ts"), test("lib/course/stored.test.ts")] },
-  { page: "whitepaper", key: "paper#measure", claim: "No question can be answered from its options; the check has two forms held out of practice", evidence: [flow("lib/domain/questions/standard.ts"), flow("lib/domain/check/forms.ts"), test("lib/variety/packs/authored/care-gist.test.ts")] },
+  { page: "whitepaper", key: "paper#measure", claim: "No question can be answered from its options; the check has two forms held out of practice", evidence: [flow("lib/domain/questions/standard.ts"), flow("lib/domain/check/forms.ts"), test("lib/variety/packs/authored/sector-gist.test.ts")] },
   { page: "whitepaper", key: "paper#refuse", claim: "A register of claims we do not make", evidence: [test("lib/research/speech-claims.test.ts")] },
   { page: "whitepaper", key: "paper#privacy", claim: "The device keeps what it can", evidence: [flow("lib/browser/course-store.ts")] },
   { page: "whitepaper", key: "paper#what", claim: "Lessons, real messages and conversation", evidence: [flow("app/api/chat/route.ts"), flow("lib/domain/inventory/current.ts")] },
