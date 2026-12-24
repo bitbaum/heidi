@@ -68,7 +68,7 @@ describe("the switch", () => {
     const syncing = (course: string) => new Request("https://x", { headers: { [COURSE_HEADER]: course } });
     assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set(["de-ch"]))), STANDARD);
     assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set())), STANDARD, "an offered course takes progress without a preview");
-    assert.equal(courseOfRequest(syncing("fr-ch"), true, selectableCourses(true, COURSES, new Set())), null, "a building course nobody previews takes no progress");
+    assert.equal(courseOfRequest(syncing("it-ch"), true, selectableCourses(true, COURSES, new Set())), null, "a building course nobody previews takes no progress");
     assert.equal(courseCookieOf("a=1; heidi-course=de-ch; b=2"), "de-ch");
     assert.equal(courseCookieOf(null), null);
   });

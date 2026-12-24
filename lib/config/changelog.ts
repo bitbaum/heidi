@@ -43,12 +43,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-24",
       tag: "feature",
-      title: "Hochdeutsch ist da: ein zweiter Kurs neben Zürichdeutsch",
-      summary: "Schweizer Hochdeutsch von Anfang an, mit eigenen Lernwegen bis zur fide-Vorbereitung. Der Kurs lässt sich oben wechseln; der Fortschritt bleibt in jedem Kurs erhalten.",
+      title: "Hochdeutsch und Französisch sind da: drei Kurse statt einem",
+      summary: "Schweizer Hochdeutsch und Französisch der Romandie, beide von Anfang an. Der Kurs lässt sich oben wechseln; der Fortschritt bleibt in jedem Kurs erhalten.",
       items: [
         "Neuer Kurs: Schweizer Hochdeutsch, für Leute, die bei null anfangen. Sieben Lernwege, darunter Arbeit, Gesundheit, Amt und Wohnen, Schreiben und die Vorbereitung auf den fide-Test.",
+        "Neuer Kurs: Französisch der Romandie, ebenfalls von null: 21 Situationen aus Alltag, Umzug, Schule und Arbeit, fünf Lernwege, zu jeder Lektion ein Rollenspiel.",
         "Der Kurs lässt sich im Kopf der Seite und in den Einstellungen wechseln. Jeder Kurs behält seinen eigenen Fortschritt.",
-        "Auf der Seite «Sprachen» startet «Hochdeutsch» jetzt direkt den Kurs.",
+        "Auf der Seite «Sprachen» starten «Hochdeutsch» und «Français» jetzt direkt ihren Kurs.",
       ],
     },
     {
@@ -1504,12 +1505,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-24",
       tag: "feature",
-      title: "Standard German is here: a second course beside Zurich German",
-      summary: "Swiss Standard German from the very beginning, with its own learning paths up to preparing for the fide test. Switch course at the top; each course keeps its own progress.",
+      title: "Standard German and French are here: three courses instead of one",
+      summary: "Swiss Standard German and the French of western Switzerland, both from the very beginning. Switch course at the top; each course keeps its own progress.",
       items: [
         "New course: Swiss Standard German, for people starting from zero. Seven learning paths, among them work, health, offices and housing, writing, and preparing for the fide test.",
+        "New course: Swiss French, also from zero: 21 situations from everyday life, relocation, school and work, five learning paths, and a role play for every lesson.",
         "The course can be switched in the header and in the settings. Each course keeps its own progress.",
-        "On the «Languages» page, «Hochdeutsch» now starts the course directly.",
+        "On the «Languages» page, «Hochdeutsch» and «Français» now start their course directly.",
       ],
     },
     {

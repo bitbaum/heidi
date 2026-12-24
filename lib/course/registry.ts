@@ -145,11 +145,10 @@ export const COURSES: readonly Course[] = [
     },
   },
   {
-    // Swiss French from zero. Building, not offered (`status`); see `lib/variety/packs/fr-ch.ts`.
+    // Swiss French from zero. Offered since 2026-12-24, with Swiss Standard German; see `lib/variety/packs/fr-ch.ts`.
     id: "fr-ch",
     pack: "fr-CH",
     entry: "zero",
-    status: "building",
     names: {
       en: { name: "Swiss French", in: "in Swiss French" },
       de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch", short: "Französisch" },

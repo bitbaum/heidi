@@ -37,3 +37,20 @@ export function CourseRowLink({ course, href, title, body, meta, lang }: { cours
     </li>
   );
 }
+
+/** The same tap as a button-shaped link: a language's own page starts its course. */
+export function CourseStartLink({ course, href, className, children }: { course: string; href: string; className?: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      data-course-start={course}
+      className={className}
+      onClick={(event) => {
+        event.preventDefault();
+        switchCourse(course, window.localStorage, () => window.location.assign(href));
+      }}
+    >
+      {children}
+    </a>
+  );
+}

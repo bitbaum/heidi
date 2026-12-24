@@ -103,8 +103,8 @@ test("an API request's course comes from its cookie, and not with the switch off
   assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, { HEIDI_MULTI_COURSE: "0" })), ACTIVE_COURSE);
   assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, {})).id, "de-ch", "on by default, and the course is offered");
   assert.equal(routeCourse(asking(), courseAccess(false, on)), ACTIVE_COURSE);
-  assert.equal(routeCourse(asking("heidi-course=fr-ch"), courseAccess(false, on)), ACTIVE_COURSE, "a building course needs the preview list");
-  assert.equal(routeCourse(asking("a=1; heidi-course=fr-ch"), courseAccess(false, { ...on, HEIDI_COURSES_PREVIEW: "fr-ch" })).id, "fr-ch");
+  assert.equal(routeCourse(asking("heidi-course=it-ch"), courseAccess(false, on)), ACTIVE_COURSE, "a building course needs the preview list");
+  assert.equal(routeCourse(asking("a=1; heidi-course=it-ch"), courseAccess(false, { ...on, HEIDI_COURSES_PREVIEW: "it-ch" })).id, "it-ch");
 });
 
 test("another course's pool, map and mastery draw on its own questions and scenes", async () => {
