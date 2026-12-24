@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Run } from "../../db/run.ts";
-import { COST_PRESETS, expandCosts, type CostLine } from "../../kits/metrics/costs.ts";
-import type { Cash, Cost, CostCategory, Headcount, Loan } from "../../kits/metrics/types.ts";
+import { COST_PRESETS, expandCosts, type CostLine } from "@bitbaum/adminkit/metrics";
+import type { Cash, Cost, CostCategory, Headcount, Loan } from "@bitbaum/adminkit/metrics";
 
 /**
  * THE OWNER'S COSTS AND CASH (`cost_entries`, `/manage/money/costs`).

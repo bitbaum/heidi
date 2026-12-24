@@ -30,6 +30,7 @@
  * Pure, no DOM, no product types — so every layer can import it and a test can
  * call it directly.
  */
+import { remembered } from "./memo.ts";
 
 /**
  * A literal string, safe to paste into a pattern.
@@ -55,14 +56,27 @@ export function wordPattern(word: string, flags = ""): RegExp {
   return new RegExp(`(?<!\\p{L})${escapeLiteral(word)}(?!\\p{L})`, forced);
 }
 
+/**
+ * Whether a whole-word search for `word` can find anything at all: its letters
+ * are somewhere in the text. A plain look before the pattern runs, because
+ * building a course asks this of tens of thousands of pairs and nearly all are
+ * «no». `lowered` is the text in lower case, so a caller with many words
+ * lowers it once.
+ */
+export const holdsLetters = (lowered: string, word: string): boolean => lowered.includes(word.toLowerCase());
+
+// Kept per word: without `g` a pattern holds no state, and `replace` starts a `g` pattern at 0 every time.
+const sayPattern = remembered((word) => wordPattern(word));
+const everyPattern = remembered((word) => wordPattern(word, "g"));
+
 /** Whether `sentence` actually says `word` — not merely contains its letters. */
 export function saysWord(sentence: string, word: string): boolean {
-  return wordPattern(word).test(sentence);
+  return holdsLetters(sentence.toLowerCase(), word) && sayPattern(word).test(sentence);
 }
 
 /** Replace every whole-word occurrence of `word`, for gapped exercises. */
 export function replaceWord(sentence: string, word: string, with_: string): string {
-  return sentence.replace(wordPattern(word, "g"), with_);
+  return holdsLetters(sentence.toLowerCase(), word) ? sentence.replace(everyPattern(word), with_) : sentence;
 }
 
 /** A word without the punctuation its tile carries: «bstelle?» is the word «bstelle». */

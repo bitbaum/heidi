@@ -59,7 +59,7 @@ export type SendResult =
   | { status: "ok"; messages: ChatMessage[] }
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated" };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated" | "crowded" };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -128,6 +128,8 @@ function errorFor(res: Response): SendResult {
   if (status === 429 && res.headers.get("x-heidi-limit") === "guest") return { status: "error", kind: "guest" };
   // The owner's daily ceiling on the free side (`spend/teaser.ts`): until tomorrow, said so, and Retry cannot help.
   if (status === 429 && res.headers.get("x-heidi-limit") === "paused") return { status: "error", kind: "paused" };
+  // Every free model is taken for now: said so, with what works without one.
+  if (status === 429 && res.headers.get("x-heidi-limit") === "crowded") return { status: "error", kind: "crowded" };
   // A translation came back in the wrong language twice (`translate-guard.ts`): not shown, not stored.
   if (status === 422) return { status: "error", kind: "untranslated" };
   return { status: "error", kind: status === 503 ? "unconfigured" : "failed" };
@@ -271,13 +273,14 @@ export function savedConversationTransport(conversationId: string): Transport {
 
       if (!res.ok) return errorFor(res);
 
-      const data = (await readJson(res)) as { messages?: unknown; blind?: boolean; answered?: boolean; untranslated?: boolean } | null;
+      const data = (await readJson(res)) as { messages?: unknown; blind?: boolean; answered?: boolean; untranslated?: boolean; crowded?: boolean } | null;
       // The reader's own message WAS stored (201), so this is not an error
       // status — but no answer is coming, and the picture is why. Read from
       // the body rather than the status here precisely because the status is
       // about the stored message, which succeeded.
       if (data?.blind) return { status: "error", kind: "blind" };
       if (data?.untranslated) return { status: "error", kind: "untranslated" };
+      if (data?.crowded) return { status: "error", kind: "crowded" };
       // Stored, but Heidi made no reply (blocked, refused, vendor blip). A
       // private conversation has no "silence": the reader asked her, so the
       // turn ends in the failure bubble with Retry.

@@ -1,5 +1,7 @@
 import type { SituationPack } from "../pack.ts";
 import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
+import { DE_CH_OFFICE_SCENES } from "./de-ch-office.ts";
+import { EMPLOYERS_DOMAIN_WORDS } from "./employers-titles.ts";
 
 /**
  * Work, in Swiss Standard German (fide fields «Arbeit» and «Arbeitssuche»):
@@ -10,7 +12,9 @@ import { DE_CH_TAG, hear, say } from "./de-ch-lines.ts";
  * Swiss teams are; the interview and the e-mail stay with «Sie».
  */
 export const DE_CH_WORK: SituationPack = {
-  id: "working-life",
+  // The id every course shares for this sector, so an organisation's check finds it.
+  id: "employers",
+  words: EMPLOYERS_DOMAIN_WORDS,
   variety: DE_CH_TAG,
   provenance: { nativeReviewed: false },
 
@@ -96,5 +100,6 @@ export const DE_CH_WORK: SituationPack = {
         say("Vielen Dank für das Gespräch. Ich freue mich auf Ihre Antwort.", "Thank you very much for the interview. I look forward to hearing from you.", "B1"),
       ],
     },
+    ...DE_CH_OFFICE_SCENES,
   ],
 };

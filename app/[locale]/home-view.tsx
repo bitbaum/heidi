@@ -1,10 +1,12 @@
+import { textIn } from "@/lib/i18n/hand-written";
+import { HomePath } from "./_components/lessons/home-path";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
-import { href } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
+import { href, WELCOME } from "@/lib/i18n/routes";
 import { Chat } from "./_components/home/chat";
 import { CorrespondenceFigure } from "./_components/dialect/correspondence-figure";
 import { Shell } from "./_components/shell/page-shell";
+import { AppGroup, AppRow } from "./_components/shell/app-rows";
 import { Dashboard } from "./_components/dashboard/dashboard";
 import { ProblemsSection } from "./_components/home/problems-section";
 import { WelcomeBack } from "./_components/home/welcome-back";
@@ -85,6 +87,14 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   // Just signed up (`joinedHome`): the dashboard greets the account once.
   if (session?.actorId && !tour) return <Dashboard locale={locale} joined={query[JOINED_PARAM] === "1"} />;
   const course = await pageCourseData();
+  // The course's paths by name only, for the marks on Today (`HomePath`): nothing computed per lesson.
+  const sceneTitles = dict.situations.scenes as Record<string, { title: string } | undefined>;
+  const homePaths = course.guided.paths
+    .filter((path) => path.course === course.course.id)
+    .map((path) => {
+      const title = textIn(path.title, locale);
+      return { id: path.id, title: title.text, lang: title.lang, lessons: path.lessons.map((id) => ({ id, title: sceneTitles[id]?.title ?? id })) };
+    });
   const offers = courseOffers(course);
 
   // The care scenes, counted from the pack: the figure on the page is the figure in the product.
@@ -141,14 +151,18 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             {dict.chat.talk.home} <span aria-hidden="true" className="ml-1">→</span>
           </Link>
         </p>
+        {/* The path, for somebody who has been here before: where they are on it, as ticks (`PathSteps`). */}
+        <div className="mt-6 hidden [[data-home]:has([data-welcome-back])_&]:block" data-hero-path>
+          <HomePath paths={homePaths} words={{ title: dict.learning.path.title, progress: dict.learning.path.progress }} />
+        </div>
         <div data-first-visit>
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
               real message somebody gets, and what it means. The line is the
               pack's showcase, so it is a line the product teaches. */}
-          {DISPLAY.showcase && (
+          {course.display.showcase && (
             <div className="mb-5 max-w-md rounded-control border border-border-subtle bg-surface-page/90 px-4 py-3 backdrop-blur-sm" data-hero-demo>
               <p className="kicker mb-1">{t.demo.got}</p>
-              <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{DISPLAY.showcase.line}»</p>
+              <p lang={course.display.tag} dir={course.display.dir} className="mb-0 font-heading text-lg font-semibold leading-snug text-dialect">«{course.display.showcase.line}»</p>
               <p className="mb-0 mt-1 text-base leading-snug text-fg-primary">
                 <span className="text-fg-muted">{t.demo.means}</span> {t.demo.meaning}
               </p>
@@ -208,9 +222,9 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             over it. Seen in a recording on a phone, 2026-11-28. */}
         <section className="grid grid-cols-safe items-start gap-x-16 gap-y-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr]" data-home-chat>
           <div id="try" className="scroll-mt-anchor lg:col-start-2 lg:row-start-1">
-            <Chat locale={locale} dict={dict} dialect={{ tag: DISPLAY.tag, showcase: DISPLAY.showcase?.line }} />
+            <Chat locale={locale} dict={dict} dialect={{ tag: course.display.tag, showcase: course.display.showcase?.line }} />
           </div>
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className={`min-w-0 lg:col-start-1 lg:row-start-1 ${tour ? "" : "max-md:hidden"}`}>
             <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{subheadline}</p>
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{t.then}</p>
             <RowList className="mt-8 max-w-measure">
@@ -225,6 +239,20 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           </div>
         </section>
 
+        {/* ON A PHONE THE START IS AN APP'S FIRST SCREEN: the one thing to do,
+            a place to try, and rows. What makes the case for the product is the
+            homepage, one tap away and whole (`/welcome`). */}
+        {!tour && (
+          <div className="pb-10 md:hidden" data-home-rows>
+            <AppGroup>
+              <AppRow href={href(locale, WELCOME)} icon="welcome" title={dict.nav.welcome} body={t.trust.title} />
+              <AppRow href={href(locale, "situations")} icon="situations" title={dict.nav.situations} body={dict.nav.blurbs.situations} />
+              <AppRow href={href(locale, "organisations")} icon="organisations" title={dict.nav.organisations} body={dict.nav.blurbs.organisations} />
+              {authEnabled && <AppRow href={href(locale, "me")} icon="about" title={dict.auth.signInWith} />}
+            </AppGroup>
+          </div>
+        )}
+        <div className={tour ? undefined : "max-md:hidden"}>
         {/* HOW IT GOES, as a path: five stops from a message you cannot read
             to meeting its words outside without help. The page said what
             Heidi is and why to trust her, and nowhere what happens to a
@@ -326,6 +354,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             </ul>
           </div>
         </section>
+        </div>
       </Shell>
     </div>
   );

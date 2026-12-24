@@ -37,7 +37,8 @@ const CAP_MICRO = { plus: 1_800_000, max: 2_950_000 } as const;
  * days) or a gift gives 12% of what it actually brought in; days nobody
  * paid for give nothing. The tier's cap above stays the ceiling either way.
  * The remaining 88% pays the card fees, VAT once registered, and the margin:
- * this number, with the prices, is the lever the owner sets margins with.
+ * this number, with the prices, is the lever the owner sets margins with, on
+ * `/manage/money/policy` (`domain/spend/policy.ts`). It is what holds until then.
  */
 export const MODEL_SHARE = 0.12;
 

@@ -26,11 +26,11 @@ import { ASSISTANT_NAME } from "../../config/site.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { LEVEL_RULES, type ChatLevel } from "../../variety/prompt.ts";
 import { readAction } from "./actions.ts";
+import { ROLEPLAY_TURNS } from "./roleplay-length.ts";
 import { HEIDI_ID, type ChatMessage } from "./types.ts";
 import type { CorrectionStyle } from "../profile/preferences.ts";
 
-/** The agreed end: after this many of the learner's own turns, Heidi gives feedback. */
-export const ROLEPLAY_TURNS = 6;
+export { ROLEPLAY_TURNS };
 
 const ROLEPLAY =
   /(?<![\p{L}])(?:rollenspiel\p{L}*|rollespiil\p{L}*|role-?play\p{L}*|roleplay\p{L}*|jeu de rôles?|jeux de rôles?|gioco di ruol[oi]|giochi di ruolo|ролев\p{L}*\s+игр\p{L}*|gieu da rollas)(?![\p{L}])/iu;
@@ -40,14 +40,22 @@ const CAST =
   /(?:\b(?:du bist|du bisch|you are|you're|you play|tu es|tu joues|tu sei|sei|ты)\s+(?:\p{L}+\s+){0,6}?(?:und ich|und i|and i|et je|et moi|e io|а я)\b)/iu;
 const HINT_FREE = /keine hinweise|kei hiiwiis|no hints|without hints|sans indices?|senza suggeriment\p{L}*|без подсказ\p{L}*|nagins cussegls/iu;
 const TYPED_HINT = /^\s*(?:(?:a|ein(?:en)?|en|un|uno?|une)\s+)?(?:hint|tipp|tip|hinweis|indice|suggerimento|aiuto|подсказк\p{L}*|cussegl)\s*(?:bitte|please|stp|per favore|пожалуйста)?\s*[?!.]*\s*$/iu;
-const TYPED_END = /^\s*(?:(?:stop|end|ende|fertig|beenden|terminer|fin|finire|basta|стоп|хватит|закончи\p{L}*)\b[^\n]{0,40}|(?:end|stop) the (?:role-?play|scene)[^\n]{0,30})$/iu;
+const TYPED_END = /^\s*(?:(?:stop|end|ende|fertig|beenden|terminer|fin|finire|basta|стоп|хватит|закончи\p{L}*)(?!\p{L})[^\n]{0,40}|(?:end|stop) the (?:role-?play|scene)[^\n]{0,30})$/iu;
+/**
+ * «End the role-play», «Beende das Rollenspiel», «Termine le jeu de rôle»: an
+ * end that NAMES the role-play. Kept apart from `TYPED_END`, because the verb
+ * alone is an ordinary word in a scene («Termine habe ich keine»).
+ */
+const NAMED_END =
+  /^\s*(?:please\s+|bitte\s+)?(?:stop|end|finish|quit|beende\p{L}*|stopp\p{L}*|hör\p{L}*|termin\p{L}*|arrête\p{L}*|fini\p{L}*|закончи\p{L}*|останови\p{L}*)(?!\p{L})[^\n]{0,30}?(?:role-?\s?play|rollenspiel|rollespiil|jeu de rôles?|gioco di ruolo|ролев\p{L}*\s+игр\p{L}*|gieu da rollas|(?<!\p{L})(?:scene|szene|scène|scena|сцен\p{L}*))(?!\p{L})[^\n]{0,60}$/iu;
 
 export type RoleplayStart = { scenario: string; hintFree: boolean };
 
 /** The message starts a role-play: its scene, and whether help was ruled out. */
 export function readRoleplayStart(body: string): RoleplayStart | null {
   const text = body.trim();
-  if (!text || readAction(text)) return null;
+  // An end names the role-play too, and was read as the start of another one (live, 2026-12-24).
+  if (!text || readAction(text) || NAMED_END.test(text)) return null;
   if (!ROLEPLAY.test(text) && !OTHER_ROLE.test(text) && !CAST.test(text)) return null;
   return { scenario: text.slice(0, 1500), hintFree: HINT_FREE.test(text) };
 }
@@ -61,10 +69,12 @@ export type Roleplay = RoleplayStart & {
   turns: number;
   /** How many hints they asked for. */
   hints: number;
+  /** What they said in the scene, in order: no hint asked for, no «end». The feedback is about these and nothing else. */
+  lines: readonly string[];
 };
 
 const isHint = (body: string) => readAction(body) === "hint" || TYPED_HINT.test(body);
-const isEnd = (body: string) => readAction(body) === "end-roleplay" || TYPED_END.test(body);
+const isEnd = (body: string) => readAction(body) === "end-roleplay" || TYPED_END.test(body) || NAMED_END.test(body);
 
 /**
  * The role-play the thread is in, read from the whole thread rather than the
@@ -78,16 +88,38 @@ export function activeRoleplay(messages: readonly ChatMessage[]): Roleplay | nul
   if (at < 0) return null;
   const start = readRoleplayStart(humans[at]!.body)!;
   const after = humans.slice(at + 1);
-  if (after.length === 0) return { ...start, phase: "start", turns: 0, hints: 0 };
+  if (after.length === 0) return { ...start, phase: "start", turns: 0, hints: 0, lines: [] };
   const earlier = after.slice(0, -1);
   const latest = after.at(-1)!.body;
   if (earlier.some((m) => isEnd(m.body))) return null;
   const hints = after.filter((m) => isHint(m.body)).length;
-  const turns = after.filter((m) => !isHint(m.body) && !isEnd(m.body)).length;
+  const lines = after.filter((m) => !isHint(m.body) && !isEnd(m.body)).map((m) => m.body.trim());
+  const turns = lines.length;
   // The agreed end was reached with the previous turn: the scene is over.
   if (turns > ROLEPLAY_TURNS) return null;
   const phase: RoleplayPhase = isEnd(latest) || turns === ROLEPLAY_TURNS ? "feedback" : isHint(latest) ? "hint" : "turn";
-  return { ...start, phase, turns, hints };
+  return { ...start, phase, turns, hints, lines };
+}
+
+/**
+ * The thread as the feedback turn reads it: the learner's lines, numbered, in
+ * place of their last message. That message is usually «End the role-play», and
+ * the smaller free models judged IT: «You successfully ended the role-play», no
+ * mistake named, on a scene that held three (live, 2026-12-24).
+ */
+export function asLinesToJudge(messages: ChatMessage[], play: Roleplay): ChatMessage[] {
+  const at = messages.findLastIndex((m) => m.authorId !== HEIDI_ID);
+  if (at < 0 || play.lines.length === 0) return messages;
+  const body = ["The scene is over. THESE ARE MY LINES in it, to be judged one by one:", ...play.lines.map((line, i) => `${i + 1}. ${line}`)].join("\n");
+  return [...messages.slice(0, at), { ...messages[at]!, body }, ...messages.slice(at + 1)];
+}
+
+const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** A fix is about something the learner said in the scene; one about a line nobody said is dropped. */
+export function aboutTheirLines<T extends { said: string }>(fixes: readonly T[], play: Roleplay): T[] {
+  const lines = play.lines.map((line) => ` ${bare(line)} `);
+  return fixes.filter((fix) => bare(fix.said) !== "" && lines.some((line) => line.includes(` ${bare(fix.said)} `)));
 }
 
 /**
@@ -124,12 +156,24 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
     return [
       `You are ${ASSISTANT_NAME}. A role-play in ${pack.name} with a learner has just ENDED.`,
       ...scene,
-      `Step out of character. In ${opts.explainIn}, two to five short sentences:`,
-      "- first what they managed ON THEIR OWN, concretely (which task of the scene they completed);",
-      `- then at most two things to improve, each with the better ${pack.name} line in «».`,
-      `- They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"} during the scene: name the parts they did without help.`,
-      `List each improvement in "corrections" too: {"said":"what they wrote","better":"the right ${pack.name}","means":"its meaning, in ${opts.explainIn}"}.`,
-      'Answer with JSON only: {"mode":"answer","text":"the feedback","corrections":[]}',
+      "Step out of character.",
+      ...(play.lines.length === 0
+        ? [
+            `They ended it before saying a line. In "text", in ${opts.explainIn}: one friendly sentence that they can start again whenever they like. Nothing about how they did.`,
+            'Answer with JSON only: {"mode":"answer","corrections":[],"text":"the sentence"}',
+          ]
+        : [
+            // Line by line, and the page keeps only what changed (`parse.ts`): asked for «the mistakes»,
+            // a small model said there were none. Lines, never rules: asked to explain, it invented
+            // grammar («carte is feminine, so say par la carte», live 2026-12-24).
+            `FIRST go through ALL ${play.lines.length} of their numbered lines. "corrections" gets ONE entry PER LINE, in order:`,
+            `- {"said":"their line, copied exactly","better":"the line as a native speaker of ${pack.name} would write it","means":"its meaning, in ${opts.explainIn}"}.`,
+            '- For each line check: word forms and endings, small words, word order, fixed phrases. Change only what is wrong.',
+            '- A line that is correct stays WORD FOR WORD the same in "better", even if you know another way to say it.',
+            `THEN "text", in ${opts.explainIn}, one to three short sentences to the learner ("you"): what they managed ON THEIR OWN in the scene, concretely (which task they completed, from their lines). They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"}: name the parts they did without help.`,
+            '- No mistakes and no grammar rules in "text", no praise for a line you changed, and nothing about ending the role-play or asking for feedback.',
+            'Answer with JSON only: {"mode":"answer","corrections":[{"said":"","better":"","means":""}],"text":"the feedback"}',
+          ]),
     ].join("\n");
   }
   return [

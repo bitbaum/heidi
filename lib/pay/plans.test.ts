@@ -70,17 +70,15 @@ test("both paid cards have one shape, with their allowances computed from the ef
   const max = paidBenefits("max", {}, { model: false, recordings: false, voice: true });
   assert.deepEqual(plus, [
     { id: "questions", n: 300 },
-    { id: "voice", minutes: 20, soon: false },
+    { id: "voice", minutes: 20 },
     { id: "dictation", n: 300, freeDaily: 10 },
     { id: "below" },
   ]);
   assert.deepEqual(max, [
     { id: "questions", n: 900 },
-    { id: "voice", minutes: 60, soon: false },
+    { id: "voice", minutes: 60 },
     { id: "dictation", n: 600, freeDaily: 10 },
     { id: "review", days: 7 },
-    { id: "model", soon: true },
-    { id: "recordings", soon: true },
     { id: "below" },
   ]);
   // The same lines in the same order, then what only Max has.
@@ -105,22 +103,18 @@ test("a paid card never shows less than the tier below, whatever the environment
   assert.ok(!paidBenefits("plus", { HEIDI_CAP_PASS_VOICE_SECONDS: "0" }, { model: false }).some((b) => b.id === "voice"));
 });
 
-test("the model is promised on Plus only where it is there, and on Max as «soon» until it is", () => {
+test("the model is promised on Plus only where it is there, and on Max likewise", () => {
   assert.ok(!paidBenefits("plus", {}, { model: false }).some((b) => b.id === "model"));
-  assert.deepEqual(
-    paidBenefits("plus", {}, { model: true }).find((b) => b.id === "model"),
-    { id: "model", soon: false },
-  );
-  assert.deepEqual(
-    paidBenefits("max", {}, { model: true, recordings: false }).find((b) => b.id === "model"),
-    { id: "model", soon: false },
-  );
+  assert.ok(!paidBenefits("max", {}, { model: false }).some((b) => b.id === "model"));
+  for (const tier of ["plus", "max"] as const) assert.ok(paidBenefits(tier, {}, { model: true }).some((b) => b.id === "model"), tier);
 });
 
-test("while the paid server voice is off, its minutes are «coming», never promised as there", () => {
+test("while the paid server voice is off, no card names it", () => {
   for (const tier of ["plus", "max"] as const) {
-    assert.deepEqual(paidBenefits(tier, {}, { model: false }).find((b) => b.id === "voice"), { id: "voice", minutes: tier === "plus" ? 20 : 60, soon: true });
+    assert.ok(!paidBenefits(tier, {}, { model: false }).some((b) => b.id === "voice"), tier);
   }
+  assert.deepEqual(freeBenefits(caps({})).at(-1), { id: "browserVoice", serverVoice: false });
+  for (const locale of LOCALES) assert.doesNotMatch(getDictionary(locale).plans.freeVoiceOnly, /Plus|Max/, locale);
 });
 
 test("the free card says Heidi's own voice is not part of it", () => {

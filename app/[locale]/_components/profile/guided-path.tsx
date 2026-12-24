@@ -20,6 +20,7 @@ import { PairActivity } from "../stammtisch/exchange/activity";
 import { shareLink } from "@/lib/config/sharing";
 import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
+import { PathSteps } from "../lessons/path-steps";
 import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
@@ -54,7 +55,7 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * The lesson texts are the course's, in the reader's language where it wrote
  * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
  */
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, warmupScenes, warmupLadder, skills, pathT }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, short = false, warmupScenes, warmupLadder, skills, pathT }: {
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
   skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
   pathT?: Dictionary["learningPath"];
@@ -69,6 +70,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   pair?: { t: Dictionary["stammtisch"]["exchange"]["activity"]; byLesson: Readonly<Record<string, readonly Activity[]>>; exchange: boolean };
   course: string;
   compact?: boolean;
+  short?: boolean;
   checkpoints: Readonly<Record<string, Texts>>;
   paths: readonly LearningPath[];
   scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: Texts; lesson: GuidedLesson & Texts }>;
@@ -116,8 +118,8 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         <h2 id="guided-path" className="mb-0 text-sm font-medium text-fg-secondary">{lt.title}</h2>
         <p className="mb-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" lang={say(path.title).lang}>{say(path.title).text}</p>
         <p className="mb-0 mt-1 text-sm text-fg-secondary">{progress}</p>
-        <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-border-subtle" aria-hidden="true">
-          <div className="h-full bg-fg-primary" style={{ width: `${lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0}%` }} />
+        <div className="mt-3">
+          <PathSteps steps={lessons.map((row) => ({ id: row.id, title: row.scene.title, done: row.done }))} current={next?.id} label={progress} />
         </div>
         <Link href={href(locale, "practice") + "#guided-path"} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4">
           {lt.view} <span aria-hidden="true" className="ml-1">→</span>
@@ -141,7 +143,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           const status = isNext ? lt.next : passed ? lt.passed : done ? lt.done : fill(lt.lesson, { n: String(index + 1) });
           const button = isNext ? NEXT : OUTLINED;
           return (
-            <li key={id} className="py-4" data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
+            <li key={id} className={`py-4 ${short && !isNext ? "max-md:hidden" : ""}`} data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
               <div className={`flex min-w-0 items-start gap-3 ${skipped ? "opacity-60" : ""}`}>
                 <span
                   aria-hidden="true"
@@ -222,6 +224,11 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           );
         })}
       </ol>
+      {short && (
+        <Link href={href(locale, "practice/path")} prefetch={false} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4 md:hidden" data-path-all>
+          {lt.view} <span aria-hidden="true" className="ml-1">→</span>
+        </Link>
+      )}
 
       {/* The path's end: the same task in a conversation, without hints. A
           quiet question while lessons are open, a card once none is. */}

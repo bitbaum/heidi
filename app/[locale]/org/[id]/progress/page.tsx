@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/config/seo";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { OrgView } from "../view";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  return pageMetadata(raw, null, { title: dict.org.eyebrow, noindex: true });
+}
+
+/** The team's page, opened on «Progress» on a phone (`view.tsx`). */
+export default function OrgProgressPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  return <OrgView params={params} view="progress" />;
+}

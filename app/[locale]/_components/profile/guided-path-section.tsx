@@ -12,10 +12,12 @@ import { GuidedPath } from "./guided-path";
 import { warmupLadder, warmupScenes } from "../../warmup/items";
 import { sameSkillAs } from "@/lib/situations/skills";
 
-export async function GuidedPathSection({ locale, titles, compact }: {
+export async function GuidedPathSection({ locale, titles, compact, short }: {
   locale: Locale;
   titles: Readonly<Record<string, { title: string }>>;
   compact?: boolean;
+  /** On a phone, the next lesson and a way to the whole path (`/practice/path`). */
+  short?: boolean;
 }) {
   const data = await pageCourseData();
   const guided = data.guided;
@@ -25,7 +27,7 @@ export async function GuidedPathSection({ locale, titles, compact }: {
   const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
   const dictionary = await pageDictionary(locale);
   const pair = { t: dictionary.stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
-  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} warmupScenes={warmupScenes(data)} warmupLadder={warmupLadder(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
+  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} short={short} warmupScenes={warmupScenes(data)} warmupLadder={warmupLadder(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} />;
 }
 
 /**

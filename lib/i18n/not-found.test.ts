@@ -41,9 +41,11 @@ test("every locale's 404 words are that locale's own, not German's", () => {
     assert.equal(words.notFoundTitle, errors.notFoundTitle, locale);
     assert.equal(words.notFoundBody, errors.notFoundBody, locale);
     assert.equal(words.backHome, errors.backHome, locale);
+    assert.ok(words.notFoundYours && words.signIn && words.signedInAs, `${locale} has no way in on its 404`);
     if (locale !== "de") {
       assert.notEqual(words.notFoundTitle, german.notFoundTitle, `${locale}'s 404 title is German`);
       assert.notEqual(words.backHome, german.backHome, `${locale}'s way home is German`);
+      assert.notEqual(words.notFoundYours, german.notFoundYours, `${locale}'s way in is German`);
     }
   }
   assert.equal(shellWords(getDictionary("en")).notFoundTitle, "This page does not exist");
@@ -65,6 +67,9 @@ test("the in-site 404 reads the reader's words from the layout, never the defaul
   assert.match(body, /href\(locale, ""\)/);
   assert.match(body, /t\.notFoundTitle/);
   assert.match(body, /t\.notFoundBody/);
+  // A page only its owner may see is this 404 to them too, signed out: the way in has to be here.
+  assert.match(body, /signInPath\(path/);
+  assert.match(body, /t\.notFoundYours/);
   assert.doesNotMatch(body, /getDictionary/, "importing the dictionaries here ships all seven to the browser");
 
   assert.match(read("layout.tsx"), /<ShellWordsProvider words=\{shellWords\(dict\)\}>/, "the layout does not provide the reader's words");

@@ -1,3 +1,6 @@
+import { guidedFor } from "@/lib/variety/guided";
+import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { sceneTalk } from "../scene-talk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth, authEnabled } from "@/lib/auth";
@@ -44,10 +47,10 @@ export default async function ConversationPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ talk?: string }>;
+  searchParams: Promise<{ talk?: string; lesson?: string }>;
 }) {
   const { locale: raw, id } = await params;
-  const { talk } = await searchParams;
+  const { talk, lesson } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
@@ -73,6 +76,8 @@ export default async function ConversationPage({
       conversationId={id}
       // A «Talk with Heidi» conversation, reopened at its own address (`?talk=1`).
       converse={talk === "1"}
+      // … and the situation it plays, with the way back to it.
+      scene={lesson ? sceneTalk(guidedFor((await pageCourseData()).pack), lesson, await pageDictionary(locale), locale) : null}
     />
   );
 }

@@ -1,3 +1,5 @@
+import { PhoneFold } from "./phone-fold";
+
 /**
  * The handful of layout primitives every content page uses. Here rather than
  * repeated per page, so the measure, rhythm and heading scale are decided once.
@@ -66,15 +68,16 @@ export function PageHeader({
       {/* The eyebrow is never `lang`-tagged: it comes from the navigation
           dictionary and is therefore always in the reader's own language,
           even on a page whose body is not. */}
-      {eyebrow && <p className="kicker mb-0">{eyebrow}</p>}
+      {/* On a phone the way back above the title already says where this is. */}
+      {eyebrow && <p className="kicker mb-0 max-md:hidden">{eyebrow}</p>}
       <h1
         lang={lang}
-        className={`headline mt-3 text-title ${measure === "24ch" ? "max-w-[24ch]" : "max-w-[20ch]"}`}
+        className={`headline text-title md:mt-3 ${measure === "24ch" ? "max-w-[24ch]" : "max-w-[20ch]"}`}
       >
         {title}
       </h1>
       {lead && (
-        <p lang={lang} className="mt-5 max-w-measure text-lead leading-relaxed text-fg-secondary">
+        <p lang={lang} className="mt-3 max-w-measure text-base leading-relaxed text-fg-secondary md:mt-5 md:text-lead">
           {lead}
         </p>
       )}
@@ -88,7 +91,7 @@ export function PageHeader({
   );
   if (aside) {
     return (
-      <header className="grid grid-cols-safe gap-10 border-b border-border-subtle py-14 sm:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:py-12">
+      <header className="grid grid-cols-safe gap-10 border-b border-border-subtle py-6 md:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:py-12">
         <div className="min-w-0">{text}</div>
         <div id={asideId} className="min-w-0 scroll-mt-anchor">
           {aside}
@@ -97,7 +100,7 @@ export function PageHeader({
     );
   }
   return (
-    <header className="border-b border-border-subtle py-14 sm:py-20">
+    <header className="border-b border-border-subtle py-6 max-md:border-b-0 max-md:pb-5 md:py-20">
       {text}
     </header>
   );
@@ -164,7 +167,7 @@ export function BandHeader({
 }) {
   const sky = tone === "sky";
   return (
-    <header className={`-mx-5 px-5 sm:-mx-8 sm:px-8 ${sky ? "bg-sky pb-10 pt-12 sm:pb-12 sm:pt-16" : "bg-hide py-12 sm:py-16"}`}>
+    <header className={`-mx-5 px-5 sm:-mx-8 sm:px-8 ${sky ? "bg-sky pb-7 pt-7 md:pb-12 md:pt-16" : "bg-hide py-7 md:py-16"}`}>
       <h1 className="headline text-title">
         {title}
       </h1>
@@ -211,6 +214,8 @@ export function Section({
   children,
   id,
   border = "bottom",
+  fold = false,
+  anchors,
 }: {
   title?: string;
   /** One sentence under the heading. */
@@ -219,14 +224,27 @@ export function Section({
   id?: string;
   /** Which side carries the rule. Both are used on this site. */
   border?: "top" | "bottom";
+  /** On a phone, a row that opens (`PhoneFold`): for a page of many sections of which a visitor wants one. */
+  fold?: boolean;
+  /** Ids inside a folded section that links point at: they open it. */
+  anchors?: readonly string[];
 }) {
   const headingId = id && title ? `${id}-heading` : undefined;
+
+  if (fold && title) {
+    return (
+      <PhoneFold id={id} title={title} anchors={anchors} labelledBy={headingId} className="scroll-mt-anchor border-b border-border-subtle md:py-20" heading={<h2 id={headingId} className="subhead">{title}</h2>}>
+        {lead && <p className="mb-5 max-w-measure text-base leading-relaxed text-fg-secondary md:mt-3 md:text-lg">{lead}</p>}
+        <div className="md:mt-5">{children}</div>
+      </PhoneFold>
+    );
+  }
 
   return (
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`scroll-mt-anchor py-12 sm:py-20 ${
+      className={`scroll-mt-anchor py-9 md:py-20 ${
         border === "top" ? "border-t border-border-subtle" : "border-b border-border-subtle"
       }`}
     >

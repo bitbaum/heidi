@@ -1,4 +1,4 @@
-import { PLAN_ENGLISH, type PlanWords } from "../../kits/metrics/plan-words.ts";
+import { PLAN_ENGLISH, type PlanWords } from "@bitbaum/adminkit/metrics";
 import { pick, type PerLocale } from "./portal.ts";
 
 /** Plan against actual (`/manage/money/plan`, and the pack's plan table). */

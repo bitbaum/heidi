@@ -4,6 +4,8 @@ import { CONVENTION_RULES, DE_CH_WRITTEN } from "./de-ch-conventions.ts";
 import { DE_CH_VOCABULARY } from "./de-ch-vocabulary.ts";
 import { DE_CH_FIELD_DECOYS, DE_CH_SEMANTIC_FIELDS } from "./de-ch-semantic.ts";
 import { ENGLISH_GLOSS } from "./english-gloss.ts";
+import { withDrills } from "../drill-kit.ts";
+import { DE_CH_DRILLS, DE_CH_GRAMMAR } from "./de-ch-grammar.ts";
 
 /**
  * Swiss Standard German («Schweizer Hochdeutsch») as a course of its own:
@@ -93,6 +95,8 @@ export const SWISS_STANDARD_GERMAN: VarietyPack = {
 
   vocabularyGroups: ["greetings", "function", "verbs", "everyday"],
   vocabulary: DE_CH_VOCABULARY,
+  // The course's grammar: topics and their drill sets (`de-ch-grammar.ts`), their words in `i18n/dictionaries/topics/de-ch.ts`.
+  grammar: withDrills(DE_CH_GRAMMAR, DE_CH_DRILLS),
   semanticFields: DE_CH_SEMANTIC_FIELDS,
   fieldDecoys: DE_CH_FIELD_DECOYS,
   vocabularySources: ["duden-online"],

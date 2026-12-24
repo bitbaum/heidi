@@ -5,6 +5,7 @@ import { packOf } from "../variety/active.ts";
 import { check } from "../variety/check.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
 import { COURSE_TEXT } from "./dictionaries/course-text.ts";
+import { COURSE_TOPICS } from "./dictionaries/course-topics.ts";
 import { DIALECT_TEXT } from "./dictionaries/course-text-dialect.ts";
 import { courseWords, withCourse } from "./course-words.ts";
 import { getDictionary } from "./index.ts";
@@ -115,6 +116,10 @@ test("the Swiss German that the other courses read passes Heidi's own dialect ga
       if (at(zurich, path) === value) continue;
       // The block that IS the German one (`learning`), the chat's examples in the taught language, and words of it inside «…».
       if (path.startsWith("learning.") || path.startsWith("mail.") || path.startsWith("chat.examples")) continue;
+      // A grammar topic nobody has written in Swiss German yet is read in German, on purpose (`topicWords`): the
+      // reader's written language, not a dialect sentence gone wrong. One that IS written in Swiss German is held.
+      const topic = /^grammar\.topics\.([^.]+)\./.exec(path)?.[1];
+      if (topic && COURSE_TOPICS[course.id] && !COURSE_TOPICS[course.id]!.gsw?.[topic]) continue;
       // The course's name, filled in, is the taught language's or German's, not a dialect form.
       const text = value.replace(/«[^»]*»/g, "«»").replace(courseWords(course, "gsw").variety!, "").replace(courseWords(course, "gsw").varietyIn!, "");
       const findings = check(text, ZURICH_GERMAN, "dispreferred").findings;

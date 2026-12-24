@@ -7,7 +7,7 @@ export type ChoiceStorage = { getItem(key: string): string | null; setItem(key: 
  * WHICH COURSE A LEARNER IS IN, AND THE OPTIONAL SECOND ONE (A06, A13).
  *
  * Today a deployment serves one course (`ACTIVE_COURSE`, scale audit blocker
- * #5). Behind `HEIDI_MULTI_COURSE` (off by default) the course of a request
+ * #5). With `HEIDI_MULTI_COURSE` (on by default since 2026-12-24) the course of a request
  * comes from the learner's stored choice instead, checked against the courses
  * this build ships; with the switch off nothing here changes what anybody
  * sees, and a stored choice naming another course is ignored. An admin's
@@ -32,9 +32,14 @@ export type ChoiceStorage = { getItem(key: string): string | null; setItem(key: 
 /** The environment switch. Server-side only; the browser is told by the page. */
 export const MULTI_COURSE_FLAG = "HEIDI_MULTI_COURSE";
 
+/**
+ * ON unless a deployment says no (`0`, `false`, `off`). It was off unless
+ * said yes while one course was offered; with a second one offered
+ * (2026-12-24) a learner needs the menu to reach it.
+ */
 export function multiCourse(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
   const value = env[MULTI_COURSE_FLAG]?.trim().toLowerCase();
-  return value === "1" || value === "true" || value === "on";
+  return !(value === "0" || value === "false" || value === "off");
 }
 
 /** The device store the choice is kept in: about the person, not a course. */

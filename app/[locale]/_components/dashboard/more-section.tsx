@@ -10,6 +10,11 @@ const MORE = "more";
  */
 export function openMore(id: string) {
   const details = document.getElementById(MORE) as HTMLDetailsElement | null;
+  // On a phone the disclosure is not on this screen: the block has its own (`/me/words`).
+  if (details && !details.offsetParent) {
+    location.assign(`/${location.pathname.split("/")[1]}/me/words`);
+    return;
+  }
   if (details) details.open = true;
   document.getElementById(id)?.scrollIntoView({ block: "start" });
 }

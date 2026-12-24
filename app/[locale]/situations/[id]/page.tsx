@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { guidedFor } from "@/lib/variety/guided";
+import { sceneFormHref } from "../../_components/situations/scene-flow";
 import Link from "next/link";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseRunScene } from "@/lib/course/data";
@@ -120,6 +122,11 @@ export default async function SituationPage({ params }: { params: Promise<{ loca
             <Link href={`${base}/lines`} className={QUIET}>
               {r.brief.allLines}
             </Link>
+            {scene.id in guidedFor(data.pack).rolePlays && (
+              <Link href={sceneFormHref(locale, scene.id, "talk")} prefetch={false} className={QUIET} data-scene-role-play>
+                {dict.prepare.rolePlay}
+              </Link>
+            )}
             {/* «Bis es sitzt» is the mastery panel's one button, above: the weakest part first. */}
             <Link href={href(locale, "situations")} className={QUIET}>
               {t.backLabel}

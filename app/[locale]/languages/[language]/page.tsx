@@ -6,12 +6,13 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
-import { LANGUAGE_FACTS, MAPPED_LANGUAGES, PLANNED_LANGUAGES, SWISS_LANGUAGES, isMappedLanguageId, type PlannedLanguageId } from "@/lib/config/languages";
+import { LANGUAGE_FACTS, MAPPED_LANGUAGES, PLANNED_LANGUAGES, SWISS_LANGUAGES, isMappedLanguageId, isPlannedLanguage, type PlannedLanguageId } from "@/lib/config/languages";
 import { MAP_SOURCES } from "@/lib/geo/language-areas";
 import { Shell } from "../../_components/shell/page-shell";
 import { SourceList } from "../../_components/shared/source-list";
 import { AreaHeader } from "../../_components/dialect/area-header";
 import { LanguageStatusMark } from "../../_components/languages/language-status";
+import { CourseStartLink } from "../../_components/course/course-row-link";
 import { NotifyForm } from "../../_components/languages/notify-form";
 
 /** French, Italian and Romansh, in every interface language, at build time. */
@@ -54,6 +55,8 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
   const num = (value: number) => new Intl.NumberFormat(LOCALE_TAGS[locale]).format(value);
   const names = Object.fromEntries(PLANNED_LANGUAGES.map((l) => [l.id, words.items[l.id].name])) as Record<PlannedLanguageId, string>;
   const start = SWISS_LANGUAGES.find((l) => l.status === "available");
+  // The course of this language itself, once it is taught (French since 2026-12-24).
+  const open = language.status === "available" && "course" in language && "start" in language ? { course: language.course, start: language.start } : null;
   const sources = [...new Set([...facts.sources, ...MAP_SOURCES])];
 
   return (
@@ -126,6 +129,16 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
               </Link>
             )}
           </div>
+          {/* A language that is taught starts its own course; one that is not points at what exists. */}
+          {open ? (
+            <div className="min-w-0">
+              <h2 className={H2}>{language.endonym}</h2>
+              <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{item.body}</p>
+              <CourseStartLink course={open.course} href={href(locale, open.start)} className="mt-5 inline-flex min-h-12 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90">
+                {words.start} →
+              </CourseStartLink>
+            </div>
+          ) : (
           <div className="min-w-0">
             <h2 className={H2}>{L.startTitle}</h2>
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.startBody}</p>
@@ -135,9 +148,11 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
               </Link>
             )}
           </div>
+          )}
         </div>
       </section>
 
+      {!open && (
       <section id="notify" aria-labelledby="planned" className="mt-14 scroll-mt-anchor border-t border-border-subtle pt-10">
         <div className="grid grid-cols-safe gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
           <div className="min-w-0">
@@ -147,9 +162,10 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.plannedBody}</p>
             <p className="mb-0 mt-3 max-w-measure text-sm leading-relaxed text-fg-muted">{words.honest}</p>
           </div>
-          <NotifyForm t={words.form} names={names} locale={locale} initial={id} privacyHref={href(locale, "privacy")} />
+          <NotifyForm t={words.form} names={names} locale={locale} initial={isPlannedLanguage(id) ? id : PLANNED_LANGUAGES[0].id} privacyHref={href(locale, "privacy")} />
         </div>
       </section>
+      )}
 
       <SourceList locale={locale} title={dict.dialect.sourcesTitle} ids={sources} className="mt-14 border-t border-border-subtle pt-8" />
     </Shell>

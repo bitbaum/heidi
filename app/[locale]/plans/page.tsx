@@ -77,7 +77,7 @@ const planParam = (value: string | undefined): SubscriptionPlanId | null =>
  * the prices from the owner's settings over the environment over the
  * defaults (`payEnv`, `subscriptionOffer`, `SUBSCRIPTION_PRICE_DEFAULTS`);
  * the yearly saving is computed from them (`yearSaving`). What a plan is
- * meant to have and does not have yet says «bald».
+ * meant to have and does not have yet is not named (`plan-compare.ts`).
  *
  * A PRICE IS SHOWN WHETHER OR NOT IT CAN BE PAID. While payments are not
  * switched on (`subs.payable`), each paid column shows its price and the
@@ -130,32 +130,29 @@ export default async function PlansPage({ params, searchParams }: Props) {
       case "lessons":
         return t.freeLessons;
       case "browserVoice":
-        return t.freeVoice;
+        return benefit.serverVoice ? t.freeVoice : t.freeVoiceOnly;
     }
   };
   // Plus and Max: one shape, every number from the tier's effective caps (`plan-cards.ts`).
   const paidWords = (tier: "plus" | "max", benefit: PaidBenefit): string => {
-    const line = (() => {
-      switch (benefit.id) {
-        case "questions":
-          return fill(t.freeQuestions, { n: number.format(benefit.n) });
-        case "noLimit":
-          return t.freeNoLimit;
-        case "voice":
-          return fill(t.paidVoice, { n: number.format(benefit.minutes) });
-        case "dictation":
-          return fill(t.paidDictation, { n: number.format(benefit.n), free: number.format(benefit.freeDaily) });
-        case "review":
-          return benefit.days === 7 ? t.paidReviewWeekly : fill(t.paidReview, { n: number.format(benefit.days) });
-        case "model":
-          return tier === "max" ? m.model : t.passModel;
-        case "recordings":
-          return m.recordings;
-        case "below":
-          return tier === "max" ? m.plusAll : t.passFree;
-      }
-    })();
-    return "soon" in benefit && benefit.soon ? fill(m.soon, { line }) : line;
+    switch (benefit.id) {
+      case "questions":
+        return fill(t.freeQuestions, { n: number.format(benefit.n) });
+      case "noLimit":
+        return t.freeNoLimit;
+      case "voice":
+        return fill(t.paidVoice, { n: number.format(benefit.minutes) });
+      case "dictation":
+        return fill(t.paidDictation, { n: number.format(benefit.n), free: number.format(benefit.freeDaily) });
+      case "review":
+        return benefit.days === 7 ? t.paidReviewWeekly : fill(t.paidReview, { n: number.format(benefit.days) });
+      case "model":
+        return tier === "max" ? m.model : t.passModel;
+      case "recordings":
+        return m.recordings;
+      case "below":
+        return tier === "max" ? m.plusAll : t.passFree;
+    }
   };
   const plusBenefits = paidBenefits("plus", process.env, { model: passModelConfigured(env), voice: serverVoiceConfigured() }).map((b) => paidWords("plus", b));
   const maxList = paidBenefits("max", process.env, { model: maxModelConfigured(env), recordings: NATIVE_RECORDINGS_EXIST, voice: serverVoiceConfigured() }).map((b) => paidWords("max", b));
@@ -292,8 +289,6 @@ export default async function PlansPage({ params, searchParams }: Props) {
         return { text: c.yes, tone: "yes" };
       case "no":
         return { text: c.no, tone: "no" };
-      case "soon":
-        return { text: c.soon, tone: "soon" };
       case "perDay":
         return { text: fill(c.perDay, { n: n(cell.n) }), tone: "value" };
       case "perBlock":
@@ -416,7 +411,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
               name: t.freeName,
               tagline: t.freeTagline,
               price: chf(0),
-              benefits: freeBenefits(limits).map(words),
+              benefits: freeBenefits(limits, { voice: serverVoiceConfigured() }).map(words),
               href: actorId ? href(locale, "chat") : `${planPath}?join=free#join`,
               label: actorId ? t.freeCtaIn : t.freeCtaOut,
             }}

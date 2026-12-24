@@ -21,6 +21,42 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-24
+
+- **Swiss Standard German is offered** (`de-ch` no longer `building`, owner's decision: ship what is written and review while people learn). The course menu is on by default (`HEIDI_MULTI_COURSE`: on unless `0`/`false`/`off`). `/languages` lists Hochdeutsch as available and its row starts that course (`course/course-row-link.tsx`). **Swiss French is offered too** (`fr-ch`: 21 scenes, 1,105 questions, 5 paths, 21 role plays, counted 2026-12-24); `/languages/fr` starts the course instead of taking a wish. Italian and Romansh stay `building`; the tests that needed a closed course use Italian now.
+- Grammar for the two new courses: ten topics each for Swiss Standard German and Swiss French, with rule, examples and twelve practice sentences per topic. A course's grammar is now content only (`lib/variety/drill-kit.ts`, `lib/i18n/dictionaries/course-topics.ts`), held to one shape by `lib/course/grammar.test.ts`.
+- Pages that still said only Zurich German is offered now name the three open courses.
+- Care homes in the two new courses: four scenes each (`de-ch-care.ts`, `fr-ch-care.ts`) under the sector id every course shares, with titles, goals, role plays and the checkpoint written once (`care-titles.ts`, `care-guided.ts`).
+- Organisations: the owner picks the courses on /manage/orgs, and the join page starts each member in them (`lib/domain/orgs/start.ts`); before, every organisation was Zurich German. The workplace check is counted and opened per course (`checksPerCourse`).
+- «Which reply fits» in the two new courses: 17 questions for Swiss Standard German, 24 for Swiss French (`lib/variety/packs/authored/{de-ch,fr-ch}/reply.ts`). Every line is one the scenes already say; none can be answered by length, by likeness or by matching a word.
+- The care check before and after, in Swiss Standard German and Swiss French: two forms of ten from 25 readings of the care scenes (`lib/variety/packs/authored/care-gist.ts`). A course without «find the German word» asks what is meant instead (`MEANING_CAP`); Zurich German's check is unchanged.
+- The organisation pages name every open course and count what each holds for a sector (`lib/domain/orgs/sector-courses.ts`). White paper: how a question is kept from giving its answer away, and what the check does not show. Roadmap and investor page brought up to date with three open courses.
+- Feedback after a role play gives corrected lines and no grammar rules: asked to explain, the free models made rules up. It goes through each line the learner said (`asLinesToJudge`, `roleplay.ts`); before, a small model judged the message that ended the scene and named no mistake. The market in the back office has the count of care homes in French-speaking Switzerland.
+- Hospital scenes in Swiss Standard German and Swiss French: emergency, arriving on the ward, going home, the team. Four scenes per course with their own learning path (`hospital-guided.ts`) and a check before and after from 21 readings (`hospital-gist.ts`).
+- School scenes for parents in Swiss Standard German and Swiss French: the pickup, the parents' evening, the playground, calling in a sick child. They join the family path each course had (`school-guided.ts`). A school can check before and after, from 27 readings (`school-gist.ts`).
+- The first weeks in a new flat, in Swiss Standard German and Swiss French: the handover, the health insurer, something broken, a family doctor. They join the housing path each course had (`relocation-guided.ts`). A relocation service can check before and after, from 28 readings (`relocation-gist.ts`).
+- The office in Swiss Standard German (coffee break, phone, meeting) and the yearly review in Swiss Standard German and Swiss French, on the work path each course had (`office-guided.ts`). An employer can check before and after, from 21 readings (`employers-gist.ts`).
+- After a release the app opens each course's pages itself (`lib/server/warm-courses.ts`): the first visitor in a course waited up to 12 seconds while its questions were built.
+- A course's questions are built about five times faster, and are the same ones (`text/look-alike.ts`, `variety/lookalike.ts`), so the first visits after a release wait less.
+- A visitor without an account can play one role play to its end, feedback included, beside the two answers (`scene_turns`, `lib/domain/chat/guest.ts`; owner's decision). Free models only; the sign-up card comes under the feedback.
+
+## 2026-12-23
+
+- The path is drawn (`lessons/path-steps.tsx`): a mark per lesson on Today (also for a returning guest) from the lesson names alone (`lessons/home-path.tsx`; the whole path section there stalled the server under load, and `audit:overlays` now names the requests a page is stuck on), on the lesson and when it is passed. A passed lesson is an `Ending` in the session frame (next lesson, role play, a challenge, the answers explained) instead of a line on a page; a test not passed says «Not yet» with the way back (`lesson.notYet`), not the score as a verdict; the ending's height follows its frame (`100cqh`), so its words are never behind a two-row action bar.
+- Deploy: `accept-shorter-page-until` (loki `selfhost-deploy.yml`) says the shorter phone home page is on purpose; #573 was rolled back for it. Remove the line after 2026-12-30.
+- One situation, three ways (`situations/scene-flow.tsx`): the run, a round on its lines and the role play with Heidi (`/chat?lesson=<scene>`, now with its own start screen and a way back) link to each other from every ending. The filled button after a sitting is the learner's next step; «Challenge a friend» is a link. «Start» on an ending opens the next run directly, except for a scene with a safety note.
+- The phone version is an app (`lib/phone/frame.ts`, `shell/phone-frame.tsx`): below 48rem the site header, menu, footer and launcher give way to five buttons (sitekit's `SiteTabBar`) and a way back. New screens: /me, /me/words, /me/habits, /together, /practice/path. Situations and Settings are rows that open. The back office and a team's page have their own buttons (/manage/more, /org/<id>/progress, /org/<id>/invite). From 48rem nothing changes.
+- /investors is a presentation now, up to date and readable on a phone; «Save as PDF» prints one landscape page per part (`lib/config/investors.ts`, `app/[locale]/investors/presentation.tsx`).
+- The presentation also runs as full-screen slides, and each reader's link opens a second page with the numbers: what is left of a subscription, what use costs, and a 24-month calculator (`lib/config/investor-model.ts`). They replace private documents kept outside the site.
+- New admin page /manage/investors: a personal link to the presentation per person, without a password, with an end date, a count of openings and a way to close it (`lib/domain/owner/investor-links.ts`, table `investor_links`). The owner's own words (who is behind it, what they look for) are kept in the database.
+- Admin: the overview says what each screen is for, and Money sorts its sixteen pages under four headings.
+- New page /help: the questions that come up most, with the address for the rest, linked from the footer (`lib/config/help.ts`, German and English).
+- /contribute: «Read our lines» leads to the checking page (`/situations/review`) instead of the list of situations, where nothing could be checked.
+- /plans names only what exists: no «coming» lines on the Plus and Max cards, and no comparison row for a model or recordings that are not there.
+- The preview picture of a shared link carries its title in the language of the page (#567).
+- The chat has its own state for «the free models are all taken» (`crowded`), with the way to practice and to a key of one's own, instead of «could not answer». Our own example lines are answered once and kept for a day (`lib/domain/chat/starter-answers.ts`).
+- A link to a page of your own, opened signed out, only said the page does not exist. It now also offers to sign in and takes you on to that page. In the back office, the form for what AI may cost comes first and keeps what was typed when a number has to be corrected.
+
 ## 2026-12-17
 
 - Four more courses written; a clearer first visit (#542, #543). Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same engine as Zurich German. They stay closed until people who speak them have checked the lines. Zurich German plays exactly as before.

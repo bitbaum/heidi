@@ -7,6 +7,7 @@ import { explanationsInLabels } from "@/lib/i18n/explained-in-labels";
 import { sharePagesOn } from "@/lib/domain/share/phrase";
 import { ChatWorkspace } from "../_components/chat/workspace";
 import { SignInToKeep } from "./sign-in-to-keep";
+import { sceneTalk } from "./scene-talk";
 import { PassWelcome } from "./pass-welcome";
 import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
@@ -40,7 +41,10 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   // The request's course (A06): its words (the chat's examples are its own lines) and its role plays.
   const dict = await pageDictionary(locale);
-  const initialDraft = guidedFor((await pageCourseData()).pack).conversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
+  const guided = guidedFor((await pageCourseData()).pack);
+  const talkOf = checkpoint ? null : sceneTalk(guided, lesson, dict, locale);
+  // A role play has its own button (`SceneTalkStart`); a checkpoint's task stays in the box, to read before it is sent.
+  const initialDraft = talkOf ? undefined : guided.conversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId;
@@ -75,7 +79,8 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
       explanationsIn={explanationsInLabels()}
       signedIn={signedIn}
       // «Talk with Heidi», the entry on Home: a conversation at the learner's level (`conversePrompt`).
-      converse={talk === "1" || Boolean(initialDraft)}
+      converse={talk === "1" || Boolean(initialDraft) || talkOf !== null}
+      scene={talkOf}
       initialDraft={initialDraft}
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}
     />

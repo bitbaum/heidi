@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 const COMPANY = "Heidi";
 
 /**
- * The monthly update in one step (`lib/kits/metrics/update.ts`,
+ * The monthly update in one step (`@bitbaum/adminkit/metrics, update.ts`,
  * `domain/owner/update.ts`): the month's figures for insiders or outsiders,
  * the owner's notes and asks, saved as they are or drafted by a free model
  * after the cost ceiling is shown; every number checked. Sent only when the
@@ -43,9 +43,9 @@ export default async function Update({
     if (!who) return;
     const { run } = await import("@/lib/db/run");
     const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
-    const { computeReport } = await import("@/lib/kits/metrics/compute");
+    const { computeReport } = await import("@bitbaum/adminkit/metrics");
     const { draftHeidiUpdate, saveUpdate, updateFacts } = await import("@/lib/domain/owner/update");
-    const { updateText } = await import("@/lib/kits/metrics/update");
+    const { updateText } = await import("@bitbaum/adminkit/metrics");
     const { updateWords } = await import("@/lib/i18n/dictionaries/portal-update");
     const which = form.get("audience") === "outsider" ? "outsider" : "insider";
     const now = new Date();
@@ -124,9 +124,9 @@ export default async function Update({
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
-        const { computeReport } = await import("@/lib/kits/metrics/compute");
+        const { computeReport } = await import("@bitbaum/adminkit/metrics");
         const { cost, updateFacts, updates } = await import("@/lib/domain/owner/update");
-        const { updateText } = await import("@/lib/kits/metrics/update");
+        const { updateText } = await import("@bitbaum/adminkit/metrics");
         const { updateWords } = await import("@/lib/i18n/dictionaries/portal-update");
         const { isMailConfigured } = await import("@bitbaum/mail-kit");
         const { mailEnv } = await import("@/lib/auth/mail");

@@ -6,7 +6,9 @@ const A2 = at("A2");
 const B1 = at("B1");
 
 /**
- * Work in Romandie: the first day, the team meeting, the coffee break.
+ * Work in Romandie: the first day, the team meeting, the coffee break, the
+ * phone, the yearly review. All but the first day run line by line with the
+ * High German course (`de-ch-office.ts`).
  *
  * Colleagues say «tu» to each other here, and the scenes say so out loud
  * («Ici, on se tutoie»), because when to switch is exactly what a newcomer
@@ -99,6 +101,29 @@ export const FR_CH_WORK_SCENES: readonly Situation[] = [
       A2.say("Je lui transmets le message dès qu'il sort de séance.", "I'll pass on the message as soon as he's out of the meeting."),
       A1.hear("Merci beaucoup. Au revoir.", "Thank you very much. Goodbye."),
       A1.say("Je vous en prie, au revoir.", "You're welcome, goodbye."),
+    ],
+  },
+  {
+    id: "review-talk",
+    reasons: ["work"],
+    beats: [8],
+    phrases: [
+      B1.hear("Assieds-toi. Comment ça va chez nous, après un an ?", "Have a seat. How are you finding it here after a year?", TEAM),
+      A2.say("Bien. L'équipe est sympa et j'ai beaucoup appris.", "Good. The team is nice and I've learned a lot."),
+      B1.hear("Ça me fait plaisir. Les clients aussi disent du bien de toi.", "I'm glad. The customers speak well of you too.", TEAM),
+      B1.hear("Qu'est-ce qui est encore difficile pour toi ?", "What do you still find hard?", TEAM),
+      B1.say("En séance, ça va parfois trop vite pour moi.", "In the meetings it's sometimes too fast for me."),
+      B1.hear("Alors demande tout de suite. Ça ne dérange personne.", "Then please ask straight away. It doesn't bother anybody.", TEAM),
+      A2.say("D'accord. J'aimerais aussi suivre un cours de langue.", "All right. I'd also like to take a language course."),
+      B1.hear("Choisis-en un, et on parlera du prix.", "Choose one, then we'll talk about the cost.", TEAM),
+      B1.hear("L'année prochaine, tu pourrais diriger ton propre projet.", "Next year you could lead a project of your own.", TEAM),
+      B1.say("Ça m'intéresse beaucoup. Qu'est-ce que je dois faire ?", "That interests me a lot. What do I have to do?"),
+      B1.hear("D'abord, tu accompagnes Julien quelques semaines.", "First you go along with Julien for a few weeks.", TEAM),
+      B1.say("Et pour le salaire ?", "And what about the pay?"),
+      B1.hear("Ce n'est pas seulement moi qui décide. Tu auras une réponse d'ici la fin du mois.", "It isn't only me who decides that. You'll hear by the end of the month.", TEAM),
+      B1.say("Merci. Je peux avoir tout ça par écrit aussi ?", "Thanks. Can I have all that in writing too?"),
+      B1.hear("Oui, je te l'envoie. Lis-le tranquillement avant de signer.", "Yes, I'll send it to you. Read it in peace before you sign.", TEAM),
+      A2.say("Volontiers. Merci pour cet entretien.", "I will. Thanks for the talk."),
     ],
   },
 ];

@@ -18,7 +18,7 @@ test("every language says both numbers, and none leaves a placeholder", () => {
 test("Russian picks the plural of the guest's count", () => {
   const t = getDictionary("ru").auth;
   assert.match(allowanceWords(t, "ru", { daily: 100, guest: 2 }).limit, /2 раза/);
-  assert.match(allowanceWords(t, "ru", { daily: 100, guest: 5 }).limit, /5 раз,/);
+  assert.match(allowanceWords(t, "ru", { daily: 100, guest: 5 }).limit, /5 раз /);
 });
 
 test("without an allowance the sentence stands alone", () => {

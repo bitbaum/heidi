@@ -1,12 +1,23 @@
 import { appPaidCaps, fleetPaidCaps, paidDisabled, paidOptedIn, type SpendCaps } from "@bitbaum/ai-kit";
-import { stripeKeyMode } from "../../config/payments.ts";
+import {
+  fundedBudget as fundedBudgetOf,
+  spendAlarm,
+  spendSafety as judge,
+  type Funded,
+  type SpendPath as PackagePath,
+  type SpendPathSpec,
+  type SpendSafety as PackageSafety,
+  type SpendVerdict,
+  type Switch,
+} from "@bitbaum/adminkit/spend";
 
 /**
  * CAN ANYTHING COST THE OWNER MONEY TODAY? (`/manage/money/safety`)
  *
  * Every way this deployment can run up a bill, read from the running
  * server's settings, with a verdict per way. Names, never values: a line
- * says whether a setting is there, never what it holds.
+ * says whether a setting is there, never what it holds. The judging is
+ * `@bitbaum/adminkit/spend`'s; what is Heidi's is the list of ways below.
  *
  * THE RULES THIS ONLY READS, it decides nothing:
  *   - a paid model row (pass, Max, fallback) and the server voice are in a
@@ -28,89 +39,35 @@ import { stripeKeyMode } from "../../config/payments.ts";
 
 type Env = Record<string, string | undefined>;
 
+export type { Funded, SpendVerdict, Switch };
+export { spendAlarm };
+
 export type SpendPathId = "models" | "fallback" | "pass-route" | "voice" | "groq" | "mail" | "own-key" | "stripe";
 
-/**
- *   blocked   cannot cost anything today: a switch or a missing setting stops it
- *   capped    can cost money today, inside the daily caps
- *   account   costs only if the provider account is on a paid plan (not visible here)
- *   fees      Stripe live: a fee out of each payment received, never a bill
- *   never     cannot bill the owner at all
- */
-export type SpendVerdict = "blocked" | "capped" | "account" | "fees" | "never";
+export type SpendPath = PackagePath<SpendPathId>;
 
-export type Switch = { name: string; on: boolean };
-
-export type SpendPath = { id: SpendPathId; verdict: SpendVerdict; switches: Switch[] };
-
-export type SpendSafety = {
-  /** The fleet's kill switch is on (no paid call at all). */
-  killSwitch: boolean;
-  /** Heidi has opted in to paid calls. */
-  optedIn: boolean;
-  /** Heidi's and the fleet's daily paid allowance (UTC day). */
-  caps: { heidi: SpendCaps; fleet: SpendCaps };
-  paths: SpendPath[];
-  /** No path can run up a bill today (`account` paths aside, which depend on a plan). */
-  safe: boolean;
-};
+/** `caps`: Heidi's and the fleet's daily paid allowance (UTC day). */
+export type SpendSafety = PackageSafety<SpendPathId, { heidi: SpendCaps; fleet: SpendCaps }>;
 
 const APP = "HEIDI";
 
-function has(env: Env, name: string): boolean {
-  return Boolean(env[name]?.trim());
-}
-
-function sw(env: Env, name: string): Switch {
-  return { name, on: has(env, name) };
-}
+export const HEIDI_SPEND_PATHS = [
+  { id: "models", kind: "paid", models: ["HEIDI_PASS_MODELS", "HEIDI_MAX_MODELS"], key: "OPENROUTER_API_KEY" },
+  { id: "fallback", kind: "paid", models: ["HEIDI_FALLBACK_MODELS"], key: "OPENROUTER_API_KEY" },
+  { id: "pass-route", kind: "account-pattern", pattern: /^HEIDI_PASS_[A-Z0-9_]+_API_KEY$/, placeholder: "HEIDI_PASS_GROQ_API_KEY" },
+  { id: "voice", kind: "paid-key", key: "GEMINI_API_KEY" },
+  { id: "groq", kind: "account", keys: ["GROQ_API_KEY"] },
+  { id: "mail", kind: "account", keys: ["RESEND_API_KEY"] },
+  { id: "own-key", kind: "never" },
+  { id: "stripe", kind: "payments", key: "STRIPE_SECRET_KEY" },
+] as const satisfies readonly SpendPathSpec<SpendPathId>[];
 
 export function spendSafety(env: Env): SpendSafety {
-  const killSwitch = paidDisabled(env);
-  const optedIn = paidOptedIn(APP, env);
-  const paidOk = !killSwitch && optedIn;
-  const gate: Switch[] = [
-    { name: "AI_PAID_DISABLED=0", on: !killSwitch },
-    { name: "HEIDI_AI_PAID_OK=1", on: optedIn },
-  ];
-  const key = sw(env, "OPENROUTER_API_KEY");
-
-  const paid = (names: string[], keySwitch: Switch): SpendPath["verdict"] => {
-    const named = names.some((name) => has(env, name));
-    return paidOk && named && keySwitch.on ? "capped" : "blocked";
-  };
-
-  const modelNames = ["HEIDI_PASS_MODELS", "HEIDI_MAX_MODELS"];
-  const gemini = sw(env, "GEMINI_API_KEY");
-  const stripe = stripeKeyMode(env.STRIPE_SECRET_KEY);
-
-  const passKeys = Object.keys(env)
-    .filter((name) => /^HEIDI_PASS_[A-Z0-9_]+_API_KEY$/.test(name) && has(env, name))
-    .sort();
-  const passSwitches = passKeys.length ? passKeys.map((name) => sw(env, name)) : [sw(env, "HEIDI_PASS_GROQ_API_KEY")];
-
-  const paths: SpendPath[] = [
-    { id: "models", verdict: paid(modelNames, key), switches: [...modelNames.map((n) => sw(env, n)), key, ...gate] },
-    { id: "fallback", verdict: paid(["HEIDI_FALLBACK_MODELS"], key), switches: [sw(env, "HEIDI_FALLBACK_MODELS"), key, ...gate] },
-    { id: "pass-route", verdict: passKeys.length ? "account" : "blocked", switches: passSwitches },
-    { id: "voice", verdict: paidOk && gemini.on ? "capped" : "blocked", switches: [gemini, ...gate] },
-    { id: "groq", verdict: has(env, "GROQ_API_KEY") ? "account" : "blocked", switches: [sw(env, "GROQ_API_KEY")] },
-    { id: "mail", verdict: has(env, "RESEND_API_KEY") ? "account" : "blocked", switches: [sw(env, "RESEND_API_KEY")] },
-    { id: "own-key", verdict: "never", switches: [] },
-    {
-      id: "stripe",
-      verdict: stripe === "live" ? "fees" : stripe === "test" ? "never" : "blocked",
-      switches: [{ name: "STRIPE_SECRET_KEY (live)", on: stripe === "live" }],
-    },
-  ];
-
-  return {
-    killSwitch,
-    optedIn,
+  return judge(env, {
+    gate: { killSwitch: paidDisabled(env), optedIn: paidOptedIn(APP, env), killSwitchName: "AI_PAID_DISABLED=0", optInName: "HEIDI_AI_PAID_OK=1" },
     caps: { heidi: appPaidCaps(APP, env), fleet: fleetPaidCaps(env) },
-    paths,
-    safe: paths.every((path) => path.verdict !== "capped"),
-  };
+    paths: HEIDI_SPEND_PATHS,
+  });
 }
 
 /**
@@ -123,30 +80,7 @@ export function spendSafety(env: Env): SpendSafety {
  * owner's, this only gives the number. `spentMicro` is what paid calls
  * really cost in the window (`owner/margin.ts`).
  */
-export type Funded = { payers: number; revenueMicro: number; fundedMicro: number; spentMicro: number };
-
 export function fundedBudget(people: readonly { tier: string | null; revenueMicro: number; costMicro: number }[], capOf: (tier: "plus" | "max", paidMicro: number) => number): Funded {
-  let payers = 0;
-  let revenueMicro = 0;
-  let fundedMicro = 0;
-  let spentMicro = 0;
-  for (const p of people) {
-    spentMicro += p.costMicro;
-    if (p.revenueMicro <= 0) continue;
-    payers += 1;
-    revenueMicro += p.revenueMicro;
-    fundedMicro += capOf(p.tier === "max" ? "max" : "plus", p.revenueMicro);
-  }
-  return { payers, revenueMicro, fundedMicro, spentMicro };
-}
-
-/**
- * What the Overview raises (`operator/provide.ts`): the paths that can run up
- * a bill today, and how far model costs in the margin window went past what
- * payers fund (null when they did not, or the window could not be read).
- */
-export function spendAlarm(s: SpendSafety, funded: Funded | null): { open: SpendPathId[]; overMicro: number | null } {
-  const open = s.paths.filter((p) => p.verdict === "capped").map((p) => p.id);
-  const over = funded ? funded.spentMicro - funded.fundedMicro : 0;
-  return { open, overMicro: over > 0 ? over : null };
+  // A free account's models run on the owner's loss budget (`spend/policy.ts`), which has its own ceiling.
+  return fundedBudgetOf(people.filter((p) => p.tier !== "free"), capOf, (tier) => (tier === "max" ? "max" : "plus"));
 }

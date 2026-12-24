@@ -12,8 +12,8 @@
     "check:file-inputs": "chatkit-check-file-inputs app lib",
     "audit:deps": "pnpm audit --prod --audit-level=high",
     "load": "node scripts/load/run.mjs",
-    "verify": "pnpm run type-check && pnpm run lint && pnpm run check:file-inputs && pnpm run test",
-    "verify:main": "pnpm run type-check && pnpm run lint && pnpm run check:file-inputs",
+    "verify": "pnpm run type-check && pnpm run lint && pnpm run check:file-inputs && design-tokens-brand-check && pnpm run test",
+    "verify:main": "pnpm run type-check && pnpm run lint && pnpm run check:file-inputs && design-tokens-brand-check",
     "test": "node --no-warnings --experimental-strip-types --experimental-test-module-mocks --test-concurrency=1 ${TEST_SHARD:+--test-shard=$TEST_SHARD} --test 'app/**/*.test.ts' 'lib/**/*.test.ts'",
     "db:generate": "drizzle-kit generate",
     "audit:browsers": "node scripts/audit/browsers.mjs",
@@ -23,6 +23,7 @@
     "audit:recording": "node scripts/audit/recording.mjs",
     "audit:language": "node scripts/audit/language.mjs",
     "audit:social": "node scripts/audit/social.mjs",
+    "audit:chrome": "node scripts/audit/chrome-ledger.mjs",
     "inventory": "node --no-warnings --experimental-strip-types scripts/inventory.ts",
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts",
     "atlas:grid": "node --no-warnings --experimental-strip-types scripts/atlas-grid.ts",
@@ -35,16 +36,18 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.18",
-    "@bitbaum/accountkit": "^0.35.0",
-    "@bitbaum/ai-kit": "^1.35.0",
-    "@bitbaum/bip-kit": "^0.10.0",
-    "@bitbaum/chatkit": "^0.50.0",
-    "@bitbaum/design-tokens": "^1.7.1",
-    "@bitbaum/langkit": "^0.2.0",
+    "@bitbaum/accountkit": "^0.38.0",
+    "@bitbaum/adminkit": "^0.8.0",
+    "@bitbaum/ai-kit": "^1.39.1",
+    "@bitbaum/bip-kit": "^0.14.0",
+    "@bitbaum/chatkit": "^0.56.0",
+    "@bitbaum/design-tokens": "^1.9.2",
+    "@bitbaum/langkit": "^0.3.0",
     "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.1",
     "@bitbaum/paykit": "^0.7.0",
     "@bitbaum/searchkit": "^0.2.4",
+    "@bitbaum/sitekit": "^0.13.6",
     "@bitbaum/speechkit": "^1.0.2",
     "@bitbaum/threadkit": "^0.1.3",
     "@bitbaum/whenkit": "^0.3.4",
@@ -74,5 +77,11 @@
     "tailwindcss": "^4",
     "typescript": "^6.0.3"
   },
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@11.25.0",
+  "bitbaum": {
+    "brand": {
+      "file": "lib/config/brand.ts",
+      "baseline": 3588
+    }
+  }
 }

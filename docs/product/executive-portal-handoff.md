@@ -32,16 +32,18 @@ deleted when it lands.
   `node --test` cannot import `.tsx`. German versions are in
   `lib/i18n/dictionaries/metrics-board.ts`.
 - **The metrics engine is packaged** (owner, relayed 2026-12-17: "packaging it
-  sooner is better than packaging it later"). `@bitbaum/adminkit/metrics`,
-  version 0.2.0 of `packages/adminkit` in `bitbaum/kits` (kits#41, merged
-  2026-12-17), holds the engine files of `lib/kits/metrics` and `ask.ts`, with
-  their tests; the React views and Heidi's adapter stay here. One rename:
-  `planEconomics` returns `EconomicsFigure` there (Heidi's `PlanFigure`
-  collided). **Not on npm yet**: the GitLab publish stopped with ENEEDAUTH
-  because npm does not trust that job for `@bitbaum/adminkit`; it needs
-  `scripts/trust-gitlab.sh adminkit` once, with the owner's security key.
-  Until then Heidi keeps its identical copy; once 0.2.0 is published, Heidi
-  imports the package and deletes the copy.
+  sooner is better than packaging it later"). `@bitbaum/adminkit/metrics`
+  (`packages/adminkit` in `bitbaum/kits`, kits#41; on npm from 0.2.1, buildable by Next from 0.2.2) holds
+  the engine and its tests, and Heidi imports it from there. Since 0.4.0 the
+  screens are packaged too (`@bitbaum/adminkit/metrics/react`); Heidi's
+  adapter, words and `--mk-*` colours stay here. One rename: `planEconomics`
+  returns `EconomicsFigure` (Heidi's `PlanFigure` collided with the plan's).
+- **Spending safety is packaged** (`@bitbaum/adminkit/spend`, 0.4.0): the
+  verdicts, what payers fund, the alarm and its Inbox items. Heidi keeps only
+  its list of ways to spend (`HEIDI_SPEND_PATHS` in
+  `lib/domain/admin/spend-safety.ts`) and its page. The package's
+  `SpendSafety` screen (0.5.0) is what a second product uses; Solon is the
+  first.
 - Other kits (`crm`, `sheets`, `forms`, `deadlines`, `foundation`, `bank`) move
   the same way when a second app needs them, or sooner.
 - Evig: don't move anything yet. First compare Evig's admin
@@ -150,8 +152,6 @@ Also done (merged):
 - **Loki.** Should Heidi ask Loki to make calls with the owner's stored keys?
   Unanswered. Don't dispatch it without a yes.
 - **Owner to-dos.** Set `HEIDI_USD_CHF`, set `HEIDI_METER_USD_PER_M`, and
-  record vendor limits. Run `scripts/trust-gitlab.sh adminkit` in `kits`
-  once (security key) so `@bitbaum/adminkit` 0.2.0 publishes; nothing is
-  blocked for users until then.
+  record vendor limits. The adminkit npm trust is done (2026-12-18).
 - **Payment-provider fees.** Read them automatically: not built.
 - **The article.** Where to publish it: not decided.

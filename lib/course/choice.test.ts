@@ -39,9 +39,10 @@ function memory(): KeyValue & { data: Map<string, string> } {
 }
 
 describe("the switch", () => {
-  test("is off unless the environment says so", () => {
-    assert.equal(multiCourse({}), false);
+  test("is on unless the environment says no", () => {
+    assert.equal(multiCourse({}), true);
     assert.equal(multiCourse({ HEIDI_MULTI_COURSE: "0" }), false);
+    assert.equal(multiCourse({ HEIDI_MULTI_COURSE: " Off " }), false);
     assert.equal(multiCourse({ HEIDI_MULTI_COURSE: "1" }), true);
     assert.equal(multiCourse({ HEIDI_MULTI_COURSE: " true " }), true);
   });
@@ -66,7 +67,8 @@ describe("the switch", () => {
     for (const stored of ["xx-yy", "", null, {}, "../gsw-zh"]) assert.equal(resolveCourse(stored, true), ACTIVE_COURSE, String(stored));
     const syncing = (course: string) => new Request("https://x", { headers: { [COURSE_HEADER]: course } });
     assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set(["de-ch"]))), STANDARD);
-    assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set())), null, "a building course nobody previews takes no progress");
+    assert.equal(courseOfRequest(syncing(STANDARD.id), true, selectableCourses(true, COURSES, new Set())), STANDARD, "an offered course takes progress without a preview");
+    assert.equal(courseOfRequest(syncing("it-ch"), true, selectableCourses(true, COURSES, new Set())), null, "a building course nobody previews takes no progress");
     assert.equal(courseCookieOf("a=1; heidi-course=de-ch; b=2"), "de-ch");
     assert.equal(courseCookieOf(null), null);
   });

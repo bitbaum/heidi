@@ -40,7 +40,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
     "use server";
     const who = await admin();
     if (!who) return;
-    const { parseAmount } = await import("@/lib/kits/metrics/costs");
+    const { parseAmount } = await import("@bitbaum/adminkit/metrics");
     const { run } = await import("@/lib/db/run");
     const { addEntry } = await import("@/lib/domain/owner/costs");
     const amount = parseAmount(String(form.get("amount") ?? ""));
@@ -65,7 +65,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
     "use server";
     const who = await admin();
     if (!who) return;
-    const { parseAmount } = await import("@/lib/kits/metrics/costs");
+    const { parseAmount } = await import("@bitbaum/adminkit/metrics");
     const { run } = await import("@/lib/db/run");
     const { addEntry } = await import("@/lib/domain/owner/costs");
     const amount = parseAmount(String(form.get("amount") ?? ""));
@@ -94,7 +94,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
     "use server";
     const who = await admin();
     if (!who) return;
-    const { parseAmount } = await import("@/lib/kits/metrics/costs");
+    const { parseAmount } = await import("@bitbaum/adminkit/metrics");
     const { run } = await import("@/lib/db/run");
     const { addEntry } = await import("@/lib/domain/owner/costs");
     // An empty optional field is "not in the agreement"; anything typed must read as a number.
@@ -144,9 +144,9 @@ export default async function Costs({ params, searchParams }: { params: Promise<
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { costFacts, entries } = await import("@/lib/domain/owner/costs");
-        const { COST_PRESETS, missingCosts } = await import("@/lib/kits/metrics/costs");
-        const { LABELS } = await import("@/lib/kits/metrics/compute");
-        const { formatValue } = await import("@/lib/kits/metrics/format");
+        const { COST_PRESETS, missingCosts } = await import("@bitbaum/adminkit/metrics");
+        const { LABELS } = await import("@bitbaum/adminkit/metrics");
+        const { formatValue } = await import("@bitbaum/adminkit/metrics");
         const { costWords, metricsWords } = await import("@/lib/i18n/dictionaries/metrics");
         const { wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const lang = wordsLocale(locale);

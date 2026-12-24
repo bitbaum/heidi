@@ -1,13 +1,10 @@
 # Roadmap
 
-Start with Zürich German for work and daily life. Improve the lessons, everyday help and practice with other people, then use the same system for more courses.
+Zürich German, Swiss Standard German and Swiss French are open. We build out speaking, listening and grammar in all three, then open the next languages on the same system.
 
 The site renders the bilingual roadmap in `lib/config/roadmap.ts`. This English export is checked against it for fleet ingestion.
 
 ## In progress
-
-### Review Zürich German with speakers
-Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material.
 
 ### Ground answers in Zürich vocabulary
 Extend the vocabulary Heidi can use to check meanings in chat and exercises.
@@ -15,13 +12,16 @@ Extend the vocabulary Heidi can use to check meanings in chat and exercises.
 ### Make Zürich practice useful in everyday life
 Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud.
 
-### Swiss Standard German: written, being checked
-The course is written, with paths for arriving, work, family, health, offices, writing and the fide test. It opens once people who speak Swiss Standard German have checked its lines.
+### Swiss Standard German and Swiss French: open, being built out
+Both courses are open, with learning paths, grammar, listening questions and a check before and after for care. More speaking, more situations and checks for other kinds of work come next.
 
-### French, Italian and Romansh: written, being checked
-The Swiss French, Swiss Italian and Romansh courses are written and stay closed until people who speak them have checked the lines.
+### Italian and Romansh: written, open next
+The Swiss Italian and Romansh courses are written and open next.
 
 ## Next
+
+### English as a course of its own
+English for work and daily life in Switzerland, on the same course system. With it, explanations in the learner’s own language instead of English only.
 
 ### More voices and better speaking feedback
 Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it.
@@ -34,8 +34,11 @@ Review and record a Bernese listening lesson. Use it to check that content, audi
 
 ## Later
 
+### Review Zürich German with speakers
+Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material.
+
 ### More languages through the same course system
-Extend to languages such as Danish, English, Spanish, Ukrainian and Russian as reviewed material and learner testing allow.
+Extend to languages such as Danish, Spanish, Ukrainian and Russian as learner testing allows.
 
 ### Organisations and younger learners
 Organisations already have join links and seats for their team. Next: clear course permissions and usage limits per organisation, and a separate, age-appropriate experience for children.

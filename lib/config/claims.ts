@@ -48,7 +48,7 @@ export const CLAIMS: readonly Claim[] = [
   { page: "home", key: "home.orgPoints.teamBody", claim: "A team chooses situations; a certificate per situation checkable by link", evidence: [flow("lib/domain/progress/certificate.ts"), test("lib/domain/progress/certificate.test.ts")] },
 
   // ABOUT
-  { page: "about", key: "about.lead", claim: "Zurich German is open; four more courses are written and closed until checked by speakers", evidence: [flow("lib/course/registry.ts"), test("lib/course/registry.test.ts"), flow("lib/config/roadmap.ts")] },
+  { page: "about", key: "about.lead", claim: "Zurich German, Swiss Standard German and Swiss French are open; Swiss Italian and Romansh are written and open next", evidence: [flow("lib/course/registry.ts"), test("lib/course/registry.test.ts"), flow("lib/config/roadmap.ts")] },
   { page: "about", key: "about.sections", claim: "Research first, corrections published; what is live today and what is next", evidence: [flow("lib/research/sources.ts"), test("lib/research/sources.test.ts"), flow("lib/config/roadmap.ts")] },
 
   // METHOD
@@ -64,18 +64,20 @@ export const CLAIMS: readonly Claim[] = [
   // WHITE PAPER
   { page: "whitepaper", key: "paper#gate", claim: "Every line is checked before you see it", evidence: [flow("lib/variety/check.ts"), test("lib/variety/check.test.ts")] },
   { page: "whitepaper", key: "paper#variety", claim: "Course records and variety packs", evidence: [flow("lib/course/registry.ts"), test("lib/course/stored.test.ts")] },
+  { page: "whitepaper", key: "paper#measure", claim: "No question can be answered from its options; the check has two forms held out of practice", evidence: [flow("lib/domain/questions/standard.ts"), flow("lib/domain/check/forms.ts"), test("lib/variety/packs/authored/sector-gist.test.ts")] },
   { page: "whitepaper", key: "paper#refuse", claim: "A register of claims we do not make", evidence: [test("lib/research/speech-claims.test.ts")] },
   { page: "whitepaper", key: "paper#privacy", claim: "The device keeps what it can", evidence: [flow("lib/browser/course-store.ts")] },
   { page: "whitepaper", key: "paper#what", claim: "Lessons, real messages and conversation", evidence: [flow("app/api/chat/route.ts"), flow("lib/domain/inventory/current.ts")] },
 
   // ROADMAP: only what it says is in progress needs work that exists.
-  { page: "roadmap", key: "roadmap#native-review", claim: "Reviewing Zurich German with speakers is in progress", evidence: [flow("lib/domain/review/lines.ts")] },
+  { page: "roadmap", key: "roadmap#native-review", claim: "Lines can be read and corrected by speakers", evidence: [flow("lib/domain/review/lines.ts")] },
   { page: "roadmap", key: "roadmap#zurich-lexicon", claim: "Grounding answers in Zurich vocabulary is in progress", evidence: [flow("lib/dialects/grid.ts"), test("lib/dialects/grid.test.ts")] },
   { page: "roadmap", key: "roadmap#zurich-journey", claim: "Guided paths are in progress", evidence: [flow("lib/variety/guided.ts")] },
-  { page: "roadmap", key: "roadmap#swiss-standard", claim: "The Swiss Standard German course is written and closed until checked", evidence: [flow("lib/variety/packs/de-ch.ts"), flow("lib/course/registry.ts"), test("lib/config/languages.test.ts")] },
-  { page: "roadmap", key: "roadmap#french", claim: "Swiss French, Swiss Italian and Romansh are written and closed until checked", evidence: [flow("lib/variety/packs/fr-ch.ts"), flow("lib/variety/packs/it-ch.ts"), flow("lib/variety/packs/rm.ts"), test("lib/config/languages.test.ts")] },
+  { page: "roadmap", key: "roadmap#swiss-standard", claim: "Swiss Standard German and Swiss French are open, with grammar, listening questions and a care check", evidence: [test("lib/domain/orgs/sector-courses.test.ts"), test("lib/course/grammar.test.ts"), flow("lib/variety/packs/de-ch.ts"), flow("lib/course/registry.ts"), test("lib/config/languages.test.ts")] },
+  { page: "roadmap", key: "roadmap#french", claim: "Swiss Italian and Romansh are written and not open yet", evidence: [flow("lib/variety/packs/it-ch.ts"), flow("lib/variety/packs/rm.ts"), test("lib/config/languages.test.ts")] },
 
   // ORGANISATIONS
+  { page: "organisations", key: "organisations.heroTitle", claim: "Every sector can train in every open course; the page counts what each has", evidence: [flow("lib/domain/orgs/sector-courses.ts"), test("lib/domain/orgs/sector-courses.test.ts")] },
   { page: "organisations", key: "organisations.teamsBody", claim: "A team chooses its focus; people decide whether to show standing; certificates by link", evidence: [flow("lib/domain/teams/overview.ts"), test("lib/domain/teams/overview.test.ts"), test("lib/domain/progress/certificate.test.ts")] },
   { page: "organisations", key: "organisations.passesBody", claim: "A pass asks three times as much in the chat; one code per person", evidence: [flow("lib/config/payments.ts"), flow("lib/config/caps.ts"), flow("lib/pay/codes.ts"), test("lib/pay/codes.test.ts")] },
 ];

@@ -1,7 +1,7 @@
 import type { Dictionary } from "./de.ts";
 import { LOCALES, type Locale } from "../locales.ts";
 import { merged } from "../course-words.ts";
-import { FR_CH_TEXT, IT_CH_TEXT, RM_TEXT } from "./course-text-from-zero.ts";
+import { DE_CH_TEXT, FR_CH_TEXT, IT_CH_TEXT, RM_TEXT } from "./course-text-from-zero.ts";
 import { DIALECT_TEXT } from "./course-text-dialect.ts";
 
 /**
@@ -62,6 +62,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "Was Zürichdeutsch für jemanden schwer verständlich macht, der Deutsch schon liest — zuerst das, woran ein Satz ganz scheitert, danach das, was du zwar verstehst, aber nie selbst sagen würdest.",
+        bands: {
+          marks: { lead: "Diese verstehst du beim Hören problemlos. Wer sie nie selbst benutzt, klingt dauerhaft nach Hochdeutsch mit Zürcher Wörtern drin." },
+        },
       },
       reading: {
         lead: "Kurze Texte {varietyIn}, zu jedem Fragen, die prüfen, ob du es verstanden hast. Kein Hochdeutsch, kein anderer Dialekt, eine Schreibweise.",
@@ -111,6 +114,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "Was Züridütsch schwer verständlich macht für öpper, wo scho Dütsch liest — zerscht das, wo en Satz ganz dra scheiteret, dänn das, wo du zwar verstaasch, aber nie sälber sege würdisch.",
+        bands: {
+          marks: { lead: "Die verstaasch du bim Lose problemlos. Wer si nie sälber bruucht, tönt daurhaft nach Hochdüütsch mit Züri-Wörter drin." },
+        },
       },
       reading: {
         lead: "Churzi Täxt {varietyIn}, zu jedem Frage, wo prüefed, öb du s verstande häsch. Kei Hochdütsch, kein andere Dialäkt, ei Schriibwiis.",
@@ -160,6 +166,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "Ce qui rend le zurichois difficile à suivre pour quelqu'un qui lit déjà l'allemand — d'abord ce sur quoi une phrase échoue complètement, ensuite ce que tu comprendras sans jamais le dire toi-même.",
+        bands: {
+          marks: { lead: "À l'écoute, celles-ci ne posent aucun problème. Ne jamais les employer soi-même, c'est ce qui fait qu'on sonne durablement comme du bon allemand avec des mots zurichois dedans." },
+        },
       },
       reading: {
         lead: "De courts textes {varietyIn}, chacun avec des questions qui vérifient que tu as compris. Pas d’allemand standard, pas d’autre dialecte, une seule orthographe.",
@@ -209,6 +218,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "Che cosa rende lo zurighese difficile da seguire per chi già legge il tedesco — prima ciò su cui una frase si blocca del tutto, poi ciò che capirai senza però dirlo mai tu.",
+        bands: {
+          marks: { lead: "All'ascolto queste non danno problemi. Non usarle mai è ciò che fa suonare qualcuno come tedesco standard con dentro parole zurighesi." },
+        },
       },
       reading: {
         lead: "Testi brevi {varietyIn}, ognuno con domande che verificano se hai capito. Niente tedesco standard, nessun altro dialetto, una sola grafia.",
@@ -258,6 +270,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "Quai che renda il turitgais difficil da suandar per insatgi che legia gia tudestg — l'emprim quai vi da quai ch'ina frasa faglia dal tut, lura quai che ti chapeschas ma na dissas mai.",
+        bands: {
+          marks: { lead: "Questas na fan nagins problems cun ascultar. Tgi che n'las dovra mai sez tuna permanentamain sco tudestg standard cun pleds turitgais dentra." },
+        },
       },
       reading: {
         lead: "Texts curts {varietyIn}, mintgin cun dumondas che controllan sche ti has chapì. Nagin tudestg da standard, nagin auter dialect, ina suletta ortografia.",
@@ -307,6 +322,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "What makes Zurich German hard to follow for somebody who already reads German — first the things a sentence fails on outright, then the things you will understand but would never say yourself.",
+        bands: {
+          marks: { lead: "These give you no trouble when listening. Never using them yourself is what keeps somebody sounding like Standard German with Zurich words in it." },
+        },
       },
       reading: {
         lead: "Short texts {varietyIn}, each with questions that check you understood. No Standard German, no other dialect, one spelling.",
@@ -356,6 +374,9 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
       },
       grammar: {
         lead: "Из-за чего цюрихский трудно понять тому, кто уже читает по-немецки, — сначала то, на чём фраза рассыпается совсем, потом то, что ты поймёшь, но никогда не произнесёшь.",
+        bands: {
+          marks: { lead: "На слух эти вещи не мешают. Но тот, кто сам их никогда не употребляет, так и звучит как литературный немецкий с цюрихскими словами внутри." },
+        },
       },
       reading: {
         lead: "Короткие тексты {varietyIn}, к каждому вопросы на понимание. Ни литературного немецкого, ни другого диалекта, одно написание.",
@@ -379,6 +400,7 @@ export const COURSE_TEXT: Readonly<Record<string, Partial<Record<Locale, CourseT
     },
   }),
   // The courses entered from zero (`course-text-from-zero.ts`).
+  "de-ch": DE_CH_TEXT,
   "fr-ch": FR_CH_TEXT,
   "it-ch": IT_CH_TEXT,
   rm: RM_TEXT,

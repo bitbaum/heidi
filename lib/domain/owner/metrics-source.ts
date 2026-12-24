@@ -1,7 +1,7 @@
 import { chfPrice, isSubscriptionPlan, passDays } from "../../config/payments.ts";
 import { MICRO_PER_FRANC } from "../../config/spend.ts";
 import type { Run } from "../../db/run.ts";
-import type { Activity, Cost, Facts, Payment, Signup } from "../../kits/metrics/types.ts";
+import type { Activity, Cost, Facts, Payment, Signup } from "@bitbaum/adminkit/metrics";
 import { HEIDI_ID } from "../chat/types.ts";
 import { costFacts, entries } from "./costs.ts";
 

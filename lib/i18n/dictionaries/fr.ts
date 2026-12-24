@@ -13,6 +13,9 @@ const teaser = {
   daily: "C'était la part gratuite d'aujourd'hui. Elle revient demain, et avec Plus tu en as davantage.",
   plus: "Voir Plus",
   paused: "Les réponses gratuites de Heidi font une pause jusqu'à demain. Exercices, leçons et jeux marchent comme d'habitude.",
+  crowded: "Les réponses gratuites sont toutes prises en ce moment. Réessaie plus tard. Exercices, leçons et jeux marchent comme d'habitude.",
+  crowdedPractice: "Continuer à s'exercer",
+  crowdedKey: "Utiliser ta propre clé IA",
 };
 
 export const fr: Dictionary = {
@@ -20,7 +23,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois est ouvert ; quatre autres cours dans les langues de Suisse sont écrits et ouvriront quand des personnes qui les parlent les auront vérifiés.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse et le français de Suisse romande sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
   },
 
   language: {
@@ -60,6 +63,7 @@ export const fr: Dictionary = {
     settings: "Réglages",
     privacy: "Protection des données",
     impressum: "Mentions légales",
+    help: "Aide",
     investors: "Investisseurs",
     pass: "Payer Heidi",
     models: "Modèles",
@@ -1241,7 +1245,7 @@ export const fr: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Continue à poser tes questions à Heidi : {daily} réponses par jour au lieu de {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Sans compte, le chat répond une fois ; avec un compte, jusqu'à {daily} fois par jour.", few: "Sans compte, le chat répond {n} fois ; avec un compte, jusqu'à {daily} fois par jour.", many: "Sans compte, le chat répond {n} fois ; avec un compte, jusqu'à {daily} fois par jour.", other: "Sans compte, le chat répond {n} fois ; avec un compte, jusqu'à {daily} fois par jour." },
+    guestLimit: { one: "Sans compte, le chat répond une fois et joue un jeu de rôle avec toi jusqu'au bout. Avec un compte, il répond jusqu'à {daily} fois par jour.", few: "Sans compte, le chat répond {n} fois et joue un jeu de rôle avec toi jusqu'au bout. Avec un compte, il répond jusqu'à {daily} fois par jour.", many: "Sans compte, le chat répond {n} fois et joue un jeu de rôle avec toi jusqu'au bout. Avec un compte, il répond jusqu'à {daily} fois par jour.", other: "Sans compte, le chat répond {n} fois et joue un jeu de rôle avec toi jusqu'au bout. Avec un compte, il répond jusqu'à {daily} fois par jour." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Ton compte est prêt",
@@ -1276,7 +1280,7 @@ export const fr: Dictionary = {
       },
     ],
     closing:
-      "Concrètement : d'abord les langues de ce pays. Des cours d'allemand standard suisse, de français de Suisse romande, d'italien de Suisse et de romanche sont écrits sur la même machine ; ils ouvriront quand des personnes qui les parlent auront vérifié les phrases. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
+      "Concrètement : d'abord les langues de ce pays. Les cours d'allemand standard suisse et de français de Suisse romande sont ouverts, écrits sur la même machine ; l'italien de Suisse et le romanche sont écrits et ouvrent ensuite. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
   },
 
   meaning: {
@@ -1628,6 +1632,8 @@ export const fr: Dictionary = {
     freeNoLimit: "Pas de limite quotidienne de questions",
     freeLessons: "Toutes les situations, l'entraînement et la vérification du dialecte",
     freeVoice: "Les phrases du cours lues par une voix de synthèse, sinon par ton navigateur ; une voix du serveur en allemand standard vient avec Plus et Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Les phrases du cours lues par une voix de synthèse, sinon par ton navigateur",
     freeCtaOut: "Crée ton compte gratuit",
     freeCtaIn: "Commencer",
     passName: "Heidi Pass",
@@ -1701,10 +1707,9 @@ export const fr: Dictionary = {
       title: "Gratuit, Plus et Max comparés",
       lead: "Ligne par ligne, ce que chaque offre contient aujourd’hui.",
       feature: "Fonction",
-      note: "Les chiffres valent par personne. « Bientôt » signifie : c’est en construction et pas encore dans l’offre.",
+      note: "Les chiffres valent par personne.",
       yes: "Inclus",
       no: "Non inclus",
-      soon: "Bientôt",
       perDay: "{n} par jour",
       perBlock: "{n} par 30 jours",
       minutes: "{n} minutes par 30 jours",
@@ -1810,7 +1815,6 @@ export const fr: Dictionary = {
       model: "Les meilleurs modèles d’IA",
       recordings: "Des enregistrements de personnes qui parlent le {variety}",
       plusAll: "Tout ce qui est dans Plus",
-      soon: "{line} (bientôt)",
       continue: "Continuer avec Heidi Max",
       joinTitle: "Crée ton compte pour Heidi Max",
       paid: "Payé. Heidi Max est actif jusqu’au {date}, puis se renouvelle automatiquement.",
@@ -1906,6 +1910,7 @@ export const fr: Dictionary = {
   errors: {
     notFoundTitle: "Cette page n'existe pas",
     notFoundBody: "Le lien est peut-être ancien, ou nous avons déplacé quelque chose.",
+    notFoundYours: "Cette page fait partie de ton compte ?",
     backHome: "Retour à l'accueil",
     failedTitle: "Cela n’a pas fonctionné",
     failedBody: "Cette page n’a pas pu être chargée à l’instant. Cela vient de nous. Réessaie, ou retourne à l’accueil.",
@@ -2153,7 +2158,7 @@ export const fr: Dictionary = {
     report: "Voir le rapport",
   },
   streak: {
-    today: "Aujourd’hui",
+    today: "Accueil",
     start: "Commence aujourd'hui — quelques questions suffisent.",
     doneToday: "Déjà pratiqué aujourd'hui.",
     weekReached: "Objectif de la semaine atteint.",
@@ -3284,7 +3289,7 @@ export const fr: Dictionary = {
       },
       marks: {
         title: "Tu comprends — tu ne le dirais jamais",
-        lead: "À l'écoute, celles-ci ne posent aucun problème. Ne jamais les employer soi-même, c'est ce qui fait qu'on sonne durablement comme du bon allemand avec des mots zurichois dedans.",
+        lead: "À l'écoute, celles-ci ne posent aucun problème. Les employer soi-même, c'est ce qui fait qu'on sonne chez soi dans la langue.",
       },
     },
     allTopics: "Tous les sujets",
@@ -3453,7 +3458,7 @@ export const fr: Dictionary = {
   progressCheck: {
     eyebrow: "Test avant et après",
     title: "Test : {sector}",
-    lead: "Dix questions courtes sur des phrases du quotidien. Une fois au début, une fois après quelques semaines d’entraînement : tu vois ainsi ce que tu as appris.",
+    lead: "Dix questions courtes sur des phrases que tu y entends. Une fois au début, une fois après quelques semaines d’entraînement : tu vois ainsi ce que tu as appris.",
     why: "Ces questions ne reviennent jamais dans les exercices. Le test mesure ce que tu comprends, pas ce que tu sais par cœur.",
     start: "Commencer le test",
     startAfter: "Commencer le deuxième test",
@@ -3498,7 +3503,6 @@ export const fr: Dictionary = {
     testStart: "Commencer le test",
     progress: "Question {n} sur {total}",
     passed: "Réussi : {score} sur {total}.",
-    failed: "{score} sur {total}. Il en faut {pass} : refais la situation, puis repasse le test.",
     again: "Refaire le test",
     next: "Leçon suivante : {title}",
     pathDone: "C’était la dernière leçon de ce parcours.",
@@ -3508,7 +3512,9 @@ export const fr: Dictionary = {
     passedMark: "Réussi",
     start: "Commencer la leçon",
     skipWarmup: "Passer",
-    failedRead: "{score} sur {total}. Il en faut {pass} : relis la leçon, puis repasse le test.",
+    notYet: "Pas encore : {score} sur {total}.",
+    notYetLine: "Il en faut {pass}. Refais la situation, puis réessaie. Tu peux repasser le test autant de fois que tu veux.",
+    notYetRead: "Il en faut {pass}. Relis la leçon, puis réessaie. Tu peux repasser le test autant de fois que tu veux.",
     readAgain: "Relire",
     reviewTitle: "Tes réponses, avec l’explication",
   },
@@ -3953,7 +3959,7 @@ export const fr: Dictionary = {
         settingFailed: "Cela n’a pas été enregistré. Réessaie.",
         hide: "Supprimer pour moi",
         close: "Fermer",
-        today: "Aujourd’hui",
+        today: "Accueil",
         yesterday: "Hier",
         previewYou: "Toi : ",
         previewEmpty: "Pas encore de messages",
@@ -4501,7 +4507,7 @@ export const fr: Dictionary = {
 
   organisations: {
     title: "Heidi pour les organisations",
-    lead: "Là où le dialecte n’est pas ton problème mais celui de tes équipes.",
+    lead: "Là où la langue n’est pas ton problème mais celui de tes équipes.",
     stakeLabel: "Ce que coûte un malentendu",
     offerLabel: "Ce que fait Heidi",
     unknownLabel: "Ce que nous devrions te demander",
@@ -4516,7 +4522,7 @@ export const fr: Dictionary = {
     passesBody: "Avec un pass, une personne peut demander trois fois plus à Heidi dans le chat. Écris-nous pour combien de personnes et pour combien de temps. Nous convenons directement avec toi du prix et du mode de paiement, et tu reçois un code par personne. Chaque personne utilise son code dans son propre compte.",
     passesCta: "Demande des pass",
     talk: "Écris-nous",
-    heroTitle: "Tes équipes s’exercent au zurichois qu’elles entendent au travail",
+    heroTitle: "Tes équipes s’exercent à la langue dont elles ont besoin au travail",
     heroLead: "Sur leur propre téléphone, environ cinq minutes à la fois, dans les situations de leur travail : la transmission, une résidente qui a mal, un proche au téléphone. Tu vois qui participe, jamais ce que quelqu’un a raté.",
     pilotTerms: "Un pilote : 4 semaines · une équipe · gratuit · un test avant et après",
     pilotLabel: "Ce qu’est un pilote",
@@ -4529,7 +4535,7 @@ export const fr: Dictionary = {
     pilotCta: "Demander un pilote",
     briefLink: "Une page pour ta direction, à imprimer",
     plansTitle: "Heidi pour une équipe",
-    plansFor: "Pour les EMS, les hôpitaux, les écoles, les écoles de langues, les services de relocation et les employeurs dont les équipes rencontrent le zurichois au travail.",
+    plansFor: "Pour les EMS, les hôpitaux, les écoles, les écoles de langues, les services de relocation et les employeurs dont les équipes ont besoin d’une langue nationale ou du dialecte au travail.",
     plansPilot: "Tout commence par un pilote : quatre semaines avec une équipe, gratuit. Chacun rejoint par un lien, sur son propre téléphone, et passe le même test court au début et à la fin. L’organisation voit la moyenne, jamais les réponses d’une seule personne.",
     plansPasses: "Après le pilote, le prix par place est convenu directement avec l’organisation ; un prix catalogue sera publié quand quelqu’un l’aura payé. Chaque personne active un code dans son propre compte, et qui part libère sa place pour quelqu’un d’autre.",
   },
@@ -4573,18 +4579,6 @@ export const fr: Dictionary = {
       "health": {
         title: "Santé et assurance",
         lead: "L’appel au cabinet, la pharmacie et la lettre de la caisse maladie : les mots dont tu as besoin quand tu ne vas pas bien, et ceux de la facture.",
-      },
-      "housing": {
-        title: "Logement",
-        lead: "La visite avec vingt autres personnes dans la cage d’escalier, puis la lettre quand le chauffage tombe en panne. Loyer, charges et concierge.",
-      },
-      "working-life": {
-        title: "Travail",
-        lead: "L’entretien d’embauche, le premier jour, l’e-mail quand tu es malade. Écrit en allemand standard, parlé en allemand standard ou en dialecte.",
-      },
-      "family-and-school": {
-        title: "Famille et école",
-        lead: "L’entretien avec l’enseignante et l’e-mail de la crèche : ce que l’école attend des parents, et comment répondre par écrit.",
       },
       "first-steps": {
         title: "Premiers pas en romanche",
@@ -5133,6 +5127,8 @@ export const fr: Dictionary = {
     fresh: "Rien pratiqué ici pour l’instant. Après ta première série, tu vois ce qui est acquis.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Avec cette situation", begin: "Commencer" },
     turnLoop: {
       title: "En conversation",
       offer: "Si la phrase marche seule, maintenant en conversation : l’autre personne dit sa phrase, tu réponds, elle te répond.",
@@ -5277,6 +5273,17 @@ export const fr: Dictionary = {
     registers: { formal: "poli, avec «{polite}»", informal: "familier, avec «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Accueil",
+    practise: "S'exercer",
+    me: "Moi",
+    back: "Retour",
+    team: "Équipe",
+    progress: "Progrès",
+    invite: "Inviter",
+    morePractice: "À explorer aussi",
+  },
+
   shell: {
     feedback: "Donner un avis",
     more: "Plus",
@@ -5321,13 +5328,13 @@ export const fr: Dictionary = {
   languages: {
     title: "Les langues de la Suisse et du Liechtenstein",
     tagline: "Heidi. La langue dans laquelle tu vis.",
-    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a une : le zurichois. L’allemand standard, le français, l’italien et le romanche sont écrits et restent fermés jusqu’à ce que des personnes qui les parlent aient vérifié les phrases ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
-    homeLead: "Aujourd’hui, tu apprends ici le zurichois. Des cours dans quatre autres langues du pays sont écrits et en cours de vérification.",
+    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
+    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite.",
     homeCta: "Découvre toutes les langues",
     builtBy: "Construit à Zurich, par quelqu’un qui est aussi venu s’installer ici.",
     status: {
       available: "Disponible maintenant",
-      written: "Écrit — en vérification",
+      written: "Écrit — ouvre ensuite",
       planned: "Prévu",
     },
     items: {

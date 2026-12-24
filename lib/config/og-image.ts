@@ -1,5 +1,5 @@
 /**
- * Palette for app/opengraph-image.tsx. ImageResponse renders outside the DOM
+ * Palette for app/share-card.tsx. ImageResponse renders outside the DOM
  * and cannot read CSS custom properties, so these mirror the Tier 1
  * primitives in app/globals.css by value. Keep in sync with that file;
  * never introduce a colour that isn't already a token there.

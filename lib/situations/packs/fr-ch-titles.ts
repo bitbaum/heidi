@@ -27,24 +27,6 @@ export const FR_CH_DOMAIN_WORDS: Readonly<Record<string, Domain>> = {
     rm: { title: "Il mintgadi en la Romandia", lead: "La pasternaria, la butia, il bus, la stgala, il medi: situaziuns en las qualas bunamain mintgin è mintga emna, en franzos sco ch’ins al discurra en la Romandia." },
     ru: { title: "Повседневная жизнь в Романдии", lead: "Булочная, магазин, автобус, подъезд, врач: ситуации, в которых почти все бывают каждую неделю, на французском, каким он звучит в Романдии." },
   },
-  employers: {
-    en: { title: "At work", lead: "The first day, the coffee break, the office phone and the meeting: French at work in Romandie." },
-    de: { title: "Bei der Arbeit", lead: "Der erste Tag, die Kaffeepause, das Bürotelefon und die Sitzung: Französisch bei der Arbeit in der Romandie." },
-    gsw: { title: "Bi de Arbet", lead: "De erscht Tag, d Kafipause, s Bürotelefon und d Sitzig: Französisch bi de Arbet i de Romandie." },
-    fr: { title: "Au travail", lead: "Le premier jour, la pause café, le téléphone du bureau et la séance : le français au travail en Suisse romande." },
-    it: { title: "Al lavoro", lead: "Il primo giorno, la pausa caffè, il telefono dell’ufficio e la riunione: il francese al lavoro in Romandia." },
-    rm: { title: "A la lavur", lead: "L’emprim di, la pausa da café, il telefon da biro e la sesida: franzos a la lavur en la Romandia." },
-    ru: { title: "На работе", lead: "Первый день, перерыв на кофе, телефон в офисе и совещание: французский на работе в Романдии." },
-  },
-  schools: {
-    en: { title: "School", lead: "Parents meet the school at pick-up and on the phone: what the teacher says, what to bring, and calling in a sick child." },
-    de: { title: "Schule", lead: "Eltern treffen die Schule beim Abholen und am Telefon: was die Lehrerin sagt, was mitkommen muss, und ein krankes Kind abmelden." },
-    gsw: { title: "Schuel", lead: "Eltere träffed d Schuel bim Abhole und am Telefon: was d Lehrerin seit, was mues mitcho, und es chrank Chind abmälde." },
-    fr: { title: "L’école", lead: "Les parents rencontrent l’école à la sortie et au téléphone : ce que dit l’enseignante, ce qu’il faut apporter, et annoncer un enfant malade." },
-    it: { title: "La scuola", lead: "I genitori incontrano la scuola all’uscita e al telefono: che cosa dice la docente, che cosa portare e come annunciare un’assenza per malattia." },
-    rm: { title: "La scola", lead: "Ils geniturs entaupan la scola cura ch’els van per l’uffant ed al telefon: tge che la scolasta di, tge ch’igl ha da manar e co annunziar in uffant malsaun." },
-    ru: { title: "Школа", lead: "Родители встречаются со школой, когда забирают ребёнка, и по телефону: что говорит учительница, что принести и как сообщить, что ребёнок заболел." },
-  },
 };
 
 export const FR_CH_SCENE_WORDS: Readonly<Record<string, Words>> = {
@@ -117,15 +99,5 @@ export const FR_CH_SCENE_WORDS: Readonly<Record<string, Words>> = {
     it: { title: "All’uscita da scuola", scene: "Che cosa ti dice la docente alla porta della scuola: com’è andata la giornata, che cosa portare domani, il foglio da firmare e quando c’è la riunione dei genitori." },
     rm: { title: "Cura che ti vas per l’uffant", scene: "Tge che la scolasta ta di a la porta da la scola: co ch’il di è stà, tge ch’igl ha da manar damaun, il fegl da suttascriver e cura che la sairada da geniturs ha lieu." },
     ru: { title: "Когда забираешь ребёнка", scene: "Что учительница говорит тебе у дверей школы: как прошёл день, что принести завтра, бумага на подпись и когда родительское собрание." },
-  },
-  // Lines 0–15: the agenda, the Geneva client, chasing them up on Friday, a polite objection, the minutes.
-  "team-meeting": {
-    en: { title: "The team meeting", scene: "Who takes what, by when, a polite objection and the minutes, in French at the pace of people who know each other." },
-    de: { title: "Die Teamsitzung", scene: "Wer was übernimmt, bis wann, ein höflicher Einwand und das Protokoll, auf Französisch im Tempo von Leuten, die sich kennen." },
-    gsw: { title: "D Teamsitzig", scene: "Wer was übernimmt, bis wänn, en höflichen Iiwand und s Protokoll, uf Französisch im Tempo vo Lüüt, wo sich kenned." },
-    fr: { title: "La séance d’équipe", scene: "Qui prend quoi, pour quand, une objection polie et le procès-verbal, au rythme de gens qui se connaissent." },
-    it: { title: "La riunione di squadra", scene: "Chi prende che cosa, entro quando, un’obiezione cortese e il verbale, in francese al ritmo di persone che si conoscono." },
-    rm: { title: "La sesida dal team", scene: "Tgi che surpiglia tge, enfin cura, ina objecziun curtaschaivla ed il protocol, en franzos en il tempo da persunas che sa enconuschan." },
-    ru: { title: "Совещание команды", scene: "Кто что берёт, к какому сроку, вежливое возражение и протокол, на французском в темпе людей, которые знают друг друга." },
   },
 };

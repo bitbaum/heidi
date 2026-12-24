@@ -245,7 +245,7 @@ describe("C08 live listings", () => {
 describe("L07 correction style in a scene", () => {
   test("a scene never corrects inline, the checkpoint is always «after»", async () => {
     const { sceneCorrection } = await import("./roleplay.ts");
-    const play = { scenario: "x", hintFree: false, phase: "turn", turns: 1, hints: 0 } as const;
+    const play = { scenario: "x", hintFree: false, phase: "turn", turns: 1, hints: 0, lines: ["x"] } as const;
     assert.equal(sceneCorrection(null, "inline"), "inline");
     assert.equal(sceneCorrection(play, "inline"), "after");
     assert.equal(sceneCorrection(play, "off"), "off");

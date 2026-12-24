@@ -36,6 +36,9 @@ const teaser = {
   daily: "Das isch de Gratis-Teil für hüt gsi. Morn isch er wider da, und mit Plus häsch meh.",
   plus: "Plus aaluege",
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
+  crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
+  crowdedPractice: "Wiiter üebe",
+  crowdedKey: "Eigene KI-Schlüssel bruuche",
 };
 
 export const gsw: Dictionary = {
@@ -43,7 +46,7 @@ export const gsw: Dictionary = {
   meta: {
     title: "Heidi — Schwiizerdütsch verstaa",
     description:
-      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. Züridütsch isch offe; vier wiiteri Kürs i de Sprache vo de Schwiiz sind gschribe und gönd uf, sobald Lüüt, wo si redet, si prüeft händ.",
+      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. Züridütsch, Schwiizer Hochdütsch und Wältsch sind offe; Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
   },
 
   language: {
@@ -83,6 +86,7 @@ export const gsw: Dictionary = {
     settings: "Iistellige",
     privacy: "Datenschutz",
     impressum: "Impressum",
+    help: "Hilf",
     investors: "Investore",
     pass: "Heidi zahle",
     models: "Modell",
@@ -758,7 +762,7 @@ export const gsw: Dictionary = {
     /** First on the sign-up page's list: the chat's answers with an account and without (`lib/config/caps.ts`, `chat/guest.ts`). */
     gainsAnswers: "Frög d Heidi wiiter: {daily} Antworte am Tag statt {guest}.",
     /** After «no account needed»: what the chat gives without one. {n} is the guest's answers, {daily} an account's a day. */
-    guestLimit: { one: "Ohni Konto antwortet de Chat eimal, mit Konto bis zu {daily} Mal am Tag.", few: "Ohni Konto antwortet de Chat {n} Mal, mit Konto bis zu {daily} Mal am Tag.", many: "Ohni Konto antwortet de Chat {n} Mal, mit Konto bis zu {daily} Mal am Tag.", other: "Ohni Konto antwortet de Chat {n} Mal, mit Konto bis zu {daily} Mal am Tag." },
+    guestLimit: { one: "Ohni Konto antwortet de Chat eimal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag.", few: "Ohni Konto antwortet de Chat {n} Mal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag.", many: "Ohni Konto antwortet de Chat {n} Mal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag.", other: "Ohni Konto antwortet de Chat {n} Mal und spielt es Rollespiil mit dir fertig. Mit Konto antwortet er bis zu {daily} Mal am Tag." },
     /** Once, on the dashboard, after a free sign-up (`dashboard/welcome-card.tsx`). */
     welcome: {
       title: "Dis Konto isch parat",
@@ -1300,7 +1304,7 @@ export const gsw: Dictionary = {
       },
     ],
     closing:
-      "Konkret heisst das: zerscht d Sprache vo däm Land. Kürs in Schwiizer Hochdütsch, Wältsch, Tessiner Italiänisch und Rätoromanisch sind uf de gliiche Maschine gschribe; si gönd uf, sobald Lüüt, wo si redet, d Sätz prüeft händ. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
+      "Konkret heisst das: zerscht d Sprache vo däm Land. D Kürs in Schwiizer Hochdütsch und Wältsch sind offe, gschribe uf de gliiche Maschine; Tessiner Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
   },
 
   meaning: {
@@ -1648,6 +1652,8 @@ export const gsw: Dictionary = {
     freeNoLimit: "Kei Tagesgränze für Frage",
     freeLessons: "Alli Situatione, Üebe und d Dialäktprüefig",
     freeVoice: "Sätz vom Kurs list dir e synthetischi Stimm vor, susch din Browser; e Server-Stimm uf Hochdütsch git s mit Plus und Max",
+    /** The same line while no plan has a server voice: it names none. */
+    freeVoiceOnly: "Sätz vom Kurs list dir e synthetischi Stimm vor, susch din Browser",
     freeCtaOut: "Mach dis Gratis-Konto",
     freeCtaIn: "Los gaht's",
     passName: "Heidi Pass",
@@ -1721,10 +1727,9 @@ export const gsw: Dictionary = {
       title: "Gratis, Plus und Max im Verglich",
       lead: "Ziile für Ziile, was jede Plan hüt hät.",
       feature: "Funktion",
-      note: "D Zahle gälted pro Person. «Bald» heisst: Es wird bout und ghört na nöd zum Plan.",
+      note: "D Zahle gälted pro Person.",
       yes: "Debii",
       no: "Nöd debii",
-      soon: "Bald",
       perDay: "{n} pro Tag",
       perBlock: "{n} pro 30 Täg",
       minutes: "{n} Minute pro 30 Täg",
@@ -1830,7 +1835,6 @@ export const gsw: Dictionary = {
       model: "Di beschte KI-Modäll",
       recordings: "Ufnahme vo Lüüt, wo {variety} reded",
       plusAll: "Alles us Plus",
-      soon: "{line} (bald)",
       continue: "Wiiter mit Heidi Max",
       joinTitle: "Mach dis Konto für Heidi Max",
       paid: "Zalt. Heidi Max isch aktiv bis {date} und verlängered sich dänn automatisch.",
@@ -1926,6 +1930,7 @@ export const gsw: Dictionary = {
   errors: {
     notFoundTitle: "Die Siite git es nöd",
     notFoundBody: "Villicht isch de Link alt, villicht händ mir öppis verschobe.",
+    notFoundYours: "Ghört d Siite zu dim Konto?",
     backHome: "Zrugg zum Afang",
     failedTitle: "Das hät nöd klappet",
     failedBody: "Die Siite hät grad nöd chöne glade werde. Das liit a eus. Probier s nomal, oder gang zrugg zum Start.",
@@ -3304,7 +3309,7 @@ export const gsw: Dictionary = {
       },
       marks: {
         title: "Verstah scho — sälber säge nie",
-        lead: "Die verstaasch du bim Lose problemlos. Wer si nie sälber bruucht, tönt daurhaft nach Hochdüütsch mit Züri-Wörter drin.",
+        lead: "Die verstaasch du bim Lose problemlos. Wer si sälber bruucht, tönt i de Spraach dihei.",
       },
     },
     allTopics: "Alli Theme",
@@ -3473,7 +3478,7 @@ export const gsw: Dictionary = {
   progressCheck: {
     eyebrow: "Check vorher und nachher",
     title: "Check: {sector}",
-    lead: "Zäh churzi Frage zu Sätz us em Alltag. Eimal am Aafang, eimal nach es paar Wuche Üebe: so gsehsch, was du dezueglernt häsch.",
+    lead: "Zäh churzi Frage zu Sätz, wo du det ghörsch. Eimal am Aafang, eimal nach es paar Wuche Üebe: so gsehsch, was du dezueglernt häsch.",
     why: "Die Frage chömed i de Üebige nie vor. De Check misst, was du verstahsch, nöd was du uswändig weisch.",
     start: "Check starte",
     startAfter: "Zweite Check starte",
@@ -3518,7 +3523,6 @@ export const gsw: Dictionary = {
     testStart: "Test starte",
     progress: "Frag {n} vo {total}",
     passed: "Bestande: {score} vo {total}.",
-    failed: "{score} vo {total}. Zum Bestah bruuchsch {pass}: Üeb d Situation nomal und mach dänn de Test vo vorne.",
     again: "Test nomal",
     next: "Nächschti Lektion: {title}",
     pathDone: "Das isch di letscht Lektion vo dem Lärnwäg gsi.",
@@ -3528,7 +3532,9 @@ export const gsw: Dictionary = {
     passedMark: "Bestande",
     start: "Lektion afange",
     skipWarmup: "Überspringe",
-    failedRead: "{score} vo {total}. Zum Bestah bruuchsch {pass}: Lies d Lektion nomal und mach dänn de Test vo vorne.",
+    notYet: "Na nöd: {score} vo {total}.",
+    notYetLine: "Zum Bestah bruuchsch {pass}. Üeb d Situation nomal und probier s dänn wider. De Test chasch so oft mache, wie d wotsch.",
+    notYetRead: "Zum Bestah bruuchsch {pass}. Lies d Lektion nomal und probier s dänn wider. De Test chasch so oft mache, wie d wotsch.",
     readAgain: "Nomal läse",
     reviewTitle: "Dini Antworte, mit Erklärig",
   },
@@ -4521,7 +4527,7 @@ export const gsw: Dictionary = {
 
   organisations: {
     title: "Heidi für Organisatione",
-    lead: "Wo Mundart nöd dis Problem isch, sondern das vo dine Lüt.",
+    lead: "Wo d Sprach nöd dis Problem isch, sondern das vo dine Lüt.",
     stakeLabel: "Was es Missverständnis choschtet",
     offerLabel: "Was d Heidi macht",
     unknownLabel: "Was mir dich fraage müessted",
@@ -4536,7 +4542,7 @@ export const gsw: Dictionary = {
     passesBody: "Mit emene Pass cha öpper Heidi im Chat drüümal so vill fröge. Schriib is, für wie vill Lüüt und wie lang. De Priis und wie zahlt wird, mached mir diräkt mit dir ab, und du überchunsch ein Code pro Person. Jedi Person löst ihre Code im eigene Konto ii.",
     passesCta: "Päss aafröge",
     talk: "Schriib is",
-    heroTitle: "Dini Lüüt üebed s Züridütsch, wo sie bi de Arbet ghöred",
+    heroTitle: "Dini Lüüt üebed d Sprach, wo sie bi de Arbet bruuched",
     heroLead: "Uf em eigene Handy, jedesmal öppe füf Minute, i de Situatione vo ihrer Arbet: de Rapport, e Bewohnerin mit Schmärze, en Aagehörige am Telefon. Du gsehsch, wer mitmacht, nie, was öpper falsch gmacht hät.",
     pilotTerms: "En Pilot: 4 Wuche · ei Team · gratis · e Prüefig vorher und nachher",
     pilotLabel: "Was en Pilot isch",
@@ -4549,7 +4555,7 @@ export const gsw: Dictionary = {
     pilotCta: "Pilot aafrööge",
     briefLink: "Ei Siite für dini Leitig, zum Uusdrucke",
     plansTitle: "Heidi für es Team",
-    plansFor: "Für Pflegeheim, Spitäler, Schuele, Sprachschuele, Relocation-Dienscht und Arbetgeber, wo ihri Lüüt bi de Arbet Züridütsch begägned.",
+    plansFor: "Für Pflegeheim, Spitäler, Schuele, Sprachschuele, Relocation-Dienscht und Arbetgeber, wo ihri Lüüt bi de Arbet e Landessprach oder d Mundart bruuched.",
     plansPilot: "Am Aafang staht en Pilot: vier Wuche mit eme Team, gratis. D Lüüt chömed über en Link derzue, uf em eigene Handy, und mached am Aafang und am Schluss di gliich churz Prüefig. D Organisation gseht de Durchschnitt, nie d Antworte vo ere einzelne Person.",
     plansPasses: "Nach em Pilot wird de Priis pro Platz diräkt mit de Organisation abgmacht; en Listepriis gits ersch, wänn ihn öpper zahlt hät. Jedi Person löst en Code im eigene Konto ii, und wer gaht, git de Platz für öpper Neus frei.",
   },
@@ -4593,18 +4599,6 @@ export const gsw: Dictionary = {
       "health": {
         title: "Gsundheit und Versicherig",
         lead: "De Aaruef i de Praxis, d Apiteegg und de Brief vo de Krankekasse: d Wörter, wo du bruuchsch, wänn s dir nöd guet gaht, und die uf de Rächnig.",
-      },
-      "housing": {
-        title: "Wohne",
-        lead: "D Bsichtigig mit zwänzg andere im Stägehuus, dänn de Brief, wänn d Heizig nüme gaht. Miete, Nebechöschte und de Abwart.",
-      },
-      "working-life": {
-        title: "Arbet",
-        lead: "S Vorstelligsgspröch, de erscht Tag, s Mail, wänn du chrank bisch. Gschribe uf Hochdütsch, gredt uf Hochdütsch oder im Dialäkt.",
-      },
-      "family-and-school": {
-        title: "Familie und Schuel",
-        lead: "S Elteregspröch und s Mail vo de Chita: was d Schuel vo de Elteren erwartet und wie du schriftlich antwortisch.",
       },
       "first-steps": {
         title: "Erschti Schritt uf Rätoromanisch",
@@ -5153,6 +5147,8 @@ export const gsw: Dictionary = {
     fresh: "Da na nüt güebt. Nach de erschte Rundi gsehsch, was sitzt.",
   },
   situationRun: {
+    /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
+    flow: { title: "Mit dere Situation", begin: "Aafange" },
     turnLoop: {
       title: "Im Gspröch",
       offer: "Klappt de Satz elei, dänn jetzt im Gspröch: D anderi Siite seit ire Satz, du antwortisch, si antwortet dir.",
@@ -5297,6 +5293,17 @@ export const gsw: Dictionary = {
     registers: { formal: "mit «{polite}»", informal: "mit «{familiar}»" },
   },
   /** The shell: the menu, the personal page's summary, small shared labels. */
+  phone: {
+    today: "Hüt",
+    practise: "Üebe",
+    me: "Ich",
+    back: "Zrugg",
+    team: "Team",
+    progress: "Fortschritt",
+    invite: "Iilade",
+    morePractice: "No meh zum Üebe",
+  },
+
   shell: {
     feedback: "Rückmäldig gä",
     more: "Meh",
@@ -5341,13 +5348,13 @@ export const gsw: Dictionary = {
   languages: {
     title: "D Sprache vo de Schwiiz und vo Liechtenstein",
     tagline: "Heidi. D Sprach, i dere du läbsch.",
-    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s eini devo: Züridütsch. Hochdütsch, Französisch, Italiänisch und Rätoromanisch sind gschribe und bliibed zue, bis Lüüt, wo si redet, d Sätz prüeft händ; di andere Mundarte sind planet. Datum staht da keis.",
-    homeLead: "Hüt lernsch du da Züridütsch. Kürs i vier wiitere Sprache vom Land sind gschribe und werdet prüeft.",
+    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s drü devo: Züridütsch, Schwiizer Hochdütsch und Wältsch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf; di andere Mundarte sind planet. Datum staht da keis.",
+    homeLead: "Hüt lernsch du da Züridütsch, Schwiizer Hochdütsch und Wältsch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
     homeCta: "Lueg alli Sprache aa",
     builtBy: "Bout z Züri, vo öpperem, wo sälber da ane zoge isch.",
     status: {
       available: "Jetzt verfüegbar",
-      written: "Gschribe — wird prüeft",
+      written: "Gschribe — als Nächschts",
       planned: "Planet",
     },
     items: {

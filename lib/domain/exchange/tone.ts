@@ -1,5 +1,5 @@
 import type { Run } from "../../db/run.ts";
-import { SAFE_TEMPLATES } from "../../config/tone-templates.ts";
+import { SAFE_TEMPLATES, VARIETY_SAFE_TEMPLATES } from "../../config/tone-templates.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { extractJson } from "../chat/parse.ts";
 import type { ModelChain } from "../model/chain.ts";
@@ -200,15 +200,20 @@ export function selfCheckPrompt(pack: VarietyPack, original: string, options: re
 export const SELF_CHECK = "SECOND READING.";
 
 /**
- * The templates for a message, by the language the second pass named. None
- * when it named none, when there is no template in that language, when the
- * template is not in the message's script, or when the message is in the
- * variety: the line is held then.
+ * The templates for a message, by the language the second pass named. A
+ * message in the variety gets the variety's own pair, whatever that pass
+ * called its language (a small model calls dialect "de"): `readMessage` reads
+ * it from the pack, and only a message it reads as the variety is given one.
+ * None when the second pass named no language at all, when there is no pair
+ * for that language or pack, or when the template is not in the message's
+ * script: the line is held then.
  */
-export { SAFE_TEMPLATES };
+export { SAFE_TEMPLATES, VARIETY_SAFE_TEMPLATES };
 
 export function safeTemplates(original: string, lang: string | null, pack: VarietyPack): readonly string[] {
-  if (!lang || lang === packCode(pack) || readMessage(original, pack).kind === "own") return [];
+  if (!lang) return [];
+  if (readMessage(original, pack).kind === "own") return VARIETY_SAFE_TEMPLATES[pack.tag] ?? [];
+  if (lang === packCode(pack)) return [];
   const found = SAFE_TEMPLATES[lang.slice(0, 2)];
   return found && latinShare(found[0]) >= 0.5 === latinShare(original) >= 0.5 ? found : [];
 }

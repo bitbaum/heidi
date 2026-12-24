@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CATALOG, DOMAINS, STREAMS } from "../../kits/metrics/catalog.ts";
-import { LENSES } from "../../kits/metrics/lenses.ts";
+import { CATALOG, DOMAINS, STREAMS } from "@bitbaum/adminkit/metrics";
+import { LENSES } from "@bitbaum/adminkit/metrics";
 import { boardWords } from "./metrics-board.ts";
 
 test("Heidi's German names every figure, lens, domain and stream", () => {

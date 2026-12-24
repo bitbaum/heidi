@@ -9,17 +9,29 @@ import type { SourceId } from "../research/sources.ts";
  *
  * THREE STATES. `available` means a learner can start today. `written`
  * means its course exists in this repository (`course`, a `building` course
- * of `lib/course/registry.ts`) and stays closed until people who speak the
- * language have checked its lines: a fact about work that is done, not a
- * promise. `planned` means it is intended and nothing more: no date, no
- * "soon", no progress bar. A date we do not have is a promise we would
- * break. `languages.test.ts` holds a `written` language to its course.
+ * of `lib/course/registry.ts`) and is the next to open: a fact about work
+ * that is done, not a promise of a day. `planned` means it is intended and
+ * nothing more: no date, no "soon", no progress bar. A date we do not have
+ * is a promise we would break. `languages.test.ts` holds a `written`
+ * language to its course.
  *
  * Names are endonyms — what the speakers call it — so they need no
  * translation and read the same on all seven interfaces. The sentence about
  * each language is translated and lives in the dictionaries, keyed by `id`.
  */
 export type LanguageStatus = "available" | "written" | "planned";
+
+/**
+ * THE LONGEST A STATUS LABEL MAY BE, in any interface language.
+ *
+ * The label is one line that never wraps (`LanguageStatusMark`), in capitals
+ * in the mono face: about 8.5 px a letter, in a row 244 px wide on a 320 px
+ * phone. «Geschrieben — geht als Nächstes auf» (35 letters, 297 px) ran out
+ * of its row in German and Russian, and only the layout audit saw it, after
+ * the push (2026-12-24). 28 letters fit; the check mark of the available one
+ * is counted in.
+ */
+export const STATUS_LABEL_MAX = 28;
 
 export type SwissLanguage = {
   id: string;
@@ -29,15 +41,15 @@ export type SwissLanguage = {
   status: LanguageStatus;
   /** Where a learner starts, below the locale — only when `available`. */
   start?: string;
-  /** The course that teaches it — only when `written`: a `building` course of the registry. */
+  /** The course that teaches it: a `building` course of the registry when `written`, an offered one when `available` (the row then starts THAT course). */
   course?: string;
 };
 
 export const SWISS_LANGUAGES = [
   { id: "gsw-zh", tag: "gsw", endonym: "Züridütsch", status: "available", start: "situations" },
   { id: "gsw", tag: "gsw", endonym: "Schwiizerdütsch", status: "planned" },
-  { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "written", course: "de-ch" },
-  { id: "fr", tag: "fr-CH", endonym: "Français", status: "written", course: "fr-ch" },
+  { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "available", start: "situations", course: "de-ch" },
+  { id: "fr", tag: "fr-CH", endonym: "Français", status: "available", start: "situations", course: "fr-ch" },
   { id: "it", tag: "it-CH", endonym: "Italiano", status: "written", course: "it-ch" },
   { id: "rm", tag: "rm", endonym: "Rumantsch", status: "written", course: "rm" },
 ] as const satisfies readonly SwissLanguage[];
@@ -55,7 +67,7 @@ export function isPlannedLanguage(value: unknown): value is PlannedLanguageId {
  * The national languages Heidi does not teach yet that have a region of their
  * own on the language map, each with a page at `/languages/<id>`.
  */
-export const MAPPED_LANGUAGES = ["fr", "it", "rm"] as const satisfies readonly PlannedLanguageId[];
+export const MAPPED_LANGUAGES = ["fr", "it", "rm"] as const satisfies readonly (typeof SWISS_LANGUAGES)[number]["id"][];
 export type MappedLanguageId = (typeof MAPPED_LANGUAGES)[number];
 
 export function isMappedLanguageId(value: unknown): value is MappedLanguageId {

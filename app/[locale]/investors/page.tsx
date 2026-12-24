@@ -5,7 +5,6 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CONTACT_EMAIL } from "@/lib/config/site";
-import { METRICS, METRICS_READ_ON, SECTIONS } from "@/lib/config/investors";
 import {
   INVESTOR_COOKIE,
   investorPasswordConfigured,
@@ -14,6 +13,8 @@ import {
 } from "@/lib/config/investor-gate";
 import { Shell } from "../_components/shell/page-shell";
 import { pageMetadata } from "@/lib/config/seo";
+import { Presentation } from "./presentation";
+import { ROOM } from "./reader";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -25,7 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const dynamic = "force-dynamic";
 
 /**
- * The data room.
+ * The presentation behind a password, for whoever was told it in person.
+ * Somebody who gets a message gets a link of their own instead
+ * (`/investors/<token>`, made on `/manage/investors`).
  *
  * IN ENGLISH, ON A SEVEN-LANGUAGE SITE, ON PURPOSE. The rest of the site is
  * translated because its readers are learners in Switzerland. This is one
@@ -46,11 +49,9 @@ export default async function InvestorsPage({ params }: { params: Promise<{ loca
   const jar = await cookies();
   const open = jar.get(INVESTOR_COOKIE)?.value === "1";
 
-  // Someone already through the door goes straight to the room.
+  // The presentation is shown here, where its figures are current. A room on
+  // OrangeCat, when there is one, holds further documents and is linked below.
   const room = investorRoomUrl();
-  if (open && room) {
-    redirect(room);
-  }
 
   if (!open) {
     return (
@@ -97,100 +98,17 @@ export default async function InvestorsPage({ params }: { params: Promise<{ loca
     );
   }
 
+  const { investorTexts } = await import("@/lib/domain/owner/investor-texts");
   return (
-    /*
-      `lang="en"` ON THE WHOLE ROOM, because the whole room is English.
-      This page's own header explains that it is one document for one kind of
-      conversation and is deliberately not translated — and then said so in
-      markup nowhere, so at `/rm/investors` whole paragraphs of English sat
-      inside `<html lang="rm-CH">` and a screen reader pronounced them with
-      Romansh phonemes. Every comparable page (`roadmap`, `changelog`,
-      `contribute`, `organisations`) already marks its de/en content.
-
-      It is also the one page `audit:language` cannot see — `indexed: false`
-      keeps it out of `INDEXED_ROUTES` — so nothing but a person was ever
-      going to catch this.
-    */
     <Shell>
-      <div lang="en">
-      <header className="-mx-5 bg-hide px-5 py-10 sm:-mx-8 sm:px-8 sm:py-12">
-        <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">Heidi</p>
-        <h1 className="mt-3 max-w-[22ch] font-heading text-title font-semibold leading-[1.1] tracking-display text-fg-primary">
-          Understanding the language spoken around you
-        </h1>
-        <p className="mt-4 max-w-measure text-lead leading-relaxed text-fg-secondary">
-          Situation by situation, for individuals and for organisations. Open source and verifiable: every claim on
-          this page has a URL or a command beside it.
-        </p>
-      </header>
-
-      {/* THE NUMBERS FIRST — each one counted from the repository, with how to
-          check it beside it. */}
-      <section className="border-t border-border-subtle py-10">
-        <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {METRICS.map((metric) => (
-            <li key={metric.label}>
-              <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{metric.label}</p>
-              <p className="mt-0.5 font-heading text-lg font-semibold tracking-display text-fg-primary">
-                {metric.value}
-              </p>
-              <p className="text-xs text-fg-muted">{metric.verify}</p>
-            </li>
-          ))}
-        </ul>
-        {/* WHEN THEY WERE COUNTED. Without this line a reader has no way to
-            tell a current number from one read five days ago — and on a page
-            whose argument is that every claim has a URL, an undated figure is
-            not merely old, it is unverifiable. */}
-        <p className="mt-6 font-mono text-caption uppercase tracking-caps text-fg-muted">
-          Counted {METRICS_READ_ON}
-        </p>
-      </section>
-
-      {SECTIONS.map((section) => (
-        <section key={section.id} id={section.id} className="scroll-mt-anchor border-t border-border-subtle py-10 sm:py-12">
-          <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">
-            {section.title}
-          </h2>
-          <div className="mt-4 flex flex-col gap-4">
-            {section.body.map((paragraph) => (
-              <p key={paragraph.slice(0, 40)} className="max-w-measure text-base leading-relaxed text-fg-secondary">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-          {section.links && (
-            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-              {section.links.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                    className="text-sm text-link underline underline-offset-4 hover:text-accent"
-                  >
-                    {link.label} →
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
-
-      <section className="border-t border-border-subtle py-10">
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 text-base font-medium text-fg-primary transition-colors hover:border-accent hover:text-accent"
-        >
-          {CONTACT_EMAIL}
-        </a>
-        <p className="mt-4 text-sm text-fg-muted">
-          <a href={href(locale, "")} className="underline underline-offset-4 hover:text-accent">
-            Back to Heidi
+      <Presentation interest="invest" numbers={`/en/investors/${ROOM}/numbers`} {...await investorTexts()} />
+      {room && (
+        <p lang="en" className="m-0 border-t border-border-subtle py-8 text-base print:hidden">
+          <a href={room} className="text-link underline underline-offset-4 hover:text-accent">
+            Further documents →
           </a>
         </p>
-      </section>
-      </div>
+      )}
     </Shell>
   );
 }
@@ -223,6 +141,5 @@ async function unlock(formData: FormData) {
     maxAge: 60 * 60 * 24 * 7,
   });
 
-  // Through the door and into the room, when Heidi has one on OrangeCat.
-  redirect(investorRoomUrl() ?? href(target, "investors"));
+  redirect(href(target, "investors"));
 }

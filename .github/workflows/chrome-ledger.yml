@@ -1,0 +1,82 @@
+# The header and footer, photographed and measured on the built site
+# (scripts/audit/chrome-ledger.mjs): four pages, six widths, light and dark,
+# the phone menu, a section panel and the language list open, the footer and
+# the skip link, each with its measured facts in result.json, uploaded as an
+# artifact. The evidence for a parity ledger when the chrome changes, so it
+# runs only on demand: by hand (workflow_dispatch), or on a pull request that
+# carries the `ledger` label. Never on every push: it is a build and ~60
+# screenshots. Accounts ON with a throwaway secret, as in ci.yml's site job,
+# so the bar is photographed with its sign-in control.
+name: Chrome ledger
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+concurrency:
+  group: chrome-ledger-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ledger')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: heidi
+          POSTGRES_PASSWORD: heidi
+          POSTGRES_DB: heidi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://heidi:heidi@localhost:5432/heidi_test
+    steps:
+      # The branch's own head, not the merge with main: the ledger is evidence
+      # for one exact commit.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        run: |
+          for f in drizzle/[0-9]*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Install Chromium
+        uses: bitbaum/fleet/.github/actions/install-chromium@main
+
+      - name: Screenshots
+        run: |
+          BETTER_AUTH_SECRET="$(openssl rand -base64 48)" pnpm run start > server.log 2>&1 &
+          npx --yes wait-on -t 60000 http://127.0.0.1:3000/de
+          node scripts/audit/chrome-ledger.mjs http://127.0.0.1:3000 chrome-ledger
+          git rev-parse HEAD > chrome-ledger/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: chrome-ledger
+          path: chrome-ledger
+          retention-days: 14
