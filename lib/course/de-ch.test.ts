@@ -94,7 +94,7 @@ describe("its scenes, written for a learner from zero", () => {
       return lines.filter((p) => p.level === level).length / lines.length;
     };
     assert.ok(share("settling-in", "A1") > 0.6, "settling in is A1");
-    assert.ok(share("working-life", "B1") > 0.4, "work reaches B1");
+    assert.ok(share("employers", "B1") > 0.4, "work reaches B1");
     assert.equal(SCENES.find((s) => s.id === "registration-office")!.phrases.every((p) => p.level === "A1"), true);
   });
 

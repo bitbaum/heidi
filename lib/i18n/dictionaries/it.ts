@@ -4580,10 +4580,6 @@ export const it: Dictionary = {
         title: "Salute e assicurazione",
         lead: "La telefonata allo studio medico, la farmacia e la lettera della cassa malati: le parole che ti servono quando non stai bene, e quelle sulla fattura.",
       },
-      "working-life": {
-        title: "Lavoro",
-        lead: "Il colloquio, il primo giorno, l’e-mail quando sei malato. Scritto in tedesco standard, parlato in tedesco standard o in dialetto.",
-      },
       "first-steps": {
         title: "Primi passi in romancio",
         lead: "Salutare, il negozio, la strada e il bus, l’accettazione dal medico, il comune: i primi momenti di una nuova vita nei Grigioni di lingua romancia, in rumantsch grischun, la lingua scritta comune.",

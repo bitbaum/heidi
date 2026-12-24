@@ -4807,10 +4807,6 @@ export const de = {
         title: "Gesundheit und Versicherung",
         lead: "Der Anruf in der Praxis, die Apotheke und der Brief der Krankenkasse: die Wörter, die du brauchst, wenn es dir nicht gut geht, und die auf der Rechnung.",
       },
-      "working-life": {
-        title: "Arbeit",
-        lead: "Das Vorstellungsgespräch, der erste Tag, das E-Mail, wenn du krank bist. Geschrieben auf Hochdeutsch, gesprochen auf Hochdeutsch oder im Dialekt.",
-      },
       "first-steps": {
         title: "Erste Schritte auf Rätoromanisch",
         lead: "Grüssen, der Laden, der Weg und der Bus, der Empfang beim Arzt, die Gemeinde: die ersten Momente eines neuen Lebens im romanischsprachigen Graubünden, auf Rumantsch Grischun, der gemeinsamen Schriftsprache.",

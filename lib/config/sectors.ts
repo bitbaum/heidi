@@ -318,7 +318,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
-    courseScenes: { "de-ch": ["first-workday", "email-to-manager", "job-interview"], "fr-ch": ["at-work", "team-meeting", "coffee-break", "office-phone"] },
+    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"] },
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",

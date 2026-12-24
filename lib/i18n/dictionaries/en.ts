@@ -4584,10 +4584,6 @@ export const en: Dictionary = {
         title: "Health and insurance",
         lead: "The call to the practice, the pharmacy and the health insurer’s letter: the words you need when you are unwell, and the ones on the bill.",
       },
-      "working-life": {
-        title: "Work",
-        lead: "The interview, the first day, the e-mail when you are ill. Written in Standard German, spoken in Standard German or in dialect.",
-      },
       "first-steps": {
         title: "First steps in Romansh",
         lead: "Hello, the shop, the way and the bus, the doctor's desk, the municipal office: the first moments of a new life in Romansh-speaking Graubünden, in Rumantsch Grischun, the written standard.",

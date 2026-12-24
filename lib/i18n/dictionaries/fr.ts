@@ -4580,10 +4580,6 @@ export const fr: Dictionary = {
         title: "Santé et assurance",
         lead: "L’appel au cabinet, la pharmacie et la lettre de la caisse maladie : les mots dont tu as besoin quand tu ne vas pas bien, et ceux de la facture.",
       },
-      "working-life": {
-        title: "Travail",
-        lead: "L’entretien d’embauche, le premier jour, l’e-mail quand tu es malade. Écrit en allemand standard, parlé en allemand standard ou en dialecte.",
-      },
       "first-steps": {
         title: "Premiers pas en romanche",
         lead: "Saluer, le magasin, le chemin et le bus, l’accueil chez le médecin, la commune : les premiers moments d’une nouvelle vie dans les Grisons romanches, en rumantsch grischun, la langue écrite commune.",

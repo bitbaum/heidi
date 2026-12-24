@@ -6,6 +6,7 @@ import { FR_CH_WORK_SCENES } from "./fr-ch-work.ts";
 import { FR_CH_SCHOOL_SCENES } from "./fr-ch-school.ts";
 import { FR_CH_CARE_SCENES } from "./fr-ch-care.ts";
 import { FR_CH_HOSPITAL_SCENES } from "./fr-ch-hospital.ts";
+import { EMPLOYERS_DOMAIN_WORDS, EMPLOYERS_SCENE_WORDS } from "./employers-titles.ts";
 import { RELOCATION_DOMAIN_WORDS, RELOCATION_SCENE_WORDS } from "./relocation-titles.ts";
 import { SCHOOL_DOMAIN_WORDS, SCHOOL_SCENE_WORDS } from "./school-titles.ts";
 import { HOSPITAL_DOMAIN_WORDS, HOSPITAL_SCENE_WORDS } from "./hospital-titles.ts";
@@ -36,6 +37,7 @@ const DOMAIN_OF: Readonly<Record<string, string>> = {
   playground: "schools",
   "team-meeting": "employers",
   "coffee-break": "employers",
+  "review-talk": "employers",
   ...Object.fromEntries(FR_CH_CARE_SCENES.map((scene) => [scene.id, "care"])),
   ...Object.fromEntries(FR_CH_HOSPITAL_SCENES.map((scene) => [scene.id, "hospitals"])),
 };
@@ -45,8 +47,8 @@ const DOMAINS = ["everyday", "relocation", "employers", "schools", "care", "hosp
 
 const ALL_SCENES: readonly Situation[] = [...FR_CH_EVERYDAY_SCENES, ...FR_CH_RELOCATION_SCENES, ...FR_CH_WORK_SCENES, ...FR_CH_SCHOOL_SCENES, ...FR_CH_CARE_SCENES, ...FR_CH_HOSPITAL_SCENES];
 
-const DOMAIN_WORDS = { ...FR_CH_DOMAIN_WORDS, relocation: RELOCATION_DOMAIN_WORDS, schools: SCHOOL_DOMAIN_WORDS, care: CARE_DOMAIN_WORDS, hospitals: HOSPITAL_DOMAIN_WORDS };
-const SCENE_WORDS = { ...FR_CH_SCENE_WORDS, ...RELOCATION_SCENE_WORDS, ...SCHOOL_SCENE_WORDS, ...CARE_SCENE_WORDS, ...HOSPITAL_SCENE_WORDS };
+const DOMAIN_WORDS = { ...FR_CH_DOMAIN_WORDS, employers: EMPLOYERS_DOMAIN_WORDS, relocation: RELOCATION_DOMAIN_WORDS, schools: SCHOOL_DOMAIN_WORDS, care: CARE_DOMAIN_WORDS, hospitals: HOSPITAL_DOMAIN_WORDS };
+const SCENE_WORDS = { ...FR_CH_SCENE_WORDS, ...EMPLOYERS_SCENE_WORDS, ...RELOCATION_SCENE_WORDS, ...SCHOOL_SCENE_WORDS, ...CARE_SCENE_WORDS, ...HOSPITAL_SCENE_WORDS };
 
 export function domainOf(sceneId: string): string {
   return DOMAIN_OF[sceneId] ?? "everyday";

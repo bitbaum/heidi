@@ -4600,10 +4600,6 @@ export const gsw: Dictionary = {
         title: "Gsundheit und Versicherig",
         lead: "De Aaruef i de Praxis, d Apiteegg und de Brief vo de Krankekasse: d Wörter, wo du bruuchsch, wänn s dir nöd guet gaht, und die uf de Rächnig.",
       },
-      "working-life": {
-        title: "Arbet",
-        lead: "S Vorstelligsgspröch, de erscht Tag, s Mail, wänn du chrank bisch. Gschribe uf Hochdütsch, gredt uf Hochdütsch oder im Dialäkt.",
-      },
       "first-steps": {
         title: "Erschti Schritt uf Rätoromanisch",
         lead: "Grüesse, de Lade, de Wäg und de Bus, de Empfang bim Dokter, d Gmeind: di erschte Momänt vomene neue Läbe im romanischsprachige Graubünde, uf Rumantsch Grischun, de gmeinsame Schriftsprach.",

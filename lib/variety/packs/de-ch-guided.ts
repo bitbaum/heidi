@@ -1,6 +1,7 @@
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { CARE_CHECKPOINT, CARE_LESSONS, CARE_ROLE_PLAYS, carePath } from "./care-guided.ts";
+import { OFFICE_LESSON_IDS, OFFICE_ROLE_PLAYS, officeLessons } from "./office-guided.ts";
 import { RELOCATION_ROLE_PLAYS, relocationLessons } from "./relocation-guided.ts";
 import { SCHOOL_LESSON_IDS, SCHOOL_LESSONS, SCHOOL_ROLE_PLAYS } from "./school-guided.ts";
 import { HOSPITAL_CHECKPOINT, HOSPITAL_LESSONS, HOSPITAL_ROLE_PLAYS, hospitalPath } from "./hospital-guided.ts";
@@ -70,7 +71,7 @@ export const SWISS_STANDARD_PATHS: readonly LearningPath[] = [
     reasons: ["work"],
     interests: ["work"],
     immediate: ["meeting"],
-    lessons: ["job-interview", "first-workday", "email-to-manager"],
+    lessons: ["job-interview", "first-workday", ...OFFICE_LESSON_IDS, "email-to-manager"],
   },
   {
     id: "familie",
@@ -233,6 +234,7 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     after: "registration-office",
     why: { de: "Am Schalter füllst du ein Formular aus; jetzt schreibst du selbst eine Antwort.", en: "At the counter you fill in a form; now you write a reply yourself.", ru: "У окошка ты заполняешь анкету; теперь пишешь ответ без посторонней помощи.", fr: "Au guichet, tu remplis un formulaire ; maintenant, tu écris toi-même une réponse.", it: "Allo sportello compili un modulo; adesso scrivi tu una risposta.", rm: "Al spurtegl empleneschas ti in formular; uss scrivas ti ina resposta." },
   },
+  ...officeLessons("first-workday"),
   ...relocationLessons("flat-viewing"),
   ...SCHOOL_LESSONS,
   ...CARE_LESSONS,
@@ -353,6 +355,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     it: "L’altra persona propone un appuntamento per e-mail. Rispondi per scritto: non puoi e proponi un altro giorno. L’altra persona conferma. Poi scambiatevi i ruoli.",
     rm: "L’autra persuna propona in termin per e-mail. Respunda en scrit: ti na pos betg e proponas in auter di. L’autra persuna conferma. Lura barattai las rollas.",
   },
+  ...OFFICE_ROLE_PLAYS,
   ...RELOCATION_ROLE_PLAYS,
   ...SCHOOL_ROLE_PLAYS,
   ...CARE_ROLE_PLAYS,
