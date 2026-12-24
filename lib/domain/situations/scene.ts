@@ -142,7 +142,12 @@ export function partOf(parts: readonly Part[], line: number): number {
  * Two or three options: the meaning and one or two near misses. Null when
  * there is no near miss that turns on an opaque part of the line.
  */
-export type Pick3 = { options: string[]; answer: number };
+export type Pick3 = {
+  options: string[];
+  answer: number;
+  /** Written in the reader's own language, the right one too (`run-language.ts`): printed as they stand. */
+  own?: true;
+};
 
 function hash(text: string): number {
   let h = 2166136261;

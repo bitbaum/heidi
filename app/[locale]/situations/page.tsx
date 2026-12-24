@@ -69,7 +69,7 @@ export default async function SituationsPage({ params }: { params: Promise<{ loc
       </Scene>
       <Shell>
         <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary max-md:hidden sm:pt-16">{t.note}</p>
-        <div id="list" className="scroll-mt-anchor pb-8 pt-6 md:pt-16">
+        <div id="list" className="scroll-mt-anchor pb-8 pt-6 md:pt-8">
           <SituationList
             kit={situationKit(locale, data)}
             linesLabel={t.linesLabel}

@@ -74,3 +74,18 @@ test("no guided text guesses the reader's gender", () => {
   );
   assert.deepEqual(found, []);
 });
+
+test("every path, lesson, role play and checkpoint is written in each language the course is explained in", async () => {
+  // French and Italian readers of the English course read «TRAVELLING IN ENGLISH» over their lesson (live, 2026-12-24).
+  const { COURSES, offered } = await import("../../course/registry.ts");
+  const { courseData } = await import("../../course/data.ts");
+  const { explanationLocales } = await import("../../course/explained.ts");
+  const { guidedFor } = await import("../guided.ts");
+  const missing: string[] = [];
+  for (const { id } of COURSES.filter(offered)) {
+    const guided = guidedFor(courseData(id).pack);
+    const texts = guidedTexts(guided.paths, guided.lessons, guided.rolePlays, guided.checkpoints);
+    for (const locale of explanationLocales(id)) for (const [key, text] of texts) if (!(text as unknown as Record<string, unknown>)[locale]) missing.push(`${id} ${locale} ${key}`);
+  }
+  assert.deepEqual(missing, []);
+});

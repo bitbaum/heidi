@@ -4543,7 +4543,7 @@ export const it: Dictionary = {
   situations: {
     title: "Dove serve davvero",
     lead: "Non ordinato per categoria grammaticale ma per momento: quello che si dice davvero in quella situazione, nell'ordine in cui arriva.",
-    note: "La direzione è la stessa di tutto il resto qui: prima capire. La maggior parte di queste frasi le senti; le poche che diresti tu sono segnalate.",
+    note: "La maggior parte di queste frasi le senti. Le poche che dici tu sono segnalate.",
     verified: "Ogni frase è verificata automaticamente sulle forme {ofTheVariety}: le forme di altri dialetti o della Germania non passano.",
     hear: "Questo lo senti",
     say: "Questo lo dici tu",

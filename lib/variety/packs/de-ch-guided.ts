@@ -249,6 +249,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu t’annonces à la commune. L’autre personne te demande ton passeport, ton adresse et ta famille, et te fait épeler ton nom. Puis échangez les rôles.",
     it: "Ti annunci al Comune. L’altra persona chiede il passaporto, l’indirizzo e la famiglia e ti fa dettare il nome lettera per lettera. Poi scambiatevi i ruoli.",
     rm: "Ti t’annunzias tar la vischnanca. L’autra persuna dumonda tes pass, tia adressa e tia famiglia e ta lascha bustabar tes num. Lura barattai las rollas.",
+    ru: "Ты регистрируешься в общине. Собеседник спрашивает паспорт, адрес и состав семьи и просит продиктовать имя по буквам. Потом поменяйтесь ролями.",
   },
   supermarket: {
     de: "Frag im Laden, wo du Milch und Brot findest. An der Kasse fragt dein Gegenüber nach Kundenkarte und Sack und nennt den Preis. Tauscht danach die Rollen.",
@@ -256,6 +257,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Demande au magasin où trouver le lait et le pain. À la caisse, l’autre personne demande si tu as une carte de fidélité et si tu veux un sac, et dit le prix. Puis échangez les rôles.",
     it: "Chiedi nel negozio dove trovare il latte e il pane. Alla cassa l’altra persona chiede della carta fedeltà e di un sacchetto e dice il prezzo. Poi scambiatevi i ruoli.",
     rm: "Dumonda en la butia nua che ti chattas latg e paun. A la cassa dumonda l’autra persuna davart la carta da cliant ed in satg e di il pretsch. Lura barattai las rollas.",
+    ru: "Спроси в магазине, где молоко и хлеб. На кассе собеседник спрашивает про карту клиента и пакет и называет цену. Потом поменяйтесь ролями.",
   },
   "new-neighbours": {
     de: "Stell dich im Treppenhaus einer Nachbarin vor. Sie erklärt dir die Waschküche und den Abfall. Frag nach, was du nicht verstehst. Tauscht danach die Rollen.",
@@ -263,6 +265,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Présente-toi à une voisine dans la cage d’escalier. Elle t’explique la buanderie et les déchets. Pose des questions sur ce que tu ne comprends pas. Puis échangez les rôles.",
     it: "Presentati a una vicina sulle scale. Ti spiega la lavanderia e la spazzatura. Chiedi quello che non capisci. Poi scambiatevi i ruoli.",
     rm: "Ta preschenta ad ina vischina en la stgala. Ella t’explitga la lavandaria ed il rument. Dumonda quai che ti na chapeschas betg. Lura barattai las rollas.",
+    ru: "Познакомься на лестнице с соседкой. Она объясняет про прачечную и мусор. Переспроси, если что-то непонятно. Потом поменяйтесь ролями.",
   },
   "train-counter": {
     de: "Kauf am Schalter ein Billett retour. Dein Gegenüber fragt nach Klasse und Halbtax und sagt dir Zeit und Gleis. Wiederhole Zeit und Gleis. Tauscht danach die Rollen.",
@@ -270,6 +273,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Achète un billet aller-retour au guichet. L’autre personne demande la classe et si tu as l’abonnement demi-tarif, puis te dit l’heure et la voie. Répète l’heure et la voie. Puis échangez les rôles.",
     it: "Compra allo sportello un biglietto di andata e ritorno. L’altra persona chiede la classe e se hai il metà-prezzo e ti dice l’orario e il binario. Ripeti l’orario e il binario. Poi scambiatevi i ruoli.",
     rm: "Cumpra al spurtegl in bigliet d’ir e turnar. L’autra persuna dumonda la classa e l’abunament mez-pretsch e ta di l’ura ed il binari. Repeta l’ura ed il binari. Lura barattai las rollas.",
+    ru: "Купи в кассе билет туда и обратно. Собеседник спрашивает про класс и Halbtax и называет время и путь. Повтори время и путь. Потом поменяйтесь ролями.",
   },
   "parcel-pickup": {
     de: "Du holst auf der Post ein Paket ab und willst einen wichtigen Brief schicken. Dein Gegenüber fragt nach dem Ausweis und erklärt A-Post und Einschreiben. Tauscht danach die Rollen.",
@@ -277,6 +281,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu vas chercher un colis à la poste et tu veux envoyer une lettre importante. L’autre personne demande ta pièce d’identité et explique le courrier A et le recommandé. Puis échangez les rôles.",
     it: "Ritiri un pacco alla posta e vuoi spedire una lettera importante. L’altra persona chiede un documento d’identità e spiega la posta A e la raccomandata. Poi scambiatevi i ruoli.",
     rm: "Ti vas a prender in pachet a la posta e vuls trametter ina brev impurtanta. L’autra persuna dumonda tia carta d’identitad ed explitga la posta A e la brev recumandada. Lura barattai las rollas.",
+    ru: "Ты забираешь на почте посылку и хочешь отправить важное письмо. Собеседник просит документ и объясняет, чем отличаются A-Post и заказное письмо. Потом поменяйтесь ролями.",
   },
   "bank-account": {
     de: "Du eröffnest bei der Bank ein Konto für deinen Lohn. Dein Gegenüber fragt nach Ausweis und Adresse. Frag, was das Konto kostet und wann die Karte kommt. Tauscht danach die Rollen.",
@@ -284,6 +289,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu ouvres un compte bancaire pour ton salaire. L’autre personne demande ta pièce d’identité et ton adresse. Demande combien coûte le compte et quand arrive la carte. Puis échangez les rôles.",
     it: "Apri un conto in banca per lo stipendio. L’altra persona chiede un documento d’identità e l’indirizzo. Chiedi quanto costa il conto e quando arriva la carta. Poi scambiatevi i ruoli.",
     rm: "Ti avras in conto da banca per tia paja. L’autra persuna dumonda tia carta d’identitad e tia adressa. Dumonda quant che il conto custa e cura che la carta arriva. Lura barattai las rollas.",
+    ru: "Ты открываешь в банке счёт для зарплаты. Собеседник спрашивает документ и адрес. Спроси, сколько стоит счёт и когда придёт карта. Потом поменяйтесь ролями.",
   },
   "doctor-by-phone": {
     de: "Ruf in einer Praxis an. Sag, was dir fehlt und seit wann. Dein Gegenüber schlägt eine Uhrzeit vor; frag nach, wenn du sie nicht verstehst, und wiederhole sie. Tauscht danach die Rollen.",
@@ -291,6 +297,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Appelle un cabinet médical. Dis ce qui ne va pas et depuis quand. L’autre personne propose une heure ; redemande si tu ne la comprends pas, et répète-la. Puis échangez les rôles.",
     it: "Chiama uno studio medico. Di’ che cosa non va e da quando. L’altra persona propone un orario; chiedi di nuovo se non lo capisci, e ripetilo. Poi scambiatevi i ruoli.",
     rm: "Telefonescha en ina pratica. Di tge che na va betg e dapi cura. L’autra persuna propona ina ura; dumonda anc ina giada, sche ti na chapeschas betg, e repeta l’ura. Lura barattai las rollas.",
+    ru: "Позвони врачу. Скажи, что у тебя болит и с какого времени. Собеседник предлагает время; переспроси, если непонятно, и повтори его. Потом поменяйтесь ролями.",
   },
   "pharmacy-counter": {
     de: "Du gibst in der Apotheke ein Rezept ab. Das Medikament ist nicht da, aber es gibt ein anderes. Frag, wie du es nehmen musst. Tauscht danach die Rollen.",
@@ -298,6 +305,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu donnes une ordonnance à la pharmacie. Le médicament n’est pas en stock, mais il y en a un autre. Demande comment le prendre. Puis échangez les rôles.",
     it: "Consegni una ricetta in farmacia. Il medicamento non è disponibile, ma ce n’è un altro. Chiedi come prenderlo. Poi scambiatevi i ruoli.",
     rm: "Ti portas ina recepta en l’apoteca. Il medicament n’è betg sin lager, ma i dat in auter. Dumonda co ch’ins prenda quel. Lura barattai las rollas.",
+    ru: "Ты отдаёшь в аптеке рецепт. Этого лекарства нет, но есть другое. Спроси, как его принимать. Потом поменяйтесь ролями.",
   },
   "insurer-letter": {
     de: "Du rufst bei der Krankenkasse an, weil du einen Brief nicht verstehst. Frag, was die Franchise ist und was eine höhere Franchise bedeutet, und bitte um eine Offerte. Tauscht danach die Rollen.",
@@ -305,6 +313,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu appelles ta caisse maladie parce que tu ne comprends pas une lettre. Demande ce qu’est la franchise et ce que signifie une franchise plus élevée, et demande une offre. Puis échangez les rôles.",
     it: "Chiami la tua cassa malati perché non capisci una lettera. Chiedi che cos’è la franchigia e che cosa significa una franchigia più alta, e chiedi un’offerta. Poi scambiatevi i ruoli.",
     rm: "Ti telefoneschas a tia cassa da malsauns, perquai che ti na chapeschas betg ina brev. Dumonda tge che la franchisa è e tge ch’ina franchisa pli auta vul dir, e dumonda ina offerta. Lura barattai las rollas.",
+    ru: "Ты звонишь в больничную кассу, потому что не понимаешь письмо. Спроси, что такое франшиза и что значит более высокая франшиза, и попроси расчёт. Потом поменяйтесь ролями.",
   },
   "flat-viewing": {
     de: "Du besichtigst eine Wohnung. Frag nach Miete, Nebenkosten, Einzug und Waschküche. Dein Gegenüber sagt, welche Unterlagen es braucht. Tauscht danach die Rollen.",
@@ -312,6 +321,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu visites un appartement. Pose des questions sur le loyer, les charges, la date d’entrée et la buanderie. L’autre personne dit quels documents il faut. Puis échangez les rôles.",
     it: "Visiti un appartamento. Chiedi dell’affitto, delle spese accessorie, della data di entrata e della lavanderia. L’altra persona dice quali documenti servono. Poi scambiatevi i ruoli.",
     rm: "Ti guardas in’abitaziun. Dumonda davart la pigiun, ils custs supplementars, la data d’entrada e la lavandaria. L’autra persuna di tge documents ch’i dovra. Lura barattai las rollas.",
+    ru: "Ты смотришь квартиру. Спроси про аренду, дополнительные расходы, въезд и прачечную. Собеседник говорит, какие нужны документы. Потом поменяйтесь ролями.",
   },
   "landlord-letter": {
     de: "Schreib der Verwaltung fünf Sätze: Was ist kaputt, seit wann, wann bist du zu Hause, wie erreicht man dich. Dein Gegenüber antwortet mit einem Termin. Tauscht danach die Rollen.",
@@ -319,6 +329,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Écris cinq phrases à la gérance : ce qui est cassé, depuis quand, quand tu es à la maison, comment te joindre. L’autre personne répond en proposant un rendez-vous. Puis échangez les rôles.",
     it: "Scrivi cinque frasi all’amministrazione: che cosa è rotto, da quando, quando sei a casa, come raggiungerti. L’altra persona risponde con un appuntamento. Poi scambiatevi i ruoli.",
     rm: "Scriva tschintg frasas a l’administraziun: tge ch’è rut, dapi cura, cura che ti es a chasa, co ch’ins ta cuntanscha. L’autra persuna respunda cun in termin. Lura barattai las rollas.",
+    ru: "Напиши управляющей компании пять предложений: что сломалось, с какого времени, когда ты дома, как с тобой связаться. Собеседник отвечает и назначает время. Потом поменяйтесь ролями.",
   },
   "first-workday": {
     de: "Es ist dein erster Arbeitstag. Dein Gegenüber zeigt dir alles und erklärt eine Aufgabe. Bitte darum, sie noch einmal zu zeigen, und frag nach Pause und Lohn. Tauscht danach die Rollen.",
@@ -326,6 +337,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "C’est ton premier jour de travail. L’autre personne te fait visiter et t’explique une tâche. Demande-lui de te la montrer encore une fois, et pose des questions sur la pause et le salaire. Puis échangez les rôles.",
     it: "È il tuo primo giorno di lavoro. L’altra persona ti mostra tutto e ti spiega un compito. Chiedile di mostrartelo ancora una volta e chiedi della pausa e dello stipendio. Poi scambiatevi i ruoli.",
     rm: "I è tes emprim di da lavur. L’autra persuna ta mussa tut ed explitga ina incumbensa. Dumonda da vesair l’incumbensa anc ina giada, e dumonda davart la pausa e la paja. Lura barattai las rollas.",
+    ru: "Это твой первый рабочий день. Собеседник всё показывает и объясняет задание. Попроси показать его ещё раз и спроси про перерыв и зарплату. Потом поменяйтесь ролями.",
   },
   "email-to-manager": {
     de: "Schreib deiner Chefin eine kurze E-Mail: Du bist krank, du gehst zum Arzt, und eine Arbeit ist fertig. Dein Gegenüber antwortet als Chefin. Tauscht danach die Rollen.",
@@ -333,6 +345,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Écris un court e-mail à ta cheffe : tu es malade, tu vas chez le médecin, et un travail est terminé. L’autre personne répond en tant que cheffe. Puis échangez les rôles.",
     it: "Scrivi una breve e-mail alla tua responsabile: non stai bene, vai dal medico e un lavoro è finito. L’altra persona risponde come responsabile. Poi scambiatevi i ruoli.",
     rm: "Scriva in curt e-mail a tia schefa: ti na stas betg bain, ti vas tar il medi ed ina lavur è finida. L’autra persuna respunda sco schefa. Lura barattai las rollas.",
+    ru: "Напиши начальнице короткое письмо: ты болеешь, идёшь к врачу, и одна работа уже готова. Собеседник отвечает за начальницу. Потом поменяйтесь ролями.",
   },
   "job-interview": {
     de: "Du bist im Vorstellungsgespräch. Dein Gegenüber fragt nach deiner Erfahrung, deinen Sprachen und wann du anfangen kannst. Stell am Schluss selbst eine Frage. Tauscht danach die Rollen.",
@@ -340,6 +353,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu es en entretien d’embauche. L’autre personne pose des questions sur ton expérience, tes langues et la date où tu peux commencer. À la fin, pose toi-même une question. Puis échangez les rôles.",
     it: "Sei a un colloquio di lavoro. L’altra persona chiede della tua esperienza, delle tue lingue e di quando puoi cominciare. Alla fine fai tu una domanda. Poi scambiatevi i ruoli.",
     rm: "Ti es en in discurs per ina plazza. L’autra persuna dumonda davart tia experientscha, tias linguas e cura che ti pos cumenzar. A la fin fas ti ina dumonda. Lura barattai las rollas.",
+    ru: "Ты на собеседовании. Собеседник спрашивает про опыт, языки и когда ты можешь начать. В конце задай свой вопрос. Потом поменяйтесь ролями.",
   },
   "parent-teacher-talk": {
     de: "Du bist im Elterngespräch. Dein Gegenüber erzählt, wie es deinem Kind in der Schule geht. Frag, wie du zu Hause helfen kannst und wie du die Lehrerin erreichst. Tauscht danach die Rollen.",
@@ -347,6 +361,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "Tu es à un entretien avec l’enseignante. L’autre personne te raconte comment va ton enfant à l’école. Demande comment tu peux aider à la maison et comment joindre l’enseignante. Puis échangez les rôles.",
     it: "Sei a un colloquio con la docente. L’altra persona ti racconta come va tuo figlio o tua figlia a scuola. Chiedi come puoi aiutare a casa e come contattare la docente. Poi scambiatevi i ruoli.",
     rm: "Ti es en il discurs cun la scolasta. L’autra persuna raquinta co ch’i va a tes uffant en scola. Dumonda co che ti pos gidar a chasa e co contactar la scolasta. Lura barattai las rollas.",
+    ru: "Ты на встрече с учительницей. Собеседник рассказывает, как дела у твоего ребёнка в школе. Спроси, как помогать дома и как связаться с учительницей. Потом поменяйтесь ролями.",
   },
   "appointment-email": {
     de: "Dein Gegenüber schlägt per E-Mail einen Termin vor. Antworte schriftlich: Du kannst nicht und schlägst einen anderen Tag vor. Dein Gegenüber bestätigt. Tauscht danach die Rollen.",
@@ -354,6 +369,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     fr: "L’autre personne propose un rendez-vous par e-mail. Réponds par écrit : tu ne peux pas et tu proposes un autre jour. L’autre personne confirme. Puis échangez les rôles.",
     it: "L’altra persona propone un appuntamento per e-mail. Rispondi per scritto: non puoi e proponi un altro giorno. L’altra persona conferma. Poi scambiatevi i ruoli.",
     rm: "L’autra persuna propona in termin per e-mail. Respunda en scrit: ti na pos betg e proponas in auter di. L’autra persuna conferma. Lura barattai las rollas.",
+    ru: "Собеседник предлагает по e-mail время встречи. Ответь письменно: ты не можешь и предлагаешь другой день. Собеседник подтверждает. Потом поменяйтесь ролями.",
   },
   ...OFFICE_ROLE_PLAYS,
   ...RELOCATION_ROLE_PLAYS,

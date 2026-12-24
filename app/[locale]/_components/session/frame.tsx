@@ -145,7 +145,7 @@ export function SessionFrame({
             to spare — a third of what is over 40rem — so the card sits lower
             and its answers nearer the hand. It depends on the screen alone,
             never on the question, so nothing moves when an answer is given. */}
-        <div className={bleed ? "bg-surface-page" : "mx-auto w-full max-w-2xl px-5 pb-8 pt-[max(1rem,calc((100dvh-40rem)/3))] sm:px-6 sm:pt-[max(1.5rem,calc((100dvh-44rem)/4))]"}>
+        <div className={bleed ? "bg-surface-page" : "mx-auto w-full max-w-2xl px-5 pb-8 pt-[max(1rem,calc((100dvh-40rem)/3))] sm:px-6 sm:pt-[max(1.5rem,calc((100dvh-36rem)/3))]"}>
           <ActionSlot.Provider value={slot}>{children}</ActionSlot.Provider>
         </div>
       </div>

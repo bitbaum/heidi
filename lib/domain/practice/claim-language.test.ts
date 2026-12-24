@@ -49,7 +49,11 @@ for (const [course, locale] of PAIRS) {
       assert.deepEqual(run.follow.map((f) => [f.line, f.items.map((i) => i.id)]), written.follow.map((f) => [f.line, f.items.map((i) => i.id)]), "the ledger is the same in every language");
       for (const entry of run.follow) {
         for (const option of entry.pick?.options ?? []) assert.ok(!bridge.has(option), `${id}:${entry.line} «${option}»`);
-        if (entry.pick) assert.equal(entry.pick.options[entry.pick.answer], run.lines[entry.line]!.bridge);
+        // What the screen needs to draw them alike: written in the reader's language, or every one with a gloss.
+        if (entry.pick) assert.ok(entry.pick.own || entry.pick.options.every((option) => Object.hasOwn(glossary, option)), `${id}:${entry.line} mixes two languages`);
+        if (!entry.pick?.own) continue;
+        // The right one too: until 2026-12-24 this asked for the bridge form here, and the screen printed it among French ones.
+        assert.equal(entry.pick.options[entry.pick.answer], glossary[run.lines[entry.line]!.bridge]!.trim());
       }
     }
   });

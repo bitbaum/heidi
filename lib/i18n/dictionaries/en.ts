@@ -4547,7 +4547,7 @@ export const en: Dictionary = {
   situations: {
     title: "Where you need it",
     lead: "Not sorted by part of speech but by the moment: what is actually said in that situation, in the order it arrives.",
-    note: "The direction is the same as everywhere here — understanding first. Most of these lines are said to you; the few you would say yourself are marked.",
+    note: "You will hear most of these lines. The few you say yourself are marked.",
     verified: "Every line is machine-checked against {variety} forms: forms from other dialects or from Germany do not get through.",
     hear: "You hear this",
     say: "You say this",

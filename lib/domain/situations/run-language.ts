@@ -58,7 +58,8 @@ function pickIn(bridge: string, key: string, glossary: Glossary, tables: NearMis
   const truth = Object.hasOwn(glossary, bridge) ? glossary[bridge]!.trim() : "";
   const wrong = truth ? missSets(truth, nearMisses(truth, key, tables, 6))[0] : undefined;
   if (!wrong || wrong.length < 2) return undefined;
-  // The true one stays the bridge form: the screen shows its gloss, and the reveal reads it.
-  const options = [bridge, ...wrong].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
-  return { options, answer: options.indexOf(bridge) };
+  // ALL of them in the reader's language. The true one used to stay in the bridge's, for the screen to gloss, and the
+  // screen glosses only when every option has one: the right answer stood in English among French ones (live, 2026-12-24).
+  const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${key}`) - hash(`${b}:${key}`));
+  return { options, answer: options.indexOf(truth), own: true };
 }

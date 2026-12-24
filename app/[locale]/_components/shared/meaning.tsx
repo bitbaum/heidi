@@ -1,5 +1,6 @@
 "use client";
 
+import { useContext } from "react";
 import { BRIDGE_LEVELS, bridgeOnScreen } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
@@ -24,6 +25,7 @@ export function Meaning({
   text,
   bridge = text,
   optional = false,
+  own = false,
 }: {
   text: string;
   /** How the bridge form is drawn where it is shown, when it is more than the text (a search highlight). */
@@ -34,8 +36,16 @@ export function Meaning({
    * (`shownLine`).
    */
   optional?: boolean;
+  /**
+   * A statement to judge («Stimmt das?»): in the reader's own language
+   * whatever they said about the bridge. The false ones are written in it
+   * (`claim-language.ts`), so a true one shown in German answers itself.
+   */
+  own?: boolean;
 }) {
   const { show, line, locale, pending } = useMeaning();
+  const seed = useContext(SeedContext);
+  if (own && seed) return <span lang={locale}>{Object.hasOwn(seed, text) ? seed[text] : text}</span>;
   // Its place is kept, so nothing moves when the words arrive.
   if (pending) return optional ? null : <span className="invisible">{bridge}</span>;
   const shown = optional ? line(text) : show(text);
