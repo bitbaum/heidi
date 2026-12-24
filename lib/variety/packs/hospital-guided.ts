@@ -92,6 +92,7 @@ export const HOSPITAL_ROLE_PLAYS: Readonly<Record<(typeof HOSPITAL_LESSON_IDS)[n
     fr: "Tu accueilles une personne qui arrive dans le service. Montre-lui le lit, l’armoire et la sonnette, prends sa tension et dis quand passe la médecin. L’autre demande si la valeur est bonne ; dis qui en parlera. Puis échangez les rôles.",
     it: "Accogli una persona appena arrivata in reparto. Mostrale il letto, l’armadio e il campanello, misura la pressione e di’ quando passa la dottoressa. L’altra persona chiede se il valore va bene; di’ chi ne parlerà. Poi scambiatevi i ruoli.",
     rm: "Ti beneventas ina persuna ch’è nova en la partiziun. Mussa ad ella il letg, la stgaffa ed il zain, mesira la pressiun dal sang e di cura che la media vegn. L’autra persuna dumonda sche la valur è buna; di tgi che discurra davart quai. Lura barattai las rollas.",
+    ru: "Ты встречаешь человека, который только что поступил в отделение. Покажи кровать, шкаф и звонок, измерь давление и скажи, когда придёт врач. Собеседник спрашивает, хорошее ли давление; скажи, кто это обсудит. Потом поменяйтесь ролями.",
   },
   emergency: {
     de: "Jemand kommt nach einem Sturz in die Notaufnahme. Frag, was passiert ist, wo es weh tut und seit wann, nach der Versicherungskarte und nach Allergien. Dein Gegenüber will wissen, wie lange es dauert. Tauscht danach die Rollen.",
@@ -99,6 +100,7 @@ export const HOSPITAL_ROLE_PLAYS: Readonly<Record<(typeof HOSPITAL_LESSON_IDS)[n
     fr: "Quelqu’un arrive aux urgences après une chute. Demande ce qui s’est passé, où ça fait mal et depuis quand, la carte d’assurance et les allergies. L’autre veut savoir combien de temps ça va durer. Puis échangez les rôles.",
     it: "Qualcuno arriva al pronto soccorso dopo una caduta. Chiedi che cosa è successo, dove fa male e da quando, la tessera dell’assicurazione e le allergie. L’altra persona vuole sapere quanto ci vorrà. Poi scambiatevi i ruoli.",
     rm: "Insatgi vegn suenter ina crudada al servetsch d’urgenza. Dumonda tge ch’è capità, nua ch’i fa mal e dapi cura, la carta d’assicuranza e las allergias. L’autra persuna vul savair quant ditg ch’i dura. Lura barattai las rollas.",
+    ru: "Человек приходит после падения в приёмное отделение скорой помощи. Спроси, что случилось, где болит и с какого времени, про страховую карту и аллергии. Собеседник хочет знать, сколько ждать. Потом поменяйтесь ролями.",
   },
   discharge: {
     de: "Jemand darf heute nach Hause. Frag, wer die Person abholt, und zeig ihr das Blatt mit den Tabletten und dem Termin. Dein Gegenüber fragt, wann Arbeiten wieder geht; sag, wer das entscheidet. Tauscht danach die Rollen.",
@@ -106,6 +108,7 @@ export const HOSPITAL_ROLE_PLAYS: Readonly<Record<(typeof HOSPITAL_LESSON_IDS)[n
     fr: "Quelqu’un peut rentrer aujourd’hui. Demande qui vient chercher cette personne et montre-lui la feuille avec les comprimés et le rendez-vous. L’autre demande quand reprendre le travail ; dis qui décide. Puis échangez les rôles.",
     it: "Qualcuno oggi può tornare a casa. Chiedi chi viene a prendere la persona e mostrale il foglio con le compresse e l’appuntamento. L’altra persona chiede quando può tornare al lavoro; di’ chi decide. Poi scambiatevi i ruoli.",
     rm: "Insatgi dastga ir oz a chasa. Dumonda tgi che vegn per la persuna e mussa ad ella il fegl cun las tablettas ed il termin. L’autra persuna dumonda cura ch’ella po puspè lavurar; di tgi che decida. Lura barattai las rollas.",
+    ru: "Человека сегодня выписывают домой. Спроси, кто его заберёт, и покажи лист с таблетками и временем приёма. Собеседник спрашивает, когда снова можно работать; скажи, кто это решает. Потом поменяйтесь ролями.",
   },
   "shift-colleagues": {
     de: "Jemand aus dem Team möchte den Samstag mit dir tauschen. Sag, ob es geht, was du dafür möchtest, und frag, wer den Plan ändert. Dann läutet ein Zimmer; sag, wer geht. Tauscht danach die Rollen.",
@@ -113,6 +116,7 @@ export const HOSPITAL_ROLE_PLAYS: Readonly<Record<(typeof HOSPITAL_LESSON_IDS)[n
     fr: "Quelqu’un de l’équipe voudrait échanger le samedi avec toi. Dis si c’est possible, ce que tu voudrais en échange, et demande qui change le planning. Puis une chambre sonne ; dis qui y va. Ensuite, échangez les rôles.",
     it: "Qualcuno della squadra vorrebbe scambiare il sabato con te. Di’ se va bene, che cosa vorresti in cambio, e chiedi chi cambia il piano. Poi suona una camera; di’ chi va. Poi scambiatevi i ruoli.",
     rm: "Insatgi dal team vuless barattar la sonda cun tai. Di sch’i va, tge che ti vulessas persuenter, e dumonda tgi che mida il plan. Lura tutga ina chombra; di tgi che va. Lura barattai las rollas.",
+    ru: "Кто-то из команды хочет поменяться с тобой субботой. Скажи, можно ли это и что ты хочешь взамен, и спроси, кто изменит график. Потом звонят из палаты; скажи, кто пойдёт. Потом поменяйтесь ролями.",
   },
 };
 

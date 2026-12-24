@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore } from "@/lib/browser/store";
-import { readChoice, rememberCourse } from "@/lib/course/choice";
+import { hasChosen, initialChoice, readChoice, rememberCourse } from "@/lib/course/choice";
 import { courseById, type CourseId } from "@/lib/course/registry";
 import { createCourseStore } from "@/lib/browser/course-store";
 import { decodeStats } from "@/lib/domain/practice/stats";
@@ -89,7 +89,9 @@ export function NextActionCard({
     const here = nextAction({ guided, plan: knowledge, due: todayCount(memory, new Date(now)) });
     if (!multi) return { kind: "here", course: null, action: here };
     // A06: one candidate per active course, from the one practised least recently, labelled with its course.
-    const choice = readChoice(window.localStorage);
+    // Nobody chose a course on this device (a team's link, a cleared storage): the page's course is the learner's,
+    // not the site's first one. Until 2026-12-24 this sent a High German learner «back» to Zurich German.
+    const choice = hasChosen(window.localStorage) ? readChoice(window.localStorage) : initialChoice(course);
     const lastPractised = Object.fromEntries(
       multi.courses.map(({ id }) => {
         const of = courseById(id);

@@ -75,7 +75,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       : word
         ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
         : pick
-          ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
+          ? { options: pick.options, answer: pick.answer, optionsIn: pick.own ? ("reader" as const) : ("bridge" as const) }
           : null;
     return raw ? laidOutIn(raw, step.id) : null;
   });
@@ -296,7 +296,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           <div data-run-claim className="mt-6 rounded-control border border-border-subtle bg-surface-raised px-4 py-3">
             <p className="kicker mb-0">{t.follow.claim}</p>
             <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-lg leading-snug text-fg-primary">
-              «<Meaning text={verify.meaning} />»
+              «<Meaning text={verify.meaning} own />»
             </p>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3">

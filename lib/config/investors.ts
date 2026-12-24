@@ -25,9 +25,9 @@
  */
 
 /** A figure a reader can verify themselves, and where. */
-import { DISPLAY } from "../variety/display.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
+import { explainedIn } from "../course/explained.ts";
 import { COURSES } from "../course/registry.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
 import { SUBSCRIPTION_PRICE_DEFAULTS as PRICES } from "./payments.ts";
@@ -58,6 +58,7 @@ export const ADVERTISED_TEST_FILES = 614;
 /** Counted from the packs the pages render, so these cannot drift from the product. */
 const SCENES = SITUATIONS.flatMap((pack) => pack.situations);
 const LINES = SCENES.reduce((sum, scene) => sum + scene.phrases.length, 0);
+const OPEN = COURSES.filter((course) => course.status !== "building");
 const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
 const CARE_LINES = CARE.reduce((sum, scene) => sum + scene.phrases.length, 0);
 /** Lines a native speaker has read, as the pack's provenance says — the figure the scene pages print. */
@@ -76,7 +77,7 @@ export const METRICS: readonly Metric[] = [
   { label: "Chat benchmark, live, 29 Nov 2026", value: "8 of 8 answered, median 0.7 s", verify: "/models" },
   { label: "Zurich lines passing the rule check, 29 Nov 2026", value: "5 of 5 with Heidi; 3 of 5 for the same models without it", verify: "/models" },
   { label: "Model cost today", value: "CHF 0: free models only", verify: "/models" },
-  { label: "Courses open", value: String(COURSES.filter((course) => course.status !== "building").length), verify: "/languages" },
+  { label: "Courses open", value: String(OPEN.length), verify: "/languages" },
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
   { label: "Lines in the situations", value: `${LINES}, of which ${CARE_LINES} in ${CARE.length} care scenes`, verify: "/situations" },
   { label: "Lines read by a native speaker", value: `${REVIEWED} of ${LINES}`, verify: "/situations/review" },
@@ -125,6 +126,7 @@ export const SECTIONS: readonly Section[] = [
       { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in the language you are learning." },
       { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
       { title: "Four courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French and English from the very beginning, with their own situations, grammar and listening questions." },
+      { title: "In the learner's own language", text: `${OPEN.map((course) => `${course.names.en.name} is explained in ${explainedIn(course.id, "en").replace(/ or /, " and ")}`).join(". ")}.` },
       { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
       { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in Zurich German, Swiss Standard German and Swiss French; in the last two also for hospitals, schools, relocation and employers, and in English for employers." },
     ],

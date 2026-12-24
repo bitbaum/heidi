@@ -119,7 +119,7 @@ export default async function Foundation({
   }
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { foundationReports } = await import("@/lib/domain/owner/foundation");
@@ -139,7 +139,7 @@ export default async function Foundation({
         const open = query.id ? list.find((r) => r.id === query.id) : undefined;
         const r = open?.report ?? (query.new ? emptyReport() : undefined);
         const back = (
-          <p className="m-0">
+          <p className="m-0 max-md:hidden">
             <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
               ← {operatorWords(locale).screens.money}
             </Link>
@@ -149,7 +149,7 @@ export default async function Foundation({
         if (open && query.view === "print") {
           return (
             <div lang={tag} className="grid gap-4">
-              <p className="m-0 text-sm text-fg-secondary print:hidden">
+              <p className="m-0 text-sm text-fg-secondary print:hidden max-md:hidden">
                 <Link href={`${here}?id=${open.id}`} prefetch={false} className="text-link underline underline-offset-4">
                   ← {w.edit}
                 </Link>{" "}

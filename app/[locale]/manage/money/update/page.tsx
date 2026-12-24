@@ -120,7 +120,7 @@ export default async function Update({
   }
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { heidiFacts } = await import("@/lib/domain/owner/metrics-source");
@@ -154,7 +154,7 @@ export default async function Update({
         );
         return (
           <div lang={tag} className="grid max-w-measure gap-10">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

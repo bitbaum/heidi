@@ -45,3 +45,15 @@ test("care is measured before and after in every open course", () => {
 test("the hub names every open course", () => {
   assert.deepEqual(organisationCourses().map((course) => course.id), OPEN);
 });
+
+test("a manager is told the languages a course is really explained in", async () => {
+  const { explainedIn, explanationLocales } = await import("../../course/explained.ts");
+  const { glossLocales } = await import("../../variety/packs/glosses/index.ts");
+  for (const course of OPEN) {
+    const told = explanationLocales(course);
+    for (const locale of glossLocales(course)) assert.ok(told.includes(locale), `${course} hides ${locale}`);
+    assert.equal(new Set(told).size, told.length, course);
+  }
+  assert.ok(!explanationLocales("en").includes("en"), "a course is not explained in the language it teaches");
+  assert.equal(explainedIn("de-ch", "de"), "Englisch, Französisch, Italienisch oder Russisch");
+});

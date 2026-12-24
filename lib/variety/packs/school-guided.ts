@@ -83,6 +83,7 @@ export const SCHOOL_ROLE_PLAYS: Readonly<Record<(typeof SCHOOL_LESSON_IDS)[numbe
     fr: "Tu viens chercher ton enfant à l’école enfantine. L’autre personne raconte la journée et te demande d’apporter quelque chose demain. Dis qui vient chercher ton enfant demain. Ensuite, échangez les rôles.",
     it: "Vai a prendere tuo figlio o tua figlia alla scuola dell’infanzia. L’altra persona racconta la giornata e ti chiede di portare qualcosa domani. Di’ chi viene domani. Poi scambiatevi i ruoli.",
     rm: "Ti vas per tes uffant en scolina. L’autra persuna raquinta dal di e ta supplitgescha da purtar insatge damaun. Di tgi che vegn damaun. Lura barattai las rollas.",
+    ru: "Ты забираешь ребёнка из детского сада. Собеседник рассказывает, как прошёл день, и просит завтра кое-что принести. Скажи, кто заберёт ребёнка завтра. Потом поменяйтесь ролями.",
   },
   playground: {
     de: "Ihr trefft euch zum ersten Mal auf dem Spielplatz. Fragt, welches Kind zu wem gehört und wie alt es ist, und macht einen gemeinsamen Weg in den Kindergarten ab. Tauscht danach die Rollen.",
@@ -90,6 +91,7 @@ export const SCHOOL_ROLE_PLAYS: Readonly<Record<(typeof SCHOOL_LESSON_IDS)[numbe
     fr: "Vous vous rencontrez pour la première fois à la place de jeux. Demandez quel enfant est à qui et quel âge il a, et organisez-vous pour le chemin de l’école. Ensuite, échangez les rôles.",
     it: "Vi incontrate per la prima volta al parco giochi. Chiedete di chi è ogni bambino e quanti anni ha, e organizzatevi per fare insieme la strada. Poi scambiatevi i ruoli.",
     rm: "Vus As entupais per l’emprima giada sin la plazza da gieu. Dumandai tge uffant ch’è da tgi e quant vegl ch’el è, ed organisai la via a scolina ensemen. Lura barattai las rollas.",
+    ru: "Вы впервые встречаетесь на детской площадке. Узнайте, где чей ребёнок и сколько ему лет, и договоритесь вместе ходить в детский сад. Потом поменяйтесь ролями.",
   },
   "parents-evening": {
     de: "Am Elternabend erzählt dein Gegenüber vom Klassenlager. Frag, was es kostet und was dein Kind mitnehmen muss, und bitte um ein Gespräch zu zweit. Tauscht danach die Rollen.",
@@ -97,6 +99,7 @@ export const SCHOOL_ROLE_PLAYS: Readonly<Record<(typeof SCHOOL_LESSON_IDS)[numbe
     fr: "À la réunion de parents, l’autre personne parle du camp de classe. Demande combien il coûte et ce que ton enfant doit prendre, et demande un entretien en privé. Ensuite, échangez les rôles.",
     it: "Alla serata dei genitori l’altra persona parla del campo di classe. Chiedi quanto costa e che cosa bisogna portare, e chiedi un colloquio a quattr’occhi. Poi scambiatevi i ruoli.",
     rm: "A la saira da geniturs raquinta l’autra persuna dal champ da classa. Dumonda tge ch’el custa e tge che tes uffant sto prender cun sai, e dumonda per in discurs en privat. Lura barattai las rollas.",
+    ru: "На родительском собрании собеседник рассказывает о поездке класса. Спроси, сколько она стоит и что ребёнку взять с собой, и попроси о разговоре наедине. Потом поменяйтесь ролями.",
   },
   "sick-call": {
     de: "Ruf in der Schule an und melde dein Kind krank. Dein Gegenüber fragt, was es hat, und sagt, was es verpasst. Tauscht danach die Rollen.",
@@ -104,5 +107,6 @@ export const SCHOOL_ROLE_PLAYS: Readonly<Record<(typeof SCHOOL_LESSON_IDS)[numbe
     fr: "Appelle l’école et annonce que ton enfant est malade. L’autre personne demande ce qui ne va pas et dit ce que l’enfant va manquer. Ensuite, échangez les rôles.",
     it: "Chiama la scuola e annuncia l’assenza per malattia. L’altra persona chiede che cosa succede e dice che cosa si perde in classe. Poi scambiatevi i ruoli.",
     rm: "Telefona a la scola ed annunzia che tes uffant è malsaun. L’autra persuna dumonda tge ch’el ha e di tge ch’el manchenta. Lura barattai las rollas.",
+    ru: "Позвони в школу и скажи, что ребёнок болеет. Собеседник спрашивает, что с ним, и говорит, что он пропустит. Потом поменяйтесь ролями.",
   },
 };

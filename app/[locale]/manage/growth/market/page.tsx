@@ -57,7 +57,7 @@ export default async function Market({ params, searchParams }: { params: Promise
   const crm = crmWords(lang);
 
   return (
-    <Frame locale={locale} current="growth" lead="">
+    <Frame locale={locale} sub current="growth" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { accountsIn, contactsByAccount } = await import("@/lib/domain/growth/accounts");
@@ -98,7 +98,7 @@ function Overview({ ctx, rows }: { ctx: Ctx; rows: { profile: Profile; analysis:
   const { s, lang } = ctx;
   return (
     <div className="max-w-measure" data-market="overview">
-      <p className="m-0">
+      <p className="m-0 max-md:hidden">
         <Link href={ctx.base} prefetch={false} className={BACK}>
           ← {s.market.back}
         </Link>
@@ -185,7 +185,7 @@ function TypeView({ ctx, profile, units, analysis: a, segments, all }: { ctx: Ct
 
   return (
     <div className="max-w-measure" data-market="type" data-segment={profile.id}>
-      <p className="m-0">
+      <p className="m-0 max-md:hidden">
         <Link href="?" prefetch={false} className={BACK}>
           ← {t.back}
         </Link>

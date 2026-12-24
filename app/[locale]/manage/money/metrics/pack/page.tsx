@@ -54,7 +54,7 @@ export default async function PackPage({ params, searchParams }: { params: Promi
         const bw = boardWords(lang);
         const pw = packWords(lang);
         return (
-          <div className="grid gap-6">
+          <div className="grid grid-cols-safe gap-6">
             <nav aria-label={bw.readers} className="mk-noprint flex flex-wrap items-center gap-2 text-sm print:hidden">
               {LENSES.filter((l) => l.id !== "operate").map((l) => (
                 <Link
@@ -62,12 +62,12 @@ export default async function PackPage({ params, searchParams }: { params: Promi
                   href={`/${locale}/manage/money/metrics/pack?lens=${l.id}`}
                   prefetch={false}
                   aria-current={l.id === lens.id ? "page" : undefined}
-                  className={`rounded-full border px-3 py-1 ${l.id === lens.id ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-fg-primary"}`}
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 ${l.id === lens.id ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-fg-primary"}`}
                 >
                   {bw.lenses[l.id]?.title ?? l.title}
                 </Link>
               ))}
-              <span className="ml-auto text-xs text-fg-secondary">{pw.print}: Ctrl/⌘ P</span>
+              <span className="ml-auto text-xs text-fg-secondary max-md:hidden">{pw.print}: Ctrl/⌘ P</span>
             </nav>
             <Pack
               readout={read}

@@ -34,6 +34,7 @@ const teaser = {
   paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
   crowded: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es später nochmals. Üben, Lektionen und Spiele gehen wie immer.",
   crowdedPractice: "Weiter üben",
+  crowdedRun: "Diese Situation ohne Chat spielen",
   crowdedKey: "Eigenen KI-Schlüssel verwenden",
 };
 
@@ -4765,7 +4766,7 @@ export const de = {
   situations: {
     title: "Wo du es brauchst",
     lead: "Nicht nach Wortarten geordnet, sondern nach dem Moment: was in dieser Situation wirklich gesagt wird, in der Reihenfolge, in der es kommt.",
-    note: "Richtung wie überall hier: zuerst verstehen. Die meisten Sätze hörst du — die wenigen, die du selbst sagst, sind markiert.",
+    note: "Die meisten Sätze hörst du. Die wenigen, die du selbst sagst, sind markiert.",
     verified: "Jeder Satz ist maschinell auf {variety}-Formen geprüft: Formen aus anderen Mundarten oder aus Deutschland kommen nicht durch.",
     hear: "Das hörst du",
     say: "Das sagst du",

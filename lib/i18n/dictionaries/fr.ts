@@ -15,6 +15,7 @@ const teaser = {
   paused: "Les réponses gratuites de Heidi font une pause jusqu'à demain. Exercices, leçons et jeux marchent comme d'habitude.",
   crowded: "Les réponses gratuites sont toutes prises en ce moment. Réessaie plus tard. Exercices, leçons et jeux marchent comme d'habitude.",
   crowdedPractice: "Continuer à s'exercer",
+  crowdedRun: "Jouer cette situation sans le chat",
   crowdedKey: "Utiliser ta propre clé IA",
 };
 
@@ -4543,7 +4544,7 @@ export const fr: Dictionary = {
   situations: {
     title: "Là où tu en as besoin",
     lead: "Classé non par catégorie de mots, mais par moment : ce qui se dit vraiment dans cette situation, dans l'ordre où cela arrive.",
-    note: "La direction reste la même que partout ici : comprendre d'abord. La plupart de ces phrases, tu les entends ; les rares que tu dirais toi-même sont signalées.",
+    note: "La plupart de ces phrases, tu les entends. Les rares que tu dis toi-même sont signalées.",
     verified: "Chaque phrase est vérifiée automatiquement selon les formes du {variety} : les formes d’autres dialectes ou d’Allemagne ne passent pas.",
     hear: "Tu entends ceci",
     say: "Tu dis ceci",

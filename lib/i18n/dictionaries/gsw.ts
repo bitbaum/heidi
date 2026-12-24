@@ -38,6 +38,7 @@ const teaser = {
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
   crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedPractice: "Wiiter üebe",
+  crowdedRun: "Die Situation ohni Chat spile",
   crowdedKey: "Eigene KI-Schlüssel bruuche",
 };
 
@@ -4563,7 +4564,7 @@ export const gsw: Dictionary = {
   situations: {
     title: "Wo du s bruuchsch",
     lead: "Nöd nach Wortarte sortiert, sondern nach em Moment: was i dere Situation würkli gseit wird, i de Reiefolg, wo s chunt.",
-    note: "D Richtig isch wie überall da: zerscht verstah. Di meiste Sätz ghörsch du — die weenige, wo du sälber seisch, sind markiert.",
+    note: "Di meiste Sätz ghörsch du. Di weenige, wo du sälber seisch, sind markiert.",
     verified: "Jede Satz isch maschinell uf {variety}-Forme prüeft: Forme us andere Mundarte oder us Dütschland chömed nöd dure.",
     hear: "Das ghörsch du",
     say: "Das seisch du",

@@ -5,7 +5,6 @@ import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { ExplainMonth } from "./explain";
 import { AskBoard } from "./ask";
-import { askWords } from "@/lib/i18n/dictionaries/portal-ask";
 import { ExportLinks } from "./export-links";
 import { Frame } from "../../frame";
 
@@ -42,7 +41,7 @@ export default async function Metrics({ params, searchParams }: { params: Promis
         const { metricsWords } = await import("@/lib/i18n/dictionaries/metrics");
         const { investorUpdate } = await import("@bitbaum/adminkit/metrics");
         const { missingCosts } = await import("@bitbaum/adminkit/metrics");
-        const { costWords, explainWords } = await import("@/lib/i18n/dictionaries/metrics");
+        const { costWords } = await import("@/lib/i18n/dictionaries/metrics");
         const now = new Date();
         const facts = await heidiFacts(run, now).catch(() => null);
         if (!facts)
@@ -67,8 +66,8 @@ export default async function Metrics({ params, searchParams }: { params: Promis
               words={t.words}
               asOfText={formatDate(now.toISOString(), locale)}
             />
-            <AskBoard locale={locale} tag={LOCALE_TAGS[locale]} words={askWords(locale)} />
-            <ExplainMonth locale={locale} words={explainWords(lang)} />
+            <AskBoard locale={locale} tag={LOCALE_TAGS[locale]} />
+            <ExplainMonth locale={locale} lang={lang} />
             <div className="grid gap-4 sm:grid-cols-2">
               {(() => {
                 // What to enter next, each line saying which figure it makes true: the way from "not computable" to a number.
