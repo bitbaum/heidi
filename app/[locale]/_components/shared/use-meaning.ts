@@ -53,6 +53,8 @@ export const germanBridgeStore = createCourseStore("germanBridge", (raw: string)
  */
 const loaded = new Map<string, Glossary>();
 const loading = new Set<string>();
+/** Asked for and not to be had (offline, a failed chunk): the bridge form is shown rather than nothing. */
+const failed = new Set<string>();
 const listeners = new Set<() => void>();
 
 function subscribe(onChange: () => void): () => void {
@@ -66,9 +68,10 @@ function ensureGlossary(locale: string): void {
   void loadGlosses(currentCourse().id, locale)
     .then((set) => {
       if (set) loaded.set(locale, glossaryOf(set));
+      else failed.add(locale);
     })
     // Offline or a failed chunk: meanings stay in the bridge language.
-    .catch(() => undefined)
+    .catch(() => void failed.add(locale))
     .finally(() => {
       loading.delete(locale);
       for (const l of listeners) l();
@@ -91,6 +94,20 @@ export function useGlossary(locale: string | null): Glossary | null {
 }
 
 const NOTHING = () => null;
+
+/**
+ * Whether the reader's language is still on its way. A meaning is then held
+ * back rather than printed in the bridge language: on a slow line a German
+ * reader of the French course read the first lines of a run in English
+ * (seen 2026-12-24), and an answer in the wrong language is a wrong question.
+ */
+function useGlossaryPending(locale: string | null): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => locale !== null && !loaded.has(locale) && !failed.has(locale),
+    () => locale !== null,
+  );
+}
 
 /** The interface language of the page, from its route. */
 function useLocale(): string {
@@ -151,6 +168,8 @@ export function useMeaning(): {
   /** For a line that can go without a meaning (`shownLine`): the gloss, or null rather than Standard German. */
   line: (bridge: string) => ShownMeaning | null;
   locale: string;
+  /** The glosses are still loading (`useGlossaryPending`): draw no meaning yet. */
+  pending: boolean;
 } {
   const page = useLocale();
   const language = useExplainLanguage();
@@ -160,8 +179,9 @@ export function useMeaning(): {
   const wanted = language !== null && level !== "good";
 
   const glossary = useGlossary(wanted ? locale : null);
+  const pending = useGlossaryPending(wanted ? locale : null);
   const show = useCallback((bridge: string) => shownMeaning(meaningOf(bridge, glossary), level), [glossary, level]);
   const text = useCallback((bridge: string) => meaningText(meaningOf(bridge, glossary), level), [glossary, level]);
   const line = useCallback((bridge: string) => shownLine(meaningOf(bridge, glossary), level, language), [glossary, level, language]);
-  return { show, text, line, locale };
+  return { show, text, line, locale, pending };
 }
