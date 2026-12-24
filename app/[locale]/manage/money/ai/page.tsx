@@ -26,7 +26,7 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
   const query = await searchParams;
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { aiCostReport, allowanceSetting, francs, monthRange, shiftMonth, AI_FEATURES } = await import("@/lib/domain/admin/ai-costs");
@@ -38,7 +38,7 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
         const tag = LOCALE_TAGS[locale];
         const now = new Date();
         const back = (
-          <p className="m-0">
+          <p className="m-0 max-md:hidden">
             <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
               ← {operatorWords(locale).screens.money}
             </Link>

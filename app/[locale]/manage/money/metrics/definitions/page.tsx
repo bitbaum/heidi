@@ -25,7 +25,7 @@ export default async function DefinitionsPage({ params }: { params: Promise<{ lo
         const { boardWords, packWords } = await import("@/lib/i18n/dictionaries/metrics-board");
         const lang = wordsLocale(locale);
         return (
-          <div className="mk-pack">
+          <div className="mk-pack [&_:is(td,th)]:border-t [&_:is(td,th)]:border-border-subtle [&_:is(td,th)]:py-3 [&_:is(td,th)]:pr-4 [&_:is(td,th)]:text-left [&_:is(td,th)]:align-top">
             <Definitions w={boardWords(lang)} p={packWords(lang)} />
           </div>
         );

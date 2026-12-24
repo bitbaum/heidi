@@ -105,7 +105,7 @@ export const EN_WORK_SCENES: readonly Situation[] = [
       A2.hear("It's four seven double two.", "Vier, sieben, zwei, zwei."),
       A2.say("Four seven two two. I'll tell him as soon as he's free.", "Vier, sieben, zwei, zwei. Ich sage es ihm, sobald er Zeit hat."),
       A2.hear("Lovely. Could he get back to me before five, UK time?", "Wunderbar. Könnte er sich vor fünf Uhr britischer Zeit bei mir melden?"),
-      A2.say("I'll make sure he does.", "Ich sorge dafür."),
+      A2.say("I'll make sure he does.", "Ich sorge dafür, dass er sich meldet."),
       A1.hear("Thanks for your help. Bye now.", "Danke für Ihre Hilfe. Auf Wiederhören."),
       A1.say("You're welcome. Goodbye.", "Gern geschehen. Auf Wiederhören."),
     ],

@@ -95,7 +95,8 @@ describe("a course entered from zero reads the level somebody declared", () => {
   test("nothing is inferred where nothing was declared", () => {
     const items = packItems(VARIETY, SITUATIONS, "zero");
     assert.ok(items.length > 0);
-    for (const item of items) assert.equal(item.source.level, undefined, `${item.id} got a level nobody declared`);
+    // The politeness questions are the exception, set for all of them at once: never a beginner's (`declaredLevels`).
+    for (const item of items) assert.equal(item.source.level, item.source.kind === "ladder" ? STEP_OF.B1 : undefined, `${item.id} got a level nobody declared`);
   });
 
   test("the six bands fall onto the three steps in order", () => {
