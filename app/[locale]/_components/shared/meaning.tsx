@@ -29,7 +29,9 @@ export function Meaning({
    */
   optional?: boolean;
 }) {
-  const { show, line, locale } = useMeaning();
+  const { show, line, locale, pending } = useMeaning();
+  // Its place is kept, so nothing moves when the words arrive.
+  if (pending) return optional ? null : <span className="invisible">{bridge}</span>;
   const shown = optional ? line(text) : show(text);
   if (shown === null) return null;
   if (shown.gloss === undefined) return bridge;
@@ -119,9 +121,10 @@ export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
 export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; children: React.ReactNode }) {
   const ready = useStorageReady();
   const { asked, answered } = useBridgeLevel();
-  if (!asked) return <>{children}</>;
+  // An exercise starts when its meanings are in the reader's language, not before.
+  const { pending } = useMeaning();
+  if (!asked || (ready && answered)) return pending ? null : <>{children}</>;
   if (!ready) return null;
-  if (answered) return <>{children}</>;
   return (
     <div className="mx-auto max-w-md px-5 py-16" data-meaning-gate>
       <p className="mb-0 font-heading text-2xl font-semibold leading-snug text-fg-primary">{t.question}</p>

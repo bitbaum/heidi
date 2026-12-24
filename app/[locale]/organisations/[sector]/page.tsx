@@ -25,6 +25,7 @@ import { CTA } from "../../_components/shared/cta";
 import { CourseRowLink } from "../../_components/course/course-row-link";
 import { sectorCourses } from "@/lib/domain/orgs/sector-courses";
 import { courseName } from "@/lib/course/choice";
+import { Meaning } from "../../_components/shared/meaning";
 import { courseById } from "@/lib/course/registry";
 
 /**
@@ -256,7 +257,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
             {mod.sample.map((line) => (
               <li key={line.target} className="min-w-0 border-l-2 border-border-subtle pl-4">
                 <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">«{line.target}»</p>
-                <p lang={DISPLAY.bridgeTag} className="m-0 mt-1 text-base text-fg-secondary">{line.bridge}</p>
+                <p lang={DISPLAY.bridgeTag} className="m-0 mt-1 text-base text-fg-secondary"><Meaning text={line.bridge} /></p>
               </li>
             ))}
           </ul>
@@ -268,7 +269,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
                   <li key={word.target} className="min-w-0">
                     <Link href={`${href(locale, "vocabulary")}/${wordPath(word.target)}`} prefetch={false} className="inline-flex min-h-11 items-baseline gap-2 text-base">
                       <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-semibold text-fg-primary underline underline-offset-4">{word.target}</span>
-                      <span className="text-fg-secondary">{word.bridge}</span>
+                      <span className="text-fg-secondary"><Meaning text={word.bridge} /></span>
                     </Link>
                   </li>
                 ))}

@@ -19,6 +19,7 @@ import { playFile, useAudioIndex } from "../voice/listen-line";
 import { audioFor } from "@/lib/voice/audio-files";
 import { useVoiceSettings } from "../voice/use-voice-settings";
 import { readAloud } from "@/lib/voice/read-aloud";
+import { Meaning } from "../shared/meaning";
 import { voicesOfScene } from "./heard-question";
 
 type VoiceT = Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
@@ -135,7 +136,7 @@ function PersonTurn({
       <p className="kicker mb-0">{fill(t.whose, { role: seats[turn.seat] })}</p>
       <p className="mb-0 text-sm font-medium text-fg-secondary">{t.say}</p>
       <p lang={display.bridgeTag} className="mb-0 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary">
-        «{turn.bridge}»
+        «<Meaning text={turn.bridge} />»
       </p>
       {state.hinted && (
         <p lang={display.tag} className="mb-0 wrap-anywhere text-base text-dialect" data-duo-hint>
@@ -223,7 +224,7 @@ function CourseTurn({ turn, scene, who, t, voiceT, onNext }: { turn: DuoTurn; sc
         «{line}»
       </p>
       <p lang={display.bridgeTag} className="mb-0 wrap-anywhere text-base text-fg-secondary">
-        {turn.bridge}
+        <Meaning text={turn.bridge} />
       </p>
       {by !== null && (
         <p className="mb-0 text-caption text-fg-muted" data-duo-voice={by}>
@@ -276,7 +277,7 @@ function Done({ state, locale, scene, t, onAgain }: { state: DuoState; locale: L
                   «{turn.options[turn.answer]}»
                 </span>
                 <span lang={display.bridgeTag} className="block wrap-anywhere text-sm text-fg-secondary">
-                  {turn.bridge}
+                  <Meaning text={turn.bridge} />
                 </span>
               </li>
             ))}
