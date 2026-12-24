@@ -15,7 +15,7 @@ await Promise.all(jobs.map(async ([course, loc]) => {
   const shot = (n) => p.screenshot({ path: `${out}/${course}-${loc}-${n}.png` });
   for (const [n, u] of [["bakery", "situations/bakery"], ["run", "situations/bakery/run"], ["session", "practice/session"], ["scene", "practice/session?scene=repair"], ["words", "vocabulary"], ["test", "situations/pharmacy/lesson?step=test"], ["run2", "situations/pharmacy/run"], ["check", "check/employers"]]) {
     const r = await p.goto(`${B}/${loc}/${u}`, { waitUntil: "load" }).catch((e) => ({ status: () => String(e).slice(0, 80) }));
-    await p.waitForTimeout(1200);
+    await p.waitForTimeout(n === "run" ? 250 : 1200);
     await shot(n);
     const seen = [];
     if (["run2", "check", "run", "session", "scene", "test"].includes(n)) {
