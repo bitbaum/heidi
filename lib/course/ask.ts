@@ -39,13 +39,8 @@ export function segmentOf(pathname: string): string {
   return below[0] ?? "";
 }
 
-/**
- * Whether the course question may open on this page. A device whose cookie
- * already names a course has chosen (a link, a team's invitation, a cleared
- * storage): the server is serving that course, so nobody is asked again.
- */
-export function courseAskAllowed(pathname: string, signedIn: boolean, chosen: string | null = null): boolean {
-  if (chosen) return false;
+/** Whether the course question may open on this page. */
+export function courseAskAllowed(pathname: string, signedIn: boolean): boolean {
   const segment = segmentOf(pathname);
   return segment === "" ? signedIn : LEARNING_SEGMENTS.has(segment);
 }

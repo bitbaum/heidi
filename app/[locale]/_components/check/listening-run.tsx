@@ -7,7 +7,7 @@ import { fill } from "@/lib/i18n/fill";
 import { useDisplay } from "../course/use-display";
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { playFile, useListen } from "../voice/listen-line";
-import { Actions, PRIMARY, QUIET } from "../exercises/actions";
+import { Actions, PRIMARY, SECONDARY } from "../exercises/actions";
 
 /**
  * THE LISTENING CHECK ON SCREEN (`lib/domain/check/listening.ts`).
@@ -22,9 +22,12 @@ import { Actions, PRIMARY, QUIET } from "../exercises/actions";
  * (`listening-voices.ts`), said on the screen before the first one.
  */
 type Line = { audio?: string; say?: string; options: string[] };
+/** The first line comes to the top of the screen, so its answers are on it: on a phone they opened below the fold. */
+const toTop = (el: HTMLElement | null) => el?.scrollIntoView({ block: "start" });
+
 type Marked = { score: number; total: number; correct: boolean[]; answers: number[]; said: string[]; counted: boolean };
 
-export function ListeningRun({ domain, form, t, failedText, machine, voiceT }: { domain: string; form: CheckForm; t: Dictionary["progressCheck"]["listen"]; failedText: string; machine: boolean; voiceT: Dictionary["voice"] }) {
+export function ListeningRun({ domain, form, t, startLabel, failedText, machine, voiceT }: { domain: string; form: CheckForm; t: Dictionary["progressCheck"]["listen"]; /** «Start the check»: the first line has its own «Play». */ startLabel: string; failedText: string; machine: boolean; voiceT: Dictionary["voice"] }) {
   const display = useDisplay();
   const [lines, setLines] = useState<Line[] | null>(null);
   const [at, setAt] = useState(0);
@@ -120,7 +123,7 @@ export function ListeningRun({ domain, form, t, failedText, machine, voiceT }: {
         )}
         <Actions>
           <button type="button" className={PRIMARY} onClick={start} disabled={silent} data-listen-start>
-            {t.play}
+            {startLabel}
           </button>
         </Actions>
         {failed && <p className="mb-0 text-sm text-fg-primary" data-listen-failed>{failedText}</p>}
@@ -130,7 +133,7 @@ export function ListeningRun({ domain, form, t, failedText, machine, voiceT }: {
 
   const line = lines[at]!;
   return (
-    <div className="mt-6 flex flex-col gap-4" data-listen-run data-listen-at={at}>
+    <div ref={toTop} className="mt-6 flex scroll-mt-anchor flex-col gap-4" data-listen-run data-listen-at={at}>
       {(failed || broke) && <p className="mb-0 text-sm text-fg-primary" data-listen-failed>{failed ? failedText : claimText(voiceT.claim, NO_VOICE)}</p>}
       <p className="mb-0 text-sm text-fg-muted">
         {at + 1} / {lines.length}
@@ -138,7 +141,7 @@ export function ListeningRun({ domain, form, t, failedText, machine, voiceT }: {
       {/* Remounted per line, so the next line never starts from the last one's buffer. */}
       {line.audio && <audio key={line.audio} ref={audio} src={line.audio} preload="auto" />}
       <Actions>
-        <button type="button" className={plays === 0 ? PRIMARY : QUIET} onClick={play} disabled={plays >= 2} data-listen-play>
+        <button type="button" className={plays === 0 ? PRIMARY : `${SECONDARY} disabled:cursor-not-allowed disabled:border-border-subtle disabled:text-fg-muted`} onClick={play} disabled={plays >= 2} data-listen-play>
           {plays === 0 ? t.play : t.again}
         </button>
       </Actions>
