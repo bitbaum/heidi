@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LANGUAGE_MAP } from "./language-map.ts";
-import { LANGUAGE_FACTS, MAPPED_LANGUAGES, PLANNED_LANGUAGES } from "../config/languages.ts";
+import { LANGUAGE_FACTS, MAPPED_LANGUAGES, PLANNED_LANGUAGES, SWISS_LANGUAGES } from "../config/languages.ts";
 import { VARIETY } from "../variety/active.ts";
 import { areasOf } from "../variety/family.ts";
 import { MAP_AREAS, SILENT_SHAPES, labelFits } from "./language-areas.ts";
@@ -12,10 +12,13 @@ test("every dialect area of the pack is on the map, and the map draws no area th
   assert.deepEqual(drawn, pack);
 });
 
-test("French, Italian and Romansh are on the map and are languages a reader can register for", () => {
+test("French, Italian and Romansh are on the map, and each is taught or takes a sign-up", () => {
   const drawn = MAP_AREAS.filter((a) => a.kind === "language").map((a) => a.id).sort();
   assert.deepEqual(drawn, [...MAPPED_LANGUAGES].sort());
-  for (const id of MAPPED_LANGUAGES) assert.ok(PLANNED_LANGUAGES.some((l) => l.id === id), `${id} has no sign-up`);
+  for (const id of MAPPED_LANGUAGES) {
+    const taught = SWISS_LANGUAGES.some((l) => l.id === id && l.status === "available");
+    assert.ok(taught || PLANNED_LANGUAGES.some((l) => l.id === id), `${id} is neither taught nor open to a sign-up`);
+  }
 });
 
 test("every area leads somewhere, and every shape is either a link or deliberately silent", () => {
