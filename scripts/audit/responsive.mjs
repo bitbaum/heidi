@@ -48,6 +48,7 @@
  */
 import { BROKEN_WORDS_SOURCE } from "@bitbaum/chatkit/audit";
 import { chromium } from "playwright";
+import { answeredCourse } from "./visitor.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const LOCALES = (process.env.LOCALES ?? "de,fr,ru").split(",");
@@ -411,6 +412,7 @@ for (const theme of THEMES) {
       hasTouch: true,
       colorScheme: theme,
     });
+    await answeredCourse(context);
     // Before the first paint, so the page renders WITH the data rather than
     // filling in afterwards and being measured empty.
     await context.addInitScript(
@@ -689,6 +691,7 @@ for (const theme of THEMES) {
 let navBreaches = 0;
 for (const width of [834, 1440]) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
+  await answeredCourse(context);
   const page = await context.newPage();
   for (const locale of LOCALES) {
     try {

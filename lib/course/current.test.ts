@@ -51,3 +51,12 @@ test("switching keeps the choice, tells the server, and reloads; onboarding asks
     delete (globalThis as { document?: unknown }).document;
   }
 });
+
+test("the browser audits answer the course question under the key the page reads", async () => {
+  const { readFileSync } = await import("node:fs");
+  const visitor = readFileSync(new URL("../../scripts/audit/visitor.mjs", import.meta.url), "utf8");
+  assert.ok(visitor.includes(`"${CHOICE_KEY}"`), "scripts/audit/visitor.mjs names another key than CHOICE_KEY");
+  for (const audit of ["overlays", "responsive", "browsers"]) {
+    assert.match(readFileSync(new URL(`../../scripts/audit/${audit}.mjs`, import.meta.url), "utf8"), /answeredCourse\(context\)/, audit);
+  }
+});

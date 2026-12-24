@@ -21,6 +21,7 @@
  */
 import { chromium, firefox, webkit } from "playwright";
 import { refuseProduction } from "../lib/production-guard.mjs";
+import { answeredCourse } from "./visitor.mjs";
 
 const BASE = (process.env.BASE ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 const ENGINES = { chromium, firefox, webkit };
@@ -56,6 +57,7 @@ for (const name of BROWSERS) {
   // CHROMIUM: a Chromium binary for a local dry run, as the other audits take it.
   const browser = await engine.launch(name === "chromium" && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...(name === "firefox" ? {} : { isMobile: true }) });
+  await answeredCourse(context);
   for (const locale of LOCALES) {
     for (const path of PATHS) {
       const url = `${BASE}/${locale}${path}`;
