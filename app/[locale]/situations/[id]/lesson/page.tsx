@@ -20,6 +20,8 @@ import { playablePool } from "@/lib/domain/play/subject";
 import { textIn } from "@/lib/i18n/hand-written";
 import { sceneFormHref } from "../../../_components/situations/scene-flow";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
+import { glossesIn } from "@/lib/domain/meaning/seed";
+import { GlossSeed } from "../../../_components/shared/meaning";
 import { SceneReading } from "../../../_components/lessons/scene-reading";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
@@ -74,14 +76,17 @@ export default async function LessonPage({
     };
   });
   const title = titles[id]?.title ?? id;
+  const pool = poolOf(id);
+  const points = readingOf(run, data.bank.asked, data.pack.vocabulary ?? []);
 
   return (
+    <GlossSeed glosses={glossary && glossesIn([pool, points, lessonPaths], glossary)}>
     <LessonFlow
       lesson={id}
       header={{ eyebrow: dict.lesson.kicker, title, lead: titles[id]?.scene }}
       paths={lessonPaths}
-      pool={poolOf(id)}
-      reading={<SceneReading points={readingOf(run, data.bank.asked, data.pack.vocabulary ?? [])} tag={data.display.tag} bridgeTag={data.display.bridgeTag} voiceT={dict.voice} />}
+      pool={pool}
+      reading={<SceneReading points={points} tag={data.display.tag} bridgeTag={data.display.bridgeTag} voiceT={dict.voice} />}
       runHref={href(locale, `situations/${id}/run`)}
       lessonHref={(href(locale, "situations") + "/{id}/lesson")}
       pathHref={`${href(locale, "practice")}#guided-path`}
@@ -96,5 +101,6 @@ export default async function LessonPage({
       sessionT={dict.session}
       words={exerciseWords(dict, locale)}
     />
+    </GlossSeed>
   );
 }

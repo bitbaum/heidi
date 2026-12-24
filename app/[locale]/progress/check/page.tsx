@@ -14,7 +14,8 @@ import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { RetentionCheck } from "../../_components/knowledge/retention-check";
-import { MeaningGate } from "../../_components/shared/meaning";
+import { GlossSeed, MeaningGate } from "../../_components/shared/meaning";
+import { glossesIn } from "@/lib/domain/meaning/seed";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -51,9 +52,11 @@ export default async function RetentionCheckPage({ params, searchParams }: Props
     <Shell>
       <PageHeader title={t.checkTitle} lead={t.lead} />
       <div className="max-w-2xl pb-12">
+        <GlossSeed glosses={glossary && glossesIn(items, glossary)}>
         <MeaningGate t={dict.meaning}>
           <RetentionCheck items={items} words={exerciseWords(dict, locale)} t={t} backHref={href(locale, "progress")} />
         </MeaningGate>
+        </GlossSeed>
       </div>
     </Shell>
   );
