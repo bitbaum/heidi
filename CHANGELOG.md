@@ -23,6 +23,8 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-25
 
+- Which model is asked first, for how long, and what is remembered about one that just failed now comes from the shared AI package (`@bitbaum/ai-kit` 1.43.0, `planTurn`, `walkWithBudget`, `TurnMemory`). It was written here; it moved so every product gets the same fixes. Nothing changes for a learner. One label is now right: a model that did not answer in time is shown as «timeout» on the models page, not «error».
+- Correction to the entry below on OpenRouter's free requests: the account allows 1,000 a day, not 50. The fix stands (a spent day costs one request, not one per model and message); the free models there are simply overcrowded.
 - Only a model that passed our own Zurich German test may correct a learner's Zurich German, in the chat and in speaking feedback (`mayCorrect`). A weaker one turned «geschter» into «gschter» and left the real mistake. When the good one is busy, Heidi says so instead of guessing.
 - Speaking feedback, the coach and the tables ask the quick models first: feedback took 17 seconds, 15 of them waiting for a slow backup.
 - In a conversation the quick models are asked first. When the main one was at its minute limit, a role play waited up to 20 seconds on a slow backup that then failed, while two smaller models answer in a second or two (`talkStanding`). Translations and explanations keep the rated order.
