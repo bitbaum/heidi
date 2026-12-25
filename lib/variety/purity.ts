@@ -211,6 +211,58 @@ function lexiconOf(pack: VarietyPack, published: readonly string[]): Lexicon {
   return lexicon;
 }
 
+const PAIRS = new WeakMap<VarietyPack, ReadonlySet<string>>();
+
+/** Every two words the course writes next to each other, lower-cased. */
+function pairsOf(pack: VarietyPack): ReadonlySet<string> {
+  const known = PAIRS.get(pack);
+  if (known) return known;
+  const pairs = new Set<string>();
+  for (const line of ownTexts(pack)) {
+    const words = [...line.matchAll(WORD)].map((m) => m[0].toLocaleLowerCase(pack.orthography.locale));
+    for (let i = 1; i < words.length; i++) pairs.add(`${words[i - 1]} ${words[i]}`);
+  }
+  PAIRS.set(pack, pairs);
+  return pairs;
+}
+
+/** «chume» and «chum»: one word, one last letter more or less. Not «ha» and «bi», nor «en» and «e», where the change IS the correction. */
+function oneEndingApart(a: string, b: string): boolean {
+  const [short, long] = [...a].length < [...b].length ? [a, b] : [b, a];
+  return [...short].length > FOLD_MIN && [...long].length === [...short].length + 1 && long.startsWith(short);
+}
+
+/**
+ * A corrected line with the learner's own words put back where they were not
+ * wrong: only spelled another way, or written by the course itself after the
+ * same word. «Ich chume mit» was corrected to «Ich chum mit» and filed into
+ * the learner's review, against the course's own table (live 2026-12-25).
+ *
+ * Only for a variety with no standard spelling (`Orthography.folds`): where
+ * there is one, another spelling IS a mistake. A line with words added or
+ * taken away is left as it is.
+ */
+export function keepRightWords(said: string, better: string, pack: VarietyPack): string {
+  if (!pack.orthography.folds) return better;
+  const mine = [...said.matchAll(WORD)].map((m) => m[0]);
+  const theirs = [...better.matchAll(WORD)];
+  if (mine.length !== theirs.length) return better;
+  const lower = (word: string) => word.toLocaleLowerCase(pack.orthography.locale);
+  const pairs = pairsOf(pack);
+  let out = "";
+  let from = 0;
+  theirs.forEach((m, i) => {
+    const word = mine[i]!;
+    const fold = foldSpelling(word, pack);
+    const spelling = lower(word) === lower(m[0]) || ([...fold].length >= FOLD_MIN && fold === foldSpelling(m[0], pack));
+    // The word before must be one both lines have, or the pair says nothing about this line.
+    const taught = i > 0 && oneEndingApart(lower(word), lower(m[0])) && lower(mine[i - 1]!) === lower(theirs[i - 1]![0]) && pairs.has(`${lower(mine[i - 1]!)} ${lower(word)}`);
+    out += better.slice(from, m.index) + (spelling || taught ? word : m[0]);
+    from = m.index + m[0].length;
+  });
+  return out + better.slice(from);
+}
+
 function fromRules(text: string, rules: readonly VarietyRule[], kind: (rule: { origin?: string }) => ProblemKind): Problem[] {
   return checkAgainst(text, rules, "variant")
     .findings.filter((f) => f.severity !== "variant")

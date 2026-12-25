@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-25
+
+- Heidi no longer corrects Zurich German that is right. «Ich chume mit» was changed to «Ich chum mit» and put into the learner's review, against the course's own table. In a variety with no standard spelling, a word only written another way, or written so by the course itself, is the learner's to keep (`keepRightWords` in `lib/variety/purity.ts`).
+- In a role play a colleague greets you as a colleague, not as a shop assistant, and nobody asks «anything else?» after you have paid.
+- Speaking feedback, the coach and the other short answers work on the free backup models: these think first, and 120 tokens was all thinking and no answer (`@bitbaum/ai-kit` 1.42).
+
 ## 2026-12-24
 
 - The chat no longer uses up the free allowance by asking for it. OpenRouter counts refused requests against the day's 50 for all our products, and every message on a full day asked four models there, twice. A spent day is now left alone until it turns, a busy free model until it is back (`lib/domain/model/free-pool.ts`).
