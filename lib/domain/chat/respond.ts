@@ -23,7 +23,7 @@ import { talkShape, withFollowUp } from "./talk.ts";
 import { hasTranslatedTexts, heidiTurn, TEXTS_IN_HISTORY } from "./thread.ts";
 import { checkExplanation, parseAnswer } from "./parse.ts";
 import type { Answer, ChatMessage } from "./types.ts";
-import { courseStanding, modelChain } from "../model/chain.ts";
+import { courseStanding, mayCorrect, modelChain, talkStanding } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
@@ -841,7 +841,7 @@ export async function respondInThread(args: {
         // A brought key keeps its own chain as it is.
         const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
         if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
-        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: courseStanding });
+        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: play || conversing ? talkStanding : courseStanding });
         // Nothing is worth asking: every link is at its limit, and a refusal would cost one of the day's requests.
         if (links.length === 0) linkKinds.push("busy");
         const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
@@ -1271,6 +1271,14 @@ export async function respondInThread(args: {
   answer = withoutRepeatedLine(answer);
   answer = withoutMachineryNote(answer);
   if (isWeakFallback(answer.model)) answer = { ...answer, fallback: true };
+
+  // A fix from a model that did not clear the course's floor is not shown (`mayCorrect`): it is filed into the learner's review.
+  const writer = own ? undefined : chain.find((l) => linkId(l) === answer.model);
+  if (writer && answer.corrections && !mayCorrect(writer, packInScope())) {
+    const { corrections: _unsure, ...rest } = answer;
+    void _unsure;
+    answer = rest;
+  }
 
   // A role-play: the scene's shape and its controls once more, and never the small-talk question (`roleplay.ts`).
   if (play) return { status: "answered", answer: roleplayAnswer(play, answer, correctionStyle) };

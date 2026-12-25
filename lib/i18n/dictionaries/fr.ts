@@ -583,7 +583,7 @@ export const fr: Dictionary = {
       none: "Rien de mesuré pour l'instant.",
       use: "Utiliser",
       inUse: "Choisi",
-      order: "Sans choix, interrogés dans cet ordre",
+      order: "Sans choix, interrogés dans cet ordre (dans une conversation, les plus rapides d'abord)",
       cleanHow: "« Dialecte propre » : la vérification n'a trouvé aucune forme d'un autre dialecte au premier essai. « Corrigées » : Heidi a dû redemander.",
       own: "Avec ta propre clé, tu choisis n'importe quel modèle de ton fournisseur.",
       ownLink: "Connecter ta clé",

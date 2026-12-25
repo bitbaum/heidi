@@ -599,7 +599,7 @@ export const rm: Dictionary = {
       none: "Anc nagut mesirà.",
       use: "Utilisar",
       inUse: "Tschernì",
-      order: "Senza tscherna, dumandads en quest urden",
+      order: "Senza tscherna, dumandads en quest urden (en ina conversaziun l'emprim ils svelts)",
       cleanHow: "«Dialect net»: il test n'ha chattà naginas furmas d'in auter dialect a l'emprim emprova. «Curregidas»: Heidi ha stuì dumandar ina segunda giada.",
       own: "Cun atgna clav pos ti tscherner mintga model da tes purschider.",
       ownLink: "Colliar atgna clav",

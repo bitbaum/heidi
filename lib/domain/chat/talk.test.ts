@@ -76,7 +76,7 @@ describe("a Talk turn with converse", () => {
     mock.module("@bitbaum/ai-kit", {
       namedExports: {
         ...aiKit,
-        usableChain: () => [link("strong/model-a"), link("fast/model-b")],
+        usableChain: () => [link("openai/gpt-oss-120b"), link("fast/model-b")],
         complete: async (call: { chain: Link[]; maxTokens?: number; messages: { role: string; content: string }[] }) => {
           calls.push({ system: call.messages[0].content, maxTokens: call.maxTokens });
           const next = replies.shift();

@@ -5,7 +5,9 @@ import type { Tier } from "../../pay/tier.ts";
 import { isWeakFallback } from "./stats.ts";
 import { isDropped } from "./link-health.ts";
 import { withoutSpentPool } from "./free-pool.ts";
-import { belowFloor, standing } from "./measured.ts";
+import { UNMEASURED, belowFloor, standing } from "./measured.ts";
+import { thinksFirst } from "./link-caps.ts";
+import type { VarietyPack } from "../../variety/pack.ts";
 import { VARIETY } from "../../variety/active.ts";
 
 /**
@@ -112,6 +114,36 @@ function belowCourseFloor(model: string): boolean {
 /** Where a model stands in the active course's Swiss German rating (`measured.standing`): lower is better. */
 export function courseStanding(model: string): number {
   return standing(model, VARIETY.measuredModels);
+}
+
+/**
+ * The order while somebody waits for a line in a conversation: the course's
+ * rating, but every link that thinks first (`thinksFirst`) after all the quick
+ * ones, also after those below the floor. Those slow links were never rated,
+ * and stood before two smaller models that answer in a second: when the first
+ * model was at its minute limit, a role play sat 20 s on a link that then
+ * failed (live 2026-12-25). The dialect gate judges the line whoever wrote it.
+ */
+export function talkStanding(model: string): number {
+  return courseStanding(model) + (model.endsWith(":free") ? 10_000 : 0);
+}
+
+/** A chain for one short answer somebody waits for: the links that think first go last, the rest keep their order. A chain with a paid link keeps its own: no free link may move behind one that bills. */
+export function quickFirst<L extends Link>(chain: readonly L[]): L[] {
+  if (chain.some((l) => l.provider.paid)) return [...chain];
+  return [...chain.filter((l) => !thinksFirst(l)), ...chain.filter((l) => thinksFirst(l))];
+}
+
+/**
+ * May this link CORRECT a learner of this course? Writing a line is one thing:
+ * the dialect gate judges it. A correction is learned on purpose, and the gate
+ * cannot tell a wrong one: a model below the floor turned «geschter» into
+ * «gschter» and left the real mistake (live 2026-12-25). So where the course has measured
+ * its models, only one that cleared the floor corrects; a course that measured
+ * none, and a paid model, are as before.
+ */
+export function mayCorrect(link: Link, pack: Pick<VarietyPack, "measuredModels">): boolean {
+  return !pack.measuredModels || !!link.provider.paid || standing(link.model, pack.measuredModels) < UNMEASURED;
 }
 
 /**

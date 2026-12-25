@@ -7,7 +7,7 @@ import type { DisplayScene } from "../../situations/display.ts";
 import { tierOf, type Tier } from "../../pay/tier.ts";
 import { reportServerError } from "../errors/report.ts";
 import { logFailure, nameOnly } from "../exchange/error-name.ts";
-import { llmHealth, modelChain, withoutBanned } from "../model/chain.ts";
+import { llmHealth, modelChain, withoutBanned, quickFirst } from "../model/chain.ts";
 import { heidiLine, mediate } from "./mediate.ts";
 import { metered } from "../spend/gate.ts";
 import { DEFAULT_RULEBOOK, parseRulebook, type Rulebook } from "./rulebook.ts";
@@ -85,7 +85,8 @@ export const tableOnError = (where: string) => (error: unknown) => {
  */
 export function tableChain(tier: Tier, env: Record<string, string | undefined> = process.env) {
   const routed = modelChain(null, env, tier);
-  const chain = withoutBanned(routed.chain);
+  // Somebody is waiting for one line: the quick models first.
+  const chain = quickFirst(withoutBanned(routed.chain));
   // A free person's table talk is paid for by the free pool and never by the capped paid fallback the free
   // chain keeps for chat turns: a screen of one line is not worth the day's paid calls (`mediate.ts`).
   return { ...routed, chain: tier === "free" ? chain.filter((link) => !link.provider.paid) : chain };

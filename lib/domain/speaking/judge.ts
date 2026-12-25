@@ -6,7 +6,7 @@ import type { VarietyPack } from "../../variety/pack.ts";
 import { EXPLANATION_LANGUAGE, DEFAULT_LOCALE, isLocale, type Locale } from "../../i18n/locales.ts";
 import { DEFAULT_CORRECTION, isCorrectionLevel, type CorrectionLevel } from "../../voice/correction.ts";
 import { extractJson } from "../chat/parse.ts";
-import { llmHealth, modelChain, type ModelChain } from "../model/chain.ts";
+import { llmHealth, mayCorrect, modelChain, quickFirst, type ModelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { languageNotes, type Note } from "./feedback.ts";
 import type { Opinion } from "./opinion.ts";
@@ -108,7 +108,8 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
   const spoken = spokenVarieties(pack).find((v) => v.id === request.variety);
   if (!spoken || !mayRewrite(spoken)) {
     if (!asked) return NO_JUDGEMENT;
-    const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
+    const { chain: links, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
+    const chain = quickFirst(links);
     if (chain.length === 0) return { ...NO_JUDGEMENT, opinion: "unavailable" };
     try {
       const { text: raw } = await complete({
@@ -149,7 +150,9 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
    */
   const language = request.level === "off" ? [] : languageNotes(text, pack);
 
-  const { chain, env } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
+  const { chain: links, env, own } = deps.chain ?? modelChain(request.byok, process.env, deps.pass ?? false);
+  // Quick ones first, and only those that may correct this course (`mayCorrect`).
+  const chain = own ? links : quickFirst(links).filter((l) => mayCorrect(l, pack));
   // No model configured is a deployment without this one extra opinion, not
   // an error: the measurements and the gate findings above still stand.
   if (chain.length === 0) return { language, suggestion: null, meaning: null, opinion: "unavailable" };

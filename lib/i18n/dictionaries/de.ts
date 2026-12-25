@@ -628,7 +628,7 @@ export const de = {
       none: "Noch nichts gemessen.",
       use: "Verwenden",
       inUse: "Gewählt",
-      order: "Ohne Wahl in dieser Reihenfolge gefragt",
+      order: "Ohne Wahl in dieser Reihenfolge gefragt (im Gespräch die schnellen zuerst)",
       cleanHow: "«Dialekt sauber» heisst: Die Prüfung fand beim ersten Versuch keine fremden Dialektformen. «Nachgebessert»: Heidi musste ein zweites Mal fragen.",
       own: "Mit eigenem Schlüssel wählst du jedes Modell deines Anbieters.",
       ownLink: "Eigenen Schlüssel verbinden",
