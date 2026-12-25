@@ -7,7 +7,7 @@ import { isCheckForm, type CheckForm } from "../../../../../lib/domain/check/for
 import { markListening, setFor, voicedSet } from "../../../../../lib/domain/check/listening.ts";
 import { checksOf, saveCheck } from "../../../../../lib/domain/check/store.ts";
 import { allow, progressSync, tooMany } from "../../../../../lib/domain/limits.ts";
-import { listeningStatus } from "../../../../../lib/domain/check/listening-voices.ts";
+import { listeningStatus, machineMayRead } from "../../../../../lib/domain/check/listening-voices.ts";
 
 /**
  * THE LISTENING CHECK OF ONE SECTOR (`lib/domain/check/listening.ts`).
@@ -15,7 +15,9 @@ import { listeningStatus } from "../../../../../lib/domain/check/listening-voice
  * GET says whether it can be heard: how many of its lines have an approved
  * recording in their current wording. Only when every line of the person's
  * set has one does it send the set — the recordings to play and three
- * options per line, never the line written out and never the key.
+ * options per line, never the line written out and never the key. Where the
+ * course's machine voice reads the lines, `say` is what the device's own
+ * voice is handed; the screen does not write it out before the answer.
  *
  * POST marks a set on the server. Only the first sitting of each form
  * counts; right or wrong per line is kept only if the person said yes
@@ -34,9 +36,9 @@ export async function GET(request: Request, context: { params: Promise<{ domain:
   if (!forms) return Response.json({ available: false }, { status: 404, headers: noStore });
   const needed = forms.A.length + forms.B.length;
   if (!dbConfigured()) return Response.json({ available: true, ready: false, recorded: 0, needed }, { headers: noStore });
-  const status = await listeningStatus(run, course.id, forms).catch(() => null);
+  const status = await listeningStatus(run, course.id, forms, machineMayRead(courseData(course.id).pack)).catch(() => null);
   if (!status) return Response.json({ available: true, ready: false, recorded: 0, needed }, { headers: noStore });
-  const { ready: both, recorded, voices } = status;
+  const { ready: both, machine, recorded, voices } = status;
   const form = new URL(request.url).searchParams.get("form");
   // Both sets heard or neither: a «before» that could not be followed by its «after» measures nothing.
   if (!both || !isCheckForm(form)) return Response.json({ available: true, ready: both, recorded, needed, size: forms.A.length }, { headers: noStore });
@@ -44,6 +46,8 @@ export async function GET(request: Request, context: { params: Promise<{ domain:
   const who = await requireActor(feature);
   if (!who.ok) return Response.json({ error: who.error }, { status: who.status, headers: noStore });
   const set = setFor(who.actorId, form);
+  if (machine)
+    return Response.json({ available: true, ready: true, form, size: forms[set].length, lines: forms[set].map((item) => ({ say: item.said, options: item.options })) }, { headers: noStore });
   const voiced = voicedSet(forms[set], voices);
   if (!voiced.ready) return Response.json({ available: true, ready: false, recorded, needed }, { headers: noStore });
   return Response.json(

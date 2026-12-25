@@ -152,8 +152,10 @@ export function declaredLevels(pack: VarietyPack, situations: readonly Situation
         return source.line === undefined ? undefined : step(scenes.get(source.scene)?.phrases[source.line]?.level);
       case "grammar":
         return topics.get(source.topic);
-      // A ladder entry declares no band yet; nothing is inferred.
+      // The polite word for a blunt one is asked of somebody who has the plain words: never in a beginner's first sittings,
+      // where «pissen» stood beside «Guten Tag» (2026-12-24).
       case "ladder":
+        return STEP_OF.B1;
       case "rule":
       case "saved":
         return undefined;

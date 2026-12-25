@@ -9,6 +9,7 @@ import { NO_MEMORY, dueOrder, newShareFor, urgency, type Memory } from "./memory
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
 import type { Random } from "./random.ts";
 import { subjectOf } from "./subject.ts";
+import { bridgeTextsOf } from "./glossed.ts";
 import { KIND_BY_ID } from "./kinds/registry.ts";
 import { hardness } from "./hardness.ts";
 import { arrange, type Order } from "./order.ts";
@@ -849,13 +850,18 @@ export function swapFresh({
  * reveal»). For somebody who arrived a minute ago from a link that is the
  * least clear way in: no choices, no sign of what a right answer looks like,
  * and a button that gives it away. Cards stay in the sitting, just not first.
+ *
+ * And one that SAYS WHAT IT MEANS, where the sitting has one. In a course
+ * from zero a newcomer's first screen could be «Brauchen Sie einen Sack?»
+ * over four German answers, or «4.5» against «4,5», with no word in a
+ * language they read (seen 2026-12-24 in High German and English).
  */
 function tapFirst(items: PracticeItem[], brandNew: boolean): PracticeItem[] {
   if (!brandNew || items.length === 0) return items;
   const tapping = (item: PracticeItem) => KIND_BY_ID.get(item.kind)?.answering === "tap";
-  if (tapping(items[0]!)) return items;
-  const at = items.findIndex(tapping);
-  if (at === -1) return items;
+  const explained = (item: PracticeItem) => tapping(item) && (item.kind === "verify" || bridgeTextsOf(item).length > 0);
+  const at = [items.findIndex(explained), items.findIndex(tapping)].find((i) => i !== -1) ?? 0;
+  if (at === 0) return items;
   return [items[at]!, ...items.slice(0, at), ...items.slice(at + 1)];
 }
 

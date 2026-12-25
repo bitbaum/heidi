@@ -88,6 +88,19 @@ async function redirects() {
       destination: "/:locale/method",
       permanent: true,
     },
+    // The addresses people type for two pages that live elsewhere (QA walk,
+    // 23 Dec 2026: both were 404). `/terms` without a language goes to
+    // `/de/terms` first, so it needed this too.
+    {
+      source: "/:locale(de|gsw|fr|it|rm|en|ru)/terms",
+      destination: "/:locale/stammtisch/terms",
+      permanent: true,
+    },
+    {
+      source: "/:locale(de|gsw|fr|it|rm|en|ru)/gifts",
+      destination: "/:locale/gift",
+      permanent: true,
+    },
     // A menu heading's word typed as a URL (`GROUP_LANDING` in routes.ts):
     // the headings are not pages, so their URL lands on the group's centre
     // rather than a 404. Temporary: an index page may take the URL one day.

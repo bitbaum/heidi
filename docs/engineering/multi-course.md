@@ -1,17 +1,17 @@
 # Many courses in one deployment
 
-Last verified: 2026-12-18
+Last verified: 2026-12-24
 
 Heidi serves several courses from one build: Zurich German (`gsw-zh`, the
-deployment's own), Swiss Standard German, Swiss Italian, Swiss French and
-Romansh (`lib/course/registry.ts`). This page says how a request gets its
+deployment's own), Swiss Standard German, Swiss French and English, all
+offered, and Swiss Italian and Romansh, `building` (`lib/course/registry.ts`). This page says how a request gets its
 course, how to add a course, and what each test guards. Product rules for
 courses are in HEIDI.md §4; the stored-progress contract is in
 [plumbing-architecture.md](../plumbing-architecture.md).
 
 ## How a request gets its course
 
-With `HEIDI_MULTI_COURSE` off (the default) every request is in the
+With `HEIDI_MULTI_COURSE` off (it is on unless set to `0`, `false` or `off`) every request is in the
 deployment's own course, `ACTIVE_COURSE`, and the `heidi-course` cookie
 decides nothing. Everything below is what happens with it on, or on a device
 that holds an admin's preview pass («The preview pass» below).
@@ -203,10 +203,11 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   its own bank): only the default course has one yet. The others link to no
   warm-up (home page, practice, profile), and `/warmup` says so and offers
   practice.
-- Grammar topics are the pack's (`VarietyPack.grammar`): only the default
-  course has any. The others have no grammar entry in the menu or footer, and
-  `/grammar` says so and offers the article and verb-form drills their bank
-  has (`lib/course/offers.ts` decides all three doors).
+- Grammar topics are the pack's (`VarietyPack.grammar`): Zurich German,
+  Swiss Standard German, Swiss French and English have them (2026-12-24).
+  Swiss Italian and Romansh have none, so they have no grammar entry in the
+  menu or footer, and `/grammar` says so and offers the article and verb-form
+  drills their bank has (`lib/course/offers.ts` decides every such door).
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media. A
   row serves a course when every language heard in it (`HEARD`) is the one
   the course teaches or its sibling (`lib/listening/course.ts`): the default
@@ -217,6 +218,18 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 - The language exchange's list of languages is the same for every course
   (`lib/domain/exchange/languages.ts`): it is about people. Only the order
   and the first «I learn» follow the page's course (`learnLangsFor`).
+- Meanings in a reader's own language are one file per course and language
+  (`lib/variety/packs/glosses/<course>.<locale>.ts`), registered in
+  `glosses/index.ts`; `glosses.test.ts` names every text still missing, for
+  every course. As of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
+  de; Swiss Standard German fr, it, ru (its bridge is English); English fr, it
+  (its bridge is German). A Swiss German page reads the German set (`READ_IN`). Wrong meanings
+  that are MADE by turning a sentence are made in the reader's language, with
+  the tables of `near-miss-tables.ts` (de, en, and `near-miss-readers.ts` for
+  fr, it, ru); a language without tables is not asked «Is that right?». What no
+  table can turn in a guided situation is written by hand
+  (`heard-misses-*.ts`). Before a new language's tables go in, read every
+  sentence they make: French «neuf» is also «new», Russian declines.
 - Retold news articles carry no course (`api/cron/reading`).
 - A reading text must end on a word question. A text no practised «meaning»
   question can end asks one of the course's other meaning questions
@@ -231,8 +244,15 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   Romansh lines declare no band yet, so their texts all stay at the last
   level and are ordered by length.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
-  distinct lines (`check/forms.ts`); no course but Zurich German has enough
-  yet, so `/check/<sector>` answers 404 in the others.
+  distinct lines (`check/forms.ts`). As of 2026-12-24 Zurich German has
+  everyday life and care; Swiss Standard German and Swiss French have
+  relocation, employers, schools, care and hospitals; English has employers.
+  `/check/<sector>` answers 404 where a course has none.
+  Each of these sectors has a listening check as well (`check/listening.ts`):
+  the wrong meanings are written by hand in `packs/heard-misses-*.ts`, keyed
+  by the meaning, so courses that share a meaning share the question. A
+  machine voice reads them where it speaks the course's language; Zurich
+  German waits for recordings by people.
 - Sectors for organisations are built on the default course's situations.
 - Usage totals for a run scene are keyed by scene id without the course
   (`api/usage`): two courses with a scene of the same id add to one total.

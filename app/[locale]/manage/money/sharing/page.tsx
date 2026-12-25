@@ -34,7 +34,7 @@ export default async function Sharing({ params }: { params: Promise<{ locale: st
   }
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { listShares } = await import("@/lib/domain/owner/shares");
@@ -53,7 +53,7 @@ export default async function Sharing({ params }: { params: Promise<{ locale: st
         const shares = await listShares(run).catch(() => null);
         return (
           <div className="grid max-w-measure gap-10">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money/metrics`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {w.back}
               </Link>
@@ -67,7 +67,7 @@ export default async function Sharing({ params }: { params: Promise<{ locale: st
               <h3 id="make-title" className="m-0 mb-3 text-base font-semibold text-fg-primary">
                 {w.makeTitle}
               </h3>
-              <ShareForm locale={locale} words={w} lenses={lenses} endpoint={`${SITE_URL}/api/metrics/v1`} />
+              <ShareForm locale={locale} lang={lang} lenses={lenses} endpoint={`${SITE_URL}/api/metrics/v1`} />
             </section>
 
             <section aria-labelledby="keys-title">

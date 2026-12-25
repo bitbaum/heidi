@@ -75,7 +75,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
       : word
         ? { options: word.options, answer: word.answer, optionsIn: word.optionsIn }
         : pick
-          ? { options: pick.options, answer: pick.answer, optionsIn: "bridge" as const }
+          ? { options: pick.options, answer: pick.answer, optionsIn: pick.own ? ("reader" as const) : ("bridge" as const) }
           : null;
     return raw ? laidOutIn(raw, step.id) : null;
   });
@@ -179,7 +179,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
         <div className="oc-verdict mt-7 border-t border-border-subtle pt-5">
           {!repeatsClaim && (
             <>
-              <p className="kicker mb-0">{bridgeHeading(display.bridgeTag, t.follow)}</p>
+              <p className="kicker mb-0">{show(step.reveal.german).bridge === undefined ? t.follow.meaning : bridgeHeading(display.bridgeTag, t.follow)}</p>
               <p lang={display.bridgeTag} className="mb-0 mt-2 wrap-anywhere font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
                 <Meaning text={step.reveal.german} />
               </p>
@@ -187,7 +187,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           )}
           {step.reveal.listen && (
             <p className="mb-0 mt-3 text-base leading-relaxed text-fg-secondary">
-              {fill(t.follow.listen, { word: step.reveal.listen.word, means: step.reveal.listen.means })}
+              {fill(t.follow.listen, { word: step.reveal.listen.word, means: shownText(show(step.reveal.listen.means)) })}
             </p>
           )}
           {habit && (
@@ -296,7 +296,7 @@ export function FollowStep({ step, t, onDone }: { step: Step; t: T; onDone: (out
           <div data-run-claim className="mt-6 rounded-control border border-border-subtle bg-surface-raised px-4 py-3">
             <p className="kicker mb-0">{t.follow.claim}</p>
             <p lang={display.bridgeTag} className="mb-0 mt-1 wrap-anywhere text-lg leading-snug text-fg-primary">
-              «<Meaning text={verify.meaning} />»
+              «<Meaning text={verify.meaning} own />»
             </p>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3">

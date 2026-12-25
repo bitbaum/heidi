@@ -107,7 +107,11 @@ describe("the exchange's three model calls ask Groq and nobody else", () => {
     }
     // One `assist` for both buttons, with one chain: the mode chooses the prompt, never the chain.
     const assist = readFileSync(new URL("./assist.ts", import.meta.url), "utf8");
-    assert.equal(assist.match(/chain: deps\.chain\.chain/g)?.length, 1);
+    // One call, handed that chain or, after a loop (`degenerate`), the rest of the same one: nothing else is ever a link.
+    assert.equal(assist.match(/deps\.complete\(/g)?.length, 1);
+    assert.equal(assist.match(/for \(const links of \[deps\.chain\.chain, deps\.chain\.chain\.slice\(1\)\]\)/g)?.length, 1);
+    assert.deepEqual(assist.match(/\bchain: [\w.]+,/g), ["chain: links,"]);
+    assert.equal(assist.match(/\blinks\b\s*=[^=]/g), null);
     const tone = readFileSync(new URL("./tone.ts", import.meta.url), "utf8");
     // The gate's three questions (classify, forced rewrite, second pass) go through one call, with that chain.
     assert.equal(tone.match(/chain: deps\.chain\.chain/g)?.length, 1);

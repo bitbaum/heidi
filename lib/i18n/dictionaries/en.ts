@@ -15,6 +15,7 @@ const teaser = {
   paused: "Heidi's free answers are resting until tomorrow. Practice, lessons and games work as usual.",
   crowded: "The free answers are all taken at the moment. Try again later. Practice, lessons and games work as usual.",
   crowdedPractice: "Keep practising",
+  crowdedRun: "Play this situation without the chat",
   crowdedKey: "Use your own AI key",
 };
 
@@ -23,7 +24,7 @@ export const en: Dictionary = {
   meta: {
     title: "Heidi — understand Swiss German",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German and Swiss French are open now; Italian and Romansh are written and open next.",
+      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German, Swiss French and English are open now; Italian and Romansh are written and open next.",
   },
 
   language: {
@@ -1126,7 +1127,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German and Swiss French are open now; Swiss Italian and Romansh are written and open next.",
+    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
     sections: [
       {
         title: "Why it exists",
@@ -1285,7 +1286,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine, and so is English, which many teams here share; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -4547,7 +4548,7 @@ export const en: Dictionary = {
   situations: {
     title: "Where you need it",
     lead: "Not sorted by part of speech but by the moment: what is actually said in that situation, in the order it arrives.",
-    note: "The direction is the same as everywhere here — understanding first. Most of these lines are said to you; the few you would say yourself are marked.",
+    note: "You will hear most of these lines. The few you say yourself are marked.",
     verified: "Every line is machine-checked against {variety} forms: forms from other dialects or from Germany do not get through.",
     hear: "You hear this",
     say: "You say this",
@@ -5193,6 +5194,7 @@ export const en: Dictionary = {
       no: "Not right",
       readOnly: "There is no question about this line. Just read it.",
       knownToday: "You already answered this line right today. Read it once more and carry on.",
+      meaning: "It means",
       german: "In German",
       english: "In English",
       listen: "«{word}» means «{means}»",
@@ -5332,8 +5334,8 @@ export const en: Dictionary = {
   languages: {
     title: "The languages of Switzerland and Liechtenstein",
     tagline: "Heidi. The language you live in.",
-    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
-    homeLead: "Today you learn Zurich German, Swiss Standard German and Swiss French here. Italian and Romansh are written and open next.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French, with English for work and travel beside them. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
+    homeLead: "Today you learn Zurich German, Swiss Standard German, Swiss French and English here. Italian and Romansh are written and open next.",
     homeCta: "See all languages",
     builtBy: "Built in Zurich, by someone who moved here too.",
     status: {
@@ -5365,6 +5367,10 @@ export const en: Dictionary = {
       rm: {
         name: "Romansh",
         body: "The fourth national language, spoken in Graubünden.",
+      },
+      en: {
+        name: "English",
+        body: "For meetings, calls, travel and visitors. Explained in German, French or Italian: situations, grammar, vocabulary and exercises.",
       },
     },
     start: "Start now",

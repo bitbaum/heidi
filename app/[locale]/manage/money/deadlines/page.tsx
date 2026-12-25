@@ -86,7 +86,7 @@ export default async function Deadlines({ params, searchParams }: { params: Prom
   }
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { deadlineEntries, heidiDuties, KINDS, sentLog } = await import("@/lib/domain/owner/deadlines");
@@ -105,7 +105,7 @@ export default async function Deadlines({ params, searchParams }: { params: Prom
         const titleOf = new Map(duties.map((d) => [d.subject, d.title]));
         return (
           <div lang={LOCALE_TAGS[locale]} className="grid max-w-measure gap-10">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

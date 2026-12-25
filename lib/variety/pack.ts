@@ -113,6 +113,8 @@ export type NearMissTables = {
   numbers: readonly (readonly [string, string])[];
   pairs: readonly (readonly [string, string])[];
   guarded: readonly (readonly [string, string] | readonly [string, string, "cased"])[];
+  /** Written by hand for whole sentences, one place in braces, the truth first: «I fell off my {bicycle|horse|ladder}.» */
+  written?: readonly string[];
 };
 
 export type Bridge = {
@@ -1596,8 +1598,14 @@ export function bridgeGrammar(pack: Pick<VarietyPack, "bridges">): BridgeGrammar
   return (pack.bridges.find((b) => b.relation === "sibling") ?? pack.bridges[0])?.grammar;
 }
 
-/** How the pack marks a line's register: its own polite address, the bridge's familiar one (`situations/lines.ts`). */
+/**
+ * How the pack marks a line's register: its own polite address, the bridge's
+ * familiar one (`situations/lines.ts`). A language with one «you» (English)
+ * declares no address and has no register to read: the «du» in a line's German
+ * is the translation's choice, not something the line says.
+ */
 export function registerMarks(pack: Pick<VarietyPack, "bridges" | "orthography">): { polite?: RegExp; familiar?: RegExp } {
+  if (!pack.orthography.polite && !pack.orthography.address) return {};
   const familiar = bridgeGrammar(pack)?.familiar;
   return { ...(pack.orthography.polite ? { polite: pack.orthography.polite } : {}), ...(familiar ? { familiar } : {}) };
 }

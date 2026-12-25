@@ -5,6 +5,9 @@ import { capOf, capOfSentence } from "./chat-cap-kind.ts";
 import { threadLabels } from "./workspace-words.ts";
 import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { LOCALES } from "../../../../lib/i18n/locales.ts";
+import { courseData, courseRunScene } from "../../../../lib/course/data.ts";
+import { COURSES, offered } from "../../../../lib/course/registry.ts";
+import { guidedFor } from "../../../../lib/variety/guided.ts";
 
 test("the free allowance's caps are read as caps; every other failure stays a failure", () => {
   for (const kind of ["guest", "limit", "paused", "crowded"]) assert.equal(capOf(kind), kind);
@@ -35,4 +38,13 @@ test("beside a cap card, chatkit's red failure line and its actions are hidden, 
   const css = readFileSync(new URL("../../../globals.css", import.meta.url), "utf8");
   assert.match(css, /\.ck-turn:has\(\[data-chat-cap\]\) > \.ck-failed/);
   assert.match(css, /\.ck-turn:has\(\[data-chat-cap\]\):not\(:has\(\[data-chat-cap="crowded"\]\)\) > \.ck-turn-actions/);
+});
+
+test("a role play that finds every free model taken can go on as a guided run: each one has a run", () => {
+  for (const course of COURSES.filter(offered)) {
+    const scenes = Object.keys(guidedFor({ tag: course.pack }).rolePlays);
+    assert.ok(scenes.length > 0, `${course.id}: no role plays`);
+    const data = courseData(course.id);
+    for (const scene of scenes) assert.ok(courseRunScene(data, scene), `${course.id}: ${scene} has a role play and no run`);
+  }
 });

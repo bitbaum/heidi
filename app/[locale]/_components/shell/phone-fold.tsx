@@ -23,6 +23,8 @@ export function PhoneFold({
   anchors = [],
   className = "",
   labelledBy,
+  startOpen = false,
+  level: Heading = "h2",
   children,
 }: {
   id?: string;
@@ -34,13 +36,17 @@ export function PhoneFold({
   anchors?: readonly string[];
   className?: string;
   labelledBy?: string;
+  /** Open on a phone from the start: a page of one or two sections has nothing to fold. */
+  startOpen?: boolean;
+  /** The heading's level on a phone: `h3` for a fold under a section's own heading. */
+  level?: "h2" | "h3";
   children: React.ReactNode;
 }) {
   const body = useId();
   const hash = useSyncExternalStore(onHash, () => decodeURIComponent(location.hash.slice(1)), () => "");
   const linked = hash !== "" && (hash === id || anchors.includes(hash));
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const open = chosen ?? linked;
+  const open = chosen ?? (linked || startOpen);
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLButtonElement>(null);
   // It opens in the page, not over it: a tap elsewhere leaves it open.
@@ -53,7 +59,7 @@ export function PhoneFold({
 
   return (
     <section ref={section} id={id} aria-labelledby={labelledBy} className={className} data-phone-fold>
-      <h2 className="m-0 md:hidden">
+      <Heading className="m-0 md:hidden">
         <button ref={row} type="button" aria-expanded={open} aria-controls={body} onClick={() => setChosen(!open)} className="flex min-h-14 w-full items-center justify-between gap-4 py-2.5 text-left text-base font-medium leading-snug text-fg-primary">
           <span className="min-w-0 wrap-anywhere">{title}</span>
           <span className="flex shrink-0 items-center gap-2 text-sm font-normal tabular-nums text-fg-muted">
@@ -61,7 +67,7 @@ export function PhoneFold({
             <Chevron down={open} />
           </span>
         </button>
-      </h2>
+      </Heading>
       <div className="max-md:hidden">{heading}</div>
       <div id={body} className={open ? "max-md:pb-8" : "max-md:hidden"}>{children}</div>
     </section>

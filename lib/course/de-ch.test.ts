@@ -124,9 +124,9 @@ describe("its scenes, written for a learner from zero", () => {
     }
     const mine = new Set(SCENES.filter((s) => !s.words).map((s) => s.id));
     const others = ALL_SITUATION_PACKS.filter((p) => !DE_CH_SITUATIONS.includes(p));
-    assert.deepEqual(others.flatMap((p) => p.situations.map((s) => s.id)).filter((id) => mine.has(id)), []);
+    assert.deepEqual(others.flatMap((p) => p.situations.filter((s) => !s.words).map((s) => s.id)).filter((id) => mine.has(id)), []);
     const myDomains = new Set(DE_CH_SITUATIONS.filter((p) => !p.words).map((p) => p.id));
-    assert.deepEqual(others.map((p) => p.id).filter((id) => myDomains.has(id)), []);
+    assert.deepEqual(others.filter((p) => !p.words).map((p) => p.id).filter((id) => myDomains.has(id)), []);
   });
 
   test("every scene and domain has its words in every interface language", () => {

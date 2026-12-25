@@ -106,6 +106,7 @@ describe("the claims that must stay true", () => {
       "heidi.link-cooldown": "a process-wide symbol for which models just said busy",
       "heidi.link-health": "a process-wide symbol for how fast each model answered lately and which ones sit out",
       "heidi.link-caps": "a process-wide symbol for how many output tokens each model accepts",
+      "heidi.free-pool": "a process-wide symbol for whether the day's free model requests are used up",
       "heidi.pay-settings": "a process-wide symbol for the cached payment settings (prices, keys) of «Zahlungen»",
       "heidi.mail.sender": "a process-wide symbol for the mail sender",
       "heidi.investors": "a cookie, declared with the investor page's gate",

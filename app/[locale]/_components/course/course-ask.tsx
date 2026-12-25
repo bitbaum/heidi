@@ -33,7 +33,7 @@ export function CourseAsk({
   const ready = useStorageReady();
   const pathname = usePathname();
   const [answered, setAnswered] = useState(false);
-  if (!ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn) || hasChosen(window.localStorage)) return null;
+  if (!ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn) || hasChosen(window.localStorage, document.cookie)) return null;
 
   const choose = (course: CourseId) => {
     if (course !== current) return switchCourse(course);

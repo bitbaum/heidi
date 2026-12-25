@@ -38,7 +38,7 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { spendSafety, fundedBudget } = await import("@/lib/domain/admin/spend-safety");
         const { safetyWords } = await import("@/lib/i18n/dictionaries/portal-safety");
@@ -61,7 +61,7 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
 
         return (
           <div lang={tag} className="grid max-w-measure grid-cols-[minmax(0,1fr)] gap-12" data-spend-safety>
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {operatorWords(locale).screens.money}
               </Link>

@@ -6,7 +6,7 @@ import type { Run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { used } from "../usage-meter.ts";
 import { dayOf } from "../stammtisch/unlock.ts";
-import { assist, fixPrompt, replyPrompt, writingCap, writingMeter, writingNudge, writingUpgrade, WRITING_NUDGE_AT, type AssistDeps } from "./assist.ts";
+import { assist, degenerate, fixPrompt, replyPrompt, writingCap, writingMeter, writingNudge, writingUpgrade, WRITING_NUDGE_AT, type AssistDeps } from "./assist.ts";
 import type { Complete } from "../stammtisch/mediate.ts";
 import type { ToneVerdict } from "./tone.ts";
 
@@ -71,6 +71,44 @@ describe("help writing (the AI buttons)", () => {
     const r = await assist(deps(), "writer-4", { mode: "reply", context: [{ mine: false, text: "Was machsch hüt?" }] }, NOW);
     assert.ok(r.ok);
     assert.ok(calls[0]!.includes("Partner: Was machsch hüt?"));
+  });
+
+  describe("an answer that is a loop never reaches the box (QA, 23 Dec 2026: 98 characters of «Tüüüü…»)", () => {
+    const LOOP = `T${"ü".repeat(97)}`;
+    const REPLY = { mode: "reply", context: [{ mine: false, text: "Was machsch hüt?" }] } as const;
+    const two = { ...chain, chain: [chain.chain[0], chain.chain[0]] as unknown as AssistDeps["chain"]["chain"] };
+    /** Answers in order, and how many links each call was handed. */
+    const answering = (...answers: string[]) => {
+      const links: number[] = [];
+      const complete: Complete = async (args) => {
+        links.push(args.chain?.length ?? 0);
+        return { text: answers[Math.min(links.length, answers.length) - 1]! };
+      };
+      return { links, complete };
+    };
+
+    test("loops are told from messages", () => {
+      for (const bad of [LOOP, "Tüüüüüüüü…", "ha ha ha ha ha ha", "hahahahahaha", "Ja, ja, ja, ja, ja!", "hoi du hoi du hoi du hoi du", "x ".repeat(200)]) assert.equal(degenerate(bad), true, bad.slice(0, 30));
+      for (const good of ["Ich gang hüt go poschte.", "Das isch für mich chli schwirig gsi 😅", "Neeei, würkli?!!!", "ha ha ha, das isch guet", "Hoi! Hoi!", "Ja.", "Ich ha hüt vill z tue, aber am Abig gang ich mit de Chind go schwümme. Und du, was machsch du hüt am Abig?"]) assert.equal(degenerate(good), false, good);
+      assert.equal(degenerate("Mir gönd hüt am Abig zäme go ässe und nachher no is Kino.", 30), true, "over the length it was given");
+    });
+
+    test("a loop, then a sentence: the next link is asked once, and its sentence is the answer, for one unit", async () => {
+      const { links, complete } = answering(LOOP, "Ich gang hüt go poschte.");
+      assert.deepEqual(await assist({ ...deps(), chain: two, complete }, "loop-1", REPLY, NOW), { ok: true, text: "Ich gang hüt go poschte.", left: 1 });
+      assert.deepEqual(links, [2, 1]);
+      assert.equal(await used(run, "loop-1", "writing-assists", dayOf(NOW)), 1);
+    });
+
+    test("loops from both, or no next link: nothing in the box, the tap is given back, and nobody is asked a third time", async () => {
+      const both = answering(LOOP, "ha ha ha ha ha ha", "Ich gang hüt go poschte.");
+      assert.deepEqual(await assist({ ...deps(), chain: two, complete: both.complete }, "loop-2", REPLY, NOW), { ok: false, error: "unchecked" });
+      assert.deepEqual(both.links, [2, 1]);
+      const one = answering(LOOP, "Ich gang hüt go poschte.");
+      assert.deepEqual(await assist({ ...deps(), complete: one.complete }, "loop-2", REPLY, NOW), { ok: false, error: "unchecked" });
+      assert.deepEqual(one.links, [1]);
+      assert.equal(await used(run, "loop-2", "writing-assists", dayOf(NOW)), 0);
+    });
   });
 
   describe("the meter is a soft nudge to the plans, never a block", () => {

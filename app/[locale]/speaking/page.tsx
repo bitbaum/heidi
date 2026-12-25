@@ -95,7 +95,7 @@ export default async function SpeakingPage({
   return (
     <>
       {/* A valley, the page's name, one line and one thing to do: speak, now.
-          The recorder is the next screen. See `shared/scene.tsx`. */}
+          On a phone the recorder is on this screen, so the button to it is not. See `shared/scene.tsx`. */}
       <Scene size="band"
         light="lauterbrunnenDay"
         dark="alpsStars"
@@ -106,7 +106,7 @@ export default async function SpeakingPage({
         lead={leadFirst}
         position="35% 50%"
       >
-        <a href="#speak" className={SCENE_ACTION}>
+        <a href="#speak" className={`${SCENE_ACTION} max-md:hidden`}>
           {t.practiceTitle}
           <span aria-hidden="true">↓</span>
         </a>

@@ -26,18 +26,19 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
   const query = await searchParams;
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { aiCostReport, allowanceSetting, francs, monthRange, shiftMonth, AI_FEATURES } = await import("@/lib/domain/admin/ai-costs");
         const { moneyPolicy, planCeilingMicro } = await import("@/lib/domain/spend/policy");
+        const { guestTurns, SCENE_TURNS } = await import("@/lib/domain/chat/guest");
         const policy = await moneyPolicy();
         const { aiCostWords } = await import("@/lib/i18n/dictionaries/portal-ai");
         const w = aiCostWords(locale);
         const tag = LOCALE_TAGS[locale];
         const now = new Date();
         const back = (
-          <p className="m-0">
+          <p className="m-0 max-md:hidden">
             <Link href={`/${locale}/manage/money`} prefetch={false} className="text-sm text-link underline underline-offset-4">
               ← {operatorWords(locale).screens.money}
             </Link>
@@ -322,6 +323,7 @@ export default async function AiCosts({ params, searchParams }: { params: Promis
               </dl>
 
               <ul className="m-0 mt-8 grid list-none gap-1 p-0 text-sm text-fg-secondary">
+                {guestTurns() > 0 && <li data-ai-guest-scene>{w.guestScene(SCENE_TURNS)}</li>}
                 <li>{w.francCap(w.tiers.plus, chf(planCeilingMicro("plus", policy)))}</li>
                 <li>{w.francCap(w.tiers.max, chf(planCeilingMicro("max", policy)))}</li>
                 <li>

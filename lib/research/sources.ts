@@ -1105,7 +1105,7 @@ export const SOURCES = {
     authors: "Wiktionary contributors",
     year: 2026,
     title: "Wiktionary",
-    venue: "The English Wiktionary; the entry of each English word named, read on 3 December 2026",
+    venue: "The English Wiktionary; the entry of each English word named, read on 3 and 24 December 2026",
     url: "https://en.wiktionary.org/",
   },
   "wiktionary-de": {

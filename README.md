@@ -3,8 +3,8 @@
 Helps adults who already speak German understand the Zurich German actually
 spoken around them. Runs at [fragheidi.ch](https://fragheidi.ch) (beta; the old
 address heidi.orangecat.ch redirects there). One engine serves several courses:
-Zurich German is open, and Swiss Standard German, Swiss French, Swiss Italian
-and Romansh are written and hidden until speakers have read them
+Zurich German, Swiss Standard German, Swiss French and English are open; Swiss
+Italian and Romansh are written and open next
 ([docs/engineering/multi-course.md](docs/engineering/multi-course.md)).
 The product is defined in [HEIDI.md](HEIDI.md); how to work in the repo is in
 [AGENTS.md](AGENTS.md).

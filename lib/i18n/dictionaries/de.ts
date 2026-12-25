@@ -34,6 +34,7 @@ const teaser = {
   paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
   crowded: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es später nochmals. Üben, Lektionen und Spiele gehen wie immer.",
   crowdedPractice: "Weiter üben",
+  crowdedRun: "Diese Situation ohne Chat spielen",
   crowdedKey: "Eigenen KI-Schlüssel verwenden",
 };
 
@@ -42,7 +43,7 @@ export const de = {
   meta: {
     title: "Heidi — Schweizerdeutsch verstehen",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
   },
 
   /**
@@ -1191,7 +1192,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1360,7 +1361,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine, und dazu Englisch, das viele Teams hier teilen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -4765,7 +4766,7 @@ export const de = {
   situations: {
     title: "Wo du es brauchst",
     lead: "Nicht nach Wortarten geordnet, sondern nach dem Moment: was in dieser Situation wirklich gesagt wird, in der Reihenfolge, in der es kommt.",
-    note: "Richtung wie überall hier: zuerst verstehen. Die meisten Sätze hörst du — die wenigen, die du selbst sagst, sind markiert.",
+    note: "Die meisten Sätze hörst du. Die wenigen, die du selbst sagst, sind markiert.",
     verified: "Jeder Satz ist maschinell auf {variety}-Formen geprüft: Formen aus anderen Mundarten oder aus Deutschland kommen nicht durch.",
     hear: "Das hörst du",
     say: "Das sagst du",
@@ -5298,8 +5299,8 @@ export const de = {
     next: "Nächste Situation",
     all: "Alle Situationen zum Gegenlesen",
     invite: "Du sprichst {variety}? Lies diese Sätze gegen.",
-    orgTitle: "Deine eigenen Leute lesen gegen",
-    orgBody: "Wer in deinem Team {variety} spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto, aufhören jederzeit möglich. Was nicht stimmt, korrigieren wir, und die Situation sagt danach offen, wie viele Sätze gegengelesen sind.",
+    orgTitle: "Das eigene Team liest gegen",
+    orgBody: "Wer im Team {variety} spricht, kann jede Situation Satz für Satz prüfen: ein Tipp pro Satz, ohne Konto, aufhören jederzeit möglich. Was nicht stimmt, korrigieren wir, und die Situation sagt danach offen, wie viele Sätze gegengelesen sind.",
     orgLink: "Sätze gegenlesen",
     hello: "Schön, dass du da bist.",
     intro: "Du hast diesen Link bekommen, weil du {variety} sprichst. Mit Heidi lernen Menschen, die neu hier sind, es zu verstehen. Die Sätze dafür hat noch niemand geprüft, der damit aufgewachsen ist. Das kannst nur du: Es gibt keine falschen Antworten, nur dein Sprachgefühl.",
@@ -5440,6 +5441,8 @@ export const de = {
       no: "Stimmt nicht",
       readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
       knownToday: "Diesen Satz hast du heute schon richtig beantwortet. Lies ihn noch einmal und mach weiter.",
+      /** Over a meaning shown in the reader's own language, where a language has nothing to be named for. */
+      meaning: "Das heisst",
       german: "Auf Deutsch",
       english: "Auf Englisch",
       listen: "«{word}» heisst «{means}»",
@@ -5586,8 +5589,8 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
-    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch, dazu Englisch für die Arbeit und unterwegs. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {
@@ -5619,6 +5622,10 @@ export const de = {
       rm: {
         name: "Rätoromanisch",
         body: "Die vierte Landessprache, gesprochen in Graubünden.",
+      },
+      en: {
+        name: "Englisch",
+        body: "Für Sitzungen, Anrufe, Reisen und Gäste. Auf Deutsch, Französisch oder Italienisch erklärt: Situationen, Grammatik, Wortschatz und Übungen.",
       },
     },
     start: "Fang jetzt an",

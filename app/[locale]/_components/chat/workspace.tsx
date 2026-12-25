@@ -301,7 +301,7 @@ export function ChatWorkspace({
             // error: a calm card with the one way on (`chat-cap.tsx`). chatkit's
             // red failure line and its actions are hidden beside it (globals.css).
             const cap = m.failed ? capOf(m.failure?.kind) : null;
-            if (cap) return <ChatCap kind={cap} t={t} locale={locale} />;
+            if (cap) return <ChatCap kind={cap} t={t} locale={locale} scene={scene?.scene} />;
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (

@@ -1,9 +1,16 @@
 "use client";
 
+import { useContext } from "react";
 import { BRIDGE_LEVELS, bridgeOnScreen } from "@/lib/domain/meaning/meaning";
 import type { Dictionary } from "@/lib/i18n";
 import { useStorageReady } from "@/lib/browser/store";
-import { useBridgeLevel, useMeaning } from "./use-meaning";
+import type { Glossary } from "@/lib/domain/meaning/meaning";
+import { SeedContext, useBridgeLevel, useMeaning } from "./use-meaning";
+
+/** Meanings the server sent with the page (`glossesIn`), for everything inside. */
+export function GlossSeed({ glosses, children }: { glosses: Glossary | null; children: React.ReactNode }) {
+  return <SeedContext.Provider value={glosses}>{children}</SeedContext.Provider>;
+}
 
 /**
  * A meaning, in the language this learner reads it in.
@@ -18,6 +25,7 @@ export function Meaning({
   text,
   bridge = text,
   optional = false,
+  own = false,
 }: {
   text: string;
   /** How the bridge form is drawn where it is shown, when it is more than the text (a search highlight). */
@@ -28,8 +36,18 @@ export function Meaning({
    * (`shownLine`).
    */
   optional?: boolean;
+  /**
+   * A statement to judge («Stimmt das?»): in the reader's own language
+   * whatever they said about the bridge. The false ones are written in it
+   * (`claim-language.ts`), so a true one shown in German answers itself.
+   */
+  own?: boolean;
 }) {
-  const { show, line, locale } = useMeaning();
+  const { show, line, locale, pending } = useMeaning();
+  const seed = useContext(SeedContext);
+  if (own && seed) return <span lang={locale}>{Object.hasOwn(seed, text) ? seed[text] : text}</span>;
+  // Its place is kept, so nothing moves when the words arrive.
+  if (pending) return optional ? null : <span className="invisible">{bridge}</span>;
   const shown = optional ? line(text) : show(text);
   if (shown === null) return null;
   if (shown.gloss === undefined) return bridge;
@@ -93,8 +111,8 @@ function Levels({ t, current }: { t: Dictionary["meaning"]; current: boolean }) 
  */
 export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
   const ready = useStorageReady();
-  const { offered, answered } = useBridgeLevel();
-  if (!ready || !offered || answered) return null;
+  const { asked, answered } = useBridgeLevel();
+  if (!ready || !asked || answered) return null;
   return (
     <aside className="mb-6 rounded-control border border-border-subtle bg-surface-base p-4">
       <p className="mb-0 text-base font-semibold text-fg-primary">{t.question}</p>
@@ -118,10 +136,11 @@ export function MeaningQuestion({ t }: { t: Dictionary["meaning"] }) {
  */
 export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; children: React.ReactNode }) {
   const ready = useStorageReady();
-  const { offered, answered } = useBridgeLevel();
-  if (!offered) return <>{children}</>;
+  const { asked, answered } = useBridgeLevel();
+  // An exercise starts when its meanings are in the reader's language, not before.
+  const { pending } = useMeaning();
+  if (!asked || (ready && answered)) return pending ? null : <>{children}</>;
   if (!ready) return null;
-  if (answered) return <>{children}</>;
   return (
     <div className="mx-auto max-w-md px-5 py-16" data-meaning-gate>
       <p className="mb-0 font-heading text-2xl font-semibold leading-snug text-fg-primary">{t.question}</p>
@@ -149,8 +168,8 @@ export function MeaningGate({ t, children }: { t: Dictionary["meaning"]; childre
  */
 export function GlossOffer({ label, offLabel }: { label: string; offLabel: string }) {
   const ready = useStorageReady();
-  const { level, offered, set } = useBridgeLevel();
-  if (!ready || !offered) return null;
+  const { level, asked, set } = useBridgeLevel();
+  if (!ready || !asked) return null;
   const on = level !== "none";
   return (
     <button

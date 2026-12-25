@@ -44,7 +44,7 @@ export default async function Organisation({ params }: { params: Promise<{ local
   const crm = crmWords(lang);
 
   return (
-    <Frame locale={locale} current="growth" lead="">
+    <Frame locale={locale} sub current="growth" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { factsOf, organisation } = await import("@/lib/domain/operator/sales");
@@ -114,7 +114,7 @@ export default async function Organisation({ params }: { params: Promise<{ local
 
         return (
           <div className="max-w-measure" data-org={unit.key}>
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`${market}?segment=${encodeURIComponent(org.segment)}`} prefetch={false} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4">
                 ← {w.back.replace("{type}", typeName)}
               </Link>

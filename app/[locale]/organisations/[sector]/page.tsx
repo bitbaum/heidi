@@ -24,7 +24,9 @@ import { wordPath } from "@/lib/domain/practice/slug";
 import { CTA } from "../../_components/shared/cta";
 import { CourseRowLink } from "../../_components/course/course-row-link";
 import { sectorCourses } from "@/lib/domain/orgs/sector-courses";
+import { explainedIn } from "@/lib/course/explained";
 import { courseName } from "@/lib/course/choice";
+import { Meaning } from "../../_components/shared/meaning";
 import { courseById } from "@/lib/course/registry";
 
 /**
@@ -149,36 +151,11 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
                 course={row.course}
                 href={`${href(locale, "situations")}/${row.first}`}
                 title={courseName(courseById(row.course)!, lang)}
-                body={row.entry === "sibling" ? p.courseSibling[lang] : p.courseZero[lang]}
+                body={`${row.entry === "sibling" ? p.courseSibling[lang] : p.courseZero[lang]} ${fill(p.courseExplained[lang], { languages: explainedIn(row.course, lang) })}`}
                 meta={[`${row.situations} ${p.statusSituations[lang]}`, `${row.lines} ${p.lines[lang]}`, ...(row.check ? [p.courseCheck[lang]] : [])].join(" · ")}
               />
             ))}
           </RowList>
-        </Section>
-
-        <Section>
-          <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.pilotTitle[lang]}</h2>
-          <p className="mt-3 max-w-measure text-lg leading-relaxed text-fg-primary">{sector.pilot[lang]}</p>
-          <div className="mt-6">
-            <PathSteps steps={HOW_IT_STARTS.map((entry) => ({ title: entry.step[lang], body: entry.detail[lang] }))} />
-          </div>
-          <div className="mt-8 max-w-measure border-l-2 border-border-strong pl-4">
-            <h3 className="kicker">{t.unknownLabel}</h3>
-            <p className="mt-1 text-base leading-relaxed text-fg-secondary">{sector.unknown[lang]}</p>
-          </div>
-        </Section>
-
-        <Section>
-          <h2 id="pilot" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.formTitle[lang]}</h2>
-          <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{p.formLead[lang]}</p>
-          <PilotForm sector={sector.id} lang={lang} locale={locale} micT={dict.chat} contact={CONTACT_EMAIL} />
-          <div className="mt-10 max-w-measure border-l-2 border-border-strong pl-4">
-            <h3 className="font-heading text-lg font-semibold text-fg-primary">{DATA_BOUNDARY.title[lang]}</h3>
-            <p className="mt-1 text-base leading-relaxed text-fg-secondary">{DATA_BOUNDARY.body[lang]}</p>
-            <Link href={href(locale, "privacy")} className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
-              {DATA_BOUNDARY.link[lang]}
-            </Link>
-          </div>
         </Section>
 
         {sector.video && (
@@ -256,7 +233,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
             {mod.sample.map((line) => (
               <li key={line.target} className="min-w-0 border-l-2 border-border-subtle pl-4">
                 <p lang={DISPLAY.tag} dir={DISPLAY.dir} className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">«{line.target}»</p>
-                <p lang={DISPLAY.bridgeTag} className="m-0 mt-1 text-base text-fg-secondary">{line.bridge}</p>
+                <p lang={DISPLAY.bridgeTag} className="m-0 mt-1 text-base text-fg-secondary"><Meaning text={line.bridge} /></p>
               </li>
             ))}
           </ul>
@@ -268,7 +245,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
                   <li key={word.target} className="min-w-0">
                     <Link href={`${href(locale, "vocabulary")}/${wordPath(word.target)}`} prefetch={false} className="inline-flex min-h-11 items-baseline gap-2 text-base">
                       <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-semibold text-fg-primary underline underline-offset-4">{word.target}</span>
-                      <span className="text-fg-secondary">{word.bridge}</span>
+                      <span className="text-fg-secondary"><Meaning text={word.bridge} /></span>
                     </Link>
                   </li>
                 ))}
@@ -277,14 +254,36 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
           )}
         </Section>
 
+        {/* What it is, then how a pilot runs, then the questions, then the form: until
+            2026-12-24 the form stood before anything a manager could look at. */}
+        <Section>
+          <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.pilotTitle[lang]}</h2>
+          <p className="mt-3 max-w-measure text-lg leading-relaxed text-fg-primary">{sector.pilot[lang]}</p>
+          <div className="mt-6">
+            <PathSteps steps={HOW_IT_STARTS.map((entry) => ({ title: entry.step[lang], body: entry.detail[lang] }))} />
+          </div>
+          <div className="mt-8 max-w-measure border-l-2 border-border-strong pl-4">
+            <h3 className="kicker">{t.unknownLabel}</h3>
+            <p className="mt-1 text-base leading-relaxed text-fg-secondary">{sector.unknown[lang]}</p>
+          </div>
+        </Section>
 
         <Section>
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
-          <a href="#pilot" className={`mt-8 ${CTA}`}>
-            {p.formTitle[lang]} ↑
-          </a>
         </Section>
 
+        <Section>
+          <h2 id="pilot" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.formTitle[lang]}</h2>
+          <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{p.formLead[lang]}</p>
+          <PilotForm sector={sector.id} lang={lang} locale={locale} micT={dict.chat} contact={CONTACT_EMAIL} />
+          <div className="mt-10 max-w-measure border-l-2 border-border-strong pl-4">
+            <h3 className="font-heading text-lg font-semibold text-fg-primary">{DATA_BOUNDARY.title[lang]}</h3>
+            <p className="mt-1 text-base leading-relaxed text-fg-secondary">{DATA_BOUNDARY.body[lang]}</p>
+            <Link href={href(locale, "privacy")} className="mt-2 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+              {DATA_BOUNDARY.link[lang]}
+            </Link>
+          </div>
+        </Section>
 
         <Section>
           <h2 className="kicker">{p.others[lang]}</h2>

@@ -397,6 +397,26 @@
   --mk-font: var(--font-sans);
 }
 
+/* The back office's own screens (@bitbaum/adminkit/styles.css): that sheet
+   reads HSL triplets, and these tokens are full colours, so without the map
+   «What AI may cost» was black ink on the dark page (2026-12-24). */
+:root {
+  --adk-bg: var(--color-surface-page);
+  --adk-raised: var(--color-surface-raised);
+  --adk-fg: var(--color-fg-primary);
+  --adk-fg-2: var(--color-fg-secondary);
+  --adk-fg-3: var(--color-fg-muted);
+  --adk-line: var(--color-border-subtle);
+  --adk-line-strong: var(--color-border-strong);
+  --adk-action: var(--color-action);
+  --adk-on-action: var(--color-on-action);
+  --adk-link: var(--color-link);
+  --adk-danger: var(--color-danger);
+  --adk-focus: var(--color-fg-primary);
+  --adk-font: var(--font-sans);
+  --adk-font-heading: var(--font-heading);
+}
+
 /* The site header, its menus and the footer are @bitbaum/sitekit's
    (`shell/site-header.tsx`, `shell/site-footer.tsx`): the cow's surfaces,
    inks and hairlines, the red underline under the page you are on, mono
@@ -1282,6 +1302,12 @@ body:has([data-chrome="session"]) [data-dock="heidi"] [data-dock-launcher] {
    (`--dock-room`, below). */
 body:has([data-chrome="plans"], [data-chrome="settings"]) [data-dock="heidi"] [data-dock-launcher] {
   display: none;
+}
+
+/* Focus a sheet took by opening itself: no ring until a key is pressed (`modal-sheet.tsx`). */
+[data-quiet-focus]:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 body:has([data-chrome="session"]) #loki-feedback-host {

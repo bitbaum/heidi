@@ -27,9 +27,10 @@ import { courseStanding, modelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
-import { capFor, learnCap } from "../model/link-caps.ts";
+import { capFor, learnCap, thinksFirst } from "../model/link-caps.ts";
+import { countsRequests, learnPool, poolSpent } from "../model/free-pool.ts";
 import { plan, recordFailed } from "../model/link-health.ts";
-import { LAST_MS, LINK_MS, walkWithBudget } from "../model/turn-walk.ts";
+import { LAST_MS, LINK_MS, THINKING_MS, walkWithBudget } from "../model/turn-walk.ts";
 import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
@@ -57,7 +58,7 @@ import { readPage, webSearch } from "@bitbaum/ai-kit/web";
 import { ASSISTANT_NAME, SITE_TIME_ZONE } from "../../config/site.ts";
 import { fill } from "../../i18n/fill.ts";
 import { readAction, type TaskAction } from "./actions.ts";
-import { aboutTheirLines, activeRoleplay, asLinesToJudge, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
+import { ROLEPLAY_TURNS, aboutTheirLines, activeRoleplay, asLinesToJudge, roleplayPrompt, sceneCorrection, type Roleplay } from "./roleplay.ts";
 import { DEFAULT_CORRECTION, isCorrectionStyle, type CorrectionStyle } from "../profile/preferences.ts";
 import { asksOtherTime, hasTime, isScheduling } from "./schedule.ts";
 import { agreedFacts, factsAnchor, factsCorrection, missingChoice, missingFacts } from "./facts.ts";
@@ -809,6 +810,7 @@ export async function respondInThread(args: {
           onLinkFailure: (link: { model: string }, error: Error) => {
             linkCooldown.record(link as Parameters<typeof linkCooldown.record>[0], error);
             learnCap(link as Link, error.message ?? "");
+            if (!own) learnPool(link as Link, error.message ?? "");
             const kind = failureKind(error as Error & { status?: number; kind?: string });
             linkKinds.push(kind);
             recordFailed(link as Link, kind);
@@ -840,15 +842,21 @@ export async function respondInThread(args: {
         const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
         if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
         const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: courseStanding });
+        // Nothing is worth asking: every link is at its limit, and a refusal would cost one of the day's requests.
+        if (links.length === 0) linkKinds.push("busy");
         const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
         const walk = <T>(attemptOne: (link: Link, timeoutMs: number, maxTokensHere: number | undefined) => Promise<T>, fatalToo: () => boolean = () => false) =>
           walkWithBudget({
             links,
             budgetMs,
-            linkMs: own ? TIMEOUT_MS : LINK_MS,
+            linkMs: own ? TIMEOUT_MS : (link) => (thinksFirst(link) ? THINKING_MS : LINK_MS),
             lastMs: own ? TIMEOUT_MS : LAST_MS,
             fatal: (error) => error instanceof NoVisionLinkError || !!args.signal?.aborted || fatalToo(),
-            attempt: (link, timeoutMs) => attemptOne(link, timeoutMs, capFor(link, maxTokens)),
+            attempt: (link, timeoutMs) =>
+              // The day may have been found spent earlier in this same walk (`free-pool.ts`).
+              !own && poolSpent() && countsRequests(link)
+                ? Promise.reject(new Error(`${linkId(link)}: today's free requests are gone, not asked`))
+                : attemptOne(link, timeoutMs, capFor(link, maxTokens)),
           });
 
         if (!onText) {
@@ -945,7 +953,7 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety }), writtenIn), learnerLang, localWanted);
+    const read = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety, ...(play?.phase === "feedback" ? { fixes: ROLEPLAY_TURNS } : {}) }), writtenIn), learnerLang, localWanted);
     const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(everyday ? { task: everyday.task } : {}), ...(translating ? { intent: "translate" as const } : {}) };
     // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
     // No language chip there: a chip's sentence is an instruction about the previous text,

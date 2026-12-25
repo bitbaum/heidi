@@ -140,7 +140,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
   }
 
   return (
-    <Frame locale={locale} current="money" lead="">
+    <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { run } = await import("@/lib/db/run");
         const { costFacts, entries } = await import("@/lib/domain/owner/costs");
@@ -177,7 +177,7 @@ export default async function Costs({ params, searchParams }: { params: Promise<
         const missingLink: Record<string, string> = { cash: "#cash", "cash-stale": "#cash", hosting: "?preset=hosting#add", marketing: "?preset=marketing#add" };
         return (
           <div className="grid max-w-measure gap-10">
-            <p className="m-0">
+            <p className="m-0 max-md:hidden">
               <Link href={`/${locale}/manage/money/metrics`} prefetch={false} className="text-sm text-link underline underline-offset-4">
                 ← {w.back}
               </Link>

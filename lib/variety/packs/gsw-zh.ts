@@ -3609,6 +3609,7 @@ export const ZURICH_GERMAN: VarietyPack = {
 
   orthography: {
     standardised: false,
+    address: { polite: "Sie", familiar: "du" },
     convention: "Heidi house spelling",
     // Pairs a length mark or an ä/e tells apart: she and the polite pronoun,
     // the article and the conjunction, has and would have, who and would be.

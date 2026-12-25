@@ -1,3 +1,4 @@
+import { ROLEPLAY_TURNS } from "./roleplay-length.ts";
 import { withoutMeta } from "./meta.ts";
 import type { Answer, Gloss, Mode, Suggestion, Tone } from "./types.ts";
 import { ANSWER_TASKS, MODES, TONES } from "./types.ts";
@@ -141,7 +142,7 @@ function decodeStored(value: unknown): Answer | null {
             .map((x) => x as Record<string, unknown>)
             .filter((x) => typeof x?.said === "string" && typeof x.better === "string" && typeof x.means === "string")
             .map((x) => ({ said: (x.said as string).slice(0, 200), better: (x.better as string).slice(0, 200), means: (x.means as string).slice(0, 200) }))
-            .slice(0, 2);
+            .slice(0, ROLEPLAY_TURNS);
           return corrections.length ? { corrections } : {};
         })()
       : {}),

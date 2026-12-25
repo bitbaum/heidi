@@ -46,6 +46,20 @@ export function ModalSheet({
     [opener],
   );
 
+  // A sheet nobody pressed for (the course question) opens with focus on its
+  // close button, and the browser draws the keyboard ring there: on a phone a
+  // heavy white square. Without an opener the ring waits for a key.
+  const uninvited = opener === null || opener === document.body;
+  useEffect(() => {
+    if (!uninvited) return;
+    const close = document.activeElement;
+    if (!(close instanceof HTMLElement) || !close.closest("dialog")) return;
+    close.setAttribute("data-quiet-focus", "");
+    const wake = () => close.removeAttribute("data-quiet-focus");
+    close.addEventListener("keydown", wake, { once: true });
+    return () => close.removeEventListener("keydown", wake);
+  }, [uninvited]);
+
   return (
     <Sheet open onClose={onClose} title={title} closeLabel={closeLabel}>
       {children}

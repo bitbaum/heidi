@@ -80,10 +80,10 @@ export function SpeakingPractice({
 
   return (
     <section aria-labelledby="practice-heading">
-      <h2 id="practice-heading" className="subhead">
+      <h2 id="practice-heading" className="subhead max-md:sr-only">
         {t.practiceTitle}
       </h2>
-      <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.practiceLead}</p>
+      <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary max-md:hidden">{t.practiceLead}</p>
       {about && <p className="mt-2 font-mono text-caption uppercase tracking-caps text-fg-muted">{about}</p>}
 
       <VarietySwitch t={t} take={take} />
@@ -94,7 +94,7 @@ export function SpeakingPractice({
         variety={take.varieties.length > 1 ? (take.varietyId === "bridge" ? t.varietyBridge : take.varieties.find((v) => v.id === take.varietyId)?.name) : undefined}
       />
 
-      <div className="mt-8 border-t border-border-subtle pt-8">
+      <div className="mt-6 md:mt-8 md:border-t md:border-border-subtle md:pt-8">
         <RecordControl t={t} take={take} />
 
         {/* ONE LINE FIRST, THE REST FOLDED.
