@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-25
 
+- Feedback after a role play waits up to 15 seconds for the model that may correct, when it is only briefly busy. Twice in a row Zurich German feedback had come without corrections because that model had said «try again in 6 seconds».
 - Feedback after a role play says when your sentences could not be checked, instead of only praising. In Zurich German only a model that passed our test may correct; when it is busy, the feedback used to arrive without corrections and without a word about it.
 - Which model is asked first, for how long, and what is remembered about one that just failed now comes from the shared AI package (`@bitbaum/ai-kit` 1.43.0, `planTurn`, `walkWithBudget`, `TurnMemory`). It was written here; it moved so every product gets the same fixes. Nothing changes for a learner. One label is now right: a model that did not answer in time is shown as «timeout» on the models page, not «error».
 - Correction to the entry below on OpenRouter's free requests: the account allows 1,000 a day, not 50. The fix stands (a spent day costs one request, not one per model and message); the free models there are simply overcrowded.

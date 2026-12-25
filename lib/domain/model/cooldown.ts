@@ -65,3 +65,26 @@ export function retryWait(
   const soonest = Math.min(...waits);
   return soonest <= MAX_WAIT_MS ? soonest : null;
 }
+
+/** How long feedback may wait for a model that is allowed to correct. */
+export const CORRECTOR_WAIT_MS = 15_000;
+
+/**
+ * Feedback was asked for, and every model that may correct this course
+ * (`chain.mayCorrect`) is at its per-minute limit: how long until the first is
+ * back, when that is within `CORRECTOR_WAIT_MS`. Otherwise null: one is free
+ * now, there is none, or it is out for longer than anybody should wait.
+ *
+ * WHY. Live 2026-12-25: twice in a row Zurich German feedback came from a
+ * model that may not correct, because the one that may had said «try again in
+ * 6 s». Somebody who asks for feedback would rather wait those seconds than
+ * read praise with no corrections.
+ */
+export function correctorWait(correctors: readonly Link[], cooling: { link: string; until: number }[], now = Date.now()): number | null {
+  if (correctors.length === 0) return null;
+  const until = new Map(cooling.map((c) => [c.link, c.until]));
+  const back = correctors.map((l) => until.get(linkId(l)) ?? 0);
+  if (back.some((t) => t <= now)) return null;
+  const soonest = Math.min(...back) - now;
+  return soonest <= CORRECTOR_WAIT_MS ? soonest : null;
+}
