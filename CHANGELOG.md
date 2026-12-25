@@ -23,6 +23,9 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-25
 
+- Only a model that passed our own Zurich German test may correct a learner's Zurich German, in the chat and in speaking feedback (`mayCorrect`). A weaker one turned «geschter» into «gschter» and left the real mistake. When the good one is busy, Heidi says so instead of guessing.
+- Speaking feedback, the coach and the tables ask the quick models first: feedback took 17 seconds, 15 of them waiting for a slow backup.
+- In a conversation the quick models are asked first. When the main one was at its minute limit, a role play waited up to 20 seconds on a slow backup that then failed, while two smaller models answer in a second or two (`talkStanding`). Translations and explanations keep the rated order.
 - Heidi no longer corrects Zurich German that is right. «Ich chume mit» was changed to «Ich chum mit» and put into the learner's review, against the course's own table. In a variety with no standard spelling, a word only written another way, or written so by the course itself, is the learner's to keep (`keepRightWords` in `lib/variety/purity.ts`).
 - In a role play a colleague greets you as a colleague, not as a shop assistant, and nobody asks «anything else?» after you have paid.
 - Speaking feedback, the coach and the other short answers work on the free backup models: these think first, and 120 tokens was all thinking and no answer (`@bitbaum/ai-kit` 1.42).

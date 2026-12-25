@@ -583,7 +583,7 @@ export const en: Dictionary = {
       none: "Nothing measured yet.",
       use: "Use",
       inUse: "Picked",
-      order: "Without a pick, asked in this order",
+      order: "Without a pick, asked in this order (in a conversation, the quick ones first)",
       cleanHow: "“Dialect clean” means the check found no forms from another dialect on the first try. “Corrected”: Heidi had to ask a second time.",
       own: "With your own key you can pick any model your provider has.",
       ownLink: "Connect your own key",

@@ -190,7 +190,7 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
     // «My name is Moser» was answered «Welcome, Mr Moser», then «Good afternoon, Moser» (live, 2026-12-24).
     "- Never guess whether they are a man or a woman. If a form of address needs it, leave the address out. A surname without a title is rude: a first name is fine, a bare surname never.",
     play.phase === "start"
-      ? "- BEGIN the scene now with the other person's first line: greet the learner as that person would and leave them to say what they came for. Only someone who SERVES the learner (shop, counter, reception) asks how they can help; a colleague, friend or neighbour greets them as one and talks about the situation itself. Do not ask for, order or report what the learner is meant to. Do not describe the scene."
+      ? "- BEGIN the scene now with the other person's first line: greet the learner as that person would and leave them to say what they came for. If the two know each other (colleagues, friends, neighbours, family), that is a short informal hello and a word about the moment, in the informal form of address, and never an offer of help: that belongs to a shop, a counter or a reception. Do not ask for, order or report what the learner is meant to. Do not describe the scene."
       : `- React to the learner's last line in character and leave them something to answer. Never ask again what they have already answered, and once they have paid, say goodbye. This is their turn ${play.turns} of ${ROLEPLAY_TURNS}; on the last one, close the scene naturally.`,
     play.hintFree
       ? "- This is a scene WITHOUT HELP: no hints, no corrections, no «Mer seit…», whatever they write. Feedback comes only at the end."

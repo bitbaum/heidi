@@ -10,7 +10,7 @@ import { recordingUsage } from "../../../lib/domain/spend/usage.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { allow, coachReview, tooMany } from "../../../lib/domain/limits.ts";
 import { redact } from "../../../lib/domain/model/byok.ts";
-import { llmHealth, modelChain } from "../../../lib/domain/model/chain.ts";
+import { llmHealth, modelChain, quickFirst } from "../../../lib/domain/model/chain.ts";
 import { take } from "../../../lib/domain/usage-meter.ts";
 import { KIND_META } from "../../../lib/domain/practice/kinds/meta.ts";
 import { routeCourse } from "../../../lib/course/route.ts";
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   }
 
   const { chain, env, own } = modelChain(body?.byok);
-  const links = own ? chain : chain.filter((link) => !link.provider.paid);
+  const links = own ? chain : quickFirst(chain.filter((link) => !link.provider.paid));
   if (links.length === 0) return none("no-model");
   // A guest's one review and the day's teaser ceiling (`spend/teaser.ts`), said as a reason like every other nothing.
   const teaser = await teaserGate(request, { feature: "coach", accountId: actorId, tier, ownKey: own });

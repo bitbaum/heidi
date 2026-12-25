@@ -119,6 +119,14 @@ describe("a turn over a chain that is mostly broken", () => {
     assert.equal(asked[0].model, GEMMA.model);
   });
 
+  test("in a role play the quick models are asked before the slow ones that think first", async () => {
+    const { soloThread } = await import("./thread.ts");
+    script = { [G120.model]: "empty", [G20.model]: "empty", [QW.model]: "empty" };
+    await respond.respondInThread({ thread: soloThread(), messages: say("Let's do a role-play: you are the baker, I am the customer."), locale: "en", converse: true });
+    const at = (l: Link) => asked.findIndex((a) => a.model === l.model);
+    assert.ok(at(G20) >= 0 && at(QW) >= 0 && at(G20) < at(LIGHT) && at(QW) < at(LIGHT), asked.map((a) => a.model).join(", "));
+  });
+
   // Before the next test, which leaves every link cooling for hours.
   test("a spent day at OpenRouter costs one request, not one per model and message", async () => {
     script = Object.fromEntries([[G120, "spent"], [G20, "spent"], [QW, "spent"], [LIGHT, "pool"], [GEMMA, "pool"], [ROUTER, "pool"]].map(([l, s]) => [(l as Link).model, s as Script]));
