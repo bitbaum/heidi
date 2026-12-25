@@ -107,7 +107,9 @@ export function ExchangeMessenger({
   // A lesson's «Practise it with a partner» opens the activity as soon as a conversation is open.
   const [sheet, setSheet] = useState<"partners" | "profile" | "about" | "activity" | "voice" | null>(activity && conversationId ? "activity" : null);
   const [reporting, setReporting] = useState<{ name: string; profile: string; conversation?: string } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // `block`: the person just reported and not blocked. Their conversation is closed and they are off every list
+  // here, so this line is the one place left to block them from.
+  const [notice, setNotice] = useState<{ text: string; block?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement | null>(null);
   const texts = useRef(new Map<string, string>());
@@ -256,7 +258,16 @@ export function ExchangeMessenger({
       setSheet(null);
       change(got.body.id);
       void onReload();
-    } else setNotice(errorOf(got.code));
+    } else setNotice({ text: errorOf(got.code) });
+  }
+
+  /** «Only block», after a report that did not block: the report stays, so the words say both. */
+  async function blockReported(profile: string) {
+    setBusy(true);
+    const got = await send("/api/stammtisch/exchange/report", { profile, block: true });
+    setBusy(false);
+    setNotice(got.ok ? { text: x.reportedBlocked } : { text: x.errors.network, block: profile });
+    if (got.ok) void onReload();
   }
 
   async function visible(on: boolean) {
@@ -297,7 +308,12 @@ export function ExchangeMessenger({
         </button>
       </div>
       {!p.visible && <p className="mb-0 text-sm text-fg-secondary">{x.hidden}</p>}
-      {notice && <p role="status" className="mb-0 text-sm text-fg-secondary">{notice}</p>}
+      {notice && <p role="status" className="mb-0 text-sm text-fg-secondary">{notice.text}</p>}
+      {notice?.block && (
+        <button type="button" className={`${QUIET} self-start`} disabled={busy} onClick={() => blockReported(notice.block!)} data-exchange-block-reported>
+          {x.blockOnly}
+        </button>
+      )}
     </div>
   );
 
@@ -418,7 +434,7 @@ export function ExchangeMessenger({
             onCancel={() => setReporting(null)}
             onDone={(done) => {
               setReporting(null);
-              setNotice(x[done]);
+              setNotice({ text: x[done], block: done === "reported" ? reporting.profile : undefined });
               // The reported person is off this reader's lists from now on.
               if (open.current === reporting.conversation) change(null);
               void onReload();
@@ -482,7 +498,7 @@ export function ExchangeMessenger({
         <ModalSheet title={x.partnersTitle} closeLabel={m.close} onClose={() => setSheet(null)}>
           <div className="flex min-w-0 flex-col gap-3" data-exchange-partners>
             <p className="mb-0 text-sm text-fg-secondary">{fill(x.left, { n: String(home.left) })}</p>
-            {notice && <p role="alert" className="mb-0 text-sm font-medium text-danger">{notice}</p>}
+            {notice && <p role="alert" className="mb-0 text-sm font-medium text-danger">{notice.text}</p>}
             {home.partners.length === 0 ? (
               <p className="mb-0 text-fg-secondary">{x.partnersNone}</p>
             ) : (
