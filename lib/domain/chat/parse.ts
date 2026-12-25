@@ -21,6 +21,7 @@ import { check, checkAgainst } from "../../variety/check.ts";
 import { bridgeRules, canWriteBridge } from "../../variety/bridge.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { personsDisagree } from "../../variety/person.ts";
+import { keepRightWords } from "../../variety/purity.ts";
 import { type Answer, type Correction, type Gloss, type Mode, MODES, type Suggestion, TONES, type Tone } from "./types.ts";
 import { decodeMoves } from "./moves.ts";
 import { storedSituation } from "./learner.ts";
@@ -330,6 +331,8 @@ export function parseAnswer(
   });
 }
 
+const plain = (s: string) => s.toLowerCase().replace(/[\s.!?,'’]+/g, " ").trim();
+
 /**
  * «Talk with Heidi»'s gentle fixes (`conversePrompt`), at most two; the
  * feedback of a role play, one per line that needs it (it said two and left
@@ -345,10 +348,10 @@ export function corrections(value: unknown, pack: VarietyPack, most = 2): Correc
     if (!raw || typeof raw !== "object") continue;
     const c = raw as Record<string, unknown>;
     const said = str(c.said).slice(0, 200);
-    const better = str(c.better).slice(0, 200);
+    const better = keepRightWords(said, str(c.better).slice(0, 200), pack);
     const means = str(c.means).slice(0, 200);
     if (!said || !better || !means) continue;
-    if (said.toLowerCase().replace(/[\s.!?,]+/g, " ").trim() === better.toLowerCase().replace(/[\s.!?,]+/g, " ").trim()) continue;
+    if (plain(said) === plain(better)) continue;
     if (!check(better, pack).ok) continue;
     out.push({ said, better, means });
     if (out.length === most) break;

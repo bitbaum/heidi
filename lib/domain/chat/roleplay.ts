@@ -168,7 +168,7 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
             // grammar («carte is feminine, so say par la carte», live 2026-12-24).
             `FIRST go through ALL ${play.lines.length} of their numbered lines. "corrections" gets ONE entry PER LINE, in order:`,
             `- {"said":"their line, copied exactly","better":"the line as a native speaker of ${pack.name} would write it","means":"its meaning, in ${opts.explainIn}"}.`,
-            '- For each line check: word forms and endings, small words, word order, fixed phrases. Change only what is wrong.',
+            '- For each line check: word forms and endings, the helper verb of a past tense, small words, word order, fixed phrases. Change only what is wrong.',
             '- A line that is correct stays WORD FOR WORD the same in "better", even if you know another way to say it.',
             `THEN "text", in ${opts.explainIn}, one to three short sentences to the learner ("you"): what they managed ON THEIR OWN in the scene, concretely (which task they completed, from their lines). They asked for ${play.hints} hint${play.hints === 1 ? "" : "s"}: name the parts they did without help.`,
             '- No mistakes and no grammar rules in "text", no praise for a line you changed, and nothing about ending the role-play or asking for feedback.',
@@ -190,8 +190,8 @@ export function roleplayPrompt(play: Roleplay, pack: VarietyPack, opts: { level:
     // «My name is Moser» was answered «Welcome, Mr Moser», then «Good afternoon, Moser» (live, 2026-12-24).
     "- Never guess whether they are a man or a woman. If a form of address needs it, leave the address out. A surname without a title is rude: a first name is fine, a bare surname never.",
     play.phase === "start"
-      ? "- BEGIN the scene now with the other person's first line: greet the learner as that person would and leave them to say what they came for. Do not ask for, order or report what the learner is meant to. Do not describe the scene."
-      : `- React to the learner's last line in character and leave them something to answer. This is their turn ${play.turns} of ${ROLEPLAY_TURNS}; on the last one, close the scene naturally.`,
+      ? "- BEGIN the scene now with the other person's first line: greet the learner as that person would and leave them to say what they came for. Only someone who SERVES the learner (shop, counter, reception) asks how they can help; a colleague, friend or neighbour greets them as one and talks about the situation itself. Do not ask for, order or report what the learner is meant to. Do not describe the scene."
+      : `- React to the learner's last line in character and leave them something to answer. Never ask again what they have already answered, and once they have paid, say goodbye. This is their turn ${play.turns} of ${ROLEPLAY_TURNS}; on the last one, close the scene naturally.`,
     play.hintFree
       ? "- This is a scene WITHOUT HELP: no hints, no corrections, no «Mer seit…», whatever they write. Feedback comes only at the end."
       : quiet

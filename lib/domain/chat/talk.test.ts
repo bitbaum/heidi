@@ -48,6 +48,13 @@ describe("corrections", () => {
     );
     assert.deepEqual(out.map((c) => c.better), ["Ich gang hüt is Kino", "Ich ha kei Ziit"]);
   });
+  test("a word the course itself writes there, or one only spelled another way, is not a mistake", () => {
+    const fix = (said: string, better: string) => corrections([{ said, better, means: "x" }], VARIETY).map((c) => c.better);
+    assert.deepEqual(fix("Ja gern, ich chume mit.", "Ja gern, ich chum mit."), [], "«ich chume» is the course's own table");
+    assert.deepEqual(fix("Si isch dihei gsii.", "Si isch dihei gsi."), [], "a long vowel written long");
+    assert.deepEqual(fix("Ich ha i d Stadt gange.", "Ich bi i d Stadt gange."), ["Ich bi i d Stadt gange."], "the helper verb is a real mistake");
+    assert.deepEqual(fix("Ich han en Frau gseh.", "Ich han e Frau gseh."), ["Ich han e Frau gseh."], "so is the article");
+  });
   test("the feedback of a role play may name every line that needs it", () => {
     const rows = ["Ich gehe", "Ich han kei Ziit", "Ich gehe hei"].map((said, i) => ({ said, better: ["Ich gang", "Ich ha kei Ziit", "Ich gang hei"][i], means: "x" }));
     assert.equal(corrections(rows, VARIETY).length, 2);
