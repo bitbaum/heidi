@@ -6,6 +6,11 @@ import {
   completeStream,
   type HealthTracker,
   type Link,
+  LAST_MS,
+  LINK_MS,
+  THINKING_MS,
+  thinksFirst,
+  walkWithBudget,
 } from "@bitbaum/ai-kit";
 import { readDialect } from "../../variety/detect.ts";
 import type { Thread } from "@bitbaum/threadkit";
@@ -27,11 +32,9 @@ import { courseStanding, mayCorrect, modelChain, talkStanding } from "../model/c
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
 import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
-import { capFor, learnCap, thinksFirst } from "../model/link-caps.ts";
-import { countsRequests, learnPool, poolSpent } from "../model/free-pool.ts";
-import { plan, recordFailed } from "../model/link-health.ts";
-import { LAST_MS, LINK_MS, THINKING_MS, walkWithBudget } from "../model/turn-walk.ts";
-import { failureKind, isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
+import { capFor, turnMemory } from "../model/turn-memory.ts";
+import { plan } from "../model/link-health.ts";
+import { isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
 import { grounding, groundingNote, knownWhole } from "../../variety/ground.ts";
 import { askedPhrase, withoutWrapperEcho } from "./ask-meaning.ts";
 import { SCENES, domainsOf, type DisplayPhrase } from "../../situations/display.ts";
@@ -112,7 +115,7 @@ export const REPLIES_PROMPT = repliesPrompt(VARIETY);
 const TIMEOUT_MS = 25_000;
 /**
  * What the server spends on ONE turn's model calls, links and the one busy
- * retry together (`model/turn-walk.ts`). The reader's client waits longer than
+ * retry together (`@bitbaum/ai-kit` `walkWithBudget`). The reader's client waits longer than
  * this (`TURN_TIMEOUT_MS`, `turn-runner.ts`), so the server's answer, or its
  * one honest failure, always arrives first.
  */
@@ -808,12 +811,10 @@ export async function respondInThread(args: {
           // Every model skipped on the way, and why, for `/models` and the
           // log: without it a 90-second turn says only that it was slow.
           onLinkFailure: (link: { model: string }, error: Error) => {
-            linkCooldown.record(link as Parameters<typeof linkCooldown.record>[0], error);
-            learnCap(link as Link, error.message ?? "");
-            if (!own) learnPool(link as Link, error.message ?? "");
-            const kind = failureKind(error as Error & { status?: number; kind?: string });
+            // One call teaches the turn memory everything a failure says: the wait a refusal named,
+            // an output limit, a spent day, and the bench for an empty answer or a timeout.
+            const kind = turnMemory.failed(link as Link, error);
             linkKinds.push(kind);
-            recordFailed(link as Link, kind);
             recordFailure(link.model, kind, redact(error.message ?? ""));
             console.warn(`[heidi/chat] skipped ${link.model}: ${kind}`);
           },
@@ -841,7 +842,7 @@ export async function respondInThread(args: {
         // A brought key keeps its own chain as it is.
         const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
         if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
-        const links = own ? sighted : plan(sighted, linkCooldown.cooling(), { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: play || conversing ? talkStanding : courseStanding });
+        const links = own ? sighted : plan(sighted, { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: play || conversing ? talkStanding : courseStanding });
         // Nothing is worth asking: every link is at its limit, and a refusal would cost one of the day's requests.
         if (links.length === 0) linkKinds.push("busy");
         const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
@@ -849,15 +850,16 @@ export async function respondInThread(args: {
           walkWithBudget({
             links,
             budgetMs,
+            memory: turnMemory,
             linkMs: own ? TIMEOUT_MS : (link) => (thinksFirst(link) ? THINKING_MS : LINK_MS),
             lastMs: own ? TIMEOUT_MS : LAST_MS,
             fatal: (error) => error instanceof NoVisionLinkError || !!args.signal?.aborted || fatalToo(),
             attempt: (link, timeoutMs) =>
-              // The day may have been found spent earlier in this same walk (`free-pool.ts`).
-              !own && poolSpent() && countsRequests(link)
+              // The day may have been found spent earlier in this same walk.
+              !own && turnMemory.freeDaySpent(link)
                 ? Promise.reject(new Error(`${linkId(link)}: today's free requests are gone, not asked`))
                 : attemptOne(link, timeoutMs, capFor(link, maxTokens)),
-          });
+          }).then((done) => done.value);
 
         if (!onText) {
           const { text: raw, id } = await walk((link, timeoutMs, maxTokensHere) => complete({ ...call, chain: [link], maxTokens: maxTokensHere, timeoutMs }));

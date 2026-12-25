@@ -1,12 +1,11 @@
-import { createHealthTracker, freeChain, providerModels, usableChain, type Link } from "@bitbaum/ai-kit";
+import { createHealthTracker, freeChain, providerModels, usableChain, type Link, thinksFirst } from "@bitbaum/ai-kit";
 import { byokChain, readByok } from "./byok.ts";
 import { fallbackLinks, maxLinks, passLinks } from "./pass-model.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { isWeakFallback } from "./stats.ts";
 import { isDropped } from "./link-health.ts";
-import { withoutSpentPool } from "./free-pool.ts";
 import { UNMEASURED, belowFloor, standing } from "./measured.ts";
-import { thinksFirst } from "./link-caps.ts";
+import { turnMemory } from "./turn-memory.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { VARIETY } from "../../variety/active.ts";
 
@@ -208,7 +207,7 @@ export function modelChain(byok: unknown, env: Env = process.env, tier: Tier | b
   const links = own.ok ? byokChain(own.config) : null;
   if (links) return { chain: links.chain, env: { ...env, ...links.env }, own: true };
   // Every caller, not only the chat: a spent day is not asked again by the speaking check or the coach either.
-  return { chain: withoutSpentPool(preferred(chainFor(tier, env), prefer)), env, own: false };
+  return { chain: preferred(chainFor(tier, env), prefer).filter((link) => !turnMemory.freeDaySpent(link)), env, own: false };
 }
 
 /**

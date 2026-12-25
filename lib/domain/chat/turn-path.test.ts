@@ -131,7 +131,7 @@ describe("a turn over a chain that is mostly broken", () => {
   test("a spent day at OpenRouter costs one request, not one per model and message", async () => {
     script = Object.fromEntries([[G120, "spent"], [G20, "spent"], [QW, "spent"], [LIGHT, "pool"], [GEMMA, "pool"], [ROUTER, "pool"]].map(([l, s]) => [(l as Link).model, s as Script]));
     const free = () => asked.filter((a) => [LIGHT, GEMMA, ROUTER].some((l) => l.model === a.model)).length;
-    const { resetPool } = await import("../model/free-pool.ts");
+    const resetPool = () => health.resetLinkHealth();
     resetPool();
     try {
       for (let i = 0; i < 4; i++) assert.deepEqual(await turn(), { status: "crowded" });

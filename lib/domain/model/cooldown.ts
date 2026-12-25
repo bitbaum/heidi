@@ -1,4 +1,5 @@
-import { createLinkCooldown, linkId, type Link, type LinkCooldown } from "@bitbaum/ai-kit";
+import { linkId, type Link, type LinkCooldown } from "@bitbaum/ai-kit";
+import { turnMemory } from "./turn-memory.ts";
 
 /**
  * Which models just said "busy", and until when — ai-kit's cooldown, one per
@@ -14,8 +15,12 @@ import { createLinkCooldown, linkId, type Link, type LinkCooldown } from "@bitba
  * On `globalThis` for the reason `stats.ts` is: Next bundles routes apart,
  * and two copies would each remember half.
  */
-const KEY = Symbol.for("heidi.link-cooldown");
-export const linkCooldown: LinkCooldown = ((globalThis as Record<symbol, LinkCooldown | undefined>)[KEY] ??= createLinkCooldown());
+// The turn memory's own (`turn-memory.ts`), read each time: a reset gives it a new one.
+export const linkCooldown: LinkCooldown = {
+  record: (link, error) => turnMemory.cooldown.record(link, error),
+  filter: (chain) => turnMemory.cooldown.filter(chain),
+  cooling: () => turnMemory.cooldown.cooling(),
+};
 
 /** Worth waiting for: the per-minute window, not a spent day. */
 export const MAX_WAIT_MS = 20_000;
