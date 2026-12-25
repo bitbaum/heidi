@@ -1,7 +1,9 @@
+# By hand only. On a pull request this is the `account` job in ci.yml: keep the
+# two `with:` blocks the same. The file stays because fleet's package rollout
+# gate asks for a green `browser-smoke.yml` on the commit of some package bumps:
+#   gh workflow run browser-smoke.yml --ref <branch>
 name: Account lifecycle smoke
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch: {}
 permissions:
   contents: read

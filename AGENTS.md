@@ -116,8 +116,11 @@ builds and deploys. The forge does not deploy heidi.
    EXPECT_SHA=<sha> scripts/smoke.sh          # the same, from the environment
    ```
 
-`account / lifecycle` (passkey browser test) fails on every branch at the
-moment (ECONNRESET right after the recovery scenario) and is not required.
+`account / lifecycle` (accounts in a browser) is the `account` job of the `CI`
+run since 23 December 2026. It is not required and fails on some runs
+(ECONNRESET right after the recovery scenario): the CI run then reads red while
+`verify` is green, and the merge goes ahead. By hand:
+`gh workflow run browser-smoke.yml --ref <branch>`.
 
 To redeploy without a new commit (after a box env change), run the Deploy
 workflow by hand: Actions → Deploy → Run workflow on `main`.
