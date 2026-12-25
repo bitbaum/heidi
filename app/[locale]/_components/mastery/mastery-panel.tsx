@@ -84,9 +84,16 @@ export function MasteryPanel({
       <h2 id="mastery-title" className="kicker mb-0">
         {t.title}
       </h2>
-      <p className="mb-0 mt-2 text-4xl font-semibold tabular-nums text-fg-primary" aria-live="polite">
-        {view ? view.percent : fresh ? t.percent.replace("{n}", "0") : " "}
-      </p>
+      {/* Before the first answer: what will be here, not a large 0% that reads as a bad mark. */}
+      {fresh ? (
+        <p className="mb-0 mt-2 min-h-10 text-base leading-relaxed text-fg-secondary" data-mastery-fresh>
+          {t.fresh}
+        </p>
+      ) : (
+        <p className="mb-0 mt-2 text-4xl font-semibold tabular-nums text-fg-primary" aria-live="polite">
+          {view ? view.percent : " "}
+        </p>
+      )}
       <div
         role="progressbar"
         aria-valuemin={0}
@@ -98,7 +105,6 @@ export function MasteryPanel({
         <div className="h-full bg-fg-primary" style={{ width: `${view?.value ?? 0}%` }} />
       </div>
       {view?.complete && <p className="mb-0 mt-3 text-base text-fg-primary">{view.complete}</p>}
-      {fresh && <p className="mb-0 mt-3 text-base text-fg-secondary" data-mastery-fresh>{t.fresh}</p>}
 
       {view && (
         <ul className="mb-0 mt-4 flex list-none flex-col gap-1 p-0 text-base text-fg-secondary">

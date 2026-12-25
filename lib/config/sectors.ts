@@ -140,8 +140,8 @@ export const SECTORS: readonly Sector[] = [
      * minutes, which is a better argument than any sentence here could be.
      */
     offer: {
-      de: `Heidi übersetzt und erklärt Mundart — auf dem Handy, im Gang, in Sekunden. Dazu ${CARE.length} Szenen aus dem Heimalltag — von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht — mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Ihre eigenen Leute können sie gegenlesen. Lesen Sie sie, bevor Sie mit uns reden.`,
-      en: `Heidi translates and explains dialect — on a phone, in the corridor, in seconds. Plus ${CARE.length} scenes from a care home — from the handover through the medication round to the night round — ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
+      de: `Ihre Leute üben die Gespräche einer Schicht, bevor sie sie führen: ${CARE.length} Situationen aus dem Heimalltag, von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht, mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Ihre eigenen Leute können sie gegenlesen. Lesen Sie sie, bevor Sie mit uns reden.`,
+      en: `Your people practise the conversations of a shift before they have them: ${CARE.length} situations from a care home, from the handover through the medication round to the round at night, with ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
     },
     proof: {
       segment: "situations",
@@ -248,7 +248,7 @@ export const SECTORS: readonly Sector[] = [
       en: "Whether you would rather resell this or recommend it. That changes the entire model.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
-    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"] },
+    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
@@ -309,8 +309,8 @@ export const SECTORS: readonly Sector[] = [
       en: "Somebody who cannot follow that part is present without taking part. That is a question of promotion and retention, not of wellbeing.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch.",
-      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch und Englisch.",
+      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French and English too.",
     },
     unknown: {
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",
@@ -318,7 +318,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
-    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"] },
+    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",
@@ -506,7 +506,9 @@ export const SECTOR_PAGE = {
     en: "You choose what your team needs, and it can be more than one. Open a situation and judge for yourself.",
   },
   courseSibling: { de: "Für Leute, die schon Deutsch können und die Mundart verstehen wollen.", en: "For people who already have German and want to follow the dialect." },
-  courseZero: { de: "Von Anfang an, ohne Vorkenntnisse. Erklärt wird heute auf Englisch.", en: "From the very beginning, no knowledge needed. Explained in English today." },
+  courseZero: { de: "Von Anfang an, ohne Vorkenntnisse.", en: "From the very beginning, no knowledge needed." },
+  // The languages are read from the course (`course/explained.ts`), never typed here.
+  courseExplained: { de: "Erklärt auf {languages}.", en: "Explained in {languages}." },
   courseCheck: { de: "Test vorher und nachher", en: "check before and after" },
   videoTitle: { de: "So sieht es auf dem Handy aus", en: "What it looks like on a phone" },
   decisionTitle: { de: "Was eine Leitung wissen will", en: "What a manager wants to know" },

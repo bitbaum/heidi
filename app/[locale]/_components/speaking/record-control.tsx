@@ -3,53 +3,52 @@
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { countdownSeconds } from "@/lib/domain/speaking/recording";
+import { NavIcon } from "../shell/nav-icon";
 import type { TakeState } from "./use-take";
 
 type T = Dictionary["speaking"];
 
-/** The control. One big target, centred, reachable with a thumb. */
+const BUTTON = "group flex min-w-32 flex-col items-center gap-3 rounded-card disabled:cursor-not-allowed";
+const DISC = "flex h-24 w-24 items-center justify-center rounded-full transition-transform";
+
+/**
+ * The control. One big target, centred, reachable with a thumb: a microphone,
+ * and its word under it. The word used to stand IN the circle, where
+ * «Aufnehmen» filled it from edge to edge and read as a label, not a button.
+ */
 export function RecordControl({ t, take }: { t: T; take: TakeState }) {
   const { recorder, supported, busy, num, beginTake } = take;
   return (
     <div className="flex flex-col items-center gap-4">
       {recorder.state !== "recording" && (
-        <button
-          type="button"
-          onClick={beginTake}
-          disabled={!supported || busy}
-          /* h-24 w-24, not `min-h-20 min-w-20 px-6`. The old pair gave the
-             padding the last word, so a circle with "Nochmals" in it came
-             out as a lozenge — the one control on the page, misshapen.
-             Fixed dimensions and a wrapped label keep it round at every
-             word length in all seven languages. */
-          className="flex h-24 w-24 items-center justify-center rounded-full bg-accent px-2 text-center text-base font-semibold leading-tight text-on-accent transition-opacity disabled:bg-surface-sunk disabled:text-fg-muted"
-        >
-          {busy ? t.recordWait : recorder.state === "done" || recorder.state === "error" ? t.again : t.record}
+        <button type="button" onClick={beginTake} disabled={!supported || busy} className={BUTTON}>
+          <span className={`${DISC} bg-accent text-on-accent group-active:scale-95 group-disabled:bg-surface-sunk group-disabled:text-fg-muted`}>
+            <NavIcon route="speaking" className="h-9 w-9" />
+          </span>
+          <span className="text-base font-semibold text-fg-primary group-disabled:text-fg-muted">
+            {busy ? t.recordWait : recorder.state === "done" || recorder.state === "error" ? t.again : t.record}
+          </span>
         </button>
       )}
 
       {recorder.state === "recording" && (
         <>
-          {/* The level is the point of this element: a dead microphone has
-              to be visible in the first second, not after the take. */}
-          <div
-            aria-hidden="true"
-            className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-accent"
-            style={{ transform: `scale(${1 + recorder.level * 0.25})`, transition: "transform 80ms linear" }}
-          >
-            <span className="h-3 w-3 rounded-full bg-accent" />
-          </div>
-          <p className="font-mono text-sm text-fg-muted" aria-live="polite">
+          {/* The same button in the same place ends the take, as a phone's own
+              recorder does. The level is the ring: a dead microphone has to be
+              visible in the first second, not after the take. */}
+          <button type="button" onClick={recorder.stop} className={BUTTON}>
+            <span className="relative">
+              <span aria-hidden="true" className="absolute inset-0 rounded-full bg-accent/25" style={{ transform: `scale(${1 + recorder.level * 0.4})`, transition: "transform 80ms linear" }} />
+              <span className={`${DISC} relative border-2 border-accent bg-surface-page`}>
+                <span className="h-7 w-7 rounded-sm bg-accent" />
+              </span>
+            </span>
+            <span className="text-base font-semibold text-fg-primary">{t.stop}</span>
+          </button>
+          <p className="mb-0 font-mono text-sm tabular-nums text-fg-muted" aria-live="polite">
             {t.recordingNow} · {num(Math.floor(recorder.elapsedMs / 1000))} {t.seconds}
             {countdownSeconds(recorder.elapsedMs, recorder.limitMs) !== null && <> · {fill(t.stopsIn, { n: num(countdownSeconds(recorder.elapsedMs, recorder.limitMs) ?? 0) })}</>}
           </p>
-          <button
-            type="button"
-            onClick={recorder.stop}
-            className="min-h-12 rounded-control border border-border-strong px-6 text-base font-semibold text-fg-primary"
-          >
-            {t.stop}
-          </button>
         </>
       )}
 

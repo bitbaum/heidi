@@ -1,3 +1,4 @@
+import { withItsArticle } from "../../variety/elision.ts";
 import type { PracticeItem } from "./types.ts";
 
 /**
@@ -8,7 +9,7 @@ import type { PracticeItem } from "./types.ts";
  * variety actually says — never a paraphrase and never a label — because this
  * line is the last dialect a learner reads before closing the page.
  */
-export function answerOf(item: PracticeItem): string {
+export function answerOf(item: PracticeItem, read: (bridge: string) => string = (bridge) => bridge): string {
   switch (item.kind) {
     case "pair":
       return item.options[item.answer] ?? "";
@@ -17,7 +18,7 @@ export function answerOf(item: PracticeItem): string {
       return `${item.subject ? `${item.subject} ` : ""}${item.options[item.answer] ?? ""}`.trim();
     // The article WITH its noun, as it is said: «s Velo», not «s».
     case "article":
-      return `${item.options[item.answer] ?? ""} ${item.noun}`.trim();
+      return withItsArticle(item.options[item.answer] ?? "", item.noun).trim();
     case "pick":
     case "reply":
     case "gist":
@@ -25,14 +26,16 @@ export function answerOf(item: PracticeItem): string {
     case "clock":
     case "meaning":
     case "register":
-    case "convention":
-      return item.options[item.answer] ?? "";
+    case "convention": {
+      const answer = item.options[item.answer] ?? "";
+      return "optionsIn" in item && item.optionsIn === "bridge" ? read(answer) : answer;
+    }
     /**
      * A grid's answer is four answers, so it prints as the pairs themselves.
      * "1 of 4" is not something anybody can carry away.
      */
     case "match":
-      return item.targets.map((target, i) => `${target} — ${item.bridges[item.answer[i]] ?? ""}`).join(" · ");
+      return item.targets.map((target, i) => `${target} — ${read(item.bridges[item.answer[i]] ?? "")}`).join(" · ");
     case "auxiliary":
       return item.verbs.map((verb, i) => `${item.options[item.answer[i]] ?? ""} ${verb.participle}`).join(" · ");
     /**
@@ -43,7 +46,7 @@ export function answerOf(item: PracticeItem): string {
     case "gaptext":
       return item.answer.map((bankIndex) => item.bank[bankIndex] ?? "").join(" · ");
     case "verify":
-      return item.truth;
+      return read(item.truth);
     // The Zurich word the German one stood in for.
     case "spot":
       return item.right;

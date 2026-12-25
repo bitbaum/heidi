@@ -15,6 +15,7 @@ const teaser = {
   paused: "Le risposte gratuite di Heidi fanno una pausa fino a domani. Esercizi, lezioni e giochi funzionano come sempre.",
   crowded: "Al momento le risposte gratuite sono tutte occupate. Riprova più tardi. Esercizi, lezioni e giochi funzionano come sempre.",
   crowdedPractice: "Continua a esercitarti",
+  crowdedRun: "Gioca questa situazione senza la chat",
   crowdedKey: "Usa la tua chiave IA",
 };
 
@@ -23,7 +24,7 @@ export const it: Dictionary = {
   meta: {
     title: "Heidi — capire lo svizzero tedesco",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda sono aperti; italiano e romancio sono scritti e aprono per primi.",
+      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese, il tedesco standard svizzero, il francese della Svizzera romanda e l'inglese sono aperti; italiano e romancio sono scritti e aprono per primi.",
   },
 
   language: {
@@ -4543,7 +4544,7 @@ export const it: Dictionary = {
   situations: {
     title: "Dove serve davvero",
     lead: "Non ordinato per categoria grammaticale ma per momento: quello che si dice davvero in quella situazione, nell'ordine in cui arriva.",
-    note: "La direzione è la stessa di tutto il resto qui: prima capire. La maggior parte di queste frasi le senti; le poche che diresti tu sono segnalate.",
+    note: "La maggior parte di queste frasi le senti. Le poche che dici tu sono segnalate.",
     verified: "Ogni frase è verificata automaticamente sulle forme {ofTheVariety}: le forme di altri dialetti o della Germania non passano.",
     hear: "Questo lo senti",
     say: "Questo lo dici tu",
@@ -5189,6 +5190,7 @@ export const it: Dictionary = {
       no: "Non è così",
       readOnly: "Su questa frase non c’è una domanda. Leggila e basta.",
       knownToday: "Oggi hai già risposto bene a questa frase. Rileggila e vai avanti.",
+      meaning: "Significa",
       german: "In tedesco",
       english: "In inglese",
       listen: "«{word}» vuol dire «{means}»",
@@ -5328,8 +5330,8 @@ export const it: Dictionary = {
   languages: {
     title: "Le lingue della Svizzera e del Liechtenstein",
     tagline: "Heidi. La lingua in cui vivi.",
-    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce ne sono tre: lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda. Italiano e romancio sono scritti e aprono per primi; gli altri dialetti sono previsti. Qui non ci sono date.",
-    homeLead: "Oggi qui si imparano lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda. Italiano e romancio sono scritti e aprono per primi.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce ne sono tre: lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda, e in più l'inglese per il lavoro e i viaggi. Italiano e romancio sono scritti e aprono per primi; gli altri dialetti sono previsti. Qui non ci sono date.",
+    homeLead: "Oggi qui si imparano lo zurighese, il tedesco standard svizzero, il francese della Svizzera romanda e l'inglese. Italiano e romancio sono scritti e aprono per primi.",
     homeCta: "Guarda tutte le lingue",
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {
@@ -5361,6 +5363,10 @@ export const it: Dictionary = {
       rm: {
         name: "Romancio",
         body: "La quarta lingua nazionale, parlata nei Grigioni.",
+      },
+      en: {
+        name: "Inglese",
+        body: "Per riunioni, telefonate, viaggi e ospiti. Spiegato in italiano, tedesco o francese: situazioni, grammatica, vocabolario ed esercizi.",
       },
     },
     start: "Inizia ora",

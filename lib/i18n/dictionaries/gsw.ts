@@ -38,6 +38,7 @@ const teaser = {
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
   crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedPractice: "Wiiter üebe",
+  crowdedRun: "Die Situation ohni Chat spile",
   crowdedKey: "Eigene KI-Schlüssel bruuche",
 };
 
@@ -4563,7 +4564,7 @@ export const gsw: Dictionary = {
   situations: {
     title: "Wo du s bruuchsch",
     lead: "Nöd nach Wortarte sortiert, sondern nach em Moment: was i dere Situation würkli gseit wird, i de Reiefolg, wo s chunt.",
-    note: "D Richtig isch wie überall da: zerscht verstah. Di meiste Sätz ghörsch du — die weenige, wo du sälber seisch, sind markiert.",
+    note: "Di meiste Sätz ghörsch du. Di weenige, wo du sälber seisch, sind markiert.",
     verified: "Jede Satz isch maschinell uf {variety}-Forme prüeft: Forme us andere Mundarte oder us Dütschland chömed nöd dure.",
     hear: "Das ghörsch du",
     say: "Das seisch du",
@@ -5209,6 +5210,7 @@ export const gsw: Dictionary = {
       no: "Stimmt nöd",
       readOnly: "Zu dem Satz gits kei Frag. Lis en eifach.",
       knownToday: "De Satz häsch hüt scho richtig beantwortet. Lis en nomal und mach wiiter.",
+      meaning: "Das heisst",
       german: "Uf Dütsch",
       english: "Uf Änglisch",
       listen: "«{word}» heisst «{means}»",
@@ -5348,8 +5350,8 @@ export const gsw: Dictionary = {
   languages: {
     title: "D Sprache vo de Schwiiz und vo Liechtenstein",
     tagline: "Heidi. D Sprach, i dere du läbsch.",
-    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s drü devo: Züridütsch, Schwiizer Hochdütsch und Wältsch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf; di andere Mundarte sind planet. Datum staht da keis.",
-    homeLead: "Hüt lernsch du da Züridütsch, Schwiizer Hochdütsch und Wältsch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
+    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s drü devo: Züridütsch, Schwiizer Hochdütsch und Wältsch, und derzue Änglisch für d Arbet und underwägs. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf; di andere Mundarte sind planet. Datum staht da keis.",
+    homeLead: "Hüt lernsch du da Züridütsch, Schwiizer Hochdütsch, Wältsch und Änglisch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
     homeCta: "Lueg alli Sprache aa",
     builtBy: "Bout z Züri, vo öpperem, wo sälber da ane zoge isch.",
     status: {
@@ -5381,6 +5383,10 @@ export const gsw: Dictionary = {
       rm: {
         name: "Rätoromanisch",
         body: "Di viert Landessprach, gredt im Bündnerland.",
+      },
+      en: {
+        name: "Änglisch",
+        body: "Für Sitzige, Aarüef, Reise und Gescht. Uf Dütsch, Französisch oder Italienisch erklärt: Situatione, Grammatik, Wortschatz und Üebige.",
       },
     },
     start: "Jetzt aafange",

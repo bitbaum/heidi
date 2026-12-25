@@ -1,3 +1,4 @@
+import { HEARD_MISSES_EN } from "./heard-misses-en.ts";
 import type { Bridge, BridgeGrammar } from "../pack.ts";
 
 /**
@@ -101,7 +102,7 @@ const GRAMMAR: BridgeGrammar = {
   wordClasses: WORD_CLASSES,
   // «to pay», «to fill in», «to live (somewhere)»: an English gloss of a verb starts with «to».
   infinitive: /^to [a-z]/u,
-  nearMiss: { days: DAYS, numbers: NUMBERS, pairs: PAIRS, guarded: GUARDED },
+  nearMiss: { days: DAYS, numbers: NUMBERS, pairs: PAIRS, guarded: GUARDED, written: HEARD_MISSES_EN },
 };
 
 /** The bridge a course from zero declares when English explains its meanings. */

@@ -1,13 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import type { ExplainWords } from "@/lib/i18n/dictionaries/metrics";
+import { explainWords } from "@/lib/i18n/dictionaries/metrics";
 import { explainAction, type ExplainState } from "./explain-action";
 
 const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-5 text-sm font-semibold text-on-action hover:opacity-90 disabled:opacity-60";
 
 /** The button and what came back: a checked explanation, or the facts alone with why. */
-export function ExplainMonth({ locale, words }: { locale: string; words: ExplainWords }) {
+export function ExplainMonth({ locale, lang }: { locale: string; lang: "de" | "en" }) {
+  // Looked up here: some of these words are functions, which a server page cannot hand to the browser.
+  const words = explainWords(lang);
   const [state, action, pending] = useActionState<ExplainState, FormData>(explainAction, { result: null, error: false });
   const result = state.result;
   return (

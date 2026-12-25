@@ -31,6 +31,7 @@ const teaser = {
   paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowded: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova pli tard anc ina giada. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowdedPractice: "Cuntinuar cun exercitar",
+  crowdedRun: "Giugar questa situaziun senza il chat",
   crowdedKey: "Duvrar tia atgna clav IA",
 };
 
@@ -39,7 +40,7 @@ export const rm: Dictionary = {
   meta: {
     title: "Heidi — chapir il tudestg svizzer",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda èn averts; il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
+      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg, il tudestg standard svizzer, il franzos da la Svizra romanda e l’englais èn averts; il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
   },
 
   language: {
@@ -4559,7 +4560,7 @@ export const rm: Dictionary = {
   situations: {
     title: "Nua che ti als dovras",
     lead: "Betg ordinà tenor categorias da pleds, mabain tenor il mument: quai che vegn ditg propi en quella situaziun, en l'urden ch'i arriva.",
-    note: "La direcziun è la medema sco dapertut qua: emprim chapir. La gronda part da questas frasas audas ti; las paucas che ti dissas èn marcadas.",
+    note: "La gronda part da questas frasas audas ti. Las paucas che ti dis sez èn marcadas.",
     verified: "Mintga frasa è controllada automaticamain tenor las furmas dal {variety}: furmas d’auters dialects u da la Germania na passan betg.",
     hear: "Quai audas ti",
     say: "Quai dis ti",
@@ -5205,6 +5206,7 @@ export const rm: Dictionary = {
       no: "Betg gist",
       readOnly: "Tar questa frasa na datti nagina dumonda. Legia ella simplamain.",
       knownToday: "Questa frasa has ti gia respundì endretg oz. Legia ella anc ina giada e va vinavant.",
+      meaning: "Quai vul dir",
       german: "Per tudestg",
       english: "Per englais",
       listen: "«{word}» vul dir «{means}»",
@@ -5344,8 +5346,8 @@ export const rm: Dictionary = {
   languages: {
     title: "Las linguas da la Svizra e dal Liechtenstein",
     tagline: "Heidi. La lingua, en la quala ti vivas.",
-    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti trais da quellas: il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims; ils auters dialects èn planisads. Qua na stattan naginas datas.",
-    homeLead: "Oz emprendas ti qua il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
+    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti trais da quellas: il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda, e latiers l’englais per la lavur ed ils viadis. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims; ils auters dialects èn planisads. Qua na stattan naginas datas.",
+    homeLead: "Oz emprendas ti qua il tudestg da Turitg, il tudestg standard svizzer, il franzos da la Svizra romanda e l’englais. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
     homeCta: "Guarda tut las linguas",
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {
@@ -5377,6 +5379,10 @@ export const rm: Dictionary = {
       rm: {
         name: "Rumantsch",
         body: "La quarta lingua naziunala, discurrida en il Grischun.",
+      },
+      en: {
+        name: "Englais",
+        body: "Per sesidas, telefonats, viadis e giasts. Explitgà en tudestg, franzos u talian: situaziuns, grammatica, vocabulari ed exercizis.",
       },
     },
     start: "Cumenza ussa",

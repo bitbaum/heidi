@@ -3,7 +3,10 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
-import { INVENTORY } from "@/lib/domain/inventory/current";
+import { inventoryFor } from "@/lib/domain/inventory/current";
+import { courseName } from "@/lib/course/choice";
+import { ACTIVE_COURSE, COURSES, offered } from "@/lib/course/registry";
+import { levelNames } from "@/lib/domain/practice/levels";
 import { questionsPerWord, thin, THIN_TOPIC, type Count } from "@/lib/domain/inventory/inventory";
 import { Frame } from "../frame";
 import { readiness } from "@/lib/course/readiness";
@@ -21,11 +24,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * totals and each names the thing to open; the full tables are below for
  * whoever wants to check a figure.
  */
-export default async function Content({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Content({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ course?: string }> }) {
   const { locale } = await params;
+  const wanted = (await searchParams).course;
+  // Every offered course can be looked at, one at a time; the first one without a choice.
+  const choices = COURSES.filter(offered);
+  const course = choices.find((c) => c.id === wanted) ?? ACTIVE_COURSE;
   const w = operatorWords(locale).content;
-  const dict = getDictionary(wordsLocale(locale));
-  const i = INVENTORY;
+  const dict = getDictionary(wordsLocale(locale), course);
+  const i = inventoryFor(course.id);
+  // «Like German» says nothing about a course entered from zero: its steps are A1, A2, B1.
+  const levels = levelNames({ levels: w.levels, levelsFromZero: dict.progressBy.levelsFromZero as Record<string, string> }, course.entry);
+  // The learner pages show the course of the visit, so only that course's rows can be opened from here.
+  const own = course.id === ACTIVE_COURSE.id;
   const t = thin(i);
 
   const skills = dict.progressBy.skills as Record<string, string | undefined>;
@@ -33,7 +44,7 @@ export default async function Content({ params }: { params: Promise<{ locale: st
   const groups = dict.vocabulary.groups as Record<string, string | undefined>;
   const topics = dict.grammar.topics as Record<string, { title: string } | undefined>;
   const domains = dict.situations.domains as Record<string, { title: string } | undefined>;
-  const topicHref = (id: string) => `/${locale}/grammar/${id}`;
+  const topicHref = own ? (id: string) => `/${locale}/grammar/${id}` : undefined;
 
   const totals: [string, number][] = [
     [w.questions, i.questions],
@@ -49,6 +60,19 @@ export default async function Content({ params }: { params: Promise<{ locale: st
     <Frame locale={locale} current="content" lead={w.lead}>
       {() => (
         <div className="max-w-measure" data-inventory={i.questions}>
+          <nav aria-label={w.courses} className="mb-6 flex flex-wrap gap-2" data-content-courses>
+            {choices.map((c) => (
+              <Link
+                key={c.id}
+                href={`/${locale}/manage/content?course=${c.id}`}
+                prefetch={false}
+                aria-current={c.id === course.id ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center rounded-control border px-4 text-sm font-medium ${c.id === course.id ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-subtle text-fg-primary hover:border-border-strong"}`}
+              >
+                {courseName(c, wordsLocale(locale))}
+              </Link>
+            ))}
+          </nav>
           <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-5">
             {totals.map(([label, n]) => (
               <div key={label} className="min-w-0">
@@ -72,11 +96,11 @@ export default async function Content({ params }: { params: Promise<{ locale: st
           <h2 className="kicker mt-10">{w.byKind}</h2>
           <Rows counts={i.byKind} name={(id) => kinds[id] ?? id} empty={w.nothingThin} open={w.open} />
 
-          <h2 className="kicker mt-10">{w.byLevel}</h2>
-          <Rows counts={i.byLevel} name={(id) => w.levels[id] ?? id} empty={w.nothingThin} open={w.open} />
+          <h2 className="kicker mt-10">{course.entry === "sibling" ? w.byLevel : w.byLevelFromZero}</h2>
+          <Rows counts={i.byLevel} name={(id) => levels[id] ?? id} empty={w.nothingThin} open={w.open} />
 
           <h2 className="kicker mt-10">{w.byGroup}</h2>
-          <Rows counts={i.vocabulary.byGroup} name={(id) => groups[id] ?? id} href={() => `/${locale}/vocabulary`} empty={w.nothingThin} open={w.open} />
+          <Rows counts={i.vocabulary.byGroup} name={(id) => groups[id] ?? id} href={own ? () => `/${locale}/vocabulary` : undefined} empty={w.nothingThin} open={w.open} />
 
           <h2 className="kicker mt-10">{w.perTopic}</h2>
           <Rows counts={i.grammar.perTopic} name={(id) => topics[id]?.title ?? id} href={topicHref} empty={w.nothingThin} open={w.open} />

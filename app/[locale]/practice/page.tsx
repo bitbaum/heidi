@@ -42,6 +42,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata(raw, "practice", { title: dict.practice.title, description: dict.practice.lead });
 }
 
+/** The rooms a phone lists first. */
+const FIRST_ROOMS: readonly string[] = ["speaking", "listen", "situations"];
+const rank = (key: string) => (FIRST_ROOMS.includes(key) ? FIRST_ROOMS.indexOf(key) : FIRST_ROOMS.length);
+
 /**
  * The page where the learner is asked instead of shown.
  *
@@ -252,6 +256,8 @@ export default async function PracticePage({
                 .filter(({ group }) => group === "learn" || group === "practise")
                 .flatMap(({ routes }) => routes)
                 .filter((route) => route.key !== "practice")
+                // Speaking first, then listening: what a learner came for (owner, 2026-12-24). The rest as the menu has it.
+                .sort((a, b) => rank(a.key) - rank(b.key))
                 .map((route) => (
                   <AppRow key={route.key} href={href(locale, route.segment)} icon={route.key} title={dict.nav[route.key]} />
                 ))}

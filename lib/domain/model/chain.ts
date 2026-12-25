@@ -4,6 +4,7 @@ import { fallbackLinks, maxLinks, passLinks } from "./pass-model.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { isWeakFallback } from "./stats.ts";
 import { isDropped } from "./link-health.ts";
+import { withoutSpentPool } from "./free-pool.ts";
 import { belowFloor, standing } from "./measured.ts";
 import { VARIETY } from "../../variety/active.ts";
 
@@ -174,7 +175,8 @@ export function modelChain(byok: unknown, env: Env = process.env, tier: Tier | b
   const own = readByok(byok);
   const links = own.ok ? byokChain(own.config) : null;
   if (links) return { chain: links.chain, env: { ...env, ...links.env }, own: true };
-  return { chain: preferred(chainFor(tier, env), prefer), env, own: false };
+  // Every caller, not only the chat: a spent day is not asked again by the speaking check or the coach either.
+  return { chain: withoutSpentPool(preferred(chainFor(tier, env), prefer)), env, own: false };
 }
 
 /**

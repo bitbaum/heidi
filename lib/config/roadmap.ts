@@ -46,11 +46,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
     eyebrow: "Fahrplan",
     title: "Was als Nächstes kommt",
-    lede: "Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch sind offen. Wir bauen Sprechen, Hören und Grammatik in allen dreien aus und öffnen dann die nächsten Sprachen auf demselben System.",
+    lede: "Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen. Wir bauen Sprechen, Hören und Grammatik in allen vieren aus und öffnen dann die nächsten Sprachen auf demselben System.",
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Die drei offenen Kurse ausbauen und die nächsten zwei öffnen.",
+        summary: "Die vier offenen Kurse ausbauen und die nächsten zwei öffnen.",
         items: [
           {
             id: "zurich-lexicon",
@@ -65,7 +65,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Schweizer Hochdeutsch und Westschweizer Französisch: offen, werden ausgebaut",
-            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test für die Pflege, vorher und nachher. Als Nächstes kommen mehr Sprechen, mehr Situationen und Tests für weitere Berufe dazu."
+            line: "Beide Kurse sind offen, mit Lernwegen, Grammatik, Hörfragen und einem Test vorher und nachher für Pflege, Spitäler, Schulen, Relocation und Arbeitgeber. Als Nächstes kommen mehr Sprechen und mehr Situationen dazu."
           },
           {
             id: "french",
@@ -80,8 +80,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         items: [
           {
             id: "english",
-            title: "Englisch als eigener Kurs",
-            line: "Englisch für Arbeit und Alltag in der Schweiz, auf demselben Kurssystem. Dazu Erklärungen in der Sprache der Lernenden statt nur auf Englisch."
+            title: "Erklärungen in deiner Sprache",
+            line: "Französisch wird auf Deutsch oder Englisch erklärt, Zürichdeutsch in fünf Sprachen, Hochdeutsch auf Englisch, Französisch, Italienisch und Russisch, Englisch auf Deutsch, Französisch und Italienisch. Als Nächstes kommen Bedeutungen in weiteren Sprachen."
           },
           {
             id: "listening-lab",
@@ -131,11 +131,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   en: {
     eyebrow: "Roadmap",
     title: "What comes next",
-    lede: "Zürich German, Swiss Standard German and Swiss French are open. We build out speaking, listening and grammar in all three, then open the next languages on the same system.",
+    lede: "Zürich German, Swiss Standard German, Swiss French and English are open. We build out speaking, listening and grammar in all four, then open the next languages on the same system.",
     buckets: [
       {
         title: "In progress",
-        summary: "Build out the three open courses and open the next two.",
+        summary: "Build out the four open courses and open the next two.",
         items: [
           {
             id: "zurich-lexicon",
@@ -150,7 +150,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "swiss-standard",
             title: "Swiss Standard German and Swiss French: open, being built out",
-            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care. More speaking, more situations and checks for other kinds of work come next."
+            line: "Both courses are open, with learning paths, grammar, listening questions and a check before and after for care, hospitals, schools, relocation and employers. More speaking and more situations come next."
           },
           {
             id: "french",
@@ -165,8 +165,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
         items: [
           {
             id: "english",
-            title: "English as a course of its own",
-            line: "English for work and daily life in Switzerland, on the same course system. With it, explanations in the learner’s own language instead of English only."
+            title: "Explanations in your own language",
+            line: "French is explained in German or English, Zurich German in five languages, Standard German in English, French, Italian and Russian, English in German, French and Italian. Meanings in more languages come next."
           },
           {
             id: "listening-lab",

@@ -75,7 +75,7 @@ export function InviteBuilder({
   });
 
   return (
-    <div className="mt-6 rounded-control border border-accent p-5" data-owner-invite>
+    <div className="mt-6 rounded-control border border-border-strong p-5" data-owner-invite>
       <h3 className="m-0 text-base font-semibold text-fg-primary">{words.title}</h3>
       <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{words.lead}</p>
       <fieldset className="mt-4 flex flex-col gap-2">

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { PACK_ITEMS } from "./published.ts";
 import { recallItems } from "./kinds/recall.ts";
 import { answerOf, questionOf } from "./answer.ts";
+import type { PracticeItem } from "./types.ts";
 
 test("every question can be quoted to Heidi, with its answer", () => {
   // "Frag Heidi, warum" sends both. An empty quote would be a message that
@@ -36,4 +37,18 @@ test("an article question is carried away as the article with its noun, the noun
   const { dialect } = recapOf(article);
   assert.equal(dialect, `${article.options[article.answer]} ${article.noun}`);
   assert.equal(dialect.split(article.noun).length - 1, 1, `${dialect}: the noun twice`);
+});
+
+test("an answer that is a meaning is read in the reader's language; one in the variety is left alone", () => {
+  const read = (bridge: string) => ({ "to take": "nehmen" })[bridge] ?? bridge;
+  const meaning = { kind: "meaning", options: ["to wait", "to take"], answer: 1, optionsIn: "bridge" } as unknown as PracticeItem;
+  const reply = { kind: "reply", options: ["to take", "non"], answer: 0, optionsIn: "target" } as unknown as PracticeItem;
+  assert.equal(answerOf(meaning, read), "nehmen");
+  assert.equal(answerOf(meaning), "to take");
+  assert.equal(answerOf(reply, read), "to take");
+});
+
+test("an elided article is written against its noun", () => {
+  const item = { kind: "article", options: ["l'", "le"], answer: 0, noun: "ordonnance" } as unknown as PracticeItem;
+  assert.equal(answerOf(item), "l'ordonnance");
 });

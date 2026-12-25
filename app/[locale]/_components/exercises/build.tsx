@@ -93,7 +93,7 @@ export function VerifyView({ item, reveal, onAnswer }: ExerciseViewProps) {
           =
         </span>
         <span className="wrap-anywhere">
-          <Meaning text={verify.meaning} />
+          <Meaning text={verify.meaning} own />
         </span>
       </p>
 

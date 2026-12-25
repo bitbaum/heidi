@@ -131,6 +131,8 @@ test("the projection carries no English name for anything", () => {
   assert.deepEqual(
     Object.keys(DISPLAY).sort(),
     [
+      // The two pronouns a register label names («Sie», «du»), in the taught language.
+      "address",
       "areas",
       // The bridge's grammar (`BridgeGrammar`): closed word classes, words of
       // the bridge and patterns over them, read by `practice/hardness.ts`.

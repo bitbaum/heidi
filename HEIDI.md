@@ -256,11 +256,11 @@ the prompt builder were found and moved.
 
 *Decided by the owner:* Heidi becomes the place to learn the languages of
 Switzerland. So the engine holds several **courses**, where a course is a
-taught variety explained in the learner's language. Five are registered
-(2026-12-18): Zurich German, the one visitors learn, and Swiss Standard
-German, Swiss French, Swiss Italian and Romansh, written and `building`:
-hidden from visitors until people who speak them have read the lines, and
-open on the live site only to an admin's preview pass. How a request gets its
+taught variety explained in the learner's language. Six are registered
+(2026-12-24): Zurich German, the one a visitor starts with, Swiss Standard
+German, Swiss French and English, all four offered; and Swiss Italian and
+Romansh, `building`: hidden from visitors and open on the live site only to
+an admin's preview pass. How a request gets its
 course, and how to add one: `docs/engineering/multi-course.md`.
 
 - **One registry.** `lib/course/registry.ts` lists the courses as `{ id,

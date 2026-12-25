@@ -15,6 +15,7 @@ const teaser = {
   paused: "Les réponses gratuites de Heidi font une pause jusqu'à demain. Exercices, leçons et jeux marchent comme d'habitude.",
   crowded: "Les réponses gratuites sont toutes prises en ce moment. Réessaie plus tard. Exercices, leçons et jeux marchent comme d'habitude.",
   crowdedPractice: "Continuer à s'exercer",
+  crowdedRun: "Jouer cette situation sans le chat",
   crowdedKey: "Utiliser ta propre clé IA",
 };
 
@@ -23,7 +24,7 @@ export const fr: Dictionary = {
   meta: {
     title: "Heidi — comprendre le suisse allemand",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse et le français de Suisse romande sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
+      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse, le français de Suisse romande et l'anglais sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
   },
 
   language: {
@@ -4543,7 +4544,7 @@ export const fr: Dictionary = {
   situations: {
     title: "Là où tu en as besoin",
     lead: "Classé non par catégorie de mots, mais par moment : ce qui se dit vraiment dans cette situation, dans l'ordre où cela arrive.",
-    note: "La direction reste la même que partout ici : comprendre d'abord. La plupart de ces phrases, tu les entends ; les rares que tu dirais toi-même sont signalées.",
+    note: "La plupart de ces phrases, tu les entends. Les rares que tu dis toi-même sont signalées.",
     verified: "Chaque phrase est vérifiée automatiquement selon les formes du {variety} : les formes d’autres dialectes ou d’Allemagne ne passent pas.",
     hear: "Tu entends ceci",
     say: "Tu dis ceci",
@@ -5189,6 +5190,7 @@ export const fr: Dictionary = {
       no: "Ce n’est pas ça",
       readOnly: "Pas de question sur cette phrase. Lis-la simplement.",
       knownToday: "Tu as déjà bien répondu à cette phrase aujourd'hui. Relis-la et continue.",
+      meaning: "Cela veut dire",
       german: "En allemand",
       english: "En anglais",
       listen: "«{word}» veut dire «{means}»",
@@ -5328,8 +5330,8 @@ export const fr: Dictionary = {
   languages: {
     title: "Les langues de la Suisse et du Liechtenstein",
     tagline: "Heidi. La langue dans laquelle tu vis.",
-    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
-    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse et le français de Suisse romande. L’italien et le romanche sont écrits et ouvrent ensuite.",
+    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande, avec en plus l’anglais pour le travail et les voyages. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
+    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse, le français de Suisse romande et l’anglais. L’italien et le romanche sont écrits et ouvrent ensuite.",
     homeCta: "Découvre toutes les langues",
     builtBy: "Construit à Zurich, par quelqu’un qui est aussi venu s’installer ici.",
     status: {
@@ -5361,6 +5363,10 @@ export const fr: Dictionary = {
       rm: {
         name: "Romanche",
         body: "La quatrième langue nationale, parlée dans les Grisons.",
+      },
+      en: {
+        name: "Anglais",
+        body: "Pour les séances, les appels, les voyages et les visites. Expliqué en français, en allemand ou en italien : situations, grammaire, vocabulaire et exercices.",
       },
     },
     start: "Commence",

@@ -9,7 +9,7 @@ import { BACK_PARAM, closeTarget, parseGoal, quickScope, sessionPath, sittingKey
 import { parseOrder } from "@/lib/domain/practice/order";
 import { DrillLanguage } from "../../_components/practice/drill-language";
 import { PracticeSession } from "../../_components/practice/practice-session";
-import { MeaningGate } from "../../_components/shared/meaning";
+import { GlossSeed, MeaningGate } from "../../_components/shared/meaning";
 import { TestSession } from "../../_components/practice/test-session";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { PracticeChooser } from "../../_components/practice/practice-chooser";
@@ -24,7 +24,9 @@ import { ladderItemsOf } from "@/lib/domain/practice/ladder";
 import { glossedOnly } from "@/lib/domain/practice/glossed";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
 import { glossaryOf } from "@/lib/variety/gloss";
+import { nearMissTablesFor } from "@/lib/variety/packs/near-miss-tables";
 import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
+import { glossesIn } from "@/lib/domain/meaning/seed";
 import { courseLean } from "@/lib/course/lean";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -79,7 +81,8 @@ export default async function PracticeSessionPage({
   const language = learnerLanguage(locale, glossLocales(data.course.id));
   const glosses = language ? await loadGlosses(data.course.id, language).catch(() => null) : null;
   const glossary = glosses ? glossaryOf(glosses) : null;
-  const items = glossedOnly(itemsFor(pool, mode, flow), glossary);
+  const tables = nearMissTablesFor(language);
+  const items = glossedOnly(itemsFor(pool, mode, flow), glossary, tables);
 
   const sitting = sittingQuery({ scope, mode, flow, goal, order });
   const hub = sitting ? `${href(locale, "practice")}?${sitting}` : href(locale, "practice");
@@ -137,7 +140,11 @@ export default async function PracticeSessionPage({
   const key = `${sittingKey({ scope, mode, goal, order })}|${flow}`;
   const kit = situationKit(locale, data);
 
-  return <DrillLanguage locale={locale}><MeaningGate t={dict.meaning}>{flow === "test" ? (
+  const beyond = flow === "test" ? [] : glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary, tables);
+  // A card run seats cards only (`use-sitting.ts`): nothing to send for the ladder.
+  const ladder = flow === "test" || mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...data.bank.asked, ...data.bank.say]), glossary, tables);
+
+  return <DrillLanguage locale={locale}><GlossSeed glosses={glossary && glossesIn([items, beyond, ladder], glossary)}><MeaningGate t={dict.meaning}>{flow === "test" ? (
     <TestSession
       key={key}
       items={items}
@@ -164,9 +171,8 @@ export default async function PracticeSessionPage({
       includeSaved={includesSaved(scope)}
       cover={coveredWords(scope)}
       scope={scope}
-      beyondItems={glossedOnly(itemsFor(adjacentPool(scope), mode, flow), glossary)}
-      // A card run seats cards only (`use-sitting.ts`): nothing to send for the ladder.
-      ladderItems={mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...data.bank.asked, ...data.bank.say]), glossary)}
+      beyondItems={beyond}
+      ladderItems={ladder}
       catalog={CATALOG}
       levels={levelNames(dict.progressBy, data.course.entry)}
       scopeLabel={scope.kind === "all" ? undefined : scopeName(dict, scope)}
@@ -175,7 +181,7 @@ export default async function PracticeSessionPage({
       freshT={dict.learning.resume}
       leanTable={courseLean(data)}
     />
-  )}</MeaningGate></DrillLanguage>;
+  )}</MeaningGate></GlossSeed></DrillLanguage>;
 }
 
 /** "Im Spital", "Im Spital · Karten", "Alles gemischt · Test" — the sitting in a few words. */

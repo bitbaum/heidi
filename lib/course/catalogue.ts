@@ -82,6 +82,8 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
       "A Romansh speaker reads every line before the course is offered (none has yet)",
     ],
   },
+  // Added 2026-12-24 (owner): the language most teams here share when they share no other.
+  { id: "en", pack: "en", entry: "zero", name: "English", region: "Everywhere in Switzerland, at work above all", status: "building", open: [] },
 ];
 
 export function catalogueCourse(id: unknown): CatalogueCourse | undefined {

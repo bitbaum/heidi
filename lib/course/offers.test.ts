@@ -15,16 +15,16 @@ import { CULTURE_RECORDS } from "../culture/records.ts";
 
 test("each answer is read from the course's own data", () => {
   const none = offersOf({ grammar: [] }, {});
-  assert.deepEqual(none, { grammar: false, culture: false, warmup: false });
-  assert.deepEqual(unoffered(none), ["grammar", "culture"]);
+  assert.deepEqual(none, { grammar: false, culture: false, warmup: false, dialects: false });
+  assert.deepEqual(unoffered(none), ["grammar", "culture", "dialect"]);
   // An empty ladder is no warm-up.
   assert.equal(offersOf({ grammar: [] }, { warmup: { opener: "", tiers: [] } }).warmup, false);
-  assert.deepEqual(unoffered(offersOf({ grammar: [{ id: "x", band: "b", examples: [] }] }, { culture: CULTURE_RECORDS.slice(0, 1) })), []);
+  assert.deepEqual(unoffered(offersOf({ grammar: [{ id: "x", band: "b", examples: [] }] }, { culture: CULTURE_RECORDS.slice(0, 1) })), ["dialect"]);
 });
 
 test("the default course offers every door, so its menu is as it was", () => {
   const offers = courseOffers(courseData(DEFAULT_COURSE.id));
-  assert.deepEqual(offers, { grammar: true, culture: true, warmup: true });
+  assert.deepEqual(offers, { grammar: true, culture: true, warmup: true, dialects: true });
   assert.deepEqual(navGroups(unoffered(offers)), navGroups());
 });
 
@@ -35,6 +35,7 @@ test("a course without grammar topics or culture records has neither in its menu
     const listed = navGroups(hidden).flatMap((group) => group.routes.map((route) => route.key));
     assert.equal(listed.includes("grammar"), data.display.grammar.length > 0, course.id);
     assert.equal(listed.includes("culture"), courseOffers(data).culture, course.id);
+    assert.equal(listed.includes("dialect"), Boolean(data.display.family?.atlas), course.id);
     assert.ok(listed.includes("vocabulary") && listed.includes("situations"), `${course.id} keeps the pages it has`);
   }
 });

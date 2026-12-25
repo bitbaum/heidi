@@ -16,6 +16,7 @@ import { useSpeech } from "../voice/use-speech";
 import { playFile, useAudioIndex } from "../voice/listen-line";
 import { audioFor } from "@/lib/voice/audio-files";
 import { useVoiceSettings } from "../voice/use-voice-settings";
+import { useMeaning } from "../shared/use-meaning";
 import { readAloud } from "@/lib/voice/read-aloud";
 
 /**
@@ -62,6 +63,7 @@ export function HeardQuestion({
   voiceT: Pick<Dictionary["situationRun"]["turnLoop"], "voicePerson" | "voiceMachine" | "voiceNone">;
 }) {
   const words = useExerciseWords();
+  const { text: own } = useMeaning();
   const display = useDisplay();
   const course = useCourse().id;
   useAudioIndex(course);
@@ -110,7 +112,7 @@ export function HeardQuestion({
     onChoose(index);
   }
 
-  const labels = optionLabels(item, { yes: words.t.verifyYes, no: words.t.verifyNo });
+  const labels = optionLabels(item, { yes: words.t.verifyYes, no: words.t.verifyNo }, own);
   const optionsIn = "optionsIn" in item ? item.optionsIn : "target";
   const lang = optionsIn === "target" ? display.tag : optionsIn === "bridge" ? display.bridgeTag : undefined;
   const ask = item.kind === "reply" ? t.askReply : t.askMeaning;

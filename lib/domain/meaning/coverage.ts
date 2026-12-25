@@ -1,6 +1,7 @@
 import type { SituationPack } from "../../situations/pack.ts";
 import type { GlossSet } from "../../variety/gloss.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
+import { bridgeTextsOf } from "../practice/glossed.ts";
 import type { PracticeItem, QuestionItem, QuestionKind } from "../practice/types.ts";
 
 /**
@@ -26,6 +27,8 @@ export function glossable(
   pack: VarietyPack,
   situations: readonly SituationPack[],
   items: readonly PracticeItem[],
+  /** The answers of the listening checks people can take (`check/listening.ts`): their wrong meanings are in no scene. */
+  heard: readonly string[] = [],
 ): Glossable {
   const vocabulary = new Set((pack.vocabulary ?? []).map((w) => w.bridge));
   const phrases = new Set(situations.flatMap((p) => p.situations).flatMap((s) => s.phrases.map((l) => l.bridge)));
@@ -44,6 +47,7 @@ export function glossable(
   // used or not today: which ones a question picks moves with the fields, and
   // a decoy without its gloss would drop that question for the reader.
   for (const decoy of Object.values(pack.fieldDecoys ?? {}).flat()) add(decoy);
+  heard.forEach(add);
   // A word's example sentence: shown under an answer and on the word's page.
   const examples = new Set<string>();
   for (const word of pack.vocabulary ?? []) {
@@ -59,6 +63,11 @@ export function glossable(
       const bridge = drill.bridge;
       if (drill.ask === "choose" && !vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
     }
+  }
+  // And whatever else a question prints as a meaning: the session does not ask
+  // it in a language that lacks one of these (`glossedOnly`).
+  for (const bridge of items.flatMap(bridgeTextsOf)) {
+    if (!vocabulary.has(bridge) && !phrases.has(bridge) && !authored.has(bridge)) examples.add(bridge);
   }
   return { vocabulary, phrases, authored, examples };
 }

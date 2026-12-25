@@ -52,7 +52,9 @@ function swapsOf(tables: NearMissTables): readonly Swap[] {
         const m = new RegExp(`(?<![\\p{L}])${pattern}(?![\\p{L}])`, cased ? "u" : "iu").exec(text);
         if (!m) return null;
         const made = to.replace("$e", m[1] ?? "");
-        return tidy(text.slice(0, m.index) + (made ? keepCase(m[0], made) : "") + text.slice(m.index + m[0].length));
+        const rest = text.slice(m.index + m[0].length);
+        // Tidied only where a word was taken out: French has a space before «!», and a turn that lost it would show which one is made.
+        return made ? text.slice(0, m.index) + keepCase(m[0], made) + rest : tidy(text.slice(0, m.index) + rest);
       },
   ),
   // The day moved.
@@ -62,9 +64,9 @@ function swapsOf(tables: NearMissTables): readonly Swap[] {
     const other = DAYS[(at + 1 + (pick % (DAYS.length - 1))) % DAYS.length]!;
     return text.replace(word(DAYS[at]!), other);
   },
-  // A number in digits, one more.
+  // A number in digits, one more. Not «1er», «1°» or the «01» of a telephone number.
   (text) => {
-    const m = /(?<![\p{L}\d.:])(\d{1,2})(?![\d.:])/u.exec(text);
+    const m = /(?<![\p{L}\d.:])([1-9]\d?)(?![\d.:°\p{L}])/u.exec(text);
     return m ? text.slice(0, m.index) + String(Number(m[1]) + 1) + text.slice(m.index + m[0].length) : null;
   },
   // A number word, when the sentence has exactly one.
@@ -94,6 +96,23 @@ function swapsOf(tables: NearMissTables): readonly Swap[] {
   return swaps;
 }
 
+const WRITTEN = new WeakMap<NearMissTables, ReadonlyMap<string, readonly string[]>>();
+
+/** The hand-written misses by the meaning they turn: «I fell off my {bicycle|horse|ladder}.», the first being what is true. */
+export function writtenMisses(tables: NearMissTables): ReadonlyMap<string, readonly string[]> {
+  const known = WRITTEN.get(tables);
+  if (known) return known;
+  const made = new Map<string, readonly string[]>();
+  for (const entry of tables.written ?? []) {
+    const slot = /\{([^{}]+)\}/u.exec(entry);
+    if (!slot) continue;
+    const [truth, ...wrong] = slot[1]!.split("|").map((put) => entry.slice(0, slot.index) + put + entry.slice(slot.index + slot[0].length));
+    made.set(truth!, wrong);
+  }
+  WRITTEN.set(tables, made);
+  return made;
+}
+
 function hash(text: string): number {
   let h = 2166136261;
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
@@ -112,6 +131,9 @@ function hash(text: string): number {
  */
 export function nearMisses(truth: string, key: string, tables: NearMissTables | undefined, most = 2, said?: string): string[] {
   if (!tables) return [];
+  // Written for this very meaning: better than any turn of a table, and both turn one place (`missSets`).
+  const written = writtenMisses(tables).get(truth);
+  if (written) return written.slice(0, most);
   const out: string[] = [];
   const pick = hash(`${key}:${truth}`);
   for (const swap of swapsOf(tables)) {

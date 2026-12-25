@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { formatValue } from "@bitbaum/adminkit/metrics";
 import type { Metric } from "@bitbaum/adminkit/metrics";
-import type { AskWords } from "@/lib/i18n/dictionaries/portal-ask";
+import { askWords, type AskWords } from "@/lib/i18n/dictionaries/portal-ask";
 import { askAction, type AskState } from "./ask-action";
 
 const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-5 text-sm font-semibold text-on-action hover:opacity-90 disabled:opacity-60";
@@ -15,7 +15,9 @@ const CHIP = "inline-flex min-h-11 items-center rounded-control border border-bo
  * table of the same numbers. A question no figure answers gets the closest
  * figures to ask about instead.
  */
-export function AskBoard({ locale, tag, words }: { locale: string; tag: string; words: AskWords }) {
+export function AskBoard({ locale, tag }: { locale: string; tag: string }) {
+  // Looked up here: some of these words are functions, which a server page cannot hand to the browser.
+  const words = askWords(locale);
   const [state, action, pending] = useActionState<AskState, FormData>(askAction, { question: "", answer: null, error: false });
   const answer = state.answer;
   return (

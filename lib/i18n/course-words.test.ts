@@ -41,9 +41,15 @@ const NOT_THE_COURSE = new Set(["voice.claim.swissStandard", "voice.settingsBody
  * text does not exist in Romansh yet», «you got this link because you speak
  * Romansh». Since Romansh became a course of its own (`rm`, building), its
  * name matches; a `{variety}` token here would print the course being
- * learnt, not the language being read.
+ * learnt, not the language being read. English became a course too (`en`,
+ * building): the languages a text exists in, the reader's languages, the
+ * language explanations are given in and the label of an English meaning are
+ * the same kind of name. The voice that would read with «an English mouth» is
+ * the wrong voice for every course but English, which says its own sentence.
  */
-const THE_READERS_LANGUAGE = new Set(["language.notYet", "interfaceReview.intro"]);
+const THE_READERS_LANGUAGE = new Set([
+  "language.notYet", "language.byDesign", "interfaceReview.intro", "vocabulary.known.names.en", "situationRun.follow.english", "chat.explanationsIn", "voice.claim.none",
+]);
 
 function interfaceKey(key: string): boolean {
   if (ABOUT_A_PLACE.has(key.split(".")[0]!)) return false;
