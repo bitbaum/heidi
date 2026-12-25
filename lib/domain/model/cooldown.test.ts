@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Link } from "@bitbaum/ai-kit";
-import { briefWait, MAX_WAIT_MS } from "./cooldown.ts";
+import { correctorWait, briefWait, MAX_WAIT_MS } from "./cooldown.ts";
 
 const link = (p: string, m: string) => ({ provider: { id: p }, model: m }) as unknown as Link;
 const chain = [link("groq", "a"), link("groq", "b")];
@@ -16,4 +16,16 @@ test("all cooling, the first back within the limit: wait for it", () => {
 
 test("all cooling for longer than a reader should wait: no wait", () => {
   assert.equal(briefWait(chain, [{ link: "groq/a", until: MAX_WAIT_MS + 5_000 }, { link: "groq/b", until: 86_400_000 }], 1_000), null);
+});
+
+test("feedback waits for a model that may correct when it is back in seconds, and for nothing else", () => {
+  const link = (model: string) => ({ provider: { id: "groq", baseUrl: "https://x.invalid", keyEnv: "K", models: [model] }, model }) as Parameters<typeof correctorWait>[0][number];
+  const best = link("best");
+  const now = 1_000_000;
+  const cooling = (ms: number) => [{ link: "groq/best", until: now + ms }];
+  assert.equal(correctorWait([best], cooling(6_000), now), 6_000);
+  assert.equal(correctorWait([best], [], now), null, "free now");
+  assert.equal(correctorWait([best], cooling(60_000), now), null, "too long to wait");
+  assert.equal(correctorWait([], cooling(6_000), now), null, "nobody may correct");
+  assert.equal(correctorWait([best, link("other")], cooling(6_000), now), null, "another one is free");
 });

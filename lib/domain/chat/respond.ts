@@ -31,7 +31,7 @@ import type { Answer, ChatMessage } from "./types.ts";
 import { courseStanding, mayCorrect, modelChain, talkStanding } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
-import { briefWait, linkCooldown, retryWait } from "../model/cooldown.ts";
+import { briefWait, correctorWait, linkCooldown, retryWait } from "../model/cooldown.ts";
 import { capFor, turnMemory } from "../model/turn-memory.ts";
 import { plan } from "../model/link-health.ts";
 import { isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
@@ -842,6 +842,11 @@ export async function respondInThread(args: {
         // A brought key keeps its own chain as it is.
         const sighted = pictures.length > 0 ? seeingLinks(chain) : chain;
         if (pictures.length > 0 && sighted.length === 0) throw new NoVisionLinkError(chain.map((l) => linkId(l)));
+        // Feedback waits a few seconds for a model that may correct, rather than praise without corrections (`correctorWait`).
+        if (!own && !second && play?.phase === "feedback" && correctionStyle !== "off" && packInScope().measuredModels) {
+          const pause = correctorWait(sighted.filter((l) => mayCorrect(l, packInScope()) && turnMemory.benchedUntil(l) <= Date.now()), linkCooldown.cooling());
+          if (pause !== null && pause + 10_000 < turnEnds - Date.now() && !args.signal?.aborted) await new Promise((resolve) => setTimeout(resolve, pause + 250));
+        }
         const links = own ? sighted : plan(sighted, { pin: pin ?? (typeof args.prefer === "string" ? args.prefer : undefined), standing: play || conversing ? talkStanding : courseStanding });
         // Nothing is worth asking: every link is at its limit, and a refusal would cost one of the day's requests.
         if (links.length === 0) linkKinds.push("busy");
