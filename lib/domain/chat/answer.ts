@@ -157,6 +157,7 @@ function decodeStored(value: unknown): Answer | null {
     // missing it says so rather than borrowing today's model's name.
     model: typeof a.model === "string" && a.model ? a.model : "unknown",
     ...(a.fallback === true ? { fallback: true as const } : {}),
+    ...(a.correctionsPaused === true ? { correctionsPaused: true as const } : {}),
     ...decodeMeter(a.meter),
     ...(a.intent === "translate" ? { intent: "translate" as const } : {}),
     ...(a.sentIn === "translate" || a.sentIn === "talk" ? { sentIn: a.sentIn } : {}),

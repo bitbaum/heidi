@@ -74,3 +74,11 @@ test("the scene's tasks are the learner's: Heidi opens as the other person, in e
     }
   }
 });
+
+test("feedback from a model that may not correct says so, in the scene's shape", async () => {
+  const { roleplayAnswer } = await import("./respond.ts");
+  const play = activeRoleplay(thread(START, "Bonjour !", "Un pain, s'il vous plaît.", "Et avec ceci ?", "End the role-play"))!;
+  const shown = roleplayAnswer(play, { mode: "understand", text: "Well done.", dialect: "", glosses: [], suggestions: [], model: "groq/small", correctionsPaused: true } as never);
+  assert.equal(shown.correctionsPaused, true);
+  assert.equal(shown.corrections, undefined);
+});

@@ -435,6 +435,7 @@ export const de = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst eher «{means}», gemeint ist «{meant}».",
     weakFallback: "Heidi war gerade sehr ausgelastet, darum ist diese Antwort weniger verlässlich. Prüf sie, bevor du sie schickst, oder frag gleich nochmals.",
+    correctionsPaused: "Deine Sätze konnten gerade nicht geprüft werden, darum fehlen hier die Korrekturen. Frag gleich nochmals nach dem Feedback.",
     meterSpent: "Das Kontingent deines Plans für das stärkere Modell ist bis {date} aufgebraucht. Bis dahin antwortet Heidi mit den kostenlosen Modellen. Heidi Max hat ein grösseres Kontingent, und mit deinem eigenen KI-Schlüssel zahlst du direkt beim Anbieter, innerhalb eines Limits, das du selbst setzt.",
     meterUnavailable: "Heidi konnte das Kontingent deines Plans gerade nicht prüfen; diese Antwort kommt deshalb von den kostenlosen Modellen.",
     meterOwnSpent: "Dein eigener Schlüssel hat das Limit, das du gesetzt hast ({cap} in 30 Tagen), bis {date} erreicht. Deshalb hat Heidi ihn für diese Antwort nicht benutzt. Das Limit änderst du in den Modell-Einstellungen.",

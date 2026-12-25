@@ -170,6 +170,12 @@ export type Answer = {
    */
   fallback?: true;
   /**
+   * Feedback on a role play, written by a model that may not correct this
+   * variety (`mayCorrect`): it carries no corrections, and the screen says so
+   * instead of letting praise read as "no mistakes". Absent otherwise.
+   */
+  correctionsPaused?: true;
+  /**
    * Set when the reader's message was carried across as a text (Translate,
    * or an instruction about the previous text). The model's history marks
    * that message as a text, never a request (`thread.ts`), and the

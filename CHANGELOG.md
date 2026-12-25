@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-25
 
+- Feedback after a role play says when your sentences could not be checked, instead of only praising. In Zurich German only a model that passed our test may correct; when it is busy, the feedback used to arrive without corrections and without a word about it.
 - Which model is asked first, for how long, and what is remembered about one that just failed now comes from the shared AI package (`@bitbaum/ai-kit` 1.43.0, `planTurn`, `walkWithBudget`, `TurnMemory`). It was written here; it moved so every product gets the same fixes. Nothing changes for a learner. One label is now right: a model that did not answer in time is shown as «timeout» on the models page, not «error».
 - Correction to the entry below on OpenRouter's free requests: the account allows 1,000 a day, not 50. The fix stands (a spent day costs one request, not one per model and message); the free models there are simply overcrowded.
 - Only a model that passed our own Zurich German test may correct a learner's Zurich German, in the chat and in speaking feedback (`mayCorrect`). A weaker one turned «geschter» into «gschter» and left the real mistake. When the good one is busy, Heidi says so instead of guessing.

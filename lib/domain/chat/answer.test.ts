@@ -142,3 +142,9 @@ test("the language the answer was explained in is kept; old rows and junk have n
   assert.equal(decodeAnswer(full)!.explainedIn, undefined);
   assert.equal(decodeAnswer({ ...full, explainedIn: "<script>" })!.explainedIn, undefined);
 });
+
+test("feedback that came without a check keeps saying so when it is read back", () => {
+  assert.equal(decodeAnswer({ ...full, correctionsPaused: true })!.correctionsPaused, true);
+  assert.equal("correctionsPaused" in decodeAnswer(full)!, false);
+  assert.equal("correctionsPaused" in decodeAnswer({ ...full, correctionsPaused: "yes" })!, false);
+});
