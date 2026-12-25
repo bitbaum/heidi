@@ -418,6 +418,7 @@ export const gsw: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» heisst ehner «{means}», gmeint isch «{meant}».",
     weakFallback: "Heidi isch grad sehr usglaschtet gsi, drum isch die Antwort weniger verlässlich. Prüef si, bevor du si schicksch, oder frög grad nomal.",
+    correctionsPaused: "Dini Sätz händ grad nöd chöne prüeft werde, drum fähled da d Korrekture. Frög grad nomal nach em Feedback.",
     meterSpent: "S Kontingänt vo dim Plan fürs stärchere Modell isch bis {date} ufbrucht. Bis dänn antwortet d Heidi mit de choschtelose Modell. Heidi Max hät es grössers Kontingänt, und mit dim eigene KI-Schlüssel zahlsch direkt bim Aabieter, inere Limite, wo du sälber setzisch.",
     meterUnavailable: "D Heidi hät s Kontingänt vo dim Plan grad nöd chöne prüefe; die Antwort chunnt drum vo de choschtelose Modell.",
     meterOwnSpent: "Din eigete Schlüssel hät d Limite, wo du gsetzt häsch ({cap} i 30 Täg), bis {date} erreicht. Drum hät d Heidi en für die Antwort nöd bruucht. D Limite chasch i de Modell-Iistellige ändere.",

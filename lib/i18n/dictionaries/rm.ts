@@ -411,6 +411,7 @@ export const rm: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» munta plitost «{means}»; il text di «{meant}».",
     weakFallback: "Heidi era fitg occupada, perquai è questa resposta main fidaivla. Controllescha ella avant che la trametter, u dumonda danovamain en in mument.",
+    correctionsPaused: "Tias frasas n'han betg pudì vegnir controlladas en quest mument, perquai mancan qua las correcturas. Dumonda danovamain il feedback en in mument.",
     meterSpent: "Il contingent da tes plan per il model pli ferm è duvrà fin ils {date}. Fin lura respunda Heidi cun ils models gratuits. Heidi Max ha in contingent pli grond, e cun tia atgna clav da IA pajas ti directamain tes purschider, entaifer in limit che ti fixeschas sez.",
     meterUnavailable: "Heidi n’ha betg pudì controllar il contingent da tes plan en quest mument; questa resposta vegn perquai dals models gratuits.",
     meterOwnSpent: "Tia atgna clav ha cuntanschì il limit che ti has fixà ({cap} en 30 dis) fin ils {date}. Perquai n’ha Heidi betg duvrà ella per questa resposta. Ti pos midar il limit en ils parameters dal model.",

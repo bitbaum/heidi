@@ -295,6 +295,13 @@ export function AnswerView({
           {t.weakFallback}
         </p>
       )}
+      {/* Feedback from a model that may not correct this variety (`mayCorrect`): no
+          corrections came with it, and silence would read as "no mistakes". */}
+      {a.correctionsPaused && (
+        <p data-corrections-paused className="mt-3 rounded-control border border-border-strong px-3 py-2 text-sm text-fg-primary">
+          {t.correctionsPaused}
+        </p>
+      )}
       {/* The plan's franc allowance had no room for this turn (`spend/gate.ts`):
           it was answered on the free route. Said under the answer it applies
           to, with when there is room again and the two ways on. */}

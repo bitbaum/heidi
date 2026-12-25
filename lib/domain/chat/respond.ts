@@ -1276,10 +1276,11 @@ export async function respondInThread(args: {
 
   // A fix from a model that did not clear the course's floor is not shown (`mayCorrect`): it is filed into the learner's review.
   const writer = own ? undefined : chain.find((l) => linkId(l) === answer.model);
-  if (writer && answer.corrections && !mayCorrect(writer, packInScope())) {
+  if (writer && !mayCorrect(writer, packInScope())) {
     const { corrections: _unsure, ...rest } = answer;
     void _unsure;
-    answer = rest;
+    // Asked for feedback and given none that may be shown: said, so praise does not read as "no mistakes".
+    answer = play?.phase === "feedback" && correctionStyle !== "off" ? { ...rest, correctionsPaused: true } : rest;
   }
 
   // A role-play: the scene's shape and its controls once more, and never the small-talk question (`roleplay.ts`).

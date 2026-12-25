@@ -395,6 +395,7 @@ export const en: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» rather means “{means}”; the text says “{meant}”.",
     weakFallback: "Heidi was very busy, so this answer may be less reliable. Check it before you send it, or ask again in a moment.",
+    correctionsPaused: "Your sentences could not be checked just now, so there are no corrections here. Ask for the feedback again in a moment.",
     meterSpent: "Your plan’s allowance for the stronger model is used up until {date}. Until then Heidi answers with the free models. Heidi Max has a larger allowance, and with your own AI key you pay your AI company directly, within a limit you set.",
     meterUnavailable: "Heidi could not check your plan’s allowance just now, so this answer came from the free models.",
     meterOwnSpent: "Your own key reached the limit you set ({cap} in 30 days) until {date}, so Heidi did not use it for this answer. You can change the limit in the model settings.",

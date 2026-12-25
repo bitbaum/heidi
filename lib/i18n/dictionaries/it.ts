@@ -395,6 +395,7 @@ export const it: Dictionary = {
     /** A word whose meaning differs from the source, found by asking once. */
     slip: "«{word}» significa piuttosto «{means}»; il testo dice «{meant}».",
     weakFallback: "Heidi era molto occupata, quindi questa risposta è meno affidabile. Controllala prima di inviarla, o richiedi tra poco.",
+    correctionsPaused: "Le tue frasi non hanno potuto essere controllate in questo momento, quindi qui mancano le correzioni. Richiedi il feedback tra poco.",
     meterSpent: "La quota del tuo piano per il modello più forte è esaurita fino al {date}. Fino ad allora Heidi risponde con i modelli gratuiti. Heidi Max ha una quota più ampia, e con la tua chiave IA paghi direttamente il tuo fornitore, entro un limite che fissi tu.",
     meterUnavailable: "Heidi non ha potuto verificare la quota del tuo piano in questo momento; questa risposta viene quindi dai modelli gratuiti.",
     meterOwnSpent: "La tua chiave ha raggiunto il limite che hai fissato ({cap} in 30 giorni) fino al {date}, quindi Heidi non l’ha usata per questa risposta. Puoi cambiare il limite nelle impostazioni del modello.",
