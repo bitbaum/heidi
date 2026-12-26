@@ -26,7 +26,8 @@
  */
 export type ClaimPage = "home" | "about" | "method" | "technology" | "whitepaper" | "roadmap" | "organisations";
 export type Evidence = { kind: "flow" | "test" | "limitation"; path: string };
-export type Claim = { page: ClaimPage; key: string; claim: string; evidence: readonly Evidence[] };
+/** `roadmap`: the id of the roadmap item, for a claim about what is planned and not there yet. */
+export type Claim = { page: ClaimPage; key: string; claim: string; evidence: readonly Evidence[]; roadmap?: string };
 
 const flow = (path: string): Evidence => ({ kind: "flow", path });
 const test = (path: string): Evidence => ({ kind: "test", path });
@@ -53,6 +54,7 @@ export const CLAIMS: readonly Claim[] = [
 
   // METHOD
   { page: "method", key: "method.sections", claim: "Exposure over rules; rules inside practice; a new voice is the test; speaking last", evidence: [flow("lib/research/sources.ts"), limitation("lib/pay/plan-cards.ts"), flow("lib/domain/practice/session.ts")] },
+  { page: "method", key: "research.decisions", claim: "An unfamiliar test voice and our own Zurich recordings are aims; no recordings by speakers exist yet", evidence: [limitation("lib/pay/plan-cards.ts")], roadmap: "native-review" },
   { page: "method", key: "method.loopSteps", claim: "Explained when needed, the same words come back later", evidence: [flow("lib/domain/practice/session.ts"), test("lib/domain/practice/memory.test.ts")] },
 
   // TECHNOLOGY
@@ -80,4 +82,19 @@ export const CLAIMS: readonly Claim[] = [
   { page: "organisations", key: "organisations.heroTitle", claim: "Every sector can train in every open course; the page counts what each has", evidence: [flow("lib/domain/orgs/sector-courses.ts"), test("lib/domain/orgs/sector-courses.test.ts")] },
   { page: "organisations", key: "organisations.teamsBody", claim: "A team chooses its focus; people decide whether to show standing; certificates by link", evidence: [flow("lib/domain/teams/overview.ts"), test("lib/domain/teams/overview.test.ts"), test("lib/domain/progress/certificate.test.ts")] },
   { page: "organisations", key: "organisations.passesBody", claim: "A pass asks three times as much in the chat; one code per person", evidence: [flow("lib/config/payments.ts"), flow("lib/config/caps.ts"), flow("lib/pay/codes.ts"), test("lib/pay/codes.test.ts")] },
+];
+
+/**
+ * EVERY «COMING SOON», AND THE ROADMAP ITEM IT STANDS FOR (2026-12-26).
+ *
+ * A label that says something is coming is a promise. It is kept honest by
+ * pointing at its item on the roadmap, where the order and the state are
+ * said once. `claims.test.ts` reads every English string: one that says
+ * "coming soon" and is not listed here, or whose item is not on the roadmap,
+ * fails. The plans page draws the link from the same id (`#step-<id>`).
+ */
+export const COMING: readonly { key: string; roadmap: string }[] = [
+  { key: "plans.soonButton", roadmap: "paid-plans" },
+  { key: "plans.plus.soonPrice", roadmap: "paid-plans" },
+  { key: "privacy.flows.passInterest", roadmap: "paid-plans" },
 ];

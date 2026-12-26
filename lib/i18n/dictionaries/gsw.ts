@@ -906,8 +906,8 @@ export const gsw: Dictionary = {
     decisions: [
       "Lose vor Schriibe vor Rede — begründet dur d Sprachsituation, nöd nur dur Evidenz.",
       "Zellt wird, was du chasch — als Gwünn, nie als Verluscht. Spiel zelled Pünkt; din Fortschritt bestraft dich nie.",
-      "D Prüefstimm isch immer eini wo du nöd ghört häsch.",
-      "Echti Zürcher Ufnahme, wil jedes verfüegbare Zürcher Korpus nur für d Forschig lizenziert isch.",
+      "D Prüefstimm söll eini sii wo du nöd ghört häsch. S Hörtraining isch druf agleit; no lauft nöd jedi Prüefig eso.",
+      "Eigeni Zürcher Ufnahme, wil jedes verfüegbare Zürcher Korpus nur für d Forschig lizenziert isch. Es git no kei: Ufnahme mit Lüüt vo da stönd im Fahrplan.",
       "S Modell urteilt nie über de eigene Dialekt.",
     ],
     honestyTitle: "Wo mir öis korrigiert händ",
@@ -1685,6 +1685,7 @@ export const gsw: Dictionary = {
     soonButton: "Bald da – Bescheid becho",
     soonTitle: "Päss sind na nöd im Verchauf",
     soonLead: "Lah dini Adrässe da, und mir schriibed der eimal, sobald Päss verchauft wärded.",
+    soonRoadmap: "Wo das staht: de Fahrplan",
     emailLabel: "E-Mail-Adrässe",
     notifyButton: "Bescheid gäh",
     notifyDone: "Danke. Mir schriibed der eimal, sobald Päss verchauft wärded.",

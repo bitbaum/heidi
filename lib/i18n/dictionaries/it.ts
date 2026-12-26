@@ -763,8 +763,8 @@ export const it: Dictionary = {
     decisions: [
       "Ascoltare prima di scrivere prima di parlare — giustificato dalla situazione linguistica, non solo dalle prove.",
       "Si conta ciò che sai fare, come guadagno, mai come perdita. I giochi contano i punti; i tuoi progressi non ti puniscono mai.",
-      "La voce di prova è sempre una che non hai sentito.",
-      "Registrazioni zurighesi vere, perché ogni corpus zurighese disponibile è licenziato solo per la ricerca.",
+      "La voce di prova deve essere una che non hai sentito. L'allenamento all'ascolto è costruito per questo; non ogni prova si svolge ancora così.",
+      "Registrazioni zurighesi nostre, perché ogni corpus zurighese disponibile è licenziato solo per la ricerca. Non ce ne sono ancora: le registrazioni con parlanti sono nella tabella di marcia.",
       "Il modello non giudica mai il proprio dialetto.",
     ],
     honestyTitle: "Dove ci siamo corretti",
@@ -1665,6 +1665,7 @@ export const it: Dictionary = {
     soonButton: "In arrivo, avvisami",
     soonTitle: "I pass non sono ancora in vendita",
     soonLead: "Lascia il tuo indirizzo e ti scriviamo una volta, quando i pass saranno in vendita.",
+    soonRoadmap: "A che punto è: la tabella di marcia",
     emailLabel: "Indirizzo e-mail",
     notifyButton: "Avvisami",
     notifyDone: "Grazie. Ti scriveremo una volta, quando i pass saranno in vendita.",
