@@ -1902,7 +1902,8 @@ export const exchangeMessages = pgTable(
  * far they have read (`read_seq`: the unread count and the other side's
  * "read" tick), whether they pinned or muted it, which lines they took off
  * their own screen (`hidden`, a list of `seq`), and up to where they cleared
- * it (`cleared_seq`: off their list until a newer line arrives). One row per
+ * it (`cleared_seq`: off their list until a newer line arrives; -1 is a
+ * conversation cleared before anybody had written in it). One row per
  * reader and conversation, made on first use. Nothing here changes what the
  * other person sees, and a hidden line stays in `exchange_messages` for a
  * report. Deleted with the conversation.

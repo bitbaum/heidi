@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { VARIETY_LANG } from "./languages.ts";
-import { PAGE, cleanPrivate, list, mark, optIn, read, report, send, start, MAX_PRIVATE } from "./service.ts";
+import { PAGE, cleanPrivate, home, list, mark, optIn, read, report, send, start, unblock, MAX_PRIVATE } from "./service.ts";
 import type { Rewriter } from "./tone.ts";
+import * as stammtisch from "../stammtisch/store.ts";
 import * as store from "./store.ts";
 
 /**
@@ -244,6 +245,26 @@ describe("the exchange behind the messenger (migration 0042)", () => {
       assert.equal((await run(`SELECT 1 FROM exchange_messages WHERE conversation_id = $1`, [id])).length, 3);
     });
 
+    test("«delete conversation» with no line in it stays deleted for me, however often I load, until the other person writes", async () => {
+      const { a, b, id } = await talking();
+      assert.equal((await rowOf(a, id))!.last, null, "listed while it is empty");
+      assert.equal(await mark(run, a.actorId, id, { clear: true }, NOW), true);
+      for (let load = 0; load < 2; load += 1) {
+        assert.equal(await rowOf(a, id), undefined);
+        assert.deepEqual((await home(run, a.actorId, NOW + 60_000)).conversations, []);
+      }
+      // A second delete, and the other marks, do not bring it back.
+      await mark(run, a.actorId, id, { clear: true, muted: true, readAt: NOW }, NOW + 1_000);
+      assert.equal(await rowOf(a, id), undefined);
+      assert.ok(await rowOf(b, id), "the other person keeps it");
+      await say(b, id, "Hoi", NOW + 2_000);
+      const back = (await rowOf(a, id))!;
+      assert.deepEqual([back.last!.body, back.unread], ["Hoi", 1]);
+      assert.deepEqual(await texts(a, id), ["Hoi"], "the first line is not swallowed");
+      await mark(run, a.actorId, id, { clear: true }, NOW + 3_000);
+      assert.equal(await rowOf(a, id), undefined);
+    });
+
     test("marks are the reader's own: somebody outside the conversation sets none, and reads none", async () => {
       const { a, id } = await talking();
       await say(a, id, "Hoi", NOW);
@@ -278,6 +299,56 @@ describe("the exchange behind the messenger (migration 0042)", () => {
       assert.deepEqual(await report(run, a.actorId, { profile: b.publicId, block: true }, NOW + 1_000), { ok: true, reported: false, blocked: true });
       assert.equal((await blocks()).length, 1);
       assert.equal((await run(`SELECT 1 FROM stammtisch_reports WHERE reporter_id = $1`, [a.actorId])).length, 1, "the report stays, and there is no second one");
+    });
+
+    describe("whom I reported or blocked, in my profile sheet", () => {
+      const off = async (who: { actorId: string }) => (await home(run, who.actorId, NOW + 60_000)).off.map((p) => [p.publicId, p.blocked]);
+
+      test("a reported person can still be blocked, and unblocked, after a reload; the report keeps them off my lists throughout", async () => {
+        const { a, b, id } = await talking();
+        await say(b, id, "Hoi", NOW);
+        assert.deepEqual(await off(a), []);
+        await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult" }, NOW);
+        assert.deepEqual(await off(a), [[b.publicId, false]]);
+        await report(run, a.actorId, { profile: b.publicId, block: true }, NOW + 1_000);
+        assert.deepEqual(await off(a), [[b.publicId, true]]);
+        assert.equal(await rowOf(b, id), undefined, "a block works both ways");
+        assert.equal(await unblock(run, a.actorId, b.publicId, NOW + 2_000), true);
+        assert.deepEqual(await off(a), [[b.publicId, false]]);
+        assert.equal(await rowOf(a, id), undefined, "the report still stands");
+        assert.ok(await rowOf(b, id));
+        assert.deepEqual(await off(b), [], "nobody is told who reported or blocked them");
+      });
+
+      test("a block without a report, also of somebody I never wrote with, is taken back whole", async () => {
+        const { a, b, id } = await talking();
+        const other = await person(true);
+        await report(run, a.actorId, { profile: b.publicId, block: true }, NOW);
+        await report(run, a.actorId, { profile: other.publicId, block: true }, NOW + 1_000);
+        assert.deepEqual(await off(a), [[other.publicId, true], [b.publicId, true]], "newest first");
+        await unblock(run, a.actorId, b.publicId, NOW + 2_000);
+        await unblock(run, a.actorId, other.publicId, NOW + 2_000);
+        assert.deepEqual(await off(a), []);
+        assert.ok(await rowOf(a, id));
+        assert.equal((await start(run, a.actorId, other.publicId, NOW + 3_000)).ok, true);
+        const log = await run(`SELECT action FROM exchange_moderation_log WHERE actor_id = $1 ORDER BY id`, [a.actorId]);
+        assert.deepEqual(log.map((r) => r.action), ["block", "block", "unblock", "unblock"]);
+      });
+
+      test("I take back only my own block, and nobody by an id that is not one", async () => {
+        const { a, b } = await talking();
+        await report(run, b.actorId, { profile: a.publicId, block: true }, NOW);
+        assert.equal(await unblock(run, a.actorId, b.publicId, NOW), true);
+        assert.equal(await store.cut(run, a.actorId, b.actorId), true);
+        for (const id of [undefined, 7, "nope", "AAAAAAAAAAAA"]) assert.equal(await unblock(run, a.actorId, id, NOW), false);
+      });
+
+      test("a block made at a table does not tell me which exchange profile that person has", async () => {
+        const a = await person(false);
+        const b = await person(true);
+        await stammtisch.block(run, a.actorId, b.actorId, NOW);
+        assert.deepEqual(await off(a), []);
+      });
     });
 
     test("the confirmation of a report that did not block carries the «only block» button", () => {

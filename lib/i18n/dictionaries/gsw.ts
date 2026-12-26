@@ -3849,6 +3849,9 @@ export const gsw: Dictionary = {
       reasons: { insult: "Beschimpfig oder Belästigig", sexual: "Sexuelli Inhält", threat: "Drohig", hate: "Hass", other: "Öppis anders" },
       block: "Au blockiere: Ihr gsehnd enand nie meh.",
       blockOnly: "Nur blockiere",
+      // The profile sheet's list of whom I reported or blocked.
+      offTitle: "Gmäldet oder blockiert",
+      unblock: "Blockierig ufhebe",
       send: "Mäldig schicke",
       cancel: "Abbräche",
       reported: "Merci. Dini Mäldig isch bim Team; es lueget si aa. Du gsehsch die Person nüme; si isch nöd blockiert und erfahrt nüt devo.",

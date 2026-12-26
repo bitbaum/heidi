@@ -3829,6 +3829,9 @@ export const fr: Dictionary = {
       reasons: { insult: "Insulte ou harcèlement", sexual: "Contenu sexuel", threat: "Menace", hate: "Haine", other: "Autre chose" },
       block: "Bloquer aussi : plus aucun contact, dans les deux sens.",
       blockOnly: "Bloquer seulement",
+      // The profile sheet's list of whom I reported or blocked.
+      offTitle: "Personnes signalées ou bloquées",
+      unblock: "Débloquer",
       send: "Envoyer le signalement",
       cancel: "Annuler",
       reported: "Merci. Ton signalement est chez l’équipe, qui va le regarder. Tu ne vois plus cette personne ; elle n’est pas bloquée et n’en est pas informée.",

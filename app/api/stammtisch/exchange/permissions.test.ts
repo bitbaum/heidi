@@ -80,6 +80,7 @@ describe("the language-exchange routes' guards", () => {
     ),
     assist.GET(get()),
     report.POST(post({ profile: "AAAAAAAAAAAA", block: true })),
+    report.DELETE(new Request("https://x.invalid/api", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ profile: "AAAAAAAAAAAA" }) })),
     assist.POST(post({ mode: "fix", draft: "Hallo" })),
     assist.POST(post({ mode: "reply", conversation: "AAAAAAAAAAAAAAAA" })),
   ];

@@ -562,6 +562,11 @@ export async function block(run: Run, actorId: string, blockedId: string, now: n
   await run(`INSERT INTO stammtisch_blocks (actor_id, blocked_id, created_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [actorId, blockedId, iso(now)]);
 }
 
+/** Take one's own block back. The other person's block, if there is one, stands. */
+export async function unblock(run: Run, actorId: string, blockedId: string): Promise<boolean> {
+  return (await run(`DELETE FROM stammtisch_blocks WHERE actor_id = $1 AND blocked_id = $2 RETURNING actor_id`, [actorId, blockedId])).length === 1;
+}
+
 export type Report = {
   id: string;
   tableId: string;

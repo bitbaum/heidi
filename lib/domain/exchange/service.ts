@@ -137,6 +137,8 @@ export type Home = {
   /** New conversations left in the next 24 hours. */
   left: number;
   suspendedMs: number;
+  /** Whom I reported or blocked, to block or unblock later (`store.offList`). */
+  off: store.OffListed[];
 };
 
 /** The exchange page's one read: my profile, my partners, my conversations. */
@@ -149,14 +151,15 @@ export async function home(run: Run, actorId: string, now: number): Promise<Home
   ]);
   const suspendedMs = Math.max(0, (person.suspendedUntil ?? 0) - now);
   const left = Math.max(0, MAX_NEW_PER_DAY - started);
-  if (!mine) return { profile: null, partners: [], conversations: [], left, suspendedMs };
+  if (!mine) return { profile: null, partners: [], conversations: [], left, suspendedMs, off: [] };
   // Held, suspended or removed: nobody to find and nothing to read until that is over.
   const good = store.inGoodStanding(standing);
-  const [cands, conversations] = await Promise.all([
+  const [cands, conversations, off] = await Promise.all([
     good && mine.visible ? store.candidates(run, actorId, now) : Promise.resolve([]),
     good ? store.conversationsFor(run, actorId, now) : Promise.resolve([]),
+    store.offList(run, actorId),
   ]);
-  return { profile: own(mine), partners: partnersFor(mine, cands), conversations, left, suspendedMs };
+  return { profile: own(mine), partners: partnersFor(mine, cands), conversations, left, suspendedMs, off };
 }
 
 // -------------------------------------------------------------- conversations
@@ -527,6 +530,18 @@ export async function report(run: Run, actorId: string, given: { profile?: unkno
     await logModeration(run, { action: "block", actorId, targetId: target.actorId }, now);
   }
   return { ok: true, reported: reason !== null, blocked: given.block === true };
+}
+
+/**
+ * Take a block back. Only the asker's own block: the other person's stands,
+ * and so does a report, which keeps the person off the asker's lists as it
+ * did before the block. False for a profile that does not exist.
+ */
+export async function unblock(run: Run, actorId: string, profile: unknown, now: number): Promise<boolean> {
+  const target = store.isPublicId(profile) ? await store.profileByPublicId(run, profile) : null;
+  if (!target) return false;
+  if (await stammtisch.unblock(run, actorId, target.actorId)) await logModeration(run, { action: "unblock", actorId, targetId: target.actorId }, now);
+  return true;
 }
 
 // ------------------------------------------------------------------ the owner

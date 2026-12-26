@@ -6,10 +6,10 @@ import { MAX_MESSAGE } from "@/lib/domain/stammtisch/limits";
 
 export type Sent<T> = { ok: true; body: T } | { ok: false; code: string; mutedMs?: number };
 
-/** POST JSON; a refusal comes back as its code (and the seconds to wait, where the server sent them). */
-export async function send<T>(url: string, body: unknown): Promise<Sent<T>> {
+/** Send JSON (POST unless told otherwise); a refusal comes back as its code (and the seconds to wait, where the server sent them). */
+export async function send<T>(url: string, body: unknown, method: "POST" | "DELETE" = "POST"): Promise<Sent<T>> {
   try {
-    const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const response = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const parsed = (await response.json().catch(() => null)) as Record<string, unknown> | null;
     if (response.ok) return { ok: true, body: parsed as T };
     if (response.status === 429) return { ok: false, code: "tooMany" };

@@ -23,6 +23,7 @@
     "audit:recording": "node scripts/audit/recording.mjs",
     "audit:language": "node scripts/audit/language.mjs",
     "audit:social": "node scripts/audit/social.mjs",
+    "audit:exchange": "node scripts/audit/exchange-safety.mjs",
     "audit:chrome": "node scripts/audit/chrome-ledger.mjs",
     "inventory": "node --no-warnings --experimental-strip-types scripts/inventory.ts",
     "glosses:coverage": "node --no-warnings --experimental-strip-types scripts/gloss-coverage.ts",

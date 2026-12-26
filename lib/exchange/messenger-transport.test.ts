@@ -319,6 +319,20 @@ describe("the exchange's messenger transport", () => {
       assert.deepEqual(h.events, [{ type: "conversation-removed", conversationId: CONV }]);
     });
 
+    test("somebody reported or blocked leaves the list at once, a poll already on its way does not bring them back, and an unblock reads the list now", async () => {
+      const items = [item(), item({ id: "CCCCCCCCCCCCCCCC", other: { publicId: "DDDDDDDDDDDD", handle: "Dan", avatar: "🐻" } })];
+      const h = harness((call) => (call.url.endsWith("/conversations") ? { json: { conversations: items } } : { json: view([line(3, false, "Hoi")]) }));
+      await h.transport.conversations({});
+      h.tick();
+      h.transport.drop(OTHER);
+      assert.deepEqual(h.events, [{ type: "conversation-removed", conversationId: CONV }], "before any poll answered, and nobody else's");
+      await settle();
+      assert.equal(h.events.length, 1, "the answers asked for before it are thrown away");
+      h.transport.relist();
+      await settle();
+      assert.deepEqual(h.events.slice(1).map((e) => e.type === "conversation" && e.conversation.id), [CONV]);
+    });
+
     test("the list: a changed conversation is sent again, an unchanged one is not, a vanished one is removed; a hidden tab asks nothing", async () => {
       let items = [item()];
       const h = harness((call) => (call.url.endsWith("/conversations") ? { json: { conversations: items } } : { json: view([]) }));

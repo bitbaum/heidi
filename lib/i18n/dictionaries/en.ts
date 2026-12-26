@@ -3833,6 +3833,9 @@ export const en: Dictionary = {
       reasons: { insult: "Insult or harassment", sexual: "Sexual content", threat: "Threat", hate: "Hate", other: "Something else" },
       block: "Also block: neither of you will see the other again.",
       blockOnly: "Only block",
+      // The profile sheet's list of whom I reported or blocked.
+      offTitle: "Reported or blocked",
+      unblock: "Unblock",
       send: "Send report",
       cancel: "Cancel",
       reported: "Thank you. Your report is with the team, who will look at it. You no longer see this person; they are not blocked and have not been told.",

@@ -218,6 +218,36 @@ export async function openReporters(run: Run, targetId: string): Promise<number>
   return Number(row?.c ?? 0);
 }
 
+/** Somebody this reader reported or blocked: who, and whether the block is on. */
+export type OffListed = { publicId: string; handle: string; avatar: Avatar; blocked: boolean };
+
+/**
+ * Everybody the reader took off their own screen, newest first: the one place
+ * a block can be added or taken back later. Only the reader's own rows, so
+ * nobody learns here that somebody blocked or reported them.
+ *
+ * A block is one row for every social place (`stammtisch_blocks`). One made
+ * at a table or in a group is listed only when the two also have an exchange
+ * conversation: otherwise this would tell the reader which exchange handle
+ * the person from the table goes by. The exchange's own blocks are known by
+ * the moderation log, which the exchange alone writes as `block`.
+ */
+export async function offList(run: Run, actorId: string): Promise<OffListed[]> {
+  const rows = await run(
+    `SELECT p.public_id, p.handle, p.avatar, b.actor_id IS NOT NULL AS blocked
+     FROM exchange_profiles p
+     LEFT JOIN stammtisch_blocks b ON b.actor_id = $1 AND b.blocked_id = p.actor_id
+     LEFT JOIN exchange_hides h ON h.actor_id = $1 AND h.hidden_id = p.actor_id
+     WHERE h.actor_id IS NOT NULL
+        OR (b.actor_id IS NOT NULL AND (
+          EXISTS (SELECT 1 FROM exchange_moderation_log l WHERE l.action = 'block' AND l.actor_id = $1 AND l.target_id = p.actor_id)
+          OR EXISTS (SELECT 1 FROM exchange_conversations c WHERE (c.a = $1 AND c.b = p.actor_id) OR (c.a = p.actor_id AND c.b = $1))))
+     ORDER BY GREATEST(b.created_at, h.created_at) DESC, p.public_id`,
+    [actorId],
+  );
+  return rows.map((row) => ({ publicId: String(row.public_id), handle: String(row.handle), avatar: avatarOf(row.avatar), blocked: row.blocked === true }));
+}
+
 export async function hide(run: Run, actorId: string, hiddenId: string, now: number): Promise<void> {
   await run(`INSERT INTO exchange_hides (actor_id, hidden_id, created_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [actorId, hiddenId, iso(now)]);
 }
@@ -345,7 +375,7 @@ export type ConversationListItem = {
  * conversation with somebody who is not one, whose profile is gone, or who is
  * cut off from the reader (a block or a report, either way round). A
  * conversation the reader cleared stays off the list until a newer line
- * arrives; a line they took off their screen is not the preview.
+ * arrives (`clearFor`; -1 is one cleared while it was empty); a line they took off their screen is not the preview.
  */
 export async function conversationsFor(run: Run, actorId: string, now: number, limit = 50): Promise<ConversationListItem[]> {
   const rows = await run(
@@ -367,7 +397,7 @@ export async function conversationsFor(run: Run, actorId: string, now: number, l
          AND NOT (COALESCE(r.hidden, '[]'::jsonb) @> to_jsonb(m.seq))
        ORDER BY m.seq DESC LIMIT 1) l ON true
      WHERE (c.a = $1 OR c.b = $1)
-       AND (COALESCE(r.cleared_seq, 0) = 0 OR c.last_seq > r.cleared_seq)
+       AND (COALESCE(r.cleared_seq, 0) = 0 OR c.last_seq > GREATEST(r.cleared_seq, 0))
        AND me.born <= $2::date AND ${GOOD("me.actor_id", "$3")}
        AND p.born <= $2::date AND ${GOOD("p.actor_id", "$3")}
        AND NOT ${CUT("$1", "p.actor_id")}
@@ -544,11 +574,11 @@ export async function hideLine(run: Run, id: string, actorId: string, seq: numbe
   await run(`UPDATE exchange_reads SET hidden = $3::jsonb, updated_at = $4 WHERE conversation_id = $1 AND actor_id = $2`, [id, actorId, JSON.stringify(hidden), iso(now)]);
 }
 
-/** Clear the conversation for this reader: everything so far is off their screen, and it leaves their list until a newer line arrives. */
+/** Clear the conversation for this reader: everything so far is off their screen, and it leaves their list until a newer line arrives. An empty conversation has no line to clear up to, and 0 means «never cleared»: it is marked -1. */
 export async function clearFor(run: Run, id: string, actorId: string, now: number): Promise<void> {
   await run(SEAT, [id, actorId, iso(now)]);
   await run(
-    `UPDATE exchange_reads r SET cleared_seq = c.last_seq, read_seq = GREATEST(r.read_seq, c.last_seq), hidden = '[]'::jsonb, pinned = false, updated_at = $3
+    `UPDATE exchange_reads r SET cleared_seq = CASE WHEN c.last_seq = 0 THEN -1 ELSE c.last_seq END, read_seq = GREATEST(r.read_seq, c.last_seq), hidden = '[]'::jsonb, pinned = false, updated_at = $3
      FROM exchange_conversations c WHERE c.id = r.conversation_id AND r.conversation_id = $1 AND r.actor_id = $2`,
     [id, actorId, iso(now)],
   );

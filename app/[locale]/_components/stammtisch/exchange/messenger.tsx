@@ -108,9 +108,10 @@ export function ExchangeMessenger({
   const [sheet, setSheet] = useState<"partners" | "profile" | "about" | "activity" | "voice" | null>(activity && conversationId ? "activity" : null);
   const [reporting, setReporting] = useState<{ name: string; profile: string; conversation?: string } | null>(null);
   // `block`: the person just reported and not blocked. Their conversation is closed and they are off every list
-  // here, so this line is the one place left to block them from.
+  // here, so this line offers the block at once; later it is in the profile sheet (`home.off`).
   const [notice, setNotice] = useState<{ text: string; block?: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [offFailed, setOffFailed] = useState(false);
   const box = useRef<HTMLTextAreaElement | null>(null);
   const texts = useRef(new Map<string, string>());
   const open = useRef(openId);
@@ -267,7 +268,23 @@ export function ExchangeMessenger({
     const got = await send("/api/stammtisch/exchange/report", { profile, block: true });
     setBusy(false);
     setNotice(got.ok ? { text: x.reportedBlocked } : { text: x.errors.network, block: profile });
-    if (got.ok) void onReload();
+    if (got.ok) {
+      transport.drop(profile);
+      void onReload();
+    }
+  }
+
+  /** Block or unblock somebody already reported or blocked, from the profile sheet. */
+  async function setBlocked(profile: string, on: boolean) {
+    setBusy(true);
+    setOffFailed(false);
+    const got = on ? await send("/api/stammtisch/exchange/report", { profile, block: true }) : await send("/api/stammtisch/exchange/report", { profile }, "DELETE");
+    if (got.ok) {
+      setNotice(null);
+      await onReload();
+      transport.relist();
+    } else setOffFailed(true);
+    setBusy(false);
   }
 
   async function visible(on: boolean) {
@@ -302,7 +319,7 @@ export function ExchangeMessenger({
             {x.partnersTitle}
           </button>
         )}
-        <button type="button" className={`${QUIET} min-w-0 gap-2`} onClick={() => setSheet("profile")} data-exchange-profile-open>
+        <button type="button" className={`${QUIET} min-w-0 gap-2`} onClick={() => { setOffFailed(false); setSheet("profile"); }} data-exchange-profile-open>
           <span aria-hidden="true">{p.avatar}</span>
           <span className="min-w-0 truncate">{m.profile}</span>
         </button>
@@ -436,7 +453,8 @@ export function ExchangeMessenger({
               setReporting(null);
               setNotice({ text: x[done], block: done === "reported" ? reporting.profile : undefined });
               // The reported person is off this reader's lists from now on.
-              if (open.current === reporting.conversation) change(null);
+              if (open.current && open.current === reporting.conversation) change(null);
+              transport.drop(reporting.profile);
               void onReload();
             }}
           />
@@ -537,6 +555,26 @@ export function ExchangeMessenger({
               <button type="button" className={QUIET} disabled={busy} onClick={() => visible(!p.visible)}>{p.visible ? x.hide : x.show}</button>
               <button type="button" className={`${QUIET} text-danger`} disabled={busy} onClick={erase}>{x.erase}</button>
             </div>
+            {home.off.length > 0 && (
+              <section className="flex min-w-0 flex-col gap-2" aria-labelledby="exchange-off-title" data-exchange-off>
+                <h3 id="exchange-off-title" className="mb-0 text-sm font-medium text-fg-primary">{x.offTitle}</h3>
+                {offFailed && <p role="alert" className="mb-0 text-sm font-medium text-danger">{x.errors.network}</p>}
+                <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
+                  {home.off.map((person) => {
+                    const label = person.blocked ? x.unblock : x.blockOnly;
+                    return (
+                      <li key={person.publicId} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+                        <span className="flex min-w-0 items-center gap-3 text-fg-primary">
+                          <span aria-hidden="true" className="text-2xl">{person.avatar}</span>
+                          <span className="min-w-0 wrap-anywhere">{person.handle}</span>
+                        </span>
+                        <button type="button" className={QUIET} disabled={busy} aria-label={`${label}: ${person.handle}`} onClick={() => setBlocked(person.publicId, !person.blocked)}>{label}</button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
             {tutors && <Link href={href(locale, "stammtisch/tutors")} className={LINK}>{x.tutorsLink}</Link>}
             {legal}
           </div>
