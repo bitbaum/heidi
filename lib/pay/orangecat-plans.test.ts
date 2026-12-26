@@ -201,6 +201,33 @@ test("a month bought early is paid for when it comes, not twice now", async () =
   assert.equal((await heidiFacts(run, new Date(), 3, ENV)).payments.filter((p) => p.customer === "finn").length, 2);
 });
 
+test("money given back ends that purchase once: the plan, the AI allowance and the figures", async () => {
+  const run = async (text: string, params: readonly unknown[]) => (await pg.query(text, [...params])).rows as Record<string, unknown>[];
+  const { refundPlan } = await import("./orangecat-refund.ts");
+  const { paidPer30Micro } = await import("./revenue.ts");
+  const { heidiFacts } = await import("../domain/owner/metrics-source.ts");
+  const { purchases } = await import("../domain/owner/purchases.ts");
+  await send({ order: await order("gina", "plus-month"), jti: "p-gina-1" });
+  const first = await order("gina", "max-month");
+  await send({ order: first, jti: "p-gina-2", plan: "max-month", price: 15 });
+  assert.equal((await held("gina")).plan_id, "max-month");
+
+  const twice = await Promise.all([1, 2].map(() => refundPlan("orangecat:p-gina-2", ENV, database)));
+  assert.deepEqual(twice.sort(), ["not-found", "refunded"]);
+  assert.equal((await held("gina")).plan_id, "plus-month", "the Plus she paid for is hers again");
+  near((await held("gina")).expires_at, 30);
+  assert.equal(await paidPer30Micro("gina", new Date(), database), 9_000_000);
+  assert.deepEqual((await heidiFacts(run, new Date(), 3, ENV)).payments.filter((p) => p.customer === "gina").map((p) => p.amount), [900]);
+  const shown = (await purchases(run)).paid.filter((p) => p.actorId === "gina");
+  assert.deepEqual(shown.map((p) => [p.id, p.refundable, p.refundedAt !== null]).sort(), [["orangecat:p-gina-1", true, false], ["orangecat:p-gina-2", false, true]]);
+
+  // OrangeCat sending the old receipt again starts nothing.
+  assert.equal((await send({ order: first, jti: "p-gina-2", plan: "max-month", price: 15 })).body.outcome, "duplicate");
+  assert.equal(await refundPlan("orangecat:p-gina-1", ENV, database), "refunded");
+  assert.ok(new Date((await held("gina")).expires_at).getTime() <= Date.now() + 1000);
+  assert.equal(await refundPlan("orangecat:nobody", ENV, database), "not-found");
+});
+
 test("three deliveries at the same moment grant once", async () => {
   const id = await order("cleo", "max-month");
   const outcomes = await Promise.all([1, 2, 3].map(() => send({ order: id, jti: "p-cleo", plan: "max-month", price: 15 })));
@@ -218,7 +245,10 @@ test("nobody loses time they paid for when they change between Plus and Max", ()
   const now = new Date("2026-12-26T12:00:00Z");
   const worth = (tier: string) => (tier === "max" ? 1500 : 900);
   const inDays = (days: number) => new Date(now.getTime() + days * DAY);
-  const after = (planId: string | null, left: number, plan: "plus-month" | "max-month") => plans.afterPurchase(planId ? { planId, expiresAt: inDays(left) } : null, plan, 30, now, worth);
+  const after = (planId: string | null, left: number, plan: "plus-month" | "max-month") => {
+    const next = plans.afterPurchase(planId ? { planId, expiresAt: inDays(left) } : null, plan, 30, now, worth);
+    return { planId: next.planId, expiresAt: next.expiresAt };
+  };
   assert.deepEqual(after(null, 0, "plus-month"), { planId: "plus-month", expiresAt: inDays(30) });
   assert.deepEqual(after("plus-month", -5, "max-month"), { planId: "max-month", expiresAt: inDays(30) });
   assert.deepEqual(after("plus-year", 100, "plus-month"), { planId: "plus-month", expiresAt: inDays(130) });

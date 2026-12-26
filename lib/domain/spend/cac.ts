@@ -70,10 +70,10 @@ export type PayingCost = {
 export async function costPerPayingUser(run: Run, range: DayRange): Promise<PayingCost> {
   const { from, to } = checkedRange(range);
   const [fresh] = await run(
-    `select count(*) as n from (select actor_id from revenue_ledger where actor_id is not null group by actor_id having min(created_at) >= $1::date and min(created_at) < $2::date) first_payments`,
+    `select count(*) as n from (select actor_id from revenue_ledger where actor_id is not null and refunded_at is null group by actor_id having min(created_at) >= $1::date and min(created_at) < $2::date) first_payments`,
     [from, to],
   );
-  const [payers] = await run(`select count(distinct actor_id) as n from revenue_ledger where actor_id is not null and created_at >= $1::date and created_at < $2::date`, [from, to]);
+  const [payers] = await run(`select count(distinct actor_id) as n from revenue_ledger where actor_id is not null and refunded_at is null and created_at >= $1::date and created_at < $2::date`, [from, to]);
   // Heidi's francs only: an own key's rows are the reader's dollars. A hold not yet settled counts in full, as in the meter.
   const [served] = await run(
     `select coalesce(sum(micro), 0) as micro from spend_ledger where payer = 'heidi' and state <> 'released' and created_at >= $1::date and created_at < $2::date`,

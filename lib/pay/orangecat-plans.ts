@@ -84,7 +84,7 @@ export async function orderOnOrangeCat(actorId: string, planId: SubscriptionPlan
   return { ok: true, redirect: payUrl };
 }
 
-type Held = { planId: string; expiresAt: Date } | null | undefined;
+export type Held = { planId: string; expiresAt: Date } | null | undefined;
 
 /**
  * What somebody holds after buying `days` of `plan`.
@@ -95,21 +95,26 @@ type Held = { planId: string; expiresAt: Date } | null | undefined;
  *                      are turned into days of the higher at what they are
  *                      worth: `worth` is a tier's monthly price. Nobody loses
  *                      a day they paid for, and buying Plus never ends a Max.
+ *
+ * `from` is when the bought time begins: behind what runs, or now. It is what
+ * the payment pays for. Counted from now, a month added early had no payment
+ * behind it when it came, and so no billed model (`revenue.ts`).
  */
-export function afterPurchase(current: Held, plan: SubscriptionPlanId, days: number, now: Date, worth: (tier: SubscriptionTier) => number): { planId: string; expiresAt: Date } {
+export function afterPurchase(current: Held, plan: SubscriptionPlanId, days: number, now: Date, worth: Worth): { planId: string; expiresAt: Date; from: Date } {
   const left = current ? current.expiresAt.getTime() - now.getTime() : 0;
-  if (!current || left <= 0) return { planId: plan, expiresAt: new Date(now.getTime() + days * DAY_MS) };
+  if (!current || left <= 0) return { planId: plan, expiresAt: new Date(now.getTime() + days * DAY_MS), from: now };
   const bought = tierOfPlan(plan);
   const held = tierOfPlan(current.planId);
-  if (bought === held) return { planId: plan, expiresAt: new Date(current.expiresAt.getTime() + days * DAY_MS) };
+  if (bought === held) return { planId: plan, expiresAt: new Date(current.expiresAt.getTime() + days * DAY_MS), from: current.expiresAt };
   const rate = worth("plus") / worth("max");
   return bought === "max"
-    ? { planId: plan, expiresAt: new Date(now.getTime() + days * DAY_MS + left * rate) }
-    : { planId: current.planId, expiresAt: new Date(current.expiresAt.getTime() + days * DAY_MS * rate) };
+    ? { planId: plan, expiresAt: new Date(now.getTime() + days * DAY_MS + left * rate), from: now }
+    : { planId: current.planId, expiresAt: new Date(current.expiresAt.getTime() + days * DAY_MS * rate), from: current.expiresAt };
 }
 
 /** A tier's price for a month, in rappen; both tiers have one, by default or by the owner's hand. */
-const worthIn = (env: Env) => (tier: SubscriptionTier) => {
+export type Worth = (tier: SubscriptionTier) => number;
+export const worthIn = (env: Env): Worth => (tier: SubscriptionTier) => {
   const plans = tierPlans(tier, env);
   const month = plans.find((p) => p.interval === "month");
   const year = plans.find((p) => p.interval === "year");
@@ -142,8 +147,6 @@ export async function settleReceipt(receipt: Receipt, env: Env, database: typeof
     const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, order.actorId)).for("update");
     const next = afterPurchase(current, receipt.plan, receipt.days, now, worthIn(env));
     const running = Boolean(current && current.expiresAt.getTime() > now.getTime());
-    // Days added behind a plan that still runs are paid for THEN: counted from now, the added month had no payment behind it when it came, and so no billed model (`revenue.ts`).
-    const behind = running && current && !(tierOfPlan(receipt.plan) === "max" && tierOfPlan(current.planId) === "plus");
     const courses = withCourses(running && current ? coveredCourses(current) : [], [order.course]);
     await tx
       .insert(entitlements)
@@ -156,8 +159,9 @@ export async function settleReceipt(receipt: Receipt, env: Env, database: typeof
       planId: receipt.plan,
       amount: receipt.amountRappen,
       currency: "CHF",
-      coversFrom: behind ? current.expiresAt : now,
+      coversFrom: next.from,
       coversUntil: next.expiresAt,
+      createdAt: now,
     });
     if (!order.settledAt) await tx.update(payCheckouts).set({ settledAt: now }).where(eq(payCheckouts.id, order.id));
     return "granted";

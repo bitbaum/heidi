@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { revalidatePath } from "next/cache";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
@@ -7,7 +8,7 @@ import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import type { Purchase } from "@/lib/domain/owner/purchases";
 import { tierOfPlan } from "@/lib/pay/tier";
-import { Frame } from "../../frame";
+import { BUTTON, Frame } from "../../frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -25,6 +26,15 @@ export default async function PurchasesPage({ params }: { params: Promise<{ loca
   const tierName = (planId: string) => (tierOfPlan(planId) === "max" ? plans.max.name : plans.plus.name);
   const money = (p: Purchase) =>
     p.currency === "CHF" ? new Intl.NumberFormat(said, { style: "currency", currency: "CHF" }).format(p.amount / 100) : `${p.amount.toLocaleString(said)} ${p.currency.toLowerCase()}`;
+
+  async function refund(form: FormData) {
+    "use server";
+    const { caller } = await import("@/lib/domain/admin/access");
+    if ((await caller())?.role !== "admin") return;
+    const [{ refundPlan }, { payEnv }] = await Promise.all([import("@/lib/pay/orangecat-refund"), import("@/lib/pay/settings")]);
+    await refundPlan(String(form.get("payment")), await payEnv());
+    revalidatePath(`/${locale}/manage/money/purchases`);
+  }
 
   return (
     <Frame locale={locale} sub current="money" lead={words.money.lead}>
@@ -47,7 +57,18 @@ export default async function PurchasesPage({ params }: { params: Promise<{ loca
             <p className="mb-0 mt-1 text-sm text-fg-secondary">
               {(paid ? w.paidOn : w.orderedOn)(formatDate(p.at, said))} · {p.actorId === who.actorId ? w.you : p.actorId ? `${words.money.person} ${p.actorId.slice(0, 8)}` : w.unknownPerson}
             </p>
+            {p.refundedAt && <p className="mb-0 mt-1 text-sm text-fg-primary">{w.refundedOn(formatDate(p.refundedAt, said))}</p>}
             <p className="wrap-anywhere mb-0 mt-1 font-mono text-caption text-fg-muted">{p.id}</p>
+            {paid && p.refundable && (
+              <details className="mt-1" data-refund>
+                <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4">{w.refund}</summary>
+                <p className="mb-3 mt-1 text-sm leading-relaxed text-fg-secondary">{w.refundLead(money(p))}</p>
+                <form action={refund}>
+                  <input type="hidden" name="payment" value={p.id} />
+                  <button type="submit" className={BUTTON}>{w.refundDo}</button>
+                </form>
+              </details>
+            )}
           </li>
         );
         const LIST = "m-0 mt-3 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0";
