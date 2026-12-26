@@ -15,6 +15,7 @@ import { BillingCountrySelect, type BillingChoice, type BillingWords } from "../
 export function PlusReview({
   locale,
   plan,
+  rail,
   words,
   summary,
   notes,
@@ -27,6 +28,8 @@ export function PlusReview({
   locale: Locale;
   /** The plan being taken out: `plus-month`, `max-year`, … */
   plan: string;
+  /** Where it is paid: Stripe (renews, so the box about that is asked) or OrangeCat (paid once). */
+  rail: "stripe" | "orangecat";
   words: {
     step: string;
     title: string;
@@ -115,7 +118,7 @@ export function PlusReview({
       notes={reviewNotes}
       {...(account ? { account } : {})}
       terms={[
-        { id: "renew", label: words.termRenew, required: true },
+        ...(rail === "stripe" ? [{ id: "renew", label: words.termRenew, required: true }] : []),
         ...(reminders ? [{ id: "reminders", label: words.termReminders, required: false }] : []),
       ]}
       requiredHint={words.requiredHint}
@@ -126,7 +129,7 @@ export function PlusReview({
           // Somebody billed elsewhere is told so, and no payment page is opened.
           if (country === "other") return setError(billing.otherLine);
           return go(
-            "/api/pay/subscribe",
+            rail === "orangecat" ? "/api/pay/orangecat" : "/api/pay/subscribe",
             {
               plan,
               locale,

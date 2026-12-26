@@ -57,7 +57,7 @@ import { PlanArt, type PlanArtId } from "./plan-art";
 export type ViewPeriod = { id: string; label: string; price: string; per: string; highlight?: string; detail?: string; badge?: string };
 
 export type SubscriptionView =
-  | { on: true; periods: ViewPeriod[]; defaultPeriod: string; fine: string[]; buyable: boolean }
+  | { on: true; periods: ViewPeriod[]; defaultPeriod: string; fine: string[]; buyable: boolean; /** Paid once: the holder can buy more time, with this on the button. */ extend?: string }
   | { on: false; soonPrice: string };
 
 export type TierWords = { name: string; tagline: string; badge?: string; periodsLabel: string; benefitsLabel: string; continue: string; benefits: string[] };
@@ -219,8 +219,8 @@ export function PlansView({
   cancelAnytime: string;
   /** Under Free's button, where the paid plans say «Cancel anytime». */
   alwaysFree: string;
-  /** The one-time pass, as one line and a link to its section. */
-  once: { line: string; label: string; href: string };
+  /** The one-time pass, as one line and a link to its section; null where the plans themselves are paid once. */
+  once: { line: string; label: string; href: string } | null;
   /** What Free already has, said ONCE for all three plans. */
   every: { title: string; items: readonly string[] };
   compare: CompareView;
@@ -271,9 +271,9 @@ export function PlansView({
         )
         }
         action={
-          current === tier ? null : view.on && view.buyable && shown ? (
+          current === tier && !(view.on && view.buyable && view.extend) ? null : view.on && view.buyable && shown ? (
             <button type="button" data-plan-action={tier} className={FILLED} onClick={() => router.push(next[shown.id] ?? next.year ?? next.month ?? "")}>
-              {w.continue}
+              {(current === tier && view.extend) || w.continue}
             </button>
           ) : (
             <Notify locale={locale} words={notifyWords} />
@@ -352,12 +352,14 @@ export function PlansView({
       </div>
 
       {/* The one-time pass: a link under the plans, never a fourth card. */}
-      <p className="mx-auto mb-0 mt-6 max-w-measure text-center text-base leading-relaxed text-fg-secondary" data-plans="once-link">
-        {once.line}{" "}
-        <a href={once.href} className="font-medium text-link underline underline-offset-4 hover:text-accent">
-          {once.label}
-        </a>
-      </p>
+      {once && (
+        <p className="mx-auto mb-0 mt-6 max-w-measure text-center text-base leading-relaxed text-fg-secondary" data-plans="once-link">
+          {once.line}{" "}
+          <a href={once.href} className="font-medium text-link underline underline-offset-4 hover:text-accent">
+            {once.label}
+          </a>
+        </p>
+      )}
 
       {/* ONE list of what every plan has, so the three columns need not repeat it. */}
       <section aria-labelledby={`${id}-every`} className="mt-10 rounded-card border border-border-subtle p-5 sm:p-6" data-plans="every">

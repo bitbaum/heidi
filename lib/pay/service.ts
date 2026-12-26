@@ -1,6 +1,7 @@
 import { applySettlement, type Entitlement, type PaymentProvider, type Plan, type SettlementOutcome } from "@bitbaum/paykit/checkout";
 import { OrangeCatError, orangeCatProvider } from "@bitbaum/paykit/orangecat";
 import { cardConfig, isSubscriptionPlan, paymentsConfig, type CardConfig, type PaymentsConfig } from "../config/payments.ts";
+import { ORANGECAT_PLAN_PROVIDER, orderState } from "./orangecat-plans.ts";
 import { overlapFor, plusCheckoutState } from "./plus.ts";
 import { payEnv } from "./settings.ts";
 import { holderOf, type Holder, type Tier } from "./tier.ts";
@@ -177,8 +178,8 @@ export async function startCheckout(
 
 export type CheckoutView = {
   id: string;
-  /** Which rail it was made on: the page draws an invoice for one and a way to Stripe's page for the other. */
-  rail: RailId;
+  /** Which rail it was made on: the page draws an invoice for Bitcoin and a way to the payment page for the others (`orangecat`: Plus or Max bought there). */
+  rail: RailId | "orangecat";
   planId: string;
   amount: number;
   currency: string;
@@ -207,7 +208,7 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
   const isCard = row.provider === STRIPE_PROVIDER_ID;
   const base = {
     id: row.id,
-    rail: (isCard ? "card" : "bitcoin") as RailId,
+    rail: (row.provider === ORANGECAT_PLAN_PROVIDER ? "orangecat" : isCard ? "card" : "bitcoin") as CheckoutView["rail"],
     planId: row.planId,
     amount: row.amount,
     currency: row.currency,
@@ -222,6 +223,8 @@ export async function checkoutView(id: string, actorId: string): Promise<Checkou
       ? { ...base, state: "paid", entitlement: null, gift: await gifts.forCheckout(row.id, actorId, sessionSecret()) }
       : { ...base, state: "paid", entitlement: await entitlementOf(actorId) };
   if (row.settledAt) return paid();
+  // Bought on OrangeCat: its receipt settles the order, whenever it arrives. Nobody is asked.
+  if (row.provider === ORANGECAT_PLAN_PROVIDER) return { ...base, state: orderState(row), entitlement: null };
 
   // Heidi Plus: Stripe brings the subscriber back here; reading the session
   // starts Plus at once, whichever of this and the webhook comes first.

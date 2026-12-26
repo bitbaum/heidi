@@ -59,10 +59,15 @@ export default async function CheckoutPage({ params }: { params: Params }) {
   const plans = getDictionary(locale).plans;
   const plus = isSubscriptionPlan(view.planId) ? (view.planId.startsWith("max-") ? { ...plans.plus, ...plans.max, review: { ...plans.plus.review, ...plans.max.review } } : plans.plus) : null;
   const days = plus ? null : passDays(view.planId);
-  const card = view.rail === "card";
+  const orangecat = view.rail === "orangecat";
+  const card = view.rail === "card" || orangecat;
+  const oc = plans.orangecat;
+  const planName = view.planId.startsWith("max-") ? plans.max.name : plans.plus.name;
   const chf = chfPrice(view.planId);
   // Francs are stored in rappen; sats are whole.
-  const title = plus
+  const title = orangecat
+    ? fill(view.planId.endsWith("-year") ? oc.nameYear : oc.nameMonth, { plan: planName })
+    : plus
     ? view.planId.endsWith("-year")
       ? plus.review.nameYear
       : plus.review.nameMonth
@@ -116,12 +121,12 @@ export default async function CheckoutPage({ params }: { params: Params }) {
           payUrl={view.payUrl}
           words={{
             // The same four moments on either rail, in that rail's words.
-            scan: card ? t.cardPending : t.scan,
-            openWallet: card ? t.cardContinue : t.openWallet,
+            scan: orangecat ? oc.pending : card ? t.cardPending : t.scan,
+            openWallet: orangecat ? oc.open : card ? t.cardContinue : t.openWallet,
             copy: t.copy,
             copied: t.copied,
             waiting: t.waiting,
-            paid: plus ? plus.paid : t.paid,
+            paid: orangecat ? fill(oc.paid, { plan: planName }) : plus ? plus.paid : t.paid,
             expired: card ? t.cardExpired : t.expired,
             again: card ? t.cardAgain : t.again,
             qrLabel: t.qrLabel,

@@ -85,7 +85,8 @@ test("a paid column shows its price whenever it has one, and a buy button only w
   assert.match(view, /\) : \(\s*<Notify locale=\{locale\} words=\{notifyWords\} \/>/);
   const page = read("../../app/[locale]/plans/page.tsx");
   // Buyable is the sales switch's answer, never the price's.
-  assert.match(page, /buyable: subs\.payable/);
+  assert.match(page, /const onOrangeCat = !subs\.payable && orangeCatOpen\(/);
+  assert.match(page, /const buyable = subs\.payable \|\| onOrangeCat;/);
   // Yearly first: the page opens on it.
   assert.ok(page.indexOf('id: "year"') < page.indexOf('id: "month"'));
 });

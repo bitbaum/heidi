@@ -6,6 +6,38 @@
 - **A dry run of the whole buyer path** ran on 2026-12-17 against a local Stripe stub (sales on, a fake test key, signed webhooks) and fixed four defects before launch (#555): the one-time pass and the gift now read the owner's stored settings over the environment (`payEnv`, `lib/pay/settings.ts`) as `/plans` does; a subscriber cannot buy a pass on top of a subscription (409 `overlap`); a subscriber is told which tier they bought; the owner's checklist reads the master switch (`lib/pay/pass-rail.test.ts`, `lib/pay/standing-line.test.ts`).
 - **Left for the owner**, in this order: the Stripe steps under "Paying in francs" below (account, payment methods, `STRIPE_SECRET_KEY`, the webhook and `STRIPE_WEBHOOK_SECRET`), the prices, then «Verkauf» on (`HEIDI_SALES_ENABLED=1` or the switch in the owner's payment settings). `/owner/payments` lists which of these are set. The paid model and the server voice stay «coming» on `/plans` until the paid switches are set (`docs/engineering/ai-costs.md`, "The money rule").
 
+## Heidi Plus and Max on OrangeCat (2026-12-26)
+
+The first way the two plans can be paid for, and the one that needs no Stripe
+account. While Stripe is not set up (`subscriptionOffer().payable` is false),
+the buttons on `/plans` use it; once Stripe is, they sell subscriptions.
+
+1. The review step calls `POST /api/pay/orangecat`. It writes an order
+   (`pay_checkouts`, provider `orangecat-plan`) for the signed-in person and
+   answers with `https://orangecat.ch/heidi-pass/<plan>?order=<id>`.
+2. The buyer pays there: Lightning, TWINT, whatever the selling account takes.
+3. OrangeCat posts a signed receipt to `/api/pay/orangecat/receipt`, again
+   and again until it is answered 200. `lib/pay/orangecat-receipt.ts` checks
+   it against OrangeCat's published keys (`/oauth/jwks.json`): no shared
+   secret, nothing to set in the environment.
+4. `settleReceipt` (`lib/pay/orangecat-plans.ts`) starts the plan once per
+   payment, marks the order paid and writes the amount to `revenue_ledger`,
+   which the AI allowance is read from. `/pass/checkout/<id>` shows it.
+
+**The prices are Heidi's.** OrangeCat reads them from
+`GET /api/pay/orangecat/plans`, so a price changed in «Zahlungen» is charged
+there a minute later.
+
+**Days, not subscriptions.** A month is 30 days, a year 365. Buying the same
+plan again adds the days. Plus and Max together become the higher one, the
+other's days counted at what they are worth.
+
+**Before sales open** (`HEIDI_SALES_ENABLED`), only the owner can buy.
+
+**If a paid plan does not start:** OrangeCat keeps trying (every hour at the
+end) and tells the seller after five tries; its table `plan_deliveries` says
+why. A 404 there means the order is not in `pay_checkouts`.
+
 ## Passes: Bitcoin to Heidi's OrangeCat account
 
 A pass is one payment for a fixed number of days: 30 or 365. Bitcoin has no

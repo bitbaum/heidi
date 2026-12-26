@@ -12,6 +12,8 @@ import { PassWelcome } from "./pass-welcome";
 import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
 import { fill } from "@/lib/i18n/fill";
+import { isSubscriptionPlan } from "@/lib/config/payments";
+import { holdsSubscription, plusStanding } from "@/lib/pay/plus";
 import { paidWelcome } from "@/lib/pay/standing-line";
 import { entitlementOf } from "@/lib/pay/store";
 import { guidedFor } from "@/lib/variety/guided";
@@ -52,11 +54,15 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   // Back from paying: said once, and only if the pass really is active.
   const entitlement = arrived === "active" && actorId ? await entitlementOf(actorId).catch(() => null) : null;
 
+  // Plus and Max paid once on OrangeCat do not renew, and are not told they do.
+  const renews = entitlement && actorId ? await plusStanding(actorId).then((s) => holdsSubscription(s.standing), () => false) : false;
+  const once = entitlement && isSubscriptionPlan(entitlement.planId) ? fill(dict.plans.orangecat.paid, { plan: entitlement.planId.startsWith("max-") ? dict.plans.max.name : dict.plans.plus.name }) : dict.plans.welcome;
+
   return (
     <>
     {entitlement && isActive(entitlement) && (
       <PassWelcome
-        message={fill(paidWelcome(entitlement.planId, { pass: dict.plans.welcome, plus: dict.plans.plus.paid, max: dict.plans.max.paid }), {
+        message={fill(paidWelcome(entitlement.planId, { pass: once, plus: dict.plans.plus.paid, max: dict.plans.max.paid }, renews), {
           date: formatDate(entitlement.expiresAt, locale),
         })}
         dismiss={dict.plans.dismiss}
