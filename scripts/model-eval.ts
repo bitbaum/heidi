@@ -40,15 +40,25 @@ async function listModels(): Promise<string[]> {
   return (body.data ?? []).map((m) => m.id);
 }
 
+// The whole run has a budget, and every request a limit. Without them one
+// model that never answers held all the others back until the job was cancelled
+// at 45 minutes with nothing written (the run of 2026-12-26, all of Groq's
+// models at once). Past the budget a line counts as unanswered and says why.
+const BUDGET_MS = Number(arg("minutes") ?? 30) * 60_000;
+const REQUEST_MS = 60_000;
+const runStarted = Date.now();
+
 function asker(model: string): Ask {
   return async (task, pair) => {
     const started = Date.now();
+    if (started - runStarted > BUDGET_MS) return { ok: false, error: "out of time", ms: 0 };
     const [from, to, text] = task === "write" ? [bridgeName, VARIETY.name, pair.bridge] : [VARIETY.name, bridgeName, pair.target];
     try {
       for (let attempt = 0; attempt < 4; attempt++) {
         const res = await fetch(`${base}/chat/completions`, {
           method: "POST",
           headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+          signal: AbortSignal.timeout(REQUEST_MS),
           body: JSON.stringify({
             model,
             temperature: 0.2,
@@ -60,6 +70,7 @@ function asker(model: string): Ask {
           }),
         });
         if (res.status === 429) {
+          if (Date.now() - runStarted > BUDGET_MS) return { ok: false, error: "out of time", ms: Date.now() - started };
           await new Promise((r) => setTimeout(r, 8000 * (attempt + 1)));
           continue;
         }
@@ -76,10 +87,13 @@ function asker(model: string): Ask {
 
 const wanted = arg("models")?.split(",").filter(Boolean) ?? (await listModels()).filter((m) => !/whisper|guard|orpheus|tts|embed/i.test(m));
 const report: Record<string, unknown> = { ranAt: new Date().toISOString(), course: VARIETY.name, vendor: vendorId, lines: sample.length, referencesReviewed: false, models: {} };
+const out = arg("out");
 const rows = await Promise.all(
   wanted.map(async (model) => {
     const scored = await evaluate(sample, asker(model), VARIETY);
     (report.models as Record<string, unknown>)[model] = scored;
+    // After every model, so a run that is stopped still leaves what it measured.
+    if (out) writeFileSync(out, JSON.stringify(report, null, 1));
     return summarize(model, scored);
   }),
 );
@@ -89,5 +103,4 @@ console.log("model | answered | write chrF | write clean | understand chrF | med
 for (const r of rows.sort((a, b) => (b.writeChrf ?? 0) - (a.writeChrf ?? 0)))
   console.log(`${r.model} | ${r.answered}/${r.asked} | ${f(r.writeChrf)} | ${r.writeClean === null ? "–" : Math.round(r.writeClean * 100) + "%"} | ${f(r.understandChrf)} | ${f(r.medianMs === null ? null : r.medianMs / 1000)}`);
 report.summary = rows;
-const out = arg("out");
 if (out) writeFileSync(out, JSON.stringify(report, null, 1));
