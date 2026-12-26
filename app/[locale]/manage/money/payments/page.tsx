@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
-import { priceNames, SUBSCRIPTION_TIERS } from "@/lib/config/payments";
+import { priceNames, SUBSCRIPTION_PRICE_DEFAULTS, SUBSCRIPTION_TIERS } from "@/lib/config/payments";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { Frame } from "../../frame";
 import { PaymentsForm, type PriceGroup } from "./payments-form";
@@ -28,10 +28,10 @@ export default async function PaymentSettings({ params }: { params: Promise<{ lo
       tier,
       title: tier === "max" ? "Heidi Max" : "Heidi Plus",
       fields: [
-        { name: n.month, label: w.month, kind: "price" as const },
+        { name: n.month, label: w.month, kind: "price" as const, unset: SUBSCRIPTION_PRICE_DEFAULTS[tier].month },
         { name: n.intro, label: w.intro, kind: "price" as const },
         { name: n.introMonths, label: w.introMonths, kind: "months" as const },
-        { name: n.year, label: w.year, kind: "price" as const },
+        { name: n.year, label: w.year, kind: "price" as const, unset: SUBSCRIPTION_PRICE_DEFAULTS[tier].year },
       ],
     };
   });

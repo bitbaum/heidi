@@ -16,6 +16,8 @@ import { costFacts, entries } from "./costs.ts";
  * PAYMENTS, in rappen, CHF only (the kit works in one currency):
  *  - subscription invoices (`revenue_ledger`): recurring, over the period the
  *    invoice pays for, so they make MRR;
+ *  - plans paid once on OrangeCat (`revenue_ledger`, source 'pass'): one-time.
+ *    Nothing renews, so they are revenue and never MRR;
  *  - one-time passes (`pay_checkouts`, kind 'self', settled): one-time, over
  *    their days from settling. A pass paid in sats counts at its listed franc
  *    price when one is set, else not at all;
@@ -70,15 +72,15 @@ export async function heidiFacts(run: Run, now: Date = new Date(), months = 12, 
   const payments: Payment[] = [];
 
   const invoices = await run(
-    `select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount, r.currency, r.covers_from, r.covers_until, r.created_at, coalesce(s.provider, r.source) as method
+    `select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount, r.currency, r.covers_from, r.covers_until, r.created_at, r.source, coalesce(s.provider, case when r.source = 'pass' then split_part(r.id, ':', 1) else r.source end) as method
        from revenue_ledger r left join pay_subscriptions s on s.subscription_id = r.subscription_id
-      where r.covers_until > $1::timestamptz and r.covers_from <= $2::timestamptz`,
+      where r.covers_until > $1::timestamptz and (r.covers_from <= $2::timestamptz or r.created_at <= $2::timestamptz)`,
     at,
   );
   for (const row of invoices) {
     if (String(row.currency).toUpperCase() !== "CHF" || !row.actor) continue;
     const covers = { from: new Date(row.covers_from as string), until: new Date(row.covers_until as string) };
-    payments.push({ id: String(row.id), customer: String(row.actor), amount: num(row.amount), at: new Date(row.created_at as string), covers, kind: "recurring", plan: (row.plan as string | null) ?? undefined, method: methodOf(row.method) });
+    payments.push({ id: String(row.id), customer: String(row.actor), amount: num(row.amount), at: new Date(row.created_at as string), covers, kind: row.source === "pass" ? "one-time" : "recurring", plan: (row.plan as string | null) ?? undefined, method: methodOf(row.method) });
   }
 
   const rappenOf = (row: Record<string, unknown>) => (String(row.currency).toUpperCase() === "CHF" ? num(row.amount) : (chfPrice(String(row.plan), env) ?? 0));

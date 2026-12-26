@@ -34,6 +34,12 @@ other's days counted at what they are worth.
 
 **Before sales open** (`HEIDI_SALES_ENABLED`), only the owner can buy.
 
+**Seeing it:** Money → «Käufe» (`/manage/money/purchases`) lists every payment
+with what that person holds now, and the orders nobody has paid. A payment here
+is one-time revenue: it is never in MRR (`lib/domain/owner/metrics-source.ts`).
+
+**Not built yet:** a refund. Money given back does not end the plan by itself.
+
 **If a paid plan does not start:** OrangeCat keeps trying (every hour at the
 end) and tells the seller after five tries; its table `plan_deliveries` says
 why. A 404 there means the order is not in `pay_checkouts`.

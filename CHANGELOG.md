@@ -23,6 +23,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-26
 
+- Money has a page «Käufe»: every payment, whether that person's plan runs, and the orders nobody has paid yet. Until now a purchase was only a number in a total.
+- A plan paid once on OrangeCat is counted as one-time revenue. It was counted as recurring, which would have made the figures for investors too good.
+- Time bought early has its own payment behind it when it begins. Both payments used to count for the first 30 days, and none for the added ones.
+- «Zahlungen» shows the price that is charged when a field is empty, and says what the sales switch really does.
 - Heidi Plus gives 900 dictations per 30 days, and Heidi Max 2,700. Plus had 300, which is no more than the 10 a day everybody has for free.
 - The plans page tells everybody the same: Plus and Max are paid once, for 30 days or a year, and nothing renews. Until now visitors read «Cancel anytime» and an offer of a separate pass that cost more for the same thing.
 - Somebody you reported in the language exchange can be shown again. «Mein Profil» › «Gemeldet oder blockiert» has one button for them, «Wieder anzeigen»: they are back among your partners and in your conversations, and you can write to each other. The report stays with the team, and the list says so. Until now, unblocking a person you had also reported let them see you while you still could not see them, with no way back.

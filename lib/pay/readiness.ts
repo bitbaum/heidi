@@ -91,8 +91,8 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
               .filter(Boolean)
               .join("; ")}.`
           : priced.length
-            ? "Off: prices are set, but the Stripe key or the webhook secret is missing. Paste the key in «Zahlungen» and press «Stripe einrichten»: it makes the webhook and stores its secret."
-            : "Off until a Stripe key, the webhook secret and at least one price are set. Until then /plans shows Plus and Max as «Coming soon» with the notify form.",
+            ? "Off, and not needed to sell: without Stripe the plans are paid once on OrangeCat (below). With Stripe they are paid by card or TWINT and renew. Paste the key in «Zahlungen» and press «Stripe einrichten»: it makes the webhook and stores its secret."
+            : "Off until a Stripe key, the webhook secret and at least one price are set.",
         checks: [
           { name: "HEIDI_SALES_ENABLED=1", set: selling, note: "The master switch, the same as for every rail. «Zahlungen» → Verkauf." },
           {
@@ -259,7 +259,7 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
         summary: `Always on, with defaults: ${limits.freeDaily}/day free and ${limits.passDaily}/day pass (chat and speaking together), ${limits.passVoiceSeconds} voice seconds and ${limits.passDictation} dictation clips per 30-day pass block (Plus), ${limits.maxDaily}/day, ${limits.maxVoiceSeconds} voice seconds and ${limits.maxDictation} dictation clips for Max, ${limits.freeDictationDaily} dictation clips/day free.`,
         checks: [
           { name: "HEIDI_CAP_FREE_DAILY", set: has(env, "HEIDI_CAP_FREE_DAILY") || has(env, "HEIDI_FREE_TURNS_PER_DAY"), optional: true, note: "Questions a day without a pass. Default 100; 0 switches the count off. The old name HEIDI_FREE_TURNS_PER_DAY is still read." },
-          { name: "HEIDI_CAP_PASS_DAILY", set: has(env, "HEIDI_CAP_PASS_DAILY"), optional: true, note: "Questions a day with a pass. Default 60; set 300 while the pass route is still the free chain." },
+          { name: "HEIDI_CAP_PASS_DAILY", set: has(env, "HEIDI_CAP_PASS_DAILY"), optional: true, note: "Questions a day with a pass. Default three times the free number." },
           { name: "HEIDI_CAP_PASS_VOICE_SECONDS", set: has(env, "HEIDI_CAP_PASS_VOICE_SECONDS"), optional: true, note: "Seconds of new server voice per 30-day pass block. Default 1200; cached lines are free." },
           { name: "HEIDI_CAP_PASS_DICTATION", set: has(env, "HEIDI_CAP_PASS_DICTATION"), optional: true, note: "Dictation clips per 30-day pass block. Default 900." },
           { name: "HEIDI_CAP_FREE_DICTATION_DAILY", set: has(env, "HEIDI_CAP_FREE_DICTATION_DAILY"), optional: true, note: "Dictation clips a day without a pass. Default 10." },

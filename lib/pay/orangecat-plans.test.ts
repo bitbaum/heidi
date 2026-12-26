@@ -168,6 +168,39 @@ test("paying the same order twice is two payments: both count", async () => {
   near((await held("ben")).expires_at, 730);
 });
 
+test("the back office: a plan paid once is revenue and never recurring, and the purchase is listed with what runs", async () => {
+  const run = async (text: string, params: readonly unknown[]) => (await pg.query(text, [...params])).rows as Record<string, unknown>[];
+  const { heidiFacts } = await import("../domain/owner/metrics-source.ts");
+  const { purchases } = await import("../domain/owner/purchases.ts");
+  const paidId = await order("emil", "plus-month");
+  await send({ order: paidId, jti: "p-emil-1" });
+  const openId = await order("emil", "plus-month");
+  assert.notEqual(openId, paidId);
+
+  const mine = (await heidiFacts(run, new Date(), 3, ENV)).payments.filter((p) => p.customer === "emil");
+  assert.deepEqual(mine.map((p) => [p.amount, p.kind, p.method]), [[900, "one-time", "orangecat"]]);
+
+  const list = await purchases(run);
+  const [bought, ...rest] = list.paid.filter((p) => p.actorId === "emil");
+  assert.equal(rest.length, 0, "the order and its payment are one purchase");
+  assert.deepEqual([bought?.id, bought?.planId, bought?.amount, bought?.currency, bought?.gift, bought?.holds?.planId], ["orangecat:p-emil-1", "plus-month", 900, "CHF", false, "plus-month"]);
+  assert.deepEqual(list.waiting.filter((p) => p.actorId === "emil").map((p) => p.id), [openId]);
+});
+
+test("a month bought early is paid for when it comes, not twice now", async () => {
+  const { paidPer30Micro } = await import("./revenue.ts");
+  await send({ order: await order("finn", "plus-month"), jti: "p-finn-1" });
+  await send({ order: await order("finn", "plus-month"), jti: "p-finn-2" });
+  const on = (days: number) => paidPer30Micro("finn", new Date(Date.now() + days * DAY), database);
+  assert.equal(await on(0.01), 9_000_000);
+  assert.equal(await on(45), 9_000_000, "the second month has its own payment behind it");
+  assert.equal(await on(61), 0);
+  // Its money is in the figures the day it was paid, before its month begins.
+  const run = async (text: string, params: readonly unknown[]) => (await pg.query(text, [...params])).rows as Record<string, unknown>[];
+  const { heidiFacts } = await import("../domain/owner/metrics-source.ts");
+  assert.equal((await heidiFacts(run, new Date(), 3, ENV)).payments.filter((p) => p.customer === "finn").length, 2);
+});
+
 test("three deliveries at the same moment grant once", async () => {
   const id = await order("cleo", "max-month");
   const outcomes = await Promise.all([1, 2, 3].map(() => send({ order: id, jti: "p-cleo", plan: "max-month", price: 15 })));

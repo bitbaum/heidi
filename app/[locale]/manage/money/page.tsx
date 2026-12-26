@@ -64,6 +64,7 @@ export default async function Money({ params }: { params: Promise<{ locale: stri
           {
             title: w.groups.figures,
             links: [
+              { href: "manage/money/purchases", title: w.purchases.title, body: w.purchases.body },
               { href: "manage/money/metrics", title: w.metrics, body: w.metricsBody },
               { href: "manage/money/funnel", title: pf.link, body: pf.linkBody },
               { href: "manage/money/customers", title: iw.link, body: iw.linkBody },
