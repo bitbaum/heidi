@@ -25,7 +25,7 @@ const source = (route: string) =>
 const writes = (src: string) => /export\s+(async\s+)?function\s+(POST|PUT|PATCH|DELETE)\b|export\s+const\s+(POST|PUT|PATCH|DELETE)\b/.test(src);
 
 const OWNER = /callerIsOwner\(|ownerActor\(/;
-const SECRET = /authorised\(|bearerMatches\(|checkReviewToken\(|readWithKey\(/;
+const SECRET = /authorised\(|bearerMatches\(|answerMetrics\(|checkReviewToken\(|readWithKey\(/;
 const SIGNATURE = /signature|verifyWebhook|constructEvent|handleWebhook|webhook/i;
 const SESSION = /requireActor\(|\bready\(request|\bwho\(request|\bcaller\(\)|auth\(\)|organiserGroup\(|callerTier\(/;
 const LIMITED = /\ballow\(|\bready\(request,\s*[A-Za-z]|\bwho\(request,\s*[A-Za-z]/;

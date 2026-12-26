@@ -21,6 +21,7 @@ export type Access = "owner" | "secret" | "signature" | "auth-handler" | "sessio
 
 export const ROUTE_ACCESS: Record<string, Access> = {
   "account/language": "session",
+  "admin/metrics": "secret",
   "auth/[...all]": "auth-handler",
   "certificates": "session",
   "channels/[id]": "session",
