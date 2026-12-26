@@ -13,11 +13,13 @@ import { CHANGELOG } from "./changelog.ts";
 describe("the root records match the English documents", () => {
   test("ROADMAP.md lists exactly the EN roadmap items, in order", () => {
     const md = readFileSync("ROADMAP.md", "utf8");
+    // Each heading carries its item's id as `{#id}`: that is what lets a
+    // page say "planned" WITH a link to the item (bip-kit: /roadmap#step-<id>).
     const inFile = md
       .split("\n")
       .filter((l) => l.startsWith("### "))
       .map((l) => l.slice(4).trim());
-    const inDoc = ROADMAP.en.buckets.flatMap((b) => b.items.map((i) => i.title));
+    const inDoc = ROADMAP.en.buckets.flatMap((b) => b.items.map((i) => `${i.title} {#${i.id}}`));
     assert.deepEqual(inFile, inDoc);
   });
 

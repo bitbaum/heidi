@@ -809,8 +809,8 @@ export const de = {
     decisions: [
       "Hören vor Schreiben vor Sprechen — begründet durch die Sprachsituation, nicht nur durch Evidenz.",
       "Gezählt wird, was du kannst — als Gewinn, nie als Verlust. Spiele zählen Punkte; dein Fortschritt bestraft dich nie.",
-      "Die Prüfstimme ist immer eine, die du nicht gehört hast.",
-      "Echte Zürcher Aufnahmen, weil jedes verfügbare Zürcher Korpus nur für die Forschung lizenziert ist.",
+      "Die Prüfstimme soll eine sein, die du nicht gehört hast. Darauf ist das Hörtraining angelegt; noch läuft nicht jede Prüfung so.",
+      "Eigene Zürcher Aufnahmen, weil jedes verfügbare Zürcher Korpus nur für die Forschung lizenziert ist. Es gibt noch keine: Aufnahmen mit Sprecherinnen und Sprechern stehen im Fahrplan.",
       "Das Modell urteilt nie über den eigenen Dialekt.",
     ],
     honestyTitle: "Wo wir uns korrigiert haben",
@@ -1758,6 +1758,7 @@ export const de = {
     soonButton: "Bald verfügbar – benachrichtigt werden",
     soonTitle: "Pässe sind noch nicht im Verkauf",
     soonLead: "Hinterlasse deine Adresse, und wir schreiben dir einmal, sobald Pässe verkauft werden.",
+    soonRoadmap: "Wo das steht: der Fahrplan",
     emailLabel: "E-Mail-Adresse",
     notifyButton: "Benachrichtigen",
     notifyDone: "Danke. Wir schreiben dir einmal, sobald Pässe verkauft werden.",

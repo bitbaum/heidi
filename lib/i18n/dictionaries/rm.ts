@@ -779,8 +779,8 @@ export const rm: Dictionary = {
     decisions: [
       "Tadlar avant scriver avant discurrer — motivà da la situaziun linguistica, betg mo da las cumprovas.",
       "Quintà vegn quai che ti sas, sco gudogn, mai sco perdita. Ils gieus quintan puncts; tes progress na ta chastian mai.",
-      "La vusch da test è adina ina che ti n'has betg udì.",
-      "Registraziuns turitgaisas veras, perquai che mintga corpus turitgais disponibel è licenzià mo per la perscrutaziun.",
+      "La vusch da test duai esser ina che ti n'has betg udì. Il trenament da tadlar è construì per quai; anc na va betg mintga test uschia.",
+      "Atgnas registraziuns turitgaisas, perquai che mintga corpus turitgais disponibel è licenzià mo per la perscrutaziun. I na dat anc naginas: registraziuns cun pledaders èn en il plan.",
       "Il model na giuditgescha mai ses agen dialect.",
     ],
     honestyTitle: "Nua che nus ans avain curregì",
@@ -1681,6 +1681,7 @@ export const rm: Dictionary = {
     soonButton: "Prest, avisar",
     soonTitle: "Ils pass na vegnan anc betg vendids",
     soonLead: "Lascha tia adressa e nus scrivain ina giada, cura che ils pass vegnan vendids.",
+    soonRoadmap: "Nua che quai stat: il plan",
     emailLabel: "Adressa dad e-mail",
     notifyButton: "Avisar",
     notifyDone: "Grazia. Nus scrivain ina giada, cura che ils pass vegnan vendids.",

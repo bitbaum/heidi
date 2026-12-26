@@ -100,7 +100,7 @@ export default async function GiftPage({ params }: Props) {
                   locale={locale}
                   words={{
                     soonButton: plans.soonButton,
-                    soonLead: plans.soonLead,
+                    soonLead: plans.soonLead, roadmap: { href: `${href(locale, "roadmap")}#step-paid-plans`, label: plans.soonRoadmap },
                     emailLabel: plans.emailLabel,
                     notifyButton: plans.notifyButton,
                     notifyDone: plans.notifyDone,

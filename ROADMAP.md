@@ -6,42 +6,45 @@ The site renders the bilingual roadmap in `lib/config/roadmap.ts`. This English 
 
 ## In progress
 
-### Ground answers in Zürich vocabulary
+### Ground answers in Zürich vocabulary {#zurich-lexicon}
 Extend the vocabulary Heidi can use to check meanings in chat and exercises.
 
-### Make Zürich practice useful in everyday life
+### Make Zürich practice useful in everyday life {#zurich-journey}
 Deepen the guided paths and test whether learners can understand a real message, write a reply and use the same skill aloud.
 
-### Swiss Standard German and Swiss French: open, being built out
+### Swiss Standard German and Swiss French: open, being built out {#swiss-standard}
 Both courses are open, with learning paths, grammar, listening questions and a check before and after for care, hospitals, schools, relocation and employers. More speaking and more situations come next.
 
-### Italian and Romansh: written, open next
+### Italian and Romansh: written, open next {#french}
 The Swiss Italian and Romansh courses are written and open next.
 
 ## Next
 
-### Explanations in your own language
+### Explanations in your own language {#english}
 French explains in German or English, Zurich German in five languages, Standard German in English, English in German. Meanings in more languages come next.
 
-### More voices and better speaking feedback
+### More voices and better speaking feedback {#listening-lab}
 Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it.
 
-### Practice activities for partners and tutors
+### Practice activities for partners and tutors {#learning-together}
 Build on the Stammtisch, language exchange and challenges with shared activities, a solo option and a choice of what to share. Try voice messages before live audio rooms.
 
-### First regional comparison in Bernese
+### First regional comparison in Bernese {#more-dialects}
 Review and record a Bernese listening lesson. Use it to check that content, audio and accepted forms stay tied to their variety.
+
+### Plus, Max and the Heidi Pass on sale {#paid-plans}
+The prices are set and shown on the plans page. Payment is not switched on yet; until it is, the button takes an address and nothing is charged.
 
 ## Later
 
-### Review Zürich German with speakers
+### Review Zürich German with speakers {#native-review}
 Review the situations and their recordings with speakers, starting with care. Show learners the origin and review state of the material.
 
-### More languages through the same course system
+### More languages through the same course system {#more-languages}
 Extend to languages such as Danish, Spanish, Ukrainian and Russian as learner testing allows.
 
-### Organisations and younger learners
+### Organisations and younger learners {#audiences}
 Organisations already have join links and seats for their team. Next: clear course permissions and usage limits per organisation, and a separate, age-appropriate experience for children.
 
-### Have a say through Solon
+### Have a say through Solon {#solon-voice}
 Explore how learners can propose and discuss roadmap items through Heidi’s organisation. The feedback widget already takes feedback from any page.

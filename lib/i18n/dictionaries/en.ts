@@ -763,8 +763,8 @@ export const en: Dictionary = {
     decisions: [
       "Listening before writing before speaking — justified by the language situation, not only by evidence.",
       "Counts of what you can do, framed as gain, never loss. Games keep score; your progress never punishes you.",
-      "The test voice is always one you have not heard.",
-      "Real Zurich recordings, because every available Zurich corpus is licensed for research only.",
+      "The test voice should be one you have not heard. Listening practice is built towards that; it is not yet how every test runs.",
+      "Our own Zurich recordings, because every available Zurich corpus is licensed for research only. None exist yet: recording with speakers is on the roadmap.",
       "The model never judges its own dialect.",
     ],
     honestyTitle: "Where we corrected ourselves",
@@ -1666,6 +1666,7 @@ export const en: Dictionary = {
     soonButton: "Coming soon, get notified",
     soonTitle: "Passes are not on sale yet",
     soonLead: "Leave your address and we write once, when passes are on sale.",
+    soonRoadmap: "Where this stands: the roadmap",
     emailLabel: "Email address",
     notifyButton: "Notify me",
     notifyDone: "Thank you. We will write once, when passes are on sale.",

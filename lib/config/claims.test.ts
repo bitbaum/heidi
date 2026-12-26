@@ -6,7 +6,9 @@ import { de } from "../i18n/dictionaries/de.ts";
 import { en } from "../i18n/dictionaries/en.ts";
 import { PAPER } from "./paper.ts";
 import { ROADMAP } from "./roadmap.ts";
-import { CLAIMS, type ClaimPage } from "./claims.ts";
+import { CLAIMS, COMING, type ClaimPage } from "./claims.ts";
+import { SECTORS } from "./sectors.ts";
+import { NATIVE_RECORDINGS_EXIST } from "../pay/plan-cards.ts";
 
 /**
  * X02: every registered claim names copy that exists, and evidence that
@@ -51,4 +53,44 @@ test("the claims softened on 2026-12-15 stay soft: no Bernese or Valais course i
       assert.doesNotMatch(text, /Bernese and Valais German are being built|Berndeutsch und Walliserdeutsch sind im Aufbau/, key);
     }
   }
+});
+
+const onRoadmap = (id: string): boolean => (["de", "en"] as const).every((l) => ROADMAP[l].buckets.some((b) => b.items.some((i) => i.id === id)));
+
+test("a claim about what is planned names a roadmap item that exists", () => {
+  for (const claim of CLAIMS) if (claim.roadmap) assert.ok(onRoadmap(claim.roadmap), `${claim.key}: roadmap item ${claim.roadmap} is not on the roadmap`);
+});
+
+test("every «coming soon» in the copy is registered with its roadmap item", () => {
+  const found: string[] = [];
+  const walk = (node: unknown, path: string): void => {
+    if (typeof node === "string") {
+      if (/coming soon/i.test(node)) found.push(path);
+    } else if (Array.isArray(node)) node.forEach((v, i) => walk(v, `${path}.${i}`));
+    else if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
+  };
+  walk(en, "");
+  const registered = new Map(COMING.map((c) => [c.key, c.roadmap]));
+  for (const path of found) assert.ok(registered.has(path), `en ${path} says "coming soon" and is not in COMING with a roadmap item`);
+  for (const [key, id] of registered) {
+    assert.ok(found.includes(key), `COMING lists ${key}, which no longer says "coming soon": remove it`);
+    assert.ok(onRoadmap(id), `${key}: roadmap item ${id} is not on the roadmap`);
+  }
+});
+
+test("while no recordings by speakers exist, the method page does not say they do", () => {
+  if (NATIVE_RECORDINGS_EXIST) return;
+  for (const dict of [en, de]) {
+    const lines = at(dict, "research.decisions") as string[];
+    assert.ok(!lines.some((l) => /^(Real Zurich recordings|Echte Zürcher Aufnahmen)/.test(l)), "recordings are said to exist");
+    assert.ok(!lines.some((l) => /is always one you have not heard|ist immer eine, die du nicht gehört hast/.test(l)), "the unfamiliar test voice is said to be how every test runs");
+  }
+});
+
+test("the hospital page claims no clinical finding it has no source for", () => {
+  // 2026-12-26: «a documented clinical risk» and «covered by nothing» stood
+  // here with no source in the repository. A sector entry may carry such a
+  // sentence only as `fact`, which has a `source`.
+  const hospitals = JSON.stringify(SECTORS.find((s) => s.id === "hospitals"));
+  assert.doesNotMatch(hospitals, /documented clinical risk|dokumentiertes klinisches Risiko|covered by nothing|gar nicht abgedeckt/);
 });

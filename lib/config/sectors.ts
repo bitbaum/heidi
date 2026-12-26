@@ -175,12 +175,12 @@ export const SECTORS: readonly Sector[] = [
       en: "At triage a patient answers the question about her pain — in dialect, because pain does not speak a second language. The junior doctor trained in Heidelberg.",
     },
     stake: {
-      de: "Missverständnisse in der Anamnese sind ein dokumentiertes klinisches Risiko, kein Servicethema.",
-      en: "Misunderstanding a patient history is a documented clinical risk, not a service issue.",
+      de: "Ein Missverständnis in der Anamnese kann medizinisch zählen. Es ist kein Servicethema.",
+      en: "A misunderstanding in a patient history can matter medically. It is not a service issue.",
     },
     offer: {
-      de: "Verstehen zuerst: was gesagt wurde, sofort und nachlesbar. Kein Ersatz für professionelles Dolmetschen — der Fall davor, der heute gar nicht abgedeckt ist.",
-      en: "Understanding first: what was said, immediately and re-readable. Not a substitute for professional interpreting — the case before that, which today is covered by nothing.",
+      de: "Verstehen zuerst: was gesagt wurde, sofort und nachlesbar. Kein Ersatz für professionelles Dolmetschen: der Moment davor.",
+      en: "Understanding first: what was said, immediately and re-readable. Not a substitute for professional interpreting: the moment before it.",
     },
     unknown: {
       de: "Ob so etwas in Ihrem Setting überhaupt zulässig ist, bevor es nützlich wäre. Das ist Ihre Frage, nicht unsere.",
