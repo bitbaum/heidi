@@ -3,10 +3,9 @@
 import type { RefObject } from "react";
 import {
   Composer as ChatkitComposer,
-  type ComposerLabelOverrides,
   type ComposerProps,
 } from "@bitbaum/chatkit/react";
-import { fill } from "@/lib/i18n/fill";
+import { composerLabels } from "./composer-labels";
 import { fromWire } from "./chat-app";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_TAGS } from "@/lib/i18n/locales";
@@ -140,21 +139,7 @@ export function composerOptions({
   /** The current Translate / Talk choice; given, the pills are shown. */
   intent?: Intent;
 }): Pick<ComposerProps, "ariaLabel" | "attach" | "attachmentOnlyText" | "voice" | "labels" | "modes" | "mode" | "onModeChange"> {
-  const labels: ComposerLabelOverrides = {
-    send: t.send,
-    stop: t.stop,
-    ...micLabels(t),
-    attach: modelT.attach,
-    attachMenu: t.attachMenu,
-    remove: (name) => fill(t.removeNamed, { name }),
-    attachNotes: {
-      wrongType: (name) => fill(t.attachNotes.wrongType, { name }),
-      imageTooLarge: (name, mb) => fill(t.attachNotes.imageTooLarge, { name, mb: String(mb) }),
-      textTooLarge: (name) => fill(t.attachNotes.textTooLarge, { name }),
-      unreadable: (name) => fill(t.attachNotes.unreadable, { name }),
-      tooMany: (max) => fill(t.attachNotes.tooMany, { max: String(max) }),
-    },
-  };
+  const labels = composerLabels(t, modelT);
 
   return {
     ariaLabel: t.placeholder,
@@ -198,16 +183,4 @@ export function micVoice(locale: Locale) {
   };
 }
 
-/** The microphone's words, in Heidi's dictionary — the same in every field. */
-export function micLabels(t: Dictionary["chat"]) {
-  return {
-    voice: t.mic,
-    voiceStop: t.micStop,
-    cancelRecording: t.micCancel,
-    confirmRecording: t.micDone,
-    listening: t.micListening,
-    transcribing: t.micTranscribing,
-    dismiss: t.dismiss,
-    dictation: t.micProblem,
-  };
-}
+export { micLabels } from "./composer-labels";
