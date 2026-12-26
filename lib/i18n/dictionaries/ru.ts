@@ -354,6 +354,7 @@ export const ru: Dictionary = {
     savedWord: "Сохранено",
     send: "Отправить",
     thinking: "Heidi читает …",
+    stillThinking: "Ещё немного. Этот ответ занимает больше времени, чем обычно.",
     you: "Ты",
     exampleUnderstand: "Что это значит?",
     exampleCompose: "Написать за меня",

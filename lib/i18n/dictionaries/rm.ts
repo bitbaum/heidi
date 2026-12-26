@@ -362,6 +362,7 @@ export const rm: Dictionary = {
     savedWord: "Tegnì",
     send: "Trametter",
     thinking: "Heidi legia …",
+    stillThinking: "Anc in mument. Questa resposta dovra dapli temp che uschiglio.",
     you: "Ti",
     exampleUnderstand: "Tge vul quai dir?",
     exampleCompose: "Scriver quai per mai",

@@ -369,6 +369,7 @@ export const gsw: Dictionary = {
     savedWord: "Gmerkt",
     send: "Schicke",
     thinking: "Heidi liist mit …",
+    stillThinking: "Na en Momänt. Die Antwort gaht länger als suscht.",
     you: "Du",
     exampleUnderstand: "Was heisst das?",
     exampleCompose: "Für mi schriibe",
