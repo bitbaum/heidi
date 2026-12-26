@@ -1,4 +1,4 @@
-import type { Link } from "@bitbaum/ai-kit";
+import { speechChain as sharedSpeechChain, speechConfigured as sharedSpeechConfigured, type Link } from "@bitbaum/ai-kit";
 
 /**
  * Where dictation goes, and in what order.
@@ -19,18 +19,11 @@ import type { Link } from "@bitbaum/ai-kit";
  * vendor is a change to this array and nothing else.
  */
 
-const GROQ = {
-  id: "groq",
-  baseUrl: "https://api.groq.com/openai/v1",
-  keyEnv: "GROQ_API_KEY",
-  // The order here is the recognisers' NAMES (`recogniserName`), not the
-  // order they are tried in: `speechChain` picks that per course.
-  models: ["whisper-large-v3-turbo", "whisper-large-v3"],
-  // Transcription is billed by audio seconds, not tokens, so it draws on no
-  // part of the token pool that fair-share rations. Claiming capacity here
-  // would hand out shares of a budget this work never spends.
-  dailyTokens: 0,
-} as const;
+// The vendor, its address and its two models are `@bitbaum/ai-kit`'s
+// (`speech.ts`, taken from this file in 2026-09): one definition for every
+// product with a microphone. The order of its `models` is the recognisers'
+// NAMES (`recogniserName`), not the order they are tried in: `speechChain`
+// here picks that per course.
 
 /**
  * Which recogniser a course's speech goes to first (`SpeechProfile.recogniser`
@@ -50,8 +43,8 @@ export type RecogniserLead = "fast" | "accurate";
  * the other as its fallback when the first rots or is overloaded.
  */
 export function speechChain(lead: RecogniserLead = "fast"): Link[] {
-  const order = lead === "accurate" ? [...GROQ.models].reverse() : [...GROQ.models];
-  return order.map((model) => ({ provider: { ...GROQ, models: [...GROQ.models] }, model }));
+  const fastFirst = sharedSpeechChain();
+  return lead === "accurate" ? [...fastFirst].reverse() : fastFirst;
 }
 
 /**
@@ -71,7 +64,7 @@ export function recogniserName(link: Link): string {
  * would have to invent one to ask a question that does not involve it.
  */
 export function speechConfigured(env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean(env[GROQ.keyEnv]?.trim());
+  return sharedSpeechConfigured(env);
 }
 
 /**

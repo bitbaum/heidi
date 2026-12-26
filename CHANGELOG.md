@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-26
+
+- The chat package is at its newest (`@bitbaum/chatkit` 0.63.0, from 0.58.0): pinned chats, a page for one conversation, messages there at the first paint, titles named by what was wanted.
+- The speech recogniser's vendor and models, and the address of the paid model row, come from `@bitbaum/ai-kit` instead of being written here a second time. Nothing changes for a learner.
+
 ## 2026-12-25
 
 - Feedback after a role play waits up to 15 seconds for the model that may correct, when it is only briefly busy. Twice in a row Zurich German feedback had come without corrections because that model had said «try again in 6 seconds».
