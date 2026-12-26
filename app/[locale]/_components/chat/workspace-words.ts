@@ -42,6 +42,9 @@ export function chatAppLabels(t: T): Partial<ChatAppLabels> {
     answering: f.answering,
     chatActions: (title) => fill(f.chatActions, { title }),
     queued: f.queued,
+    pinned: f.pinned,
+    pin: f.pin,
+    unpin: f.unpin,
     unqueue: (text) => fill(f.unqueue, { text }),
     dismiss: t.dismiss,
     problems: { load: f.listFailed, save: f.notSaved, open: f.notOpened },
@@ -53,6 +56,9 @@ export function threadLabels(t: T, voiceT: Dictionary["voice"]): Partial<ThreadL
   return {
     copy: t.copy,
     copied: t.copied,
+    // A model may answer with a fenced block; its header is in Heidi's words too.
+    copyCode: t.copy,
+    code: t.codeBlock,
     share: t.shareAnswer,
     listen: voiceT.speak,
     stop: voiceT.stop,
