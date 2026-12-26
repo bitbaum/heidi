@@ -175,8 +175,8 @@ export type Overlap =
 export const holdsSubscription = (standing: SubscriptionStanding): standing is Extract<SubscriptionStanding, { state: "renews" | "ends" | "payment_failed" }> =>
   standing.state === "renews" || standing.state === "ends" || standing.state === "payment_failed";
 
-export async function overlapFor(actorId: string, now: Date = new Date()): Promise<Overlap> {
-  const record = await subscriptionOf(actorId);
+export async function overlapFor(actorId: string, now: Date = new Date(), database: typeof db = db): Promise<Overlap> {
+  const record = await subscriptionOf(actorId, database);
   const standing = subscriptionStanding(record, now);
   if (holdsSubscription(standing)) {
     return {
@@ -186,7 +186,7 @@ export async function overlapFor(actorId: string, now: Date = new Date()): Promi
       tier: record?.planId && isSubscriptionPlan(record.planId) ? tierOfPlan(record.planId) : null,
     };
   }
-  const pass = await entitlementOf(actorId);
+  const pass = await entitlementOf(actorId, database);
   if (pass && isActive(pass, now)) return { kind: "pass", until: pass.expiresAt };
   return null;
 }

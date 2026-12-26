@@ -83,6 +83,10 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "pay/checkout/[id]": "session",
   "pay/checkout": "session",
   "pay/gift": "session",
+  "pay/orangecat": "session",
+  // Prices already on /plans, read by OrangeCat.
+  "pay/orangecat/plans": "open",
+  "pay/orangecat/receipt": "signature",
   "pay/portal": "session",
   "pay/redeem": "session",
   "pay/state": "open",

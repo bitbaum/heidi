@@ -45,7 +45,7 @@ export type Check = {
 };
 
 export type Rail = {
-  id: "plus" | "card" | "bitcoin" | "codes" | "model" | "voice" | "caps";
+  id: "plus" | "plans" | "card" | "bitcoin" | "codes" | "model" | "voice" | "caps";
   title: string;
   on: boolean;
   /** One sentence: what is sold, or what is missing. */
@@ -123,6 +123,18 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
           "Stripe payment methods: https://dashboard.stripe.com/settings/payment_methods — card is on by default; switch TWINT on to offer it (Stripe lists it as supporting recurring payments).",
           "Failed payments: https://dashboard.stripe.com/settings/billing/automatic — choose the retries and what happens after the last one.",
         ],
+      },
+      {
+        id: "plans",
+        title: "Heidi Plus and Heidi Max on OrangeCat: paid once, 30 days or a year",
+        on: database && selling && subs === null,
+        summary: subs
+          ? "Not used: Stripe sells the plans as subscriptions."
+          : selling
+            ? "On. The buttons on /plans lead to OrangeCat, and the plan starts here when it is paid."
+            : "Ready: you can buy one yourself now. Nobody else can until sales are switched on.",
+        checks: [{ name: "HEIDI_SALES_ENABLED=1", set: selling, note: "The master switch. «Zahlungen» → Verkauf. Off, only the owner can buy, to try it." }],
+        steps: ["On OrangeCat, the selling account needs a way to be paid: a Bitcoin wallet, or TWINT and others."],
       },
       {
         id: "card",

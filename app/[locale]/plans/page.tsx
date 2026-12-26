@@ -27,6 +27,8 @@ import { pageCourseData } from "@/lib/course/request";
 import { dbConfigured } from "@/lib/db";
 import { plansOffer, type Price } from "@/lib/pay/plans";
 import { passesEnabled } from "@/lib/pay/service";
+import { callerIsOwner } from "@/lib/domain/owner/session";
+import { orangeCatOpen } from "@/lib/pay/orangecat-plans";
 import { holdsSubscription, overlapFor, plusStanding, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
 import { standingLine } from "@/lib/pay/standing-line";
 import { payEnv } from "@/lib/pay/settings";
@@ -87,7 +89,8 @@ const planParam = (value: string | undefined): SubscriptionPlanId | null =>
  * THE WAY TO A SUBSCRIPTION, once payments are on: this page; sign-up on
  * this page if needed (the panel under the plans, then back with
  * `?review=<plan>`); the review step (`?review=plus-month|max-year|…`),
- * whose button opens Stripe's page. With a Stripe TEST key, the page and the
+ * whose button opens Stripe's page, or OrangeCat's while there is no Stripe
+ * (`onOrangeCat`): the same plans, paid once instead of renewed. With a Stripe TEST key, the page and the
  * review say «Testmodus».
  *
  * `/pass` redirects here. A code is redeemed from «Have a code?».
@@ -114,6 +117,10 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const offer = plansOffer(env);
   const subs = subscriptionOffer(env);
   const limits = caps();
+  // Plus and Max without a Stripe account: paid once, on OrangeCat (`lib/pay/orangecat-plans.ts`). The owner can before sales open.
+  const onOrangeCat = !subs.payable && orangeCatOpen(env, actorId ? await callerIsOwner() : false);
+  const buyable = subs.payable || onOrangeCat;
+  const oc = t.orangecat;
 
   const number = new Intl.NumberFormat(tag);
   const money = (price: Price) =>
@@ -161,7 +168,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const methods = signInMethods(process.env, mailConfigured());
 
   // ── Plus and Max, as the picker shows them ─────────────────────────────
-  const payOff = subs.payable ? null : { title: t.payOffTitle, body: t.payOffBody };
+  const payOff = buyable ? null : { title: t.payOffTitle, body: t.payOffBody };
   function viewOf(offered: TierOffer | undefined, cancel: string): SubscriptionView {
     if (!offered) return { on: false, soonPrice: p.soonPrice };
     const { month, year, yearPerMonth, savePercent, intro } = offered.pricing;
@@ -171,7 +178,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
       const saving = yearSaving(month?.amount, year.amount) ?? savePercent;
       periods.push({
         id: "year",
-        label: p.yearly,
+        label: onOrangeCat ? t.year : p.yearly,
         // The monthly equivalent large, the year's total under it (owner, 2026-12-06).
         price: chf(yearPerMonth.amount),
         per: p.perMonth,
@@ -182,10 +189,10 @@ export default async function PlansPage({ params, searchParams }: Props) {
     if (month) {
       periods.push({
         id: "month",
-        label: p.monthly,
+        label: onOrangeCat ? t.month : p.monthly,
         price: chf(month.amount),
         per: p.perMonth,
-        ...(intro
+        ...(intro && !onOrangeCat
           ? {
               highlight: fill(intro.months === 1 ? p.introOne : p.introMany, { months: String(intro.months), price: chf(intro.amount.amount) }),
               detail: fill(p.thenMonth, { price: chf(month.amount) }),
@@ -193,9 +200,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
           : {}),
       });
     }
-    const fine = [p.fineRenew, cancel, p.finePrice];
-    if (intro && month) fine.splice(1, 0, fill(p.fineIntro, { months: String(intro.months), price: chf(month.amount) }));
-    return { on: true, periods, defaultPeriod: periods[0]?.id ?? "month", fine, buyable: subs.payable };
+    const fine = onOrangeCat ? [oc.fineOnce, oc.finePay] : [p.fineRenew, cancel, p.finePrice];
+    if (intro && month && !onOrangeCat) fine.splice(1, 0, fill(p.fineIntro, { months: String(intro.months), price: chf(month.amount) }));
+    return { on: true, periods, defaultPeriod: periods[0]?.id ?? "month", fine, buyable, ...(onOrangeCat && !subscribed ? { extend: oc.extend } : {}) };
   }
   const plusView = viewOf(subs.tiers.plus, p.fineCancel);
   const maxView = viewOf(subs.tiers.max, m.fineCancel);
@@ -224,6 +231,26 @@ export default async function PlansPage({ params, searchParams }: Props) {
     const overlap = await overlapFor(actor).catch(() => null);
     const email = session?.user?.email ?? null;
     const reminders = mailConfigured() && Boolean(email) && !(await remindersOn(actor).catch(() => true));
+    if (onOrangeCat && overlap?.kind !== "subscription") {
+      return {
+        tier,
+        summary: {
+          name: fill(interval === "month" ? oc.nameMonth : oc.nameYear, { plan: tier === "max" ? m.name : p.name }),
+          price: chf(price.amount),
+          per: interval === "month" ? oc.perMonth : oc.perYear,
+          tax: r.tax,
+        },
+        notes: [
+          ...(overlap ? [{ id: "add", icon: "+", title: oc.addTitle, line: fill(oc.addLine, { date: formatDate(overlap.until, locale) }) }] : []),
+          { id: "once", icon: "1", title: oc.onceTitle, line: interval === "month" ? oc.onceMonth : oc.onceYear },
+          { id: "orangecat", icon: "CHF", title: oc.payTitle, line: oc.payLine, more: oc.payMore, link: { href: `${href(locale, "privacy")}#passPayments`, label: r.privacyLink } },
+        ],
+        account: email ? { label: r.accountLabel, value: email, hint: tier === "max" ? mr.accountHint : r.accountHint } : null,
+        termRenew: r.termRenew,
+        reminders,
+        overlap: null,
+      };
+    }
     return {
       tier,
       summary: {
@@ -268,6 +295,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
           : null
     : null;
   const returnTo = join === "free" ? joinedHome(locale) : joinPlan && join === joinPlan ? `${planPath}?review=${joinPlan}#review` : `${planPath}?buy=${join}`;
+
+  // Plus for 30 days costs less than the 30-day pass that gives the same: with one on sale, the other is not announced.
+  const plansAreOnce = onOrangeCat && !offer.on;
 
   // The one-time pass, in Bitcoin (or in francs where only that is priced): a
   // single payment that never renews. Back from sign-up with `?buy=` starts it.
@@ -322,7 +352,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
 
   const plusWords: TierWords = {
     name: p.name,
-    tagline: p.tagline,
+    tagline: onOrangeCat ? oc.plusTagline : p.tagline,
     badge: t.passBadge,
     periodsLabel: p.periodsLabel,
     benefitsLabel: p.benefitsLabel,
@@ -357,13 +387,14 @@ export default async function PlansPage({ params, searchParams }: Props) {
           <PlusReview
             locale={locale}
             plan={review}
+            rail={onOrangeCat ? "orangecat" : "stripe"}
             words={{
               step: p.review.step,
               title: p.review.title,
               termRenew: reviewData.termRenew,
               termReminders: p.review.termReminders,
               requiredHint: p.review.requiredHint,
-              confirm: p.review.confirm,
+              confirm: onOrangeCat ? oc.confirm : p.review.confirm,
               starting: p.review.starting,
               back: p.review.back,
               failed: t.passFailed,
@@ -386,7 +417,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
             <p role="status" className="mx-auto mb-8 max-w-[34rem] border-l-2 border-border-strong pl-4 leading-relaxed text-fg-primary">
               {subscribed
                 ? standingLine(subscribed.tier === "max" ? m.manage : p.manage, subscribed.standing, (date) => formatDate(date, locale))
-                : fill(t.passActive, { date: formatDate(pass.expiresAt, locale) })}
+                : isSubscriptionPlan(pass.planId)
+                  ? fill(oc.active, { plan: pass.planId.startsWith("max-") ? m.name : p.name, date: formatDate(pass.expiresAt, locale) })
+                  : fill(t.passActive, { date: formatDate(pass.expiresAt, locale) })}
             </p>
           )}
           {testMode}
@@ -419,9 +452,9 @@ export default async function PlansPage({ params, searchParams }: Props) {
             current={current}
             yourPlan={dict.auth.plan.caption}
             vibes={t.vibes}
-            cancelAnytime={t.cancelAnytime}
+            cancelAnytime={onOrangeCat ? oc.under : t.cancelAnytime}
             alwaysFree={t.alwaysFree}
-            once={{ line: fill(t.passLine, { month: chf(PASS_LIST_PRICE.month), year: chf(PASS_LIST_PRICE.year) }), label: t.passLink, href: "#once" }}
+            once={plansAreOnce ? null : { line: fill(t.passLine, { month: chf(PASS_LIST_PRICE.month), year: chf(PASS_LIST_PRICE.year) }), label: t.passLink, href: "#once" }}
             every={{ title: t.everyTitle, items: t.every }}
             compare={{ title: c.title, lead: c.lead, feature: c.feature, note: c.note, plans: [t.freeName, p.name, m.name], rows }}
             otherTitle={t.otherTitle}
@@ -452,8 +485,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
               },
             ]}
           >
-          {/* The one-time pass: always said, with its price; sold only while a checkout can be opened. */}
-            <div id="once" className="mt-10 max-w-[34rem] scroll-mt-anchor border-t border-border-subtle pt-6" data-plans="once">
+          {/* The one-time pass: said with its price, sold only while a checkout can be opened; not beside plans that are themselves paid once. */}
+            {!plansAreOnce && <div id="once" className="mt-10 max-w-[34rem] scroll-mt-anchor border-t border-border-subtle pt-6" data-plans="once">
               <h2 className="m-0 font-heading text-lg font-semibold text-fg-primary">{t.onceTitle}</h2>
               <p className="mb-0 mt-2 leading-relaxed text-fg-secondary">{t.onceLead}</p>
               {!offer.on && (
@@ -511,7 +544,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                   {t.giftLink} →
                 </Link>
               </p>
-            </div>
+            </div>}
 
           </PlansView>
 

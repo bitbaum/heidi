@@ -35,8 +35,10 @@ export function standingLine(words: StandingWords, standing: SubscriptionStandin
 /**
  * The welcome after paying: a subscription in its tier's words (`plans.plus.paid`,
  * `plans.max.paid`), anything else in the one-time pass's (`plans.welcome`).
+ * `renews: false`: Plus or Max paid once on OrangeCat, whose words the caller
+ * hands in as `pass`; it must not be told that it renews.
  */
-export function paidWelcome(planId: string, words: { pass: string; plus: string; max: string }): string {
-  if (!isSubscriptionPlan(planId)) return words.pass;
+export function paidWelcome(planId: string, words: { pass: string; plus: string; max: string }, renews = true): string {
+  if (!isSubscriptionPlan(planId) || !renews) return words.pass;
   return planId.startsWith("max-") ? words.max : words.plus;
 }
