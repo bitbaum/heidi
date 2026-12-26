@@ -23,6 +23,8 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-26
 
+- Heidi Plus gives 900 dictations per 30 days, and Heidi Max 2,700. Plus had 300, which is no more than the 10 a day everybody has for free.
+- The plans page tells everybody the same: Plus and Max are paid once, for 30 days or a year, and nothing renews. Until now visitors read «Cancel anytime» and an offer of a separate pass that cost more for the same thing.
 - Somebody you reported in the language exchange can be shown again. «Mein Profil» › «Gemeldet oder blockiert» has one button for them, «Wieder anzeigen»: they are back among your partners and in your conversations, and you can write to each other. The report stays with the team, and the list says so. Until now, unblocking a person you had also reported let them see you while you still could not see them, with no way back.
 - A new exchange profile starts with «I speak» set to the language you read the site in, not always German, so two newcomers with different languages can find each other. «I am learning» still starts with the course's language; both can be changed before saving.
 - Heidi Plus and Heidi Max can be bought on OrangeCat, without a card provider. The button on the plans page makes an order for your account and leads to OrangeCat; when it is paid, the plan starts here by itself. Paid once, for 30 days or a year: nothing renews, time you already have is counted in, and changing between Plus and Max loses no day. Open to the owner now, and to everybody when sales are switched on.

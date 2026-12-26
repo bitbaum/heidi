@@ -1628,7 +1628,7 @@ export const en: Dictionary = {
   },
   plans: {
     title: "Plans",
-    metaDescription: "Heidi is free to use every day. Heidi Plus is monthly or yearly, cancel any time. With your own AI key there is no daily limit. Organisations: talk to us.",
+    metaDescription: "Heidi is free to use every day. Heidi Plus gives you more, for a month or a year. With your own AI key there is no daily limit. Organisations: talk to us.",
     headline: "Choose your plan",
     lead: "Start free. Get Heidi Plus when you want more.",
     periodLabel: "Pass length",

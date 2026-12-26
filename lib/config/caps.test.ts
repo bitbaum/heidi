@@ -7,12 +7,12 @@ test("every cap has the default the owner asked for when nothing is set", () => 
     freeDaily: 100,
     passDaily: 300,
     passVoiceSeconds: 1200,
-    // 200 set, but never under Free's 10 a day over a 30-day block.
-    passDictation: 300,
+    // Three times Free's 10 a day over a 30-day block.
+    passDictation: 900,
     freeDictationDaily: 10,
     maxDaily: 900,
     maxVoiceSeconds: 3600,
-    maxDictation: 600,
+    maxDictation: 2700,
   });
   assert.equal(CAP_DEFAULTS.freeDaily, 100);
 });
@@ -68,10 +68,10 @@ test("a pass's blocks are 30 days counted back from its end, and an extension by
 
 test("one table per tier: free, Plus and Max each read their own caps, and Max can be set on its own", () => {
   assert.deepEqual(capsFor("free", {}), { daily: 100, voiceSeconds: 0, dictationBlock: null });
-  assert.deepEqual(capsFor("plus", {}), { daily: 300, voiceSeconds: 1200, dictationBlock: 300 });
-  assert.deepEqual(capsFor("max", {}), { daily: 900, voiceSeconds: 3600, dictationBlock: 600 });
-  const env = { HEIDI_CAP_MAX_DAILY: "500", HEIDI_CAP_MAX_VOICE_SECONDS: "7200", HEIDI_CAP_MAX_DICTATION: "900" };
-  assert.deepEqual(capsFor("max", env), { daily: 500, voiceSeconds: 7200, dictationBlock: 900 });
+  assert.deepEqual(capsFor("plus", {}), { daily: 300, voiceSeconds: 1200, dictationBlock: 900 });
+  assert.deepEqual(capsFor("max", {}), { daily: 900, voiceSeconds: 3600, dictationBlock: 2700 });
+  const env = { HEIDI_CAP_MAX_DAILY: "500", HEIDI_CAP_MAX_VOICE_SECONDS: "7200", HEIDI_CAP_MAX_DICTATION: "3000" };
+  assert.deepEqual(capsFor("max", env), { daily: 500, voiceSeconds: 7200, dictationBlock: 3000 });
   // Setting Max leaves Plus alone.
   assert.deepEqual(capsFor("plus", env), capsFor("plus", {}));
   // A typo in a Max number falls back to three times Plus, never to no ceiling.
@@ -92,6 +92,8 @@ test("paying more never gives less: each paid allowance is at least the tier bel
   // The case that shipped: Plus set below free.
   assert.equal(capsFor("plus", { HEIDI_CAP_PASS_DAILY: "60" }).daily, 100);
   rank({ HEIDI_CAP_PASS_DAILY: "60" });
+  // Plus is sold with more dictation than Free gives in the same 30 days, not the same number (2026-12-26).
+  assert.ok((capsFor("plus", {}).dictationBlock ?? 0) > caps({}).freeDictationDaily * 30);
   // Max set below Plus, in every number.
   const low = { HEIDI_CAP_MAX_DAILY: "10", HEIDI_CAP_MAX_VOICE_SECONDS: "5", HEIDI_CAP_MAX_DICTATION: "1" };
   assert.deepEqual(capsFor("max", low), capsFor("plus", low));

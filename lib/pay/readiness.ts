@@ -261,7 +261,7 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
           { name: "HEIDI_CAP_FREE_DAILY", set: has(env, "HEIDI_CAP_FREE_DAILY") || has(env, "HEIDI_FREE_TURNS_PER_DAY"), optional: true, note: "Questions a day without a pass. Default 100; 0 switches the count off. The old name HEIDI_FREE_TURNS_PER_DAY is still read." },
           { name: "HEIDI_CAP_PASS_DAILY", set: has(env, "HEIDI_CAP_PASS_DAILY"), optional: true, note: "Questions a day with a pass. Default 60; set 300 while the pass route is still the free chain." },
           { name: "HEIDI_CAP_PASS_VOICE_SECONDS", set: has(env, "HEIDI_CAP_PASS_VOICE_SECONDS"), optional: true, note: "Seconds of new server voice per 30-day pass block. Default 1200; cached lines are free." },
-          { name: "HEIDI_CAP_PASS_DICTATION", set: has(env, "HEIDI_CAP_PASS_DICTATION"), optional: true, note: "Dictation clips per 30-day pass block. Default 200." },
+          { name: "HEIDI_CAP_PASS_DICTATION", set: has(env, "HEIDI_CAP_PASS_DICTATION"), optional: true, note: "Dictation clips per 30-day pass block. Default 900." },
           { name: "HEIDI_CAP_FREE_DICTATION_DAILY", set: has(env, "HEIDI_CAP_FREE_DICTATION_DAILY"), optional: true, note: "Dictation clips a day without a pass. Default 10." },
           { name: "HEIDI_CAP_MAX_DAILY", set: has(env, "HEIDI_CAP_MAX_DAILY"), optional: true, note: "Questions a day with Heidi Max. Default three times the pass number; 0 switches the count off." },
           { name: "HEIDI_CAP_MAX_VOICE_SECONDS", set: has(env, "HEIDI_CAP_MAX_VOICE_SECONDS"), optional: true, note: "Seconds of new server voice per 30-day block with Max. Default three times the pass number." },

@@ -225,7 +225,7 @@ reading of every value are in `lib/config/caps.ts`.
 | `HEIDI_CAP_FREE_DAILY` | questions a day without a pass; chat and speaking judgements share this one count. `0` switches it off. Old name still read: `HEIDI_FREE_TURNS_PER_DAY` | 100 |
 | `HEIDI_CAP_PASS_DAILY` | the same with a pass; never below the free number. `0` switches it off | 300 (3 × free) |
 | `HEIDI_CAP_PASS_VOICE_SECONDS` | seconds of new server voice (Gemini TTS) per 30-day block of a pass | 1200 |
-| `HEIDI_CAP_PASS_DICTATION` | dictation clips (Groq Whisper) per 30-day block of a pass | 200 |
+| `HEIDI_CAP_PASS_DICTATION` | dictation clips (Groq Whisper) per 30-day block of a pass | 900 |
 | `HEIDI_CAP_FREE_DICTATION_DAILY` | dictation clips a day without a pass | 10 |
 
 - **The pass daily default is three times the free number**

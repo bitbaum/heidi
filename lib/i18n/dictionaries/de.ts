@@ -1720,7 +1720,7 @@ export const de = {
   },
   plans: {
     title: "Pläne",
-    metaDescription: "Heidi ist jeden Tag gratis nutzbar. Heidi Plus gibt es monatlich oder jährlich, jederzeit kündbar. Mit eigenem KI-Schlüssel ohne Tageslimit. Organisationen: sprich mit uns.",
+    metaDescription: "Heidi ist jeden Tag gratis nutzbar. Heidi Plus gibt dir mehr, für einen Monat oder ein Jahr. Mit eigenem KI-Schlüssel ohne Tageslimit. Organisationen: sprich mit uns.",
     headline: "Wähle deinen Plan",
     lead: "Starte gratis. Hol dir Heidi Plus, wenn du mehr willst.",
     periodLabel: "Dauer des Passes",
