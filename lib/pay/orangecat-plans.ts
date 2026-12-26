@@ -142,7 +142,7 @@ export async function settleReceipt(receipt: Receipt, env: Env, database: typeof
     const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, order.actorId)).for("update");
     const next = afterPurchase(current, receipt.plan, receipt.days, now, worthIn(env));
     const running = Boolean(current && current.expiresAt.getTime() > now.getTime());
-    const courses = withCourses(running ? coveredCourses(current) : [], [order.course]);
+    const courses = withCourses(running && current ? coveredCourses(current) : [], [order.course]);
     await tx
       .insert(entitlements)
       .values({ actorId: order.actorId, planId: next.planId, expiresAt: next.expiresAt, course: order.course, courses })

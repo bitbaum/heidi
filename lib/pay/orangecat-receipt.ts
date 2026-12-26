@@ -1,4 +1,4 @@
-import { createPublicKey, verify, type JsonWebKey } from "node:crypto";
+import { createPublicKey, verify, type webcrypto } from "node:crypto";
 import { isSubscriptionPlan, type SubscriptionPlanId } from "../config/payments.ts";
 
 /**
@@ -32,7 +32,7 @@ export type Receipt = {
   paidAt: Date;
 };
 
-export type Jwk = JsonWebKey & { kid?: string };
+export type Jwk = webcrypto.JsonWebKey & { kid?: string };
 type Keys = (kid: string) => Promise<Jwk | null>;
 
 const json = (part: string): Record<string, unknown> | null => {
