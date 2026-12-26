@@ -186,7 +186,7 @@ export class Refused extends Error {
 /** The codes after which the typed words go back into the box instead of staying as a "Not sent" bubble. */
 const BACK_IN_BOX = new Set(["held", "heldCap", "heldUnchecked", "busy", "contact", "payment", "too-long", "empty", "early"]);
 
-export function exchangeTransport(options: Options): MessengerTransport & { stop(): void; refresh(conversationId: string): void } {
+export function exchangeTransport(options: Options): MessengerTransport & { stop(): void; refresh(conversationId: string): void; drop(publicId: string): void; relist(): void } {
   const base = options.base ?? "/api/stammtisch/exchange/conversations";
   const call: typeof fetch = (...args) => (options.fetch ?? fetch)(...args);
   const { gate, words } = options;
@@ -195,6 +195,8 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
   /** Per conversation: the other person, the newest line seen, and how far they had read at the last look. */
   const known = new Map<string, { other: string; seq: number; at: number; otherReadAt: number | null }>();
   let listed = new Map<string, string>();
+  /** Counts what was taken off the list here: a poll that was already on its way must not put it back. */
+  let taken = 0;
   /** The writer changed a line after seeing the kind versions: said once with the next send (a code in the log). */
   const edited = new Set<string>();
 
@@ -290,6 +292,7 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
 
   async function pollOpen(id: string) {
     const seen = known.get(id);
+    const asked = taken;
     let view: WireView;
     try {
       view = (await get(`${base}/${id}?after=${seen?.seq ?? 0}`)) as unknown as WireView;
@@ -302,18 +305,21 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
       }
       return;
     }
+    if (asked !== taken) return;
     note(view);
     for (const line of view.lines) emit({ type: "message", message: toMessage(id, view.other.publicId, line, words, base) });
     if (view.otherReadAt && view.otherReadAt !== seen?.otherReadAt) emit({ type: "read", conversationId: id, actorId: view.other.publicId, at: new Date(view.otherReadAt) });
   }
 
   async function pollList() {
+    const asked = taken;
     let items: WireItem[];
     try {
       items = await conversations();
     } catch {
       return;
     }
+    if (asked !== taken) return;
     const next = new Map(items.map((item) => [item.id, signature(item)]));
     for (const item of items) if (listed.get(item.id) !== next.get(item.id)) emit({ type: "conversation", conversation: toConversation(item, words) });
     for (const id of listed.keys()) if (!next.has(id)) emit({ type: "conversation-removed", conversationId: id });
@@ -371,6 +377,7 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
       for (const id of ids) {
         await patch(id, { clear: true });
         listed.delete(id);
+        taken += 1;
       }
     },
     subscribe(scope, on) {
@@ -399,6 +406,20 @@ export function exchangeTransport(options: Options): MessengerTransport & { stop
     /** Something was stored outside `send` (a voice note): read the open conversation now, not at the next tick. */
     refresh(id) {
       void pollOpen(id);
+    },
+    /** This person was just reported or blocked: their conversation leaves the list now, not at the next poll. */
+    drop(publicId) {
+      taken += 1;
+      for (const [id, seen] of [...known]) {
+        if (seen.other !== publicId) continue;
+        known.delete(id);
+        listed.delete(id);
+        emit({ type: "conversation-removed", conversationId: id });
+      }
+    },
+    /** A block was taken back: read the list now. */
+    relist() {
+      void pollList();
     },
     stop() {
       stops.forEach((stop) => stop());

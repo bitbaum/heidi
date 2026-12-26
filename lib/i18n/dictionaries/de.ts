@@ -4021,6 +4021,9 @@ export const de = {
       reasons: { insult: "Beleidigung oder Belästigung", sexual: "Sexuelle Inhalte", threat: "Drohung", hate: "Hass", other: "Etwas anderes" },
       block: "Auch blockieren: kein Kontakt mehr, in beide Richtungen.",
       blockOnly: "Nur blockieren",
+      // The profile sheet's list of whom I reported or blocked.
+      offTitle: "Gemeldet oder blockiert",
+      unblock: "Blockierung aufheben",
       send: "Meldung senden",
       cancel: "Abbrechen",
       reported: "Danke. Deine Meldung ist beim Team; es schaut sie sich an. Du siehst diese Person nicht mehr; sie ist nicht blockiert und erfährt nichts davon.",

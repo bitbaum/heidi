@@ -3840,6 +3840,9 @@ export const rm: Dictionary = {
       reasons: { insult: "Offaisa u molestaziun", sexual: "Cuntegn sexual", threat: "Smanatscha", hate: "Odi", other: "Insatge auter" },
       block: "Er bloccar: nagin contact pli, en omaduas direcziuns.",
       blockOnly: "Mo bloccar",
+      // The profile sheet's list of whom I reported or blocked.
+      offTitle: "Annunziads u bloccads",
+      unblock: "Debloccar",
       send: "Trametter l’annunzia",
       cancel: "Interrumper",
       reported: "Grazia. Tia annunzia è tar il team; el guarda ella. Ti na vesas betg pli questa persuna; ella n’è betg bloccada e na vegn betg infurmada.",

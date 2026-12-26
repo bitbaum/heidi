@@ -23,3 +23,18 @@ export async function POST(request: Request) {
     return failed("report", error);
   }
 }
+
+/** DELETE `{ profile }`: take my block of that profile back. 200 `{ ok }` · 404 `gone` */
+export async function DELETE(request: Request) {
+  const off = await exchangeGate();
+  if (off) return off;
+  const me = await who(request, stammtischWrite, "stammtisch-write");
+  if (me instanceof Response) return me;
+  const { profile } = await body(request);
+  try {
+    const [{ run }, { unblock }] = await Promise.all([import("../../../../../lib/db/run.ts"), import("../../../../../lib/domain/exchange/service.ts")]);
+    return (await unblock(run, me.actorId, profile, Date.now())) ? Response.json({ ok: true }, { headers: PRIVATE }) : refuse("gone", 404);
+  } catch (error) {
+    return failed("unblock", error);
+  }
+}

@@ -3824,6 +3824,9 @@ export const it: Dictionary = {
       reasons: { insult: "Insulto o molestia", sexual: "Contenuti sessuali", threat: "Minaccia", hate: "Odio", other: "Altro" },
       block: "Blocca anche: non vi vedrete mai più.",
       blockOnly: "Blocca soltanto",
+      // The profile sheet's list of whom I reported or blocked.
+      offTitle: "Persone segnalate o bloccate",
+      unblock: "Sblocca",
       send: "Invia la segnalazione",
       cancel: "Annulla",
       reported: "Grazie. La tua segnalazione è arrivata al team, che la guarderà. Non vedi più questa persona; non è bloccata e non viene avvisata.",

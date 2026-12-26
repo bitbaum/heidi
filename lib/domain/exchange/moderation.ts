@@ -26,6 +26,8 @@ export const MODERATION_RETENTION_MS = MODERATION_RETENTION_DAYS * 24 * 60 * 60_
 export const MODERATION_ACTIONS = [
   "report",
   "block",
+  // The one who blocked took it back (`service.unblock`).
+  "unblock",
   "auto_hide",
   "contact_refused",
   "contact_flagged",
