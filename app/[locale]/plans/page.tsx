@@ -400,7 +400,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
             maxWords={maxTierWords}
             notifyWords={{
               soonButton: t.soonButton,
-              soonLead: t.soonLead,
+              soonLead: t.soonLead, roadmap: { href: `${href(locale, "roadmap")}#step-paid-plans`, label: t.soonRoadmap },
               emailLabel: t.emailLabel,
               notifyButton: t.notifyButton,
               notifyDone: t.notifyDone,
@@ -468,7 +468,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                   </ul>
                   <Notify
                     locale={locale}
-                    words={{ soonButton: t.soonButton, soonLead: t.soonLead, emailLabel: t.emailLabel, notifyButton: t.notifyButton, notifyDone: t.notifyDone, notifyFailed: t.notifyFailed, soonFine: t.soonFine }}
+                    words={{ soonButton: t.soonButton, soonLead: t.soonLead, roadmap: { href: `${href(locale, "roadmap")}#step-paid-plans`, label: t.soonRoadmap }, emailLabel: t.emailLabel, notifyButton: t.notifyButton, notifyDone: t.notifyDone, notifyFailed: t.notifyFailed, soonFine: t.soonFine }}
                   />
                 </div>
               )}

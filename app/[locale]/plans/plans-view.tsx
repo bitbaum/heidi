@@ -79,6 +79,8 @@ export type PlanId = "free" | "plus" | "max";
 export type NotifyWords = {
   soonButton: string;
   soonLead: string;
+  /** Where "coming soon" stands: its item on the roadmap. A promise without that link is only a promise. */
+  roadmap?: { href: string; label: string };
   emailLabel: string;
   notifyButton: string;
   notifyDone: string;
@@ -114,9 +116,20 @@ export function Notify({ locale, words }: { locale: Locale; words: NotifyWords }
 
   if (!open) {
     return (
-      <button type="button" data-plan="notify" onClick={() => setOpen(true)} className={FILLED}>
-        {words.soonButton}
-      </button>
+      <>
+        <button type="button" data-plan="notify" onClick={() => setOpen(true)} className={FILLED}>
+          {words.soonButton}
+        </button>
+        {words.roadmap && (
+          <Link
+            href={words.roadmap.href}
+            data-plan="soon-roadmap"
+            className="inline-flex min-h-11 items-center justify-center text-sm text-link underline underline-offset-4 hover:text-accent"
+          >
+            {words.roadmap.label}
+          </Link>
+        )}
+      </>
     );
   }
   if (state === "done") {

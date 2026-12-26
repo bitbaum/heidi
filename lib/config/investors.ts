@@ -55,6 +55,24 @@ export const METRICS_READ_ON = "23 December 2026";
 
 export const ADVERTISED_TEST_FILES = 614;
 
+/**
+ * The two figures nothing in the build can count: merged changes live on the
+ * forge, and the number of tests is known only by running them. They are a
+ * dated record, read on `METRICS_READ_ON`, typed ONCE here and said with that
+ * day wherever they appear. `investors.test.ts` turns red when the reading is
+ * older than `METRICS_MAX_AGE_DAYS`, so an old figure is re-read or removed
+ * rather than left standing.
+ */
+export const MERGED_CHANGES_READ = 500;
+export const TESTS_READ_AT_LEAST = 4500;
+/**
+ * 60 days. Between two readings a month apart both figures roughly doubled
+ * (387 to 500 merged changes, 2,462 to over 4,500 tests), so after two months
+ * the page would understate the project by more than half: still not false,
+ * but no longer a description of it.
+ */
+export const METRICS_MAX_AGE_DAYS = 60;
+
 /** Counted from the packs the pages render, so these cannot drift from the product. */
 const SCENES = SITUATIONS.flatMap((pack) => pack.situations);
 const LINES = SCENES.reduce((sum, scene) => sum + scene.phrases.length, 0);
@@ -72,10 +90,10 @@ const priceLine = (d: { month: string; year: string }) => `CHF ${d.month} a mont
 export const METRICS: readonly Metric[] = [
   { label: "Live at", value: SITE_HOST, verify: "Open it." },
   { label: "Built since", value: "10 September 2026", verify: "git log" },
-  { label: "Merged changes", value: "500", verify: SOURCE },
-  { label: "Automated tests", value: `Over 4,500 across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },
+  { label: `Merged changes, counted ${METRICS_READ_ON}`, value: String(MERGED_CHANGES_READ), verify: SOURCE },
+  { label: `Automated tests, counted ${METRICS_READ_ON}`, value: `Over ${TESTS_READ_AT_LEAST.toLocaleString("en-US")} across ${ADVERTISED_TEST_FILES} files`, verify: "pnpm verify" },
   { label: "Chat benchmark, live, 29 Nov 2026", value: "8 of 8 answered, median 0.7 s", verify: "/models" },
-  { label: "Zurich lines passing the rule check, 29 Nov 2026", value: "5 of 5 with Heidi; 3 of 5 for the same models without it", verify: "/models" },
+  { label: "Zurich lines passing the rule check: a sample of five lines, 29 Nov 2026", value: "5 of 5 with Heidi; 3 of 5 for the same models without it", verify: "/models" },
   { label: "Model cost today", value: "CHF 0: free models only", verify: "/models" },
   { label: "Courses open", value: String(OPEN.length), verify: "/languages" },
   { label: "Situations, with per-situation mastery", value: String(SCENES.length), verify: "/situations" },
@@ -145,7 +163,7 @@ export const SECTIONS: readonly Section[] = [
       "A small sample, said plainly: five lines on the live site on 29 November 2026, the same free models with and without Heidi. All 8 messages of that run were answered, in 0.7 seconds at the median.",
     ],
     figures: [
-      { value: "5 of 5", label: "lines without a finding, with the rules" },
+      { value: "5 of 5", label: "lines without a finding, with the rules (five lines, 29 Nov 2026)" },
       { value: "3 of 5", label: "the same models without them" },
     ],
     links: [{ label: "Every line and every verdict", href: "/en/models" }],
@@ -207,8 +225,8 @@ export const SECTIONS: readonly Section[] = [
       { value: INVENTORY.questions.toLocaleString("en-US"), label: "practice questions" },
       { value: String(INVENTORY.vocabulary.words), label: "vocabulary entries" },
       { value: "7", label: "interface languages" },
-      { value: "500", label: "merged changes since 10 September 2026" },
-      { value: "4,500+", label: "automated tests" },
+      { value: String(MERGED_CHANGES_READ), label: `merged changes, 10 September to ${METRICS_READ_ON}` },
+      { value: `${TESTS_READ_AT_LEAST.toLocaleString("en-US")}+`, label: `automated tests, counted ${METRICS_READ_ON}` },
       { value: "CHF 0", label: "spent on models" },
     ],
     links: [
