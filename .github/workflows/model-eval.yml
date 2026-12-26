@@ -105,6 +105,8 @@ jobs:
           set -- --n "$LINES" --vendor "$VENDOR" --out model-eval.json
           if [ -n "$MODELS" ]; then set -- "$@" --models "$MODELS"; fi
           pnpm run --silent model:eval -- "$@" | tee model-eval.txt
+          # Which lines failed and why, counted: a table of dashes alone says nothing.
+          node -e 'const d=require("./model-eval.json");for(const [m,rows] of Object.entries(d.models)){const c={};for(const r of rows)if(!r.ok){const k=String(r.error||"").slice(0,60);c[k]=(c[k]||0)+1}if(Object.keys(c).length)console.log(m,JSON.stringify(c))}' | tee -a model-eval.txt
           {
             echo "## Model test: $VENDOR, $LINES lines"
             echo
