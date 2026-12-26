@@ -76,13 +76,11 @@ async function walk(width, height) {
       await page.goto(url, { waitUntil: "domcontentloaded" });
       await page.locator("[data-exchange-list-header], [data-exchange-composer-header]").first().waitFor({ state: "attached", timeout: 60_000 });
     };
-    /** The list has answered and holds this many rows of the other person. */
-    const rows = async (n, within = 20_000) => {
+    /** Whether the other person is (or is no longer) in the list, within the time given. A row says the name more than once. */
+    const listed = async (wanted, within = 20_000) => {
       const until = Date.now() + within;
-      let got = -1;
       while (Date.now() < until) {
-        got = await row.count();
-        if (got === n) return true;
+        if ((await row.count()) > 0 === wanted) return true;
         await page.waitForTimeout(50);
       }
       return false;
@@ -101,7 +99,7 @@ async function walk(width, height) {
 
     // «Gespräch löschen» while nobody has written.
     await reloaded();
-    say("an empty conversation is listed", await rows(1));
+    say("an empty conversation is listed", await listed(true));
     await row.first().click();
     await page.locator("[data-exchange-report-open]").waitFor();
     await page.getByRole("button", { name: "Mehr", exact: true }).last().click();
@@ -120,7 +118,7 @@ async function walk(width, height) {
     const wrote = await other.api("POST", `/api/stammtisch/exchange/conversations/${id}`, { text: "Hoi, wie gaht s?" });
     if (wrote.json?.status !== "sent") throw new Error(`the other person's line was not taken: ${wrote.status} ${JSON.stringify(wrote.json)}`);
     await reloaded();
-    say("the other person writes: it is back", await rows(1));
+    say("the other person writes: it is back", await listed(true));
 
     // A report that does not block.
     await row.first().click();
@@ -129,7 +127,7 @@ async function walk(width, height) {
     await page.locator("[data-exchange-report] textarea, [data-exchange-report] input[type=text]").first().fill(NOTE);
     await page.locator("[data-exchange-report-send]").click();
     await page.locator("[data-exchange-block-reported]").waitFor();
-    say("reported: the row goes at once", await rows(0, AT_ONCE));
+    say("reported: the row goes at once", await listed(false, AT_ONCE));
     await shot("reported");
     await reloaded();
     await sheet();
