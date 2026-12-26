@@ -28,6 +28,8 @@ export const MODERATION_ACTIONS = [
   "block",
   // The one who blocked took it back (`service.unblock`).
   "unblock",
+  // The reporter ended their own hiding of the person (`service.showAgain`); the report stands.
+  "shown_again",
   "auto_hide",
   "contact_refused",
   "contact_flagged",

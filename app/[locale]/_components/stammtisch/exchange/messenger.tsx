@@ -108,7 +108,7 @@ export function ExchangeMessenger({
   const [sheet, setSheet] = useState<"partners" | "profile" | "about" | "activity" | "voice" | null>(activity && conversationId ? "activity" : null);
   const [reporting, setReporting] = useState<{ name: string; profile: string; conversation?: string } | null>(null);
   // `block`: the person just reported and not blocked. Their conversation is closed and they are off every list
-  // here, so this line offers the block at once; later it is in the profile sheet (`home.off`).
+  // here, so this line offers the block at once. The profile sheet (`home.off`) can show them again later.
   const [notice, setNotice] = useState<{ text: string; block?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [offFailed, setOffFailed] = useState(false);
@@ -274,11 +274,11 @@ export function ExchangeMessenger({
     }
   }
 
-  /** Block or unblock somebody already reported or blocked, from the profile sheet. */
-  async function setBlocked(profile: string, on: boolean) {
+  /** From the profile sheet: take my block back (DELETE), or show somebody I reported again (PATCH). */
+  async function bringBack(profile: string, blocked: boolean) {
     setBusy(true);
     setOffFailed(false);
-    const got = on ? await send("/api/stammtisch/exchange/report", { profile, block: true }) : await send("/api/stammtisch/exchange/report", { profile }, "DELETE");
+    const got = await send("/api/stammtisch/exchange/report", { profile }, blocked ? "DELETE" : "PATCH");
     if (got.ok) {
       setNotice(null);
       await onReload();
@@ -558,17 +558,18 @@ export function ExchangeMessenger({
             {home.off.length > 0 && (
               <section className="flex min-w-0 flex-col gap-2" aria-labelledby="exchange-off-title" data-exchange-off>
                 <h3 id="exchange-off-title" className="mb-0 text-sm font-medium text-fg-primary">{x.offTitle}</h3>
+                {home.off.some((person) => !person.blocked) && <p className="mb-0 text-sm text-fg-secondary">{x.reportStays}</p>}
                 {offFailed && <p role="alert" className="mb-0 text-sm font-medium text-danger">{x.errors.network}</p>}
                 <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
                   {home.off.map((person) => {
-                    const label = person.blocked ? x.unblock : x.blockOnly;
+                    const label = person.blocked ? x.unblock : x.showAgain;
                     return (
                       <li key={person.publicId} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
                         <span className="flex min-w-0 items-center gap-3 text-fg-primary">
                           <span aria-hidden="true" className="text-2xl">{person.avatar}</span>
                           <span className="min-w-0 wrap-anywhere">{person.handle}</span>
                         </span>
-                        <button type="button" className={QUIET} disabled={busy} aria-label={`${label}: ${person.handle}`} onClick={() => setBlocked(person.publicId, !person.blocked)}>{label}</button>
+                        <button type="button" className={QUIET} disabled={busy} aria-label={`${label}: ${person.handle}`} onClick={() => bringBack(person.publicId, person.blocked)}>{label}</button>
                       </li>
                     );
                   })}

@@ -223,7 +223,7 @@ export type OffListed = { publicId: string; handle: string; avatar: Avatar; bloc
 
 /**
  * Everybody the reader took off their own screen, newest first: the one place
- * a block can be added or taken back later. Only the reader's own rows, so
+ * a block can be taken back, or a reported person shown again, later. Only the reader's own rows, so
  * nobody learns here that somebody blocked or reported them.
  *
  * A block is one row for every social place (`stammtisch_blocks`). One made
@@ -250,6 +250,11 @@ export async function offList(run: Run, actorId: string): Promise<OffListed[]> {
 
 export async function hide(run: Run, actorId: string, hiddenId: string, now: number): Promise<void> {
   await run(`INSERT INTO exchange_hides (actor_id, hidden_id, created_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [actorId, hiddenId, iso(now)]);
+}
+
+/** The reader's own hiding, ended. Whether there was one. */
+export async function unhide(run: Run, actorId: string, hiddenId: string): Promise<boolean> {
+  return (await run(`DELETE FROM exchange_hides WHERE actor_id = $1 AND hidden_id = $2 RETURNING hidden_id`, [actorId, hiddenId])).length > 0;
 }
 
 // ------------------------------------------------------------ conversations

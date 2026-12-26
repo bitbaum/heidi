@@ -1,5 +1,5 @@
 /**
- * Report, block later, unblock, and «delete conversation», as a signed-in
+ * Report, block, unblock, show again, and «delete conversation», as a signed-in
  * person does them, at a phone's and a desk's width.
  *
  * WHY. Three defects lived on the site while every unit test passed (QA,
@@ -15,7 +15,7 @@
  * for a minute the two are real profiles there. Their address check then goes
  * to the mail service's own test inbox, never to an address that bounces.
  *
- *   HEIDI_EXCHANGE_ENABLED=1 pnpm run dev                 # another terminal
+ *   SITE_URL=http://localhost:3000 HEIDI_EXCHANGE_ENABLED=1 pnpm run dev   # another terminal, with DATABASE_URL and BETTER_AUTH_SECRET
  *   node scripts/audit/exchange-safety.mjs
  *   SHOTS=/some/dir node scripts/audit/exchange-safety.mjs
  */
@@ -37,7 +37,7 @@ const browser = await chromium.launch();
 let failed = false;
 
 /** One new account with an exchange profile. In `people` from its first moment, so it is deleted whatever fails after. */
-async function person(people, name, viewport, speaks, learns) {
+async function person(people, name, viewport, reads, speaks, learns) {
   const context = await browser.newContext({ viewport, locale: "de-CH" });
   const password = randomBytes(18).toString("base64url");
   const api = async (method, path, body) => {
@@ -49,9 +49,16 @@ async function person(people, name, viewport, speaks, learns) {
     if (got.status !== 200) throw new Error(`${ask[0]} ${ask[1]}: ${got.status} ${JSON.stringify(got.json)}`);
     return got.json;
   };
-  const me = { name, context, api, must, publicId: "", erase: () => api("POST", "/api/auth/delete-user", { password }) };
+  const me = { name, context, api, must, publicId: "", starts: "", erase: () => api("POST", "/api/auth/delete-user", { password }) };
   people.push(me);
   await must("POST", "/api/auth/sign-up/email", { email: LOCAL ? `qa-${name.toLowerCase()}@example.com` : `delivered+${name.toLowerCase()}@resend.dev`, password, name });
+  // What the untouched form starts with, on the site in the language they read.
+  const form = await context.newPage();
+  await form.goto(`${BASE}/${reads}/stammtisch/exchange`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await form.locator("[data-lang-chosen]").nth(1).waitFor({ timeout: 60_000 });
+  me.starts = await form.locator("[data-lang-chosen]").evaluateAll((all) => all.map((e) => e.dataset.langChosen).join(" > "));
+  if (process.env.SHOTS) await form.screenshot({ path: `${process.env.SHOTS}/form-${reads}-${viewport.width}.png`, fullPage: true });
+  await form.close();
   const { profile } = await must("POST", "/api/stammtisch/exchange/profile", { born: "1990-04-01", adult: true, handle: name, avatar: "🦉", speaks: [{ lang: speaks, level: "native" }], learns: [{ lang: learns, level: 2 }] });
   me.publicId = profile.publicId;
   return me;
@@ -64,8 +71,9 @@ async function walk(width, height) {
   };
   const people = [];
   try {
-    const me = await person(people, `QaMe${width}${stamp}`, { width, height }, "en", "gsw-zh");
-    const other = await person(people, `QaOther${width}${stamp}`, { width, height }, "gsw-zh", "en");
+    const me = await person(people, `QaMe${width}${stamp}`, { width, height }, "en", "en", "gsw-zh");
+    const other = await person(people, `QaOther${width}${stamp}`, { width, height }, "de", "gsw-zh", "en");
+    say("a new profile speaks the site's language and learns Zürich German", me.starts === "en > gsw-zh" && other.starts === "de > gsw-zh", `${me.starts}, ${other.starts}`);
     const { id } = await me.must("POST", "/api/stammtisch/exchange/conversations", { to: other.publicId });
     const page = await me.context.newPage();
     page.setDefaultNavigationTimeout(60_000);
@@ -131,9 +139,12 @@ async function walk(width, height) {
     await shot("reported");
     await reloaded();
     await sheet();
-    say("after a reload the reported person can be blocked", (await off.getByRole("button", { name: `Nur blockieren: ${other.name}` }).count()) === 1);
+    say("after a reload the reported person has one action, «Wieder anzeigen»", (await off.getByRole("button").allInnerTexts()).join() === "Wieder anzeigen");
+    say("and the list says the report stays", (await off.getByText("Deine Meldung bleibt beim Team").count()) === 1);
     await shot("off-reported");
-    await off.getByRole("button", { name: `Nur blockieren: ${other.name}` }).click();
+    await me.must("POST", "/api/stammtisch/exchange/report", { profile: other.publicId, block: true });
+    await reloaded();
+    await sheet();
     await off.getByRole("button", { name: `Blockierung aufheben: ${other.name}` }).waitFor();
     await reloaded();
     say("the block holds for the other person", !(await other.must("GET", "/api/stammtisch/exchange/conversations")).conversations.some((c) => c.id === id));
@@ -142,11 +153,22 @@ async function walk(width, height) {
     const wide = await page.evaluate(() => [...document.querySelectorAll("[data-exchange-me] *")].some((e) => e.getBoundingClientRect().right > innerWidth + 1));
     say("the sheet fits the screen", !wide);
     await off.getByRole("button", { name: `Blockierung aufheben: ${other.name}` }).click();
-    await off.getByRole("button", { name: `Nur blockieren: ${other.name}` }).waitFor();
+    await off.getByRole("button", { name: `Wieder anzeigen: ${other.name}` }).waitFor();
     say("unblocked: the other person has the conversation again", (await other.must("GET", "/api/stammtisch/exchange/conversations")).conversations.some((c) => c.id === id));
+    await off.getByRole("button", { name: `Wieder anzeigen: ${other.name}` }).click();
+    await off.waitFor({ state: "detached" });
+    say("shown again: the row is back at once", await listed(true, AT_ONCE));
+    await page.keyboard.press("Escape");
+    for (const [who, whom] of [[me, other], [other, me]]) {
+      const { partners } = await who.must("GET", "/api/stammtisch/exchange");
+      say(`${who.name} has the other among the partners`, partners.some((p) => p.publicId === whom.publicId));
+      const line = await who.api("POST", `/api/stammtisch/exchange/conversations/${id}`, { text: "Hoi zäme" });
+      say(`${who.name} can write`, line.json?.status === "sent", line.json?.status === "sent" ? "" : `${line.status} ${JSON.stringify(line.json)}`);
+    }
 
     // A block alone, from the other side, and back.
     const theirs = await other.context.newPage();
+    theirs.setDefaultNavigationTimeout(60_000);
     theirs.on("pageerror", (e) => errors.push(e.message));
     const mine = theirs.locator("[data-exchange-messenger]").getByText(me.name, { exact: true });
     await theirs.goto(`${LIST}/${id}`, { waitUntil: "domcontentloaded" });
