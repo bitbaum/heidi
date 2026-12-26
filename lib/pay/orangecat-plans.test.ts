@@ -12,7 +12,7 @@ import { orangeCatKeys, readReceipt, type Jwk } from "./orangecat-receipt.ts";
 
 /**
  * Plus and Max bought on OrangeCat, from the order to the plan, against
- * Heidi's own migrations on a real Postgres. OrangeCat is a key pair made
+ * our own migrations on a real Postgres. OrangeCat is a key pair made
  * here: what it signs is accepted, and nothing else is.
  */
 const DAY = 86_400_000;
@@ -51,7 +51,7 @@ test("a genuine receipt is read, and says what was bought", async () => {
   assert.equal(receipt?.amountRappen, 900);
 });
 
-test("anything that is not a genuine receipt for Heidi is refused", async () => {
+test("anything that is not a genuine receipt for this shop is refused", async () => {
   const [head, body, signature] = token().split(".") as [string, string, string];
   const raised = JSON.parse(Buffer.from(body, "base64url").toString());
   const refused: Record<string, unknown> = {
@@ -175,7 +175,7 @@ test("three deliveries at the same moment grant once", async () => {
   near((await held("cleo")).expires_at, 30);
 });
 
-test("a genuine receipt for an order Heidi never made is refused loudly and starts nothing", async () => {
+test("a genuine receipt for an order we never made is refused loudly and starts nothing", async () => {
   const before = (await pg.query<{ n: number }>("select count(*)::int as n from pay_events")).rows[0].n;
   assert.equal((await send({ order: "hp_nobody", jti: "p-lost" })).status, 404);
   assert.equal((await pg.query<{ n: number }>("select count(*)::int as n from pay_events")).rows[0].n, before, "it can still be settled once the order is found");

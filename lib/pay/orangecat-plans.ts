@@ -14,9 +14,9 @@ import type { CheckoutRow } from "./store.ts";
 import { tierOfPlan } from "./tier.ts";
 
 /**
- * Heidi Plus and Heidi Max, bought on OrangeCat.
+ * Plus and Max, bought on OrangeCat.
  *
- * THE WAY. Heidi writes an order for the signed-in person (`pay_checkouts`)
+ * THE WAY. This app writes an order for the signed-in person (`pay_checkouts`)
  * and sends them to OrangeCat with its number. They pay there, however the
  * seller can be paid. OrangeCat sends the signed receipt back
  * (`orangecat-receipt.ts`), with the order's number on it, and the plan

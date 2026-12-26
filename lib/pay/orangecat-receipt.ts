@@ -23,7 +23,7 @@ const MAX_DAYS = 3660;
 export type Receipt = {
   /** OrangeCat's payment, the idempotency key: a receipt sent twice grants once. */
   paymentId: string;
-  /** The order Heidi made before it sent the buyer there. */
+  /** The order made here before we sent the buyer there. */
   order: string;
   plan: SubscriptionPlanId;
   days: number;
@@ -78,7 +78,7 @@ export async function readReceipt(token: unknown, opts: { issuer: string; /** Th
 }
 
 const KEYS_FRESH_MS = 60 * 60_000;
-/** An unknown key id asks again at most this often, so made-up ids cannot make Heidi call OrangeCat at will. */
+/** An unknown key id asks again at most this often, so made-up ids cannot make this server call OrangeCat at will. */
 const KEYS_RETRY_MS = 30_000;
 
 /** OrangeCat's published keys, kept for an hour and read again when a new key id appears. */

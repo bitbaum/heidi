@@ -126,7 +126,7 @@ export function readiness(env: Env = process.env): { database: boolean; rails: R
       },
       {
         id: "plans",
-        title: "Heidi Plus and Heidi Max on OrangeCat: paid once, 30 days or a year",
+        title: "Plus and Max on OrangeCat: paid once, 30 days or a year",
         on: database && selling && subs === null,
         summary: subs
           ? "Not used: Stripe sells the plans as subscriptions."

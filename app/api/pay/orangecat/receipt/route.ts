@@ -18,8 +18,8 @@ const keys = orangeCatKeys(BASE);
  * OrangeCat sends again until it is answered 200, so:
  *
  *   200  started now, or already started by an earlier delivery
- *   400  not a genuine receipt for Heidi
- *   404  genuine, but its order is not one of Heidi's: somebody has to look
+ *   400  not a genuine receipt for this shop
+ *   404  genuine, but its order is not one of ours: somebody has to look
  *   503  could not be checked or stored just now: send it again
  */
 export async function POST(request: Request) {

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const FEATURE = { name: "Plans", toDo: "to buy a plan" };
 
 /**
- * POST `{ plan, billingCountry, reminders?, tz? }`: an order for Heidi Plus or
+ * POST `{ plan, billingCountry, reminders?, tz? }`: an order for Plus or
  * Max for the signed-in person, and OrangeCat's address to pay it at
  * (`{ redirect }`). Same shape as `/api/pay/subscribe`, without its box:
  * nothing bought here renews.
