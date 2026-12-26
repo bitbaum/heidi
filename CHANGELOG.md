@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-26
 
+- When the free answers are all taken, the card says when to try again («in 40 seconds», «in about 12 minutes») if a vendor named the wait, in all seven languages; «later» only when nobody said, or it is more than an hour. It said «try again later» every time. The rule for seconds and minutes is the chat package's (`turnFailureMessage`), the time comes from the turn (`backAt`).
 - While an answer runs, the box said «Queue a message…» in English in every language. It is in Heidi's words now, as are a failed recording's «try again» and the header of a code block. A test names every label of the chat package that Heidi does not give, so the next one cannot arrive in English unnoticed.
 - An answer that takes longer than eight seconds says so («Still on it. This answer is taking longer than usual.», in all seven languages) instead of showing the same three dots until it arrives. From the chat package (`@bitbaum/chatkit` 0.64.0), which also draws «many people are asking» as a calm notice, not in red.
 - The chat package is at its newest (`@bitbaum/chatkit` 0.63.0, from 0.58.0): pinned chats, a page for one conversation, messages there at the first paint, titles named by what was wanted.

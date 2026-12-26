@@ -282,7 +282,7 @@ async function answerTurn(request: Request) {
         else if (result.status === "blind") emit({ type: "error", kind: "blind" });
         // A translation in the wrong language twice (`translate-guard.ts`): nothing was streamed, nothing is shown.
         else if (result.status === "untranslated") emit({ type: "error", kind: "untranslated" });
-        else if (result.status === "crowded") emit({ type: "error", kind: "crowded" });
+        else if (result.status === "crowded") emit({ type: "error", kind: "crowded", ...(result.retryAt ? { retryAt: result.retryAt } : {}) });
         else if (result.status === "silent") emit({ type: "silent" });
         else emit({ type: "answer", answer: sealed(meter ? { ...result.answer, meter } : result.answer) });
       },
@@ -328,7 +328,12 @@ async function answerTurn(request: Request) {
 
     if (result.status === "crowded") {
       // 429 with its own header value (`errorFor`): the free models are taken, nobody did anything wrong.
-      return Response.json({ error: "The free answers are all taken at the moment. Try again later." }, { status: 429, headers: { [DAILY_LIMIT_HEADER]: "crowded" } });
+      // `Retry-After` when a vendor said when it is back: the page says the time instead of "later".
+      const wait = result.retryAt ? Math.max(1, Math.ceil((result.retryAt - Date.now()) / 1000)) : null;
+      return Response.json(
+        { error: "The free answers are all taken at the moment. Try again later." },
+        { status: 429, headers: { [DAILY_LIMIT_HEADER]: "crowded", ...(wait ? { "Retry-After": String(wait) } : {}) } },
+      );
     }
 
     if (result.status === "silent") {

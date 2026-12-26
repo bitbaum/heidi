@@ -31,7 +31,7 @@ import type { Answer, ChatMessage } from "./types.ts";
 import { courseStanding, mayCorrect, modelChain, talkStanding } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { redact } from "../model/byok.ts";
-import { briefWait, correctorWait, linkCooldown, retryWait } from "../model/cooldown.ts";
+import { backAt, briefWait, correctorWait, linkCooldown, retryWait } from "../model/cooldown.ts";
 import { capFor, turnMemory } from "../model/turn-memory.ts";
 import { plan } from "../model/link-health.ts";
 import { isWeakFallback, recordFailure, recordOutcome, recordTurn } from "../model/stats.ts";
@@ -393,7 +393,8 @@ export type RespondResult =
    * nothing was shown. Not a failure of ours or the reader's: the screen says so
    * and leads to what works without a model. Never for a brought key.
    */
-  | { status: "crowded" };
+  /** `retryAt`: when the first model is back (ms since the epoch), if any vendor said. */
+  | { status: "crowded"; retryAt?: number };
 
 /** The taught variety's language subtag. */
 const TAUGHT = () => packInScope().tag.split("-")[0]!;
@@ -918,6 +919,10 @@ export async function respondInThread(args: {
   const live = guarded || conversing || play || reviewing || out ? undefined : args.onText;
   /** Some link of ours said "busy" and none answered: the free allowance is taken (`crowded`). */
   const crowdedOut = () => !own && !shown && !args.signal?.aborted && linkKinds.includes("busy");
+  const crowdedResult = () => {
+    const retryAt = backAt(chain, linkCooldown.cooling());
+    return { status: "crowded" as const, ...(retryAt ? { retryAt } : {}) };
+  };
   let turn;
   try {
     turn = await ask("", live);
@@ -938,7 +943,7 @@ export async function respondInThread(args: {
     const wait = shown ? null : (briefWait(chain, linkCooldown.cooling()) ?? retryWait(chain, linkCooldown.cooling(), linkKinds, BUSY_RETRY_MS));
     if (wait === null || args.signal?.aborted) {
       if (!args.signal?.aborted) recordOutcome(false);
-      if (crowdedOut()) return { status: "crowded" };
+      if (crowdedOut()) return crowdedResult();
       throw error;
     }
     await new Promise((resolve) => setTimeout(resolve, wait + 250));
@@ -949,7 +954,7 @@ export async function respondInThread(args: {
     } catch (again) {
       if (again instanceof NoVisionLinkError) return { status: "blind" };
       if (!args.signal?.aborted) recordOutcome(false);
-      if (crowdedOut()) return { status: "crowded" };
+      if (crowdedOut()) return crowdedResult();
       throw again;
     }
   }

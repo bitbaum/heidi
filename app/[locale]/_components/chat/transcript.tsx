@@ -179,7 +179,7 @@ export function Transcript({
             <FromHeidi key={m.id}>
               {m.error && locale && capOfSentence(m.error, t) ? (
                 // The free allowance's caps are states, not errors: the way on, not Retry (`chat-cap.tsx`).
-                <ChatCap kind={capOfSentence(m.error, t)!} t={t} locale={locale} />
+                <ChatCap kind={capOfSentence(m.error, t)!} t={t} locale={locale} said={m.error} />
               ) : m.error ? (
                 <Failed error={m.error} t={t} onRetry={onRetry ? () => onRetry(m) : undefined} />
               ) : m.answer ? (
