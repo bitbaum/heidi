@@ -63,8 +63,9 @@ const NOT_SHOWN = {
     "previousVersion",
     "nextVersion",
   ],
-  // The whole chat is not shared from its menu (no `onShare`) and has no full-screen button (not `expandable`).
-  app: ["share", "expand", "collapse"],
+  // The whole chat is not shared from its menu (no `onShare`) and has no full-screen button (not `expandable`),
+  // nor the package's spoken conversation (no `talk`).
+  app: ["share", "expand", "collapse", "talk"],
 } as const;
 
 test("every label the chat package can show is given in Heidi's words", () => {
