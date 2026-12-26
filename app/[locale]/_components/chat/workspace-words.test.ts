@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getDictionary, LOCALES } from "../../../../lib/i18n/index.ts";
 import { chatAppLabels, chatStarters, threadLabels } from "./workspace-words.ts";
+import { DEFAULT_CHAT_APP_LABELS, DEFAULT_COMPOSER_LABELS, DEFAULT_THREAD_LABELS } from "@bitbaum/chatkit/react";
+import { composerLabels } from "./composer-labels.ts";
 
 test("every label handed to the chat app is a real string, in every language", () => {
   for (const locale of LOCALES) {
@@ -38,4 +40,54 @@ test("starters: the pack's line first and marked with its language, requests to 
   const ordered = chatStarters([{ kind: "compose", text: "write" }, { kind: "understand", text: "read" }] as never, undefined, "x");
   assert.deepEqual(ordered, ["read", "write"]);
   assert.equal(chatStarters(examples, undefined, "x").length, examples.length);
+});
+
+/**
+ * A label Heidi does not give is drawn in the chat package's English, in every
+ * language: «Queue a message…» stood in the German chat while an answer ran
+ * (seen live 2026-12-26). So every label the package has is given here, or
+ * listed below with the reason it is never shown.
+ */
+const NOT_SHOWN: Record<string, readonly string[]> = {
+  // Heidi's turns carry no thinking trace, and no named agents,
+  // and a sent message is neither edited nor kept in versions (no `onEdit`, no `onVersion`).
+  thread: [
+    "thoughtFor",
+    "thought",
+    "agent",
+    "onBehalfOf",
+    "edit",
+    "editSend",
+    "editCancel",
+    "versions",
+    "previousVersion",
+    "nextVersion",
+  ],
+  // The whole chat is not shared from its menu (no `onShare`) and has no full-screen button (not `expandable`).
+  app: ["share", "expand", "collapse"],
+  composer: [],
+};
+
+test("every label the chat package can show is given in Heidi's words", () => {
+  const dict = getDictionary("de");
+  const given: Record<string, [object, object]> = {
+    thread: [DEFAULT_THREAD_LABELS, threadLabels(dict.chat, dict.voice)],
+    app: [DEFAULT_CHAT_APP_LABELS, chatAppLabels(dict.chat)],
+    composer: [DEFAULT_COMPOSER_LABELS, composerLabels(dict.chat, dict.model)],
+  };
+  for (const [part, [theirs, ours]] of Object.entries(given)) {
+    const missing = Object.keys(theirs).filter((key) => !(key in ours) && !NOT_SHOWN[part]!.includes(key));
+    assert.deepEqual(missing, [], `${part}: the package would say these in English`);
+    const stale = NOT_SHOWN[part]!.filter((key) => key in ours || !(key in theirs));
+    assert.deepEqual(stale, [], `${part}: listed as not shown, but given or gone`);
+  }
+});
+
+test("the box's words are real strings in every language", () => {
+  for (const locale of LOCALES) {
+    const dict = getDictionary(locale);
+    const labels = composerLabels(dict.chat, dict.model);
+    for (const key of ["send", "stop", "queue", "retryTake", "attach", "voice"] as const)
+      assert.ok(typeof labels[key] === "string" && labels[key]!.trim().length > 0, `${locale}: ${key}`);
+  }
 });
