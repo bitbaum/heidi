@@ -49,6 +49,8 @@ export type Words = {
   paused?: string;
   /** Every free model taken for now (`respond.ts`, `crowded`). */
   crowded?: string;
+  /** The same with the time the models are back, when the server knew it (`crowdedSentence`). */
+  crowdedAt?: (retryAt?: number) => string;
   cannotSeePicture: string;
   /** A translation that came back in the wrong language twice (`translate-guard.ts`). */
   untranslated?: string;
@@ -108,7 +110,7 @@ export function createTurnRunner({
       : result.kind === "paused"
       ? (w.paused ?? w.dailyLimit)
       : result.kind === "crowded"
-      ? (w.crowded ?? w.failed)
+      ? (w.crowdedAt?.(result.retryAt) ?? w.crowded ?? w.failed)
       : result.kind === "unconfigured"
         ? w.notConfigured
         : result.kind === "unreachable"

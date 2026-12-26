@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Link } from "@bitbaum/ai-kit";
-import { correctorWait, briefWait, MAX_WAIT_MS } from "./cooldown.ts";
+import { backAt, correctorWait, briefWait, MAX_WAIT_MS } from "./cooldown.ts";
 
 const link = (p: string, m: string) => ({ provider: { id: p }, model: m }) as unknown as Link;
 const chain = [link("groq", "a"), link("groq", "b")];
@@ -28,4 +28,14 @@ test("feedback waits for a model that may correct when it is back in seconds, an
   assert.equal(correctorWait([best], cooling(60_000), now), null, "too long to wait");
   assert.equal(correctorWait([], cooling(6_000), now), null, "nobody may correct");
   assert.equal(correctorWait([best, link("other")], cooling(6_000), now), null, "another one is free");
+});
+
+test("a crowded turn knows when the first model is back, and says nothing when nobody said", () => {
+  const link = (model: string) => ({ provider: { id: "groq", baseUrl: "https://x.invalid", keyEnv: "K", models: [model] }, model }) as Parameters<typeof backAt>[0][number];
+  const now = 1_000_000;
+  const chain = [link("crowd-a"), link("crowd-b")];
+  assert.equal(backAt(chain, [], now), undefined, "no vendor named a wait");
+  assert.equal(backAt(chain, [{ link: "groq/crowd-a", until: now + 90_000 }, { link: "groq/crowd-b", until: now + 20_000 }], now), now + 20_000, "the earliest");
+  assert.equal(backAt(chain, [{ link: "groq/crowd-a", until: now - 1 }], now), undefined, "a wait that is over is no wait");
+  assert.equal(backAt(chain, [{ link: "groq/elsewhere", until: now + 5_000 }], now), undefined, "another chain's link");
 });

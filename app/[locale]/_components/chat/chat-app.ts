@@ -1,3 +1,4 @@
+import { crowdedSentence } from "./chat-cap-kind.ts";
 import type { Attachment, StoredMessage } from "@bitbaum/chatkit";
 import type { ChatTurnResult } from "@bitbaum/chatkit/react";
 import type { Answer, ChatMessage } from "../../../../lib/domain/chat/types.ts";
@@ -106,12 +107,14 @@ export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | 
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string; crowded?: string } },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string; crowded?: string; crowdedSeconds?: string; crowdedMinutes?: string } },
+  /** For `crowded`: when the free models are back, if the server knew. */
+  retryAt?: number,
 ): string {
   // The free side rests until tomorrow (`spend/teaser.ts`): nothing the reader did, nothing to retry.
   if (kind === "paused") return t.caps?.paused ?? t.dailyLimit;
   // The free models are all taken for now: what still works is said, and Retry stays.
-  if (kind === "crowded") return t.caps?.crowded ?? t.failed;
+  if (kind === "crowded") return t.caps?.crowded ? crowdedSentence({ ...t.caps, crowded: t.caps.crowded }, retryAt) : t.failed;
   // A visitor without an account has had their answers: the way on is a free account.
   if (kind === "guest") return t.guest?.limit ?? t.dailyLimit;
   // The day's free questions are used up. The thread's footer links the pass.

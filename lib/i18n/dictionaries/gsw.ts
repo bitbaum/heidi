@@ -37,6 +37,8 @@ const teaser = {
   plus: "Plus aaluege",
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
   crowded: "D Gratis-Antworte sind grad vergee. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
+  crowdedSeconds: "D Gratis-Antworte sind grad vergee. Probier s i {seconds} Sekunde namal. Üebe, Lektione und Spiel gönd wie immer.",
+  crowdedMinutes: "D Gratis-Antworte sind grad vergee. Probier s i öppe {minutes} Minute namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedPractice: "Wiiter üebe",
   crowdedRun: "Die Situation ohni Chat spile",
   crowdedKey: "Eigene KI-Schlüssel bruuche",

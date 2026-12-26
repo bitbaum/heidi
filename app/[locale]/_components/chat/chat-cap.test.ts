@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { capOf, capOfSentence } from "./chat-cap-kind.ts";
+import { capOf, capOfSentence, crowdedSentence } from "./chat-cap-kind.ts";
 import { threadLabels } from "./workspace-words.ts";
 import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { LOCALES } from "../../../../lib/i18n/locales.ts";
@@ -46,5 +46,23 @@ test("a role play that finds every free model taken can go on as a guided run: e
     assert.ok(scenes.length > 0, `${course.id}: no role plays`);
     const data = courseData(course.id);
     for (const scene of scenes) assert.ok(courseRunScene(data, scene), `${course.id}: ${scene} has a role play and no run`);
+  }
+});
+
+test("crowded says when to come back when a vendor said, in every language, and is still read as the crowded card", () => {
+  const now = 1_000_000;
+  for (const locale of LOCALES) {
+    const t = getDictionary(locale).chat;
+    const later = crowdedSentence(t.caps, undefined, now);
+    const seconds = crowdedSentence(t.caps, now + 40_000, now);
+    const minutes = crowdedSentence(t.caps, now + 12 * 60_000, now);
+    assert.equal(later, t.caps.crowded, `${locale}: no time known is the plain sentence`);
+    assert.match(seconds, /\b40\b/, `${locale}: seconds`);
+    assert.match(minutes, /\b12\b/, `${locale}: minutes`);
+    assert.ok(!/[{}]/.test(seconds + minutes), `${locale}: no placeholder left`);
+    // Hours away is "later": a number that large is no help, and a day's limit names none.
+    assert.equal(crowdedSentence(t.caps, now + 5 * 3_600_000, now), t.caps.crowded, `${locale}: hours`);
+    for (const said of [later, seconds, minutes]) assert.equal(capOfSentence(said, t), "crowded", `${locale}: ${said}`);
+    assert.equal(capOfSentence(t.failed, t), null, `${locale}: a failure is not a cap`);
   }
 });

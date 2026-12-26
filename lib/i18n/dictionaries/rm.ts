@@ -30,6 +30,8 @@ const teaser = {
   plus: "Guardar Plus",
   paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowded: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova pli tard anc ina giada. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  crowdedSeconds: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova anc ina giada en {seconds} secundas. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  crowdedMinutes: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova anc ina giada en circa {minutes} minutas. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowdedPractice: "Cuntinuar cun exercitar",
   crowdedRun: "Giugar questa situaziun senza il chat",
   crowdedKey: "Duvrar tia atgna clav IA",

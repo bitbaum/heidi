@@ -1,5 +1,6 @@
 "use client";
 
+import { crowdedSentence } from "./chat-cap-kind";
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
@@ -55,6 +56,7 @@ export function useConversation({
       guestLimit: t.guest.limit,
       paused: t.caps.paused,
       crowded: t.caps.crowded,
+      crowdedAt: (retryAt) => crowdedSentence(t.caps, retryAt),
       cannotSeePicture: t.cannotSeePicture,
       untranslated: t.untranslated,
       stopped: t.stopped,

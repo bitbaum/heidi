@@ -134,7 +134,7 @@ describe("a turn over a chain that is mostly broken", () => {
     const resetPool = () => health.resetLinkHealth();
     resetPool();
     try {
-      for (let i = 0; i < 4; i++) assert.deepEqual(await turn(), { status: "crowded" });
+      for (let i = 0; i < 4; i++) assert.equal((await turn()).status, "crowded");
       assert.equal(free(), 1, "the first refusal is the only one, over four messages");
     } finally {
       resetPool();
@@ -143,7 +143,10 @@ describe("a turn over a chain that is mostly broken", () => {
 
   test("every link busy for longer than a reader waits: the turn says the free models are taken", async () => {
     script = Object.fromEntries([G120, G20, QW, LIGHT, GEMMA, ROUTER].map((l) => [l.model, "spent" as Script]));
-    assert.deepEqual(await turn(), { status: "crowded" });
+    const result = await turn();
+    assert.equal(result.status, "crowded");
+    // The vendors named their waits, so the reader is told when, not "later".
+    assert.ok(result.status === "crowded" && typeof result.retryAt === "number" && result.retryAt > Date.now(), "when the first model is back");
   });
 
   test("a turn where nothing answers ends in one thrown failure, within the budget of calls", async () => {

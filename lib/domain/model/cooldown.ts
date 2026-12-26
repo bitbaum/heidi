@@ -88,3 +88,15 @@ export function correctorWait(correctors: readonly Link[], cooling: { link: stri
   const soonest = Math.min(...back) - now;
   return soonest <= CORRECTOR_WAIT_MS ? soonest : null;
 }
+
+/**
+ * When the first model of this chain is back, for a turn nobody answered
+ * because all were taken: the earliest of the waits the vendors named and the
+ * benches the turn memory set. Undefined when nothing is known, and then the
+ * reader is told "later", never a guess.
+ */
+export function backAt(chain: readonly Link[], cooling: { link: string; until: number }[], now = Date.now()): number | undefined {
+  const until = new Map(cooling.map((c) => [c.link, c.until]));
+  const back = chain.map((l) => Math.max(until.get(linkId(l)) ?? 0, turnMemory.benchedUntil(l))).filter((t) => t > now);
+  return back.length > 0 ? Math.min(...back) : undefined;
+}

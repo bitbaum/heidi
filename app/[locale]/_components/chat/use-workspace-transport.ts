@@ -74,7 +74,7 @@ export function useWorkspaceTransport({
       // A guest's answers are used up: the way on is a free account, which
       // keeps this conversation (`signUpToKeep`).
       throw new ChatTurnError(
-        failureSentence(kind, t),
+        failureSentence(kind, t, result.status === "error" ? result.retryAt : undefined),
         kind === "limit"
           ? { kind, action: { label: t.getPass, href: href(locale, "plans") }, retry: false }
           : kind === "guest"

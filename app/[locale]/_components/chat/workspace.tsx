@@ -296,12 +296,12 @@ export function ChatWorkspace({
           renderFooter: (message, { send }) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
-            const m = message as HeidiMessage & { failed?: boolean; failure?: { kind?: string; action?: unknown } };
+            const m = message as HeidiMessage & { failed?: boolean; failure?: { kind?: string; message?: string; action?: unknown } };
             // A turn the free allowance refused is a normal state, not an
             // error: a calm card with the one way on (`chat-cap.tsx`). chatkit's
             // red failure line and its actions are hidden beside it (globals.css).
             const cap = m.failed ? capOf(m.failure?.kind) : null;
-            if (cap) return <ChatCap kind={cap} t={t} locale={locale} scene={scene?.scene} />;
+            if (cap) return <ChatCap kind={cap} t={t} locale={locale} scene={scene?.scene} said={m.failure?.message} />;
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (

@@ -165,6 +165,7 @@ async function post(request: Request, { params }: { params: Promise<{ id: string
   let untranslated = false;
   /** The free models are all taken for now: not a failure, and the reader is told what still works. */
   let crowded = false;
+  let retryAt: number | undefined;
   try {
     // The plan's franc meter, as in `/api/chat`: held first, and on the free route with a note when there is no room.
     const { result: turn, meter } = await metered({ actorId: who.actorId, tier, ownKey: readByok(byok).ok, byok }, "chat", (served, own) => answerOrRecall({
@@ -193,7 +194,10 @@ async function post(request: Request, { params }: { params: Promise<{ id: string
 
     if (turn.status === "blind") blind = true;
     if (turn.status === "untranslated") untranslated = true;
-    if (turn.status === "crowded") crowded = true;
+    if (turn.status === "crowded") {
+      crowded = true;
+      retryAt = turn.retryAt;
+    }
 
     if (turn.status === "answered") {
       reply = await appendMessage({
@@ -231,5 +235,5 @@ async function post(request: Request, { params }: { params: Promise<{ id: string
   // 201 either way: the reader's OWN message was stored, which is what this
   // status is about. `blind` rides alongside so the client can say the one
   // useful sentence instead of leaving the turn unanswered in silence.
-  return Response.json({ messages: sent, ...(blind ? { blind: true } : {}), ...(untranslated ? { untranslated: true } : {}), ...(crowded ? { crowded: true } : {}), ...(reply ? {} : { answered: false }) }, { status: 201 });
+  return Response.json({ messages: sent, ...(blind ? { blind: true } : {}), ...(untranslated ? { untranslated: true } : {}), ...(crowded ? { crowded: true, ...(retryAt ? { retryAt } : {}) } : {}), ...(reply ? {} : { answered: false }) }, { status: 201 });
 }

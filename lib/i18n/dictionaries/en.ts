@@ -14,6 +14,8 @@ const teaser = {
   plus: "See Plus",
   paused: "Heidi's free answers are resting until tomorrow. Practice, lessons and games work as usual.",
   crowded: "The free answers are all taken at the moment. Try again later. Practice, lessons and games work as usual.",
+  crowdedSeconds: "The free answers are all taken at the moment. Try again in {seconds} seconds. Practice, lessons and games work as usual.",
+  crowdedMinutes: "The free answers are all taken at the moment. Try again in about {minutes} minutes. Practice, lessons and games work as usual.",
   crowdedPractice: "Keep practising",
   crowdedRun: "Play this situation without the chat",
   crowdedKey: "Use your own AI key",
