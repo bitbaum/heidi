@@ -2210,6 +2210,8 @@ export const revenueLedger = pgTable(
     /** The time this payment pays for: the cap spreads it over these days. */
     coversFrom: timestamp("covers_from", { withTimezone: true }).notNull(),
     coversUntil: timestamp("covers_until", { withTimezone: true }).notNull(),
+    /** The day the owner said the money was given back (`lib/pay/orangecat-refund.ts`): no revenue, and nothing it still pays for. */
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("revenue_ledger_actor_idx").on(t.actorId, t.coversUntil), index("revenue_ledger_sub_idx").on(t.subscriptionId)],

@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-26
 
+- Giving money back ends the plan. On «Käufe» the owner presses a button after sending it: the days from that purchase go, other bought days stay, and the amount leaves the figures.
 - Money has a page «Käufe»: every payment, whether that person's plan runs, and the orders nobody has paid yet. Until now a purchase was only a number in a total.
 - A plan paid once on OrangeCat is counted as one-time revenue. It was counted as recurring, which would have made the figures for investors too good.
 - Time bought early has its own payment behind it when it begins. Both payments used to count for the first 30 days, and none for the added ones.

@@ -27,6 +27,10 @@ export type Purchase = {
   currency: string;
   gift: boolean;
   at: string;
+  /** The day its money was given back; null while it was not. */
+  refundedAt: string | null;
+  /** A plan paid once: giving its money back ends it here (`lib/pay/orangecat-refund.ts`). */
+  refundable: boolean;
   /** What this person holds now, whatever it came from; null when nothing runs. */
   holds: { planId: string; until: string } | null;
 };
@@ -43,6 +47,8 @@ function read(row: Record<string, unknown>): Purchase {
     currency: String(row.currency).toUpperCase(),
     gift: row.gift === true,
     at: new Date(row.at as string).toISOString(),
+    refundedAt: row.refunded_at ? new Date(row.refunded_at as string).toISOString() : null,
+    refundable: row.source === "pass" && !row.refunded_at,
     holds: row.holds ? { planId: String(row.holds), until: new Date(row.until as string).toISOString() } : null,
   };
 }
@@ -50,10 +56,10 @@ function read(row: Record<string, unknown>): Purchase {
 export async function purchases(run: Run, now: Date = new Date()): Promise<Purchases> {
   const paid = await run(
     `select p.*, e.plan_id as holds, e.expires_at as until from (
-       select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount::bigint as amount, r.currency, false as gift, r.created_at as at
+       select r.id, coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount::bigint as amount, r.currency, false as gift, r.created_at as at, r.source, r.refunded_at
          from revenue_ledger r left join pay_subscriptions s on s.subscription_id = r.subscription_id
        union all
-       select id, actor_id, plan_id, amount::bigint, currency, kind = 'gift', settled_at
+       select id, actor_id, plan_id, amount::bigint, currency, kind = 'gift', settled_at, 'checkout', null::timestamptz
          from pay_checkouts where settled_at is not null and not (plan_id = any($2::text[]))
      ) p left join entitlements e on e.actor_id = p.actor and e.expires_at > $1::timestamptz
      order by p.at desc limit ${PURCHASES_SHOWN}`,

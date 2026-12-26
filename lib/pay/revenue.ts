@@ -60,7 +60,7 @@ export async function paymentsNow(actorId: string, now: Date = new Date(), datab
     .select({ amount: revenueLedger.amount, currency: revenueLedger.currency, from: revenueLedger.coversFrom, until: revenueLedger.coversUntil })
     .from(revenueLedger)
     .leftJoin(paySubscriptions, eq(paySubscriptions.subscriptionId, revenueLedger.subscriptionId))
-    .where(and(or(eq(revenueLedger.actorId, actorId), eq(paySubscriptions.actorId, actorId)), gt(revenueLedger.coversUntil, now)));
+    .where(and(or(eq(revenueLedger.actorId, actorId), eq(paySubscriptions.actorId, actorId)), gt(revenueLedger.coversUntil, now), isNull(revenueLedger.refundedAt)));
   for (const row of invoices) {
     if (row.currency.toUpperCase() !== "CHF") continue;
     if (new Date(row.from).getTime() > now.getTime()) continue;

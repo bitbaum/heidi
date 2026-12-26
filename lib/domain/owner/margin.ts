@@ -78,7 +78,7 @@ export async function marginReport(run: Run, now: Date = new Date(), env: Record
   const invoices = await run(
     `select coalesce(r.actor_id, s.actor_id) as actor, coalesce(r.plan_id, s.plan_id) as plan, r.amount, r.currency, r.covers_from, r.covers_until
        from revenue_ledger r left join pay_subscriptions s on s.subscription_id = r.subscription_id
-      where r.covers_until > $1::timestamptz and r.covers_from <= $2::timestamptz`,
+      where r.refunded_at is null and r.covers_until > $1::timestamptz and r.covers_from <= $2::timestamptz`,
     at,
   );
   for (const row of invoices) {

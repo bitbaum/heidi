@@ -38,7 +38,12 @@ other's days counted at what they are worth.
 with what that person holds now, and the orders nobody has paid. A payment here
 is one-time revenue: it is never in MRR (`lib/domain/owner/metrics-source.ts`).
 
-**Not built yet:** a refund. Money given back does not end the plan by itself.
+**Giving money back:** the owner sends it from their own wallet or TWINT, then
+presses the button on the purchase in «Käufe». `refundPlan`
+(`lib/pay/orangecat-refund.ts`) works out what the person holds as if that
+purchase had never been made, keeps time from codes and gifts, and takes the
+amount out of revenue and the AI allowance. The whole amount only; the order on
+OrangeCat is not changed. A Stripe payment is refunded at Stripe.
 
 **If a paid plan does not start:** OrangeCat keeps trying (every hour at the
 end) and tells the seller after five tries; its table `plan_deliveries` says
