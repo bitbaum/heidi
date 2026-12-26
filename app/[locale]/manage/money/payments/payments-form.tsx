@@ -12,7 +12,7 @@ import type { OperatorWords } from "@/lib/i18n/dictionaries/operator";
  * whether it is set, its last four characters and test or live.
  */
 
-export type PriceGroup = { tier: string; title: string; fields: { name: string; label: string; kind: "price" | "months" }[] };
+export type PriceGroup = { tier: string; title: string; fields: { name: string; label: string; kind: "price" | "months"; /** What is charged while nothing is set. */ unset?: string }[] };
 type View = { plain: PlainView[]; secrets: SecretView[] };
 type Words = OperatorWords["pay"];
 
@@ -128,7 +128,7 @@ export function PaymentsForm({ initial, groups, words: w }: { initial: View; gro
                         inputMode={field.kind === "months" ? "numeric" : "decimal"}
                         autoComplete="off"
                         value={values[field.name] ?? ""}
-                        placeholder={p?.source === "env" ? p.value : ""}
+                        placeholder={p?.source === "env" ? p.value : (field.unset ?? "")}
                         aria-invalid={errors[field.name] ? true : undefined}
                         onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
                         className={INPUT}

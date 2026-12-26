@@ -142,6 +142,8 @@ export async function settleReceipt(receipt: Receipt, env: Env, database: typeof
     const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, order.actorId)).for("update");
     const next = afterPurchase(current, receipt.plan, receipt.days, now, worthIn(env));
     const running = Boolean(current && current.expiresAt.getTime() > now.getTime());
+    // Days added behind a plan that still runs are paid for THEN: counted from now, the added month had no payment behind it when it came, and so no billed model (`revenue.ts`).
+    const behind = running && current && !(tierOfPlan(receipt.plan) === "max" && tierOfPlan(current.planId) === "plus");
     const courses = withCourses(running && current ? coveredCourses(current) : [], [order.course]);
     await tx
       .insert(entitlements)
@@ -154,8 +156,8 @@ export async function settleReceipt(receipt: Receipt, env: Env, database: typeof
       planId: receipt.plan,
       amount: receipt.amountRappen,
       currency: "CHF",
-      coversFrom: now,
-      coversUntil: new Date(now.getTime() + receipt.days * DAY_MS),
+      coversFrom: behind ? current.expiresAt : now,
+      coversUntil: next.expiresAt,
     });
     if (!order.settledAt) await tx.update(payCheckouts).set({ settledAt: now }).where(eq(payCheckouts.id, order.id));
     return "granted";
