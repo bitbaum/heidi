@@ -1,4 +1,4 @@
-import { usableChain, type Link, type Provider } from "@bitbaum/ai-kit";
+import { freeChain, usableChain, type Link, type Provider } from "@bitbaum/ai-kit";
 
 /**
  * The model a pass buys.
@@ -39,10 +39,14 @@ const PASS_MODELS_ENV = "HEIDI_PASS_MODELS";
 type Env = Record<string, string | undefined>;
 
 function passProvider(): Provider {
+  // The vendor's address and key name are the package's free OpenRouter row's:
+  // the same account, asked for other models.
+  const free = freeChain().find((p) => p.id === "openrouter");
+  if (!free) throw new Error("@bitbaum/ai-kit has no OpenRouter row to build the pass on");
   return {
-    id: "openrouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    keyEnv: "OPENROUTER_API_KEY",
+    id: free.id,
+    baseUrl: free.baseUrl,
+    keyEnv: free.keyEnv,
     models: [],
     modelsEnv: PASS_MODELS_ENV,
     // Not part of the free pool that fair-share rations.
