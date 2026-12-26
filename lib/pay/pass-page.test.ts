@@ -85,8 +85,11 @@ test("a paid column shows its price whenever it has one, and a buy button only w
   assert.match(view, /\) : \(\s*<Notify locale=\{locale\} words=\{notifyWords\} \/>/);
   const page = read("../../app/[locale]/plans/page.tsx");
   // Buyable is the sales switch's answer, never the price's.
-  assert.match(page, /const onOrangeCat = !subs\.payable && orangeCatOpen\(/);
-  assert.match(page, /const buyable = subs\.payable \|\| onOrangeCat;/);
+  assert.match(page, /const buyable = subs\.payable \|\| \(onOrangeCat && orangeCatOpen\(env, actorId \? await callerIsOwner\(\) : false\)\);/);
+  // What is sold is worded the same for everybody, whoever can buy it: a visitor read of a renewal nobody sold (2026-12-26).
+  assert.match(page, /const onOrangeCat = !subs\.payable && orangeCatOpen\(env, true\);/);
+  // The review step on OrangeCat has no pay button for somebody who cannot buy yet.
+  assert.match(page, /overlap: payOff \? \{ \.\.\.payOff, manageable: false \} : null,/);
   // Yearly first: the page opens on it.
   assert.ok(page.indexOf('id: "year"') < page.indexOf('id: "month"'));
 });

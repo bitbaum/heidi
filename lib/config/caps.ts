@@ -34,7 +34,11 @@ import { PASS_CHAT_MULTIPLIER } from "./payments.ts";
  *                                   users have no server voice at all; they
  *                                   read aloud with the browser's own.
  *   HEIDI_CAP_PASS_DICTATION        dictation clips (Groq Whisper) per 30-day
- *                                   block of a pass. Default 200.
+ *                                   block of a pass. Default 900: three times
+ *                                   what free gets in the same 30 days.
+ *                                   Three free allowances cost about CHF 0.35
+ *                                   at Groq's list price for clips of 15
+ *                                   seconds, of the CHF 9 a month costs.
  *   HEIDI_CAP_FREE_DICTATION_DAILY  dictation clips a day without a pass.
  *                                   Default 10.
  *
@@ -58,7 +62,7 @@ type Env = Record<string, string | undefined>;
 export const CAP_DEFAULTS = {
   freeDaily: 100,
   passVoiceSeconds: 1200,
-  passDictation: 200,
+  passDictation: 900,
   freeDictationDaily: 10,
 } as const;
 

@@ -117,9 +117,10 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const offer = plansOffer(env);
   const subs = subscriptionOffer(env);
   const limits = caps();
-  // Plus and Max without a Stripe account: paid once, on OrangeCat (`lib/pay/orangecat-plans.ts`). The owner can before sales open.
-  const onOrangeCat = !subs.payable && orangeCatOpen(env, actorId ? await callerIsOwner() : false);
-  const buyable = subs.payable || onOrangeCat;
+  // Plus and Max without a Stripe account: paid once, on OrangeCat (`lib/pay/orangecat-plans.ts`).
+  // WHAT IS SOLD is said to everybody the same; WHO CAN BUY IT is the sales switch's answer, and the owner's before it.
+  const onOrangeCat = !subs.payable && orangeCatOpen(env, true);
+  const buyable = subs.payable || (onOrangeCat && orangeCatOpen(env, actorId ? await callerIsOwner() : false));
   const oc = t.orangecat;
 
   const number = new Intl.NumberFormat(tag);
@@ -248,7 +249,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
         account: email ? { label: r.accountLabel, value: email, hint: tier === "max" ? mr.accountHint : r.accountHint } : null,
         termRenew: r.termRenew,
         reminders,
-        overlap: null,
+        // Somebody who cannot buy yet is told so instead of being given a button that fails.
+        overlap: payOff ? { ...payOff, manageable: false } : null,
       };
     }
     return {

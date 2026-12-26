@@ -1647,7 +1647,7 @@ export const gsw: Dictionary = {
   },
   plans: {
     title: "Plän",
-    metaDescription: "Heidi isch jede Tag gratis. Heidi Plus gits monetlich oder jährlich, jederziit kündbar. Mit eigetem KI-Schlüssel ohni Tageslimit. Organisatione: red mit eus.",
+    metaDescription: "Heidi isch jede Tag gratis. Heidi Plus git der meh, für en Monet oder es Jahr. Mit eigetem KI-Schlüssel ohni Tageslimit. Organisatione: red mit eus.",
     headline: "Wähl dä Plan",
     lead: "Fang gratis aa. Hol der Heidi Plus, wänn de meh wotsch.",
     periodLabel: "Dauer vom Pass",

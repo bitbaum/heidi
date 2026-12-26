@@ -13,8 +13,8 @@ test("every number in the table is read from the caps: 100 / 300 / 900 questions
   assert.deepEqual(row(rows, "voice"), { free: { kind: "browserVoice" }, plus: { kind: "minutes", n: 20 }, max: { kind: "minutes", n: 60 } });
   // With the paid server voice switched off (the owner's no-spend rule), no plan names minutes of it.
   assert.deepEqual(row(compareRows({}, { ...OFF, serverVoice: false }), "voice"), { free: { kind: "browserVoice" }, plus: { kind: "browserVoice" }, max: { kind: "browserVoice" } });
-  // Plus never gets fewer dictations in 30 days than Free does (10 a day): 300, not 200 (`caps.ts`).
-  assert.deepEqual(row(rows, "dictation"), { free: { kind: "perDay", n: 10 }, plus: { kind: "perBlock", n: 300 }, max: { kind: "perBlock", n: 600 } });
+  // Plus never gets fewer dictations in 30 days than Free does (10 a day): three times as many (`caps.ts`).
+  assert.deepEqual(row(rows, "dictation"), { free: { kind: "perDay", n: 10 }, plus: { kind: "perBlock", n: 900 }, max: { kind: "perBlock", n: 2700 } });
   assert.deepEqual(row(rows, "review"), { free: { kind: "everyDays", days: 30 }, plus: { kind: "everyDays", days: 30 }, max: { kind: "everyDays", days: 7 } });
   assert.deepEqual(row(rows, "stammtisch").plus, { kind: "times", factor: 3 });
   // A changed cap changes the table.

@@ -71,13 +71,13 @@ test("both paid cards have one shape, with their allowances computed from the ef
   assert.deepEqual(plus, [
     { id: "questions", n: 300 },
     { id: "voice", minutes: 20 },
-    { id: "dictation", n: 300, freeDaily: 10 },
+    { id: "dictation", n: 900, freeDaily: 10 },
     { id: "below" },
   ]);
   assert.deepEqual(max, [
     { id: "questions", n: 900 },
     { id: "voice", minutes: 60 },
-    { id: "dictation", n: 600, freeDaily: 10 },
+    { id: "dictation", n: 2700, freeDaily: 10 },
     { id: "review", days: 7 },
     { id: "below" },
   ]);

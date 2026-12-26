@@ -1627,7 +1627,7 @@ export const it: Dictionary = {
   },
   plans: {
     title: "Piani",
-    metaDescription: "Heidi è gratis ogni giorno. Heidi Plus è mensile o annuale, disdicibile in ogni momento. Con la tua chiave IA non c’è limite giornaliero. Organizzazioni: parliamone.",
+    metaDescription: "Heidi è gratis ogni giorno. Heidi Plus ti dà di più, per un mese o un anno. Con la tua chiave IA non c’è limite giornaliero. Organizzazioni: parliamone.",
     headline: "Scegli il tuo piano",
     lead: "Comincia gratis. Prendi Heidi Plus quando vuoi di più.",
     periodLabel: "Durata del pass",

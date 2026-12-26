@@ -1643,7 +1643,7 @@ export const rm: Dictionary = {
   },
   plans: {
     title: "Plans",
-    metaDescription: "Heidi è gratuita mintga di. Heidi Plus datti per mais u per onn, da desdir da tut temp. Cun tia atgna clav IA nagin limit per di. Organisaziuns: discurra cun nus.",
+    metaDescription: "Heidi è gratuita mintga di. Heidi Plus dat dapli, per in mais u in onn. Cun tia atgna clav IA nagin limit per di. Organisaziuns: discurra cun nus.",
     headline: "Tscherna tes plan",
     lead: "Cumenza gratuitamain. Prenda Heidi Plus cura che ti vuls dapli.",
     periodLabel: "Durada dal pass",

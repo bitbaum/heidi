@@ -1627,7 +1627,7 @@ export const fr: Dictionary = {
   },
   plans: {
     title: "Offres",
-    metaDescription: "Heidi est gratuite chaque jour. Heidi Plus existe au mois ou à l’année, résiliable à tout moment. Avec ta propre clé d’IA, pas de limite par jour. Organisations : parlons-en.",
+    metaDescription: "Heidi est gratuite chaque jour. Heidi Plus t’en donne plus, pour un mois ou un an. Avec ta propre clé d’IA, pas de limite par jour. Organisations : parlons-en.",
     headline: "Choisis ton offre",
     lead: "Commence gratuitement. Prends Heidi Plus quand tu en veux plus.",
     periodLabel: "Durée du pass",
