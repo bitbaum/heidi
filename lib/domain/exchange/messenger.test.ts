@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { VARIETY_LANG } from "./languages.ts";
-import { PAGE, cleanPrivate, home, list, mark, optIn, read, report, send, start, unblock, MAX_PRIVATE } from "./service.ts";
+import { PAGE, cleanPrivate, home, list, mark, optIn, read, report, send, showAgain, start, unblock, MAX_PRIVATE } from "./service.ts";
 import type { Rewriter } from "./tone.ts";
 import * as stammtisch from "../stammtisch/store.ts";
 import * as store from "./store.ts";
@@ -318,6 +318,46 @@ describe("the exchange behind the messenger (migration 0042)", () => {
         assert.equal(await rowOf(a, id), undefined, "the report still stands");
         assert.ok(await rowOf(b, id));
         assert.deepEqual(await off(b), [], "nobody is told who reported or blocked them");
+      });
+
+      test("«show again» after a report and an unblock: both see each other and can write; the report stays with the team", async () => {
+        const { a, b, id } = await talking();
+        await say(b, id, "Hoi", NOW);
+        await report(run, a.actorId, { profile: b.publicId, conversation: id, reason: "insult", block: true }, NOW);
+        await unblock(run, a.actorId, b.publicId, NOW + 1_000);
+        const partners = async (who: { actorId: string }) => (await home(run, who.actorId, NOW + 60_000)).partners.map((p) => p.publicId);
+        assert.equal((await partners(a)).includes(b.publicId), false, "the unblock alone does not bring them back");
+        assert.equal(await read(run, a.actorId, id, 0, NOW + 60_000), null);
+
+        assert.equal(await showAgain(run, a.actorId, b.publicId, NOW + 2_000), true);
+        assert.deepEqual(await off(a), []);
+        assert.ok((await partners(a)).includes(b.publicId));
+        assert.ok((await partners(b)).includes(a.publicId));
+        assert.ok(await rowOf(a, id));
+        assert.ok(await rowOf(b, id));
+        await say(a, id, "Sali", NOW + 3_000);
+        await say(b, id, "Guete Morge", NOW + 4_000);
+        for (const who of [a, b]) assert.deepEqual(await texts(who, id), ["Hoi", "Sali", "Guete Morge"]);
+
+        assert.equal(await store.openReporters(run, b.actorId), 1, "the report is still open");
+        await showAgain(run, a.actorId, b.publicId, NOW + 5_000);
+        const log = await run(`SELECT action FROM exchange_moderation_log WHERE actor_id = $1 ORDER BY id`, [a.actorId]);
+        assert.deepEqual(log.map((r) => r.action), ["report", "block", "unblock", "shown_again"], "a second tap logs nothing");
+      });
+
+      test("«show again» ends only my own hiding: a block, mine or theirs, and their report of me stand", async () => {
+        const { a, b, id } = await talking();
+        await report(run, a.actorId, { profile: b.publicId, reason: "insult", block: true }, NOW);
+        await showAgain(run, a.actorId, b.publicId, NOW);
+        assert.deepEqual(await off(a), [[b.publicId, true]], "still blocked by me");
+        await unblock(run, a.actorId, b.publicId, NOW);
+        await report(run, b.actorId, { profile: a.publicId, reason: "insult" }, NOW);
+        await showAgain(run, a.actorId, b.publicId, NOW);
+        assert.equal(await rowOf(b, id), undefined, "b reported a, and b alone can end that");
+        await report(run, b.actorId, { profile: a.publicId, block: true }, NOW);
+        assert.equal(await showAgain(run, a.actorId, b.publicId, NOW), true);
+        assert.equal(await store.cut(run, a.actorId, b.actorId), true);
+        for (const bad of [undefined, 7, "nope", "AAAAAAAAAAAA"]) assert.equal(await showAgain(run, a.actorId, bad, NOW), false);
       });
 
       test("a block without a report, also of somebody I never wrote with, is taken back whole", async () => {

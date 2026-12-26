@@ -5,7 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
 import { LOCALES, LOCALE_TAGS } from "../../i18n/locales.ts";
 import { displayName, findLangs, langEntries, langLabel, ownDisplayName, speakOrder } from "./lang-search.ts";
-import { VARIETY_LANG, LANGS, LEARN_LANGS, courseLang, learnLangsFor, MAX_LANGS, SEARCH_TOGETHER, SPEAK_FIRST, SPEAK_LANGS, SPEAK_ONLY_LANGS, isLang, isLearnLang, parseLearned, parseSpoken, storedLearned } from "./languages.ts";
+import { VARIETY_LANG, LANGS, LEARN_LANGS, courseLang, firstSpoken, learnLangsFor, MAX_LANGS, SEARCH_TOGETHER, SPEAK_FIRST, SPEAK_LANGS, SPEAK_ONLY_LANGS, isLang, isLearnLang, parseLearned, parseSpoken, storedLearned } from "./languages.ts";
 import { COURSES, DEFAULT_COURSE, courseById } from "../../course/registry.ts";
 import { exchangeOf, partnersFor, type ExchangeCandidate } from "./match.ts";
 import { home, optIn } from "./service.ts";
@@ -299,5 +299,18 @@ describe("the course's language in the exchange (A06)", () => {
     assert.equal(courseLang(courseById("rm")!), "rm");
     assert.equal(courseLang(DEFAULT_COURSE), VARIETY_LANG);
     assert.deepEqual(learnLangsFor(DEFAULT_COURSE), LEARN_LANGS, "the default course's list is unchanged");
+  });
+
+  test("«I speak» starts from the site's language, and never from the one being learned", () => {
+    for (const locale of LOCALES) {
+      assert.equal(firstSpoken(locale, VARIETY_LANG), locale === "gsw" ? "de" : locale);
+      for (const course of COURSES) {
+        const learns = courseLang(course)!;
+        const speaks = firstSpoken(locale, learns);
+        assert.ok(isLang(speaks) && speaks !== learns, `${locale}, ${course.id}`);
+      }
+    }
+    assert.equal(firstSpoken("fr", "fr"), "de");
+    assert.equal(firstSpoken("de", "de"), "en");
   });
 });

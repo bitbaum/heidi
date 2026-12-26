@@ -4057,6 +4057,8 @@ export const de = {
       // The profile sheet's list of whom I reported or blocked.
       offTitle: "Gemeldet oder blockiert",
       unblock: "Blockierung aufheben",
+      showAgain: "Wieder anzeigen",
+      reportStays: "Deine Meldung bleibt beim Team, auch wenn du die Person wieder anzeigst.",
       send: "Meldung senden",
       cancel: "Abbrechen",
       reported: "Danke. Deine Meldung ist beim Team; es schaut sie sich an. Du siehst diese Person nicht mehr; sie ist nicht blockiert und erfährt nichts davon.",

@@ -3863,6 +3863,8 @@ export const en: Dictionary = {
       // The profile sheet's list of whom I reported or blocked.
       offTitle: "Reported or blocked",
       unblock: "Unblock",
+      showAgain: "Show again",
+      reportStays: "Your report stays with the team, even if you show the person again.",
       send: "Send report",
       cancel: "Cancel",
       reported: "Thank you. Your report is with the team, who will look at it. You no longer see this person; they are not blocked and have not been told.",

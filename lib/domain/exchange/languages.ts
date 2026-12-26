@@ -73,6 +73,16 @@ export function learnLangsFor(course: Pick<Course, "id" | "pack">): readonly Lea
   return first ? [first, ...LEARN_LANGS.filter((code) => code !== first)] : LEARN_LANGS;
 }
 
+/**
+ * «I speak» before anybody picked: the language they read the site in, so two
+ * newcomers with different languages can match. Not the language they start
+ * out learning (the Swiss German interface, or French while learning French),
+ * nor one the list lacks: those start from German, or English for German.
+ */
+export function firstSpoken(locale: string, learns: Lang): Lang {
+  return [locale, "de", "en"].filter(isLang).find((code) => code !== learns) ?? "de";
+}
+
 export const isLang = (value: unknown): value is Lang => typeof value === "string" && (SPEAK_LANGS as readonly string[]).includes(value);
 export const isLearnLang = (value: unknown): value is LearnLang => typeof value === "string" && (LEARN_LANGS as readonly string[]).includes(value);
 

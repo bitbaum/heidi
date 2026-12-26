@@ -137,7 +137,7 @@ export type Home = {
   /** New conversations left in the next 24 hours. */
   left: number;
   suspendedMs: number;
-  /** Whom I reported or blocked, to block or unblock later (`store.offList`). */
+  /** Whom I reported or blocked, to show again or unblock (`store.offList`). */
   off: store.OffListed[];
 };
 
@@ -535,12 +535,26 @@ export async function report(run: Run, actorId: string, given: { profile?: unkno
 /**
  * Take a block back. Only the asker's own block: the other person's stands,
  * and so does a report, which keeps the person off the asker's lists as it
- * did before the block. False for a profile that does not exist.
+ * did before the block, until they show them again (`showAgain`). False for a
+ * profile that does not exist.
  */
 export async function unblock(run: Run, actorId: string, profile: unknown, now: number): Promise<boolean> {
   const target = store.isPublicId(profile) ? await store.profileByPublicId(run, profile) : null;
   if (!target) return false;
   if (await stammtisch.unblock(run, actorId, target.actorId)) await logModeration(run, { action: "unblock", actorId, targetId: target.actorId }, now);
+  return true;
+}
+
+/**
+ * Show a person I reported again: ends MY hiding (`exchange_hides`) and
+ * nothing else. The report stays in the owner's queue and still counts
+ * toward AUTO_HIDE; a block, mine or theirs, stands. False for a profile that
+ * does not exist.
+ */
+export async function showAgain(run: Run, actorId: string, profile: unknown, now: number): Promise<boolean> {
+  const target = store.isPublicId(profile) ? await store.profileByPublicId(run, profile) : null;
+  if (!target) return false;
+  if (await store.unhide(run, actorId, target.actorId)) await logModeration(run, { action: "shown_again", actorId, targetId: target.actorId }, now);
   return true;
 }
 

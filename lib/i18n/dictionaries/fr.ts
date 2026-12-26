@@ -3859,6 +3859,8 @@ export const fr: Dictionary = {
       // The profile sheet's list of whom I reported or blocked.
       offTitle: "Personnes signalées ou bloquées",
       unblock: "Débloquer",
+      showAgain: "Afficher à nouveau",
+      reportStays: "Ton signalement reste chez l’équipe, même si tu affiches à nouveau la personne.",
       send: "Envoyer le signalement",
       cancel: "Annuler",
       reported: "Merci. Ton signalement est chez l’équipe, qui va le regarder. Tu ne vois plus cette personne ; elle n’est pas bloquée et n’en est pas informée.",

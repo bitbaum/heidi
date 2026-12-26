@@ -3859,6 +3859,8 @@ export const it: Dictionary = {
       // The profile sheet's list of whom I reported or blocked.
       offTitle: "Persone segnalate o bloccate",
       unblock: "Sblocca",
+      showAgain: "Mostra di nuovo",
+      reportStays: "La tua segnalazione resta al team, anche se mostri di nuovo la persona.",
       send: "Invia la segnalazione",
       cancel: "Annulla",
       reported: "Grazie. La tua segnalazione è arrivata al team, che la guarderà. Non vedi più questa persona; non è bloccata e non viene avvisata.",

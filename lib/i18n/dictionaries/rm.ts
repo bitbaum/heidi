@@ -3875,6 +3875,8 @@ export const rm: Dictionary = {
       // The profile sheet's list of whom I reported or blocked.
       offTitle: "Annunziads u bloccads",
       unblock: "Debloccar",
+      showAgain: "Mussar puspè",
+      reportStays: "Tia annunzia resta tar il team, era sche ti mussas puspè la persuna.",
       send: "Trametter l’annunzia",
       cancel: "Interrumper",
       reported: "Grazia. Tia annunzia è tar il team; el guarda ella. Ti na vesas betg pli questa persuna; ella n’è betg bloccada e na vegn betg infurmada.",
