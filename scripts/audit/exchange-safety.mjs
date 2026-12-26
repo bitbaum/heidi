@@ -15,7 +15,7 @@
  * for a minute the two are real profiles there. Their address check then goes
  * to the mail service's own test inbox, never to an address that bounces.
  *
- *   HEIDI_EXCHANGE_ENABLED=1 pnpm run dev                 # another terminal
+ *   SITE_URL=http://localhost:3000 HEIDI_EXCHANGE_ENABLED=1 pnpm run dev   # another terminal, with DATABASE_URL and BETTER_AUTH_SECRET
  *   node scripts/audit/exchange-safety.mjs
  *   SHOTS=/some/dir node scripts/audit/exchange-safety.mjs
  */
@@ -168,6 +168,7 @@ async function walk(width, height) {
 
     // A block alone, from the other side, and back.
     const theirs = await other.context.newPage();
+    theirs.setDefaultNavigationTimeout(60_000);
     theirs.on("pageerror", (e) => errors.push(e.message));
     const mine = theirs.locator("[data-exchange-messenger]").getByText(me.name, { exact: true });
     await theirs.goto(`${LIST}/${id}`, { waitUntil: "domcontentloaded" });
