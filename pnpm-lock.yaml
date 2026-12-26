@@ -27,14 +27,14 @@ importers:
         specifier: ^0.10.0
         version: 0.10.0(react@19.3.1)
       '@bitbaum/ai-kit':
-        specifier: ^1.43.0
-        version: 1.43.0(react@19.3.1)
+        specifier: ^1.44.0
+        version: 1.44.0(react@19.3.1)
       '@bitbaum/bip-kit':
         specifier: ^0.15.0
         version: 0.15.0(react@19.3.1)
       '@bitbaum/chatkit':
-        specifier: ^0.65.0
-        version: 0.65.0(react@19.3.1)
+        specifier: ^0.67.1
+        version: 0.67.1(react@19.3.1)
       '@bitbaum/design-tokens':
         specifier: ^1.9.2
         version: 1.9.2
@@ -328,8 +328,8 @@ packages:
       '@bitbaum/chartkit':
         optional: true
 
-  '@bitbaum/ai-kit@1.43.0':
-    resolution: {integrity: sha512-qmMttuLNtR0Sd8cvokTYL21PyZQN5RIMcWZhMbzOR35GUDXF+tc6Nxr+39u0IJFJ5qJad4hFBBhVdCg54epA9w==}
+  '@bitbaum/ai-kit@1.44.0':
+    resolution: {integrity: sha512-kk+RyOkC8DsiZySW1PAMZPvBidCf3b0Xq4ukTlwrP5TjBVAQ51xgc5o2y0ySMcGj2623TNmByt7fqff7FuVk6Q==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -354,8 +354,8 @@ packages:
       shiki:
         optional: true
 
-  '@bitbaum/chatkit@0.65.0':
-    resolution: {integrity: sha512-mAy1b2KxrjltwIkJpQSavwS+UIgO71ShM3w64N/8SAEMtLkMQT76bU4vbvI7+GWAeOihwJ57MwFcWpQXT0PQtQ==}
+  '@bitbaum/chatkit@0.67.1':
+    resolution: {integrity: sha512-QRvzz1JNPDpWAaWPIyvzwJF4DU25bjB5+GLyY4KEVE9paVVpTDMlItSa6varBplqNjwC17oRpojax5bHCUdtMg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -3480,7 +3480,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@bitbaum/ai-kit@1.43.0(react@19.3.1)':
+  '@bitbaum/ai-kit@1.44.0(react@19.3.1)':
     dependencies:
       '@mozilla/readability': 0.6.0
       ai-forms: 0.1.3(react@19.3.1)
@@ -3494,7 +3494,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@bitbaum/chatkit@0.65.0(react@19.3.1)':
+  '@bitbaum/chatkit@0.67.1(react@19.3.1)':
     dependencies:
       '@bitbaum/threadkit': 0.1.3
       pdfjs-dist: 6.5.438
