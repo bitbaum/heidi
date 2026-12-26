@@ -7,9 +7,14 @@
 # BY HAND ONLY, never on a timer or a push: every run spends the vendor's free
 # allowance, two requests per line per model (40 lines = 80 requests a model).
 #
-# The keys are this repository's secrets GROQ_API_KEY and OPENROUTER_API_KEY,
-# the same names the server uses. A run without the vendor's key stops at once
-# and says which one is missing.
+# THE KEYS ARE THE SERVER'S. The test must measure with the key the live site
+# answers with, and that one is on the server and nowhere else: copies kept as
+# GitHub secrets go stale the day a key is replaced (the two in bitbaum/fleet
+# were dead on 2026-12-26, "401 Invalid API Key", and nobody knew). So this job
+# reads the two lines from the server's settings the way the deploy reads all
+# of them (loki selfhost-deploy.yml), with the deploy key this repository
+# already has. The values are masked and never printed. A repository secret of
+# the same name, if one is ever set, wins.
 name: Model test
 
 on:
@@ -48,19 +53,40 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     steps:
-      - name: The key and the inputs are there
+      - name: The inputs are sound
+        run: |
+          set -euo pipefail
+          case "$LINES" in ''|*[!0-9]*) echo "::error::lines must be a number"; exit 1 ;; esac
+          if [ "$LINES" -gt 80 ]; then echo "::error::at most 80 lines a run"; exit 1; fi
+          # `case`, not grep: an empty list means "all of them" and must pass, and no line break can hide a character.
+          case "$MODELS" in *[!A-Za-z0-9._:/,-]*) echo "::error::models: ids and commas only"; exit 1 ;; esac
+          # OpenRouter lists hundreds of models: asking all of them would spend the day's allowance.
+          if [ "$VENDOR" = openrouter ] && [ -z "$MODELS" ]; then echo "::error::name the models for openrouter"; exit 1; fi
+
+      - name: The vendor's key, from the server
+        env:
+          SSH_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
+          IP: ${{ vars.HETZNER_IP }}
         run: |
           set -euo pipefail
           name="$(printf '%s' "$VENDOR" | tr '[:lower:]' '[:upper:]')_API_KEY"
-          if [ -z "${!name:-}" ]; then
-            echo "::error::The secret $name is not set for this repository (Settings, Secrets and variables, Actions)."
+          if [ -n "${!name:-}" ]; then echo "using this repository's secret $name"; exit 0; fi
+          if [ -z "$SSH_KEY" ] || [ -z "$IP" ]; then
+            echo "::error::no $name here, and no way to the server (HETZNER_SSH_PRIVATE_KEY, HETZNER_IP)"
             exit 1
           fi
-          case "$LINES" in ''|*[!0-9]*) echo "::error::lines must be a number"; exit 1 ;; esac
-          if [ "$LINES" -gt 80 ]; then echo "::error::at most 80 lines a run"; exit 1; fi
-          if ! printf '%s' "$MODELS" | grep -Eq '^[A-Za-z0-9._:/,-]*$'; then echo "::error::models: ids and commas only"; exit 1; fi
-          # OpenRouter lists hundreds of models: asking all of them would spend the day's allowance.
-          if [ "$VENDOR" = openrouter ] && [ -z "$MODELS" ]; then echo "::error::name the models for openrouter"; exit 1; fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$IP" >> ~/.ssh/known_hosts 2>/dev/null
+          # Only the one line asked for leaves the server. The app's own settings
+          # are read after the fleet's shared ones, as the running site reads them.
+          value="$(ssh -o BatchMode=yes "ubuntu@$IP" "cat /opt/fleet/env /opt/heidi/shared/.env /opt/heidi/app/.env 2>/dev/null | grep -E '^$name=' | tail -1" | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//")"
+          rm -f ~/.ssh/id_ed25519
+          if [ -z "$value" ]; then echo "::error::the server has no $name"; exit 1; fi
+          echo "::add-mask::$value"
+          echo "$name=$value" >> "$GITHUB_ENV"
+          echo "read $name from the server (${#value} characters)"
 
       - uses: actions/checkout@v7
 
