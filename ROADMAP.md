@@ -32,7 +32,7 @@ Build on the Stammtisch, language exchange and challenges with shared activities
 ### First regional comparison in Bernese {#more-dialects}
 Review and record a Bernese listening lesson. Use it to check that content, audio and accepted forms stay tied to their variety.
 
-### Plus, Max and the Heidi Pass on sale {#paid-plans}
+### Plus, Max and the pass on sale {#paid-plans}
 The prices are set and shown on the plans page. Payment is not switched on yet; until it is, the button takes an address and nothing is charged.
 
 ## Later

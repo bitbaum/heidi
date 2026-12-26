@@ -100,7 +100,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "paid-plans",
-            title: "Plus, Max und der Heidi Pass im Verkauf",
+            title: "Plus, Max und der Pass im Verkauf",
             line: "Die Preise stehen fest und sind auf der Seite der Abos zu sehen. Bezahlen ist noch nicht eingeschaltet; bis dahin nimmt der Knopf eine Adresse entgegen und es wird nichts belastet."
           }
         ]
@@ -190,7 +190,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "paid-plans",
-            title: "Plus, Max and the Heidi Pass on sale",
+            title: "Plus, Max and the pass on sale",
             line: "The prices are set and shown on the plans page. Payment is not switched on yet; until it is, the button takes an address and nothing is charged."
           }
         ]
