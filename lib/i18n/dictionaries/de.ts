@@ -385,6 +385,7 @@ export const de = {
     savedWord: "Gemerkt",
     send: "Senden",
     thinking: "Heidi liest mit …",
+    stillThinking: "Noch dabei. Diese Antwort dauert länger als sonst.",
     you: "Du",
     exampleUnderstand: "Was heisst das?",
     exampleCompose: "Für mich schreiben",

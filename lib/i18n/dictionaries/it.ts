@@ -346,6 +346,7 @@ export const it: Dictionary = {
     savedWord: "Tenuta",
     send: "Invia",
     thinking: "Heidi sta leggendo …",
+    stillThinking: "Ancora un momento. Questa risposta richiede più tempo del solito.",
     you: "Tu",
     exampleUnderstand: "Che cosa significa?",
     exampleCompose: "Scrivilo per me",

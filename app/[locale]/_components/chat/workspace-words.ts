@@ -66,6 +66,8 @@ export function threadLabels(t: T, voiceT: Dictionary["voice"]): Partial<ThreadL
     feedbackThanks: t.feedback.thanks,
     thinking: t.thinking,
     working: t.thinking,
+    // After eight quiet seconds (`@bitbaum/chatkit` 0.64, `waitingLabel`).
+    stillWorking: t.stillThinking,
     stopped: t.stopped,
     // chatkit's own default is English and blames a closed page; after sign-up
     // keeps a conversation, the question the guest allowance refused sits here.
