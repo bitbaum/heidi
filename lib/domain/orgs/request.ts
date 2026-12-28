@@ -68,6 +68,11 @@ export async function saveOrgRequest(run: Run, request: OrgRequest, startHash: s
   );
 }
 
+/** The mail with the link did not go out: the request waits for the owner after all. */
+export async function dropStartToken(run: Run, startHash: string): Promise<void> {
+  await run("update org_requests set start_token = null where start_token = $1", [startHash]);
+}
+
 /** `canStart`: they were sent the link that opens the pilot; without it, it waits for the owner. */
 export type StoredOrgRequest = OrgRequest & { id: string; canStart: boolean; createdAt: string; handledAt: string | null; replyText: string | null; repliedAt: string | null };
 

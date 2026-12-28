@@ -331,7 +331,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
 
       {org.fromRequest && (
         <div className={on("team")}>
-          <form action={setLeadMails} lang={sectorLocale(locale)} className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-8 text-sm text-fg-secondary" data-lead-mails={org.leadMails ? "on" : "off"}>
+          <form action={setLeadMails} lang={sectorLocale(locale)} className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-8 pt-4 text-sm text-fg-secondary" data-lead-mails={org.leadMails ? "on" : "off"}>
             <input type="hidden" name="on" value={org.leadMails ? "0" : "1"} />
             <span>{org.leadMails ? mails.settingOn : mails.settingOff}</span>
             <button type="submit" className="min-h-11 text-link underline underline-offset-4 hover:text-accent">{org.leadMails ? mails.turnOff : mails.turnOn}</button>

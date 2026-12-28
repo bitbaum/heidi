@@ -49,7 +49,7 @@ export function CourseAsk({
     rememberCourse(seat);
   }, [ready, seat, current]);
 
-  if (seat || !ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn) || hasChosen(window.localStorage, document.cookie)) return null;
+  if (seat || !ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn, window.location.search) || hasChosen(window.localStorage, document.cookie)) return null;
 
   const choose = (course: CourseId) => {
     if (course !== current) return switchCourse(course);

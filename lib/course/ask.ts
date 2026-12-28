@@ -1,3 +1,4 @@
+import { BACK_PARAM } from "../domain/practice/sitting.ts";
 import { isLocale } from "../i18n/locales.ts";
 
 /**
@@ -39,8 +40,13 @@ export function segmentOf(pathname: string): string {
   return below[0] ?? "";
 }
 
-/** Whether the course question may open on this page. */
-export function courseAskAllowed(pathname: string, signedIn: boolean): boolean {
+/**
+ * Whether the course question may open on this page. Not over an exercise
+ * opened from a page for organisations (`?back=`): somebody deciding for a
+ * team tries the one situation they were shown, and is not here to learn.
+ */
+export function courseAskAllowed(pathname: string, signedIn: boolean, search = ""): boolean {
+  if (segmentOf(new URLSearchParams(search).get(BACK_PARAM) ?? "") === "organisations") return false;
   const segment = segmentOf(pathname);
   return segment === "" ? signedIn : LEARNING_SEGMENTS.has(segment);
 }
