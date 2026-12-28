@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { GRAMMAR_BANDS } from "@/lib/variety/bands";
 import { BandHeader, Shell } from "../_components/shell/page-shell";
+import { CourseNote } from "../_components/course/course-note";
 import { Meaning } from "../_components/shared/meaning";
 import { PracticeInstead } from "../_components/shared/practice-instead";
 import { SessionLink } from "../_components/session/links";
@@ -90,6 +91,8 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
   return (
     <Shell>
       <BandHeader tone="sky" title={t.title} lead={t.lead} />
+      {/* The rules are whole paragraphs: a reader the course is not written for is told which language they are in, here too. */}
+      <CourseNote locale={locale} course={course.course.id} t={dict.settings.course} className="mt-6" />
 
       <div className="flex flex-col gap-14 pt-4">
         {GRAMMAR_BANDS.map((band) => {

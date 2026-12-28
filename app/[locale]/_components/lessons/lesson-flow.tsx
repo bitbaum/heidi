@@ -62,6 +62,7 @@ export function LessonFlow({
   pool,
   reading,
   readLead,
+  note,
   runHref,
   lessonHref,
   pathHref,
@@ -80,6 +81,8 @@ export function LessonFlow({
   reading: React.ReactNode;
   /** What the reading is, when it is not a situation's words (`t.readLead`). */
   readLead?: string;
+  /** Said once, where the lesson starts: that the course is not written in the reader's language (`CourseNote`). */
+  note?: React.ReactNode;
   /** The situation's run, practised on its own page; absent, the lesson's other questions are practised in place. */
   runHref?: string;
   /** A lesson's page, with `{id}` for the lesson. */
@@ -251,6 +254,7 @@ export function LessonFlow({
     <Shell>
       <PageHeader eyebrow={place} title={header.title} lead={step === "start" ? header.lead : undefined} />
       <div className="max-w-measure pb-16" data-lesson={lesson} data-lesson-step={step}>
+        {step === "start" && note}
         {step === "start" && pathSteps.length > 1 && (
           <div className="mb-6">
             <p className="kicker mb-3 md:hidden">{place}</p>
