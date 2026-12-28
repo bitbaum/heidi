@@ -1,4 +1,3 @@
-import { complete } from "@bitbaum/ai-kit";
 import { routeCourse } from "../../../../lib/course/route.ts";
 import { noteActivity } from "../../../../lib/domain/metrics/activity.ts";
 import { courseData } from "../../../../lib/course/data.ts";
@@ -7,6 +6,7 @@ import { FIELDS } from "../../../../lib/domain/interests/fields.ts";
 import { INTERESTS, type Interest } from "../../../../lib/listening/interests.ts";
 import { getDictionary } from "../../../../lib/i18n/index.ts";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
+import { askModel } from "../../../../lib/domain/model/ask.ts";
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import { readByok, redact } from "../../../../lib/domain/model/byok.ts";
 import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, signedIn, tooMany } from "../../../../lib/domain/limits.ts";
@@ -61,7 +61,7 @@ const realDeps: Deps = {
       (
         await metered({ actorId: callers.get(request), tier, ownKey: readByok(byok).ok, byok }, "reading", (served, own) => {
           const { chain, env } = modelChain(own, process.env, served);
-          return complete({ chain, env, health: llmHealth, temperature: 0.6, maxTokens: 1200, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
+          return askModel({ feature: "reading", priority: "waiting", chain, env, health: llmHealth, temperature: 0.6, maxTokens: 1200, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
         })
       ).result.text;
   },

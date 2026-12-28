@@ -118,6 +118,8 @@ Divide micro amounts by 1,000,000 for francs. Do not show franc amounts to learn
 | `/api/example` | the reader's own key only | — | not Heidi's cost |
 | `/api/cron/reading` | free chain, once a day | daily batch size | as `system` |
 
+**How a path asks.** The first row, the chat turn, streams and walks the chain itself (`lib/domain/chat/respond.ts`). Every other row that asks a text model goes through one door, `askModel` (`lib/domain/model/ask.ts`, `ask()` of `@bitbaum/ai-kit`), and says what it is for and whether a person is waiting. Two say that nobody is: `/api/cron/reading` and `/api/example`. While every free model is at its limit such a call asks nobody and ends as `deferred`; the retelling run then stops for the day, as it does on a refusal. The owner's tools (figures, forms, the sales pages, the model test) go through the same door, on the free chain, as calls somebody waits for. Door and chat turn keep one memory of which model is at its limit (`lib/domain/model/turn-memory.ts`), so neither asks a model the other was just refused by.
+
 ## How many people the free models carry (estimate, 2026-12-24)
 
 The free side has two pools: three Groq models and OpenRouter's `:free` models. Nothing here was measured under load; it is arithmetic from the vendors' pages and the size of our own requests.

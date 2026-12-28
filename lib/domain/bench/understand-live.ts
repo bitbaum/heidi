@@ -1,8 +1,8 @@
-import { complete } from "@bitbaum/ai-kit";
 import { run } from "../../db/run.ts";
 import { respondInThread } from "../chat/respond.ts";
 import { soloThread } from "../chat/thread.ts";
 import { LEARNER_ID } from "../chat/types.ts";
+import { askModel } from "../model/ask.ts";
 import { modelChain } from "../model/chain.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { SCENES } from "../../situations/display.ts";
@@ -34,7 +34,7 @@ async function heidi(c: UnderstandCase): Promise<string | null> {
 async function ask(system: string, user: string, temperature: number): Promise<string | null> {
   const { chain, env } = modelChain(undefined, process.env);
   if (chain.length === 0) return null;
-  const { text } = await complete({ chain, env, maxTokens: 300, temperature, timeoutMs: 25_000, messages: [{ role: "system", content: system }, { role: "user", content: user }] });
+  const { text } = await askModel({ feature: "bench", priority: "waiting", chain, env, maxTokens: 300, temperature, timeoutMs: 25_000, messages: [{ role: "system", content: system }, { role: "user", content: user }] });
   return text.trim() || null;
 }
 

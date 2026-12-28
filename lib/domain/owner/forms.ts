@@ -1,8 +1,8 @@
-import { complete as kitComplete } from "@bitbaum/ai-kit";
 import { fill, MAX_TEXT, type Ask, type Field, type Filled } from "../../kits/forms/fill.ts";
 import { COST_PRESETS } from "@bitbaum/adminkit/metrics";
 import { CALL_MEANS, CALL_OUTCOMES } from "@bitbaum/adminkit/growth";
 import { OUTCOME_MEANS, OUTCOMES } from "../growth/replies.ts";
+import { askModel } from "../model/ask.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 
 /**
@@ -128,14 +128,14 @@ export const FORMS = {
 export type FormId = keyof typeof FORMS;
 export const isFormId = (id: string): id is FormId => Object.hasOwn(FORMS, id);
 
-export async function fillForm(id: FormId, text: string, deps: { env?: Record<string, string | undefined>; complete?: typeof kitComplete } = {}): Promise<Filled> {
+export async function fillForm(id: FormId, text: string, deps: { env?: Record<string, string | undefined>; complete?: typeof askModel } = {}): Promise<Filled> {
   const { chain, env } = modelChain(null, deps.env ?? process.env, "free");
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const answered = new Set<unknown>();
   const ask: Ask = async (messages) => {
     const rest = chain.filter((link) => !answered.has(link));
     if (rest.length === 0) throw new Error("no other free model left to ask");
-    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, app: "heidi", feature: "owner-form-fill", messages });
+    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, feature: "owner-form-fill", priority: "waiting", messages });
     answered.add(result.link);
     return { text: result.text, model: result.id };
   };

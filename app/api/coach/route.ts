@@ -1,4 +1,3 @@
-import { complete } from "@bitbaum/ai-kit";
 import { auth, authEnabled } from "../../../lib/auth/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { DEFAULT_LOCALE, EXPLANATION_LANGUAGE, isLocale, type Locale } from "../../../lib/i18n/locales.ts";
@@ -10,6 +9,7 @@ import { recordingUsage } from "../../../lib/domain/spend/usage.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { allow, coachReview, tooMany } from "../../../lib/domain/limits.ts";
 import { redact } from "../../../lib/domain/model/byok.ts";
+import { askModel } from "../../../lib/domain/model/ask.ts";
 import { llmHealth, modelChain, quickFirst } from "../../../lib/domain/model/chain.ts";
 import { take } from "../../../lib/domain/usage-meter.ts";
 import { KIND_META } from "../../../lib/domain/practice/kinds/meta.ts";
@@ -99,7 +99,9 @@ export async function POST(request: Request) {
   const skills = names.progressBy.skills as Record<string, string | undefined>;
 
   try {
-    const { text: raw } = await recordingUsage(teaser.actor, "coach", () => complete({
+    const { text: raw } = await recordingUsage(teaser.actor, "coach", () => askModel({
+      feature: "coach",
+      priority: "waiting",
       chain: links,
       env,
       health: llmHealth,

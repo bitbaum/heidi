@@ -1,4 +1,3 @@
-import { complete as kitComplete } from "@bitbaum/ai-kit";
 import { VARIETY } from "../../variety/active.ts";
 import { check } from "../../variety/check.ts";
 import { takePrompt } from "../../variety/prompt.ts";
@@ -6,6 +5,7 @@ import type { VarietyPack } from "../../variety/pack.ts";
 import { EXPLANATION_LANGUAGE, DEFAULT_LOCALE, isLocale, type Locale } from "../../i18n/locales.ts";
 import { DEFAULT_CORRECTION, isCorrectionLevel, type CorrectionLevel } from "../../voice/correction.ts";
 import { extractJson } from "../chat/parse.ts";
+import { askModel, type AskModelOptions } from "../model/ask.ts";
 import { llmHealth, mayCorrect, modelChain, quickFirst, type ModelChain } from "../model/chain.ts";
 import type { Tier } from "../../pay/tier.ts";
 import { languageNotes, type Note } from "./feedback.ts";
@@ -79,7 +79,7 @@ export type JudgeDeps = {
   /** The request's course's pack (`routeCourse`). The default course's only where a caller has no request. */
   pack?: VarietyPack;
   chain?: ModelChain;
-  complete?: (args: Parameters<typeof kitComplete>[0]) => Promise<{ text: string }>;
+  complete?: (args: AskModelOptions) => Promise<{ text: string }>;
   signal?: AbortSignal;
   /** The learner holds a pass: their calls take the pass route (`chainFor`). */
   pass?: boolean | Tier;
@@ -89,7 +89,7 @@ export type JudgeDeps = {
 
 export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Promise<TakeJudgement> {
   const pack = deps.pack ?? VARIETY;
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const { said: text, task: asked } = request;
 
   /**
@@ -113,6 +113,8 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
     if (chain.length === 0) return { ...NO_JUDGEMENT, opinion: "unavailable" };
     try {
       const { text: raw } = await complete({
+        feature: "speaking",
+        priority: "waiting",
         chain,
         env,
         health: llmHealth,
@@ -159,6 +161,8 @@ export async function judgeTake(request: TakeRequest, deps: JudgeDeps = {}): Pro
 
   try {
     const { text: raw } = await complete({
+      feature: "speaking",
+      priority: "waiting",
       chain,
       env,
       health: llmHealth,

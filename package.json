@@ -40,7 +40,7 @@
     "@better-auth/passkey": "^1.7.18",
     "@bitbaum/accountkit": "^0.48.0",
     "@bitbaum/adminkit": "file:vendor/bitbaum-adminkit-0.11.0.tgz",
-    "@bitbaum/ai-kit": "^1.46.1",
+    "@bitbaum/ai-kit": "^1.48.1",
     "@bitbaum/bip-kit": "^0.18.0",
     "@bitbaum/chatkit": "^0.71.0",
     "@bitbaum/design-tokens": "^1.9.2",
