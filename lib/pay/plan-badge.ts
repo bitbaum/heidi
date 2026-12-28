@@ -1,3 +1,4 @@
+import { ASSISTANT_NAME } from "../config/site.ts";
 import type { Dictionary } from "../i18n/dictionaries/de.ts";
 
 /**
@@ -49,18 +50,20 @@ export type PlanFacts = {
   expiresAt: string | null;
   /** The subscription renews at its period end (Stripe state `renews`). */
   renews: boolean;
+  /** For a team seat: whose team, when known. */
+  org?: string | null;
   /** A model key of the person's own is saved in this browser. */
   ownKey: boolean;
 };
 
-export type PlanKind = "free" | "own-key" | "pass" | "org" | "plus" | "max";
+export type PlanKind = "free" | "own-key" | "pass" | "org" | "team" | "plus" | "max";
 
 export type ResolvedPlan = {
   kind: PlanKind;
   status: PlanBadgeStatus;
   /** The end to show, or null when there is none to show (free, or renewing). */
   until: string | null;
-  /** The highest plan: no Upgrade. */
+  /** Nothing to sell here: the highest plan, or a seat the organisation provides. */
   top: boolean;
 };
 
@@ -71,6 +74,9 @@ export type ResolvedPlan = {
  */
 export const ORG_PLAN_ID = "org-code";
 const isOrgPlan = (planId: string) => planId === ORG_PLAN_ID || planId === "code";
+
+/** A seat in an organisation (`GRANT_PLAN.org`), its lead's too. It read «Heidi Pass» with an Upgrade beside it, as if they had bought it. */
+export const TEAM_PLAN_ID = "org-seat";
 
 const isSubscription = (planId: string) => /^(plus|max)-(month|year)$/.test(planId);
 
@@ -87,11 +93,11 @@ export function resolvePlan(facts: PlanFacts, now: Date = new Date()): ResolvedP
   // Max is the top of the range, whatever put it there. An organisation's
   // code gives what Plus gives (`tierOfPlan` in tier.ts), so an org seat is
   // not the top and keeps Upgrade.
-  const kind: PlanKind = planId.startsWith("max-") ? "max" : isOrgPlan(planId) ? "org" : isSubscription(planId) ? "plus" : "pass";
+  const kind: PlanKind = planId.startsWith("max-") ? "max" : planId === TEAM_PLAN_ID ? "team" : isOrgPlan(planId) ? "org" : isSubscription(planId) ? "plus" : "pass";
   const renewing = isSubscription(planId) && facts.renews;
   const until = renewing ? null : new Date(end).toISOString();
-  const status: PlanBadgeStatus = !renewing && soon ? "expires-soon" : kind === "org" ? "org" : "active";
-  return { kind, status, until, top: kind === "max" };
+  const status: PlanBadgeStatus = !renewing && soon ? "expires-soon" : kind === "org" || kind === "team" ? "org" : "active";
+  return { kind, status, until, top: kind === "max" || kind === "team" };
 }
 
 /** Days before the end at which the chat says so. */
@@ -113,6 +119,7 @@ export type PlanWords = {
   ownKey: string;
   pass: string;
   org: string;
+  team: string;
   plus: string;
   max: string;
   /** "until {date}" */
@@ -129,6 +136,7 @@ export function planWordsOf(dict: Dictionary): PlanWords {
     ownKey: p.ownKey,
     pass: dict.plans.passName,
     org: p.org,
+    team: `${ASSISTANT_NAME} Team`,
     plus: dict.plans.plus.name,
     max: dict.plans.max.name,
     until: p.until,
@@ -140,7 +148,7 @@ export function planWordsOf(dict: Dictionary): PlanWords {
 export function planBadgeProps(
   plan: ResolvedPlan,
   words: PlanWords,
-  opts: { upgradeHref: string; formatDate: (iso: string) => string; layout?: PlanBadgeProps["layout"] | undefined },
+  opts: { org?: string | null | undefined; upgradeHref: string; formatDate: (iso: string) => string; layout?: PlanBadgeProps["layout"] | undefined },
 ): PlanBadgeProps {
   const date = plan.until ? opts.formatDate(plan.until) : "";
   return {
@@ -148,7 +156,7 @@ export function planBadgeProps(
     status: plan.status,
     upgradeHref: plan.top ? null : opts.upgradeHref,
     upgradeLabel: words.upgrade,
-    detail: date ? words.until.replace("{date}", date) : null,
+    detail: [plan.kind === "team" ? opts.org : null, date ? words.until.replace("{date}", date) : null].filter(Boolean).join(", ") || null,
     caption: words.caption,
     ...(opts.layout ? { layout: opts.layout } : {}),
   };

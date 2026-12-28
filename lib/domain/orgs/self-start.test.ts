@@ -8,6 +8,8 @@ import * as schema from "../../db/schema.ts";
 import { sweepPilots } from "../../mail/pilot-sweep.ts";
 import type { Run } from "../../db/run.ts";
 import { type LeadMoment, leadMailDue, nextLeadMail, officeHours, pilotStanding } from "./lead-mails.ts";
+import { pilotFunnel } from "./pilot-funnel.ts";
+import { askVoice } from "./voice.ts";
 import { pilotsOverview } from "./pilots.ts";
 import { pilotStory, stuck } from "./story.ts";
 import { addNote, notesOf, readGoOn, spoken, waiting } from "./talk.ts";
@@ -227,4 +229,30 @@ test("the sweep writes to the person who asked, once; a refused mail is tried ag
   assert.match(sent[0]!.text, new RegExp(`/org/${started.org.id}`));
   await orgs.setStopped(started.org.id, true);
   assert.equal((await orgs.leads()).length, 0);
+});
+
+test("the lead can use what they decide about, without taking a seat; the team's voice is totals from three answers", async () => {
+  const { pg, orgs, ask } = await database();
+  const run: Run = async (sql, params) => (await pg.query(sql, [...params])).rows as Record<string, unknown>[];
+  const started = await orgs.startPilot(await ask(), SECTORS, NOW);
+  assert.ok(started.outcome === "open");
+  const id = started.org.id;
+  await orgs.claimAdmin(started.adminToken, person("lead"), NOW);
+  assert.equal((await run("select plan_id from entitlements where actor_id = 'lead'", []))[0]?.plan_id, "org-seat");
+  assert.equal((await orgs.list())[0]!.taken, 0);
+  assert.equal(await orgs.voiceOf(id, "lead"), null, "asked of the team, not of the lead");
+  assert.deepEqual({ ...(await pilotFunnel(run)) }, { asked: 1, opened: 1, joined: 0, number: 0, result: 0, goOn: 0, daysToNumber: null });
+
+  for (const who of ["a", "b", "c"]) {
+    await orgs.join(started.org.joinToken, person(who), later(1));
+    assert.equal(await orgs.voices(id), null, "fewer than three answers");
+    await orgs.setVoice(id, who, { helps: who === "c" ? "no" : "some", goesOn: who !== "c" });
+    await run("insert into checks (actor_id, course, domain, form, score, total, taken_at) values ($1, $2, 'care', 'before', 5, 10, $3)", [who, started.org.course, later(who === "c" ? 4 : 2).toISOString()]);
+  }
+  await orgs.setVoice(id, "stranger", { helps: "yes", goesOn: true });
+  assert.deepEqual(await orgs.voices(id), { answers: 3, helps: 2, goesOn: 2 });
+  const funnel = await pilotFunnel(run);
+  assert.deepEqual([funnel.joined, funnel.number, funnel.result, funnel.daysToNumber], [1, 1, 0, 4]);
+  assert.ok(!askVoice(NOW.toISOString(), later(6)));
+  assert.ok(askVoice(NOW.toISOString(), later(7)));
 });

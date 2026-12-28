@@ -10,6 +10,9 @@ import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
 import { AppGroup, AppRow } from "../shell/app-rows";
 import { Shell } from "../shell/page-shell";
+import { courseLinks } from "@/lib/domain/orgs/course-links";
+import { formatDate } from "@/lib/i18n/dates";
+import { CourseNext } from "../organisations/course-card";
 import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { GroupList } from "../groups/group-list";
 import { FocusPanel } from "./focus-panel";
@@ -74,6 +77,8 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
     ? await Promise.all([groupsFor(session!.actorId!), conversationsFor(session!.actorId!), recentVideosFor(session!.actorId!, 8), orgs.of(session!.actorId!).catch(() => [])])
     : [[], [], [], []];
   const learning = seats.filter((org) => org.role === "member");
+  // While a team's course has a step to take, it is THE step of this page. Waiting for the second check or done, the general one is back.
+  const current = await courseWithStep(learning, session?.actorId ?? null);
 
   const resumable = signedIn && conversations.length > 0;
   const allowance = chatAllowance();
@@ -119,12 +124,16 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
           />
         )}
         {/* A seat from an organisation is a course with an end: its page says the next step in it. */}
-        {learning.length > 0 && (
+        {learning.length > 0 && !current && (
           <AppGroup>
             {learning.map((org) => <AppRow key={org.id} href={href(locale, `me/course/${org.id}`)} icon="organisations" title={orgWords(locale).course.eyebrow} body={org.name} />)}
           </AppGroup>
         )}
-        <NextActionSection locale={locale} />
+        {current ? (
+          <CourseNext data={{ ...current.course, name: "" }} links={courseLinks(locale, current.org, current.course.course, href(locale, ""))} org={current.org.name} page={href(locale, `me/course/${current.org.id}`)} w={orgWords(locale).course} dict={getDictionary(locale)} date={(iso) => formatDate(iso, locale)} />
+        ) : (
+          <NextActionSection locale={locale} />
+        )}
         <div>
           <GuidedPathSection locale={locale} titles={dict.situations.scenes} compact />
           <TodayPanel t={dict.streak} s={dict.shell} locale={locale} dueQuestions={dict.practice.dueToday} kit={kit} quiet />
@@ -246,4 +255,19 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
     </Shell>
     </>
   );
+}
+
+/** The first course of a seat that has something to do now, or null; a page is never lost over it. */
+async function courseWithStep<O extends { id: string; name: string; sector: string; courses: readonly string[] }>(learning: readonly O[], actorId: string | null) {
+  if (!actorId || learning.length === 0) return null;
+  try {
+    const { myCourses } = await import("@/lib/domain/orgs/my-course");
+    for (const org of learning) {
+      const course = (await myCourses(org, actorId)).find((c) => c.path.step !== "wait" && c.path.step !== "done");
+      if (course) return { org, course };
+    }
+  } catch (error) {
+    console.warn("[orgs] the course's step is not on the home page", error instanceof Error ? error.name : "unknown");
+  }
+  return null;
 }

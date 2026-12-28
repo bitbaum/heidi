@@ -892,6 +892,7 @@ export const FLOWS: readonly Flow[] = [
     /**
      * A pilot asked for on a sector page: name, organisation, address, and
      * what the person wrote. Kept on our server and mailed to us; nobody else.
+     * And the two answers of whoever learns in it (`lib/domain/orgs/voice.ts`): the lead sees totals.
      */
     id: "orgRequests",
     place: "server",

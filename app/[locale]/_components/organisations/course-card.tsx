@@ -39,21 +39,10 @@ export function CourseCard({
   titled: boolean;
 }) {
   const { path, scenes } = data;
-  const titleOf = (id: string) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title ?? id;
-  const next = scenes.find((scene) => scene.id === path.next);
   const t = dict.progressCheck;
-
+  const { line, go } = courseNext(data, links, w, dict, date);
   const step = path.step;
-  const line =
-    step === "done" ? w.finished : step === "wait" && path.opensAt ? fill(w.waiting, { date: date(path.opensAt) }) : step === "second-check" ? w.secondBody : step === "first-check" ? w.firstBody : fill(w.progress, { n: String(path.reached), goal: String(path.goal) });
-  const go =
-    step === "first-check" || step === "second-check"
-      ? { label: step === "first-check" ? t.start : t.startAfter, href: links?.check }
-      : step === "done"
-        ? { label: w.confirmation, href: links?.confirmation }
-        : next
-          ? { label: fill(next.standing === "met" ? w.goOn : w.begin, { scene: titleOf(next.id) }), href: links?.scene(next.id) }
-          : null;
+  const titleOf = (id: string) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title ?? id;
 
   const steps = [
     ...(data.check ? [{ title: w.firstTitle, note: data.before ? w.done : "", done: Boolean(data.before), at: step === "first-check" }] : []),
@@ -122,5 +111,43 @@ function Go({ href, course, className, children }: { href: string | undefined; c
     <CourseStartLink course={course} href={href} className={className}>
       {children}
     </CourseStartLink>
+  );
+}
+
+/** The one next step of a course and the line that says where they are: here and on their home page. */
+export function courseNext(data: CourseCardData, links: CourseLinks | null, w: OrgWords["course"], dict: Dictionary, date: (iso: string) => string) {
+  const { path, scenes } = data;
+  const titleOf = (id: string) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title ?? id;
+  const next = scenes.find((scene) => scene.id === path.next);
+  const t = dict.progressCheck;
+  const step = path.step;
+  const line =
+    step === "done" ? w.finished : step === "wait" && path.opensAt ? fill(w.waiting, { date: date(path.opensAt) }) : step === "second-check" ? w.secondBody : step === "first-check" ? w.firstBody : fill(w.progress, { n: String(path.reached), goal: String(path.goal) });
+  const go =
+    step === "first-check" || step === "second-check"
+      ? { label: step === "first-check" ? t.start : t.startAfter, href: links?.check }
+      : step === "done"
+        ? { label: w.confirmation, href: links?.confirmation }
+        : next
+          ? { label: fill(next.standing === "met" ? w.goOn : w.begin, { scene: titleOf(next.id) }), href: links?.scene(next.id) }
+          : null;
+  return { line, go };
+}
+
+/** The same step on the home page of somebody with a seat, in place of the general one: one filled button there too. */
+export function CourseNext({ data, links, org, page, w, dict, date }: { data: CourseCardData; links: CourseLinks; org: string; page: string; w: OrgWords["course"]; dict: Dictionary; date: (iso: string) => string }) {
+  const { line, go } = courseNext(data, links, w, dict, date);
+  const { step, goal } = data.path;
+  const title = step === "first-check" ? w.firstTitle : step === "second-check" ? w.secondTitle : fill(w.practiseTitle, { goal: String(goal) });
+  return (
+    <section data-home-course={data.path.step} className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
+      <p className="kicker m-0">{w.eyebrow} · {org}</p>
+      <h2 className="m-0 mt-2 max-w-measure font-heading text-xl font-semibold leading-snug text-fg-primary">{title}</h2>
+      <p className="m-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{line}</p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+        {go && <Go href={go.href} course={data.course} className={`${CTA} py-2`}>{go.label}</Go>}
+        <a href={page} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{w.scenes}</a>
+      </div>
+    </section>
   );
 }

@@ -3,6 +3,7 @@ import { fill } from "@/lib/i18n/fill";
 import type { PilotPageWords } from "@/lib/config/pilot-words";
 import type { OrgWords } from "@/lib/i18n/dictionaries/org-course";
 import { MIN_FOR_AVERAGE, type OrgCheck } from "@/lib/domain/orgs/store";
+import type { TeamVoice } from "@/lib/domain/orgs/voice";
 import type { LeadStageId } from "@/lib/domain/orgs/journey";
 import { ShareMessage } from "./share-message";
 
@@ -20,6 +21,10 @@ export type LeadNowData = {
   /** For `invite`, and for the other messages. */
   joinUrl: string;
   courseUrl: string;
+  /** The team's two answers as totals (`voice.ts`), and the example page the report links to. */
+  voice: TeamVoice | null;
+  org: string;
+  exampleUrl: string;
 };
 
 /**
@@ -41,6 +46,10 @@ export function LeadNow({ data, w, p, say, dict, date, number, children }: { dat
     result: check ? w.resultBody : w.resultOnly,
   }[stage];
   const message = stage === "invite" ? fill(say.inviteText, { link: data.joinUrl }) : stage === "first-check" ? fill(say.firstText, { link: data.courseUrl }) : stage === "second-check" ? fill(say.secondText, { link: data.courseUrl }) : null;
+  const voice = data.voice ? [p.voiceGoOn(data.voice.goesOn, data.voice.answers), p.voiceHelps(data.voice.helps, data.voice.answers)] : [];
+  // Only those who did both: the two averages alone compare different people.
+  const change = figures?.change ? `${figures.change.mean > 0 ? "+" : ""}${number(figures.change.mean)}` : null;
+  const report = p.reportText({ org: data.org, people, figure: change && figures?.change ? p.reportFigure(change, figures.change.n) : null, voice: voice.map((line) => `${line}.`), link: data.exampleUrl });
   const missing = MIN_FOR_AVERAGE - first;
   const now = stage === "invite" ? 0 : stage === "first-check" ? 1 : stage === "practise" ? 2 : 3;
   const steps = [
@@ -66,12 +75,27 @@ export function LeadNow({ data, w, p, say, dict, date, number, children }: { dat
           <h2 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{figures?.change ? p.changeTitle : p.startTitle}</h2>
           {figures?.before ? (
             <p className="m-0 mt-2 flex max-w-measure flex-wrap items-baseline gap-x-3 text-base text-fg-secondary">
-              <span className="font-heading text-4xl font-semibold tracking-display text-fg-primary">{figures.change ? `${figures.change.mean > 0 ? "+" : ""}${number(figures.change.mean)}` : number(figures.before.mean)}</span>
+              <span className="font-heading text-4xl font-semibold tracking-display text-fg-primary">{change ?? number(figures.before.mean)}</span>
               <span className="min-w-0">{figures.change ? p.changeFigure(figures.change.n) : p.startFigure(figures.before.n)}</span>
             </p>
           ) : (
             missing > 0 && <p className="m-0 mt-2 max-w-measure text-base text-fg-secondary">{p.startWait(missing)}</p>
           )}
+        </div>
+      )}
+      {data.voice && (
+        <div data-lead-voice>
+          <h2 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{p.voiceTitle}</h2>
+          <ul className="m-0 mt-2 list-none p-0 text-base text-fg-primary">
+            {voice.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        </div>
+      )}
+      {/* With the first change there is something to show upstairs: not held back by the one person still missing. */}
+      {(stage === "result" || figures?.change) && (
+        <div data-lead-report>
+          <h2 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{p.report}</h2>
+          <ShareMessage quiet text={report} subject={p.reportSubject(data.org)} words={{ share: p.share, copy: w.copy, copied: dict.play.copied, byMail: p.byMail }} />
         </div>
       )}
       <div>

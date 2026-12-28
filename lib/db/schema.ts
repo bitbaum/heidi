@@ -2547,6 +2547,9 @@ export const orgMembers = pgTable(
     role: text("role").notNull().default("member"),
     displayName: text("display_name").notNull(),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Two answers about the course (`lib/domain/orgs/voice.ts`): `yes`, `some` or `no`, and whether they want to go on. */
+    helps: text("helps"),
+    goesOn: boolean("goes_on"),
     leftAt: timestamp("left_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("org_members_once_idx").on(t.orgId, t.actorId), index("org_members_actor_idx").on(t.actorId)],

@@ -362,6 +362,11 @@ const de = {
     },
     page: {
       back: "Alle Organisationen",
+      funnel: "So laufen die Piloten",
+      steps: { asked: "Angefragt", opened: "Geöffnet", joined: "Team ist dabei", number: "Erste Zahl", result: "Ergebnis", goOn: "Möchte weitermachen" },
+      days: (n: number) => (n <= 1 ? "Die Hälfte der Teams hat die erste Zahl innert einem Tag. Ziel: unter 7 Tagen." : `Die Hälfte der Teams hat die erste Zahl innert ${n} Tagen. Ziel: unter 7 Tagen.`),
+      noDays: "Noch kein Team hat drei erste Checks. Ziel: in weniger als 7 Tagen.",
+      voice: (n: number, of: number) => `${n} von ${of} im Team möchten weitermachen`,
       stage: { unopened: "Wartet: Der Link ist noch nicht geöffnet", invite: "Offen, noch niemand dabei", "first-check": "Erster Check läuft", practise: "Das Team übt", "second-check": "Zweiter Check läuft", result: "Ergebnis ist da" },
       next: (what: string) => `Als Nächstes geht von selbst hinaus: «${what}»`,
       nothingNext: "Es geht nichts mehr von selbst hinaus.",
@@ -1084,6 +1089,11 @@ const en: Words = {
     },
     page: {
       back: "All organisations",
+      funnel: "How the pilots go",
+      steps: { asked: "Asked", opened: "Opened", joined: "Team has joined", number: "First number", result: "Result", goOn: "Wants to go on" },
+      days: (n: number) => (n <= 1 ? "Half of the teams have their first number within a day. Goal: under 7 days." : `Half of the teams have their first number within ${n} days. Goal: under 7 days.`),
+      noDays: "No team has three first checks yet. Goal: in less than 7 days.",
+      voice: (n: number, of: number) => `${n} of ${of} in the team would like to go on`,
       stage: { unopened: "Waiting: the link has not been opened", invite: "Open, nobody has joined yet", "first-check": "First check under way", practise: "The team is practising", "second-check": "Second check under way", result: "The result is there" },
       next: (what: string) => `Goes out by itself next: “${what}”`,
       nothingNext: "Nothing more goes out by itself.",

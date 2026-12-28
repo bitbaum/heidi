@@ -62,7 +62,7 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
         <h2 className={heading}>{w.demo.forLead}</h2>
         {note}
         <p className="m-0 mb-6 mt-6 text-lg font-medium text-fg-primary">{w.demo.org}</p>
-        <LeadNow data={exampleLead(now, locale)} w={orgWords(lang).lead} p={PILOT_WORDS[lang].page} say={w.lead} dict={dict} date={date} number={number}>
+        <LeadNow data={exampleLead(now, locale, w.demo.org)} w={orgWords(lang).lead} p={PILOT_WORDS[lang].page} say={w.lead} dict={dict} date={date} number={number}>
           <div>
             <h3 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{dict.org.check}</h3>
             <p className="m-0 mt-1 text-sm text-fg-muted">{dict.org.checkLead}</p>
