@@ -1,10 +1,10 @@
-import { complete as kitComplete } from "@bitbaum/ai-kit";
 import { check } from "../../variety/check.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { writingRules } from "../../variety/prompt.ts";
 import { repairLine } from "../../variety/repair.ts";
 import { extractJson } from "../chat/parse.ts";
 import { MAX_MESSAGE } from "./limits.ts";
+import { askModel, type AskModelOptions } from "../model/ask.ts";
 import type { ModelChain } from "../model/chain.ts";
 
 /**
@@ -115,14 +115,15 @@ export function parseMediation(raw: string, pack: VarietyPack, ask: Ask): Mediat
   return { lang, flag: read, zh: ask.render && read === "ok" ? gatedRendering(zh, pack) : null };
 }
 
-export type Complete = (args: Parameters<typeof kitComplete>[0]) => Promise<{ text: string }>;
+/** One question to a chain. Whoever calls it says what for and whether a person waits (`model/ask.ts`). */
+export type Complete = (args: AskModelOptions) => Promise<{ text: string }>;
 
 export type MediateDeps = {
   pack: VarietyPack;
   chain: ModelChain;
   complete?: Complete;
   signal?: AbortSignal;
-  health?: Parameters<typeof kitComplete>[0]["health"];
+  health?: AskModelOptions["health"];
   onError?: (error: unknown) => void;
 };
 
@@ -131,7 +132,9 @@ export async function mediate(text: string, ask: Ask, deps: MediateDeps): Promis
   const { chain, env } = deps.chain;
   if (chain.length === 0) return null;
   try {
-    const { text: raw } = await (deps.complete ?? kitComplete)({
+    const { text: raw } = await (deps.complete ?? askModel)({
+      feature: "table",
+      priority: "waiting",
       chain,
       env,
       health: deps.health,
@@ -170,7 +173,9 @@ export async function heidiLine(topic: string, lines: readonly { heidi: boolean;
   const { chain, env } = deps.chain;
   if (chain.length === 0) return null;
   try {
-    const { text: raw } = await (deps.complete ?? kitComplete)({
+    const { text: raw } = await (deps.complete ?? askModel)({
+      feature: "table",
+      priority: "waiting",
       chain,
       env,
       health: deps.health,

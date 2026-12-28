@@ -1178,9 +1178,14 @@ fabricated lexical claims needs a Zurich lexicon to check against, and that is
 the next piece of linguistic work. Answer quality also varies run to run on the
 free model tier.
 
-The AI layer is `@bitbaum/ai-kit` — `freeChain` + `complete()`, so a retired
-model cannot take Heidi down, which is the failure that took five repos out at
-once on 2026-08-26. With no key the route answers 503 and says so plainly
+The AI layer is `@bitbaum/ai-kit` — `freeChain`, and one door to ask through,
+so a retired model cannot take Heidi down, which is the failure that took five
+repos out at once on 2026-08-26. A call that wants one whole answer goes
+through `askModel` (`lib/domain/model/ask.ts`, ai-kit's `ask()`) and says what
+it is for and whether a person is waiting; a job nobody waits for (the daily
+retelling batch) steps back while the free models are short. The chat turn
+streams and walks the chain itself (`chat/respond.ts`); both keep one memory
+of which model is at its limit. With no key the route answers 503 and says so plainly
 rather than pretending. **Who pays for a model call** is one rule (owner, 2026-12-14): guests and
 free accounts run on free links only, and a billed call is made only for
 somebody who pays, out of what they paid, and only with `AI_PAID_DISABLED=0`

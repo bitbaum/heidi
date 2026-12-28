@@ -1,8 +1,8 @@
-import { complete } from "@bitbaum/ai-kit";
 import { run } from "../../db/run.ts";
 import { respondInThread } from "../chat/respond.ts";
 import { soloThread } from "../chat/thread.ts";
 import { LEARNER_ID } from "../chat/types.ts";
+import { askModel } from "../model/ask.ts";
 import { modelChain } from "../model/chain.ts";
 import { VARIETY } from "../../variety/active.ts";
 import { benchCases, recentRuns, runBench, saveRun, type BenchRun, type HeidiOutcome, type RawOutcome } from "./bench.ts";
@@ -32,7 +32,10 @@ async function ask(c: { intent: "translate" | "talk"; input: string }): Promise<
 async function askRaw(text: string): Promise<RawOutcome> {
   const { chain, env } = modelChain(undefined, process.env);
   if (chain.length === 0) return { answered: false };
-  const { text: out, id } = await complete({
+  const { text: out, id } = await askModel({
+    feature: "bench",
+    // The owner started the test and waits for its result.
+    priority: "waiting",
     chain,
     env,
     maxTokens: 400,

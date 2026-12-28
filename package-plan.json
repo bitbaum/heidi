@@ -113,6 +113,12 @@
       "package": "@bitbaum/ai-kit",
       "bindings": [
         {
+          "file": "lib/domain/model/ask.ts",
+          "symbols": [
+            "ask"
+          ]
+        },
+        {
           "file": "lib/domain/chat/respond.ts",
           "symbols": [
             "complete",

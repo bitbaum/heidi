@@ -1,7 +1,7 @@
-import { complete as kitComplete } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
 import { computeReport } from "@bitbaum/adminkit/metrics";
 import { explainMonth, type Ask, type Explanation } from "@bitbaum/adminkit/metrics";
+import { askModel } from "../model/ask.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 import { heidiFacts } from "./metrics-source.ts";
 
@@ -28,18 +28,18 @@ export async function explainHeidiMonth(
   run: Run,
   /** `writeIn`: how the model is told to write (the owner's words, `dictionaries/metrics.ts`); `numbers`: the Intl tag the briefing formats with. */
   how: { writeIn: string; numbers: string },
-  deps: { now?: Date; env?: Record<string, string | undefined>; complete?: typeof kitComplete } = {},
+  deps: { now?: Date; env?: Record<string, string | undefined>; complete?: typeof askModel } = {},
 ): Promise<Explanation> {
   const now = deps.now ?? new Date();
   const report = computeReport(await heidiFacts(run, now), now, 12);
   const { chain, env } = modelChain(null, deps.env ?? process.env, "free");
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const answered = new Set<unknown>();
   const ask: Ask = async (messages) => {
     // A model that already answered (and invented a number) is not asked again.
     const rest = chain.filter((link) => !answered.has(link));
     if (rest.length === 0) throw new Error("no other free model left to ask");
-    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.2, maxTokens: 2000, timeoutMs: TIMEOUT_MS, app: "heidi", feature: "owner-explain", messages });
+    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.2, maxTokens: 2000, timeoutMs: TIMEOUT_MS, feature: "owner-explain", priority: "waiting", messages });
     answered.add(result.link);
     return { text: result.text, model: result.id };
   };

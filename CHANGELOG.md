@@ -23,6 +23,8 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-28
 
+- Every button that asks a model for one answer says what the answer is for and whether somebody is waiting. A model that has just told the chat to try again later is no longer asked again by a button a moment later, and the other way round. The daily retelling of the news, which nobody waits for, steps back while the free models are short.
+
 - The owner calls an organisation with a guide open: what to say, what the other person may answer and what to say then, for seven kinds of customer. It ends in one small next step, and the result is noted in the same place. Before, a model wrote a script at the press of a button, and it was one block of text.
 - Whoever was promised a mail on the phone gets it: it is written when the call is noted, stays at the top of the organisation's page until it is sent, and a few days later the organisation is on the call list again.
 - «So verkaufst du» in the back office shows everything a customer gets and sees, in order, with the real mails and links to the real pages.

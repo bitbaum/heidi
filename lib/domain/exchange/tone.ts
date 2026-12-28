@@ -361,6 +361,8 @@ export async function check(deps: ToneDeps, run: Run, actorId: string, text: str
   const say = async (prompt: string, skip: number, temperature: number, maxTokens: number): Promise<string> =>
     (
       await deps.complete({
+        feature: "tone",
+        priority: "waiting",
         chain: deps.chain.chain.slice(skip),
         env: deps.chain.env,
         health: deps.health,

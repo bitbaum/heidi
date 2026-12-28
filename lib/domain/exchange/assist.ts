@@ -190,6 +190,8 @@ export async function assist(deps: AssistDeps, actorId: string, ask: AssistAsk, 
     for (const links of [deps.chain.chain, deps.chain.chain.slice(1)]) {
       if (links.length === 0) break;
       const { text: raw } = await deps.complete({
+        feature: "writing",
+        priority: "waiting",
         chain: links,
         env: deps.chain.env,
         health: deps.health,
