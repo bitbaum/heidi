@@ -12,7 +12,8 @@ Next.js 16 (App Router, `app/[locale]/…`, seven locales) on React 19 and TypeS
 | | |
 |---|---|
 | `pnpm run dev` | `next dev` |
-| `pnpm run verify` | type-check, lint, `check:file-inputs`, then the tests: what the forge's merge check runs |
+| `pnpm run verify` | type-check, lint, `check:file-inputs`, `check:claims`, then the tests: what the forge's merge check runs |
+| `pnpm run check:claims` | `bip-claims check` (`@bitbaum/bip-kit`) on `lib/config/claims.json`: every listed sentence is on a page and has its proof or its roadmap item, every measured figure says where and when |
 | `pnpm run test` | the unit tests: `app/**/*.test.ts` and `lib/**/*.test.ts`, one file at a time |
 | `pnpm run type-check` / `pnpm run lint` | `tsc --noEmit` / `eslint .` |
 | `pnpm run build` | media check, then `next build` |
