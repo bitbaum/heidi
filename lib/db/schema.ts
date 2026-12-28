@@ -2554,3 +2554,43 @@ export const orgMembers = pgTable(
   },
   (t) => [uniqueIndex("org_members_once_idx").on(t.orgId, t.actorId), index("org_members_actor_idx").on(t.actorId)],
 );
+
+/**
+ * A TEAM GAME (`lib/domain/orgs/team-match.ts`): one challenge's ten
+ * questions, played by whole teams against each other. The row belongs to
+ * the challenge and goes with it; `org_id` is the team that started it.
+ */
+export const teamMatches = pgTable(
+  "team_matches",
+  {
+    challengeId: text("challenge_id")
+      .primaryKey()
+      .references(() => playChallenges.id, { onDelete: "cascade" }),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organisations.id, { onDelete: "cascade" }),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("team_matches_org_idx").on(t.orgId, t.createdAt)],
+);
+
+/**
+ * One person's go in a team game, for the team they played for: their first,
+ * and only how many were right. Read as a team's average, never per person.
+ */
+export const teamMatchPlays = pgTable(
+  "team_match_plays",
+  {
+    challengeId: text("challenge_id")
+      .notNull()
+      .references(() => teamMatches.challengeId, { onDelete: "cascade" }),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organisations.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    right: integer("right").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.challengeId, t.actorId] }), index("team_match_plays_org_idx").on(t.orgId)],
+);

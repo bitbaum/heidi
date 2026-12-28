@@ -21,6 +21,9 @@ import { runPath } from "@/lib/domain/progress/links";
 import { orgStarts } from "@/lib/domain/orgs/start";
 import { GO_ON_MONTHS, notesOf, spoken, waiting } from "@/lib/domain/orgs/talk";
 import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
+import { TeamPlay } from "../../_components/organisations/team-match";
+import { startTeamMatchAction } from "../../_components/organisations/team-match-actions";
+import { matchView, teamMatches } from "@/lib/domain/orgs/team-match";
 import { CTA } from "../../_components/shared/cta";
 import { TextField } from "../../_components/shared/text-field";
 import { CopyText } from "../../manage/copy-text";
@@ -201,6 +204,9 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
   // The offer is out once the owner has answered after it.
   const open = Boolean(asked) && waiting(notes) !== null;
   const joined = members.filter((m) => m.role === "member");
+  // The lead plays for the team like everybody in it, and sees of the others what they see: the average.
+  const match = await teamMatches.latestOf(org.id);
+  const game = match ? await matchView(teamMatches, match, { side: org.id, actorId: access.who.actorId }) : null;
   const ending = now.stage === "result" || now.stage === "second-check";
   const firstEnd = [...ends.values()].sort((a, b) => a.getTime() - b.getTime())[0];
   const day = (iso: string) => formatDate(iso, lang);
@@ -243,6 +249,19 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
               </div>
             )}
           </LeadNow>
+          {joined.length > 0 && (
+            <div className="mt-14">
+              <TeamPlay
+                view={game}
+                w={w.match}
+                number={(x) => new Intl.NumberFormat(LOCALE_TAGS[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x)}
+                date={day}
+                matchHref={match ? href(locale, `play/team/${match.challengeId}`) : null}
+                liveHref={`${href(locale, "play/host")}?subject=${encodeURIComponent(`area:${org.sector}`)}`}
+                start={startTeamMatchAction.bind(null, org.id, locale)}
+              />
+            </div>
+          )}
         </div>
       </div>
 

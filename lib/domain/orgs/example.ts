@@ -1,3 +1,4 @@
+import { matchBoard, type MatchView } from "./team-match.ts";
 import { DEFAULT_COURSE } from "../../course/registry.ts";
 import { SITE_URL } from "../../config/site.ts";
 import { orgScenes } from "./course-scenes.ts";
@@ -52,4 +53,11 @@ export function exampleCourse(now: Date) {
   });
   const before = new Date(now.getTime() - 10 * DAY_MS).toISOString();
   return { course: DEFAULT_COURSE.id, check: true, scenes, before: { score: 5, total: 10 }, after: null, path: coursePath({ check: true, scenes, before, after: null }, now) };
+}
+
+/** A team game half-way through its week, for the example page: the example team ahead of an invented second one. */
+export function exampleMatch(now: Date, names: { mine: string; other: string }): MatchView {
+  const match = { challengeId: "example", orgId: "mine", createdAt: new Date(now.getTime() - 3 * DAY_MS).toISOString(), endsAt: new Date(now.getTime() + 4 * DAY_MS).toISOString() };
+  const board = matchBoard([{ orgId: "mine", name: names.mine, players: 5, right: 37 }, { orgId: "other", name: names.other, players: 4, right: 27 }], "mine");
+  return { match, board, over: false, mine: { orgId: "mine", right: 8 } };
 }

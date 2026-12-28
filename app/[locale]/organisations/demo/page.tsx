@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
 import { DEFAULT_COURSE } from "@/lib/course/registry";
 import { courseName } from "@/lib/course/choice";
-import { EXAMPLE_FIGURES, exampleCourse, exampleLead, examplePeople, exampleWeek } from "@/lib/domain/orgs/example";
+import { EXAMPLE_FIGURES, exampleCourse, exampleLead, exampleMatch, examplePeople, exampleWeek } from "@/lib/domain/orgs/example";
 import { runPath } from "@/lib/domain/progress/links";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
@@ -15,6 +15,7 @@ import { href } from "@/lib/i18n/routes";
 import { CourseCard } from "../../_components/organisations/course-card";
 import { sectorLocale } from "@/lib/config/sectors";
 import { TeamWeek } from "../../_components/organisations/team-week";
+import { TeamMatchBoard } from "../../_components/organisations/team-match";
 import { PassOn } from "../../_components/organisations/pass-on";
 import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
 import { CountView } from "../../_components/shared/count-view";
@@ -89,6 +90,12 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
           <CourseCard data={{ ...course, name: courseName(DEFAULT_COURSE, locale) }} links={null} w={w.course} dict={dict} date={date} titled />
           <div className="mt-14">
             <TeamWeek week={exampleWeek()} w={w.week} />
+          </div>
+          <div className="mt-14 max-w-measure" data-demo-match>
+            <h3 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{w.match.title}</h3>
+            <p className="m-0 mb-4 mt-2 text-base leading-relaxed text-fg-secondary">{w.match.lead}</p>
+            <TeamMatchBoard view={exampleMatch(now, { mine: w.demo.org, other: w.match.demoRival })} w={w.match} number={(x) => new Intl.NumberFormat(LOCALE_TAGS[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x)} date={date} />
+            <p className="m-0 mt-3 text-sm text-fg-secondary">{w.match.who}</p>
           </div>
         </div>
       </Section>

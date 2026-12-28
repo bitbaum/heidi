@@ -15,6 +15,9 @@ import { LessonRolePlay } from "../../../_components/profile/lesson-role-play";
 import { isChallengeId } from "@/lib/domain/play/challenge";
 import { challengeBoard, challengeToPlay } from "@/lib/domain/play/service";
 import { currentName } from "@/lib/domain/play/who";
+import { auth, authEnabled } from "@/lib/auth";
+import { matchOver, sideOf, teamMatches } from "@/lib/domain/orgs/team-match";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { ChallengePlay } from "../../../_components/play/challenge-play";
@@ -36,6 +39,22 @@ async function load(id: string) {
   const challenge = await challengeToPlay(run, id, now).catch(() => null);
   const board = challenge ? ((await challengeBoard(run, id, now).catch(() => null)) ?? []) : [];
   return { challenge, board };
+}
+
+/**
+ * A TEAM GAME's questions (`orgs/team-match.ts`): where its page is, and
+ * whether this go will count for a team. Null for an ordinary challenge.
+ */
+async function teamOf(id: string, locale: Locale) {
+  const match = await teamMatches.read(id).catch(() => null);
+  if (!match) return null;
+  const w = orgWords(locale).match;
+  const actorId = authEnabled ? ((await auth())?.actorId ?? null) : null;
+  const { orgs } = await import("@/lib/domain/orgs/store");
+  const mine = actorId ? await orgs.of(actorId) : [];
+  const side = mine.find((o) => o.id === sideOf(match, mine));
+  const counts = Boolean(actorId && side) && !matchOver(match, new Date()) && !(await teamMatches.playOf(id, actorId!));
+  return { title: w.title, back: href(locale, `play/team/${id}`), label: w.back, note: counts ? fill(w.counted, { team: side!.name }) : w.notCounted };
 }
 
 /**
@@ -81,10 +100,11 @@ export default async function ChallengePage({
   const t = dict.play;
   const subject = subjectLabel(dict, challenge.subject);
   const topic = parseSubject(challenge.subject, course.domains);
-  const rolePlay = topic?.kind === "scene" ? course.guided.rolePlays[topic.id] : undefined;
+  const team = await teamOf(challenge.id, locale);
+  const rolePlay = !team && topic?.kind === "scene" ? course.guided.rolePlays[topic.id] : undefined;
   return (
     <Shell>
-      <PageHeader eyebrow={challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={fill(solo ? t.front.soloOn : t.challengeOn, { subject })} />
+      <PageHeader eyebrow={team ? team.title : challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={team ? subject : fill(solo ? t.front.soloOn : t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
         {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
         {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} t={dict.learning.path} />}
@@ -106,7 +126,8 @@ export default async function ChallengePage({
             cues={challenge.cues}
             listenT={dict.learning.listen}
             voiceT={dict.situationRun.turnLoop}
-            solo={solo && challenge.format === "read"}
+            solo={!team && solo && challenge.format === "read"}
+            team={team ?? undefined}
           />
         </CourseProvider>
         <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">
