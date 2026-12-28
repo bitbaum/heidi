@@ -78,9 +78,20 @@ from two weeks on, a confirmation without a score or a level
 (`me/course/[id]`). The lead's stage and message: `org/[id]`. The owner sets a
 pilot up from its request and extends it: `manage/orgs`. To show in a meeting:
 `/organisations/demo`, the same components with an invented team.
-**Open:** five sign-ups an hour from one network address (`accountkit`,
-`auth/limits.ts`) stop a team that joins together on one Wi-Fi. Until that
-changes, they sign up with mobile data or spread out.
+A team can join together on one Wi-Fi: forty sign-ups an hour from one network
+address (`arrivalsPerHour`, `lib/auth/index.ts`); it was five.
+
+**A pilot opens by itself** — done 2026-12-28 (`lib/domain/orgs/self-start.ts`).
+Whoever asks with a work address gets a mail; its link opens their team page:
+12 seats, 42 days each, at most CHF 20 of AI in thirty days, three pilots per
+domain a month. The owner gets a mail and can stop it in `manage/orgs`. An
+address anybody can have (Gmail, Bluewin) waits for the owner, as before. The
+lead gets at most three mails (`lead-mails.ts`): nobody has joined, time for the
+second check, the result; they can turn them off on their page.
+The first mail to an organisation asks for one thing, trying a situation, and
+its page has a message to pass on to whoever decides (`pass-on.tsx`).
+**Open:** after the result, what it costs: a price per person, an offer and an
+invoice (B1, B2).
 
 ## B. Needs other people (reach out)
 

@@ -96,6 +96,7 @@ export default async function Inbox({ params, searchParams }: { params: Promise<
                       {r.role ? `, ${r.role}` : ""}
                       {r.people ? ` · ${w.people(r.people)}` : ""}
                     </p>
+                    {!done && <p className="mb-0 mt-2 text-sm font-medium text-fg-primary">{r.canStart ? w.canStart : w.waits}</p>}
                     {r.message && <p className="mb-0 mt-2 whitespace-pre-wrap wrap-anywhere text-fg-primary">{r.message}</p>}
                     {r.replyText ? (
                       <details className="mt-3">

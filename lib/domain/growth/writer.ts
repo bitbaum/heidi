@@ -155,7 +155,7 @@ async function attempt<T>(messages: Message[], ask: Ask, attempts: number, check
 // ---------------------------------------------------------------- the mail
 
 /**
- * The first mail is about them and asks; the offer comes in a later touch
+ * The first mail is about them and invites to one thing, trying it; the offer comes in a later touch
  * (the sequence's rule), so the model is not even given it here.
  */
 export function mailMessages(brief: Brief): Message[] {

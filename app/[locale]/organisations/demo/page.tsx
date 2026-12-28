@@ -12,6 +12,8 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CourseCard } from "../../_components/organisations/course-card";
+import { sectorLocale } from "@/lib/config/sectors";
+import { PassOn } from "../../_components/organisations/pass-on";
 import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
 import { CountView } from "../../_components/shared/count-view";
 import { CTA } from "../../_components/shared/cta";
@@ -83,6 +85,9 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
         <div className="mt-6 max-w-4xl">
           <CourseCard data={{ ...course, name: courseName(DEFAULT_COURSE, locale) }} links={null} w={w.course} dict={dict} date={date} titled />
         </div>
+      </Section>
+      <Section>
+        <PassOn sector="care" locale={locale} lang={sectorLocale(locale)} dict={dict} />
       </Section>
     </Shell>
   );

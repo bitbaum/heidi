@@ -10,7 +10,10 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { courseById } from "@/lib/course/registry";
-import { leadStage } from "@/lib/domain/orgs/journey";
+import { pilotStanding } from "@/lib/domain/orgs/lead-mails";
+import { capFor } from "@/lib/domain/orgs/self-start";
+import { PILOT_WORDS } from "@/lib/config/pilot-words";
+import { sectorLocale } from "@/lib/config/sectors";
 import { orgStarts } from "@/lib/domain/orgs/start";
 import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
 import { CopyText } from "../../manage/copy-text";
@@ -102,7 +105,18 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
     const { orgs: store, readOrgCap } = await import("@/lib/domain/orgs/store");
     const cap = readOrgCap(form.get("cap"));
     if (cap === undefined) return;
-    await store.setCap(id, cap);
+    const { caller } = await import("@/lib/domain/admin/access");
+    // Whoever opened a pilot by themselves cannot raise what it may cost (`self-start.ts`); the owner can.
+    await store.setCap(id, capFor(cap, ok.org, (await caller().catch(() => null))?.role === "admin"));
+    redirect(here);
+  }
+
+  async function setLeadMails(form: FormData) {
+    "use server";
+    const ok = await allowed(id);
+    if (!ok) return;
+    const { orgs: store } = await import("@/lib/domain/orgs/store");
+    await store.setLeadMails(id, form.get("on") === "1");
     redirect(here);
   }
 
@@ -131,15 +145,11 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
   const courseNames = org.courses.map(nameOf);
   // The courses that have this sector's check; the others are taught and not measured (`orgStarts`).
   const checkedCourses = orgStarts(org).filter((start) => start.check);
-  const people = members.filter((m) => m.role === "member");
-  const taken = people.length;
+  const now = pilotStanding(org, members, checked);
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
   const w = orgWords(locale);
-  // Who sat a check in any of the courses: with two languages, one is enough to have begun.
-  const sat = (form: "before" | "after") => people.filter((m) => checkedCourses.some(({ course }) => checked.get(course)?.done.get(m.actorId)?.[form])).length;
-  const [first, second] = [sat("before"), sat("after")];
-  const now = leadStage({ joined: people.map((m) => m.joinedAt), first, second, check: checkedCourses.length > 0 });
+  const mails = PILOT_WORDS[sectorLocale(locale)].lead;
   const firstEnd = [...ends.values()].sort((a, b) => a.getTime() - b.getTime())[0];
   const day = (iso: string) => formatDate(iso, locale);
   const tenths = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 }).format(x);
@@ -154,11 +164,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
           <LeadNow
             data={{
               ...now,
-              check: checkedCourses.length > 0,
-              people: taken,
               seats: org.seats,
-              first,
-              second,
               ends: firstEnd?.toISOString() ?? null,
               joinUrl,
               courseUrl: `${SITE_URL}/${locale}/me/course/${org.id}`,
@@ -322,6 +328,16 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
         </details>
       </Section>
       </div>
+
+      {org.fromRequest && (
+        <div className={on("team")}>
+          <form action={setLeadMails} lang={sectorLocale(locale)} className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-8 text-sm text-fg-secondary" data-lead-mails={org.leadMails ? "on" : "off"}>
+            <input type="hidden" name="on" value={org.leadMails ? "0" : "1"} />
+            <span>{org.leadMails ? mails.settingOn : mails.settingOff}</span>
+            <button type="submit" className="min-h-11 text-link underline underline-offset-4 hover:text-accent">{org.leadMails ? mails.turnOff : mails.turnOn}</button>
+          </form>
+        </div>
+      )}
 
       <AppTabs
         label={t.eyebrow}

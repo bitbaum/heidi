@@ -49,8 +49,8 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
     const { orgs, readNewOrg } = await import("@/lib/domain/orgs/store");
     const wanted = readNewOrg({ ...Object.fromEntries(form.entries()), courses: form.getAll("courses") }, SITUATIONS.map((pack) => pack.id));
     if (!wanted) return;
-    const { org, adminToken } = await orgs.create({ ...wanted, createdBy: who.actorId });
     const from = String(form.get("from") ?? "");
+    const { org, adminToken } = await orgs.create({ ...wanted, createdBy: who.actorId, ...(isUuid(from) ? { requestId: from } : {}) });
     redirect(`${here}?admin=${encodeURIComponent(adminToken)}&org=${org.id}${from ? `&from=${encodeURIComponent(from)}` : ""}`);
   }
 
@@ -64,6 +64,18 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
     if (!isUuid(id)) return;
     const given = await orgs.extend(id, Number(form.get("days")), String(form.get("key") ?? ""));
     redirect(`${here}?extended=${given}&org=${id}`);
+  }
+
+  /** Nobody else joins, no more mails; or open again. */
+  async function setStopped(form: FormData) {
+    "use server";
+    const { caller } = await import("@/lib/domain/admin/access");
+    if ((await caller())?.role !== "admin") return;
+    const { orgs } = await import("@/lib/domain/orgs/store");
+    const id = String(form.get("id") ?? "");
+    if (!isUuid(id)) return;
+    await orgs.setStopped(id, form.get("stop") === "1");
+    redirect(here);
   }
 
   async function setSeats(form: FormData) {
@@ -125,6 +137,8 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
                       <p className="mb-0 text-sm text-fg-secondary">
                         {sectorName(org.sector)} · {w.taken(org.taken, org.seats)} · {w.days(org.passDays)}
                         {org.hasAdmin ? "" : ` · ${w.noAdmin}`}
+                        {org.selfStarted ? ` · ${w.self}` : ""}
+                        {org.stopped ? ` · ${w.stopped}` : ""}
                       </p>
                       <p className="mb-0 text-sm text-fg-secondary">{org.courses.map(nameOf).join(", ")}</p>
                       {ends.get(org.id) && <p className="mb-0 text-sm text-fg-secondary">{w.ends(formatDate(ends.get(org.id)!.toISOString(), wordsLocale(locale)))}</p>}
@@ -153,6 +167,12 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
                         </label>
                         <button type="submit" className={BUTTON}>{w.seatsSave}</button>
                       </form>
+                      <form action={setStopped} className="mt-4" data-orgs-stop>
+                        <input type="hidden" name="id" value={org.id} />
+                        <input type="hidden" name="stop" value={org.stopped ? "0" : "1"} />
+                        <button type="submit" className={BUTTON}>{org.stopped ? w.resume : w.stop}</button>
+                      </form>
+                      {!org.stopped && <p className="mb-0 mt-2 text-sm text-fg-muted">{w.stopHint}</p>}
                     </details>
                   </li>
                 ))}

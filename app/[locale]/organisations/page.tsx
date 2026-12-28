@@ -7,6 +7,7 @@ import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { href } from "@/lib/i18n/routes";
 import { DecisionFaq } from "../_components/organisations/decision-faq";
 import { PilotForm } from "../_components/organisations/pilot-form";
+import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { PathSteps } from "../_components/shared/path-steps";
 import { DATA_BOUNDARY, HOW_IT_STARTS, SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
 import { moduleOf } from "@/lib/domain/situations/module";
@@ -222,7 +223,7 @@ export default async function OrganisationsPage({
           <div className="grid grid-cols-safe gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
             <div className="min-w-0">
               <h2 id="pilot" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.formTitle[lang]}</h2>
-              <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{SECTOR_PAGE.formLead[lang]}</p>
+              <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{PILOT_WORDS[lang].formLead}</p>
               <PilotForm
                 sector={SECTORS[0]!.id}
                 choices={SECTORS.map((sector) => ({ id: sector.id, name: sector.name[lang] }))}
