@@ -59,9 +59,11 @@ export const ADVERTISED_TEST_FILES = 614;
  * The two figures nothing in the build can count: merged changes live on the
  * forge, and the number of tests is known only by running them. They are a
  * dated record, read on `METRICS_READ_ON`, typed ONCE here and said with that
- * day wherever they appear. `investors.test.ts` turns red when the reading is
+ * day wherever they appear. Both are in the claims list (`claims.json`,
+ * `numbers`) with that day, and `check:claims` turns red when the reading is
  * older than `METRICS_MAX_AGE_DAYS`, so an old figure is re-read or removed
- * rather than left standing.
+ * rather than left standing. Change a figure, the day or the age here and in
+ * the list in the same commit: `claims.test.ts` holds the two equal.
  */
 export const MERGED_CHANGES_READ = 500;
 export const TESTS_READ_AT_LEAST = 4500;

@@ -1,5 +1,5 @@
 {
-  "about": "What this product's pages promise, in one list. `bip-claims check` (@bitbaum/bip-kit; `check:claims`, part of verify) fails when a sentence listed here is on no page any more, when a proof is gone, when something planned names no item of ROADMAP.md or one that has shipped, when a page says again what was taken back (`wrong`), when a measured figure stands on a page without its entry in `numbers` (where and when), or when the «Coming soon» button is handed to a page without its link to the roadmap (`labels`). `lib/config/claims.test.ts` holds what only this product has. A claim: `page` and `key` are where the words live (a dictionary path, the same in every locale, or a config page: `paper#gate`, `roadmap#french`), `say` is the English sentence as the page has it, `claim` is what we hold ourselves to. `proof` is one code path a visitor uses and one test that fails when the claim stops being true; `also` is what else it rests on (`flow`, `test`, or `limitation`: where the product says plainly what it does not do yet). `works` is true today; `preview` is an item of the roadmap that is in progress, with the work that exists; `planned` is not there yet and names its roadmap item. A claim with nothing to point at is not listed: it is softened or removed from the copy, in every locale. Plans, Privacy, Legal and Investors own their claims separately; only their «Coming soon» and the figures on the investor page are here.",
+  "about": "What this product's pages promise, in one list. `bip-claims check` (@bitbaum/bip-kit; `check:claims`, part of verify) fails when a sentence listed here is on no page any more, when a proof is gone, when something planned names no item of ROADMAP.md or one that has shipped, when a page says again what was taken back (`wrong`), when a measured figure stands on a page without its entry in `numbers` (where and when) or is older than its `maxAgeDays`, when a page says «coming soon» (`promiseWords`) outside the sentence of a planned claim, or when the «Coming soon» button is handed to a page without its link to the roadmap (`labels`). `lib/config/claims.test.ts` holds what only this product has. A claim: `page` and `key` are where the words live (a dictionary path, the same in every locale, or a config page: `paper#gate`, `roadmap#french`), `say` is the English sentence as the page has it, `claim` is what we hold ourselves to. `proof` is the code paths a visitor uses and the tests that fail when the claim stops being true; `also` is what else it rests on: a `limitation` (where the product says plainly what it does not do yet), or, for something planned, the work that already exists. `works` is true today. A claim on a roadmap item wears the state its section of ROADMAP.md implies: `preview` under «In progress», with the work that exists, `planned` under «Next» and «Later». A claim in German (`language`) is the same promise as its English one, listed because the German page says it too. A claim with nothing to point at is not listed: it is softened or removed from the copy, in every locale. Plans, Privacy, Legal and Investors own their claims separately; only their «Coming soon» and the figures on the investor page are here.",
   "pages": [
     "lib/i18n/dictionaries/en.ts",
     "lib/i18n/dictionaries/de.ts",
@@ -47,14 +47,11 @@
       "say": "Free to start. The check needs no account.",
       "claim": "Free to start; the warm-up needs no account",
       "proof": {
-        "path": "lib/pay/plan-cards.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "app/[locale]/warmup/session/page.tsx"
-        }
-      ]
+        "path": [
+          "lib/pay/plan-cards.ts",
+          "app/[locale]/warmup/session/page.tsx"
+        ]
+      }
     },
     {
       "id": "home-trust-check-body",
@@ -65,14 +62,11 @@
       "claim": "A fixed rule list, not a model, reads every line before it is shown",
       "proof": {
         "path": "lib/variety/check.ts",
-        "test": "lib/variety/check.test.ts"
-      },
-      "also": [
-        {
-          "kind": "test",
-          "path": "lib/variety/leak.test.ts"
-        }
-      ]
+        "test": [
+          "lib/variety/check.test.ts",
+          "lib/variety/leak.test.ts"
+        ]
+      }
     },
     {
       "id": "home-trust-open-body",
@@ -82,15 +76,12 @@
       "say": "Which model is answering right now, and how often its lines pass the check first time, is on a public page.",
       "claim": "Which model answers and how often it passes the check first time is public",
       "proof": {
-        "path": "app/[locale]/models/page.tsx",
+        "path": [
+          "app/[locale]/models/page.tsx",
+          "lib/domain/model/measured.ts"
+        ],
         "test": "lib/domain/model/measured.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/domain/model/measured.ts"
-        }
-      ]
+      }
     },
     {
       "id": "home-trust-native-body",
@@ -130,15 +121,12 @@
       "say": "Other dialects are planned, each with its own sentences and its own check.",
       "claim": "One dialect per course; others are planned",
       "proof": {
-        "path": "lib/course/registry.ts",
+        "path": [
+          "lib/course/registry.ts",
+          "lib/course/catalogue.ts"
+        ],
         "test": "lib/course/registry.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/course/catalogue.ts"
-        }
-      ]
+      }
     },
     {
       "id": "home-together-play",
@@ -148,14 +136,11 @@
       "say": "Or host a live round, everyone on their own phone. Nobody needs an account.",
       "claim": "A shared round needs no account",
       "proof": {
-        "path": "app/api/play/challenges/route.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/domain/play"
-        }
-      ]
+        "path": [
+          "app/api/play/challenges/route.ts",
+          "lib/domain/play"
+        ]
+      }
     },
     {
       "id": "home-problems-items-message-solution",
@@ -178,14 +163,11 @@
       "claim": "Each person decides whether to show progress; certificates checkable by link",
       "proof": {
         "path": "lib/domain/teams/overview.ts",
-        "test": "lib/domain/teams/overview.test.ts"
-      },
-      "also": [
-        {
-          "kind": "test",
-          "path": "lib/domain/progress/certificate.test.ts"
-        }
-      ]
+        "test": [
+          "lib/domain/teams/overview.test.ts",
+          "lib/domain/progress/certificate.test.ts"
+        ]
+      }
     },
     {
       "id": "home-problems-items-media-solution",
@@ -236,15 +218,12 @@
       "say": "Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
       "claim": "Zurich German, Swiss Standard German and Swiss French are open; Swiss Italian and Romansh are written and open next",
       "proof": {
-        "path": "lib/course/registry.ts",
+        "path": [
+          "lib/course/registry.ts",
+          "lib/config/roadmap.ts"
+        ],
         "test": "lib/course/registry.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/config/roadmap.ts"
-        }
-      ]
+      }
     },
     {
       "id": "about-sections",
@@ -254,15 +233,12 @@
       "say": "We read what the research says first, and only then built.",
       "claim": "Research first, corrections published; what is live today and what is next",
       "proof": {
-        "path": "lib/research/sources.ts",
+        "path": [
+          "lib/research/sources.ts",
+          "lib/config/roadmap.ts"
+        ],
         "test": "lib/research/sources.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/config/roadmap.ts"
-        }
-      ]
+      }
     },
     {
       "id": "method-sections",
@@ -272,16 +248,15 @@
       "say": "Exposure beats rules",
       "claim": "Exposure over rules; rules inside practice; a new voice is the test; speaking last",
       "proof": {
-        "path": "lib/research/sources.ts"
+        "path": [
+          "lib/research/sources.ts",
+          "lib/domain/practice/session.ts"
+        ]
       },
       "also": [
         {
           "kind": "limitation",
           "path": "lib/pay/plan-cards.ts"
-        },
-        {
-          "kind": "flow",
-          "path": "lib/domain/practice/session.ts"
         }
       ]
     },
@@ -320,19 +295,13 @@
       "say": "The dialect check runs without a model.",
       "claim": "Dictation writes what you mean; the voice says which language it speaks; the check runs without a model",
       "proof": {
-        "path": "app/api/transcribe/route.ts",
+        "path": [
+          "app/api/transcribe/route.ts",
+          "lib/voice/variety.ts",
+          "lib/variety/check.ts"
+        ],
         "test": "lib/research/speech-claims.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/voice/variety.ts"
-        },
-        {
-          "kind": "flow",
-          "path": "lib/variety/check.ts"
-        }
-      ]
+      }
     },
     {
       "id": "technology-engine-notes",
@@ -343,14 +312,11 @@
       "claim": "The order is our measured ranking; no key or quota answers 503",
       "proof": {
         "path": "lib/domain/model/chain.ts",
-        "test": "lib/domain/model/chain.test.ts"
-      },
-      "also": [
-        {
-          "kind": "test",
-          "path": "lib/research/engine.test.ts"
-        }
-      ]
+        "test": [
+          "lib/domain/model/chain.test.ts",
+          "lib/research/engine.test.ts"
+        ]
+      }
     },
     {
       "id": "technology-eval-what",
@@ -408,15 +374,12 @@
       "say": "A question must not give its answer away",
       "claim": "No question can be answered from its options; the check has two forms held out of practice",
       "proof": {
-        "path": "lib/domain/questions/standard.ts",
+        "path": [
+          "lib/domain/questions/standard.ts",
+          "lib/domain/check/forms.ts"
+        ],
         "test": "lib/variety/packs/authored/sector-gist.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/domain/check/forms.ts"
-        }
-      ]
+      }
     },
     {
       "id": "paper-refuse",
@@ -448,26 +411,26 @@
       "say": "Lessons, real messages and conversation",
       "claim": "Lessons, real messages and conversation",
       "proof": {
-        "path": "app/api/chat/route.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/domain/inventory/current.ts"
-        }
-      ]
+        "path": [
+          "app/api/chat/route.ts",
+          "lib/domain/inventory/current.ts"
+        ]
+      }
     },
     {
       "id": "roadmap-native-review",
       "page": "roadmap",
       "key": "roadmap#native-review",
-      "state": "preview",
+      "state": "planned",
       "say": "Review Zürich German with speakers",
       "claim": "Lines can be read and corrected by speakers",
       "roadmap": "native-review",
-      "proof": {
-        "path": "lib/domain/review/lines.ts"
-      }
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/domain/review/lines.ts"
+        }
+      ]
     },
     {
       "id": "roadmap-zurich-lexicon",
@@ -503,23 +466,16 @@
       "claim": "Swiss Standard German and Swiss French are open, with grammar, listening questions and a care check",
       "roadmap": "swiss-standard",
       "proof": {
-        "path": "lib/variety/packs/de-ch.ts",
-        "test": "lib/domain/orgs/sector-courses.test.ts"
-      },
-      "also": [
-        {
-          "kind": "test",
-          "path": "lib/course/grammar.test.ts"
-        },
-        {
-          "kind": "flow",
-          "path": "lib/course/registry.ts"
-        },
-        {
-          "kind": "test",
-          "path": "lib/config/languages.test.ts"
-        }
-      ]
+        "path": [
+          "lib/variety/packs/de-ch.ts",
+          "lib/course/registry.ts"
+        ],
+        "test": [
+          "lib/domain/orgs/sector-courses.test.ts",
+          "lib/course/grammar.test.ts",
+          "lib/config/languages.test.ts"
+        ]
+      }
     },
     {
       "id": "roadmap-french",
@@ -530,15 +486,12 @@
       "claim": "Swiss Italian and Romansh are written and not open yet",
       "roadmap": "french",
       "proof": {
-        "path": "lib/variety/packs/it-ch.ts",
+        "path": [
+          "lib/variety/packs/it-ch.ts",
+          "lib/variety/packs/rm.ts"
+        ],
         "test": "lib/config/languages.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/variety/packs/rm.ts"
-        }
-      ]
+      }
     },
     {
       "id": "organisations-hero-title",
@@ -561,14 +514,11 @@
       "claim": "A team chooses its focus; people decide whether to show standing; certificates by link",
       "proof": {
         "path": "lib/domain/teams/overview.ts",
-        "test": "lib/domain/teams/overview.test.ts"
-      },
-      "also": [
-        {
-          "kind": "test",
-          "path": "lib/domain/progress/certificate.test.ts"
-        }
-      ]
+        "test": [
+          "lib/domain/teams/overview.test.ts",
+          "lib/domain/progress/certificate.test.ts"
+        ]
+      }
     },
     {
       "id": "organisations-passes-body",
@@ -578,19 +528,13 @@
       "say": "three times as much in the chat",
       "claim": "A pass asks three times as much in the chat; one code per person",
       "proof": {
-        "path": "lib/config/payments.ts",
+        "path": [
+          "lib/config/payments.ts",
+          "lib/config/caps.ts",
+          "lib/pay/codes.ts"
+        ],
         "test": "lib/pay/codes.test.ts"
-      },
-      "also": [
-        {
-          "kind": "flow",
-          "path": "lib/config/caps.ts"
-        },
-        {
-          "kind": "flow",
-          "path": "lib/pay/codes.ts"
-        }
-      ]
+      }
     },
     {
       "id": "plans-soon-button",
@@ -615,6 +559,33 @@
       "state": "planned",
       "say": "“Coming soon”: your address, to be told when passes are on sale",
       "roadmap": "paid-plans"
+    },
+    {
+      "id": "plans-soon-button-de",
+      "page": "plans",
+      "key": "plans.soonButton",
+      "language": "de",
+      "state": "planned",
+      "say": "Bald verfügbar – benachrichtigt werden",
+      "roadmap": "paid-plans"
+    },
+    {
+      "id": "plans-plus-soon-price-de",
+      "page": "plans",
+      "key": "plans.plus.soonPrice",
+      "language": "de",
+      "state": "planned",
+      "say": "Bald verfügbar",
+      "roadmap": "paid-plans"
+    },
+    {
+      "id": "privacy-flows-pass-interest-de",
+      "page": "privacy",
+      "key": "privacy.flows.passInterest",
+      "language": "de",
+      "state": "planned",
+      "say": "«Bald verfügbar»: deine Adresse, damit du erfährst, wann Pässe verkauft werden",
+      "roadmap": "paid-plans"
     }
   ],
   "labels": {
@@ -624,22 +595,32 @@
     },
     "link": "#step-([a-z][a-z0-9-]*)"
   },
-  "measured": [
-    "\\b\\d[\\d.,]*\\s?(?:%|percent)(?!\\w)",
-    "\\b\\d[\\d.,]*\\s?(?:ms|milliseconds|seconds)\\b",
-    "\\b\\d[\\d.,]*\\s?(?:x|×|times) (?:faster|smaller|cheaper)\\b",
+  "promiseWords": {
+    "en": [
+      "coming soon"
+    ],
+    "de": [
+      "bald verfügbar"
+    ]
+  },
+  "notPromises": {
+    "No quarters, no \"coming soon\"": "The roadmap's own rule, in a comment of lib/config/roadmap.ts: nothing on it is dated. It refuses the words and promises nothing; roadmap.test.ts holds the page to it."
+  },
+  "measuredAlso": [
     "\\b(?:MERGED_CHANGES_READ|TESTS_READ_AT_LEAST) = \\d+"
   ],
   "numbers": [
     {
-      "say": "MERGED_CHANGES_READ = 500;",
+      "say": "MERGED_CHANGES_READ = 500",
       "where": "Merged changes of this repository, read by hand; the investor page prints the figure with its day wherever it appears",
-      "date": "2026-12-23"
+      "date": "2026-12-23",
+      "maxAgeDays": 60
     },
     {
-      "say": "TESTS_READ_AT_LEAST = 4500;",
+      "say": "TESTS_READ_AT_LEAST = 4500",
       "where": "The tests a full run reports (pnpm verify), read by hand; the investor page says «over» and prints the day",
-      "date": "2026-12-23"
+      "date": "2026-12-23",
+      "maxAgeDays": 60
     },
     {
       "say": "0.7 seconds at the median",
