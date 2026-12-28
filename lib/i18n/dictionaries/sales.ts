@@ -353,7 +353,7 @@ const de: SalesWords = {
       numbers: { title: "Hol eine Liste mit Telefonnummern. Ohne sie gibt es niemanden zum Anrufen.", do: "Liste holen" },
       call: { title: "Ruf {name} an. Der Leitfaden führt dich durch das Gespräch.", do: "Anrufen" },
       write: { title: "Schreib {name}. Der Text liegt bereit.", do: "Mail ansehen" },
-      quiet: { title: "Heute ist alles getan. Setz im Markt die nächsten Organisationen auf «Daran arbeiten».", do: "Zum Markt" },
+      quiet: { title: "Wähl im Markt, wen du anrufen willst, und setz sie auf «Daran arbeiten». Dann stehen sie hier.", do: "Auswählen" },
     },
   },
 };
@@ -543,7 +543,7 @@ const en: SalesWords = {
       numbers: { title: "Get a list with phone numbers. Without one there is nobody to call.", do: "Get a list" },
       call: { title: "Call {name}. The guide takes you through the conversation.", do: "Call" },
       write: { title: "Write to {name}. The text is ready.", do: "See the mail" },
-      quiet: { title: "Everything is done for today. Set the next organisations in the market to “Work on this”.", do: "To the market" },
+      quiet: { title: "Choose in the market whom you want to call and set them to “Work on this”. Then they appear here.", do: "Choose" },
     },
   },
 };

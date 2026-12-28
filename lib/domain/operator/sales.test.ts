@@ -5,7 +5,7 @@ import { unitFact } from "../../config/growth.ts";
 import { market } from "../../kits/crm/market.ts";
 import type { Account, Contact } from "../../kits/crm/model.ts";
 import { stateOf } from "@bitbaum/adminkit/growth";
-import { bestContact, briefOf, factsOf, keysOf, type Organisation } from "./sales.ts";
+import { bestContact, briefOf, factsOf, keysOf, type Organisation, nextMove } from "./sales.ts";
 
 /** Heidi's side of the workbench: what the writer is told about one organisation. Synthetic names only. */
 
@@ -69,6 +69,13 @@ test("briefOf hands the writer the facts, the person, the type's words and one t
   const link = new URL(brief.link);
   assert.equal(link.searchParams.get("utm_campaign"), "outreach-care");
   assert.equal(link.searchParams.get("utm_content"), "crm.s.testwiese-0");
+});
+
+test("the next move: a call, then a list while nobody can be called, then a mail, then choosing", () => {
+  assert.equal(nextMove({ reachable: 0, calls: 1, due: 3 }), "call");
+  assert.equal(nextMove({ reachable: 0, calls: 0, due: 3 }), "numbers");
+  assert.equal(nextMove({ reachable: 329, calls: 0, due: 3 }), "write");
+  assert.equal(nextMove({ reachable: 329, calls: 0, due: 0 }), "quiet");
 });
 
 test("keysOf names the group and every site once", () => {

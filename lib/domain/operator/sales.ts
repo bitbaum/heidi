@@ -120,9 +120,13 @@ export function promisedMail(org: Organisation, name: string | null): (MailDraft
 /** Where somebody was learned of on the phone, as `callAction` writes it. */
 export const FROM_CALL = "phone call";
 
-/** The one thing to do next to sell today: somebody to call first, then a mail, then more organisations. */
+/**
+ * The one thing to do next to sell today: somebody to call first, then a list
+ * with numbers while there is nobody to call, then a mail to a customer
+ * (`due` leaves research partners out), then choosing whom to work on.
+ */
 export function nextMove(day: { reachable: number; calls: number; due: number }): "numbers" | "call" | "write" | "quiet" {
-  return day.calls > 0 ? "call" : day.due > 0 ? "write" : day.reachable === 0 ? "numbers" : "quiet";
+  return day.calls > 0 ? "call" : day.reachable === 0 ? "numbers" : day.due > 0 ? "write" : "quiet";
 }
 
 /**
