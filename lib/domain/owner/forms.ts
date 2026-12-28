@@ -1,7 +1,7 @@
 import { complete as kitComplete } from "@bitbaum/ai-kit";
 import { fill, MAX_TEXT, type Ask, type Field, type Filled } from "../../kits/forms/fill.ts";
 import { COST_PRESETS } from "@bitbaum/adminkit/metrics";
-import { CALL_MEANS, CALL_OUTCOMES } from "../growth/calls.ts";
+import { CALL_MEANS, CALL_OUTCOMES } from "@bitbaum/adminkit/growth";
 import { OUTCOME_MEANS, OUTCOMES } from "../growth/replies.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 

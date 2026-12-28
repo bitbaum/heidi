@@ -4,7 +4,7 @@ import { FIGURES, segmentDefaults } from "../../config/segments.ts";
 import { unitFact } from "../../config/growth.ts";
 import { market } from "../../kits/crm/market.ts";
 import type { Account, Contact } from "../../kits/crm/model.ts";
-import { stateOf } from "../growth/pipeline.ts";
+import { stateOf } from "@bitbaum/adminkit/growth";
 import { bestContact, briefOf, factsOf, keysOf, type Organisation } from "./sales.ts";
 
 /** Heidi's side of the workbench: what the writer is told about one organisation. Synthetic names only. */

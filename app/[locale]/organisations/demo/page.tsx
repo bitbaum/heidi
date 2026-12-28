@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/config/seo";
 import { DEFAULT_COURSE } from "@/lib/course/registry";
 import { courseName } from "@/lib/course/choice";
-import { EXAMPLE_FIGURES, exampleCourse, exampleLead, examplePeople } from "@/lib/domain/orgs/example";
+import { EXAMPLE_FIGURES, exampleCourse, exampleLead, examplePeople, exampleWeek } from "@/lib/domain/orgs/example";
 import { runPath } from "@/lib/domain/progress/links";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
@@ -14,6 +14,7 @@ import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/l
 import { href } from "@/lib/i18n/routes";
 import { CourseCard } from "../../_components/organisations/course-card";
 import { sectorLocale } from "@/lib/config/sectors";
+import { TeamWeek } from "../../_components/organisations/team-week";
 import { PassOn } from "../../_components/organisations/pass-on";
 import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
 import { CountView } from "../../_components/shared/count-view";
@@ -86,6 +87,9 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
         {note}
         <div className="mt-6 max-w-4xl">
           <CourseCard data={{ ...course, name: courseName(DEFAULT_COURSE, locale) }} links={null} w={w.course} dict={dict} date={date} titled />
+          <div className="mt-14">
+            <TeamWeek week={exampleWeek()} w={w.week} />
+          </div>
         </div>
       </Section>
       <Section>

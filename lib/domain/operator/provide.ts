@@ -109,7 +109,7 @@ export function heidiProviders(deps: {
   // Who to write to and what to post today (`growth/today.ts`); the screen
   // is `/manage/growth`. Templates only: opening the Overview costs a query.
   const growth: Provider = async () => {
-    const [{ growthProvider }, today] = await Promise.all([import("../growth/today.ts"), import("./growth.ts")]);
+    const [{ growthProvider }, today] = await Promise.all([import("@bitbaum/adminkit/growth"), import("./growth.ts")]);
     return growthProvider(() => today.heidiGrowthToday(run, new Date(), deps.from), w.act)();
   };
 

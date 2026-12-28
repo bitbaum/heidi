@@ -11,8 +11,11 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { phoneLabel } from "@/lib/kits/crm/model";
 import { FillFromText } from "../../../fill-from-text";
 import { BUTTON, Frame, PRIMARY } from "../../../frame";
-import { addFactAction, addPersonAction, statusAction } from "../actions";
-import { CallLog, CallScriptTool, MailWriter, PeopleFinder, WebsiteFinder, type Who } from "../tools";
+import "@bitbaum/adminkit/styles.css";
+import { CallGuide } from "@bitbaum/adminkit/growth/react";
+import { heidiCallGuide } from "@/lib/config/call-guide";
+import { addFactAction, addPersonAction, guideCallAction, statusAction } from "../actions";
+import { CallFields, MailWriter, PeopleFinder, PromisedMail, WebsiteFinder, type Who } from "../tools";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -46,9 +49,9 @@ export default async function Organisation({ params, searchParams }: { params: P
 
   return (
     <Frame locale={locale} sub current="growth" lead="">
-      {async () => {
+      {async (me) => {
         const { run } = await import("@/lib/db/run");
-        const { factsOf, organisation } = await import("@/lib/domain/operator/sales");
+        const { bestContact, callerOf, factsOf, organisation, promisedMail } = await import("@/lib/domain/operator/sales");
         const org = await organisation(run, key, lang).catch(() => null);
         const market = `/${locale}/manage/growth/market`;
         if (!org) {
@@ -68,7 +71,10 @@ export default async function Organisation({ params, searchParams }: { params: P
         const phones = [...new Set(accounts.map((a) => a.phone).filter((p): p is string => !!p))].slice(0, 3);
         const email = accounts.find((a) => a.email)?.email;
         const named = people.some((p) => p.name);
-        const next: "website" | "people" | "reach" | "wait" | "asked" = state.stage === "contacted" ? "wait" : state.stage !== "new" ? "asked" : !website ? "website" : !named ? "people" : "reach";
+        const next: "website" | "people" | "reach" | "wait" | "asked" = state.stage === "contacted" ? "wait" : state.stage !== "new" ? "asked" : phones.length ? "reach" : !website ? "website" : !named ? "people" : "reach";
+        const promised = promisedMail(org, me.name);
+        const person = bestContact(people, org.profile?.roles);
+        const lastCall = state.calls.at(-1);
         const typeName = org.profile?.name ?? org.segment;
         const n = (v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang]).format(v);
         const where = unit.sites.length === 1 ? [unit.sites[0]!.place.street, [unit.sites[0]!.place.postcode, unit.sites[0]!.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ") : unit.sites.length > 1 ? w.sites.replace("{n}", String(unit.sites.length)) : "";
@@ -78,8 +84,8 @@ export default async function Organisation({ params, searchParams }: { params: P
         const history = events.filter((e) => e.kind !== "address").reverse();
 
         const Card = ({ id, title, lifted, children }: { id: string; title: string; lifted?: boolean; children: ReactNode }) => (
-          <section aria-labelledby={`org-${id}`} className={`rounded-control bg-surface-card p-4 sm:p-5 ${lifted ? "shadow-lift" : "shadow-card"}`} data-org-section={id}>
-            <h3 id={`org-${id}`} className="m-0 font-heading text-lg font-semibold text-fg-primary">
+          <section aria-labelledby={`org-${id}`} className={`scroll-mt-anchor rounded-control bg-surface-card p-4 sm:p-5 ${lifted ? "shadow-lift" : "shadow-card"}`} data-org-section={id}>
+            <h3 id={`org-${id}`} className="m-0 scroll-mt-anchor font-heading text-lg font-semibold text-fg-primary">
               {title}
             </h3>
             <div className="mt-3 grid gap-4">{children}</div>
@@ -130,11 +136,33 @@ export default async function Organisation({ params, searchParams }: { params: P
             </p>
 
             <div className="mt-6 grid gap-5">
+              {promised ? (
+                <Card id="call" title={w.promisedTitle} lifted>
+                  {saved === "call" ? <p role="status" className="m-0 text-sm font-medium text-fg-primary">✓ {s.calls.logged}</p> : null}
+                  <PromisedMail who={who} words={w} mail={promised} meeting={promised.outcome === "meeting"} primary={PRIMARY} />
+                </Card>
+              ) : phones.length ? (
+                <Card id="call" title={w.phoneTitle} lifted={next === "reach"}>
+                  {saved === "call-failed" ? <p role="alert" className="m-0 text-sm font-medium text-danger">{w.logFailed}</p> : null}
+                  <CallGuide
+                    key={lastCall?.at ?? "first"}
+                    guide={heidiCallGuide(org.segment, { caller: callerOf(me.name), ...(person?.name ? { person: person.name } : {}), avoid: org.profile?.avoid ?? [] })}
+                    phone={{ href: `tel:${phones[0]}`, label: phoneLabel(phones[0]!) }}
+                    save={guideCallAction}
+                    saved={saved === "call"}
+                    hidden={{ key: unit.key, locale, lang }}
+                    fields={<CallFields words={w} fill={fillWords(locale)} />}
+                    lang={lang}
+                    words={{ after: w.outcome, outcomes: w.outcomes, until: w.until }}
+                  />
+                </Card>
+              ) : null}
+
               <Card id="contact" title={w.contact} lifted={next === "website"}>
                 {phones.length || website || email ? (
                   <div className="flex flex-wrap gap-2">
                     {phones.map((p) => (
-                      <a key={p} href={`tel:${p}`} className={next === "reach" ? PRIMARY : BUTTON}>
+                      <a key={p} href={`tel:${p}`} className={BUTTON}>
                         {w.call} {phoneLabel(p)}
                       </a>
                     ))}
@@ -210,17 +238,9 @@ export default async function Organisation({ params, searchParams }: { params: P
                       {crm.sourceUrl}
                       <input name="source" type="url" inputMode="url" placeholder="https://" className={FIELD} />
                     </label>
-                    <button className={`${PRIMARY} justify-self-start`}>{crm.add}</button>
+                    <button className={`${BUTTON} justify-self-start`}>{crm.add}</button>
                   </form>
                 </details>
-              </Card>
-
-              <Card id="call" title={w.phoneTitle} lifted={next === "reach" && phones.length > 0}>
-                <CallScriptTool who={who} words={w} button={BUTTON} />
-                <div className="border-t border-border-subtle pt-4">
-                  <h4 className="m-0 mb-3 text-sm font-semibold text-fg-primary">{w.log}</h4>
-                  <CallLog who={who} words={w} fill={fillWords(locale)} primary={PRIMARY} />
-                </div>
               </Card>
 
               <Card id="mail" title={w.mailTitle} lifted={next === "reach" && phones.length === 0}>
@@ -232,7 +252,7 @@ export default async function Organisation({ params, searchParams }: { params: P
                     </Link>
                   </p>
                 ) : (
-                  <MailWriter who={who} words={w} primary={PRIMARY} button={BUTTON} />
+                  <MailWriter who={who} words={w} primary={phones.length ? BUTTON : PRIMARY} button={BUTTON} />
                 )}
               </Card>
             </div>
@@ -316,7 +336,7 @@ export default async function Organisation({ params, searchParams }: { params: P
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-2" data-org-status>
-              {unit.status !== "working" ? <Status to="working" label={w.work} primary={unit.status === "listed"} /> : null}
+              {unit.status !== "working" ? <Status to="working" label={w.work} primary={unit.status === "listed" && phones.length === 0} /> : null}
               {unit.status !== "parked" ? <Status to="parked" label={w.park} /> : null}
               {unit.status !== "listed" ? <Status to="listed" label={w.relist} /> : null}
             </div>

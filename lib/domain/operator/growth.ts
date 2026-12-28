@@ -2,9 +2,8 @@ import type { Run } from "../../db/run.ts";
 import { crmFocus, draftFor, posts, PROSPECTS, prospectFromUnit } from "../../config/growth.ts";
 import { market } from "../../kits/crm/market.ts";
 import { accountsIn, contactsByAccount } from "../growth/accounts.ts";
-import type { Prospect } from "../growth/pipeline.ts";
+import { growthToday, type GrowthToday, type Prospect } from "@bitbaum/adminkit/growth";
 import { eventsBySubject } from "../growth/store.ts";
-import { growthToday, type GrowthToday } from "../growth/today.ts";
 
 /**
  * Everyone Heidi writes to: the prospects researched by hand

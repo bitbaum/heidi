@@ -16,14 +16,12 @@
 
 import { segmentDefaults, wordsOf } from "./segments.ts";
 import { SITE_URL } from "./site.ts";
-import { fill, type MailDraft } from "../domain/growth/compose.ts";
+import { fill, type Channel, type MailDraft, type Post, type Prospect } from "@bitbaum/adminkit/growth";
 import { tracked } from "../domain/growth/links.ts";
-import type { Prospect } from "../domain/growth/pipeline.ts";
 import type { ReplyOutcome } from "../domain/growth/replies.ts";
 import type { Account } from "../kits/crm/model.ts";
 import type { Contact as CrmContact } from "../kits/crm/model.ts";
 import type { MarketUnit } from "../kits/crm/market.ts";
-import type { Channel, Post } from "../domain/growth/posts.ts";
 import { LADDER_PACKS } from "../lexicon/active.ts";
 import type { Entry, Ladder } from "../lexicon/ladder.ts";
 import { SITUATIONS } from "../situations/active.ts";

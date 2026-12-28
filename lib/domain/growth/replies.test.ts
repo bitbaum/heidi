@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import { replyDraft } from "../../config/growth.ts";
 import { fill } from "../../kits/forms/fill.ts";
 import { FORMS } from "../owner/forms.ts";
-import type { Prospect, ProspectState } from "./pipeline.ts";
+import type { Prospect, ProspectState, ProspectView } from "@bitbaum/adminkit/growth";
 import { matchReply, proposal, replyAddress, replySubject } from "./replies.ts";
-import type { ProspectView } from "./today.ts";
 
 const now = new Date("2026-12-16T12:00:00Z");
 const view = (id: string, organisation: string, state: Partial<ProspectState> = {}, contact: Prospect["contact"] = { role: "Leitung Pflege" }): ProspectView =>

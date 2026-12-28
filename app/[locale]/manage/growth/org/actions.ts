@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { CallState, MailState, PeopleState, ScriptState, WebsiteState } from "../states";
+import type { CallState, MailState, PeopleState, WebsiteState } from "../states";
 
 /**
  * The organisation workbench's buttons (`/manage/growth/org/[key]`). Each
@@ -150,24 +150,6 @@ export async function statusAction(form: FormData): Promise<void> {
   refresh(locale, org.unit.key);
 }
 
-/** A call script from what is known, or the plain one when the model's attempts fail the checks. */
-export async function scriptAction(_prev: ScriptState, form: FormData): Promise<ScriptState> {
-  const who = await admin();
-  if (!who) return { status: "error", why: "denied" };
-  try {
-    const { org } = await load(form);
-    if (!org) return { status: "error", why: "failed" };
-    const { briefOf } = await import("@/lib/domain/operator/sales");
-    const { plainScript, writeCallScript } = await import("@/lib/domain/growth/writer");
-    const { freeAsk } = await import("@/lib/domain/growth/ai");
-    const brief = briefOf(org, sender(who.name));
-    const written = await writeCallScript(brief, freeAsk("growth-call-script", 1400));
-    return written.ok ? { status: "done", script: written.value, plain: false } : { status: "done", script: plainScript(brief), plain: true };
-  } catch {
-    return { status: "error", why: "failed" };
-  }
-}
-
 /**
  * `do=write`: the first mail, written and checked, or the sequence's own
  * template. `do=send`: the edited mail goes out through the outreach path
@@ -210,10 +192,10 @@ export async function mailAction(prev: MailState, form: FormData): Promise<MailS
  * usually means (`calls.ts`), and a person named in it. The organisation is
  * put to work, so it follows on `/manage/growth`.
  */
-export async function callAction(_prev: CallState, form: FormData): Promise<CallState> {
+async function logCall(form: FormData): Promise<CallState> {
   const who = await admin();
   if (!who) return { status: "error", why: "denied" };
-  const { isCallOutcome, callProposal } = await import("@/lib/domain/growth/calls");
+  const { isCallOutcome, callProposal } = await import("@bitbaum/adminkit/growth");
   const outcome = form.get("outcome");
   if (!isCallOutcome(outcome)) return { status: "error", why: "outcome" };
   try {
@@ -221,6 +203,7 @@ export async function callAction(_prev: CallState, form: FormData): Promise<Call
     if (!org) return { status: "error", why: "failed" };
     const { record } = await import("@/lib/domain/growth/store");
     const { addContact, setStatus } = await import("@/lib/domain/growth/accounts");
+    const { FROM_CALL } = await import("@/lib/domain/operator/sales");
     const { emailOf, phoneOf } = await import("@/lib/kits/crm/model");
     const now = new Date();
     const subject = `prospect:${org.prospectId}`;
@@ -245,7 +228,7 @@ export async function callAction(_prev: CallState, form: FormData): Promise<Call
         ...(name ? { name } : {}),
         ...(email ? { email } : {}),
         ...(phone ? { phone } : {}),
-        provenance: [{ source: "phone call", ...(note ? { quote: note } : {}), seen: now.toISOString().slice(0, 10) }],
+        provenance: [{ source: FROM_CALL, ...(note ? { quote: note } : {}), seen: now.toISOString().slice(0, 10) }],
         state: "unverified",
       });
     }
@@ -258,12 +241,52 @@ export async function callAction(_prev: CallState, form: FormData): Promise<Call
 
 /**
  * One tap from the call list (`/manage/growth`, "Heute anrufen"): the outcome
- * alone, logged as on the organisation's page (`callAction`), then back to
- * the list. Works without JavaScript.
+ * alone, logged as on the organisation's page (`logCall`), then back to the
+ * list. Works without JavaScript.
  */
 export async function quickCallAction(form: FormData): Promise<void> {
-  const result = await callAction({ status: "idle" }, form);
+  const result = await logCall(form);
   const locale = String(form.get("locale") ?? "de").replace(/[^a-zA-Z-]/g, "").slice(0, 5) || "de";
   const { redirect } = await import("next/navigation");
   redirect(`/${locale}/manage/growth?${result.status === "logged" ? "called" : "callFailed"}=1#growth-calls`);
+}
+
+/** The end of the phone guide on the organisation's page: logged, then back to it, where the promised mail waits. */
+export async function guideCallAction(form: FormData): Promise<void> {
+  const result = await logCall(form);
+  const locale = String(form.get("locale") ?? "de").replace(/[^a-zA-Z-]/g, "").slice(0, 5) || "de";
+  const key = encodeURIComponent(String(form.get("key") ?? ""));
+  redirect(`/${locale}/manage/growth/org/${key}?saved=${result.status === "logged" ? "call" : "call-failed"}#org-call`);
+}
+
+/**
+ * The mail promised on the phone (`promisedMail`), as edited. A meeting whose
+ * day is still in [brackets] is not sent. Without a meeting the organisation
+ * is on the call list again some days later: the mail says so.
+ */
+export async function promisedMailAction(_prev: MailState, form: FormData): Promise<MailState> {
+  const who = await admin();
+  if (!who) return { status: "error", why: "denied" };
+  try {
+    const { run, org, locale } = await load(form);
+    if (!org) return { status: "error", why: "failed" };
+    const { promisedMail } = await import("@/lib/domain/operator/sales");
+    const owed = promisedMail(org, who.name);
+    if (!owed) return { status: "error", why: "failed" };
+    const draft = { to: String(form.get("to") ?? "").trim(), subject: String(form.get("subject") ?? "").trim().slice(0, 200), body: String(form.get("body") ?? "").trim().slice(0, 6000) };
+    const { ASK_AGAIN_DAYS, openBracket } = await import("@/lib/config/call-guide");
+    if (openBracket(`${draft.subject}\n${draft.body}`)) return { status: "draft", ...draft, template: false, open: true };
+    const { sendOutreach } = await import("@/lib/domain/operator/outreach");
+    const step = Math.max(-1, ...org.state.touches.map((t) => t.step)) + 1;
+    if (!(await sendOutreach(run, { id: org.prospectId, step, ...draft }, who.actorId))) return { status: "draft", ...draft, template: false, failed: true };
+    if (owed.outcome !== "meeting") {
+      const { record } = await import("@/lib/domain/growth/store");
+      const now = Date.now();
+      await record(run, { subject: `prospect:${org.prospectId}`, kind: "snoozed", at: new Date(now + 1).toISOString(), data: { via: "call", until: `${new Date(now + ASK_AGAIN_DAYS * 86_400_000).toISOString().slice(0, 10)}T00:00:00.000Z` } }, who.actorId);
+    }
+    refresh(locale, org.unit.key);
+    return { status: "sent", to: draft.to };
+  } catch {
+    return { status: "error", why: "failed" };
+  }
 }

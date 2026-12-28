@@ -9,7 +9,7 @@ import { CopyText } from "../copy-text";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
 import { QuickAdd } from "./market/quick-add";
 import { ReplyIn } from "./reply-in";
-import type { CallOutcome } from "@/lib/domain/growth/calls";
+import type { CallOutcome } from "@bitbaum/adminkit/growth";
 import { admin } from "../admin-only";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +89,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
         const { run } = await import("@/lib/db/run");
         const { heidiGrowthToday } = await import("@/lib/domain/operator/growth");
         const { POSITIONING } = await import("@/lib/config/growth");
-        const { CADENCE, results, STAGES } = await import("@/lib/domain/growth/pipeline");
+        const { CADENCE, results, STAGES } = await import("@bitbaum/adminkit/growth");
         const { recentOrgRequests } = await import("@/lib/domain/orgs/request");
         const { accountsIn } = await import("@/lib/domain/growth/accounts");
         const { market } = await import("@/lib/kits/crm/market");
@@ -98,7 +98,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
         const w = words.growth;
         const lang = wordsLocale(locale);
         const crm = crmWords(lang);
-        const { heidiCallList, heidiProfiles } = await import("@/lib/domain/operator/sales");
+        const { heidiCallList, heidiProfiles, nextMove } = await import("@/lib/domain/operator/sales");
         const { salesWords } = await import("@/lib/i18n/dictionaries/sales");
         const now = new Date();
         const [today, requests, accounts, callDay, profiles] = await Promise.all([
@@ -108,7 +108,9 @@ export default async function Growth({ params, searchParams }: { params: Promise
           heidiCallList(run, now, lang).catch(() => ({ rows: [], week: { calls: 0, reached: 0, meetings: 0 } })),
           heidiProfiles(run, lang),
         ]);
-        const inMarket = market(accounts).length;
+        const units = market(accounts);
+        const inMarket = units.length;
+        const reachable = units.filter((u) => u.group?.phone || u.sites.some((x) => x.phone)).length;
         // Every customer type, the workspace's own included (`crm_segments`).
         const segments = profiles.map((p) => ({ id: p.id, label: p.name }));
         const sw = salesWords(lang);
@@ -135,6 +137,9 @@ export default async function Growth({ params, searchParams }: { params: Promise
         // The one just added (`?open=`, from quick add or the market) is the next thing to do.
         const due = [...today.due].sort((a, b) => Number(b.prospect.id === query.open) - Number(a.prospect.id === query.open));
         const [first, ...rest] = due;
+        const move = nextMove({ reachable, calls: calls.length, due: due.length });
+        const moveTo = { numbers: `${here}/market/care`, call: `${here}/org/${encodeURIComponent(calls[0]?.key ?? "")}#org-call`, write: `#p-${first?.prospect.id}`, quiet: `${here}/market` }[move];
+        const moveName = move === "call" ? (calls[0]?.name ?? "") : (first?.prospect.organisation ?? "");
         const Write = ({ v }: { v: (typeof today.due)[number] }) => {
           const p = v.prospect;
           const step = stepOf(v);
@@ -186,6 +191,16 @@ export default async function Growth({ params, searchParams }: { params: Promise
             {query.sent && <p role="status" className="mb-6 mt-0 font-medium text-fg-primary" data-growth-sent>✓ {w.justSent}</p>}
             {query.failed && <p role="alert" className="mb-6 mt-0 font-medium text-danger" data-growth-failed>{w.sendFailed}</p>}
 
+            {/* The one next thing, and the way to what to say and what they see (`sell/page.tsx`). */}
+            <div className="mb-8 rounded-control border border-border-strong p-4 sm:p-5" data-growth-move={move}>
+              <p className="kicker m-0">{sw.sell.next}</p>
+              <p className="mb-0 mt-1 text-lg font-medium leading-snug text-fg-primary wrap-anywhere">{sw.sell.move[move].title.replace("{name}", moveName)}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a href={moveTo} className={BUTTON}>{sw.sell.move[move].do}</a>
+                <a href={`${here}/sell`} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4" data-growth-sell>{sw.sell.open}</a>
+              </div>
+            </div>
+
             {/* At a glance, counts beside rates (`pipeline.ts`, `results`). */}
             <dl className="m-0 grid grid-cols-3 gap-x-6 gap-y-5 sm:grid-cols-6" data-growth-results>
               {funnel.map((f) => (
@@ -227,7 +242,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
                             </span>
                             <span className="block text-sm tabular-nums text-fg-secondary">{row.phone}</span>
                           </span>
-                          <a href={`tel:${row.phone.replace(/[^+\d]/g, "")}`} className={`${BUTTON} shrink-0`} aria-label={`${c.call}: ${row.name}, ${row.phone}`}>
+                          <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}#org-call`} className={`${BUTTON} shrink-0`} aria-label={`${c.call}: ${row.name}, ${row.phone}`}>
                             {c.call}
                           </a>
                         </div>
@@ -248,7 +263,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
                                 {sw.org.outcomes[o]}
                               </button>
                             ))}
-                            <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}#call`} className="inline-flex min-h-11 items-center px-1 text-sm text-link underline underline-offset-4">
+                            <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}#org-call`} className="inline-flex min-h-11 items-center px-1 text-sm text-link underline underline-offset-4">
                               {c.more}
                             </a>
                           </form>

@@ -51,8 +51,10 @@ Done items keep their date. Each line names where it lives.
      the group's topic into its chat; a live round opens on the same topic;
      the page shows the group's week (challenges, plays) and the latest
      board;
-   - still to build: a weekly team goal everybody adds to (collective, never
-     a ranking of colleagues), and recognition that names effort, not rank.
+   - done 2026-12-28, the team's week on everybody's course page
+     (`lib/domain/orgs/team-week.ts`): one goal, the sum from three people up,
+     never a ranking, not shown to whoever runs the pilot;
+   - still to build: recognition that names effort, not rank.
 8. **Difficulty you can see, and that follows the learner** — already there
    (corrected 2026-12-14; an earlier note here said it was not). Every
    question shows a difficulty chip, Easy / Medium / Hard (`levelBadge`,

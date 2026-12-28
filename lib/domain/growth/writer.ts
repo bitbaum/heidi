@@ -1,8 +1,7 @@
-import { problemsOf, type DraftProblem, type MailDraft } from "./compose.ts";
+import { problemsOf, type DraftProblem, type MailDraft } from "@bitbaum/adminkit/growth";
 
 /**
- * THE WRITER: a first mail and a phone script for ONE organisation, written
- * by a model from what is known about it, and checked before anyone sees it.
+ * THE WRITER: a first mail for ONE organisation, written by a model from what is known about it, and checked before anyone sees it.
  *
  * What the model is given is all it may use: the facts about the
  * organisation (each with its source), the person, and the product's agreed
@@ -27,21 +26,6 @@ import { problemsOf, type DraftProblem, type MailDraft } from "./compose.ts";
 export type Message = { role: "system" | "user"; content: string };
 export type Ask = (messages: Message[], attempt: number) => Promise<{ text: string; model: string }>;
 
-export type CallScript = {
-  /** The first fifteen seconds: who calls, why them, why now. */
-  opening: string;
-  /** Whom to ask for at the switchboard. */
-  askFor: string;
-  /** Questions that learn their situation before anything is offered. */
-  questions: string[];
-  /** What they may say, and a short, honest answer. */
-  objections: { they: string; you: string }[];
-  /** The one next step to ask for. */
-  close: string;
-  /** If nobody answers: twenty seconds. */
-  voicemail: string;
-};
-
 /** The language the writer writes in, and the house rules that go with it. */
 export type Voice = {
   /** The house spelling, applied to everything the model wrote. */
@@ -54,11 +38,9 @@ export type Voice = {
   greeting: (name?: string) => string;
   signoff: string;
   /** The labels of the brief the model reads. */
-  labels: { organisation: string; person: string; unknownPerson: string; facts: string; noFacts: string; source: string; audience: string; pain: string; promise: string; offer: string; avoid: string; caller: string };
-  /** What the model is told: the first mail, the call script, a new customer type. */
-  prompts: { mail: string; call: string; profile: (product: string) => string; profileUser: (name: string, about: string) => string };
-  /** The call script without a model, from the agreed words alone. */
-  plainScript: (p: { sender: string; organisation: string; name?: string; role?: string; pain?: string; offer?: string }) => CallScript;
+  labels: { organisation: string; facts: string; noFacts: string; source: string; audience: string; pain: string; promise: string; offer: string; avoid: string };
+  /** What the model is told: the first mail, a new customer type. */
+  prompts: { mail: string; profile: (product: string) => string; profileUser: (name: string, about: string) => string };
 };
 
 export type Brief = {
@@ -112,14 +94,12 @@ function firstJson(text: string): Record<string, unknown> | null {
   }
 }
 
-function briefText(brief: Brief, withPerson = true): string {
+function briefText(brief: Brief): string {
   const p = brief.profile;
   const l = brief.voice.labels;
   const facts = brief.facts.length ? brief.facts.map((f) => `- ${f.text}${f.source ? ` (${l.source}: ${f.source})` : ""}`).join("\n") : `- ${l.noFacts}`;
-  const person = [brief.person?.name, brief.person?.role].filter(Boolean).join(", ");
   return [
     `${l.organisation}: ${brief.organisation}`,
-    withPerson ? `${l.person}: ${person || l.unknownPerson}` : "",
     `${l.facts}:\n${facts}`,
     p.audience ? `${l.audience}: ${p.audience}` : "",
     p.pain ? `${l.pain}: ${p.pain}` : "",
@@ -166,7 +146,7 @@ export function mailMessages(brief: Brief): Message[] {
   // Nor who reads it: the greeting is ours, and a model that knew the name told people their own job.
   return [
     { role: "system", content: brief.voice.prompts.mail },
-    { role: "user", content: briefText({ ...brief, profile }, false) },
+    { role: "user", content: briefText({ ...brief, profile }) },
   ];
 }
 
@@ -197,56 +177,6 @@ export function writeMail(brief: Brief, ask: Ask, attempts = 3): Promise<Written
     if (!subject || !middle) return { ok: false, problems: ["shape"] };
     const problems = mailProblems(brief, subject, middle);
     return problems.length ? { ok: false, problems } : { ok: true, value: assembleMail(brief, subject, middle) };
-  });
-}
-
-// ---------------------------------------------------------------- the call
-
-export function callMessages(brief: Brief): Message[] {
-  return [
-    { role: "system", content: brief.voice.prompts.call },
-    { role: "user", content: `${briefText(brief)}\n${brief.voice.labels.caller}: ${brief.sender}` },
-  ];
-}
-
-const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
-
-/** A script from the model's answer, or why it is not one. */
-export function checkScript(json: Record<string, unknown> | null, brief: Brief): Checked<CallScript> {
-  const str = (v: unknown) => (typeof v === "string" ? brief.voice.spell(squash(v)) : "");
-  if (!json) return { ok: false, problems: ["shape"] };
-  const questions = Array.isArray(json.questions) ? json.questions.map(str).filter(Boolean) : [];
-  const objections = Array.isArray(json.objections)
-    ? json.objections.flatMap((o) => (o && typeof o === "object" ? [{ they: str((o as Record<string, unknown>).they), you: str((o as Record<string, unknown>).you) }] : [])).filter((o) => o.they && o.you)
-    : [];
-  const script: CallScript = { opening: str(json.opening), askFor: str(json.askFor), questions: questions.slice(0, 4), objections: objections.slice(0, 4), close: str(json.close), voicemail: str(json.voicemail) };
-  if (!script.opening || !script.close || !script.voicemail || script.questions.length < 2 || script.objections.length < 2) return { ok: false, problems: ["shape"] };
-  const all = [script.opening, script.askFor, ...script.questions, ...script.objections.flatMap((o) => [o.they, o.you]), script.close, script.voicemail].join("\n");
-  const problems: WriterProblem[] = [];
-  if (unknownNumbers(all, brief).length) problems.push("number-not-in-facts");
-  if (claimsIn(all, brief.voice)) problems.push("claim");
-  if (words(script.opening) > 70 || words(script.voicemail) > 60 || words(all) > 450) problems.push("too-long");
-  return problems.length ? { ok: false, problems } : { ok: true, value: script };
-}
-
-export function writeCallScript(brief: Brief, ask: Ask, attempts = 3): Promise<Written<CallScript>> {
-  return attempt(callMessages(brief), ask, attempts, (text) => checkScript(firstJson(text), brief));
-}
-
-/**
- * The script without a model, from the agreed words alone: shorter and
- * plainer, but always there. Shown when the model's attempts fail.
- */
-export function plainScript(brief: Brief): CallScript {
-  const p = brief.profile;
-  const role = brief.person?.role || p.roles?.[0];
-  return brief.voice.plainScript({
-    sender: brief.sender,
-    organisation: brief.organisation,
-    ...(brief.person?.name ? { name: brief.person.name } : {}),
-    ...(role ? { role } : {}),
-    ...(p.pain ? { pain: p.pain } : {}),
-    ...(p.offer ? { offer: p.offer } : {}),
   });
 }
 

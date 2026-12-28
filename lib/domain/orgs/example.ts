@@ -3,6 +3,7 @@ import { SITE_URL } from "../../config/site.ts";
 import { orgScenes } from "./course-scenes.ts";
 import { PILOT_DAYS, coursePath, leadStage, type CourseScene } from "./journey.ts";
 import type { OrgCheck } from "./store.ts";
+import { teamWeek } from "./team-week.ts";
 
 /**
  * THE INVENTED TEAM of `/organisations/demo`: six people in the fourth week
@@ -14,6 +15,9 @@ const DAY_MS = 86_400_000;
 const PEOPLE = [["Ana M.", 29, true], ["Dragan P.", 29, true], ["Fatima K.", 28, true], ["João S.", 27, true], ["Lea B.", 26, false], ["Tenzin D.", 21, false]] as const;
 
 export const examplePeople = (now: Date) => PEOPLE.map(([name, days, after]) => ({ name, after, joinedAt: new Date(now.getTime() - days * DAY_MS).toISOString() }));
+
+/** Their week so far, by the real rule. */
+export const exampleWeek = () => teamWeek(PEOPLE.length, [3, 2, 2, 1, 1, 0].map((days, i) => ({ actorId: String(i), days })))!;
 
 export const EXAMPLE_FIGURES: OrgCheck = { before: { mean: 5.2, n: 6 }, after: { mean: 7.3, n: 4 }, change: { mean: 2, n: 4 } };
 

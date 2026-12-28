@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { auth, authEnabled } from "@/lib/auth";
-import { dbConfigured } from "@/lib/db";
+import { db, dbConfigured } from "@/lib/db";
 import { pageMetadata } from "@/lib/config/seo";
 import { courseById } from "@/lib/course/registry";
 import { courseName } from "@/lib/course/choice";
 import { courseLinks } from "@/lib/domain/orgs/course-links";
+import { readTeamWeek } from "@/lib/domain/orgs/team-week";
 import { askVoice, isHelps } from "@/lib/domain/orgs/voice";
 import { isUuid } from "@/lib/http/ids";
 import { getDictionary } from "@/lib/i18n";
@@ -15,6 +16,7 @@ import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { TeamWeek } from "../../../_components/organisations/team-week";
 import { TeamVoiceForm } from "../../../_components/organisations/team-voice";
 import { CourseCard } from "../../../_components/organisations/course-card";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
@@ -48,7 +50,7 @@ export default async function MyCoursePage({ params }: Params) {
     notFound();
   }
   const { myCourses } = await import("@/lib/domain/orgs/my-course");
-  const [courses, ends, voice] = await Promise.all([myCourses(org, session.actorId), orgs.seatEnds(id), orgs.voiceOf(id, session.actorId)]);
+  const [courses, ends, voice, week] = await Promise.all([myCourses(org, session.actorId), orgs.seatEnds(id), orgs.voiceOf(id, session.actorId), readTeamWeek(db, org)]);
   const dict = getDictionary(locale);
   const w = orgWords(locale).course;
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
@@ -79,6 +81,7 @@ export default async function MyCoursePage({ params }: Params) {
             titled={courses.length > 1}
           />
         ))}
+        {week && <TeamWeek week={week} w={orgWords(locale).week} />}
         {voice && askVoice(org.joinedAt) && <TeamVoiceForm action={answer} given={voice} w={orgWords(locale).voice} />}
         {courses.every((c) => !c.saved) && <p className="m-0 max-w-measure text-sm leading-relaxed text-fg-muted" data-course-unsaved>{w.device}</p>}
       </div>

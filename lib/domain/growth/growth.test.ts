@@ -3,10 +3,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import type { Run } from "../../db/run.ts";
-import { fill, problemsOf } from "./compose.ts";
+import { CADENCE, fill, gradeOf, nextStep, postProblems, problemsOf, results, stateOf, type GrowthEvent } from "@bitbaum/adminkit/growth";
 import { campaignOf, tracked } from "./links.ts";
-import { CADENCE, gradeOf, nextStep, results, stateOf, type GrowthEvent } from "./pipeline.ts";
-import { postProblems } from "./posts.ts";
 import { eventsBySubject, record } from "./store.ts";
 
 const NOW = new Date("2026-12-13T09:00:00Z");
