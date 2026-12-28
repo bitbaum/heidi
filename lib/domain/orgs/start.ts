@@ -24,3 +24,14 @@ export function orgStarts(org: { sector: string; courses: readonly CourseId[] })
     return [{ course: course.id, path: check ? `check/${org.sector}` : "practice", check }];
   });
 }
+
+/**
+ * The course somebody's seats answer «which language do you want to learn?»
+ * with: the one the page is already in when a seat gives it, else the first
+ * their organisation chose. Only a course this site offers. Null without a
+ * seat; running an organisation is not a seat.
+ */
+export function seatCourse(seats: readonly { role: string; courses: readonly CourseId[] }[], current: CourseId, open: readonly CourseId[]): CourseId | null {
+  const given = seats.filter((s) => s.role === "member").flatMap((s) => s.courses).filter((id) => open.includes(id));
+  return given.includes(current) ? current : (given[0] ?? null);
+}

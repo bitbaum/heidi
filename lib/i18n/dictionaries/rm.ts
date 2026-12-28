@@ -2128,7 +2128,7 @@ export const rm: Dictionary = {
   org: {
     eyebrow: "Organisaziun",
     joinTitle: "{org} t’envida sin Heidi",
-    joinLead: "Ti exerciteschas il tudestg svizzer per las situaziuns da tia lavur. Tes access è pajà per {days} dis.",
+    joinLead: "Ti exerciteschas la lingua che ti audas a la lavur. Tes access vala {days} dis e na ta custa nagut.",
     joinSees: "{org} vesa tes num, dapi cura che ti es da la partida e sche ti has fatg il test. Resultats mo sco media, a partir da trais persunas. Mai tias respostas u tge che ti exerciteschas.",
     seatsLeft: "Anc {n} plazzas libras",
     joinDo: "Participar",

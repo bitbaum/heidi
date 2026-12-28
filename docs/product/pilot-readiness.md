@@ -72,6 +72,16 @@ Done items keep their date. Each line names where it lives.
     Open point for the lawyer: no data-processing agreement exists with the
     AI vendors (`lib/config/privacy.ts`).
 
+**The whole path, one next step for each person** — done 2026-12-28. The rules
+are `lib/domain/orgs/journey.ts`: first check, eight situations, second check
+from two weeks on, a confirmation without a score or a level
+(`me/course/[id]`). The lead's stage and message: `org/[id]`. The owner sets a
+pilot up from its request and extends it: `manage/orgs`. To show in a meeting:
+`/organisations/demo`, the same components with an invented team.
+**Open:** five sign-ups an hour from one network address (`accountkit`,
+`auth/limits.ts`) stop a team that joins together on one Wi-Fi. Until that
+changes, they sign up with mobile data or spread out.
+
 ## B. Needs other people (reach out)
 
 | # | Who | What we ask | Blocks |

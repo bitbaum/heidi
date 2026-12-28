@@ -9,6 +9,7 @@ import { optionLabels, promptLine, type PlayItem } from "@/lib/domain/play/quest
 import type { CheckForm } from "@/lib/domain/check/forms";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { Actions, PRIMARY, QUIET } from "../exercises/actions";
+import { CTA } from "../shared/cta";
 import { useMeaning } from "../shared/use-meaning";
 import { PlayQuestion } from "../play/play-question";
 
@@ -124,7 +125,7 @@ function Run({ domain, form, questions, before, practiseHref, words, t, play }: 
 
   const { marked, picks: mine } = stage;
   return (
-    <div className="flex min-w-0 flex-col gap-8" data-check-done>
+    <div className="mt-6 flex min-w-0 flex-col gap-8" data-check-done>
       <div>
         <p className="mb-1 font-heading text-3xl font-semibold tracking-display text-fg-primary" data-check-score>
           {before
@@ -135,7 +136,7 @@ function Run({ domain, form, questions, before, practiseHref, words, t, play }: 
         <p className="mb-0 mt-2 max-w-measure text-sm text-fg-secondary">{t.team}</p>
       </div>
 
-      <Link href={practiseHref} className={`${PRIMARY} self-start`}>
+      <Link href={practiseHref} className={`${CTA} self-start`}>
         {t.practise}
       </Link>
 

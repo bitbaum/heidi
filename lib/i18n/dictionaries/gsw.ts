@@ -2132,7 +2132,7 @@ export const gsw: Dictionary = {
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} ladt dich zu Heidi ii",
-    joinLead: "Du übsch Schwiizerdüütsch für d Situatione vo dinere Arbet. Din Zuegang isch für {days} Täg zahlt.",
+    joinLead: "Du übsch d Sprach, wo du bi de Arbet ghörsch. Din Zuegang gilt {days} Täg und choschtet dich nüt.",
     joinSees: "{org} gseht din Name, sit wänn du debii bisch und öb du de Check gmacht häsch. Resultat nur als Durchschnitt ab drüü Persone. Nie dini Antworte oder was du übsch.",
     seatsLeft: "No {n} Plätz frei",
     joinDo: "Mitmache",

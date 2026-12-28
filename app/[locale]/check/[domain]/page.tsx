@@ -10,8 +10,12 @@ import { run } from "@/lib/db/run";
 import { requireActor } from "@/lib/domain/actor";
 import { checksOf, type CheckScore } from "@/lib/domain/check/store";
 import type { CheckForm } from "@/lib/domain/check/forms";
+import { secondCheckWaits } from "@/lib/domain/orgs/journey";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
+import { dbConfigured } from "@/lib/db";
 import { blind } from "@/lib/domain/play/questions";
 import { drillPath } from "@/lib/domain/progress/links";
+import { CTA } from "../../_components/shared/cta";
 import { PageHeader, Shell } from "../../_components/shell/page-shell";
 import { exerciseWords } from "../../_components/exercises/words-of";
 import { CheckRun } from "../../_components/check/check-run";
@@ -45,7 +49,7 @@ export default async function CheckPage({ params }: Params) {
   const dict = await pageDictionary(locale);
   const t = dict.progressCheck;
   const sector = dict.situations.domains[domain as keyof typeof dict.situations.domains]?.title ?? domain;
-  const practiseHref = drillPath(locale, { key: "module", id: domain });
+  const w = orgWords(locale).course;
   const header = <PageHeader eyebrow={t.eyebrow} title={fill(t.title, { sector })} lead={t.lead} />;
 
   const who = await requireActor({ name: "The check", toDo: "to keep your result" });
@@ -78,6 +82,15 @@ export default async function CheckPage({ params }: Params) {
   const heard = all.filter((s) => s.kind === "listen");
   const heardNext: CheckForm | null = !heard.some((s) => s.form === "before") ? "before" : !heard.some((s) => s.form === "after") ? "after" : null;
   const after = mine.find((s) => s.form === "after");
+  // Sat in an organisation's course, the way on is that course: it says what is next.
+  const { orgs } = await import("@/lib/domain/orgs/store");
+  const seat = dbConfigured() ? (await orgs.of(who.actorId).catch(() => [])).find((org) => org.role === "member" && org.sector === domain && org.courses.includes(course.course.id)) : undefined;
+  const practiseHref = seat ? href(locale, `me/course/${seat.id}`) : drillPath(locale, { key: "module", id: domain });
+  const practiseLabel = seat ? w.back : t.practise;
+  // Who sees what: an organisation sees whether the check was done, a private team both results. Never the other's promise.
+  const privacy = seat ? fill(dict.org.joinSees, { org: seat.name }) : t.team;
+  // Not in the minute after the first: only the first sitting counts (`orgs/journey.ts`).
+  const opens = before && !after ? secondCheckWaits(before.takenAt) : null;
 
   return (
     <Shell>
@@ -90,12 +103,20 @@ export default async function CheckPage({ params }: Params) {
             </p>
             <p className="mb-0 text-base text-fg-secondary">{t.bothDone}</p>
             <Link href={practiseHref} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
-              {t.practise}
+              {practiseLabel}
+            </Link>
+          </div>
+        ) : before && opens ? (
+          <div className="flex flex-col items-start gap-4" data-check-early>
+            <p className="mb-0 max-w-measure text-base text-fg-primary">{fill(t.before, { score: String(before.score), total: String(before.total) })}.</p>
+            <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(w.waiting, { date: formatDate(opens, locale) })}</p>
+            <Link href={practiseHref} className={CTA}>
+              {practiseLabel}
             </Link>
           </div>
         ) : (
           <>
-            <p className="max-w-measure text-base text-fg-secondary">{t.why}</p>
+            <p className="mb-6 max-w-measure text-base text-fg-secondary">{t.why}</p>
             {before && (
               <p className="max-w-measure text-base text-fg-primary" data-check-before>
                 {fill(t.before, { score: String(before.score), total: String(before.total) })}. {fill(t.afterWait, { date: formatDate(before.takenAt, locale) })}
@@ -108,12 +129,13 @@ export default async function CheckPage({ params }: Params) {
               before={before ? { score: before.score, total: before.total } : null}
               practiseHref={practiseHref}
               words={exerciseWords(dict, locale)}
-              t={t}
+              t={{ ...t, practise: practiseLabel, team: privacy }}
               play={dict.play}
             />
           </>
         )}
-        {listening && (
+        {/* In an organisation's course a check that is not open yet is no step of it. */}
+        {listening && (listening.ready || !seat) && (
           <section className="mt-12 border-t border-border-subtle pt-8" data-listen>
             <h2 className="font-heading text-2xl font-semibold tracking-display text-fg-primary">{t.listen.title}</h2>
             {listening.ready && heardNext ? (
@@ -133,7 +155,7 @@ export default async function CheckPage({ params }: Params) {
             )}
           </section>
         )}
-        <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">{t.team}</p>
+        <p className="mb-0 mt-10 max-w-measure text-sm leading-relaxed text-fg-muted">{privacy}</p>
       </div>
     </Shell>
   );

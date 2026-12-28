@@ -23,6 +23,16 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-28
 
+- Somebody whose organisation gave them a seat has a page «Dein Kurs»: first check, eight situations of their choice, second check, and a confirmation to print. It always shows the one next step, and «Heute» and «Ich» lead to it.
+- The person who runs the pilot sees what is next first, with a message ready to send to the team. Removing somebody or replacing the link asks first, and the AI settings are folded away at the end.
+- An organisation's invitation can be taken up with every way to sign in. The only button was «Continue with OrangeCat», which nobody in a care team has.
+- The second check opens two weeks after the first. It used to be offered in the same minute, and only the first sitting counts.
+- In a course from an organisation, the check says what the organisation really sees: whether it was done, not the result.
+- Somebody with a seat is not asked which language they want to learn. Their organisation chose it, and a wrong tap put them in another course.
+- `/organisations/demo` shows both pages with an invented team, for anybody who wants to look before asking.
+- The owner sets up a pilot from the request itself, gets the letter for the contact person, and can extend everybody's access or change the seats.
+- Opening your own invitation as the person who runs the pilot no longer costs you that role.
+- The page for organisations says that situations written for one team are open to every learner. It called them the team's own.
 - In its last three days, a plan that was paid once says in the chat that it ends, on which day, and that nothing is charged, with a button to extend it. Until now only the account menu showed the date.
 - The gift page shows no price while gifts are not on sale. It named CHF 12 for 30 days, more than Plus itself costs.
 - The sign-in buttons read «Weiter mit Google» and «Weiter mit GitHub». They said a choice follows, and none does any more.

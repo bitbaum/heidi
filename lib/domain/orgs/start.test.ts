@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { courseData } from "../../course/data.ts";
 import { COURSES, offered } from "../../course/registry.ts";
 import { readNewOrg } from "./store.ts";
-import { orgStarts } from "./start.ts";
+import { orgStarts, seatCourse } from "./start.ts";
 
 test("a seat starts in each course the organisation holds, in its order, on a page that course has", () => {
   const open = COURSES.filter(offered).map((course) => course.id);
@@ -31,4 +31,13 @@ test("the owner's form sends every course ticked, not only the last one", () => 
   // `Object.fromEntries(form)` keeps one value per name: the page must read the ticks with `getAll`.
   const page = readFileSync("app/[locale]/manage/orgs/page.tsx", "utf8");
   assert.match(page, /form\.getAll\("courses"\)/);
+});
+
+test("a seat answers which language to learn, and running an organisation does not", () => {
+  const open = ["gsw-zh", "de-ch", "fr-ch"] as const;
+  assert.equal(seatCourse([{ role: "member", courses: ["de-ch", "fr-ch"] }], "gsw-zh", open), "de-ch");
+  assert.equal(seatCourse([{ role: "member", courses: ["de-ch", "gsw-zh"] }], "gsw-zh", open), "gsw-zh");
+  assert.equal(seatCourse([{ role: "member", courses: ["en"] }], "gsw-zh", open), null, "a course this site does not offer");
+  assert.equal(seatCourse([{ role: "admin", courses: ["de-ch"] }], "gsw-zh", open), null);
+  assert.equal(seatCourse([], "gsw-zh", open), null);
 });

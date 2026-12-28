@@ -2237,7 +2237,7 @@ export const de = {
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} lädt dich zu Heidi ein",
-    joinLead: "Du übst Schweizerdeutsch für die Situationen deiner Arbeit. Dein Zugang ist für {days} Tage bezahlt.",
+    joinLead: "Du übst die Sprache, die du bei der Arbeit hörst. Dein Zugang gilt {days} Tage und kostet dich nichts.",
     joinSees: "{org} sieht deinen Namen, seit wann du dabei bist und ob du den Check gemacht hast. Ergebnisse nur als Durchschnitt ab drei Personen. Nie deine Antworten oder was du übst.",
     seatsLeft: "Noch {n} Plätze frei",
     joinDo: "Mitmachen",

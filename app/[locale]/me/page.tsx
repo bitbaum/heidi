@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { auth, authStatus } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href, WELCOME } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
@@ -42,6 +43,7 @@ export default async function MePage({ params }: { params: Promise<{ locale: str
     ? await Promise.all([caller().catch(() => null), planFactsOf(actorId), dbConfigured() ? orgs.of(actorId).catch(() => []) : []])
     : [null, null, []];
   const led = teams.filter((org) => org.role === "admin");
+  const learning = teams.filter((org) => org.role === "member");
   const name = session?.user?.name?.trim() || session?.user?.email || dict.auth.account;
   const to = (segment: string) => href(locale, segment);
 
@@ -64,10 +66,11 @@ export default async function MePage({ params }: { params: Promise<{ locale: str
         )}
 
         <div className="mt-8">
-          {(manager || led.length > 0) && (
+          {(manager || teams.length > 0) && (
             <AppGroup>
               {manager && <AppRow href={`/${locale}/manage`} icon="settings" title={dict.auth.manage} body={dict.auth.manageHint} />}
               {led.map((org) => <AppRow key={org.id} href={to(`org/${org.id}`)} icon="organisations" title={org.name} body={dict.org.eyebrow} />)}
+              {learning.map((org) => <AppRow key={org.id} href={to(`me/course/${org.id}`)} icon="roadmap" title={orgWords(locale).course.eyebrow} body={org.name} />)}
             </AppGroup>
           )}
           <AppGroup title={nav.groupLearn}>

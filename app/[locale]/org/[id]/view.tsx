@@ -1,22 +1,24 @@
 import { notFound, redirect } from "next/navigation";
 import { authEnabled } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { SITE_URL } from "@/lib/config/site";
+import { ASSISTANT_NAME, CONTACT_EMAIL, SITE_URL } from "@/lib/config/site";
 import { isUuid } from "@/lib/http/ids";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { courseById } from "@/lib/course/registry";
+import { leadStage } from "@/lib/domain/orgs/journey";
 import { orgStarts } from "@/lib/domain/orgs/start";
-import { CourseStartLink } from "../../_components/course/course-row-link";
+import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
 import { CopyText } from "../../manage/copy-text";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { AppTabs } from "../../_components/shell/phone-frame";
 
-const PRIMARY = "inline-flex min-h-11 items-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90";
 const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
+const FOLD = "inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4 hover:text-accent";
 const MAX_TEAM_NAME = 60;
 
 /** The phone's three screens of this page. */
@@ -50,6 +52,10 @@ async function allowed(orgId: string) {
  * What it shows is what the join page told each person it would show: name,
  * when they joined, whether they did the check before and after. Results only
  * as averages, from three people up. Never answers or practice.
+ *
+ * FIRST, WHAT THE PILOT NEEDS NOW (`LeadNow`): it opened on a settings page,
+ * AI costs above the results, and never said what to do next. Things that
+ * take something away (a person's seat, the link in use) ask first.
  *
  * On a phone it is three screens (`view`), each with its button at the foot;
  * from 48rem every section is on the one page, whichever address opened it.
@@ -116,7 +122,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
   }
 
   const { orgs } = await import("@/lib/domain/orgs/store");
-  const [members, teams, checked, usage] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null)]);
+  const [members, teams, checked, usage, ends] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null), orgs.seatEnds(org.id)]);
   const chf = (micro: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
   const nameOf = (c: string) => {
     const course = courseById(c);
@@ -125,15 +131,49 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
   const courseNames = org.courses.map(nameOf);
   // The courses that have this sector's check; the others are taught and not measured (`orgStarts`).
   const checkedCourses = orgStarts(org).filter((start) => start.check);
-  const taken = members.filter((m) => m.role === "member").length;
+  const people = members.filter((m) => m.role === "member");
+  const taken = people.length;
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
+  const w = orgWords(locale);
+  // Who sat a check in any of the courses: with two languages, one is enough to have begun.
+  const sat = (form: "before" | "after") => people.filter((m) => checkedCourses.some(({ course }) => checked.get(course)?.done.get(m.actorId)?.[form])).length;
+  const [first, second] = [sat("before"), sat("after")];
+  const now = leadStage({ joined: people.map((m) => m.joinedAt), first, second, check: checkedCourses.length > 0 });
+  const firstEnd = [...ends.values()].sort((a, b) => a.getTime() - b.getTime())[0];
+  const day = (iso: string) => formatDate(iso, locale);
   const tenths = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 }).format(x);
   const signed = (x: number) => `${x > 0 ? "+" : ""}${tenths(x)}`;
 
   return (
     <Shell>
-      <PageHeader eyebrow={sector ?? t.eyebrow} title={org.name} lead={fill(t.seats, { taken: String(taken), seats: String(org.seats) })} />
+      <PageHeader eyebrow={sector ?? t.eyebrow} title={org.name} />
+
+      <div className={on("team")}>
+        <div className="py-6 md:py-12">
+          <LeadNow
+            data={{
+              ...now,
+              check: checkedCourses.length > 0,
+              people: taken,
+              seats: org.seats,
+              first,
+              second,
+              ends: firstEnd?.toISOString() ?? null,
+              joinUrl,
+              courseUrl: `${SITE_URL}/${locale}/me/course/${org.id}`,
+              contact: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${ASSISTANT_NAME}: ${org.name}`)}`,
+            }}
+            w={w.lead}
+            dict={dict}
+            date={day}
+          >
+            <a href={href(locale, "organisations/demo")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
+              {w.lead.example}
+            </a>
+          </LeadNow>
+        </div>
+      </div>
 
       <div className={on("invite")}>
       <Section>
@@ -141,42 +181,17 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
           <h2 className="text-xl font-semibold text-fg-primary">{t.joinLink}</h2>
           <p className="mt-2 text-base text-fg-secondary">{fill(t.joinLinkLead, { days: String(org.passDays) })}</p>
           <CopyText text={joinUrl} words={{ copy: dict.play.copy, copied: dict.play.copied }} />
-          <form action={rotate} className="mt-3">
-            <button type="submit" className={BUTTON}>
-              {t.newLink}
-            </button>
-          </form>
-        </div>
-      </Section>
-      </div>
-
-      <div className={on("progress")}>
-      <Section>
-        <div className="max-w-measure" data-org-usage>
-          <h2 className="text-xl font-semibold text-fg-primary">{t.usage.title}</h2>
-          <p className="mt-2 text-base text-fg-secondary">{t.usage.lead}</p>
-          <p className="mt-2 text-sm text-fg-muted">{fill(t.usage.courses, { list: courseNames.join(", ") })}</p>
-          {usage ? (
-            <p className="mt-3 text-base font-medium text-fg-primary">
-              {usage.capMicro === null ? fill(t.usage.usedNoCap, { spent: chf(usage.spentMicro) }) : fill(t.usage.used, { spent: chf(usage.spentMicro), cap: chf(usage.capMicro) })}
-            </p>
-          ) : (
-            <p className="mt-3 text-sm text-fg-muted">{t.usage.tooFew}</p>
-          )}
-          <form action={setCap} className="mt-4 flex flex-wrap items-end gap-3">
-            <label className="flex flex-col text-sm text-fg-secondary">
-              {t.usage.capLabel}
-              <input
-                name="cap"
-                inputMode="decimal"
-                defaultValue={org.monthlyCapMicro === null ? "" : String(org.monthlyCapMicro / 1_000_000)}
-                className="mt-1 min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg-primary"
-              />
-            </label>
-            <button type="submit" className={BUTTON}>
-              {t.usage.save}
-            </button>
-          </form>
+          <p className="mb-0 mt-6 text-sm font-medium text-fg-primary">{w.lead.message}</p>
+          <CopyText text={fill(w.lead.inviteText, { link: joinUrl })} words={{ copy: w.lead.copy, copied: dict.play.copied }} />
+          <details className="mt-4">
+            <summary className={FOLD}>{t.newLink}</summary>
+            <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.lead.renew}</p>
+            <form action={rotate} className="mt-3">
+              <button type="submit" className={BUTTON}>
+                {t.newLink}
+              </button>
+            </form>
+          </details>
         </div>
       </Section>
       </div>
@@ -187,23 +202,12 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
         <div className="max-w-measure" data-org-check>
           <h2 className="text-xl font-semibold text-fg-primary">{t.check}</h2>
           <p className="mt-2 text-sm text-fg-muted">{t.checkLead}</p>
-          {checkedCourses.map(({ course, path }) => {
+          {checkedCourses.map(({ course }) => {
             const { figures } = checked.get(course)!;
             return (
               <div key={course} className="mt-4" data-org-check-course={course}>
                 {org.courses.length > 1 && <h3 className="text-base font-semibold text-fg-primary">{nameOf(course)}</h3>}
-                {figures.before || figures.after ? (
-                  <ul className="mt-3 space-y-1 text-base text-fg-primary">
-                    {figures.before && <li>{fill(t.before, { mean: tenths(figures.before.mean), n: String(figures.before.n) })}</li>}
-                    {figures.after && <li>{fill(t.after, { mean: tenths(figures.after.mean), n: String(figures.after.n) })}</li>}
-                    {figures.change && <li className="font-medium">{fill(t.change, { change: signed(figures.change.mean), n: String(figures.change.n) })}</li>}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-base text-fg-secondary">{t.tooFew}</p>
-                )}
-                <CourseStartLink course={course} href={href(locale, path)} className={`${BUTTON} mt-4`}>
-                  {t.openCheck}
-                </CourseStartLink>
+                <CheckFigures figures={figures} t={t} number={tenths} signed={signed} />
               </div>
             );
           })}
@@ -238,12 +242,16 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
                     </p>
                   </div>
                   {m.role === "member" && (
-                    <form action={remove}>
-                      <input type="hidden" name="actorId" value={m.actorId} />
-                      <button type="submit" className={BUTTON}>
-                        {t.remove}
-                      </button>
-                    </form>
+                    <details>
+                      <summary className={FOLD}>{w.lead.really}</summary>
+                      <p className="mb-0 mt-1 max-w-xs text-sm text-fg-secondary">{fill(w.lead.reallyBody, { name: m.displayName })}</p>
+                      <form action={remove} className="mt-2">
+                        <input type="hidden" name="actorId" value={m.actorId} />
+                        <button type="submit" className={BUTTON}>
+                          {t.remove}
+                        </button>
+                      </form>
+                    </details>
                   )}
                 </li>
               );
@@ -277,13 +285,44 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
               {t.teamName}
               <input name="name" required maxLength={MAX_TEAM_NAME} className="mt-1 min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg-primary" />
             </label>
-            <button type="submit" className={PRIMARY}>
+            <button type="submit" className={BUTTON}>
               {t.createTeam}
             </button>
           </form>
         </div>
       </Section>
       </div>
+      <div className={on("progress")}>
+      <Section>
+        <details className="max-w-measure" data-org-usage>
+          <summary className={FOLD}>{w.lead.settings}: {t.usage.title}</summary>
+          <p className="mt-2 text-base text-fg-secondary">{t.usage.lead}</p>
+          <p className="mt-2 text-sm text-fg-muted">{fill(t.usage.courses, { list: courseNames.join(", ") })}</p>
+          {usage ? (
+            <p className="mt-3 text-base font-medium text-fg-primary">
+              {usage.capMicro === null ? fill(t.usage.usedNoCap, { spent: chf(usage.spentMicro) }) : fill(t.usage.used, { spent: chf(usage.spentMicro), cap: chf(usage.capMicro) })}
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-fg-muted">{t.usage.tooFew}</p>
+          )}
+          <form action={setCap} className="mt-4 flex flex-wrap items-end gap-3">
+            <label className="flex flex-col text-sm text-fg-secondary">
+              {t.usage.capLabel}
+              <input
+                name="cap"
+                inputMode="decimal"
+                defaultValue={org.monthlyCapMicro === null ? "" : String(org.monthlyCapMicro / 1_000_000)}
+                className="mt-1 min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg-primary"
+              />
+            </label>
+            <button type="submit" className={BUTTON}>
+              {t.usage.save}
+            </button>
+          </form>
+        </details>
+      </Section>
+      </div>
+
       <AppTabs
         label={t.eyebrow}
         items={[

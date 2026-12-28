@@ -48,3 +48,8 @@ export async function pageDictionary(locale: Locale): Promise<Dictionary> {
   const data = await pageCourseData();
   return courseDictionary(locale, data.course, data.situations);
 }
+
+/** Whether this device already says which course it is in. One that does not may be told by a seat (`orgs/start.ts`). */
+export async function deviceNamesCourse(): Promise<boolean> {
+  return (await cookies()).has(COURSE_COOKIE);
+}

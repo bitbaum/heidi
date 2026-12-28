@@ -2112,7 +2112,7 @@ export const fr: Dictionary = {
   org: {
     eyebrow: "Organisation",
     joinTitle: "{org} t’invite sur Heidi",
-    joinLead: "Tu t’entraînes au suisse allemand pour les situations de ton travail. Ton accès est payé pour {days} jours.",
+    joinLead: "Tu exerces la langue que tu entends au travail. Ton accès dure {days} jours et ne te coûte rien.",
     joinSees: "{org} voit ton nom, depuis quand tu participes et si tu as fait le test. Les résultats seulement en moyenne, à partir de trois personnes. Jamais tes réponses ni ce que tu travailles.",
     seatsLeft: "Encore {n} places libres",
     joinDo: "Participer",

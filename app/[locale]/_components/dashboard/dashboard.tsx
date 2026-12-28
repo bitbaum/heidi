@@ -8,7 +8,9 @@ import { type Locale } from "@/lib/i18n/locales";
 import { href, WELCOME } from "@/lib/i18n/routes";
 import { RowLink, RowList } from "../shared/rows";
 import { afterSignIn } from "@/lib/domain/preferences/language";
+import { AppGroup, AppRow } from "../shell/app-rows";
 import { Shell } from "../shell/page-shell";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { GroupList } from "../groups/group-list";
 import { FocusPanel } from "./focus-panel";
 import { PatternsPanel } from "../vocabulary/patterns-panel";
@@ -67,9 +69,11 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
   // session, and a signed-out visitor costs no query at all. In parallel,
   // because neither answer depends on the other and this page is now the
   // signed-in landing surface — two round trips in series would be felt.
-  const [groups, conversations, videos] = signedIn && dbConfigured()
-    ? await Promise.all([groupsFor(session!.actorId!), conversationsFor(session!.actorId!), recentVideosFor(session!.actorId!, 8)])
-    : [[], [], []];
+  const { orgs } = await import("@/lib/domain/orgs/store");
+  const [groups, conversations, videos, seats] = signedIn && dbConfigured()
+    ? await Promise.all([groupsFor(session!.actorId!), conversationsFor(session!.actorId!), recentVideosFor(session!.actorId!, 8), orgs.of(session!.actorId!).catch(() => [])])
+    : [[], [], [], []];
+  const learning = seats.filter((org) => org.role === "member");
 
   const resumable = signedIn && conversations.length > 0;
   const allowance = chatAllowance();
@@ -113,6 +117,12 @@ export async function Dashboard({ locale, joined = false }: { locale: Locale; jo
             meaningT={dict.meaning}
             words={{ ...t.welcome, items: allowance ? [allowanceWords(t, locale, allowance).answers, ...t.welcome.items] : t.welcome.items }}
           />
+        )}
+        {/* A seat from an organisation is a course with an end: its page says the next step in it. */}
+        {learning.length > 0 && (
+          <AppGroup>
+            {learning.map((org) => <AppRow key={org.id} href={href(locale, `me/course/${org.id}`)} icon="organisations" title={orgWords(locale).course.eyebrow} body={org.name} />)}
+          </AppGroup>
         )}
         <NextActionSection locale={locale} />
         <div>

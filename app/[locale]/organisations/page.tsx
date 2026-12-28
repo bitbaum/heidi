@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { href } from "@/lib/i18n/routes";
 import { DecisionFaq } from "../_components/organisations/decision-faq";
 import { PilotForm } from "../_components/organisations/pilot-form";
@@ -143,6 +144,9 @@ export default async function OrganisationsPage({
           </a>
           <Link href={`${base}/brief`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-org-brief>
             {t.briefLink}
+          </Link>
+          <Link href={`${base}/demo`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-org-demo>
+            {orgWords(locale).demo.link}
           </Link>
         </div>
         {/* The pilot in one line for a phone, where the card comes after the

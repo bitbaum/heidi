@@ -388,8 +388,8 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
   {
     step: { de: "Wir bauen Ihre Szenen — oder sagen ab", en: "We build your scenes — or say no" },
     detail: {
-      de: "Wenn es taugt, schreiben wir die Sätze für Ihren Betrieb, geprüft auf Zürcher Formen wie alle anderen, und Ihr Team übt sie als eigene Situationen. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
-      en: "If it holds up, we write the lines for your setting, checked for Zurich forms like every other, and your team practises them as its own situations. If it does not, we say so. There are no prices here because we have never charged one — an invented number would be worse than none.",
+      de: "Wenn es taugt, schreiben wir die Sätze für Ihren Betrieb, geprüft auf Zürcher Formen wie alle anderen, und Ihr Team übt sie wie jede andere Situation. Sie stehen dann allen Lernenden offen; Namen und Vertrauliches kommen nicht hinein. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
+      en: "If it holds up, we write the lines for your setting, checked for Zurich forms like every other, and your team practises them like any other situation. They are then open to every learner; no names and nothing confidential go into them. If it does not, we say so. There are no prices here because we have never charged one — an invented number would be worse than none.",
     },
   },
 ];
