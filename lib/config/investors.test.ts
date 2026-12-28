@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ADVERTISED_TEST_FILES, MERGED_CHANGES_READ, METRICS, METRICS_MAX_AGE_DAYS, METRICS_READ_ON, OFFERS, offersFor, SECTIONS, TESTS_READ_AT_LEAST } from "./investors.ts";
+import { ADVERTISED_TEST_FILES, MERGED_CHANGES_READ, METRICS, METRICS_READ_ON, OFFERS, offersFor, SECTIONS, TESTS_READ_AT_LEAST } from "./investors.ts";
 import { FORBIDDEN_CLAIMS } from "./sectors.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { PACK_ITEMS } from "../domain/practice/published.ts";
@@ -48,18 +48,15 @@ describe("the data room", () => {
     );
   });
 
-  test("the two figures that are read by hand are said with their day, and the reading is not old", () => {
+  test("the two figures that are read by hand are said with their day", () => {
     // Merged changes and the number of tests cannot be counted by the build.
-    // They are a dated record: every place that prints one prints the day, and
-    // a reading older than METRICS_MAX_AGE_DAYS fails here until it is re-read
-    // or the figure is taken off the page.
+    // They are a dated record: every place that prints one prints the day.
+    // How old the reading may grow is no longer held here: the claims list
+    // carries the same day and METRICS_MAX_AGE_DAYS (`claims.test.ts`), and
+    // `check:claims` fails when the reading is older, until it is re-read or
+    // the figure is taken off the page.
     const read = new Date(`${METRICS_READ_ON} UTC`);
     assert.ok(!Number.isNaN(read.getTime()), `METRICS_READ_ON is not a date: ${METRICS_READ_ON}`);
-    const ageDays = (Date.now() - read.getTime()) / 86_400_000;
-    assert.ok(
-      ageDays <= METRICS_MAX_AGE_DAYS,
-      `the investor figures were read ${Math.floor(ageDays)} days ago (${METRICS_READ_ON}); read them again or remove them`,
-    );
     const figures = [String(MERGED_CHANGES_READ), TESTS_READ_AT_LEAST.toLocaleString("en-US")];
     const printed = [
       ...METRICS.map((m) => ({ value: m.value, label: m.label })),
