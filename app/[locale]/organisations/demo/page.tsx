@@ -7,6 +7,7 @@ import { EXAMPLE_FIGURES, exampleCourse, exampleLead, examplePeople } from "@/li
 import { runPath } from "@/lib/domain/progress/links";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
+import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -40,6 +41,7 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const w = orgWords(locale);
+  const lang = sectorLocale(locale);
   const now = new Date();
   const date = (iso: string) => formatDate(iso, locale);
   const number = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 }).format(x);
@@ -60,7 +62,7 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
         <h2 className={heading}>{w.demo.forLead}</h2>
         {note}
         <p className="m-0 mb-6 mt-6 text-lg font-medium text-fg-primary">{w.demo.org}</p>
-        <LeadNow data={exampleLead(now, locale)} w={w.lead} dict={dict} date={date}>
+        <LeadNow data={exampleLead(now, locale)} w={orgWords(lang).lead} p={PILOT_WORDS[lang].page} say={w.lead} dict={dict} date={date} number={number}>
           <div>
             <h3 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{dict.org.check}</h3>
             <p className="m-0 mt-1 text-sm text-fg-muted">{dict.org.checkLead}</p>
@@ -87,7 +89,7 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
         </div>
       </Section>
       <Section>
-        <PassOn sector="care" locale={locale} lang={sectorLocale(locale)} dict={dict} />
+        <PassOn sector="care" locale={locale} lang={lang} dict={dict} />
       </Section>
     </Shell>
   );

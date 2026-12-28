@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { auth, authEnabled } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
 import { pageMetadata } from "@/lib/config/seo";
@@ -46,7 +47,10 @@ export default async function OrgClaim({ params, searchParams }: { params: Promi
     if (!(await allow(groupWrite, null, "org-claim", who.actorId)).allowed) return;
     const { orgs } = await import("@/lib/domain/orgs/store");
     const org = await orgs.claimAdmin(token, { actorId: who.actorId, displayName: who.displayName });
-    redirect(org ? href(locale, `org/${org.id}`) : `${here}?r=failed`);
+    if (!org) redirect(`${here}?r=failed`);
+    const { pilotStarted } = await import("@/lib/mail/pilot-events");
+    after(() => pilotStarted(orgs, org));
+    redirect(href(locale, `org/${org.id}`));
   }
 
   const session = usable ? await auth() : null;

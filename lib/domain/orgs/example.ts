@@ -29,11 +29,11 @@ export function exampleLead(now: Date, locale: string) {
     seats: 12,
     first: people.length,
     second,
+    figures: EXAMPLE_FIGURES,
     ends: new Date(Date.parse(people[0]!.joinedAt) + (PILOT_DAYS + 14) * DAY_MS).toISOString(),
     // The public page, not a join link: a message copied out of the example leads somewhere true.
     joinUrl: `${SITE_URL}/${locale}/organisations`,
     courseUrl: `${SITE_URL}/${locale}/organisations`,
-    contact: null,
   };
 }
 

@@ -34,6 +34,8 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   const next = safeReturn((await searchParams).next, joinedHome(locale));
   if (await getSession()) redirect(next);
   const dict = getDictionary(locale);
+  // Somebody on a team's link came to take a seat: what an account gives a visitor is not their question, and one part of it (a daily number of answers) is not even their number.
+  const forTeam = /^\/[a-z]+\/org\//.test(next);
   const labels = authLabels(locale);
   // The OrangeCat sentence promises a button; it is said only where the button is.
   const methods = signInMethods(process.env, mailConfigured());
@@ -47,7 +49,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
       {/* WHY, BEFORE HOW. The lead says what an account costs (an address,
           nothing else); this says what it is for, each line a thing the
           product does for an account and not for a guest. */}
-      <section className="max-w-measure pt-8" aria-labelledby="gains" data-sign-up-gains>
+      {!forTeam && <section className="max-w-measure pt-8" aria-labelledby="gains" data-sign-up-gains>
         <h2 id="gains" className="kicker">{dict.auth.gainsTitle}</h2>
         <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
           {gains.map((gain) => (
@@ -57,7 +59,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
       <div className="max-w-md py-10 sm:py-14">
         {authStatus().ready ? (
           <HeidiSignUp
