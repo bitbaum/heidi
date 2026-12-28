@@ -4,6 +4,9 @@ import type { PreparedAction, Provider } from "../admin/actions.ts";
 import { replyDraft } from "./drafts.ts";
 import type { OperatorWords } from "../../i18n/dictionaries/operator.ts";
 
+/** How long a pilot that has just been started is news on the Overview. */
+const NEWS_DAYS = 3;
+
 /**
  * What Heidi itself sees to do, area by area (`admin/actions.ts` for the
  * contract). Each provider reads what is already stored and costs a query or
@@ -38,6 +41,25 @@ export function heidiProviders(deps: {
         act: { label: w.act.requestDo, href: `inbox#r-${r.id}` },
         since: r.createdAt,
       }));
+  };
+
+  /** Somebody who runs a pilot wrote, or their pilot has stopped moving and the mails have done what they can. */
+  const pilots: Provider = async () => {
+    if (!deps.admin) return [];
+    const { orgs } = await import("../orgs/store.ts");
+    const { pilotsOverview } = await import("../orgs/pilots.ts");
+    return (await pilotsOverview(orgs, run)).flatMap((p): PreparedAction[] => {
+      const act = { label: w.act.pilotDo, href: `orgs/${p.org.id}` };
+      if (p.waiting) {
+        const { note, since } = p.waiting;
+        return [{ id: `pilot-said:${note.id}`, area: "customers", urgency: "now", title: w.act.pilotSaid[note.kind === "go-on" ? "go-on" : "question"](p.org.name), detail: note.body, act, since }];
+      }
+      // Somebody who was written to is not «stuck» again the next day.
+      const written = p.notes.some((n) => n.kind === "reply" || n.kind === "done");
+      const begun = p.org.fromRequest && !p.org.stopped && p.org.claimedAt && Date.now() - Date.parse(p.org.claimedAt) < NEWS_DAYS * 86_400_000;
+      if (begun) return [{ id: `pilot-started:${p.org.id}`, area: "customers", urgency: "soon", title: w.act.pilotStarted(p.org.name), detail: w.act.pilotStartedDetail, act: { ...act, label: w.act.pilotLook }, since: p.org.claimedAt! }];
+      return p.stuck && !written ? [{ id: `pilot-stuck:${p.org.id}`, area: "customers", urgency: "soon", title: w.act.pilotStuck[p.stuck](p.org.name), detail: w.act.pilotStuckDetail, act, since: p.org.claimedAt ?? p.org.createdAt }] : [];
+    });
   };
 
   const quality: Provider = async () => {
@@ -216,5 +238,5 @@ export function heidiProviders(deps: {
     return out;
   };
 
-  return [customers, quality, health, people, growth, money, spending, product];
+  return [customers, pilots, quality, health, people, growth, money, spending, product];
 }

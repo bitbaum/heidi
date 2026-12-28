@@ -95,7 +95,9 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
         const { orgs } = await import("@/lib/domain/orgs/store");
         const { run } = await import("@/lib/db/run");
         const { orgRequestById } = await import("@/lib/domain/orgs/request");
-        const [all, request] = await Promise.all([orgs.list().catch(() => []), query.from ? orgRequestById(run, query.from).catch(() => null) : null]);
+        const { pilotsOverview } = await import("@/lib/domain/orgs/pilots");
+        const [pilots, request] = await Promise.all([pilotsOverview(orgs, run).catch(() => []), query.from ? orgRequestById(run, query.from).catch(() => null) : null]);
+        const all = pilots.map((p) => p.org);
         const ends = new Map(await Promise.all(all.map(async (org) => [org.id, [...(await orgs.seatEnds(org.id)).values()].sort((a, b) => a.getTime() - b.getTime())[0] ?? null] as const)));
         const made = fresh ? all.find((org) => org.id === query.org) : undefined;
         const adminUrl = fresh ? `${SITE_URL}/${request?.locale ?? locale}/org/admin/${encodeURIComponent(fresh)}` : "";
@@ -130,20 +132,20 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
               <p className="text-fg-secondary">{w.none}</p>
             ) : (
               <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-orgs>
-                {all.map((org) => (
+                {pilots.map(({ org, stage, waiting }) => (
                   <li key={org.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
                       <p className="mb-0 wrap-anywhere font-medium text-fg-primary">{org.name}</p>
+                      <p className="mb-0 text-sm font-medium text-fg-primary" data-orgs-stage={stage}>{waiting ? w.page.waits : w.page.stage[stage]}</p>
                       <p className="mb-0 text-sm text-fg-secondary">
                         {sectorName(org.sector)} · {w.taken(org.taken, org.seats)} · {w.days(org.passDays)}
-                        {org.hasAdmin ? "" : ` · ${w.noAdmin}`}
                         {org.selfStarted ? ` · ${w.self}` : ""}
                         {org.stopped ? ` · ${w.stopped}` : ""}
                       </p>
                       <p className="mb-0 text-sm text-fg-secondary">{org.courses.map(nameOf).join(", ")}</p>
                       {ends.get(org.id) && <p className="mb-0 text-sm text-fg-secondary">{w.ends(formatDate(ends.get(org.id)!.toISOString(), wordsLocale(locale)))}</p>}
                     </div>
-                    <a href={`/${locale}/org/${org.id}`} className={BUTTON}>
+                    <a href={`/${locale}/manage/orgs/${org.id}`} className={BUTTON}>
                       {w.open}
                     </a>
                     <details className="w-full">

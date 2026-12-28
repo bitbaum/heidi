@@ -1349,6 +1349,8 @@ export const orgRequests = pgTable("org_requests", {
   campaign: text("campaign"),
   /** Hash of the link in the confirmation mail that opens the pilot (`orgs.startPilot`). Null: it waits for the owner. */
   startToken: text("start_token").unique(),
+  /** The one reminder that the link is still waiting (`orgs.remindStart`). */
+  startRemindedAt: timestamp("start_reminded_at", { withTimezone: true }),
 });
 
 /**
@@ -2506,6 +2508,28 @@ export const organisations = pgTable("organisations", {
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * What was said around a pilot (`lib/domain/orgs/talk.ts`): the lead's
+ * questions and wish to go on, the owner's answers, and which automatic mail
+ * went out when. Goes with the organisation.
+ */
+export const orgMessages = pgTable(
+  "org_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organisations.id, { onDelete: "cascade" }),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    /** `lead`, `owner` or `auto`. */
+    side: text("side").notNull(),
+    /** `question`, `go-on`, `reply`, `done`, or `mail` (then `body` names the mail). */
+    kind: text("kind").notNull(),
+    body: text("body").notNull(),
+  },
+  (t) => [index("org_messages_org_idx").on(t.orgId, t.at)],
+);
 
 /**
  * Who is in an organisation. `role` is `admin` or `member`. A person who

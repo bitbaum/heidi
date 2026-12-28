@@ -18,10 +18,16 @@ import type { Standing } from "../practice/situation-strength.ts";
  * the first was handed in, and only the first sitting counts: one tap too
  * many and the pilot had measured nothing.
  *
+ * NOBODY WAITS AT THE GOAL. A week after it opens the second check is the next
+ * step whatever was practised: somebody with six situations followed the
+ * lead's «second check» message to a page that had no way to it.
+ *
  * Pure: the pages hand in what is stored and the time.
  */
 export const GOAL_SCENES = 8;
 export const CHECK_GAP_DAYS = 14;
+/** From the first check on: after this long the second one comes before more practice. */
+export const CHECK_ANYWAY_DAYS = 21;
 /** What the public pages promise a pilot lasts. */
 export const PILOT_DAYS = 28;
 const DAY_MS = 86_400_000;
@@ -60,8 +66,9 @@ export function coursePath(
   const opens = input.check && input.before && !input.after ? secondCheckOpens(input.before) : null;
   // One already begun comes before a new one: finishing is what the goal counts.
   const next = input.scenes.find((s) => s.standing === "met") ?? input.scenes.find((s) => s.standing === "new") ?? null;
+  const overdue = opens !== null && now.getTime() >= Date.parse(input.before!) + CHECK_ANYWAY_DAYS * DAY_MS;
   const step: CourseStep =
-    input.check && !input.before ? "first-check" : reached < goal ? "practise" : !input.check || input.after ? "done" : opens && opens.getTime() > now.getTime() ? "wait" : "second-check";
+    input.check && !input.before ? "first-check" : overdue ? "second-check" : reached < goal ? "practise" : !input.check || input.after ? "done" : opens && opens.getTime() > now.getTime() ? "wait" : "second-check";
   return { step, goal, reached, opensAt: opens?.toISOString() ?? null, next: next?.id ?? null };
 }
 

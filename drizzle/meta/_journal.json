@@ -519,6 +519,13 @@
       "when": 1798455769726,
       "tag": "0083_pilot_self_start",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1798464903998,
+      "tag": "0084_pilot_talk",
+      "breakpoints": true
     }
   ]
 }

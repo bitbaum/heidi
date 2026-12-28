@@ -1,9 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAuthRuntime } from "@bitbaum/accountkit/auth/next";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import { dbConfigured, getDb } from "../db/index.ts";
 import { authSite, heidiAuthMailer } from "./mail.ts";
+import { publicName } from "../domain/public-name.ts";
 import { signInPath } from "./paths.ts";
 import { PREVIEW_COOKIE } from "../course/preview-pass.ts";
 import { ACTIVE_COURSE } from "../course/registry.ts";
@@ -102,6 +104,32 @@ async function readSession(): Promise<Signed | null> {
       verified: isDeliverable(user.email) && (user as { emailVerified?: unknown }).emailVerified === true,
     },
   };
+}
+
+/** Whether somebody already signs in with this address. */
+export async function hasAccount(email: string): Promise<boolean> {
+  return Boolean(await (await getAuth().$context).internalAdapter.findUserByEmail(email.toLowerCase()));
+}
+
+/**
+ * An account for somebody who has just shown that an address is theirs (they
+ * opened the link we mailed to it), and signed in: what the email sign-in
+ * link does, without a second mail. ONLY A NEW ACCOUNT: a mailed link that
+ * works for two weeks and may be forwarded must never open one that exists,
+ * so that answers null and the caller sends them to the sign-in page.
+ *
+ * For a server action: the session cookie is set on its answer.
+ */
+export async function signInProven(who: { email: string; name: string }): Promise<{ actorId: string; displayName: string } | null> {
+  const email = who.email.toLowerCase();
+  if (await hasAccount(email)) return null;
+  const { internalAdapter } = await getAuth().$context;
+  const token = randomBytes(24).toString("base64url");
+  // The record the magic-link plugin writes itself; spent in the next line.
+  await internalAdapter.createVerificationValue({ identifier: `magic-link:${token}`, value: JSON.stringify({ type: "magic-link", email, name: who.name }), expiresAt: new Date(Date.now() + 60_000) });
+  const api = getAuth().api as unknown as { magicLinkVerify(input: { query: { token: string }; headers: Headers }): Promise<{ user: { id: string } }> };
+  const { user } = await api.magicLinkVerify({ query: { token }, headers: new Headers(await headers()) });
+  return { actorId: user.id, displayName: publicName(who.name, user.id) };
 }
 
 export async function signIn(

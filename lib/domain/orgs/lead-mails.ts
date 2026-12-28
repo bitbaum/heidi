@@ -1,7 +1,10 @@
 import { SITE_TIME_ZONE } from "../../config/site.ts";
 import type { Org, OrgMember, CourseChecks } from "./store.ts";
 import { leadStage, type LeadStageId } from "./journey.ts";
+import { LEAD_MAILS, type LeadMail } from "./mail-kinds.ts";
 import { orgStarts } from "./start.ts";
+
+export { LEAD_MAILS, type LeadMail };
 
 /**
  * Where a pilot stands, from who joined and who sat a check: one reading for
@@ -14,29 +17,45 @@ export function pilotStanding(org: Pick<Org, "sector" | "courses">, members: rea
   // With two languages, a check in one of them is enough to have begun.
   const sat = (form: "before" | "after") => people.filter((m) => withCheck.some((start) => checked.get(start.course)?.done.get(m.actorId)?.[form])).length;
   const [first, second, check] = [sat("before"), sat("after"), withCheck.length > 0];
-  return { people: people.length, first, second, check, ...leadStage({ joined: people.map((m) => m.joinedAt), first, second, check }, now) };
+  // The first course that has an average: with several, each has its own on the page.
+  const figures = withCheck.map((start) => checked.get(start.course)?.figures).find((f) => f?.before) ?? null;
+  return { people: people.length, first, second, check, figures, ...leadStage({ joined: people.map((m) => m.joinedAt), first, second, check }, now) };
 }
 
-/** The three mails of a pilot, each at most once: nobody has joined, time for the second check, the result. */
-export const LEAD_MAILS = ["invite", "second", "result"] as const;
-export type LeadMail = (typeof LEAD_MAILS)[number];
-
 const DAY_MS = 86_400_000;
-export const INVITE_AFTER_DAYS = 3;
+export const INVITE_AFTER_DAYS = 2;
+
+export type LeadMoment = { stage: LeadStageId; claimedAt: string; mailed: readonly string[]; people: number; /** Three first checks are in: there is an average to show. */ started: boolean };
 
 /** The mail that is due now, if any. After two weeks without anybody, a reminder no longer helps. */
-export function leadMailDue(input: { stage: LeadStageId; claimedAt: string; mailed: readonly string[] }, now: Date): LeadMail | null {
+export function leadMailDue(input: LeadMoment, now: Date): LeadMail | null {
+  const days = (now.getTime() - Date.parse(input.claimedAt)) / DAY_MS;
+  const sent = (kind: LeadMail) => input.mailed.includes(kind);
   const due: LeadMail | null =
-    input.stage === "invite"
-      ? now.getTime() - Date.parse(input.claimedAt) >= INVITE_AFTER_DAYS * DAY_MS && now.getTime() - Date.parse(input.claimedAt) < 14 * DAY_MS
-        ? "invite"
-        : null
+    input.stage === "result"
+      ? "result"
       : input.stage === "second-check"
         ? "second"
-        : input.stage === "result"
-          ? "result"
-          : null;
-  return due && !input.mailed.includes(due) ? due : null;
+        : input.stage === "invite"
+          ? // The first one goes out at once (`pilot-events.ts`); here only when it could not.
+            !sent("welcome") && days < INVITE_AFTER_DAYS
+            ? "welcome"
+            : days >= INVITE_AFTER_DAYS && days < 14
+              ? "invite"
+              : null
+          : input.started
+            ? "start"
+            : input.people > 0 && !sent("start")
+              ? "joined"
+              : null;
+  return due && !sent(due) ? due : null;
+}
+
+/** For the owner: which mail goes out by itself next, if the pilot goes on as it does. */
+export function nextLeadMail(input: LeadMoment): LeadMail | null {
+  const ahead: LeadMail[] = input.stage === "result" ? ["result"] : input.stage === "second-check" ? ["second", "result"] : input.stage === "invite" ? ["welcome", "invite", "joined"] : ["joined", "start", "second", "result"];
+  const left = ahead.filter((kind) => !input.mailed.includes(kind) && !(kind === "joined" && (input.started || input.mailed.includes("start"))));
+  return left[0] ?? null;
 }
 
 /** Working hours where these people work: Monday to Friday, eight to five. */
