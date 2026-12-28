@@ -24,6 +24,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 ## 2026-12-28
 
 - An organisation that asks for a pilot with its work address opens its team page itself, from the link in one mail: up to twelve people, free. It used to wait up to two days for an answer. The owner gets a mail and can stop the pilot.
+- A whole team can sign up on one Wi-Fi: forty people an hour from one network. After five, the sixth was refused.
 - Whoever runs such a pilot gets at most three mails: when nobody has joined, when the second check is due, and when the result is there. They can turn them off.
 - The pages for organisations have a message to pass on to whoever decides, and somebody who comes from one of our mails is first offered a situation to try.
 - Somebody whose organisation gave them a seat has a page «Dein Kurs»: first check, eight situations of their choice, second check, and a confirmation to print. It always shows the one next step, and «Heute» and «Ich» lead to it.
