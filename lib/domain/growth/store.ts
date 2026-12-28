@@ -1,5 +1,5 @@
 import type { Run } from "../../db/run.ts";
-import type { GrowthEvent } from "./pipeline.ts";
+import type { GrowthEvent } from "@bitbaum/adminkit/growth";
 
 /**
  * The growth log (`growth_events`): one row per thing that happened, never

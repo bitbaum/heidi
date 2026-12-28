@@ -1,6 +1,6 @@
 import { found } from "../../kits/crm/quick.ts";
 import { nameKey } from "../../kits/crm/model.ts";
-import type { ProspectView } from "./today.ts";
+import type { ProspectView } from "@bitbaum/adminkit/growth";
 
 /**
  * REPLIES IN: an answer from an organisation, pasted as it arrived, becomes

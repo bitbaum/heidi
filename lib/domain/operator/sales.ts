@@ -1,4 +1,5 @@
 import type { Run } from "../../db/run.ts";
+import { afterCallMail, MAIL_AFTER } from "../../config/call-guide.ts";
 import { crmFocus, positioningOf, prospectIdOf, unitFact } from "../../config/growth.ts";
 import { segmentDefaults } from "../../config/segments.ts";
 import { VOICE_DE } from "../../config/sales-voice.ts";
@@ -8,8 +9,7 @@ import type { Contact } from "../../kits/crm/model.ts";
 import type { Profile } from "../../kits/crm/segments.ts";
 import { accountsIn, contactsByAccount } from "../growth/accounts.ts";
 import { tracked } from "../growth/links.ts";
-import { callList, callWeek, type CallReason, type CallWeek } from "../growth/calls.ts";
-import { stateOf, type GrowthEvent, type ProspectState } from "../growth/pipeline.ts";
+import { callList, callWeek, isCallOutcome, stateOf, type CallReason, type CallWeek, type GrowthEvent, type MailDraft, type ProspectState } from "@bitbaum/adminkit/growth";
 import { profilesIn } from "../growth/segments.ts";
 import { eventsBySubject } from "../growth/store.ts";
 import type { Brief } from "../growth/writer.ts";
@@ -83,9 +83,46 @@ export function factsOf(unit: MarketUnit): Brief["facts"] {
 
 /** Under a mail: the person's name as people write it, and where the product is. */
 export function signatureOf(name: string | null): string {
-  const person = (name ?? "").trim();
   const product = `${ASSISTANT_NAME}, ${new URL(SITE_URL).host}`;
-  return person ? `${person.charAt(0).toUpperCase()}${person.slice(1)}\n${product}` : product;
+  const person = callerOf(name);
+  return person === ASSISTANT_NAME ? product : `${person}\n${product}`;
+}
+
+/** Who is on the phone: the person's name as people say it, or the product's where the account has none. */
+export function callerOf(name: string | null): string {
+  const person = (name ?? "").trim();
+  return person ? `${person.charAt(0).toUpperCase()}${person.slice(1)}` : ASSISTANT_NAME;
+}
+
+/** The page a first message links to, tracked to this organisation. */
+function linkOf(org: Organisation, touch: string): string {
+  const proof = org.profile?.proof || positioningOf(org.segment).proof || `${SITE_URL}/de/organisations`;
+  return tracked(proof, { source: "mail", medium: "email", campaign: `outreach-${org.segment || "other"}`, content: `${org.prospectId}-${touch}` });
+}
+
+/**
+ * The mail promised on the last call and not sent yet, written and with whom
+ * it goes to; null when nothing is owed. Read from the log, so it is still
+ * there tomorrow.
+ */
+export function promisedMail(org: Organisation, name: string | null): (MailDraft & { to: string; outcome: string }) | null {
+  const at = org.events.findLastIndex((e) => e.kind === "called");
+  const outcome = org.events[at]?.data?.outcome;
+  if (!isCallOutcome(outcome) || !MAIL_AFTER.includes(outcome)) return null;
+  if (org.events.slice(at + 1).some((e) => e.kind === "sent" || e.kind === "closed")) return null;
+  // The person of the call, saved with it, before anybody known from the website.
+  const spoken = org.people.findLast((p) => p.provenance.some((x) => x.source === FROM_CALL));
+  const person = spoken?.email ? spoken : bestContact(org.people, org.profile?.roles);
+  const draft = afterCallMail(outcome, { ...(person?.name ? { name: person.name } : {}), link: linkOf(org, "call"), from: signatureOf(name) });
+  return { ...draft, to: person?.email ?? org.unit.group?.email ?? org.unit.sites.find((x) => x.email)?.email ?? "", outcome };
+}
+
+/** Where somebody was learned of on the phone, as `callAction` writes it. */
+export const FROM_CALL = "phone call";
+
+/** The one thing to do next to sell today: somebody to call first, then a mail, then more organisations. */
+export function nextMove(day: { reachable: number; calls: number; due: number }): "numbers" | "call" | "write" | "quiet" {
+  return day.calls > 0 ? "call" : day.due > 0 ? "write" : day.reachable === 0 ? "numbers" : "quiet";
 }
 
 /**
@@ -96,7 +133,6 @@ export function signatureOf(name: string | null): string {
 export function briefOf(org: Organisation, sender: string, person: Contact | null = bestContact(org.people, org.profile?.roles), signature?: string): Brief {
   const p = org.profile;
   const fallback = positioningOf(org.segment);
-  const proof = p?.proof || fallback.proof || `${SITE_URL}/de/organisations`;
   return {
     organisation: org.unit.name,
     ...(person && (person.name || person.role) ? { person: { ...(person.name ? { name: person.name } : {}), ...(person.role ? { role: person.role } : {}) } } : {}),
@@ -112,7 +148,7 @@ export function briefOf(org: Organisation, sender: string, person: Contact | nul
     sender,
     ...(signature ? { signature } : {}),
     voice: VOICE_DE,
-    link: tracked(proof, { source: "mail", medium: "email", campaign: `outreach-${org.segment || "other"}`, content: `${org.prospectId}-0` }),
+    link: linkOf(org, "0"),
   };
 }
 

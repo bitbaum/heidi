@@ -5,12 +5,12 @@ import type { FillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import type { SalesWords } from "@/lib/i18n/dictionaries/sales";
 import { phoneLabel } from "@/lib/kits/crm/model";
 import { FillFromText } from "../../fill-from-text";
-import { ORG_IDLE, type CallState, type MailState, type PeopleState, type ScriptState, type WebsiteState } from "../states";
-import { addPersonAction, callAction, findPeopleAction, findWebsiteAction, mailAction, saveWebsiteAction, scriptAction } from "./actions";
+import { ORG_IDLE, type MailState, type PeopleState, type WebsiteState } from "../states";
+import { addPersonAction, findPeopleAction, findWebsiteAction, mailAction, promisedMailAction, saveWebsiteAction } from "./actions";
 
 /**
  * The workbench's AI tools, one per job: find the website, find the people,
- * write the call script, log the call, write the first mail. Each says
+ * log the call, write the first mail and the one promised on the phone. Each says
  * what it costs and what is checked before its button; each works without
  * JavaScript as a plain form, and shows what it found with the words it
  * found it in.
@@ -169,106 +169,17 @@ export function PeopleFinder({ who, words, primary, button, next, known }: { who
 
 // ---------------------------------------------------------------- the call
 
-export function CallScriptTool({ who, words, button }: { who: Who; words: W } & Pick<Styles, "button">) {
-  const [state, act, pending] = useActionState<ScriptState, FormData>(scriptAction, ORG_IDLE);
-  const part = "m-0 font-mono text-caption uppercase tracking-caps text-fg-muted";
+/** What came of a call besides its result: the phone guide's own fields (`CallGuide`, `fields`). */
+export function CallFields({ words, fill }: { words: W; fill: FillWords }) {
   return (
-    <div className="grid gap-3" data-call-script>
-      <form action={act} className="grid gap-2">
-        <Hidden who={who} />
-        <button disabled={pending} className={`${button} justify-self-start disabled:opacity-60`}>
-          ✦ {pending ? words.writing : words.script}
-        </button>
-        <p className={COST}>{words.scriptCost}</p>
-      </form>
-      {state.status === "error" ? (
-        <p role="alert" className="m-0 text-sm font-medium text-danger">
-          {words.mailErrors[state.why]}
-        </p>
-      ) : null}
-      {state.status === "done" ? (
-        <div role="status" className="grid gap-4 rounded-control border border-border-subtle bg-surface-raised p-4 text-sm leading-relaxed text-fg-primary">
-          {state.plain ? <p className="m-0 text-fg-secondary">{words.plain}</p> : null}
-          <div>
-            <p className={part}>{words.parts.opening}</p>
-            <p className="m-0 mt-1">{state.script.opening}</p>
-          </div>
-          {state.script.askFor ? (
-            <div>
-              <p className={part}>{words.parts.askFor}</p>
-              <p className="m-0 mt-1">{state.script.askFor}</p>
-            </div>
-          ) : null}
-          <div>
-            <p className={part}>{words.parts.questions}</p>
-            <ol className="m-0 mt-1 pl-5">
-              {state.script.questions.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <p className={part}>{words.parts.objections}</p>
-            <dl className="m-0 mt-1 grid gap-2">
-              {state.script.objections.map((o) => (
-                <div key={o.they}>
-                  <dt className="text-fg-secondary">
-                    {words.they}: “{o.they}”
-                  </dt>
-                  <dd className="m-0">
-                    {words.you}: {o.you}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div>
-            <p className={part}>{words.parts.close}</p>
-            <p className="m-0 mt-1 font-medium">{state.script.close}</p>
-          </div>
-          <div>
-            <p className={part}>{words.parts.voicemail}</p>
-            <p className="m-0 mt-1">{state.script.voicemail}</p>
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-export function CallLog({ who, words, fill, primary }: { who: Who; words: W; fill: FillWords } & Pick<Styles, "primary">) {
-  const [state, act, pending] = useActionState<CallState, FormData>(callAction, ORG_IDLE);
-  const outcomes = Object.entries(words.outcomes) as [keyof W["outcomes"], string][];
-  return (
-    <form action={act} key={state.status === "logged" ? state.at : "open"} className="grid gap-4" data-call-log>
-      <Hidden who={who} />
-      <FillFromText form="call" words={fill} />
+    <div className="grid gap-4" data-call-fields>
+      <label className={LABEL}>
+        {words.note}
+        <input name="note" maxLength={300} autoComplete="off" className={FIELD} />
+      </label>
       <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-2 text-sm text-fg-secondary">{words.outcome}</legend>
-        <div className="flex flex-wrap gap-2">
-          {outcomes.map(([id, label]) => (
-            <label
-              key={id}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-control border border-border-subtle px-3 text-sm font-medium text-fg-primary has-[:checked]:border-fg-primary has-[:checked]:bg-fg-primary has-[:checked]:text-surface-page has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
-            >
-              <input type="radio" name="outcome" value={id} required className="sr-only" />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
-        <label className={LABEL}>
-          {words.note}
-          <input name="note" maxLength={300} autoComplete="off" className={FIELD} />
-        </label>
-        <label className={LABEL}>
-          {words.until}
-          <input name="until" type="date" className={FIELD} />
-        </label>
-      </div>
-      <details>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4">+ {words.newPerson}</summary>
+        <legend className="p-0 text-sm font-semibold text-fg-primary">{words.newPerson}</legend>
+        <p className="m-0 mt-1 text-sm text-fg-secondary">{words.newPersonHint}</p>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {(["name", "role", "email", "phone"] as const).map((f) => (
             <label key={f} className={LABEL}>
@@ -277,25 +188,57 @@ export function CallLog({ who, words, fill, primary }: { who: Who; words: W; fil
             </label>
           ))}
         </div>
-      </details>
-      <button disabled={pending} className={`${primary} justify-self-start disabled:opacity-60`}>
-        {words.logSave}
-      </button>
-      {state.status === "logged" ? (
-        <p role="status" className="m-0 font-medium text-fg-primary">
-          ✓ {words.logged}
-        </p>
-      ) : null}
-      {state.status === "error" ? (
-        <p role="alert" className="m-0 text-sm font-medium text-danger">
-          {words.logErrors[state.why]}
-        </p>
-      ) : null}
-    </form>
+      </fieldset>
+      <FillFromText form="call" words={fill} />
+    </div>
   );
 }
 
 // ---------------------------------------------------------------- the mail
+
+/** To, subject and text of one mail, to read and change before it goes out. */
+function MailFields({ words, mail }: { words: W; mail: { to: string; subject: string; body: string } }) {
+  return (
+    <>
+      <label className={LABEL}>
+        {words.to}
+        <input name="to" type="email" required autoComplete="off" defaultValue={mail.to} className={FIELD} />
+      </label>
+      <label className={LABEL}>
+        {words.subject}
+        <input name="subject" defaultValue={mail.subject} className={FIELD} />
+      </label>
+      <label className={LABEL}>
+        {words.body}
+        <textarea name="body" rows={12} defaultValue={mail.body} className="mt-1 block w-full min-w-0 resize-y rounded-control border border-border-strong bg-surface-page p-3 text-base leading-relaxed text-fg-primary" />
+      </label>
+    </>
+  );
+}
+
+/** The mail promised on the phone: written already, sent by a person. */
+export function PromisedMail({ who, words, mail, meeting, primary }: { who: Who; words: W; mail: { to: string; subject: string; body: string }; meeting: boolean } & Pick<Styles, "primary">) {
+  const [state, act, pending] = useActionState<MailState, FormData>(promisedMailAction, ORG_IDLE);
+  const now = state.status === "draft" ? state : mail;
+  const problem = state.status === "error" ? words.mailErrors[state.why] : state.status === "draft" ? (state.open ? words.openBracket : words.sendFailed) : null;
+  return (
+    <form action={act} className="grid gap-3" data-promised-mail>
+      <Hidden who={who} />
+      <p className="m-0 text-sm text-fg-secondary">{meeting ? words.promisedMeeting : words.promisedLead}</p>
+      {problem ? (
+        <p role="alert" className="m-0 text-sm font-medium text-danger">
+          {problem}
+        </p>
+      ) : null}
+      <div key={state.status === "draft" ? state.body : "first"} className="grid gap-3">
+        <MailFields words={words} mail={now} />
+      </div>
+      <button disabled={pending} className={`${primary} justify-self-start disabled:opacity-60`}>
+        {pending ? words.sending : words.send}
+      </button>
+    </form>
+  );
+}
 
 export function MailWriter({ who, words, primary, button }: { who: Who; words: W } & Styles) {
   const [state, act, pending] = useActionState<MailState, FormData>(mailAction, ORG_IDLE);
@@ -309,7 +252,7 @@ export function MailWriter({ who, words, primary, button }: { who: Who; words: W
   return (
     <form action={act} className="grid gap-3" data-mail-writer>
       <Hidden who={who} />
-      <button name="do" value="write" disabled={pending} className={`${state.status === "draft" ? button : primary} justify-self-start disabled:opacity-60`}>
+      <button name="do" value="write" formNoValidate disabled={pending} className={`${state.status === "draft" ? button : primary} justify-self-start disabled:opacity-60`}>
         ✦ {pending ? words.writing : words.write}
       </button>
       <p className={COST}>{words.mailCost}</p>
@@ -326,18 +269,7 @@ export function MailWriter({ who, words, primary, button }: { who: Who; words: W
               {words.sendFailed}
             </p>
           ) : null}
-          <label className={LABEL}>
-            {words.to}
-            <input name="to" type="email" autoComplete="off" defaultValue={state.to} className={FIELD} />
-          </label>
-          <label className={LABEL}>
-            {words.subject}
-            <input name="subject" defaultValue={state.subject} className={FIELD} />
-          </label>
-          <label className={LABEL}>
-            {words.body}
-            <textarea name="body" rows={12} defaultValue={state.body} className="mt-1 block w-full min-w-0 resize-y rounded-control border border-border-strong bg-surface-page p-3 text-base leading-relaxed text-fg-primary" />
-          </label>
+          <MailFields words={words} mail={state} />
           <button name="do" value="send" disabled={pending} className={`${primary} justify-self-start disabled:opacity-60`}>
             {pending ? words.sending : words.send}
           </button>

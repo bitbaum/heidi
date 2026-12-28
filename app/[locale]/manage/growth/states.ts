@@ -71,13 +71,9 @@ export type PeopleState =
   | { status: "found"; people: FoundPersonView[]; emails: string[] }
   | { status: "error"; why: "no-website" | "unreachable" | "busy" | "failed" | "denied" };
 
-export type ScriptView = { opening: string; askFor: string; questions: string[]; objections: { they: string; you: string }[]; close: string; voicemail: string };
-
-export type ScriptState = { status: "idle" } | { status: "done"; script: ScriptView; plain: boolean } | { status: "error"; why: "failed" | "denied" };
-
 export type MailState =
   | { status: "idle" }
-  | { status: "draft"; to: string; subject: string; body: string; template: boolean; failed?: boolean }
+  | { status: "draft"; to: string; subject: string; body: string; template: boolean; failed?: boolean; /** Something in [brackets] is still to fill in. */ open?: boolean }
   | { status: "sent"; to: string }
   | { status: "error"; why: "failed" | "denied" };
 

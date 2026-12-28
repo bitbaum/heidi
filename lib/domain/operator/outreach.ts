@@ -1,5 +1,5 @@
 import type { Run } from "../../db/run.ts";
-import { problemsOf } from "../growth/compose.ts";
+import { problemsOf } from "@bitbaum/adminkit/growth";
 import { record } from "../growth/store.ts";
 import { heidiProspects } from "./growth.ts";
 

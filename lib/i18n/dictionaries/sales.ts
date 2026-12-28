@@ -1,4 +1,4 @@
-import type { CallOutcome } from "../../domain/growth/calls.ts";
+import type { CallOutcome } from "@bitbaum/adminkit/growth";
 
 /**
  * The sales workbench's words (`/manage/growth/market`, `?segment=`,
@@ -97,24 +97,21 @@ export type SalesWords = {
     peopleErrors: Record<"no-website" | "unreachable" | "busy" | "failed" | "denied", string>;
     addByHand: string;
     phoneTitle: string;
-    script: string;
     writing: string;
-    scriptCost: string;
-    plain: string;
-    parts: Record<"opening" | "askFor" | "questions" | "objections" | "close" | "voicemail", string>;
-    they: string;
-    you: string;
-    log: string;
     outcome: string;
     outcomes: Record<CallOutcome, string>;
     note: string;
     until: string;
     newPerson: string;
+    newPersonHint: string;
     person: Record<"name" | "role" | "email" | "phone", string>;
     personSaved: string;
-    logSave: string;
-    logged: string;
-    logErrors: Record<"outcome" | "failed" | "denied", string>;
+    logFailed: string;
+    callAgain: string;
+    promisedTitle: string;
+    promisedLead: string;
+    promisedMeeting: string;
+    openBracket: string;
     mailTitle: string;
     write: string;
     mailCost: string;
@@ -157,6 +154,18 @@ export type SalesWords = {
     failed: string;
     week: (calls: number, reached: number, meetings: number) => string;
   };
+  sell: {
+    title: string;
+    lead: string;
+    open: string;
+    phone: string;
+    practise: string;
+    type: string;
+    see: string;
+    seeLead: string;
+    move: Record<"numbers" | "call" | "write" | "quiet", { title: string; do: string }>;
+    next: string;
+  };
 };
 
 const de: SalesWords = {
@@ -196,7 +205,7 @@ const de: SalesWords = {
     listsLead: "Du lädst eine Liste herunter und importierst sie unten. Nichts wird automatisch geholt.",
     terms: "Bedingungen",
     words: "Was wir ihnen sagen",
-    wordsLead: "Daraus schreibt die KI Mails und Gesprächsleitfäden. Was hier nicht steht, behauptet sie nicht.",
+    wordsLead: "Daraus schreibt die KI Mails. Was hier nicht steht, behauptet sie nicht.",
     fields: { audience: "Wer liest", roles: "Nach wem fragen (eine Funktion pro Zeile)", pain: "Ihr Problem", promise: "Was wir heute tun", offer: "Das Angebot", avoid: "Was wir nie schreiben (eine Regel pro Zeile)", proof: "Link in der ersten Mail" },
     edit: "Bearbeiten",
     save: "Speichern",
@@ -260,14 +269,7 @@ const de: SalesWords = {
     },
     addByHand: "Person von Hand hinzufügen",
     phoneTitle: "Anruf",
-    script: "Gesprächsleitfaden schreiben",
     writing: "Schreibt …",
-    scriptCost: "Kostenlos: ein freies Modell schreibt aus dem, was wir über sie wissen. Jede Zahl muss in den Fakten stehen.",
-    plain: "Das Modell lieferte nichts, das die Prüfung bestand. Das ist der Standard-Leitfaden.",
-    parts: { opening: "Einstieg", askFor: "Fragen nach", questions: "Fragen", objections: "Einwände", close: "Abschluss", voicemail: "Auf die Combox" },
-    they: "Sie",
-    you: "Du",
-    log: "Anruf festhalten",
     outcome: "Wie ging es aus?",
     outcomes: {
       meeting: "Termin abgemacht",
@@ -280,12 +282,16 @@ const de: SalesWords = {
     },
     note: "Notiz",
     until: "Wieder melden am",
-    newPerson: "Neue Person aus dem Gespräch",
+    newPerson: "Mit wem hast du gesprochen?",
+    newPersonHint: "An diese Adresse geht nachher die versprochene E-Mail.",
     person: { name: "Name", role: "Funktion", email: "E-Mail", phone: "Telefon" },
     personSaved: "Gespeichert.",
-    logSave: "Festhalten",
-    logged: "Festgehalten.",
-    logErrors: { outcome: "Wähle, wie es ausging.", failed: "Das ging nicht. Nichts wurde gespeichert.", denied: "Nur Admins können das." },
+    logFailed: "Das ging nicht. Nichts wurde gespeichert. Wähle, was herauskam, und versuche es noch einmal.",
+    callAgain: "Noch einmal anrufen",
+    promisedTitle: "Versprochen: die E-Mail",
+    promisedLead: "Der Text liegt bereit. Lies ihn, passe ihn an und sende ihn. Ein paar Tage später steht die Organisation wieder unter «Heute anrufen».",
+    promisedMeeting: "Der Text liegt bereit. Schreib den Termin hinein, lies ihn und sende ihn.",
+    openBracket: "In [eckigen Klammern] fehlt noch etwas, zum Beispiel der Termin.",
     mailTitle: "Erste Mail",
     write: "Erste Mail schreiben",
     mailCost: "Kostenlos: ein freies Modell schreibt den Mittelteil; Anrede, Link und Gruss setzen wir. Jede Zahl muss in den Fakten stehen; Kunden, Preise oder Garantien werden nie behauptet.",
@@ -333,6 +339,23 @@ const de: SalesWords = {
     failed: "Das ging nicht. Nichts wurde gespeichert.",
     week: (calls, reached, meetings) => `Letzte 7 Tage: ${calls} ${calls === 1 ? "Anruf" : "Anrufe"}, ${reached} erreicht, ${meetings} ${meetings === 1 ? "Termin" : "Termine"}`,
   },
+  sell: {
+    title: "So verkaufst du",
+    lead: "Was du am Telefon sagst, und was die Kundschaft danach bekommt und sieht.",
+    open: "So verkaufst du: das Gespräch und was die Kundschaft sieht",
+    phone: "Am Telefon",
+    practise: "Zum Üben. Beim echten Anruf steht derselbe Leitfaden auf der Seite der Organisation, mit Nummer und Notiz.",
+    type: "Kundengruppe",
+    see: "Was sie bekommen und sehen",
+    seeLead: "In der Reihenfolge, in der es passiert. Die E-Mails sind die echten Texte, der Name darin ist erfunden.",
+    next: "Als Nächstes",
+    move: {
+      numbers: { title: "Hol eine Liste mit Telefonnummern. Ohne sie gibt es niemanden zum Anrufen.", do: "Liste holen" },
+      call: { title: "Ruf {name} an. Der Leitfaden führt dich durch das Gespräch.", do: "Anrufen" },
+      write: { title: "Schreib {name}. Der Text liegt bereit.", do: "Mail ansehen" },
+      quiet: { title: "Heute ist alles getan. Setz im Markt die nächsten Organisationen auf «Daran arbeiten».", do: "Zum Markt" },
+    },
+  },
 };
 
 const en: SalesWords = {
@@ -372,7 +395,7 @@ const en: SalesWords = {
     listsLead: "You download a list and import it below. Nothing is fetched automatically.",
     terms: "Terms",
     words: "What we tell them",
-    wordsLead: "The AI writes mails and call scripts from this. What is not here, it does not claim.",
+    wordsLead: "The AI writes mails from this. What is not here, it does not claim.",
     fields: { audience: "Who reads", roles: "Whom to ask for (one role per line)", pain: "Their problem", promise: "What we do today", offer: "The offer", avoid: "What we never write (one rule per line)", proof: "Link in the first mail" },
     edit: "Edit",
     save: "Save",
@@ -436,14 +459,7 @@ const en: SalesWords = {
     },
     addByHand: "Add a person by hand",
     phoneTitle: "Call",
-    script: "Write a call script",
     writing: "Writing …",
-    scriptCost: "Free: a free model writes from what we know about them. Every number must be in the facts.",
-    plain: "The model gave nothing that passed the checks. This is the standard script.",
-    parts: { opening: "Opening", askFor: "Ask for", questions: "Questions", objections: "Objections", close: "Close", voicemail: "Voicemail" },
-    they: "They",
-    you: "You",
-    log: "Log the call",
     outcome: "How did it go?",
     outcomes: {
       meeting: "Meeting agreed",
@@ -456,12 +472,16 @@ const en: SalesWords = {
     },
     note: "Note",
     until: "Follow up on",
-    newPerson: "New person from the call",
+    newPerson: "Who did you speak to?",
+    newPersonHint: "The promised e-mail goes to this address afterwards.",
     person: { name: "Name", role: "Role", email: "Email", phone: "Phone" },
     personSaved: "Saved.",
-    logSave: "Log",
-    logged: "Logged.",
-    logErrors: { outcome: "Choose how it went.", failed: "That did not work. Nothing was saved.", denied: "Only admins can do this." },
+    logFailed: "That did not work. Nothing was saved. Choose what came of it and try again.",
+    callAgain: "Call again",
+    promisedTitle: "Promised: the e-mail",
+    promisedLead: "The text is ready, in German. Read it, change it and send it. A few days later the organisation is under “Call today” again.",
+    promisedMeeting: "The text is ready, in German. Put in the date of the meeting, read it and send it.",
+    openBracket: "Something is still missing in [square brackets], the date of the meeting for example.",
     mailTitle: "First mail",
     write: "Write the first mail",
     mailCost: "Free: a free model writes the middle; greeting, link and sign-off are ours. Every number must be in the facts; customers, prices or guarantees are never claimed.",
@@ -508,6 +528,23 @@ const en: SalesWords = {
     logged: "Call logged.",
     failed: "That did not work. Nothing was saved.",
     week: (calls, reached, meetings) => `Last 7 days: ${calls} ${calls === 1 ? "call" : "calls"}, ${reached} reached, ${meetings} ${meetings === 1 ? "meeting" : "meetings"}`,
+  },
+  sell: {
+    title: "How you sell",
+    lead: "What you say on the phone, and what the customer then gets and sees.",
+    open: "How you sell: the conversation and what the customer sees",
+    phone: "On the phone",
+    practise: "To practise, in German. For a real call the same guide is on the organisation's page, with the number and the note.",
+    type: "Customer type",
+    see: "What they get and see",
+    seeLead: "In the order it happens. The e-mails are the real texts, in German; the name in them is invented.",
+    next: "Next",
+    move: {
+      numbers: { title: "Get a list with phone numbers. Without one there is nobody to call.", do: "Get a list" },
+      call: { title: "Call {name}. The guide takes you through the conversation.", do: "Call" },
+      write: { title: "Write to {name}. The text is ready.", do: "See the mail" },
+      quiet: { title: "Everything is done for today. Set the next organisations in the market to “Work on this”.", do: "To the market" },
+    },
   },
 };
 

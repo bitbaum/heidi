@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { problemsOf } from "../domain/growth/compose.ts";
-import { CADENCE } from "../domain/growth/pipeline.ts";
-import { postProblems } from "../domain/growth/posts.ts";
+import { CADENCE, postProblems, problemsOf } from "@bitbaum/adminkit/growth";
 import { draftFor, POSITIONING, posts, PROSPECTS } from "./growth.ts";
 
 test("every touch to every prospect is a draft the engine would show as ready", () => {

@@ -1,11 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callList, callProposal, callWeek, CALL_OUTCOMES, isCallOutcome } from "./calls.ts";
-import type { ProspectState } from "./pipeline.ts";
-import { results, stateOf, type GrowthEvent } from "./pipeline.ts";
+import { CALL_OUTCOMES, callList, callProposal, callWeek, isCallOutcome, results, stateOf, type GrowthEvent, type ProspectState } from "@bitbaum/adminkit/growth";
 import { cleanProfile } from "./segments.ts";
 import { VOICE_DE } from "../../config/sales-voice.ts";
-import { assembleMail, checkProfile, checkScript, draftProfile, mailMessages, mailProblems, numbersIn, plainScript, unknownNumbers, writeCallScript, writeMail, type Ask, type Brief } from "./writer.ts";
+import { assembleMail, checkProfile, draftProfile, mailMessages, mailProblems, numbersIn, unknownNumbers, writeMail, type Ask, type Brief } from "./writer.ts";
 
 /** The writer's checks, calls in the log, and stored customer types. Synthetic names only. */
 
@@ -72,40 +70,6 @@ test("writeMail says why when every attempt fails, so the caller falls back to i
   const written = await writeMail(BRIEF, asks("not json", "{}", JSON.stringify({ subject: "x", body: "Unsere Kunden {link}" })));
   assert.equal(written.ok, false);
   assert.ok(!written.ok && written.problems.includes("claim"));
-});
-
-const SCRIPT = {
-  opening: "Guten Tag, hier ist Beat Beispiel von Heidi. Ich rufe an wegen neuer Mitarbeitender und der Mundart im Rapport.",
-  askFor: "Ich würde gerne mit der Leitung Bildung sprechen.",
-  questions: ["Wie lernen neue Mitarbeitende bei Ihnen die Mundart?", "Wo hapert es?", "Was haben Sie versucht?"],
-  objections: [
-    { they: "Schicken Sie eine Mail.", you: "Gerne, was soll drinstehen?" },
-    { they: "Kein Budget.", you: "Verständlich. Wie lösen Sie es heute?" },
-  ],
-  close: "Hätten Sie in den nächsten Wochen zwanzig Minuten Zeit?",
-  voicemail: "Guten Tag, hier ist Beat Beispiel von Heidi. Ich versuche es wieder.",
-};
-
-test("checkScript accepts a short, honest script and refuses invented numbers and claims", () => {
-  assert.ok(checkScript(SCRIPT, BRIEF).ok);
-  const numbers = checkScript({ ...SCRIPT, opening: `${SCRIPT.opening} 40 Heime arbeiten schon damit.` }, BRIEF);
-  assert.ok(!numbers.ok && numbers.problems.includes("number-not-in-facts"));
-  const claims = checkScript({ ...SCRIPT, close: "Unsere Kunden lieben es." }, BRIEF);
-  assert.ok(!claims.ok && claims.problems.includes("claim"));
-  assert.ok(!checkScript({ ...SCRIPT, questions: [] }, BRIEF).ok);
-});
-
-test("writeCallScript returns the first script that passes", async () => {
-  const written = await writeCallScript(BRIEF, asks("{}", JSON.stringify(SCRIPT)));
-  assert.ok(written.ok);
-  assert.equal(written.value.questions.length, 3);
-});
-
-test("plainScript needs no model and claims nothing", () => {
-  const script = plainScript(BRIEF);
-  assert.ok(script.opening.includes("Beat Beispiel, Heidi"));
-  assert.ok(script.askFor.includes("Anna Muster"));
-  assert.ok(checkScript(script as unknown as Record<string, unknown>, BRIEF).ok, "the plain script passes the model's checks");
 });
 
 test("checkProfile keeps a new type's words and refuses figures and claims", async () => {

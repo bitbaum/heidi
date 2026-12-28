@@ -13,6 +13,7 @@ type Words<K extends string> = Readonly<Record<K, string>>;
 export type OrgWords = {
   course: Words<"eyebrow" | "planTitle" | "firstTitle" | "firstBody" | "practiseTitle" | "practiseBody" | "secondTitle" | "secondBody" | "confirmTitle" | "confirmBody" | "done" | "opens" | "progress" | "goOn" | "begin" | "allReached" | "waiting" | "finished" | "finishedBody" | "confirmation" | "scenes" | "scenesLead" | "held" | "device" | "access" | "back" | "included" | "includedBody">;
   voice: Words<"title" | "helps" | "yes" | "some" | "no" | "goOn" | "goOnYes" | "goOnNo" | "send" | "who" | "thanks">;
+  week: Words<"title" | "sum" | "early" | "reached" | "who">;
   paper: Words<"title" | "body" | "by" | "span" | "did" | "note" | "print">;
   join: Words<"newHere" | "known" | "howLong">;
   lead: Words<"now" | "inviteTitle" | "inviteBody" | "firstTitle" | "firstBody" | "practiseTitle" | "practiseBody" | "practiseOnly" | "secondTitle" | "secondBody" | "resultTitle" | "resultBody" | "resultOnly" | "message" | "inviteText" | "firstText" | "secondText" | "ends" | "goOnTitle" | "example" | "really" | "reallyBody" | "renew" | "settings" | "copy">;
@@ -63,6 +64,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       send: "Senden",
       who: "Die Person, die den Kurs betreut, sieht nur Summen, ab drei Antworten. Nie, wer was gesagt hat.",
       thanks: "Danke, das hilft deinem Team.",
+    },
+    week: {
+      title: "Diese Woche, alle zusammen",
+      sum: "{n} von {goal} Übungstagen",
+      early: "Euer Ziel für diese Woche: zusammen {goal} Übungstage. Die Zahl erscheint, sobald drei von euch geübt haben.",
+      reached: "Geschafft! Das Ziel für diese Woche ist erreicht.",
+      who: "Gezählt wird nur die Summe von allen. Niemand sieht, wer wie oft geübt hat.",
     },
     paper: {
       title: "Kursbestätigung",
@@ -160,6 +168,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       who: "Wer de Kurs betreut, gseht nur Summe, ab drü Antworte. Nie, wer was gseit hät.",
       thanks: "Merci, das hilft dim Team.",
     },
+    week: {
+      title: "Die Wuche, alli zäme",
+      sum: "{n} vo {goal} Üebigstäg",
+      early: "Eues Ziil für die Wuche: zäme {goal} Üebigstäg. D Zahl chunnt, sobald drü vo eu güebt händ.",
+      reached: "Gschafft! S Ziil für die Wuche isch erreicht.",
+      who: "Zellt wird nur d Summe vo allne. Niemert gseht, wer wie vill güebt hät.",
+    },
     paper: {
       title: "Kursbestätigung",
       body: "{name} hät de Kurs «{course}» mit {brand} abgschlosse.",
@@ -255,6 +270,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       send: "Send",
       who: "Whoever runs the course sees only totals, from three answers up. Never who said what.",
       thanks: "Thank you, that helps your team.",
+    },
+    week: {
+      title: "This week, all together",
+      sum: "{n} of {goal} practice days",
+      early: "Your goal for this week: {goal} practice days together. The number appears once three of you have practised.",
+      reached: "Done! This week's goal is reached.",
+      who: "Only everybody's total is counted. Nobody sees who practised how often.",
     },
     paper: {
       title: "Course confirmation",
@@ -352,6 +374,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       who: "La personne qui s’occupe du cours ne voit que des totaux, dès trois réponses. Jamais qui a dit quoi.",
       thanks: "Merci, cela aide ton équipe.",
     },
+    week: {
+      title: "Cette semaine, tous ensemble",
+      sum: "{n} jours d’exercice sur {goal}",
+      early: "Votre objectif de la semaine : {goal} jours d’exercice ensemble. Le chiffre apparaît dès que trois d’entre vous se sont exercés.",
+      reached: "Bravo ! L’objectif de la semaine est atteint.",
+      who: "Seul le total de l’équipe est compté. Personne ne voit qui s’est exercé combien de fois.",
+    },
     paper: {
       title: "Attestation de cours",
       body: "{name} a terminé le cours « {course} » avec {brand}.",
@@ -447,6 +476,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       send: "Invia",
       who: "Chi segue il corso vede solo i totali, da tre risposte in su. Mai chi ha detto cosa.",
       thanks: "Grazie, questo aiuta il tuo team.",
+    },
+    week: {
+      title: "Questa settimana, tutti insieme",
+      sum: "{n} giorni di esercizio su {goal}",
+      early: "Il vostro obiettivo della settimana: {goal} giorni di esercizio insieme. Il numero appare appena tre di voi si sono esercitati.",
+      reached: "Fatto! L’obiettivo della settimana è raggiunto.",
+      who: "Si conta solo il totale di tutti. Nessuno vede chi si è esercitato quante volte.",
     },
     paper: {
       title: "Attestato del corso",
@@ -544,6 +580,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       who: "Tgi che accumpogna il curs vesa mo totals, a partir da trais respostas. Mai tgi che ha ditg tge.",
       thanks: "Grazia, quai gida tes team.",
     },
+    week: {
+      title: "Questa emna, tuts ensemen",
+      sum: "{n} da {goal} dis d’exercizi",
+      early: "Vossa finamira per questa emna: {goal} dis d’exercizi ensemen. Il dumber cumpara, uschespert che trais da vus han exercità.",
+      reached: "Fatg! La finamira da l’emna è cuntanschida.",
+      who: "I vegn dumbrà mo la summa da tuts. Nagin na vesa tgi che ha exercità quant savens.",
+    },
     paper: {
       title: "Conferma dal curs",
       body: "{name} ha terminà il curs «{course}» cun {brand}.",
@@ -639,6 +682,13 @@ const WRITTEN: Readonly<Record<Locale, OrgWords>> = {
       send: "Отправить",
       who: "Тот, кто ведёт курс, видит только итоги, начиная с трёх ответов. И никогда — кто что сказал.",
       thanks: "Спасибо, это помогает твоей команде.",
+    },
+    week: {
+      title: "На этой неделе, все вместе",
+      sum: "{n} из {goal} дней занятий",
+      early: "Ваша цель на эту неделю: вместе {goal} дней занятий. Число появится, как только позанимаются трое из вас.",
+      reached: "Готово! Цель недели достигнута.",
+      who: "Считается только общая сумма. Никто не видит, кто сколько занимался.",
     },
     paper: {
       title: "Подтверждение курса",
