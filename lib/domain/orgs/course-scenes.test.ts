@@ -17,7 +17,7 @@ test("every area the owner can choose has situations in Zurich German, and a cou
 });
 
 test("the public example follows the rules of a real team, and none of its links joins one", () => {
-  const lead = exampleLead(NOW, "de");
+  const lead = exampleLead(NOW, "de", "Seeblick");
   assert.equal(lead.stage, "second-check");
   assert.doesNotMatch(lead.joinUrl + lead.courseUrl, /org\/join|me\/course/);
   assert.deepEqual([exampleCourse(NOW).path.step, exampleCourse(NOW).path.reached], ["practise", 5]);
