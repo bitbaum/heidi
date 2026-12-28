@@ -30,6 +30,7 @@ import { situationKit } from "../_components/situations/situation-kit";
 import { PlayTogether } from "../_components/play/play-together";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { CourseNote } from "../_components/course/course-note";
 import { courseOffers, unoffered } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { levelNames } from "@/lib/domain/practice/levels";
@@ -146,6 +147,8 @@ export default async function PracticePage({
         {/* The subject of a scoped sitting, named: a drill that has silently
             been narrowed is worse than one that has not. */}
         <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}</p>
+        {/* A course that is not written in the reader's language says which one its meanings come in, before the first question shows it. */}
+        <CourseNote locale={locale} course={data.course.id} t={dict.settings.course} className="mt-4" />
         <div className="mt-6">
           {/* The questions are on the session screen, not on this page — see
               `session/frame.tsx`. This is the button the chooser configures. */}

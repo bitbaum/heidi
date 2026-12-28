@@ -23,7 +23,7 @@ const LEVELS: readonly CorrectionLevel[] = ["off", "blocking", "all"];
  * accent read Züridütsch. The claim comes from the same function the audio
  * will come from, so the page cannot drift from the speaker.
  */
-export function VoiceSection({ t }: { t: Dictionary["voice"] }) {
+export function VoiceSection({ t, corrections }: { t: Dictionary["voice"]; /** Whether the course's check tells dialects apart (`display.speech.dialectGate`): what the corrections are about. */ corrections: boolean }) {
   const { settings, set } = useVoiceSettings();
   const speech = useSpeech(settings.rate);
 
@@ -69,6 +69,8 @@ export function VoiceSection({ t }: { t: Dictionary["voice"] }) {
         </label>
       </div>
 
+      {/* «Only what is not Swiss German at all», «Also forms from another dialect»: a setting of the dialect course. It stood in the English course's settings too and changed nothing there. */}
+      {corrections && (
       <div className="mt-8 border-t border-border-subtle pt-6">
         <h3 className="font-heading text-lg font-semibold tracking-display text-fg-primary">{t.correctionTitle}</h3>
         <p className="mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.correctionBody}</p>
@@ -100,6 +102,7 @@ export function VoiceSection({ t }: { t: Dictionary["voice"] }) {
             assume that the highest setting also judges their accent. */}
         <p className="mt-4 max-w-measure text-sm leading-relaxed text-fg-muted">{t.cannotHear}</p>
       </div>
+      )}
     </div>
   );
 }

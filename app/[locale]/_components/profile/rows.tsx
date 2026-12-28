@@ -34,8 +34,6 @@ export function profileRows(profile: Profile, kit: ProfileKit, bridgeOffered: bo
     row("reason", reasonsValue(profile, kit)),
     row("about", profile.meet ? (profile.name ? fill(t.about.shownAs, { name: profile.name }) : t.about.shownAnon) : t.about.off),
     ...(bridgeOffered ? [row("bridge", profile.bridge ? kit.meaningT.levels[profile.bridge] : null)] : []),
-    // Only where the course has meanings in some language to choose from.
-    ...(kit.glossLanguages.length > 0 ? [row("explain", profile.explain && kit.glossLanguages.includes(profile.explain) ? languageName(profile.explain) : t.explain.auto)] : []),
     // Only where the course has words of other languages to tailor by.
     ...(kit.kinLanguages.length > 0 ? [row("known", knownValue(profile, kit))] : []),
     // Only where the course offers a language to pick up along the way.

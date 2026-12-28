@@ -1188,6 +1188,10 @@ export const it: Dictionary = {
       menuLabel: "Corso: {course}",
       ask: "Quale lingua vuoi imparare?",
       askBody: "Puoi cambiarla in ogni momento nelle impostazioni. Ogni corso conserva i suoi progressi.",
+      rule: "Heidi spiega nella lingua in cui leggi il sito: {language}.",
+      explainedIn: "Spiegazioni: {language}",
+      notYours: "Questo corso non esiste ancora nella tua lingua.",
+      readIn: "Leggi il sito in:",
       preview: "anteprima",
       close: "Chiudi",
       previewPass: {
@@ -2381,7 +2385,6 @@ export const it: Dictionary = {
       about: "Allo Stammtisch",
       reason: "Per cosa",
       bridge: "Il tuo tedesco",
-      explain: "Significati in",
       side: "Strada facendo",
       rude: "Parole volgari",
       chat: "Nella chat",
@@ -2480,11 +2483,6 @@ export const it: Dictionary = {
       off: "Non ti conosce",
       yes: "Sì, adatta le risposte a me",
       no: "No",
-    },
-    explain: {
-      question: "In quale lingua Heidi deve mostrare i significati?",
-      help: "È indipendente dalla lingua della pagina e serve ad adattare il tuo apprendimento. Con «Come la pagina» i significati seguono la lingua in cui leggi Heidi. La riga «Il tuo tedesco» decide se il tedesco resta accanto.",
-      auto: "Come la pagina",
     },
     known: {
       question: "Quali altre lingue conosci?",

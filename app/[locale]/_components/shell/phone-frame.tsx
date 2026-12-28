@@ -20,13 +20,28 @@ function TabLink(props: LinkProps) {
 
 /**
  * The top of a phone screen: the way back, with the name of where it leads.
- * On the five screens the buttons open there is nothing to go back to, and it
- * is only the mark `globals.css` hides the site's header and footer by.
+ * On the five screens the buttons open there is nothing to go back to: a
+ * learner's show `course` there, what they are learning and the way to
+ * another course (`course/course-chip.tsx`). Without one it is only the mark
+ * `globals.css` hides the site's header and footer by.
+ *
+ * THE SAME ROW FROM 1024 TO 1535px, under the site's header: there the bar
+ * holds the whole navigation and has no room for the course's name
+ * (`CourseSwitcher`), so a laptop's window named the course nowhere. Below
+ * 1024 and from 1536 the header says it.
  */
-export function PhoneTop({ locale, names, back }: { locale: Locale; /** Page names by path segment. */ names: Readonly<Record<string, string>>; back: string }) {
+export function PhoneTop({ locale, names, back, course }: { locale: Locale; /** Page names by path segment. */ names: Readonly<Record<string, string>>; back: string; /** The course button, where the site teaches more than one. */ course?: React.ReactNode }) {
   const place = placeOf(useRest());
   if (place.frame === "site") return null;
-  if (place.back === null) return <div data-app-frame="root" hidden />;
+  if (place.back === null) {
+    if (!course || place.area !== "learner") return <div data-app-frame="root" hidden />;
+    return (
+      <div data-app-frame="root" data-app-course className="pt-[env(safe-area-inset-top)] md:hidden lg:block 2xl:hidden print:hidden">
+        {/* On a wide window, in line with the page under it (`Shell`). */}
+        <div className="lg:mx-auto lg:w-full lg:max-w-shell lg:px-8">{course}</div>
+      </div>
+    );
+  }
   return (
     <div data-app-frame="page" className="sticky top-0 z-30 bg-surface-page/95 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden print:hidden">
       <Link href={href(locale, place.back)} prefetch={false} className="inline-flex h-12 max-w-full items-center gap-1.5 pl-3 pr-5 text-base font-medium text-fg-primary" data-app-back>

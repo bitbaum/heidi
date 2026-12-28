@@ -121,7 +121,8 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
             <h2 id="today" className={H2}>
               {L.todayTitle}
             </h2>
-            <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.todayBody}</p>
+            {/* «There is nothing yet: no course …» is said only of a language that has none; it stood beside «Start now» for the open French course. */}
+            {!open && <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.todayBody}</p>}
             <p className="mb-0 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{L.interface[id]}</p>
             {isLocale(id) && (
               <Link href={href(id, `languages/${id}`)} className="mt-3 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">

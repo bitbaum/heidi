@@ -1,4 +1,4 @@
-import { DISPLAY } from "@/lib/variety/display";
+import type { DisplayCorrespondence } from "@/lib/variety/display";
 
 /**
  * The sound correspondences, shown rather than tabulated.
@@ -12,8 +12,10 @@ import { DISPLAY } from "@/lib/variety/display";
  * they know is quiet; the word they are learning is loud; the isogloss red
  * lands precisely on the difference.
  *
- * Read from `DISPLAY.correspondences`, like everything else. Nothing here
- * names German or Zurich, so a different pack draws a different figure.
+ * Handed the course's own (`display.correspondences`), like everything else.
+ * Nothing here names German or Zurich, so a different pack draws a different
+ * figure. It read the deployment's, and the English course's front page drew
+ * Zurich's sound rules (seen live, 2026-12-28).
  */
 
 /**
@@ -55,10 +57,10 @@ function Word({ word, fragment, loud }: { word: string; fragment: string; loud: 
   );
 }
 
-export function CorrespondenceFigure() {
+export function CorrespondenceFigure({ correspondences }: { correspondences: readonly DisplayCorrespondence[] }) {
   return (
     <ul className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
-      {DISPLAY.correspondences.map((c) => {
+      {correspondences.map((c) => {
         const pair = sides(c.rule);
         return (
           <li key={c.bridge} className="border-t border-border-subtle pt-4">

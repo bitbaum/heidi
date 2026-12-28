@@ -289,9 +289,9 @@ export const rm: Dictionary = {
       examplesLabel: "En autras frasas",
       examples: "Dà a mai trais ulteriuras frasas {varietyIn} cun «{word}», mintgina cun translaziun.",
       explainLabel: "Dumonda Heidi pertge",
-      explainMine: "Jau exercitesch il {variety}. Dumonda: «{question}». Jau hai respundì «{mine}», la resposta è «{expected}». È mia resposta er correcta? Explitga curt la differenza.",
-      explainItem: "Jau exercitesch il {variety}. Dumonda: «{question}». La resposta è «{expected}». Explitga curt pertge.",
-      aiNote: "Questas respostas scriva il model linguistic en il chat, controlladas per las furmas dal {variety}.",
+      explainMine: "Jau exercitesch {theVariety}. Dumonda: «{question}». Jau hai respundì «{mine}», la resposta è «{expected}». È mia resposta er correcta? Explitga curt la differenza.",
+      explainItem: "Jau exercitesch {theVariety}. Dumonda: «{question}». La resposta è «{expected}». Explitga curt pertge.",
+      aiNote: "Questas respostas scriva il model linguistic en il chat, controlladas per las furmas {ofTheVariety}.",
     },
     /** What the harness offers for a task it recognised (`actions.ts`), and the words of those tasks: scheduling, choices, practice, role-play, review, live listings. */
     tasks: {
@@ -563,7 +563,7 @@ export const rm: Dictionary = {
       french: { label: "En franzos", say: "Co sa di quai en franzos?" },
       italian: { label: "En talian", say: "Co sa di quai en talian?" },
     },
-    outOfScope: "Per quai na sun jau betg qua. Jau ta gid cun il {variety}: di a mai tge che ti vuls dir, mussa a mai in messadi per declerar, u nus exercitain ina situaziun.",
+    outOfScope: "Per quai na sun jau betg qua. Jau ta gid cun {theVariety}: di a mai tge che ti vuls dir, mussa a mai in messadi per declerar, u nus exercitain ina situaziun.",
   },
 
   model: {
@@ -801,9 +801,9 @@ export const rm: Dictionary = {
     showForms: "Mussar tut las {n} furmas",
     whyTitle: "Pertge che quai n'è betg ina bagatella",
     whyBody:
-      "Furmas bernaisas, basilaisas e da la Svizra orientala èn pleds perfetgamain correct — mo betg qua. Tgi che emprenda il {variety} na po, per definiziun, betg udir la differenza. Gist perquai na dastga quella decisiun betg esser tar in model da lingua.",
+      "Furmas bernaisas, basilaisas e da la Svizra orientala èn pleds perfetgamain correct — mo betg qua. Tgi che emprenda {theVariety} na po, per definiziun, betg udir la differenza. Gist perquai na dastga quella decisiun betg esser tar in model da lingua.",
     noteBody:
-      "Il {variety} n'ha nagina ortografia uffiziala. Questa controlla na ta di mai che tia scrittira saja fallida — mo ch'ina furma vegn d'ina autra regiun.",
+      "{TheVariety} n'ha nagina ortografia uffiziala. Questa controlla na ta di mai che tia scrittira saja fallida — mo ch'ina furma vegn d'ina autra regiun.",
   },
 
   technology: {
@@ -1181,7 +1181,7 @@ export const rm: Dictionary = {
     title: "Configuraziuns",
     lead: "Tut quai che Heidi sa da tai, en in sulet lieu — e tut sa vegnir allontanà.",
     languageTitle: "Lingua da la pagina",
-    languageBody: "En tge lingua che Heidi discurra cun tai. Quai che ti emprendas resta il {variety}. Cun in conto ta suonda tia tscherna sin mintga apparat.",
+    languageBody: "En tge lingua che Heidi discurra cun tai. Quai che ti emprendas resta {theVariety}. Cun in conto ta suonda tia tscherna sin mintga apparat.",
     modelTitle: "Model da lingua",
     modelBody: "Da standard dovra Heidi models gratuits che san leger maletgs. Ina atgna clav renda las respostas pli precisas.",
     modelNone: "Nagin agen model collià",
@@ -1204,6 +1204,10 @@ export const rm: Dictionary = {
       menuLabel: "Curs: {course}",
       ask: "Tge lingua vuls ti emprender?",
       askBody: "Ti pos midar quai da tut temp en las configuraziuns. Mintga curs tegna ses agen progress.",
+      rule: "Heidi declera en la lingua en la quala ti legias la pagina: {language}.",
+      explainedIn: "Decleraziuns: {language}",
+      notYours: "Quest curs na datti anc betg en tia lingua.",
+      readIn: "Leger la pagina en:",
       preview: "prevista",
       close: "Serrar",
       previewPass: {
@@ -1336,7 +1340,7 @@ export const rm: Dictionary = {
       "Ina maschina legia ina ortografia dialectala cun ina vusch da tudestg standard. Bun per chattar il pled en la frasa, mai per surpigliar la pronunzia.",
     settingsTitle: "La vusch da Heidi",
     settingsBody:
-      "Nagut vegn ditg avant che ti giavischas quai. Nagin navigatur porta ina vusch per il {variety} — il pli datiers ch'in apparat offra è il tudestg standard svizzer, e Heidi di mintga giada tge che ti audas.",
+      "Nagut vegn ditg avant che ti giavischas quai. Nagin navigatur porta ina vusch per {theVariety} — il pli datiers ch'in apparat offra è il tudestg standard svizzer, e Heidi di mintga giada tge che ti audas.",
     speakAnswers: "Leger las respostas ad auta vusch",
     rate: "Spertadad",
     correctionTitle: "Correcturas",
@@ -1612,7 +1616,7 @@ export const rm: Dictionary = {
   inviteFriend: {
     title: "In invit a Heidi",
     headline: "Ti es envidà tar Heidi",
-    lead: "Heidi ta gida a chapir il {variety} che vegn discurrì enturn tai. Accepta l'invit, finescha tia emprima runda d'exercizi, e ti e la persuna che t'ha envidà survegnis mintgin {days} dis Heidi Plus.",
+    lead: "Heidi ta gida a chapir {theVariety} che vegn discurrì enturn tai. Accepta l'invit, finescha tia emprima runda d'exercizi, e ti e la persuna che t'ha envidà survegnis mintgin {days} dis Heidi Plus.",
     accept: "Acceptar l'invit",
     signUp: "Crear in conto gratuit",
     busy: "In mument …",
@@ -2355,7 +2359,7 @@ export const rm: Dictionary = {
 
   progressBy: {
     title: "Quai che tegna",
-    lead: "Tias respostas, tenor quai ch'è vegnì controllà — e tenor la distanza tranter il {variety} ed il tudestg.",
+    lead: "Tias respostas, tenor quai ch'è vegnì controllà — e tenor la distanza tranter {theVariety} ed il tudestg.",
     bySkill: "Quai ch'è vegnì controllà",
     byLevel: "Distanza dal tudestg",
     skills: {"understand": "Chapir", "words": "Pleds", "sounds": "Reglas da tuns", "forms": "Furmas verbalas", "articles": "Artitgels", "register": "Dir quai a moda curtaschaivla", "produce": "Dir sez"},
@@ -2397,7 +2401,6 @@ export const rm: Dictionary = {
       about: "Al Stammtisch",
       reason: "Per tge",
       bridge: "Tes tudestg",
-      explain: "Significaziuns en",
       side: "Sper via",
       rude: "Pleds groppers",
       chat: "En il chat",
@@ -2496,11 +2499,6 @@ export const rm: Dictionary = {
       off: "Na t’enconuscha betg",
       yes: "Gea, adattar las respostas a mai",
       no: "Na",
-    },
-    explain: {
-      question: "En tge lingua duai Heidi mussar las significaziuns?",
-      help: "Quai è independent da la lingua da la pagina e serva ad adattar tes emprender. Cun «Sco la pagina» suondan las significaziuns la lingua en la quala ti legias Heidi. La lingia «Tes tudestg» decida sch’il tudestg resta daspera.",
-      auto: "Sco la pagina",
     },
     known: {
       question: "Tge autras linguas sas ti?",
@@ -3128,7 +3126,7 @@ export const rm: Dictionary = {
       more: "Dapli",
       misses: ["Betg dal tut.", "Anc betg.", "Quai n'era betg quai.", "Questa giada betg."],
       sameAsHeidi: "Gist uschia stat quai tar Heidi.",
-      spellingOnly: "Mo scrit auter — quai quinta. Il {variety} n'ha nagina ortografia fixa.",
+      spellingOnly: "Mo scrit auter — quai quinta. {TheVariety} n'ha nagina ortografia fixa.",
       youDecide: "Cumpareglia ils pleds marcads e decida ti sche quai quinta.",
       hardMiss: "Sin «Grev» quinta mo la furma exacta, perquai na quinta quai anc betg. La dretga stat survart.",
     },
@@ -4438,7 +4436,7 @@ export const rm: Dictionary = {
     meaningPartly: "Arrivà per part.",
     meaningNo: "Betg anc arrivà.",
     meaningMissing: "I mancava: {point}",
-    meaningNeedsText: "Heidi na po betg transcriver il {variety} — tippa quai che ti has ditg.",
+    meaningNeedsText: "Heidi na po betg transcriver {theVariety} — tippa quai che ti has ditg.",
     adviceTitle: "Sco proxim",
     adviceRecordLonger: "Discurra almain trais secundas.",
     adviceComeCloser: "Va pli datiers dal microfon.",
@@ -4462,7 +4460,7 @@ export const rm: Dictionary = {
     measured: "Mesirà",
     varietyLabel: "En tge lingua exerciteschas ti?",
     varietyBridge: "Tudestg standard svizzer",
-    varietyMeasuresOnly: "Heidi mesira la registraziun sin tes apparat. La frasa tippas ti — nagin sistem scriva il {variety} a moda fidada.",
+    varietyMeasuresOnly: "Heidi mesira la registraziun sin tes apparat. La frasa tippas ti — nagin sistem scriva {theVariety} a moda fidada.",
     varietyTranscribes: "Heidi scriva cun e po discurrer davart tes pleds. Per quai va la registraziun ina giada tar in servetsch.",
 
     recordedFor: "registraziun",
@@ -4476,8 +4474,8 @@ export const rm: Dictionary = {
     seconds: "s",
 
     saidTitle: "Tge has ti ditg?",
-    saidWhy: "Nagin sistem na scriva si il {variety} fidadamain. Perquai scrivas ti tia frasa — e la scriver è gia la mesadad da l’exercizi.",
-    saidWhyTranslated: "La renconuschientscha da la lingua scriva si il {variety} en la lingua da standard e bitta davent precis las furmas che ti emprendas. Perquai scrivas ti tia frasa — e la scriver è gia la mesadad da l’exercizi.",
+    saidWhy: "Nagin sistem na scriva si {theVariety} fidadamain. Perquai scrivas ti tia frasa — e la scriver è gia la mesadad da l’exercizi.",
+    saidWhyTranslated: "La renconuschientscha da la lingua scriva si {theVariety} en la lingua da standard e bitta davent precis las furmas che ti emprendas. Perquai scrivas ti tia frasa — e la scriver è gia la mesadad da l’exercizi.",
     saidPlaceholder: "Scriva tia frasa uschia sco che ti l’has ditg.",
     saidCheck: "Laschar controllar",
     checking: "Vegn controllà …",
@@ -4490,7 +4488,7 @@ export const rm: Dictionary = {
     heardFailed: "Il tadlar n’ha betg funcziunà. Scriva tia frasa — la mesira survart vala uschè u uschè.",
     grammarTitle: "Grammatica",
     grammarClean: "Nagut che in auditur remartgass.",
-    grammarNotForLanguage: "La grammatica na vegn betg controllada per il {variety}: nagin controllader qua na po la giuditgar fidadamain da quai ch’ina maschina ha transcrit.",
+    grammarNotForLanguage: "La grammatica na vegn betg controllada per {theVariety}: nagin controllader qua na po la giuditgar fidadamain da quai ch’ina maschina ha transcrit.",
     grammarUnsure: "La grammatica n’è betg vegnida controllada: la maschina n’era betg segira tge ch’ella ha udì, ses pleds n’èn forsa betg ils tes.",
     grammarCheckerDown: "Il controllader da grammatica n’ha betg respundì, perquai n’è la grammatica betg vegnida controllada.",
     grammarAlternatives: "Pliras pussaivladads — tge che va bain dependa da quai che ti vulevas dir.",
@@ -4601,7 +4599,7 @@ export const rm: Dictionary = {
     title: "Nua che ti als dovras",
     lead: "Betg ordinà tenor categorias da pleds, mabain tenor il mument: quai che vegn ditg propi en quella situaziun, en l'urden ch'i arriva.",
     note: "La gronda part da questas frasas audas ti. Las paucas che ti dis sez èn marcadas.",
-    verified: "Mintga frasa è controllada automaticamain tenor las furmas dal {variety}: furmas d’auters dialects u da la Germania na passan betg.",
+    verified: "Mintga frasa è controllada automaticamain tenor las furmas {ofTheVariety}: furmas d’auters dialects u da la Germania na passan betg.",
     hear: "Quai audas ti",
     say: "Quai dis ti",
     voice: "Tadlar",
@@ -4616,7 +4614,7 @@ export const rm: Dictionary = {
       met: "Cumenzà",
       steady: "La gronda part tegna",
       sure: "Ti chapeschas questa situaziun",
-      claim: "Ti chapeschas il {variety} en questa situaziun — controllà cun tut las {total} frasas che cumparan qua.",
+      claim: "Ti chapeschas {theVariety} en questa situaziun — controllà cun tut las {total} frasas che cumparan qua.",
       progress: "{held} da {total} frasas tegnan",
       stuckNote: "{stuck} da quellas èn returnadas suenter ina pausa ed han anc adina tegnì.",
       remainingTitle: "Questas mancan anc",
@@ -5237,9 +5235,9 @@ export const rm: Dictionary = {
       back: "Co din ins quai {varietyIn}?",
       whyStandard: "«{wrong}» è tudestg da standard. En {variety}: «{right}».",
       whyElsewhere: "«{wrong}» din ins en auters lieus ({origin}). En {variety}: «{right}».",
-      close: "Bunamain. «{wrong}» è er tudestg svizzer, mo betg la furma dal {variety}.",
+      close: "Bunamain. «{wrong}» è er tudestg svizzer, mo betg la furma {ofTheVariety}.",
       whyArticle: "«{noun}» na prenda mai «{wrong}». En {variety}: «{right} {noun}».",
-      whyOther: "«{wrong}» n'è betg la furma dal {variety}. En {variety}: «{right}».",
+      whyOther: "«{wrong}» n'è betg la furma {ofTheVariety}. En {variety}: «{right}».",
       verify: "È quai gist?",
       claim: "Pretensiun",
       yes: "Gist",

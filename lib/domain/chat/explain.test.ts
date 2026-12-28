@@ -13,14 +13,13 @@ test("somebody who follows most of it, or said nothing, keeps the default: the v
   assert.equal(explainFor(null, "en", "gsw"), undefined);
 });
 
-test("the profile's own «explain» choice wins over how much they hear", () => {
-  assert.equal(explainFor({ explain: "ru", hears: "little" }, "en", "gsw"), "ru");
-  assert.equal(explainFor({ explain: "it", hears: "most" }, "de", "gsw"), "it");
+test("a stored answer of the retired «Meanings in» row changes nothing: the page's language is the one explained in", () => {
+  const stored = (explain: string, hears: "little" | "most") => ({ explain, hears }) as { hears: "little" | "most" };
+  assert.equal(explainFor(stored("ru", "little"), "en", "gsw"), "en");
+  assert.equal(explainFor(stored("it", "most"), "de", "gsw"), undefined);
 });
 
-test("a language the site does not speak, the variety itself and Romansh are handled", () => {
-  // Not a site language: fall back to the hears rule.
-  assert.equal(explainFor({ explain: "es", hears: "little" }, "en", "gsw"), "en");
+test("the variety itself and Romansh are handled", () => {
   // The variety's own page: nothing to change.
   assert.equal(explainFor({ hears: "little" }, "gsw", "gsw"), undefined);
   // Romansh pages are explained to in German, as everywhere in the chat.

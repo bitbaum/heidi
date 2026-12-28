@@ -264,10 +264,36 @@ an admin's preview pass. How a request gets its
 course, and how to add one: `docs/engineering/multi-course.md`.
 
 - **One registry.** `lib/course/registry.ts` lists the courses as `{ id,
-  pack, entry }`: a permanent id, the tag of the variety pack, and how a
+  pack, entry, bridge }`: a permanent id, the tag of the variety pack, how a
   learner enters (`sibling`: from a close language they already have;
-  `zero`: from nothing). `lib/variety/active.ts` resolves the active
-  course's pack, so every importer of `VARIETY` is unchanged.
+  `zero`: from nothing), and the language its meanings are written in.
+  `lib/variety/active.ts` resolves the active course's pack, so every
+  importer of `VARIETY` is unchanged.
+- **Two choices, and no third: what you learn, and the language you read
+  the site in.** Heidi explains in the language the site is read in: the
+  buttons, the meanings of words, a lesson's goal, the grammar rules and
+  the chat's explanations (`lib/course/read-in.ts`, one function for all of
+  them). A course that has meanings in a language is whole in it: every
+  hand-written text and every grammar rule (`read-in.test.ts`, which also
+  holds a table of what each reader of each course gets). Where a course is
+  not written in the reader's language, everything written for it comes in
+  ONE other language, the one its meanings are in: German for the English
+  course, English for the French and the Standard German ones; the chat
+  still speaks to the reader in their own. The screen says so
+  and offers the site in the languages the course is written in: a line
+  under the course in every course menu, the first visit's question, and a
+  note on Practice and in Settings (`CourseNote`). Nothing else chooses a
+  language: the profile's row «Language» is the site's own switch.
+- **Every main screen names the course.** In the header from 640 to 1023px
+  and from 1536px; in a row under it from 1024 to 1535px, where the bar is
+  full; and at the top of the phone's five screens (`CourseChip`), where
+  there is no header. Its sheet holds both choices.
+- **A course's front page and menu speak of that course.** The sections
+  about the dialect (the dialect check, the moments when German is not
+  enough, the sound rules, the care home's argument) are drawn for a
+  `sibling` course only, with that course's own examples; the tab's title
+  names the visitor's course (`own-front-page.test.ts`, in seven
+  languages).
 - **Every stored record names its course.** Browser stores that hold course
   progress (learner model, schedule, history, the sitting in progress, kept
   words, chosen situations, the other devices' records, and the answer to
@@ -2425,15 +2451,13 @@ research behind it is cited on /practice, with its limit stated: one
 experiment on cognates in word learning, and two papers on the transfer of
 grammar into a third language; applying those to single words is ours.
 
-**Built: meanings in a language of the learner's choosing.** A meaning was
-glossed in the interface language only, so a reader of the Swiss German,
-German or Romansh interface could have nothing but German. The profile row
-«Bedeutungen auf» now sets the language (`explain` on the profile record;
-`explainIn` in `lib/domain/meaning/meaning.ts`): the choice where the course
-has glosses in it (English, French, Italian, Russian today), else the page's
-own, else none. The German-level row still decides whether German is shown
-beside it; choosing a language while that stands at «good» moves it to
-«some», so the choice shows at once and takes nothing away.
+**Meanings are in the language the site is read in.** A meaning is glossed
+in the interface language where the course has glosses in it, else in the
+course's bridge language (`learnerLanguage` in
+`lib/domain/meaning/meaning.ts`; the whole rule is under «Courses», «Two
+choices»). The German-level row still decides whether German is shown beside
+it. The profile row «Bedeutungen auf» (2026-12-05 to 2026-12-28), which set
+a language apart from the page's, is retired.
 
 **Built: every need gets its turn, and two questions wait for their moment.**
 A sitting on «Meine Situationen» drew from the chosen scenes as one flat set,

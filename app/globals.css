@@ -1704,6 +1704,19 @@ body:has([data-focus="open"]) #loki-feedback-host {
   body:has([data-app-frame="root"]) > main {
     padding-top: env(safe-area-inset-top);
   }
+  /* The course's name stands above the page on the five main screens
+     (`course/course-chip.tsx`) and takes the notch's room itself. */
+  body:has([data-app-frame="root"][data-app-course]) > main {
+    padding-top: 0;
+  }
+  /* The keyboard is up: what is left of the screen is the conversation's,
+     and the page keeps clear of the notch itself again. */
+  body:has(.sk-tabbar[data-sk-keyboard]) [data-app-course] {
+    display: none;
+  }
+  body:has(.sk-tabbar[data-sk-keyboard]):has([data-app-frame="root"][data-app-course]) > main {
+    padding-top: env(safe-area-inset-top);
+  }
   body:has([data-app-frame]) [data-dock="heidi"] [data-dock-launcher] {
     display: none;
   }

@@ -29,7 +29,7 @@ const OLD_UPSERT = `insert into progress_devices (actor_id, device_id, key, valu
   on conflict (actor_id, device_id, key) do update set value = excluded.value, course = 'gsw-zh'`;
 
 // A second course for the test. Only its id is stored, so it need not be shipped.
-const OTHER: Course = { id: "de-ch-test", pack: "de-CH", entry: "zero", names: { en: { name: "x", in: "in x" } } };
+const OTHER: Course = { id: "de-ch-test", pack: "de-CH", entry: "zero", bridge: "en", names: { en: { name: "x", in: "in x" } } };
 const PHONE = "phone-aaaaaaaaaaaaaaaa";
 const LAPTOP = "laptop-bbbbbbbbbbbbbbbb";
 

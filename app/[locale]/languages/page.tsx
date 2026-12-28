@@ -5,6 +5,7 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/config/seo";
+import { pageCourseData } from "@/lib/course/request";
 import { PLANNED_LANGUAGES, SWISS_LANGUAGES, isMappedLanguageId, isPlannedLanguage, type PlannedLanguageId } from "@/lib/config/languages";
 import { Shell } from "../_components/shell/page-shell";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
@@ -50,6 +51,8 @@ export default async function LanguagesPage({
   const t = dict.languages;
   const [leadFirst, leadRest] = leadParts(t.lead);
   const first = SWISS_LANGUAGES.find((language) => language.status === "available");
+  // The course this visitor is in, marked in the list: the page named seven languages and not the one being learned.
+  const current = (await pageCourseData()).course.id;
   const want = (await searchParams).want;
   const initial: PlannedLanguageId = isPlannedLanguage(want) ? want : PLANNED_LANGUAGES[0].id;
   /**
@@ -109,6 +112,7 @@ export default async function LanguagesPage({
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <LanguageStatusMark status={language.status} t={t.status} />
               <span>{available ? t.start : opens(language.id) ? t.more : t.notify}</span>
+              {"course" in language && language.course === current && <span data-course-current>{dict.settings.course.choose}</span>}
             </span>
           );
           // An available language with a course of its own starts THAT course.

@@ -49,6 +49,13 @@ export type Course = {
   /** The `tag` of the variety pack this course teaches. */
   pack: string;
   entry: EntryMode;
+  /**
+   * The language the course's meanings are written in: its pack's first
+   * bridge (`bridgeLanguageTag`). Here as well, so the browser can say what a
+   * course is explained in without loading a pack (`read-in.ts`);
+   * `read-in.test.ts` holds the two equal.
+   */
+  bridge: "de" | "en";
   /** By interface locale. A locale missing here reads the English names. */
   names: { en: CourseNames } & Partial<Record<string, CourseNames>>;
   /**
@@ -64,13 +71,15 @@ export const COURSES: readonly Course[] = [
     id: "gsw-zh",
     pack: "gsw-u-sd-chzh",
     entry: "sibling",
+    bridge: "de",
     names: {
       en: { name: "Zurich German", in: "in Zurich German" },
       de: { name: "Zürichdeutsch", in: "auf Zürichdeutsch" },
       gsw: { name: "Züridütsch", in: "uf Züridütsch" },
       fr: { name: "zurichois", in: "en zurichois" },
       it: { name: "zurighese", in: "in zurighese", forms: { theVariety: "lo zurighese", ofTheVariety: "dello zurighese" } },
-      rm: { name: "tudestg da Turitg", in: "en tudestg da Turitg" },
+      // With the article written out, as Italian does: «il» is «l'» before a vowel («l'englais»), which «il {variety}» in a sentence could not know.
+      rm: { name: "tudestg da Turitg", in: "en tudestg da Turitg", forms: { theVariety: "il tudestg da Turitg", ofTheVariety: "dal tudestg da Turitg" } },
       // The whole name, noun included: strings say «на {varietyPrep}», never
       // «на {varietyPrep} немецком», which doubled the noun for every other
       // course («на швейцарском литературном немецком немецком»).
@@ -88,6 +97,7 @@ export const COURSES: readonly Course[] = [
     id: "de-ch",
     pack: "de-CH",
     entry: "zero",
+    bridge: "en",
     names: {
       en: { name: "Swiss Standard German", in: "in Swiss Standard German", short: "Standard German" },
       de: { name: "Schweizer Hochdeutsch", in: "auf Schweizer Hochdeutsch", short: "Hochdeutsch" },
@@ -99,7 +109,7 @@ export const COURSES: readonly Course[] = [
         short: "tedesco",
         forms: { theVariety: "il tedesco standard svizzero", ofTheVariety: "del tedesco standard svizzero" },
       },
-      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer", short: "tudestg" },
+      rm: { name: "tudestg standard svizzer", in: "en tudestg standard svizzer", short: "tudestg", forms: { theVariety: "il tudestg standard svizzer", ofTheVariety: "dal tudestg standard svizzer" } },
       ru: {
         name: "швейцарский литературный немецкий",
         in: "на швейцарском литературном немецком",
@@ -118,6 +128,7 @@ export const COURSES: readonly Course[] = [
     id: "it-ch",
     pack: "it-CH",
     entry: "zero",
+    bridge: "en",
     status: "building",
     names: {
       en: { name: "Swiss Italian", in: "in Swiss Italian" },
@@ -130,7 +141,7 @@ export const COURSES: readonly Course[] = [
         short: "italiano",
         forms: { theVariety: "l'italiano svizzero", ofTheVariety: "dell'italiano svizzero" },
       },
-      rm: { name: "talian svizzer", in: "en talian svizzer", short: "talian" },
+      rm: { name: "talian svizzer", in: "en talian svizzer", short: "talian", forms: { theVariety: "il talian svizzer", ofTheVariety: "dal talian svizzer" } },
       ru: {
         name: "швейцарский итальянский",
         in: "на швейцарском итальянском",
@@ -149,6 +160,7 @@ export const COURSES: readonly Course[] = [
     id: "fr-ch",
     pack: "fr-CH",
     entry: "zero",
+    bridge: "en",
     names: {
       en: { name: "Swiss French", in: "in Swiss French" },
       de: { name: "Schweizer Französisch", in: "auf Schweizer Französisch", short: "Französisch" },
@@ -160,7 +172,7 @@ export const COURSES: readonly Course[] = [
         short: "francese",
         forms: { theVariety: "il francese svizzero", ofTheVariety: "del francese svizzero" },
       },
-      rm: { name: "franzos svizzer", in: "en franzos svizzer", short: "franzos" },
+      rm: { name: "franzos svizzer", in: "en franzos svizzer", short: "franzos", forms: { theVariety: "il franzos svizzer", ofTheVariety: "dal franzos svizzer" } },
       ru: {
         name: "швейцарский французский",
         in: "на швейцарском французском",
@@ -180,6 +192,7 @@ export const COURSES: readonly Course[] = [
     id: "rm",
     pack: "rm",
     entry: "zero",
+    bridge: "en",
     status: "building",
     names: {
       en: { name: "Romansh", in: "in Romansh" },
@@ -187,7 +200,7 @@ export const COURSES: readonly Course[] = [
       gsw: { name: "Rätoromanisch", in: "uf Rätoromanisch" },
       fr: { name: "romanche", in: "en romanche" },
       it: { name: "romancio", in: "in romancio", forms: { theVariety: "il romancio", ofTheVariety: "del romancio" } },
-      rm: { name: "rumantsch", in: "per rumantsch" },
+      rm: { name: "rumantsch", in: "per rumantsch", forms: { theVariety: "il rumantsch", ofTheVariety: "dal rumantsch" } },
       ru: {
         name: "романшский",
         in: "по-романшски",
@@ -200,13 +213,14 @@ export const COURSES: readonly Course[] = [
     id: "en",
     pack: "en",
     entry: "zero",
+    bridge: "de",
     names: {
       en: { name: "English", in: "in English" },
       de: { name: "Englisch", in: "auf Englisch" },
       gsw: { name: "Änglisch", in: "uf Änglisch" },
       fr: { name: "anglais", in: "en anglais" },
       it: { name: "inglese", in: "in inglese", forms: { theVariety: "l'inglese", ofTheVariety: "dell'inglese" } },
-      rm: { name: "englais", in: "en englais" },
+      rm: { name: "englais", in: "en englais", forms: { theVariety: "l'englais", ofTheVariety: "da l'englais" } },
       ru: { name: "английский", in: "по-английски", forms: { varietyGen: "английского", varietyDat: "английскому", varietyPrep: "английском", varietyIns: "английским" } },
     },
   },

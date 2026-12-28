@@ -88,10 +88,10 @@ export function levelPayload(): { level: string; correctionStyle?: CorrectionSty
 }
 
 /**
- * The language Heidi explains in, from the profile (`lib/domain/chat/explain.ts`):
- * its «explain» choice, or the page's language for somebody who follows
- * little of the variety. Like the level, a style setting sent with every
- * message. Nothing chosen: nothing sent, and Heidi explains in the variety.
+ * The language Heidi explains in (`lib/domain/chat/explain.ts`): the page's,
+ * for somebody whose profile says they follow little of the variety. Like
+ * the level, a style setting sent with every message. Otherwise nothing is
+ * sent, and Heidi explains in the variety.
  */
 export function explainPayload(locale: Locale): { explain?: string } {
   const explain = explainFor(profileStore.read(), locale);
