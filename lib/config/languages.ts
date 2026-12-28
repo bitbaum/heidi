@@ -46,7 +46,9 @@ export type SwissLanguage = {
 };
 
 export const SWISS_LANGUAGES = [
-  { id: "gsw-zh", tag: "gsw", endonym: "Züridütsch", status: "available", start: "situations" },
+  // Its course is named like every other open one: without it «Start now» here opened the start page in whichever
+  // course the device was already in, so a learner of French who tapped Züridütsch began a French lesson.
+  { id: "gsw-zh", tag: "gsw", endonym: "Züridütsch", status: "available", start: "situations", course: "gsw-zh" },
   { id: "gsw", tag: "gsw", endonym: "Schwiizerdütsch", status: "planned" },
   { id: "de", tag: "de-CH", endonym: "Hochdeutsch", status: "available", start: "situations", course: "de-ch" },
   { id: "fr", tag: "fr-CH", endonym: "Français", status: "available", start: "situations", course: "fr-ch" },

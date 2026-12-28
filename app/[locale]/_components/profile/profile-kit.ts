@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import type { CourseData } from "@/lib/course/data";
 import { courseDictionary } from "@/lib/course/words";
-import { glossLocales, sideLocales } from "@/lib/variety/packs/glosses";
+import { sideLocales } from "@/lib/variety/packs/glosses";
 import { warmupLadder, warmupScenes } from "../../warmup/items";
 import { situationDomains } from "../situations/situation-domains";
 import type { ProfileKit } from "./use-profile";
@@ -27,7 +27,6 @@ export function profileKit(locale: Locale, session: { signedIn: boolean; canMail
     levels: dict.progressBy.levels,
     knownT: dict.vocabulary.known,
     kinLanguages: display.kinLanguages,
-    glossLanguages: glossLocales(course.course.id),
     sideLanguages: sideLocales(course.course.id),
     domains: situationDomains(dict.situations, course),
     sceneTitles: Object.fromEntries(course.scenes.map((s) => [s.id, scenes[s.id as keyof typeof scenes]?.title ?? s.id])),

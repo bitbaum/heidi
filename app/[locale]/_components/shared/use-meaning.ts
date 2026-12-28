@@ -27,7 +27,7 @@ import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
  * the rule.
  *
  * THE GLOSSES ARE FETCHED ONLY WHEN THEY WILL BE SHOWN: the language the
- * learner has meanings in (their choice, else the page's) has a set AND the learner has said their German is less than
+ * learner has meanings in (the page's) has a set AND the learner has said their German is less than
  * good. Until both are true nothing is downloaded and every meaning renders
  * as the bridge form, exactly as it did before glosses existed.
  */

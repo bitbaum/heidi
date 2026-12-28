@@ -4,19 +4,26 @@
  * These are two different axes, and keeping them apart is the whole reason the
  * variety pack works:
  *
- *   VARIETY  what you are learning — Zurich German. One per deployment.
- *   locale   what Heidi speaks to YOU while you learn it. Five.
+ *   COURSE   what you are learning: Zurich German, Swiss Standard German,
+ *            Swiss French, English (`lib/course/registry.ts`). Chosen by the
+ *            learner, one per request.
+ *   locale   what Heidi speaks to YOU while you learn it. Seven.
+ *
+ * THESE ARE THE ONLY TWO CHOICES A LEARNER HAS (`lib/course/read-in.ts`):
+ * Heidi explains in the locale, wherever the course is written in it, and
+ * nothing else names a language to explain in.
  *
  * A French speaker in Zürich is learning exactly the same Züridütsch as a
  * German one; only the scaffolding language differs. Conflating the two would
  * mean a Lesya deployment had to re-translate the site as well as swap the
  * pack, which is precisely the coupling the pack exists to prevent.
  *
- * Why these five: German is the language of the place and therefore the
+ * Why these: German is the language of the place and therefore the
  * default. French, Italian and Romansh are the other national languages, and a
  * product about belonging in Switzerland that speaks only one of them is
  * making a statement it does not mean to make. English is here because a very
- * large share of the people with this exact problem are expats.
+ * large share of the people with this exact problem are expats. Swiss German
+ * and Russian were added after those five.
  */
 
 import { defineLanguages, pickLocale } from "@bitbaum/langkit";
@@ -88,9 +95,8 @@ export function languageName(tag: string): string {
 /**
  * Short label for the compact switcher.
  *
- * Swiss German is "CH", not its ISO code: "GSW" is what the URL says
- * (`/gsw/`), and in the header it read as an unexplained abbreviation. "CH" is
- * how this country labels its own things, and the open menu names it in full.
+ * Swiss German is "GSW", as the URL says (`/gsw/`); the open menu names it
+ * in full.
  */
 export const LOCALE_SHORT: Record<Locale, string> = {
   de: "DE",

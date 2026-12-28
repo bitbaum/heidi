@@ -75,6 +75,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Hochdeutsch, jetzt auch auf Französisch, Italienisch und Russisch erklärt, und Englisch auf Französisch und Italienisch: jedes Wort, jeder Satz und jede Antwort der Übungen.",
         "«Stimmt das?» gibt es jetzt auch auf Französisch, Italienisch und Russisch. Es fehlte dort, weil die falschen Bedeutungen nur auf Deutsch und Englisch gebildet werden konnten.",
         "Zürichdeutsch auf Englisch, Französisch, Italienisch und Russisch: 133 Übungstexte standen noch auf Deutsch oder fehlten. Und bei «Stimmt das?» verriet die Sprache die falsche Antwort; das ist behoben.",
+        "Du wählst zwei Dinge und kein drittes: was du lernst und in welcher Sprache du die Seite liest. In dieser Sprache erklärt Heidi auch. Die Profilzeile «Bedeutungen auf» ist weg: Sie versprach eine dritte Sprache und schob stattdessen die Übungen auf eine andere Seitensprache.",
+        "Auf dem Handy steht zuoberst, welchen Kurs du lernst, mit dem Weg zu einem anderen. Bisher stand das dort nur in den Einstellungen.",
+        "Gibt es einen Kurs noch nicht in deiner Sprache, steht das dort, wo du ihn wählst, und beim Üben: mit der einen Sprache, in der er erklärt wird, und den Sprachen, in denen es ihn ganz gibt. Vorher standen im Englischkurs auf der russischen Seite englische Regeln neben deutschen Übersetzungen.",
+        "Die Startseite von Englisch, Französisch und Hochdeutsch spricht nicht mehr von Zürichdeutsch, und der Titel im Browser nennt deinen Kurs.",
+        "Grammatikregeln: Hochdeutsch jetzt auch auf Italienisch und Russisch, Englisch auf Französisch und Italienisch.",
       ],
     },
     {
@@ -1562,6 +1567,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Standard German, now also explained in French, Italian and Russian, and English in French and Italian: every word, sentence and answer of the exercises.",
         "«Is that right?» is now asked in French, Italian and Russian too. It was missing there because the wrong meanings could only be made in German and English.",
         "Zurich German in English, French, Italian and Russian: 133 practice texts were still in German or missing. And in «Is that right?» the language gave the wrong answer away; that is fixed.",
+        "You choose two things and no third: what you learn, and the language you read the site in. Heidi explains in that language too. The profile row «Meanings in» is gone: it promised a third language and moved the exercises to another site language instead.",
+        "On a phone the top of the screen says which course you are learning, with the way to another one. Before, a phone showed it in Settings only.",
+        "A course that is not written in your language yet says so where you choose it and where you practise: with the one language it is explained in, and the languages it is written in. Before, the English course on the Russian site showed English rules beside German translations.",
+        "The front page of English, French and Standard German no longer speaks of Zurich German, and the browser tab names your course.",
+        "Grammar rules: Standard German now also in Italian and Russian, English in French and Italian.",
       ],
     },
     {

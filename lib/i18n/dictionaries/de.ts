@@ -1260,6 +1260,10 @@ export const de = {
       menuLabel: "Kurs: {course}",
       ask: "Welche Sprache willst du lernen?",
       askBody: "Du kannst das jederzeit in den Einstellungen ändern. Jeder Kurs behält seinen eigenen Fortschritt.",
+      rule: "Heidi erklärt in der Sprache, in der du die Seite liest: {language}.",
+      explainedIn: "Erklärungen: {language}",
+      notYours: "Diesen Kurs gibt es in deiner Sprache noch nicht.",
+      readIn: "Seite lesen auf:",
       preview: "Vorschau",
       close: "Schliessen",
       previewPass: {
@@ -2517,7 +2521,6 @@ export const de = {
       about: "Am Stammtisch",
       reason: "Wofür",
       bridge: "Dein Deutsch",
-      explain: "Bedeutungen auf",
       side: "Nebenbei",
       rude: "Derbe Wörter",
       chat: "Im Chat",
@@ -2616,11 +2619,6 @@ export const de = {
       off: "Kennt dich nicht",
       yes: "Ja, Antworten auf mich zuschneiden",
       no: "Nein",
-    },
-    explain: {
-      question: "In welcher Sprache soll Heidi Bedeutungen zeigen?",
-      help: "Das ist unabhängig von der Sprache der Seite und dient dazu, dein Lernen auf dich zuzuschneiden. Mit «Wie die Seite» folgen die Bedeutungen der Sprache, in der du Heidi liest. Ob Deutsch daneben stehen bleibt, entscheidet die Zeile «Dein Deutsch».",
-      auto: "Wie die Seite",
     },
     known: {
       question: "Welche Sprachen kannst du sonst noch?",

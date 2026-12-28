@@ -11,7 +11,12 @@ import { merged } from "../course-words.ts";
  *   - recognition writes the language spoken, not Standard German;
  *   - the landing page names the course, not Swiss German (the footer's
  *     tagline already does, with `{variety}`), and says who it is for
- *     without «who already know German».
+ *     without «who already know German»; the tab's title names it too, and
+ *     «learn together» speaks of a language, not of a dialect. The page's
+ *     sections about the dialect are not drawn at all (`home-view.tsx`);
+ *   - «What do you need … for?» names the course, and what works without an
+ *     account is practising: such a course has no two-minute check and no
+ *     dialect check to list beside it.
  *
  * `{variety}` and its forms are the course's name (`course-words.ts`).
  * French needs the article in front of the name and so is the course's own
@@ -19,7 +24,11 @@ import { merged } from "../course-words.ts";
  */
 const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
-    home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word", sub: "For people who live here and are starting from scratch." },
+    meta: { title: "Heidi — understand {variety}" },
+    mySituations: { title: "What do you need {variety} for?" },
+    settings: { accountBody: "For progress on every device, certificates, saved conversations and study groups. Practising needs no account." },
+    auth: { notSignedInBody: "Sign in to save conversations, take your progress to every device and get certificates. Practising works without an account." },
+    home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word", sub: "For people who live here and are starting from scratch.", together: { lead: "A language is something you speak with people. So Heidi is not only for one." } },
     grammar: { lead: "The patterns {variety} is built from: first the ones a sentence needs to work at all, then the ones that make it sound right.", bands: { blocks: { title: "A sentence needs these", lead: "Without them a sentence does not hold together: who does what, when, and in which order." }, marks: { title: "These make it sound right", lead: "People understand you without them. With them you sound like someone who lives here." } } },
     practice: { lessons: { "small-word": "One word decides the whole sentence, and it is shown above. Listen for it the next time.", "either-or": "A question that offers two things wants one of them back, not a yes or a no.", "yes-no": "A question without a question word wants a yes or a no first, or exactly the thing that was asked for.", "question-word": "The question word decides what the reply has to give: a place, a time, a reason, an amount. Listen for it first." } },
     situationRun: {
@@ -30,7 +39,11 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   de: {
-    home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort", sub: "Für alle, die hier leben und bei null anfangen." },
+    meta: { title: "Heidi — {Variety} verstehen" },
+    mySituations: { title: "Wofür brauchst du {variety}?" },
+    settings: { accountBody: "Für deinen Fortschritt auf allen Geräten, Nachweise, gespeicherte Gespräche und Lerngruppen. Üben geht ohne Konto." },
+    auth: { notSignedInBody: "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Üben geht auch ohne Konto." },
+    home: { headline: "{Variety} verstehen. Dann schreiben wie jemand von hier.", eyebrow: "{Variety} · ab dem ersten Wort", sub: "Für alle, die hier leben und bei null anfangen.", together: { lead: "Eine Sprache spricht man mit Menschen. Darum ist Heidi nicht nur für eine Person allein." } },
     grammar: { lead: "Die Muster, aus denen {variety} gebaut ist: zuerst die, ohne die ein Satz nicht funktioniert, dann die, mit denen er richtig klingt.", bands: { blocks: { title: "Ohne diese geht kein Satz", lead: "Ohne sie hält ein Satz nicht zusammen: wer was tut, wann, und in welcher Reihenfolge." }, marks: { title: "Mit diesen klingt es richtig", lead: "Man versteht dich auch ohne sie. Mit ihnen klingst du wie jemand, der hier lebt." } } },
     practice: { lessons: { "small-word": "Ein Wort entscheidet den ganzen Satz, oben steht, welches. Hör beim nächsten Mal zuerst darauf.", "either-or": "Eine Frage mit zwei Möglichkeiten will eine davon zurück, kein Ja und kein Nein.", "yes-no": "Eine Frage ohne Fragewort will zuerst ein Ja oder ein Nein, oder genau das, wonach gefragt wurde.", "question-word": "Das Fragewort entscheidet, was die Antwort liefern muss: einen Ort, eine Zeit, einen Grund, eine Menge. Achte zuerst darauf." } },
     situationRun: {
@@ -41,7 +54,11 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   gsw: {
-    home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort", sub: "Für alli, wo do läbed und bi null aafanged." },
+    meta: { title: "Heidi — {Variety} verstaa" },
+    mySituations: { title: "Für was bruuchsch du {variety}?" },
+    settings: { accountBody: "Für din Fortschritt uf allne Grät, Nachwiis, gspeichereti Gspräch und Lerngruppe. Üebe gaht ohni Konto." },
+    auth: { notSignedInBody: "Mäld dich a, zum Gspräch spichere, din Fortschritt uf jedes Grät mitnää und Nachwiis hole. Üebe gaht au ohni Konto." },
+    home: { headline: "{Variety} verstaa. Dänn schriibe wie öpper vo do.", eyebrow: "{Variety} · ab em erschte Wort", sub: "Für alli, wo do läbed und bi null aafanged.", together: { lead: "E Sprach redt me mit Mänsche. Drum isch d Heidi nöd nur für eini Person elei." } },
     grammar: { lead: "D Muster, us dene {variety} bout isch: zerscht die, ohni die en Satz nöd funktioniert, dänn die, mit dene er richtig tönt.", bands: { blocks: { title: "Ohni die gaht kei Satz", lead: "Ohni si hebt en Satz nöd zäme: wer was macht, wänn, und i wele Reihefolg." }, marks: { title: "Mit dene tönt s richtig", lead: "Mer verstaht dich au ohni si. Mit ine tönsch wie öpper, wo do läbt." } } },
     practice: { lessons: { "small-word": "Eis Wort entscheidet de ganz Satz, obe staht, weles. Los s nächscht Mal zerscht druf.", "either-or": "E Frag mit zwei Möglichkeite wott eini devo zrugg, kei Ja und kei Nei.", "yes-no": "E Frag ohni Fragewort wott zerscht es Ja oder es Nei, oder genau das, wo gfröget worde isch.", "question-word": "S Fragewort entscheidet, was d Antwort mues bringe: en Ort, e Ziit, en Grund, e Mängi. Los zerscht uf das." } },
     situationRun: {
@@ -52,7 +69,11 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   it: {
-    home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola", sub: "Per chi vive qui e parte da zero." },
+    meta: { title: "Heidi — capire {theVariety}" },
+    mySituations: { title: "Per che cosa ti serve {theVariety}?" },
+    settings: { accountBody: "Per i progressi su tutti i dispositivi, gli attestati, le conversazioni salvate e i gruppi di studio. Gli esercizi non richiedono un account." },
+    auth: { notSignedInBody: "Accedi per salvare le conversazioni, portare i progressi su ogni dispositivo e ottenere attestati. Gli esercizi funzionano anche senza account." },
+    home: { headline: "Capire {theVariety}. E poi scrivere come chi è di qui.", eyebrow: "{Variety} · dalla prima parola", sub: "Per chi vive qui e parte da zero.", together: { lead: "Una lingua si parla con le persone. Per questo Heidi non è fatta per una persona sola." } },
     grammar: { lead: "Le strutture di cui è fatto {theVariety}: prima quelle senza cui una frase non funziona, poi quelle che la fanno suonare giusta.", bands: { blocks: { title: "Senza queste la frase non sta in piedi", lead: "Senza di esse una frase non regge: chi fa che cosa, quando, e in quale ordine." }, marks: { title: "Con queste suona giusto", lead: "Ti capiscono anche senza. Con queste parli come chi vive qui." } } },
     practice: { lessons: { "small-word": "Una sola parola decide tutta la frase: è scritta qui sopra. La prossima volta ascolta prima quella.", "either-or": "Una domanda che offre due possibilità ne vuole una, non un sì o un no.", "yes-no": "Una domanda senza parola interrogativa vuole prima un sì o un no, oppure esattamente la cosa richiesta.", "question-word": "La parola interrogativa decide che cosa deve dare la risposta: un luogo, un momento, un motivo, una quantità. Ascolta prima quella." } },
     situationRun: {
@@ -63,7 +84,11 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   rm: {
-    home: { headline: "Chapir il {variety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled", sub: "Per tuts che vivan qua e cumenzan dal emprim pled." },
+    meta: { title: "Heidi — chapir {theVariety}" },
+    mySituations: { title: "Per tge dovras ti {theVariety}?" },
+    settings: { accountBody: "Per il progress sin tut ils apparats, attestats, conversaziuns memorisadas e gruppas da studi. Ils exercizis na dovran nagin conto." },
+    auth: { notSignedInBody: "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. Ils exercizis funcziunan er senza conto." },
+    home: { headline: "Chapir {theVariety}. E lura scriver sco insatgi da qua.", eyebrow: "{Variety} · dal emprim pled", sub: "Per tuts che vivan qua e cumenzan dal emprim pled.", together: { lead: "Ina lingua discurr’ins cun umans. Perquai n’è Heidi betg mo per ina persuna suletta." } },
     grammar: { lead: "Ils musters, or dals quals {variety} è construì: l'emprim quels, senza ils quals ina frasa na funcziuna betg, lura quels che la fan tunar endretg.", bands: { blocks: { title: "Senza quests na va nagina frasa", lead: "Senza els na tegna ina frasa betg ensemen: tgi che fa tge, cura, ed en tge urden." }, marks: { title: "Cun quests tuna quai endretg", lead: "Ins ta chapescha er senza els. Cun els tunas ti sco insatgi che viva qua." } } },
     practice: { lessons: { "small-word": "In sulet pled decida l'entira frasa: el stat sura. Taidla la proxima giada l'emprim quel.", "either-or": "Ina dumonda che porscha duas pussaivladads vul ina da quellas, betg in gea u in na.", "yes-no": "Ina dumonda senza pled interrogativ vul l'emprim in gea u in na, u exactamain quai ch'è vegnì dumandà.", "question-word": "Il pled interrogativ decida tge che la resposta sto dar: in lieu, in temp, in motiv, ina quantitad. Taidla l'emprim sin quel." } },
     situationRun: {
@@ -74,7 +99,11 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
     },
   },
   ru: {
-    home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова", sub: "Для тех, кто живёт здесь и начинает с нуля." },
+    meta: { title: "Heidi — понимать {variety}" },
+    mySituations: { title: "Для чего тебе {variety}?" },
+    settings: { accountBody: "Для прогресса на всех устройствах, сертификатов, сохранённых разговоров и учебных групп. Упражнения работают без аккаунта." },
+    auth: { notSignedInBody: "Войди, чтобы сохранять разговоры, переносить прогресс на любое устройство и получать сертификаты. Упражнения работают и без аккаунта." },
+    home: { headline: "Понимать {variety}. А потом писать как местные.", eyebrow: "{Variety} · с первого слова", sub: "Для тех, кто живёт здесь и начинает с нуля.", together: { lead: "На языке говорят с людьми. Поэтому Heidi не только для одного человека." } },
     grammar: { lead: "Из чего построен {variety}: сначала то, без чего фраза не работает вовсе, потом то, с чем она звучит правильно.", bands: { blocks: { title: "Без этого фразы нет", lead: "Без них фраза не держится: кто что делает, когда и в каком порядке." }, marks: { title: "С этим звучит правильно", lead: "Вас поймут и без них. С ними вы говорите как человек, который здесь живёт." } } },
     practice: { lessons: { "small-word": "Всё предложение решает одно слово, оно указано выше. В следующий раз слушай сначала его.", "either-or": "Вопрос с двумя вариантами ждёт один из них, а не «да» или «нет».", "yes-no": "Вопрос без вопросительного слова ждёт сначала «да» или «нет» либо именно то, о чём спросили.", "question-word": "Вопросительное слово решает, что должен дать ответ: место, время, причину, количество. Сначала слушай его." } },
     situationRun: {
@@ -90,7 +119,12 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
 type FrenchNames = { headline: string; eyebrow: string };
 
 const french = (names: FrenchNames): CourseText => ({
-  home: { headline: names.headline, eyebrow: names.eyebrow, sub: "Pour celles et ceux qui vivent ici et partent de zéro." },
+  mySituations: { title: "Où veux-tu te débrouiller {varietyIn} ?" },
+  settings: { accountBody: "Pour tes progrès sur tous tes appareils, les attestations, les conversations enregistrées et les groupes d'étude. Les exercices ne demandent aucun compte." },
+  auth: { notSignedInBody: "Connecte-toi pour enregistrer tes conversations, retrouver tes progrès sur tous tes appareils et obtenir des attestations. Les exercices fonctionnent sans compte." },
+  // The tab's title is the headline's first sentence, as the other languages write theirs: «Heidi — comprendre le français de Suisse romande».
+  meta: { title: `Heidi — ${names.headline.charAt(0).toLowerCase()}${names.headline.slice(1).split(". ")[0]!.replace(/\.$/, "")}` },
+  home: { headline: names.headline, eyebrow: names.eyebrow, sub: "Pour celles et ceux qui vivent ici et partent de zéro.", together: { lead: "Une langue se parle avec des gens. Heidi n’est donc pas faite pour une seule personne." } },
   grammar: { lead: "Comment la langue fonctionne : d'abord les structures sans lesquelles une phrase ne tient pas, puis celles qui la font sonner juste.", bands: { blocks: { title: "Sans elles, pas de phrase", lead: "Sans elles, une phrase ne tient pas : qui fait quoi, quand, et dans quel ordre." }, marks: { title: "Avec elles, ça sonne juste", lead: "On te comprend sans elles. Avec elles, tu parles comme quelqu'un d'ici." } } },
   practice: { lessons: { "small-word": "Un seul mot décide de toute la phrase : il est écrit ci-dessus. La prochaine fois, écoute-le d'abord.", "either-or": "Une question qui propose deux choses en attend une, pas un oui ou un non.", "yes-no": "Une question sans mot interrogatif attend d'abord un oui ou un non, ou exactement ce qui est demandé.", "question-word": "Le mot interrogatif décide de ce que la réponse doit donner : un lieu, un moment, une raison, une quantité. Écoute-le d'abord." } },
   situationRun: {
@@ -432,14 +466,16 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(
 
 /**
  * The English course's own interface words. It is not a language of a place
- * here, so nothing promises «like someone from here», and it says that its
- * explanations are German. The chat's two examples are lines of its scenes
+ * here, so nothing promises «like someone from here», and it says what its
+ * explanations are in: the reader's own French or Italian, German for
+ * everybody else (`course/read-in.ts`; `read-in.test.ts` holds each eyebrow
+ * to it). The chat's two examples are lines of its scenes
  * (`asking-the-way`, `team-meeting`).
  */
 const EN_VISITOR = "Excuse me, do you speak English?";
 const EN_COLLEAGUE = "Could you chase them if you haven't heard back by Friday?";
 export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
-  { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en allemand" },
+  { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en français" },
   {
     en: {
       home: { headline: "Speak English when it counts.", eyebrow: "English · explained in German", sub: "For people in Switzerland who need English at work, on the way and among people." },
@@ -472,7 +508,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     fr: {
-      home: { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en allemand", sub: "Pour celles et ceux qui, en Suisse, ont besoin de l'anglais au travail, en route et avec les gens." },
+      home: { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en français", sub: "Pour celles et ceux qui, en Suisse, ont besoin de l'anglais au travail, en route et avec les gens." },
       grammar: { bands: { marks: { lead: "On te comprend sans elles. Avec elles, ça sonne anglais et pas comme de l'allemand traduit." } } },
       situationRun: { registers: { formal: "formel", informal: "familier" } },
       footer: { place: "L'anglais en Suisse" },
@@ -482,7 +518,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     it: {
-      home: { headline: "Parlare inglese quando conta.", eyebrow: "Inglese · spiegato in tedesco", sub: "Per chi in Svizzera ha bisogno dell'inglese al lavoro, in viaggio e tra la gente." },
+      home: { headline: "Parlare inglese quando conta.", eyebrow: "Inglese · spiegato in italiano", sub: "Per chi in Svizzera ha bisogno dell'inglese al lavoro, in viaggio e tra la gente." },
       grammar: { bands: { marks: { lead: "Ti capiscono anche senza. Con queste suona inglese e non tedesco tradotto." } } },
       situationRun: { registers: { formal: "formale", informal: "informale" } },
       footer: { place: "L'inglese in Svizzera" },

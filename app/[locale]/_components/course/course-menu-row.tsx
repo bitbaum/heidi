@@ -23,7 +23,7 @@ export function CourseMenuRow({
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
-  t: { menuLabel: string; preview: string };
+  t: { menuLabel: string; preview: string; explainedIn: string };
 }) {
   const [open, setOpen] = useState(false);
   const list = useId();
@@ -48,7 +48,7 @@ export function CourseMenuRow({
       </button>
       {open && (
         <div id={list} className="mt-1 overflow-hidden rounded-control">
-          <CourseList current={current} courses={courses} preview={t.preview} onSame={collapse} />
+          <CourseList current={current} courses={courses} preview={t.preview} explainedIn={t.explainedIn} onSame={collapse} />
         </div>
       )}
     </div>

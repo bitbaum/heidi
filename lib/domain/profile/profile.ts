@@ -94,8 +94,12 @@ export type ProfileRecord = {
    */
   known?: string[];
   /**
-   * The language meanings are shown in, when it is not the page's own
-   * (`explainIn` in `lib/domain/meaning/meaning.ts`). Absent: the page's.
+   * RETIRED 2026-12-28: the answer to the row «Meanings in», which chose a
+   * language to be explained in apart from the site's. Heidi explains in the
+   * language the site is read in (`lib/course/read-in.ts`), and the row
+   * «Language» of the same profile changes that. Nothing reads or writes
+   * this any more; it is still decoded, so a record that holds one comes
+   * back from sync as it went.
    */
   explain?: string;
   /**
@@ -170,7 +174,7 @@ export type ProfileRecord = {
 // and the answer only labels comparisons, so it is a tap and not a form.
 export const STEP_ORDER = ["hears", "dialect", "interests", "reason", "about"] as const;
 /** Questions the profile's rows can open that the setup does not ask. */
-export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "explain", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language", "produce", "goal", "target", "role"] as const;
+export const EXTRA_STEPS = ["situations", "bridge", "warmup", "known", "side", "rude", "chat", "rhythm", "reminders", "difficulty", "language", "produce", "goal", "target", "role"] as const;
 export type StepId = (typeof STEP_ORDER)[number] | (typeof EXTRA_STEPS)[number];
 
 export function isStep(value: unknown): value is StepId {
@@ -316,14 +320,6 @@ export function withInterests(record: ProfileRecord | null, interests: readonly 
 
 export function withKnown(record: ProfileRecord | null, known: readonly string[], now: Date = new Date()): ProfileRecord {
   return { ...record, known: decodeKnown([...known]) ?? [], at: stamp(now) };
-}
-
-/** The language meanings are shown in; null goes back to the page's own. */
-export function withExplain(record: ProfileRecord | null, language: string | null, now: Date = new Date()): ProfileRecord {
-  const next: ProfileRecord = { ...record, at: stamp(now) };
-  if (language && TAG.test(language)) next.explain = language;
-  else delete next.explain;
-  return next;
 }
 
 /** The side language; null for none. */
@@ -544,8 +540,6 @@ export type Profile = {
   bridge: BridgeLevel | null;
   /** The interface language. */
   ownLanguage: string;
-  /** The language they chose to have meanings in; null while it follows the page. */
-  explain: string | null;
   /** The language they pick up along the way; null for none. */
   side: string | null;
   /** Whether rude words are shown and asked. Off until they say so. */
@@ -602,7 +596,6 @@ export function profileOf(s: ProfileSources): Profile {
     known: s.record?.known ?? null,
     bridge: s.bridge,
     ownLanguage: s.locale,
-    explain: s.record?.explain ?? null,
     side: s.record?.side ?? null,
     rude: s.record?.rude === true,
     chat: s.record?.chat === true,

@@ -1187,6 +1187,14 @@ export const en: Dictionary = {
       menuLabel: "Course: {course}",
       ask: "Which language do you want to learn?",
       askBody: "You can change it any time in Settings. Each course keeps its own progress.",
+      /**
+       * The two choices, said where a course is chosen (`course/read-in.ts`): what Heidi explains in, a course that
+       * comes in another language, and the way to read the site in one the course is written in.
+       */
+      rule: "Heidi explains in the language you read the site in: {language}.",
+      explainedIn: "Explanations: {language}",
+      notYours: "This course is not written in your language yet.",
+      readIn: "Read the site in:",
       preview: "preview",
       close: "Close",
       /** An admin's preview pass (`lib/course/preview-pass.ts`): the switch in settings, shown to admins only. */
@@ -2382,7 +2390,6 @@ export const en: Dictionary = {
       about: "At the Stammtisch",
       reason: "What for",
       bridge: "Your German",
-      explain: "Meanings in",
       side: "Along the way",
       rude: "Rude words",
       chat: "In the chat",
@@ -2481,11 +2488,6 @@ export const en: Dictionary = {
       off: "Does not know you",
       yes: "Yes, fit the answers to me",
       no: "No",
-    },
-    explain: {
-      question: "Which language should Heidi show meanings in?",
-      help: "This is independent of the language of the page, and it is asked to tailor your learning. With «Like the page», meanings follow the language you read Heidi in. Whether German stays beside them is decided by the row «Your German».",
-      auto: "Like the page",
     },
     known: {
       question: "Which other languages do you know?",

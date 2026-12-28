@@ -158,4 +158,108 @@ export const DE_CH_TOPICS: CourseTopics = {
       watch: "Les verbes en be-, ver- ou er- ne prennent pas ge- : bekommen, vergessen. Un verbe qui se sépare met ge- au milieu : angerufen.",
     },
   },
+  it: {
+    "sein-haben": {
+      title: "sein e haben: essere e avere",
+      rule: "ich bin, du bist, er/sie ist, wir sind, ihr seid, sie/Sie sind. ich habe, du hast, er/sie hat, wir haben, ihr habt, sie/Sie haben.",
+      watch: "Come in italiano, si ha fame e sete: «Ich habe Hunger», «Ich habe Durst». E si è stanchi: «Ich bin müde».",
+    },
+    "present-tense": {
+      title: "Il presente: una desinenza per persona",
+      rule: "Si toglie -en e si aggiunge: ich -e, du -st, er/sie -t, wir -en, ihr -t, sie/Sie -en. wohnen: ich wohne, du wohnst, sie wohnt.",
+      watch: "Alcuni verbi comuni cambiano vocale con du e er/sie: sprechen, du sprichst; fahren, sie fährt; nehmen, er nimmt.",
+    },
+    articles: {
+      title: "der, die, das e ein, eine",
+      rule: "Ogni nome è der, die o das. «Un, una» si dice ein per i nomi in der e das, eine per i nomi in die. Il plurale è sempre die.",
+      watch: "Il genere non è quello dell'italiano: die Sonne (il sole), der Mond (la luna), das Mädchen (la ragazza). Ogni nome si impara con il suo articolo.",
+    },
+    "verb-second": {
+      title: "Il verbo è al secondo posto",
+      rule: "In una frase affermativa il verbo è sempre il secondo elemento. Se la frase comincia con il tempo o il luogo, il soggetto passa dopo il verbo.",
+      watch: "«Heute ich arbeite» segue l'ordine dell'italiano ed è sbagliato. Si dice «Heute arbeite ich».",
+    },
+    questions: {
+      title: "Fare una domanda",
+      rule: "wo, wann, wie, was, wer, warum, woher, wohin vengono per primi, poi il verbo. Una domanda da sì o no comincia con il verbo: «Kommen Sie morgen?»",
+      watch: "«Wer» vuol dire chi, «wo» vuol dire dove. In italiano basta l'intonazione; in tedesco il verbo va all'inizio.",
+    },
+    negation: {
+      title: "nicht e kein",
+      rule: "kein si mette davanti a un nome che avrebbe ein o nessun articolo: «kein Auto», «keine Zeit». nicht nega tutto il resto.",
+      watch: "«Ich habe nicht Zeit» è sbagliato: si dice «Ich habe keine Zeit». nicht sta spesso verso la fine: «Ich verstehe das nicht».",
+    },
+    accusative: {
+      title: "den e einen: quello che si ha, si prende o si cerca",
+      rule: "Cambiano solo i nomi in der: der diventa den, ein diventa einen. die, das e eine restano uguali.",
+      watch: "L'errore che non si sente da soli: «Ich habe ein Bruder». Si dice «einen Bruder», «einen Termin», «den Bus».",
+    },
+    "modal-verbs": {
+      title: "können, müssen, dürfen, wollen, sollen, möchte",
+      rule: "Il verbo modale è al secondo posto e si coniuga; l'altro verbo va in fondo alla frase, all'infinito: «Ich kann morgen kommen».",
+      watch: "ich e er/sie hanno la stessa forma, senza desinenza: ich kann, sie kann; ich muss, er muss. Mai «er kannt».",
+    },
+    "separable-verbs": {
+      title: "I verbi che si separano: anrufen, einkaufen, aufstehen",
+      rule: "La piccola prima parte va alla fine della frase: anrufen, «Ich rufe Sie morgen an».",
+      watch: "L'ultima parola cambia il senso, bisogna ascoltare fino in fondo: «Der Zug kommt … an» arriva, «Ich komme … mit» vengo anch'io.",
+    },
+    perfect: {
+      title: "Il passato nel parlato: haben o sein con ge-",
+      rule: "haben o sein al secondo posto, il participio alla fine: «Ich habe gearbeitet». Uno spostamento da un luogo a un altro prende sein: «Ich bin gefahren».",
+      watch: "I verbi che cominciano con be-, ver- o er- non prendono ge-: bekommen, vergessen. Un verbo che si separa mette ge- in mezzo: angerufen.",
+    },
+  },
+  ru: {
+    "sein-haben": {
+      title: "sein и haben: быть и иметь",
+      rule: "ich bin, du bist, er/sie ist, wir sind, ihr seid, sie/Sie sind. ich habe, du hast, er/sie hat, wir haben, ihr habt, sie/Sie haben.",
+      watch: "По-немецки голод и жажду «имеют»: «Ich habe Hunger», «Ich habe Durst». А усталым «бывают»: «Ich bin müde». Глагол в настоящем времени не пропускают: «Ich bin müde», а не «Ich müde».",
+    },
+    "present-tense": {
+      title: "Настоящее время: своё окончание у каждого лица",
+      rule: "Убери -en и добавь: ich -e, du -st, er/sie -t, wir -en, ihr -t, sie/Sie -en. wohnen: ich wohne, du wohnst, sie wohnt.",
+      watch: "У нескольких частых глаголов с du и er/sie меняется гласная: sprechen, du sprichst; fahren, sie fährt; nehmen, er nimmt.",
+    },
+    articles: {
+      title: "der, die, das и ein, eine",
+      rule: "У каждого существительного свой артикль: der, die или das. Неопределённый артикль: ein для слов с der и das, eine для слов с die. Во множественном числе всегда die.",
+      watch: "Род не совпадает с русским: das Mädchen (девочка) среднего рода, die Sonne (солнце) женского, der Mond (луна) мужского. Учи каждое слово сразу с артиклем.",
+    },
+    "verb-second": {
+      title: "Глагол стоит на втором месте",
+      rule: "В утвердительном предложении глагол всегда второй. Если начать со времени или места, подлежащее уходит за глагол.",
+      watch: "«Heute ich arbeite» построено по-русски и неверно. Правильно: «Heute arbeite ich».",
+    },
+    questions: {
+      title: "Как задать вопрос",
+      rule: "wo, wann, wie, was, wer, warum, woher, wohin стоят первыми, за ними глагол. Вопрос, на который отвечают «да» или «нет», начинается с глагола: «Kommen Sie morgen?»",
+      watch: "«Wer» значит «кто», «wo» значит «где». Одной интонации мало: глагол должен встать в начало.",
+    },
+    negation: {
+      title: "nicht и kein",
+      rule: "kein ставится перед существительным, у которого был бы ein или не было бы артикля: «kein Auto», «keine Zeit». Всё остальное отрицает nicht.",
+      watch: "«Ich habe nicht Zeit» поймут, но это ошибка: правильно «Ich habe keine Zeit». nicht обычно стоит ближе к концу: «Ich verstehe das nicht».",
+    },
+    accusative: {
+      title: "den и einen: то, что у тебя есть, что берёшь или что нужно",
+      rule: "Меняются только слова с der: der становится den, ein становится einen. die, das и eine остаются как есть.",
+      watch: "Ошибка, которую сам не слышишь: «Ich habe ein Bruder». Правильно: «einen Bruder», «einen Termin», «den Bus».",
+    },
+    "modal-verbs": {
+      title: "können, müssen, dürfen, wollen, sollen, möchte",
+      rule: "Модальный глагол стоит вторым и изменяется по лицам; другой глагол уходит в самый конец и не меняется: «Ich kann morgen kommen».",
+      watch: "У ich и er/sie форма одна, без окончания: ich kann, sie kann; ich muss, er muss. Никогда «er kannt».",
+    },
+    "separable-verbs": {
+      title: "Глаголы, которые разделяются: anrufen, einkaufen, aufstehen",
+      rule: "Короткая первая часть уходит в конец предложения: anrufen, «Ich rufe Sie morgen an».",
+      watch: "Последнее слово меняет смысл, поэтому слушай до конца: «Der Zug kommt … an» прибывает, «Ich komme … mit» иду с вами.",
+    },
+    perfect: {
+      title: "Прошедшее в разговоре: haben или sein и ge-",
+      rule: "haben или sein на втором месте, причастие в конце: «Ich habe gearbeitet». Движение из одного места в другое требует sein: «Ich bin gefahren».",
+      watch: "Глаголы на be-, ver- и er- не получают ge-: bekommen, vergessen. У разделяемого глагола ge- встаёт в середину: angerufen.",
+    },
+  },
 };

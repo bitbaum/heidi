@@ -9,6 +9,7 @@ import { run } from "@/lib/db/run";
 import { parseSubject, scopeOf } from "@/lib/domain/play/subject";
 import { pageDictionary } from "@/lib/course/request";
 import { courseData } from "@/lib/course/data";
+import { unwrittenIn } from "@/lib/course/read-in";
 import { courseDictionary } from "@/lib/course/words";
 import { CourseProvider } from "../../../_components/course/course-provider";
 import { LessonRolePlay } from "../../../_components/profile/lesson-role-play";
@@ -107,7 +108,7 @@ export default async function ChallengePage({
       <PageHeader eyebrow={team ? team.title : challenge.format === "listen" ? dict.learning.listen.eyebrow : t.title} title={team ? subject : fill(solo ? t.front.soloOn : t.challengeOn, { subject })} />
       <div className="max-w-2xl pb-12">
         {challenge.format === "listen" && <p className="mb-6 max-w-measure text-base leading-relaxed text-fg-secondary" data-challenge-listen>{dict.learning.listen.intro}</p>}
-        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} t={dict.learning.path} />}
+        {rolePlay && <LessonRolePlay locale={locale} prompt={rolePlay} other={unwrittenIn(course.course.id, locale)} t={dict.learning.path} />}
         <CourseProvider course={course.course.id}>
           <ChallengePlay
             id={challenge.id}

@@ -20,6 +20,7 @@ import { endingSoon, planWordsOf, resolvePlan } from "@/lib/pay/plan-badge";
 import { planFactsOf } from "@/lib/pay/plan-standing";
 import { entitlementOf } from "@/lib/pay/store";
 import { guidedFor } from "@/lib/variety/guided";
+import { germanOrEnglish } from "@/lib/course/read-in";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { pageMetadata } from "@/lib/config/seo";
 
@@ -46,10 +47,11 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   // The request's course (A06): its words (the chat's examples are its own lines) and its role plays.
   const dict = await pageDictionary(locale);
-  const guided = guidedFor((await pageCourseData()).pack);
-  const talkOf = checkpoint ? null : sceneTalk(guided, lesson, dict, locale);
+  const course = await pageCourseData();
+  const guided = guidedFor(course.pack);
+  const talkOf = checkpoint ? null : sceneTalk(guided, lesson, dict, locale, course.course.id);
   // A role play has its own button (`SceneTalkStart`); a checkpoint's task stays in the box, to read before it is sent.
-  const initialDraft = talkOf ? undefined : guided.conversationPrompt(lesson, checkpoint, locale === "de" ? "de" : "en");
+  const initialDraft = talkOf ? undefined : guided.conversationPrompt(lesson, checkpoint, germanOrEnglish(course.course.id, locale));
 
   const session = authEnabled ? await auth() : null;
   const actorId = session?.actorId;

@@ -1,3 +1,4 @@
+import { unwrittenIn } from "../../course/read-in.ts";
 import type { Locale } from "../locales.ts";
 import { DE_CH_TOPICS } from "./topics/de-ch.ts";
 import { EN_TOPICS } from "./topics/en.ts";
@@ -16,8 +17,12 @@ import { FR_CH_TOPICS } from "./topics/fr-ch.ts";
  * and drills (`variety/packs/`, `variety/drill-kit.ts`) and this file's row.
  *
  * ENGLISH IS REQUIRED, the rest optional: a topic missing in the reader's
- * language reads in English rather than as a heading over nothing. Swiss
- * German reads the German before the English.
+ * language reads in the language the course's meanings reach that reader in
+ * (`course/read-in.ts`), else in English, rather than as a heading over
+ * nothing. It read in English always, so a Russian reader of the English
+ * course had the rules in English beside translations in German. Swiss German
+ * reads the German first. A course that has meanings in a language has its
+ * topics in it (`course/read-in.test.ts`).
  *
  * Small on purpose: dictionaries reach the browser, packs do not.
  */
@@ -37,6 +42,6 @@ const FALLBACK: Partial<Record<Locale, readonly Locale[]>> = { gsw: ["de"] };
 export function topicWords(course: string, locale: Locale): Readonly<Record<string, TopicWords>> | undefined {
   const own = COURSE_TOPICS[course];
   if (!own) return undefined;
-  const order = [locale, ...(FALLBACK[locale] ?? [])];
+  const order = [locale, ...(FALLBACK[locale] ?? []), unwrittenIn(course, locale)];
   return Object.fromEntries(Object.entries(own.en).map(([id, english]) => [id, order.map((l) => own[l]?.[id]).find(Boolean) ?? english]));
 }

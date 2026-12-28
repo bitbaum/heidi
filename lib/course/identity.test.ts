@@ -21,7 +21,7 @@ import { allRecordings, decideRecording, readRecording, recordingAudio, saveReco
  * (`lib/course/readiness.ts`), so `handover` line 0 exists in both courses
  * below and is a different sentence in each: only the course tells them apart.
  */
-const UK: Course = { id: "uk", pack: UKRAINIAN.tag, entry: "zero", names: { en: { name: "Ukrainian", in: "in Ukrainian" } } };
+const UK: Course = { id: "uk", pack: UKRAINIAN.tag, entry: "zero", bridge: "en", names: { en: { name: "Ukrainian", in: "in Ukrainian" } } };
 const ZH = DEFAULT_COURSE.id;
 const NOW = new Date("2026-12-15T10:00:00.000Z");
 

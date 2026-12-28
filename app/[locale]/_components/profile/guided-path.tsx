@@ -7,6 +7,7 @@ import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import type { LearningPath } from "@/lib/domain/paths/path";
 import { guidedPlan, withSkipped, type GuidedLesson } from "@/lib/domain/paths/guided-plan";
 import { resumableRun, resumableSitting } from "@/lib/domain/paths/resumable";
+import { unwrittenIn } from "@/lib/course/read-in";
 import type { CourseId } from "@/lib/course/registry";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
@@ -96,7 +97,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   if (!ready || !plan) return null;
   const { path, focus, next } = plan;
   const resumeRun = plan.resumeRun;
-  const say = (texts: Texts) => textIn(texts, locale);
+  const say = (texts: Texts) => textIn(texts, locale, unwrittenIn(course, locale));
   const lessons = plan.lessons.map((row) => ({
     ...row,
     scene: scenes[row.id]!,

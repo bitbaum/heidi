@@ -18,7 +18,6 @@ import { PathSteps } from "./_components/shared/path-steps";
 import { auth, authEnabled } from "@/lib/auth";
 import { JOINED_PARAM } from "@/lib/auth/paths";
 import { CONTACT_EMAIL } from "@/lib/config/site";
-import { DOMAINS } from "@/lib/situations/display";
 import { TrustSection } from "./_components/home/trust-section";
 import { TogetherSection } from "./_components/home/together-section";
 import { HideForChild } from "./_components/social/adult-only";
@@ -26,6 +25,7 @@ import { CountView } from "./_components/shared/count-view";
 import { SECTORS, sectorLocale } from "@/lib/config/sectors";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseOffers } from "@/lib/course/offers";
+import { unwrittenIn } from "@/lib/course/read-in";
 
 /**
  * The tool is the page. Not a marketing page with the product behind a button:
@@ -92,16 +92,27 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   const homePaths = course.guided.paths
     .filter((path) => path.course === course.course.id)
     .map((path) => {
-      const title = textIn(path.title, locale);
+      const title = textIn(path.title, locale, unwrittenIn(course.course.id, locale));
       return { id: path.id, title: title.text, lang: title.lang, lessons: path.lessons.map((id) => ({ id, title: sceneTitles[id]?.title ?? id })) };
     });
   const offers = courseOffers(course);
+  /**
+   * A DIALECT COURSE'S OWN SECTIONS. «Dialect you can rely on», the moments
+   * when German is not enough, the care home whose residents keep the dialect
+   * of their childhood: all of it is the argument for a course taught beside
+   * a language its learner already knows, and all of it stood on the front
+   * page of the English, French and Standard German courses too (seen live in
+   * Russian, 2026-12-28: «читает каждую цюрихскую строку» over an English
+   * course). A course from zero keeps its own headline, the conversation, the
+   * path, learning together and the offer to teams.
+   */
+  const sibling = course.course.entry === "sibling";
 
-  // The care scenes, counted from the pack: the figure on the page is the figure in the product.
-  const care = DOMAINS.find((domain) => domain.id === "care");
+  // The care scenes, counted from the VISITOR'S course: the figure on the page is the figure in the product they would open.
+  const care = course.domains.find((domain) => domain.id === "care");
   const careLines = care?.scenes.reduce((sum, scene) => sum + scene.phrases.length, 0) ?? 0;
-  /** The care sector's recording of the real app (`sectors.ts`), shown where the care scenes are offered. */
-  const careVideo = SECTORS.find((sector) => sector.id === "care")?.video;
+  /** The care sector's recording of the real app (`sectors.ts`), shown where the care scenes are offered. It is a recording of the dialect course. */
+  const careVideo = sibling ? SECTORS.find((sector) => sector.id === "care")?.video : undefined;
 
   // The headline is two sentences on purpose — understand, then write — but
   // they are not one heading. The first is the title. The second is the line
@@ -233,8 +244,8 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
               <RowLink href={href(locale, "reading")} title={dict.reading.home} />
               <RowLink href={href(locale, "listen")} title={dict.nav.listen} />
               <RowLink href={href(locale, "speaking")} title={dict.nav.speaking} />
-              {/* The map of the country's languages and dialects: every area opens its page. */}
-              <RowLink href={href(locale, "dialect")} title={dict.dialects.title} />
+              {/* The map of the country's languages and dialects: every area opens its page. A course without dialects has no such page (`course/offers.ts`). */}
+              {offers.dialects && <RowLink href={href(locale, "dialect")} title={dict.dialects.title} />}
             </RowList>
           </div>
         </section>
@@ -245,7 +256,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         {!tour && (
           <div className="pb-10 md:hidden" data-home-rows>
             <AppGroup>
-              <AppRow href={href(locale, WELCOME)} icon="welcome" title={dict.nav.welcome} body={t.trust.title} />
+              <AppRow href={href(locale, WELCOME)} icon="welcome" title={dict.nav.welcome} body={sibling ? t.trust.title : dict.nav.blurbs.welcome} />
               <AppRow href={href(locale, "situations")} icon="situations" title={dict.nav.situations} body={dict.nav.blurbs.situations} />
               <AppRow href={href(locale, "organisations")} icon="organisations" title={dict.nav.organisations} body={dict.nav.blurbs.organisations} />
               {authEnabled && <AppRow href={href(locale, "me")} icon="about" title={dict.auth.signInWith} />}
@@ -274,7 +285,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             model and the reader, the people who read the lines, and the page
             where the numbers are. This is the difference from asking a
             general chatbot, and it was nowhere on this page. */}
-        <TrustSection locale={locale} t={t.trust} />
+        {sibling && <TrustSection locale={locale} t={t.trust} variety={course.display} />}
 
         {/* WITH OTHER PEOPLE: a round against somebody and the Stammtisch,
             which nothing on this page named (`together-section.tsx`). */}
@@ -285,14 +296,18 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
 
         {/* What it is FOR: concrete moments a reader recognises, each answered
             by a page that exists today. */}
-        <ProblemsSection locale={locale} dict={dict} scales={["people"]} compact limit={3} />
+        {/* The moments are the dialect course's, and so are the scenes they open. */}
+        {sibling && <ProblemsSection locale={locale} dict={dict} scales={["people"]} compact limit={3} />}
 
-        <section className="reveal py-14 sm:py-24" aria-labelledby="rules">
-          <SectionHeading id="rules" title={t.correspondencesTitle} />
-          <div className="mt-8">
-            <CorrespondenceFigure />
-          </div>
-        </section>
+        {/* Sound rules against the language the learner knows: only a course that has some. */}
+        {course.display.correspondences.length > 0 && (
+          <section className="reveal py-14 sm:py-24" aria-labelledby="rules" data-home-rules>
+            <SectionHeading id="rules" title={t.correspondencesTitle} />
+            <div className="mt-8">
+              <CorrespondenceFigure correspondences={course.display.correspondences} />
+            </div>
+          </section>
+        )}
 
         {/* FOR ORGANISATIONS, as a section and not a footnote: the care
             scenes are the deepest content the product has, and the people
@@ -323,7 +338,8 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
               </figure>
             )}
             <div className="min-w-0">
-              <SectionHeading id="orgs" kicker={dict.nav.organisations} title={t.orgTitle} lead={dict.situations.domains.care.lead} />
+              {/* The care home's argument is the dialect's («what is left is the Zurich German of her childhood»); another course says what a team gets. */}
+              <SectionHeading id="orgs" kicker={dict.nav.organisations} title={t.orgTitle} lead={sibling ? dict.situations.domains.care.lead : dict.organisations.heroLead} />
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link href={href(locale, "organisations")} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90">
                   {t.orgCta} →
@@ -335,10 +351,13 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             </div>
             <ul className="m-0 flex list-none flex-col gap-5 p-0">
               {[
-                { title: t.orgPoints.scenes.replace("{scenes}", String(care?.scenes.length ?? 0)).replace("{lines}", String(careLines)), body: t.orgPoints.scenesBody, href: href(locale, "situations") },
+                // Counted, so only where the course has care scenes to count.
+                ...(care && care.scenes.length > 0
+                  ? [{ title: t.orgPoints.scenes.replace("{scenes}", String(care.scenes.length)).replace("{lines}", String(careLines)), body: t.orgPoints.scenesBody, href: href(locale, "situations") }]
+                  : []),
                 { title: t.orgPoints.team, body: t.orgPoints.teamBody, href: href(locale, "organisations") },
-                // No link: the review page is reached only by an invitation sent from /manage.
-                { title: t.orgPoints.review, body: t.orgPoints.reviewBody, href: undefined },
+                // No link: the review page is reached only by an invitation sent from /manage. It names the dialect's speakers.
+                ...(sibling ? [{ title: t.orgPoints.review, body: t.orgPoints.reviewBody, href: undefined }] : []),
               ].map((point) => (
                 <li key={point.title} className="min-w-0 border-l-2 border-border-strong pl-4">
                   {point.href ? (

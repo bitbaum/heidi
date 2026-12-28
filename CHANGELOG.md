@@ -23,6 +23,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-28
 
+- A learner chooses two things and no third: what to learn, and the language to read the site in. Heidi explains in that language: buttons, meanings, a lesson's goal, grammar rules and the chat. The profile row «Meanings in» is gone: it promised a third language and moved the exercises to another site language instead.
+- Every main screen says which course is being learned. On a phone it stands at the top of the five screens with the way to another course; before, a phone showed it in Settings only. A laptop-wide window, whose header has no room for it, shows it in a row under the header.
+- A course that is not written in the reader's language says so where it is chosen and on Practice, names the one language it is explained in and offers the site in the languages it is written in. Before, the English course on the Russian site showed English rules beside German translations and said nothing.
+- The front page of the English, French and Standard German courses no longer speaks of Zurich German: the dialect check, the sound rules, the moments when German is not enough and the care home's argument stand on the Zurich German course only, and the browser tab names the course being learned.
+- Grammar rules: Standard German now also in Italian and Russian, English in French and Italian. «Start now» beside Züridütsch on the languages page starts that course from any other, and the French page no longer says there is no course.
+
 - Every button that asks a model for one answer says what the answer is for and whether somebody is waiting. A model that has just told the chat to try again later is no longer asked again by a button a moment later, and the other way round. The daily retelling of the news, which nobody waits for, steps back while the free models are short.
 
 - The owner calls an organisation with a guide open: what to say, what the other person may answer and what to say then, for seven kinds of customer. It ends in one small next step, and the result is noted in the same place. Before, a model wrote a script at the press of a button, and it was one block of text.

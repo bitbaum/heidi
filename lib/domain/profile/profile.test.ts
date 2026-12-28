@@ -214,7 +214,6 @@ describe("the profile is a view over the stores that already hold each answer", 
       known: null,
       bridge: null,
       ownLanguage: "ru",
-      explain: null,
       side: null,
       rude: false,
       chat: false,
@@ -362,13 +361,15 @@ test("the known languages: well-formed tags, each once, sorted; absent is never 
   assert.deepEqual(withKnown({ at, known: ["fr"] }, [], new Date(at)).known, []);
 });
 
-test("the language meanings are shown in: a well-formed tag, and null goes back to the page's", async () => {
-  const { withExplain } = await import("./profile.ts");
+test("the retired «Meanings in» answer still decodes, so sync hands it back as it went, and no step asks it", async () => {
+  const { EXTRA_STEPS, STEP_ORDER, isStep } = await import("./profile.ts");
   const at = "2026-12-03T10:00:00.000Z";
   assert.equal(decodeProfile(JSON.stringify({ at, explain: "ru" }))?.explain, "ru");
   assert.equal(decodeProfile(JSON.stringify({ at, explain: "<ru>" }))?.explain, undefined);
-  assert.deepEqual(withExplain({ at }, "ru", new Date(at)), { explain: "ru", at });
-  assert.deepEqual(withExplain({ at, explain: "ru" }, null, new Date(at)), { at });
+  // Heidi explains in the language the site is read in: the profile's one row for it is «language».
+  assert.ok(!([...STEP_ORDER, ...EXTRA_STEPS] as readonly string[]).includes("explain"));
+  assert.equal(isStep("explain"), false);
+  assert.equal(isStep("language"), true);
 });
 
 test("the two end-of-sitting questions: never on the first sitting, one at a time, each once", async () => {

@@ -705,6 +705,10 @@ export const gsw: Dictionary = {
       menuLabel: "Kurs: {course}",
       ask: "Weli Sprach wotsch lehre?",
       askBody: "Du chasch das jederziit i de Iistellige ändere. Jede Kurs bhaltet sin eigete Fortschritt.",
+      rule: "D Heidi erklärt i de Sprach, i dere du d Siite lisisch: {language}.",
+      explainedIn: "Erklärige: {language}",
+      notYours: "Dä Kurs git s i dinere Sprach nonig.",
+      readIn: "D Siite läse uf:",
       preview: "Vorschau",
       close: "Zuemache",
       previewPass: {
@@ -2401,7 +2405,6 @@ export const gsw: Dictionary = {
       about: "Am Stammtisch",
       reason: "Für was",
       bridge: "Dis Dütsch",
-      explain: "Bedüütige uf",
       side: "Näbebii",
       rude: "Derbi Wörter",
       chat: "Im Chat",
@@ -2500,11 +2503,6 @@ export const gsw: Dictionary = {
       off: "Kännt dich nöd",
       yes: "Ja, Antworte uf mich zueschniide",
       no: "Nei",
-    },
-    explain: {
-      question: "I welere Sprach söll d Heidi Bedüütige zeige?",
-      help: "Das isch unabhängig vo de Sprach vo de Siite und isch dezue da, dis Lerne uf dich zuezschniide. Mit «Wie d Siite» folged d Bedüütige de Sprach, wo du d Heidi drin lisisch. Öb Dütsch denäbe stah bliibt, entscheidet d Ziile «Dis Dütsch».",
-      auto: "Wie d Siite",
     },
     known: {
       question: "Weli Sprache chasch du susch no?",

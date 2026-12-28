@@ -7,12 +7,17 @@
  * somebody who said they follow «hardly a word» or «bits and pieces» of it,
  * an explanation in the variety explains nothing: the live answer of
  * 2026-12-17 told an English beginner what their line meant in Zurich German.
- * Their profile already says so, twice over:
+ * Their profile already says so:
  *
- *   explain  the language meanings are shown in (`ProfileRecord.explain`):
- *            asked for by name, so it wins
  *   hears    how much of the variety they follow (`HEARS`): «little» and
  *            «some» are explained to in the page's language
+ *
+ * THE PAGE'S LANGUAGE, AND NO OTHER. The profile once held a second answer,
+ * «Meanings in», that named a language apart from the site's and won here.
+ * It made three languages a learner had to keep apart (the site's, the one
+ * explained in, the one learned), and its row said it was independent of the
+ * page while exercises moved to that language's site. Retired 2026-12-28:
+ * Heidi explains in the language the site is read in (`course/read-in.ts`).
  *
  * Read on the client from the profile (`chat-prefs.ts`) and checked again on
  * the server (`readExplain`), which trusts nothing the client sends. Pure.
@@ -28,11 +33,9 @@ const BEGINNER_HEARS: readonly Hears[] = ["little", "some"];
  * Romansh pages are explained to in German, as the chat does everywhere
  * (`learnerLanguage`). The variety's own page needs nothing.
  */
-export function explainFor(profile: { explain?: string | null; hears?: Hears | null } | null, page: Locale, varietyCode?: string): Locale | undefined {
-  const asked = profile?.explain && isLocale(profile.explain) ? profile.explain : undefined;
-  const chosen = asked ?? (profile?.hears && BEGINNER_HEARS.includes(profile.hears) ? page : undefined);
-  if (!chosen) return undefined;
-  const site: Locale = chosen === "rm" ? "de" : chosen;
+export function explainFor(profile: { hears?: Hears | null } | null, page: Locale, varietyCode?: string): Locale | undefined {
+  if (!profile?.hears || !BEGINNER_HEARS.includes(profile.hears)) return undefined;
+  const site: Locale = page === "rm" ? "de" : page;
   return site === varietyCode ? undefined : site;
 }
 

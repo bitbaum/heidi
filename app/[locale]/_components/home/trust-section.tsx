@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { DISPLAY } from "@/lib/variety/display";
+import type { DisplayVariety } from "@/lib/variety/display";
 import { SectionHeading } from "../shared/section-heading";
 
 /**
@@ -18,11 +18,13 @@ import { SectionHeading } from "../shared/section-heading";
  * are recorded in the pack (`caught`) and in `lib/variety/repair.ts`: a
  * Standard German word in a line labelled Zurich German, replaced by the
  * form the pack names. Nothing here is a made-up showcase.
+ *
+ * A DIALECT COURSE'S SECTION: the front page draws it for a course taught
+ * beside a language its learner knows (`home-view.tsx`), with that course's
+ * own words (`variety.caught`: the words, from the pack; what replaced them,
+ * from the repair itself).
  */
-/** The words, from the pack; what replaced them, from the repair itself (`DISPLAY.caught`). */
-const CAUGHT = DISPLAY.caught;
-
-export function TrustSection({ locale, t }: { locale: Locale; t: Dictionary["home"]["trust"] }) {
+export function TrustSection({ locale, t, variety }: { locale: Locale; t: Dictionary["home"]["trust"]; variety: Pick<DisplayVariety, "caught" | "tag" | "dir"> }) {
   const cards = [
     { title: t.checkTitle, body: t.checkBody, cta: t.checkCta, href: href(locale, "method"), example: true },
     // To the situations, where «Not right?» sits under every line: the line review itself is by invitation from /manage.
@@ -37,16 +39,16 @@ export function TrustSection({ locale, t }: { locale: Locale; t: Dictionary["hom
           <li key={card.title} className="flex min-w-0 list-none flex-col rounded-control border border-border-subtle bg-surface-raised p-5">
             <h3 className="font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{card.title}</h3>
             <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{card.body}</p>
-            {card.example && (
+            {card.example && variety.caught.length > 0 && (
               <div className="mt-4">
                 <p className="kicker mb-2">{t.caught}</p>
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                  {CAUGHT.map((pair) => (
+                  {variety.caught.map((pair) => (
                     <li key={pair.from} className="font-heading text-lg">
                       <s lang="de" className="text-fg-muted">{pair.from}</s>
                       <span aria-hidden="true" className="px-2 text-fg-muted">→</span>
                       <span className="sr-only"> → </span>
-                      <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-semibold text-dialect">{pair.to}</span>
+                      <span lang={variety.tag} dir={variety.dir} className="font-semibold text-dialect">{pair.to}</span>
                     </li>
                   ))}
                 </ul>

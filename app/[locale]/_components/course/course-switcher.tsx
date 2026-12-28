@@ -32,7 +32,7 @@ export function CourseSwitcher({
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
-  t: { menuLabel: string; choose: string; preview: string };
+  t: { menuLabel: string; choose: string; preview: string; explainedIn: string };
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export function CourseSwitcher({
           className="absolute right-0 top-full z-40 mt-1 w-64 overflow-hidden rounded-control border border-border-subtle bg-surface-card shadow-lift"
         >
           <p className="px-3 pb-1 pt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
-          <CourseList current={current} courses={courses} preview={t.preview} onSame={dismiss} className="pb-1" />
+          <CourseList current={current} courses={courses} preview={t.preview} explainedIn={t.explainedIn} onSame={dismiss} className="pb-1" />
         </div>
       )}
     </div>
@@ -79,11 +79,11 @@ export function CourseSwitcher({
  * for the switcher (1024–1535px, `CourseSwitcher`): the same list, under its
  * own heading.
  */
-export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string } }) {
+export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string; explainedIn: string } }) {
   return (
     <div className="mb-3 hidden lg:block 2xl:hidden" data-course-section>
       <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
-      <CourseList current={current} courses={courses} preview={t.preview} onSame={() => undefined} className="-mx-3" />
+      <CourseList current={current} courses={courses} preview={t.preview} explainedIn={t.explainedIn} onSame={() => undefined} className="-mx-3" />
     </div>
   );
 }
@@ -100,17 +100,22 @@ export function Chevron({ open }: { open: boolean }) {
 /**
  * The courses to choose from, the current one marked. Another course loads the
  * page again in it (`switchCourse`); the current one only closes the list.
+ * A course that is not written in the reader's language says under its name
+ * which language it is explained in (`course/read-in.ts`).
  */
 export function CourseList({
   current,
   courses,
   preview,
+  explainedIn,
   onSame,
   className = "",
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
   preview: string;
+  /** «Explanations: {language}», for a course that comes in another language than the site's. */
+  explainedIn: string;
   onSame: () => void;
   className?: string;
 }) {
@@ -124,11 +129,18 @@ export function CourseList({
               type="button"
               aria-current={active ? "true" : undefined}
               onClick={() => (active ? onSame() : switchCourse(course.id))}
-              className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left text-sm transition-colors ${
+              className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-sm transition-colors ${
                 active ? "bg-surface-sunk font-medium text-fg-primary" : "text-fg-secondary hover:bg-surface-sunk hover:text-fg-primary"
               }`}
             >
-              <span className="min-w-0 wrap-anywhere">{course.name}</span>
+              <span className="min-w-0">
+                <span className="block wrap-anywhere">{course.name}</span>
+                {!course.explained.own && (
+                  <span className="block text-xs font-normal text-fg-muted" data-course-explained>
+                    {fill(explainedIn, { language: course.explained.language })}
+                  </span>
+                )}
+              </span>
               {course.preview && <span className="font-mono text-caption uppercase tracking-caps text-fg-muted">{preview}</span>}
             </button>
           </li>

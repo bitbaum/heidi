@@ -7,7 +7,6 @@ import { ALL, coveredWords, includesSaved, parseScope, type Scope } from "@/lib/
 import { MODES, itemsFor, parseFlow, parseMode, testable, type Flow, type Mode } from "@/lib/domain/practice/mode";
 import { BACK_PARAM, closeTarget, parseGoal, quickScope, sessionPath, sittingKey, sittingQuery } from "@/lib/domain/practice/sitting";
 import { parseOrder } from "@/lib/domain/practice/order";
-import { DrillLanguage } from "../../_components/practice/drill-language";
 import { PracticeSession } from "../../_components/practice/practice-session";
 import { GlossSeed, MeaningGate } from "../../_components/shared/meaning";
 import { TestSession } from "../../_components/practice/test-session";
@@ -144,7 +143,7 @@ export default async function PracticeSessionPage({
   // A card run seats cards only (`use-sitting.ts`): nothing to send for the ladder.
   const ladder = flow === "test" || mode === "card" ? [] : glossedOnly(ladderItemsOf(items, [...data.bank.asked, ...data.bank.say]), glossary, tables);
 
-  return <DrillLanguage locale={locale}><GlossSeed glosses={glossary && glossesIn([items, beyond, ladder], glossary)}><MeaningGate t={dict.meaning}>{flow === "test" ? (
+  return <GlossSeed glosses={glossary && glossesIn([items, beyond, ladder], glossary)}><MeaningGate t={dict.meaning}>{flow === "test" ? (
     <TestSession
       key={key}
       items={items}
@@ -181,7 +180,7 @@ export default async function PracticeSessionPage({
       freshT={dict.learning.resume}
       leanTable={courseLean(data)}
     />
-  )}</MeaningGate></GlossSeed></DrillLanguage>;
+  )}</MeaningGate></GlossSeed>;
 }
 
 /** "Im Spital", "Im Spital · Karten", "Alles gemischt · Test" — the sitting in a few words. */

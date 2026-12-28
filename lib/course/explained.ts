@@ -1,6 +1,4 @@
-import { glossLocales } from "../variety/packs/glosses/index.ts";
-import { bridgeLanguageTag } from "../variety/pack.ts";
-import { courseData } from "./data.ts";
+import { writtenIn } from "./read-in.ts";
 import type { CourseId } from "./registry.ts";
 
 /**
@@ -9,10 +7,12 @@ import type { CourseId } from "./registry.ts";
  *
  * The organisation pages said «explained in English today» of every course
  * from zero, the English one included (read 2026-12-24).
+ *
+ * The same list a learner's screens go by (`read-in.ts`, `writtenIn`), so an
+ * organisation is promised exactly the languages a learner then gets.
  */
 export function explanationLocales(course: CourseId): readonly string[] {
-  const own = bridgeLanguageTag(courseData(course).pack);
-  return [...new Set([...(own ? [own] : []), ...glossLocales(course)])];
+  return writtenIn(course);
 }
 
 /** Them, named for a reader: «Englisch, Französisch, Italienisch oder Russisch». */

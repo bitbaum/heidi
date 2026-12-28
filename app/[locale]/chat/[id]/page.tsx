@@ -60,6 +60,7 @@ export default async function ConversationPage({
 
   const conversation = await conversationById(id);
   if (!mayRead(conversation, actorId)) notFound();
+  const course = lesson ? await pageCourseData() : null;
 
   return (
     <ChatWorkspace
@@ -77,7 +78,7 @@ export default async function ConversationPage({
       // A «Talk with Heidi» conversation, reopened at its own address (`?talk=1`).
       converse={talk === "1"}
       // … and the situation it plays, with the way back to it.
-      scene={lesson ? sceneTalk(guidedFor((await pageCourseData()).pack), lesson, await pageDictionary(locale), locale) : null}
+      scene={course ? sceneTalk(guidedFor(course.pack), lesson, await pageDictionary(locale), locale, course.course.id) : null}
     />
   );
 }

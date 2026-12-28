@@ -11,9 +11,8 @@ import "@bitbaum/sitekit/styles.css";
 // Self-hosted faces from @bitbaum/design-tokens: no build fetches a font, and
 // every device draws the same letters (see the note on --font-sans).
 import { ibmPlexMono, inter } from "../fonts";
-import { getDictionary } from "@/lib/i18n";
 import { auth, authEnabled } from "@/lib/auth";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, isLocale, localeDirection, type Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES, LOCALE_TAGS, isLocale, localeDirection, type Locale } from "@/lib/i18n/locales";
 import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
 import { THEME_SCRIPT } from "@/lib/browser/theme";
@@ -25,11 +24,11 @@ import { PhoneFeedbackPlace } from "./_components/shell/feedback-link";
 import { PhoneTabs, PhoneTop } from "./_components/shell/phone-frame";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
-import { ROUTES } from "@/lib/i18n/routes";
+import { ROUTES, href } from "@/lib/i18n/routes";
 import { courseOptions } from "@/lib/course/choice";
 import { dbConfigured } from "@/lib/db";
 import { seatCourse } from "@/lib/domain/orgs/start";
-import { deviceNamesCourse, pageCourseData, requestAccess } from "@/lib/course/request";
+import { deviceNamesCourse, pageCourseData, pageDictionary, requestAccess } from "@/lib/course/request";
 import { courseOffers, unoffered } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { courseDictionary } from "@/lib/course/words";
@@ -37,6 +36,7 @@ import { COURSE_ATTRIBUTE } from "@/lib/course/current";
 import { offered, type CourseId } from "@/lib/course/registry";
 import { CourseProvider } from "./_components/course/course-provider";
 import { CourseAsk } from "./_components/course/course-ask";
+import { CourseChip } from "./_components/course/course-chip";
 import { SyncRunner } from "./_components/sync/sync-runner";
 import { ShellWordsProvider } from "./_components/shell/shell-words";
 import { shellWords } from "@/lib/i18n/shell-words";
@@ -71,7 +71,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const dict = getDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
+  // The tab says what THIS visitor is learning: it read «understand Swiss German» over an English course. A crawler
+  // carries no course and gets the deployment's, as before; so do the share tags below (`pageMetadata`).
+  const dict = await pageDictionary(isLocale(raw) ? raw : DEFAULT_LOCALE);
 
   // The locale home's own tags. Every page below replaces them through the
   // same helper with its own path: see `lib/config/seo.ts` for why a page that
@@ -192,6 +194,8 @@ export default async function LocaleLayout({
           <PhoneTop
             locale={locale}
             back={dict.phone.back}
+            // What the learner is learning, on the five main screens of a phone, which have no header to say it.
+            course={options.length > 1 ? <CourseChip current={course.course.id} courses={options} language={LOCALE_NAMES[locale]} settings={{ href: `${href(locale, "settings")}#language`, label: dict.settings.languageTitle }} t={dict.settings.course} /> : undefined}
             names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.phone.practise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
           />
 
@@ -218,7 +222,7 @@ export default async function LocaleLayout({
           <SyncRunner />
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
-          {multi && <Suspense fallback={null}><CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} t={dict.settings.course} /></Suspense>}
+          {multi && <Suspense fallback={null}><CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} language={LOCALE_NAMES[locale]} t={dict.settings.course} /></Suspense>}
         </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,

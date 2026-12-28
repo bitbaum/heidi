@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore } from "@/lib/browser/store";
 import { hasChosen, initialChoice, readChoice, rememberCourse } from "@/lib/course/choice";
+import { unwrittenIn } from "@/lib/course/read-in";
 import { courseById, type CourseId } from "@/lib/course/registry";
 import { createCourseStore } from "@/lib/browser/course-store";
 import { decodeStats } from "@/lib/domain/practice/stats";
@@ -143,7 +144,7 @@ export function NextActionCard({
   // The lesson's goal in the reader's language where the course wrote one (`textIn`).
   const aim = (scene: string) => {
     const lesson = scenes[scene]?.lesson;
-    return lesson ? textIn(lesson, locale).text : undefined;
+    return lesson ? textIn(lesson, locale, unwrittenIn(picked.course, locale)).text : undefined;
   };
   const sceneTitle = (scene: string) => scenes[scene]?.title ?? kit.names[`scene:${scene}`]?.title ?? scene;
 

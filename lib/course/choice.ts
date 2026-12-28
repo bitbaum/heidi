@@ -1,3 +1,5 @@
+import { LOCALE_TAGS, READ_IN, isLocale } from "../i18n/locales.ts";
+import { readIn, writtenIn } from "./read-in.ts";
 import { ACTIVE_COURSE, COURSE_PAIRS, COURSES, courseById, offered, type Course, type CourseId } from "./registry.ts";
 
 /** What the choice is kept in: `localStorage` in the browser, a map in a test. */
@@ -118,10 +120,37 @@ export function accessCourse(access: CourseAccess, stored: unknown): Course {
 
 /**
  * A course as a menu lists it: its name in the interface language,
- * capitalised, the shorter name the header's button shows (`shortName`), and
- * whether it is a preview.
+ * capitalised, the shorter name the header's button shows (`shortName`),
+ * whether it is a preview, and what it is explained in for this reader.
  */
-export type CourseOption = { id: CourseId; name: string; short: string; preview?: boolean };
+export type CourseOption = { id: CourseId; name: string; short: string; preview?: boolean; explained: Explained };
+
+/**
+ * What a course is explained in, for a reader of one site language
+ * (`read-in.ts`): the language's name in the reader's own («немецкий»), and
+ * whether it is the reader's own. `written`: where it is not, the site
+ * languages the course is written in, the way out a screen offers.
+ * `taught`: the site is read in the very language the course teaches (the
+ * German site, Standard German from zero), where «not in your language yet»
+ * would be untrue: a course is never explained in the language it teaches.
+ */
+export type Explained = { language: string; own: boolean; written: readonly string[]; taught: boolean };
+
+/** A language's name in a site language («немецкий», «Deutsch»), as that language writes it. Server-side: a menu is handed the result. */
+export function languageNameIn(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([(LOCALE_TAGS as Readonly<Record<string, string>>)[locale] ?? locale], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export function explainedTo(course: CourseId, locale: string): Explained {
+  const { language, own } = readIn(course, locale);
+  const teaches = courseById(course)?.pack.split("-")[0]?.toLowerCase();
+  const taught = !own && teaches !== undefined && (teaches === locale || (READ_IN as Readonly<Record<string, string>>)[locale] === teaches);
+  return { language: languageNameIn(language, locale), own, written: own ? [] : writtenIn(course).filter((l) => isLocale(l) && l !== locale), taught };
+}
 
 const capitalised = (name: string, locale: string) => name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 
@@ -147,7 +176,7 @@ export function shortName(course: Course, locale: string): string {
  */
 export function courseOptions(locale: string, multi: boolean, courses: readonly Course[] = selectableCourses(multi)): CourseOption[] {
   if (!multi || courses.length < 2) return [];
-  return courses.map((c) => ({ id: c.id, name: courseName(c, locale), short: shortName(c, locale), ...(offered(c) ? {} : { preview: true }) }));
+  return courses.map((c) => ({ id: c.id, name: courseName(c, locale), short: shortName(c, locale), ...(offered(c) ? {} : { preview: true }), explained: explainedTo(c.id, locale) }));
 }
 
 /**

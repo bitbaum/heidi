@@ -23,6 +23,8 @@ import { plusStanding } from "@/lib/pay/plus";
 import { standingLine } from "@/lib/pay/standing-line";
 import { ManageSubscription } from "./subscription-section";
 import { CourseSection } from "./course-section";
+import { CourseNote } from "../_components/course/course-note";
+import { courseName, explainedTo } from "@/lib/course/choice";
 import { PreviewSection } from "./preview-section";
 import { pageCourseData, pageDictionary, requestAccess } from "@/lib/course/request";
 import { caller } from "@/lib/domain/admin/access";
@@ -78,7 +80,8 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   // A06/A13: only with several courses to choose from (HEIDI_MULTI_COURSE, or
   // this device's preview pass); otherwise the page is as it was.
   const access = await requestAccess();
-  const courses = access.multi ? access.courses.map((c) => ({ id: c.id, name: (c.names[locale] ?? c.names.en).name, status: c.status })) : null;
+  // Named as every course menu names them (`courseName`): this list printed them as stored, uncapitalised.
+  const courses = access.multi ? access.courses.map((c) => ({ id: c.id, name: courseName(c, locale), status: c.status, explained: explainedTo(c.id, locale) })) : null;
   // The preview pass's switch, for an admin only (the route checks the role again).
   const admin = session?.actorId ? (await caller().catch(() => null))?.role === "admin" : false;
   // The request's course: its level names for «How hard» (A06).
@@ -154,7 +157,9 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       {(courses || admin) && (
         <Section fold id="course" title={t.course.title}>
           <div className="flex flex-col gap-6">
-            {courses && <CourseSection t={t.course} courses={courses} />}
+            {courses && <CourseSection t={t.course} courses={courses} language={LOCALE_NAMES[locale]} />}
+            {/* The course this page is in comes in another language than the site's: said, with the way out. */}
+            {courses && <CourseNote locale={locale} course={data.course.id} t={t.course} />}
             {admin && <PreviewSection on={access.pass} t={t.course.previewPass} />}
           </div>
         </Section>
@@ -186,7 +191,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
           likely to be looked for, because it is the one that changes what the
           product DOES rather than how it looks. */}
       <Section fold id="voice" title={sections.voice}>
-        <VoiceSection t={dict.voice} />
+        <VoiceSection t={dict.voice} corrections={data.display.speech.dialectGate} />
       </Section>
 
       <Section fold id="model" title={sections.model}>

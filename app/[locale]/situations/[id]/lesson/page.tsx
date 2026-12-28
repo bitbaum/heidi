@@ -18,6 +18,7 @@ import { exerciseWords } from "../../../_components/exercises/words-of";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
 import { textIn } from "@/lib/i18n/hand-written";
+import { unwrittenIn } from "@/lib/course/read-in";
 import { sceneFormHref } from "../../../_components/situations/scene-flow";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
 import { glossesIn } from "@/lib/domain/meaning/seed";
@@ -70,7 +71,7 @@ export default async function LessonPage({
     const before = at > 0 ? p.lessons[at - 1]! : undefined;
     return {
       id: p.id,
-      title: textIn(p.title, locale).text,
+      title: textIn(p.title, locale, unwrittenIn(course.id, locale)).text,
       lessons: p.lessons.map((lesson) => ({ id: lesson, title: titles[lesson]?.title ?? lesson })),
       before: before ? poolOf(before) : [],
     };

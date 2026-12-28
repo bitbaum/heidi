@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PACK_ITEMS } from "./published.ts";
-import { drillRedirect, effectiveBridgeLevel, learnerLanguage, meaningOf, shownMeaning } from "../meaning/meaning.ts";
+import { effectiveBridgeLevel, learnerLanguage, meaningOf, shownMeaning } from "../meaning/meaning.ts";
 import { glossaryOf } from "../../variety/gloss.ts";
 import { glossLocales, loadGlosses } from "../../variety/packs/glosses/index.ts";
 import { ACTIVE_COURSE } from "../../course/registry.ts";
@@ -23,11 +23,10 @@ const AVAILABLE = glossLocales(ACTIVE_COURSE.id);
 const CYRILLIC = /\p{Script=Cyrillic}/u;
 const LATIN = /[A-Za-zÄÖÜäöüéèàç]/;
 
-test("the profile says Russian on the English route: the drill moves to the Russian route, one language for buttons and meanings", () => {
-  assert.equal(drillRedirect("en", "ru", AVAILABLE), "ru");
-  assert.equal(drillRedirect("ru", "ru", AVAILABLE), null, "already there: no loop");
-  assert.equal(drillRedirect("en", null, AVAILABLE), null);
-  assert.equal(drillRedirect("en", "pl", AVAILABLE), null, "a language the course has no glosses in cannot be served");
+test("the route is the one language beside the course: a drill on the English route has English meanings, on the Russian route Russian ones", () => {
+  // The profile once named a second language and the drill moved to its route (2026-12-05 to 2026-12-28).
+  // The reader now chooses the site's language and nothing else (`course/read-in.ts`).
+  assert.equal(learnerLanguage("en", AVAILABLE), "en");
   assert.equal(learnerLanguage("ru", AVAILABLE), "ru");
 });
 
