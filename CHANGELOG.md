@@ -25,6 +25,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 - In its last three days, a plan that was paid once says in the chat that it ends, on which day, and that nothing is charged, with a button to extend it. Until now only the account menu showed the date.
 - The gift page shows no price while gifts are not on sale. It named CHF 12 for 30 days, more than Plus itself costs.
+- The sign-in buttons read «Weiter mit Google» and «Weiter mit GitHub». They said a choice follows, and none does any more.
 
 ## 2026-12-26
 
