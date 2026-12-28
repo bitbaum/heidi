@@ -9,6 +9,9 @@ import { SELF_DAYS, SELF_SEATS, START_LINK_DAYS } from "../domain/orgs/self-star
  */
 const B = ASSISTANT_NAME;
 
+/** Where the people who get these mails work: the mails go out in their office hours. */
+export const OFFICE_TIME_ZONE = "Europe/Zurich";
+
 const de = {
   /** Above the form. */
   formLead: `Mit Ihrer Arbeitsadresse öffnen Sie die Seite für Ihr Team gleich selbst. Sonst melden wir uns innert zwei Arbeitstagen.`,
