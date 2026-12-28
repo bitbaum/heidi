@@ -1,8 +1,8 @@
-import { complete } from "@bitbaum/ai-kit";
 import { run } from "../../db/run.ts";
 import { VARIETY } from "../../variety/active.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { reportServerError } from "../errors/report.ts";
+import { askModel } from "../model/ask.ts";
 import { bannedLink, llmHealth, type ModelChain } from "../model/chain.ts";
 import { meteredOn } from "../spend/gate.ts";
 import { tableChain } from "../stammtisch/wired.ts";
@@ -119,7 +119,7 @@ function toneGate(pack: VarietyPack, signal: AbortSignal | undefined, env: Recor
     cap: toneCap(env),
     checkCap: toneCheckCap(env),
     secret: ticketSecret(),
-    complete,
+    complete: askModel,
     health: llmHealth,
     signal,
     onError: exchangeOnError("tone"),
@@ -144,7 +144,7 @@ function toneGate(pack: VarietyPack, signal: AbortSignal | undefined, env: Recor
  * that course's language, never in another's.
  */
 export function assistDeps(pack: VarietyPack, signal?: AbortSignal, env: Record<string, string | undefined> = process.env, tier: WritingTier = "free"): AssistDeps {
-  return { run, pack, chain: groqOnlyChain(env), cap: writingCap(env, tier), complete, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(pack, signal, env) };
+  return { run, pack, chain: groqOnlyChain(env), cap: writingCap(env, tier), complete: askModel, health: llmHealth, signal, onError: exchangeOnError("assist"), tone: toneGate(pack, signal, env) };
 }
 
 /**

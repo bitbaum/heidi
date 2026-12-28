@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { complete as kitComplete } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
 import type { Ask } from "@bitbaum/adminkit/metrics";
 import { costBound, draftUpdate, updateFacts, updateMessages, type Audience, type Draft, type UpdateFacts, type UpdateInput } from "@bitbaum/adminkit/metrics";
+import { askModel } from "../model/ask.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 
 /**
@@ -28,14 +28,14 @@ export function cost(f: UpdateFacts, writeIn: string) {
   return { ...costBound(updateMessages(f, writeIn), { maxTokens: MAX_TOKENS, attempts: ATTEMPTS, pricePerMillion: 0 }), free: true };
 }
 
-export async function draftHeidiUpdate(f: UpdateFacts, writeIn: string, deps: { env?: Record<string, string | undefined>; complete?: typeof kitComplete } = {}): Promise<Draft> {
+export async function draftHeidiUpdate(f: UpdateFacts, writeIn: string, deps: { env?: Record<string, string | undefined>; complete?: typeof askModel } = {}): Promise<Draft> {
   const { chain, env } = modelChain(null, deps.env ?? process.env, "free");
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const answered = new Set<unknown>();
   const ask: Ask = async (messages) => {
     const rest = chain.filter((link) => !answered.has(link));
     if (rest.length === 0) throw new Error("no other free model left to ask");
-    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.2, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, app: "heidi", feature: "owner-update", messages });
+    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.2, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, feature: "owner-update", priority: "waiting", messages });
     answered.add(result.link);
     return { text: result.text, model: result.id };
   };

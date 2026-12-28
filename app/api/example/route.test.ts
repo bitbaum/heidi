@@ -27,9 +27,9 @@ test("the example route cannot build the free chain", () => {
 
 test("with no key brought, the route returns before any model call", () => {
   const guard = route.search(/const mine = ownChain\(byok\);\s+if \(!mine\) return Response\.json\(\{ examples: \[\] \}\)/);
-  const call = route.search(/\bcomplete\(\{/);
+  const call = route.search(/\baskModel\(\{/);
   assert.ok(guard > 0, "the no-key guard is gone");
-  assert.ok(call > guard, "complete() is reachable before the no-key guard");
+  assert.ok(call > guard, "the model call is reachable before the no-key guard");
   assert.match(route, /const \{ chain, env \} = mine;/);
 });
 

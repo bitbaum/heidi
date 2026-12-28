@@ -1,9 +1,10 @@
-import { complete as kitComplete, type Link } from "@bitbaum/ai-kit";
+import type { Link } from "@bitbaum/ai-kit";
 import { confirms, distinctiveWords, guessDomains, hostCarries, peoplePages, type Evidence } from "../../kits/crm/confirm.ts";
 import { fetchPage, type PageResult } from "../../kits/crm/fetch-page.ts";
 import type { Account } from "../../kits/crm/model.ts";
 import { findPeople, type FoundPerson } from "../../kits/crm/people.ts";
 import { pageLinks, readPage } from "../../kits/crm/quick.ts";
+import { askModel } from "../model/ask.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 import type { Ask, Message } from "./writer.ts";
 
@@ -23,19 +24,19 @@ import type { Ask, Message } from "./writer.ts";
  */
 
 type Env = Record<string, string | undefined>;
-type Deps = { env?: Env; complete?: typeof kitComplete; fetch?: typeof fetchPage };
+type Deps = { env?: Env; complete?: typeof askModel; fetch?: typeof fetchPage };
 
 const TIMEOUT_MS = 45_000;
 
 /** An `ask` over the free chain: each attempt a different model, so one bad answer is not asked twice. */
 export function freeAsk(feature: string, maxTokens: number, deps: Deps = {}, timeoutMs = TIMEOUT_MS): Ask {
   const { chain, env } = modelChain(null, deps.env ?? process.env, "free");
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const answered = new Set<Link>();
   return async (messages: Message[]) => {
     const rest = chain.filter((link) => !answered.has(link));
     if (rest.length === 0) throw new Error("no other free model left to ask");
-    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.3, maxTokens, timeoutMs, app: "heidi", feature, messages });
+    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.3, maxTokens, timeoutMs, feature, priority: "waiting", messages });
     answered.add(result.link);
     return { text: result.text, model: result.id };
   };
@@ -155,9 +156,9 @@ export async function findWebsite(account: Pick<Account, "name" | "phone" | "pla
 
   const chain = searchLinks(env);
   if (chain.length === 0) return { ok: false, why: "no-search" };
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const where = [account.place.street, [account.place.postcode, account.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  let result: Awaited<ReturnType<typeof kitComplete>>;
+  let result: Awaited<ReturnType<typeof askModel>>;
   try {
     result = await complete({
       chain,
@@ -166,8 +167,8 @@ export async function findWebsite(account: Pick<Account, "name" | "phone" | "pla
       temperature: 0,
       maxTokens: 2000,
       timeoutMs: 60_000,
-      app: "heidi",
       feature: "growth-find-website",
+      priority: "waiting",
       tools: [{ type: "browser_search" }],
       toolProtocol: "native",
       extraBody: { tool_choice: "required", reasoning_effort: "low" },

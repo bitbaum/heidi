@@ -1,4 +1,3 @@
-import { complete } from "@bitbaum/ai-kit";
 import { requireActor } from "../../../../../lib/domain/actor.ts";
 import { allow, tooMany, videoQuestions } from "../../../../../lib/domain/limits.ts";
 import { redact } from "../../../../../lib/domain/model/byok.ts";
@@ -10,6 +9,7 @@ import { isFollowing, saveQuestions, videoById } from "../../../../../lib/channe
 import { isItemId } from "../../../../../lib/channels/rss.ts";
 import { routeCourse } from "../../../../../lib/course/route.ts";
 import { courseData } from "../../../../../lib/course/data.ts";
+import { askModel } from "../../../../../lib/domain/model/ask.ts";
 import { llmHealth, modelChain } from "../../../../../lib/domain/model/chain.ts";
 import { tierOf } from "../../../../../lib/pay/tier.ts";
 import { teaserPaused } from "../../../../../lib/domain/spend/teaser.ts";
@@ -88,7 +88,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   let kept: QuestionSet | null = null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const { text, id: model } = await recordingUsage(actor, "video", () => complete({
+      const { text, id: model } = await recordingUsage(actor, "video", () => askModel({
+        feature: "video",
+        priority: "waiting",
         chain,
         env,
         health: llmHealth,

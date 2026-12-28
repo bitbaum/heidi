@@ -1,6 +1,7 @@
-import { complete, type QuotaReading } from "@bitbaum/ai-kit";
+import type { QuotaReading } from "@bitbaum/ai-kit";
 import { dbConfigured } from "../../../../lib/db/index.ts";
 import { publicFetch } from "../../../../lib/channels/public-fetch.ts";
+import { askModel } from "../../../../lib/domain/model/ask.ts";
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import { recordingUsage, type Actor } from "../../../../lib/domain/spend/usage.ts";
 import { redact } from "../../../../lib/domain/model/byok.ts";
@@ -72,8 +73,10 @@ const realDeps: Deps = {
     const { chain, env } = modelChain(undefined, process.env, "free");
     if (chain.length === 0) return null;
     // Written as the system's use (`spend/usage.ts`), so the admin side sees what the batch costs beside the teasers.
+    // Nobody waits for a retelling: the batch says so, and steps back while the free models are short
+    // (`model/ask.ts`). A call that stepped back throws, and the run stops there like on a refusal (`news/runner.ts`).
     return async (messages) =>
-      (await recordingUsage(BATCH, "retell", () => complete({ chain, env, health: llmHealth, temperature: 0.5, maxTokens: 1600, timeoutMs: TIMEOUT_MS, messages, onQuota }))).text;
+      (await recordingUsage(BATCH, "retell", () => askModel({ feature: "retell", priority: "background", chain, env, health: llmHealth, temperature: 0.5, maxTokens: 1600, timeoutMs: TIMEOUT_MS, messages, onQuota }))).text;
   },
   budget: () => perDay(),
 };

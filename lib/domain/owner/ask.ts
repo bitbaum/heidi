@@ -1,8 +1,8 @@
-import { complete as kitComplete } from "@bitbaum/ai-kit";
 import type { Run } from "../../db/run.ts";
 import { askMetric, type AskAnswer } from "@bitbaum/adminkit/metrics";
 import { computeReport } from "@bitbaum/adminkit/metrics";
 import type { Ask } from "@bitbaum/adminkit/metrics";
+import { askModel } from "../model/ask.ts";
 import { llmHealth, modelChain } from "../model/chain.ts";
 import { heidiFacts } from "./metrics-source.ts";
 
@@ -24,17 +24,17 @@ const TIMEOUT_MS = 30_000;
 export async function askHeidi(
   run: Run,
   question: string,
-  deps: { now?: Date; env?: Record<string, string | undefined>; complete?: typeof kitComplete } = {},
+  deps: { now?: Date; env?: Record<string, string | undefined>; complete?: typeof askModel } = {},
 ): Promise<AskAnswer> {
   const now = deps.now ?? new Date();
   const report = computeReport(await heidiFacts(run, now), now, 12);
   const { chain, env } = modelChain(null, deps.env ?? process.env, "free");
-  const complete = deps.complete ?? kitComplete;
+  const complete = deps.complete ?? askModel;
   const answered = new Set<unknown>();
   const ask: Ask = async (messages) => {
     const rest = chain.filter((link) => !answered.has(link));
     if (rest.length === 0) throw new Error("no other free model left to ask");
-    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0, maxTokens: 1500, timeoutMs: TIMEOUT_MS, app: "heidi", feature: "owner-ask", messages });
+    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0, maxTokens: 1500, timeoutMs: TIMEOUT_MS, feature: "owner-ask", priority: "waiting", messages });
     answered.add(result.link);
     return { text: result.text, model: result.id };
   };

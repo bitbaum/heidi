@@ -1,10 +1,10 @@
-import { complete } from "@bitbaum/ai-kit";
 import { packOf } from "@/lib/variety/active";
 import { routeCourse } from "@/lib/course/route";
 import { examplePrompt } from "@/lib/variety/prompt";
 import { usableExamples } from "@/lib/domain/saved/example";
 import { isKeepable } from "@/lib/domain/saved/collection";
 import { redact } from "@/lib/domain/model/byok";
+import { askModel } from "@/lib/domain/model/ask";
 import { llmHealth, ownChain } from "@/lib/domain/model/chain";
 import { extractJson } from "@/lib/domain/chat/parse";
 import { allow, example as exampleLimit, tooMany } from "@/lib/domain/limits";
@@ -64,7 +64,10 @@ export async function POST(request: Request) {
   const { chain, env } = mine;
 
   try {
-    const { text: raw } = await complete({
+    const { text: raw } = await askModel({
+      feature: "example",
+      // Nobody waits for it: it is written after the save. On the learner's own key it is never held back.
+      priority: "background",
       chain,
       env,
       health: llmHealth,
