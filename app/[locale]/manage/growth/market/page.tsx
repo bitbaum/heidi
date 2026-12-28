@@ -154,7 +154,7 @@ function Overview({ ctx, rows }: { ctx: Ctx; rows: { profile: Profile; analysis:
 function Section({ id, title, children, lead }: { id: string; title: string; lead?: string; children: ReactNode }) {
   return (
     <section className="mt-10" aria-labelledby={`type-${id}`} data-type-section={id}>
-      <h2 id={`type-${id}`} className="kicker">
+      <h2 id={`type-${id}`} className="kicker scroll-mt-anchor">
         {title}
       </h2>
       {lead ? <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{lead}</p> : null}

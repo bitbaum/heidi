@@ -26,7 +26,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - The owner calls an organisation with a guide open: what to say, what the other person may answer and what to say then, for seven kinds of customer. It ends in one small next step, and the result is noted in the same place. Before, a model wrote a script at the press of a button, and it was one block of text.
 - Whoever was promised a mail on the phone gets it: it is written when the call is noted, stays at the top of the organisation's page until it is sent, and a few days later the organisation is on the call list again.
 - «So verkaufst du» in the back office shows everything a customer gets and sees, in order, with the real mails and links to the real pages.
-- The growth page starts with the one next thing to do: get a list with numbers, call somebody, or send a mail.
+- The growth page starts with the one next thing to do: call somebody, get a list with numbers while there is nobody to call, or write to a customer. For half an hour its button for the list led to a page that does not exist.
 - A team has a goal for the week that everybody adds to. The course page shows the sum once three people have practised, never who practised how often, and whoever runs the pilot does not see it.
 
 - Somebody with a seat from their organisation sees «Heidi Team», whose team it is and until when, with nothing to buy. Their account said «Heidi Pass» with an Upgrade button.

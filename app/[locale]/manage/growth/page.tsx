@@ -137,9 +137,10 @@ export default async function Growth({ params, searchParams }: { params: Promise
         // The one just added (`?open=`, from quick add or the market) is the next thing to do.
         const due = [...today.due].sort((a, b) => Number(b.prospect.id === query.open) - Number(a.prospect.id === query.open));
         const [first, ...rest] = due;
-        const move = nextMove({ reachable, calls: calls.length, due: due.length });
-        const moveTo = { numbers: `${here}/market/care`, call: `${here}/org/${encodeURIComponent(calls[0]?.key ?? "")}#org-call`, write: `#p-${first?.prospect.id}`, quiet: `${here}/market` }[move];
-        const moveName = move === "call" ? (calls[0]?.name ?? "") : (first?.prospect.organisation ?? "");
+        const customers = due.filter((v) => v.prospect.segment !== "partners");
+        const move = nextMove({ reachable, calls: calls.length, due: customers.length });
+        const moveTo = { numbers: `${here}/market?segment=care#type-add`, call: `${here}/org/${encodeURIComponent(calls[0]?.key ?? "")}#org-call`, write: `#p-${customers[0]?.prospect.id}`, quiet: `${here}/market?segment=care#type-organisations` }[move];
+        const moveName = move === "call" ? (calls[0]?.name ?? "") : (customers[0]?.prospect.organisation ?? "");
         const Write = ({ v }: { v: (typeof today.due)[number] }) => {
           const p = v.prospect;
           const step = stepOf(v);
