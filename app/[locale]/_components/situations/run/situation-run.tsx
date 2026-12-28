@@ -46,6 +46,8 @@ type Props = {
   play?: PlayHandover;
   /** The lesson this run was opened from: its end goes back to the lesson's test. */
   lesson?: LessonHandover;
+  /** Opened from a page that waits for them (an organisation's): the end's one button goes back there and says so. */
+  backLabel?: string;
   /** «Started fresh because …» (`learning.resume`, L05). */
   freshT?: Dictionary["learning"]["resume"];
 };
@@ -76,7 +78,7 @@ export function SituationRun(props: Props) {
   );
 }
 
-function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, lesson, freshT }: Props) {
+function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, lesson, backLabel, freshT }: Props) {
   const display = useDisplay();
   const { t } = kit;
   const [{ plan, run, fresh }, setState] = useState<{ plan: RunPlan; run: StoredRun; fresh?: "stale" | "changed" | null }>(() => {
@@ -135,7 +137,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
   }
 
   if (over || !step) {
-    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} play={play} lesson={lesson} onNextPart={nextPart} />;
+    return <Ended key={`${plan.seed}:${plan.part}`} scene={scene} kit={kit} plan={plan} answers={run.answers} sessionT={sessionT} closeHref={closeHref} reading={reading} play={play} lesson={lesson} backLabel={backLabel} onNextPart={nextPart} />;
   }
 
   const total = plan.steps.length;
@@ -201,8 +203,9 @@ function Ended({
   reading,
   play,
   lesson,
+  backLabel,
   onNextPart,
-}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading" | "play" | "lesson"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
+}: Pick<Props, "scene" | "kit" | "sessionT" | "closeHref" | "reading" | "play" | "lesson" | "backLabel"> & { plan: RunPlan; answers: StoredRun["answers"]; onNextPart: (part: number) => void }) {
   const situations = useSituations(kit);
   const [after] = useState(() => {
     const now = new Date();
@@ -225,6 +228,7 @@ function Ended({
         reading={reading}
         play={play}
         lesson={lesson}
+        backLabel={backLabel}
         onNextPart={onNextPart}
       />
     </SessionFrame>

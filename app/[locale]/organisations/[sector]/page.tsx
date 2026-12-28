@@ -85,8 +85,11 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
   const lang = sectorLocale(locale);
   const p = SECTOR_PAGE;
   const pilot = PILOT_WORDS[lang];
-  const fromMail = (await searchParams).utm_medium === "email";
   const base = href(locale, "organisations");
+  // The way back keeps the mail's parameters, so a request still says which mail it came from; `tried` puts the pilot first.
+  const query = await searchParams;
+  const fromMail = query.utm_medium === "email" && query.tried !== "1";
+  const back = `${base}/${sector.id}?${new URLSearchParams([...Object.entries(query).filter((e): e is [string, string] => e[0].startsWith("utm_") && typeof e[1] === "string"), ["tried", "1"]])}`;
   const scenes = sector.scenes.map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
   const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary, {}, DISPLAY.senses);
   // Each number once (`statusFigures`); a zero is said in words below.
@@ -111,10 +114,10 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
               before the photo: one screen, one door to the form, and a second,
               smaller one for whoever wants to see the product first. */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            {/* From a mail that said «try one yourself», that is the one filled button. Closing it comes back here without the mail's parameters, where the pilot is. */}
+            {/* From a mail that said «try one yourself», that is the one filled button. Closing it comes back here, where the pilot is then the button. */}
             {fromMail && scenes[0] ? (
               <>
-                <Link href={runPath(locale, scenes[0].id, `${base}/${sector.id}`)} prefetch={false} className={CTA} data-sector-try>
+                <Link href={runPath(locale, scenes[0].id, back)} prefetch={false} className={CTA} data-sector-try>
                   {pilot.tryNow}
                 </Link>
                 <a href="#pilot" className={LINK} data-sector-cta>

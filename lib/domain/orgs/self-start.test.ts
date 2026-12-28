@@ -91,6 +91,25 @@ test("a link too old, a token that is none, an area without situations, and a do
   assert.equal((await orgs.startPilot(await ask("a@other.example"), SECTORS, NOW)).outcome, "open", "another domain is not held up");
 });
 
+test("the owner's yes opens the same pilot for an address that could not; pressed twice it stays one", async () => {
+  const { pg, orgs, ask } = await database();
+  await ask("somebody@gmail.com");
+  const id = (await pg.query<{ id: string }>("select id from org_requests")).rows[0]!.id;
+  const first = await orgs.approve(id, SECTORS, NOW);
+  assert.ok(first);
+  assert.deepEqual([first.org.seats, first.org.passDays, first.org.monthlyCapMicro, first.org.selfStarted], [SELF_SEATS, SELF_DAYS, SELF_CAP_MICRO, true]);
+  const again = await orgs.approve(id, SECTORS, NOW);
+  assert.ok(again);
+  assert.equal(again.org.id, first.org.id);
+  assert.equal((await orgs.startPilot(first.token, SECTORS, NOW)).outcome, "unknown", "the newer link counts");
+  const opened = await orgs.startPilot(again.token, SECTORS, NOW);
+  assert.ok(opened.outcome === "open");
+  assert.ok(await orgs.claimAdmin(opened.adminToken, person("lead"), NOW));
+  assert.equal((await orgs.list()).length, 1);
+  await orgs.setStopped(first.org.id, true, NOW);
+  assert.equal(await orgs.approve(id, SECTORS, NOW), null, "stopped stays stopped");
+});
+
 test("each mail once, at its moment", () => {
   const due = (stage: Parameters<typeof leadMailDue>[0]["stage"], days: number, mailed: string[] = []) => leadMailDue({ stage, claimedAt: NOW.toISOString(), mailed }, later(days));
   assert.equal(due("invite", 2), null);

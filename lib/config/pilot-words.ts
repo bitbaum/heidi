@@ -73,6 +73,7 @@ const de = {
         `Alles dazu und die Anfrage: ${p.page}`,
       ].join("\n"),
   },
+  backToPilot: "Zum Pilot",
   tryNow: "Eine Situation ausprobieren",
   tryTerms: "Ein paar Minuten auf dem Handy, ohne Konto",
 };
@@ -139,6 +140,7 @@ const en: typeof de = {
         `Everything about it, and the request: ${p.page}`,
       ].join("\n"),
   },
+  backToPilot: "To the pilot",
   tryNow: "Try a situation",
   tryTerms: "A few minutes on your phone, no account",
 };

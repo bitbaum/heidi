@@ -5,7 +5,7 @@ import type { ProspectState } from "./pipeline.ts";
 import { results, stateOf, type GrowthEvent } from "./pipeline.ts";
 import { cleanProfile } from "./segments.ts";
 import { VOICE_DE } from "../../config/sales-voice.ts";
-import { assembleMail, checkProfile, checkScript, draftProfile, mailProblems, numbersIn, plainScript, unknownNumbers, writeCallScript, writeMail, type Ask, type Brief } from "./writer.ts";
+import { assembleMail, checkProfile, checkScript, draftProfile, mailMessages, mailProblems, numbersIn, plainScript, unknownNumbers, writeCallScript, writeMail, type Ask, type Brief } from "./writer.ts";
 
 /** The writer's checks, calls in the log, and stored customer types. Synthetic names only. */
 
@@ -51,6 +51,13 @@ const asks = (...texts: string[]): Ask => async (_m, attempt) => {
   if (text === undefined) throw new Error("no answer");
   return { text, model: `free-${attempt}` };
 };
+
+test("the model is not told who reads the mail, and one block of text is refused", () => {
+  const asked = mailMessages(BRIEF).map((m) => m.content).join("\n");
+  assert.ok(!asked.includes("Anna Muster") && !asked.includes("Leiterin Bildung"));
+  assert.ok(mailProblems(BRIEF, "Mundart", GOOD_MIDDLE.replace("\n\n", " ")).includes("one-block"));
+  assert.ok(assembleMail({ ...BRIEF, signature: "Beat Beispiel\nHeidi, heidi.example" }, "x", GOOD_MIDDLE).body.endsWith("Freundliche Grüsse\nBeat Beispiel\nHeidi, heidi.example"));
+});
 
 test("writeMail tries again after a draft that fails a check, and returns the one that passes", async () => {
   const bad = JSON.stringify({ subject: "Mundart", body: GOOD_MIDDLE.replace("312", "400") });

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { notFound } from "next/navigation";
@@ -217,7 +218,7 @@ export default async function LocaleLayout({
           <SyncRunner />
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
-          {multi && <CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} t={dict.settings.course} />}
+          {multi && <Suspense fallback={null}><CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} t={dict.settings.course} /></Suspense>}
         </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,

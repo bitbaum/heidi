@@ -7,8 +7,8 @@ import { REPLY_DRAFT, wordsLocale } from "../../i18n/dictionaries/operator.ts";
  *
  * FROM A TEMPLATE, NOT A MODEL. It costs nothing, it is there the moment the
  * request is, and every sentence in it is something the product does today:
- * a link the team opens on their own phones, situations chosen for the
- * house, a certificate per finished situation. No price and no promise the
+ * a page for the lead, a link the team opens on their own phones, the check
+ * before and after. No price and no promise the
  * owner has not made; they add those. The field it lands in has the
  * microphone and «improve» for anybody who wants it reworded.
  *
