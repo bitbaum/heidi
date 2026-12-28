@@ -5,12 +5,14 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { SECTOR_PAGE, type SectorLocale } from "@/lib/config/sectors";
 import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
+import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { TextField } from "../shared/text-field";
 import { count } from "@/lib/browser/count";
 import { campaignOf } from "@/lib/domain/growth/links";
 import { CTA } from "../shared/cta";
 
 type State = "idle" | "sending" | "sent" | "failed";
+const words = PILOT_WORDS;
 
 /**
  * «Pilot anfragen» on a sector page (`lib/domain/orgs/request.ts`): a name,
@@ -38,6 +40,7 @@ export function PilotForm({
 }) {
   const t = SECTOR_PAGE;
   const [state, setState] = useState<State>("idle");
+  const [mail, setMail] = useState("none");
   const [chosen, setChosen] = useState(sector);
   const [fields, setFields] = useState({ name: "", organisation: "", role: "", email: "", people: "", message: "" });
   const set = (key: keyof typeof fields) => (value: string) => setFields((f) => ({ ...f, [key]: value }));
@@ -52,6 +55,7 @@ export function PilotForm({
         // Where the visitor came from, if the link said (`growth/links.ts`): counted here, in one place.
         body: JSON.stringify({ sector: chosen, locale, ...fields, campaign: campaignOf(window.location.search) ?? undefined }),
       });
+      if (response.ok) setMail(String(((await response.json().catch(() => null)) as { mail?: unknown } | null)?.mail));
       setState(response.ok ? "sent" : "failed");
       if (response.ok) count("go:org:pilot");
     } catch {
@@ -61,8 +65,8 @@ export function PilotForm({
 
   if (state === "sent") {
     return (
-      <p role="status" className="max-w-measure rounded-control border border-border-strong bg-surface-raised p-5 text-lg text-fg-primary" data-pilot="sent">
-        {t.sent[lang]}
+      <p role="status" className="max-w-measure rounded-control border border-border-strong bg-surface-raised p-5 text-lg text-fg-primary" data-pilot="sent" data-pilot-mail={mail}>
+        {mail === "start" ? words[lang].sentStart(fields.email.trim()) : words[lang].sentLater}
       </p>
     );
   }

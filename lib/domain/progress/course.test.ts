@@ -34,4 +34,5 @@ test("links into practice follow the sitting's address: one scope key, goal=nail
   assert.equal(drillPath("de", { key: "scenes", ids: ["tram", "apero"] }), "/de/practice/session?scenes=tram%2Capero");
   assert.equal(drillPath("de", { key: "words", words: ["nöd", "grad"] }, { nail: true }), "/de/practice/session?words=n%C3%B6d%2Cgrad&goal=nail");
   assert.equal(runPath("ru", "restaurant"), "/ru/situations/restaurant/run");
+  assert.equal(runPath("de", "restaurant", "/de/organisations/care"), "/de/situations/restaurant/run?back=%2Fde%2Forganisations%2Fcare");
 });

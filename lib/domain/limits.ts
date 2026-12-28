@@ -435,6 +435,9 @@ export const lineRecording = limit({ limit: 60, windowMs: 5 * 60_000 });
  */
 export const orgRequest = limit({ limit: 5, windowMs: 60 * 60_000 });
 
+/** The confirmation of a pilot request, per address it goes to: the form must not fill somebody else's inbox. */
+export const pilotMail = limit({ limit: 2, windowMs: 24 * 60 * 60_000 });
+
 /**
  * Content-Security-Policy reports (`app/api/csp-report`). A page that breaks
  * the policy reports on every load, so a reader browsing a broken page sends

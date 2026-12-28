@@ -63,6 +63,11 @@ test("asks on a learning page: practice, chat, a lesson, a situation", () => {
   }
 });
 
+test("not over an exercise opened from a page for organisations", () => {
+  assert.equal(courseAskAllowed("/de/situations/handover/run", false, "?back=%2Fde%2Forganisations%2Fcare"), false);
+  assert.equal(courseAskAllowed("/de/situations/handover/run", false, "?back=%2Fde%2Fme%2Fcourse%2F1"), true);
+});
+
 test("every page it may ask on exists, so a renamed page cannot quietly stop asking", () => {
   for (const segment of LEARNING_SEGMENTS) {
     assert.ok(existsSync(new URL(`../../app/[locale]/${segment}`, import.meta.url)), `app/[locale]/${segment} is gone`);

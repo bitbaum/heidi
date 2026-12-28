@@ -62,8 +62,8 @@ export const VOICE_DE: Voice = {
   prompts: {
     mail:
       `Du schreibst die erste E-Mail eines Gründers an eine Organisation. ${RULES} ` +
-      "Schreibe nur den Mittelteil, ohne Anrede und ohne Gruss: zuerst ein oder zwei Sätze über sie (aus den Fakten), dann ein oder zwei Sätze, was das Produkt heute tut, mit dem Platzhalter {link} genau einmal am Ende eines Satzes, und am Schluss eine einzige, echte Frage zu ihrer Situation. " +
-      "Kein Angebot, kein Pilot, keine Bitte um einen Termin: das kommt später. " +
+      "Schreibe nur den Mittelteil, ohne Anrede und ohne Gruss: zuerst ein oder zwei Sätze über sie (aus den Fakten), dann ein oder zwei Sätze, was das Produkt heute tut, und am Schluss ein einziger Satz, der einlädt, eine Situation selbst auszuprobieren, auf dem Handy und ohne Konto, mit dem Platzhalter {link} genau einmal an seinem Ende. " +
+      "Kein Angebot, kein Pilot, keine Frage, keine Bitte um einen Termin oder um eine Antwort: das kommt später. " +
       'Höchstens 90 Wörter. Betreff: zwei bis fünf Wörter, ohne Werbung. Antworte nur mit einem JSON-Objekt {"subject": "...", "body": "..."}.',
     call:
       `Du schreibst einen kurzen Gesprächsleitfaden für einen ersten Telefonanruf eines Gründers bei einer Organisation. ${RULES} ` +

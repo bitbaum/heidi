@@ -60,20 +60,28 @@ export function readOrgRequest(raw: unknown, sectors: readonly string[], locales
   };
 }
 
-export async function saveOrgRequest(run: Run, request: OrgRequest): Promise<void> {
+/** `startHash`: the hash of the link that opens the pilot (`orgs.startPilot`), when the address may. */
+export async function saveOrgRequest(run: Run, request: OrgRequest, startHash: string | null = null): Promise<void> {
   await run(
-    `insert into org_requests (sector, locale, name, organisation, role, email, people, message, campaign) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [request.sector, request.locale, request.name, request.organisation, request.role ?? null, request.email, request.people ?? null, request.message ?? null, request.campaign ?? null],
+    `insert into org_requests (sector, locale, name, organisation, role, email, people, message, campaign, start_token) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [request.sector, request.locale, request.name, request.organisation, request.role ?? null, request.email, request.people ?? null, request.message ?? null, request.campaign ?? null, startHash],
   );
 }
 
-export type StoredOrgRequest = OrgRequest & { id: string; createdAt: string; handledAt: string | null; replyText: string | null; repliedAt: string | null };
+/** The mail with the link did not go out: the request waits for the owner after all. */
+export async function dropStartToken(run: Run, startHash: string): Promise<void> {
+  await run("update org_requests set start_token = null where start_token = $1", [startHash]);
+}
+
+/** `canStart`: they were sent the link that opens the pilot; without it, it waits for the owner. */
+export type StoredOrgRequest = OrgRequest & { id: string; canStart: boolean; createdAt: string; handledAt: string | null; replyText: string | null; repliedAt: string | null };
 
 export async function recentOrgRequests(run: Run, limit = 100): Promise<StoredOrgRequest[]> {
   // Open ones first: what still needs somebody leads the inbox.
   const rows = await run(`select * from org_requests order by (handled_at is not null), created_at desc limit $1`, [limit]);
   return rows.map((r) => ({
     id: String(r.id),
+    canStart: Boolean(r.start_token),
     handledAt: r.handled_at ? new Date(String(r.handled_at)).toISOString() : null,
     replyText: r.reply_text ? String(r.reply_text) : null,
     repliedAt: r.replied_at ? new Date(String(r.replied_at)).toISOString() : null,
@@ -91,7 +99,7 @@ export async function recentOrgRequests(run: Run, limit = 100): Promise<StoredOr
 }
 
 /** The mail to the owner: plain, every field, the address to answer. */
-export function ownerMail(request: OrgRequest, sectorName: string): { subject: string; text: string } {
+export function ownerMail(request: OrgRequest, sectorName: string, canStart = false): { subject: string; text: string } {
   const lines = [
     `Sector: ${sectorName}`,
     `Name: ${request.name}`,
@@ -102,6 +110,8 @@ export function ownerMail(request: OrgRequest, sectorName: string): { subject: s
     `Page language: ${request.locale}`,
     ...(request.campaign ? [`Campaign: ${request.campaign}`] : []),
     ...(request.message ? ["", request.message] : []),
+    "",
+    canStart ? "They were sent a link that opens the pilot themselves. Nothing to do unless they write." : "This one waits for you: no work address, or the pilot could not open by itself.",
   ];
   return { subject: `Heidi pilot request — ${request.organisation} (${sectorName})`, text: lines.join("\n") };
 }

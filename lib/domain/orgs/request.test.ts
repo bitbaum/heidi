@@ -35,7 +35,8 @@ test("the owner's mail names the sector and every field given", () => {
   assert.match(mail.subject, /Heim am See/);
   assert.match(mail.text, /Sector: Alters- und Pflegeheime/);
   assert.match(mail.text, /People: 12/);
-  assert.match(mail.text, /Hallo$/);
+  assert.match(mail.text, /\nHallo\n\nThis one waits for you/);
+  assert.match(ownerMail(readOrgRequest(ok, SECTORS, LOCALES)!, "Heime", true).text, /opens the pilot themselves/);
 });
 
 describe("the requests", () => {

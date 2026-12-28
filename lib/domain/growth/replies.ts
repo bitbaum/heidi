@@ -78,7 +78,7 @@ const hostOf = (url: string) => {
   }
 };
 /** Mail services anybody has an address at: their domain says nothing about who wrote. */
-const SHARED = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "hotmail.ch", "bluewin.ch", "gmx.ch", "gmx.net", "gmx.de", "yahoo.com", "icloud.com", "me.com", "sunrise.ch", "hispeed.ch", "protonmail.com", "proton.me", "web.de"]);
+export const SHARED_MAIL: ReadonlySet<string> = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "hotmail.ch", "bluewin.ch", "gmx.ch", "gmx.net", "gmx.de", "yahoo.com", "icloud.com", "me.com", "sunrise.ch", "hispeed.ch", "protonmail.com", "proton.me", "web.de", "live.com", "msn.com", "aol.com", "gmx.com", "ymail.com", "hotmail.de", "outlook.de", "yahoo.de", "t-online.de", "pm.me", "tutanota.com"]);
 
 /**
  * Who an answer is from, best first: every prospect whose address is in the
@@ -88,7 +88,7 @@ const SHARED = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.c
  */
 export function matchReply(text: string, views: readonly ProspectView[], own: readonly string[] = []): string[] {
   const emails = found(text).emails.map((e) => e.toLowerCase());
-  const domains = new Set(emails.map(domainOf).filter((d) => !own.includes(d) && !SHARED.has(d)));
+  const domains = new Set(emails.map(domainOf).filter((d) => !own.includes(d) && !SHARED_MAIL.has(d)));
   const open = views.filter((v) => v.state.stage !== "closed");
   const addressOf = (v: ProspectView) => [v.state.email, v.prospect.contact.email].filter((e): e is string => Boolean(e)).map((e) => e.toLowerCase());
   const byAddress = open.filter((v) => addressOf(v).some((e) => emails.includes(e)));

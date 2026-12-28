@@ -512,6 +512,13 @@
       "when": 1798323197526,
       "tag": "0082_plan_refunds",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798455769726,
+      "tag": "0083_pilot_self_start",
+      "breakpoints": true
     }
   ]
 }

@@ -2,10 +2,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { SPEND_WINDOW_MS } from "../../config/spend.ts";
-import { checks, entitlementGrants, organisations, orgMembers, spendLedger, studyGroups } from "../../db/schema.ts";
+import { checks, entitlementGrants, organisations, orgMembers, orgRequests, spendLedger, studyGroups } from "../../db/schema.ts";
 import { coveredCourses, readCourseList } from "../../pay/courses.ts";
 import { grantDays } from "../../pay/grants.ts";
 import { seatEnd } from "./journey.ts";
+import { PER_DOMAIN, PER_DOMAIN_DAYS, SELF_CAP_MICRO, SELF_DAYS, SELF_SEATS, SELF_STARTED, START_LINK_DAYS, domainOf } from "./self-start.ts";
 
 /**
  * ORGANISATIONS AS CUSTOMERS (`organisations`, `org_members` in the schema).
@@ -51,6 +52,13 @@ export type Org = {
   course: string;
   courses: string[];
   monthlyCapMicro: number | null;
+  /** The owner stopped it: nobody joins any more. */
+  stopped: boolean;
+  /** Opened from a request without the owner (`self-start.ts`). */
+  selfStarted: boolean;
+  /** The lead wants the pilot's mails; only one made from a request has any (`lead-mails.ts`). */
+  leadMails: boolean;
+  fromRequest: boolean;
   joinToken: string;
   createdAt: string;
 };
@@ -102,6 +110,15 @@ export type JoinOutcome =
   | { outcome: "full"; org: Org }
   | { outcome: "unknown" };
 
+export type StartOutcome =
+  | { outcome: "open"; first: boolean; adminToken: string; org: Org }
+  | { outcome: "running"; orgId: string }
+  /** The domain opened its share already: the owner decides. */
+  | { outcome: "ask" }
+  | { outcome: "unknown" };
+
+export type PilotLead = { org: Org; to: string; name: string; locale: string; claimedAt: string; mailed: string[] };
+
 /** Reads the owner's form; null when anything is missing or out of range. */
 export function readNewOrg(raw: unknown, sectors: readonly string[]): NewOrg | null {
   if (!raw || typeof raw !== "object") return null;
@@ -122,11 +139,12 @@ export function newToken(): string {
   return randomBytes(24).toString("base64url");
 }
 
+/** Links are kept as hashes: a copy of the database opens nothing. */
+export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
+
 export function isToken(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{32}$/.test(value);
 }
-
-const hashOf = (token: string) => createHash("sha256").update(token).digest("hex");
 
 type Row = typeof organisations.$inferSelect;
 const orgOf = (row: Row): Org => ({
@@ -139,6 +157,10 @@ const orgOf = (row: Row): Org => ({
   courses: coveredCourses(row),
   monthlyCapMicro: row.monthlyCapMicro ?? null,
   joinToken: row.joinToken,
+  stopped: row.stoppedAt !== null,
+  selfStarted: row.createdBy === SELF_STARTED,
+  leadMails: row.leadMails,
+  fromRequest: row.requestId !== null,
   createdAt: row.createdAt.toISOString(),
 });
 
@@ -175,12 +197,12 @@ export function orgsOn(database: typeof db) {
 
   return {
     /** A new organisation, and the two links. The admin link is returned here only. */
-    async create(input: NewOrg & { createdBy: string }, now = new Date()): Promise<{ org: Org; adminToken: string }> {
+    async create(input: NewOrg & { createdBy: string; requestId?: string; monthlyCapMicro?: number }, now = new Date()): Promise<{ org: Org; adminToken: string }> {
       const adminToken = newToken();
       const courses = input.courses?.length ? input.courses : readCourseList(undefined);
       const [row] = await database
         .insert(organisations)
-        .values({ ...input, course: courses[0]!, courses, adminToken: hashOf(adminToken), joinToken: newToken(), createdAt: now })
+        .values({ ...input, course: courses[0]!, courses, adminToken: tokenHash(adminToken), joinToken: newToken(), createdAt: now })
         .returning();
       return { org: orgOf(row!), adminToken };
     },
@@ -205,7 +227,7 @@ export function orgsOn(database: typeof db) {
     async claimAdmin(token: string, who: { actorId: string; displayName: string }, now = new Date()): Promise<Org | null> {
       if (!isToken(token)) return null;
       return database.transaction(async (tx) => {
-        const [row] = await tx.update(organisations).set({ adminToken: null }).where(eq(organisations.adminToken, hashOf(token))).returning();
+        const [row] = await tx.update(organisations).set({ adminToken: null }).where(and(eq(organisations.adminToken, tokenHash(token)), isNull(organisations.stoppedAt))).returning();
         if (!row) return null;
         await tx
           .insert(orgMembers)
@@ -215,11 +237,105 @@ export function orgsOn(database: typeof db) {
       });
     },
 
+    /**
+     * The link from the confirmation mail, used: the pilot is open. The
+     * request is locked, so a link pressed twice opens one. Pressed again
+     * before anybody claimed it, it gives a new claim link (the mail can be
+     * trusted, the tab was closed); afterwards it says where the page is.
+     */
+    async startPilot(token: string, sectors: readonly string[], now = new Date()): Promise<StartOutcome> {
+      if (!isToken(token)) return { outcome: "unknown" };
+      return database.transaction(async (tx) => {
+        const [request] = await tx.select().from(orgRequests).where(eq(orgRequests.startToken, tokenHash(token))).for("update");
+        if (!request) return { outcome: "unknown" as const };
+        const [mine] = await tx.select().from(organisations).where(eq(organisations.requestId, request.id)).orderBy(asc(organisations.createdAt)).limit(1);
+        const adminToken = newToken();
+        if (mine) {
+          if (mine.stoppedAt) return { outcome: "unknown" as const };
+          if (!mine.adminToken) return { outcome: "running" as const, orgId: mine.id };
+          await tx.update(organisations).set({ adminToken: tokenHash(adminToken) }).where(eq(organisations.id, mine.id));
+          return { outcome: "open" as const, first: false, adminToken, org: orgOf(mine) };
+        }
+        if (now.getTime() - request.createdAt.getTime() > START_LINK_DAYS * 86_400_000) return { outcome: "unknown" as const };
+        const domain = domainOf(request.email);
+        // One at a time per domain, or two links pressed at once both see room for the last one.
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`pilot:${domain}`}))`);
+        const [{ n }] = (await tx
+          .select({ n: sql<number>`count(*)::int` })
+          .from(organisations)
+          .innerJoin(orgRequests, eq(orgRequests.id, organisations.requestId))
+          .where(and(eq(organisations.createdBy, SELF_STARTED), sql`split_part(${orgRequests.email}, '@', 2) = ${domain}`, sql`${organisations.createdAt} > ${new Date(now.getTime() - PER_DOMAIN_DAYS * 86_400_000).toISOString()}`))) as [{ n: number }];
+        if (n >= PER_DOMAIN) return { outcome: "ask" as const };
+        const courses = readCourseList(undefined);
+        const [row] = await tx
+          .insert(organisations)
+          .values({
+            name: request.organisation.slice(0, MAX_ORG_NAME),
+            // An area with no situations of its own starts with everyday ones, as in the back office.
+            sector: sectors.includes(request.sector) ? request.sector : "everyday",
+            seats: SELF_SEATS,
+            passDays: SELF_DAYS,
+            course: courses[0]!,
+            courses,
+            monthlyCapMicro: SELF_CAP_MICRO,
+            adminToken: tokenHash(adminToken),
+            joinToken: newToken(),
+            requestId: request.id,
+            createdBy: SELF_STARTED,
+            createdAt: now,
+          })
+          .returning();
+        await tx.update(orgRequests).set({ handledAt: now }).where(eq(orgRequests.id, request.id));
+        return { outcome: "open" as const, first: true, adminToken, org: orgOf(row!) };
+      });
+    },
+
+    /** The organisation a start link was asked for, for the page that asks before opening; null when it does not work. */
+    async askedWith(token: string, now = new Date()): Promise<string | null> {
+      if (!isToken(token)) return null;
+      const [row] = await database
+        .select({ name: orgRequests.organisation, at: orgRequests.createdAt, org: organisations.id, stopped: organisations.stoppedAt })
+        .from(orgRequests)
+        .leftJoin(organisations, eq(organisations.requestId, orgRequests.id))
+        .where(eq(orgRequests.startToken, tokenHash(token)))
+        .limit(1);
+      if (!row || row.stopped) return null;
+      return row.org || now.getTime() - row.at.getTime() <= START_LINK_DAYS * 86_400_000 ? row.name : null;
+    },
+
+    /** Stopped: nobody joins or claims it and no mail goes out. Those in it keep the days they were given. */
+    async setStopped(orgId: string, stopped: boolean, now = new Date()): Promise<void> {
+      await database.update(organisations).set({ stoppedAt: stopped ? now : null }).where(eq(organisations.id, orgId));
+    },
+
+    async setLeadMails(orgId: string, on: boolean): Promise<void> {
+      await database.update(organisations).set({ leadMails: on }).where(eq(organisations.id, orgId));
+    },
+
+    /**
+     * The pilots whose lead may be written to: made from a request, claimed,
+     * running, mails on. `to` is the address the request came from.
+     */
+    async leads(): Promise<PilotLead[]> {
+      const rows = await database
+        .select({ org: organisations, to: orgRequests.email, name: orgRequests.name, locale: orgRequests.locale, claimedAt: sql<Date>`min(${orgMembers.joinedAt})` })
+        .from(organisations)
+        .innerJoin(orgRequests, eq(orgRequests.id, organisations.requestId))
+        .innerJoin(orgMembers, and(eq(orgMembers.orgId, organisations.id), eq(orgMembers.role, "admin"), isNull(orgMembers.leftAt)))
+        .where(and(isNull(organisations.stoppedAt), eq(organisations.leadMails, true)))
+        .groupBy(organisations.id, orgRequests.id);
+      return rows.map((r) => ({ org: orgOf(r.org), to: r.to, name: r.name, locale: r.locale, claimedAt: new Date(r.claimedAt).toISOString(), mailed: r.org.mailed }));
+    },
+
+    async markMailed(orgId: string, kind: string): Promise<void> {
+      await database.update(organisations).set({ mailed: sql`array_append(${organisations.mailed}, ${kind})` }).where(and(eq(organisations.id, orgId), sql`not (${kind} = any(${organisations.mailed}))`));
+    },
+
     /** The organisation behind a join link, for the page that asks before joining. */
     async byJoinToken(token: string): Promise<(Org & { taken: number }) | null> {
       if (!isToken(token)) return null;
       const [row] = await database.select().from(organisations).where(eq(organisations.joinToken, token));
-      if (!row) return null;
+      if (!row || row.stoppedAt) return null;
       const [{ n }] = (await activeMembers(row.id)) as [{ n: number }];
       return { ...orgOf(row), taken: n };
     },
@@ -234,7 +350,7 @@ export function orgsOn(database: typeof db) {
       if (!isToken(token)) return { outcome: "unknown" };
       return database.transaction(async (tx) => {
         const [row] = await tx.select().from(organisations).where(eq(organisations.joinToken, token)).for("update");
-        if (!row) return { outcome: "unknown" as const };
+        if (!row || row.stoppedAt) return { outcome: "unknown" as const };
         const org = orgOf(row);
         const [mine] = await tx
           .select()

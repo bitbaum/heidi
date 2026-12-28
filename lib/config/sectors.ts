@@ -163,8 +163,8 @@ export const SECTORS: readonly Sector[] = [
     },
     courseScenes: { "de-ch": ["handover", "morning-care", "pain", "relative-phone"], "fr-ch": ["handover", "morning-care", "pain", "relative-phone"] },
     pilot: {
-      de: "Vier Wochen, eine Station oder ein Team, zehn bis fünfzehn Mitarbeitende, kostenlos. Ihre Leute treten über einen Link bei und machen am Anfang und am Ende dieselbe kurze Prüfung: zehn Fragen zu den Pflege-Situationen. Wer bei Ihnen Zürichdeutsch spricht, liest die Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende sehen Sie das Ergebnis vorher und nachher als Durchschnitt, nie die Antworten einer einzelnen Person, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
-      en: "Four weeks, one ward or team, ten to fifteen staff, free. Your people join by a link and take the same short check at the start and at the end: ten questions on the care situations. Whoever on your team speaks Zurich German checks the lines, and we correct what is wrong. At the end you see the result before and after as an average, never one person's answers, and we ask together whether it helped on the floor.",
+      de: "Vier Wochen, eine Station oder ein Team, bis zu zwölf Mitarbeitende, kostenlos. Ihre Leute treten über einen Link bei und machen am Anfang und am Ende dieselbe kurze Prüfung: zehn Fragen zu den Pflege-Situationen. Wer bei Ihnen Zürichdeutsch spricht, liest die Sätze gegen, und wir korrigieren, was nicht stimmt. Am Ende sehen Sie das Ergebnis vorher und nachher als Durchschnitt, nie die Antworten einer einzelnen Person, und wir fragen gemeinsam, ob es im Alltag geholfen hat.",
+      en: "Four weeks, one ward or team, up to twelve staff, free. Your people join by a link and take the same short check at the start and at the end: ten questions on the care situations. Whoever on your team speaks Zurich German checks the lines, and we correct what is wrong. At the end you see the result before and after as an average, never one person's answers, and we ask together whether it helped on the floor.",
     },
   },
   {
@@ -372,10 +372,10 @@ export function sectorLocale(locale: string): SectorLocale {
  */
 export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
   {
-    step: { de: "Sie schreiben, wir antworten mit Fragen", en: "You write, we answer with questions" },
+    step: { de: "Sie fragen an und bestätigen Ihre Adresse", en: "You ask, and confirm your address" },
     detail: {
-      de: "Kein Verkaufsgespräch. Wir wollen wissen, wo genau dieser Moment passiert, wer dabei ein Handy in der Hand haben darf und was heute stattdessen getan wird.",
-      en: "Not a sales call. We want to know where exactly that moment happens, who is allowed to hold a phone during it, and what is done instead today.",
+      de: "Kein Verkaufsgespräch. Mit einer Arbeitsadresse öffnet der Link in der E-Mail gleich die Seite für Ihr Team, bis zu zwölf Personen. Für mehr, oder wenn Sie zuerst reden möchten, schreiben Sie uns.",
+      en: "No sales call. With a work address, the link in the email opens your team's page right away, for up to twelve people. For more, or if you would like to talk first, write to us.",
     },
   },
   {
@@ -393,6 +393,9 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
     },
   },
 ];
+
+/** The sector with a sheet to print for the management (`config/brief.ts`). */
+export const BRIEF_SECTOR = "care";
 
 /**
  * What Heidi is NOT for, said on the page that addresses care homes and
@@ -576,10 +579,6 @@ export const SECTOR_PAGE = {
   /** The terms in one line, under the call to action, so nobody scrolls to learn them. */
   terms: { de: "4 Wochen · kostenlos · ohne App aus einem Store", en: "4 weeks · free · no app to install" },
   more: { de: "Noch etwas, das wir wissen sollten?", en: "Anything else we should know?" },
-  formLead: {
-    de: "Wir melden uns innert zwei Arbeitstagen, mit Fragen statt mit einem Angebot.",
-    en: "We reply within two working days, with questions rather than a quote.",
-  },
   /** On the hub, where no sector page has chosen it: which room the pilot is for. */
   sector: { de: "Ihr Bereich", en: "Your sector" },
   name: { de: "Ihr Name", en: "Your name" },
@@ -590,7 +589,6 @@ export const SECTOR_PAGE = {
   message: { de: "Was sollen wir wissen? (freiwillig)", en: "Anything we should know? (optional)" },
   send: { de: "Pilot anfragen", en: "Ask for a pilot" },
   sending: { de: "Wird gesendet …", en: "Sending …" },
-  sent: { de: "Danke. Wir melden uns bei Ihnen.", en: "Thank you. We will get back to you." },
   failed: {
     de: "Das hat nicht geklappt. Prüfen Sie die Felder oder schreiben Sie uns direkt:",
     en: "That did not go through. Check the fields or write to us directly:",

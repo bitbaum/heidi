@@ -20,7 +20,7 @@
  * GERMAN AND ENGLISH, like every sector argument (see the top of
  * `sectors.ts`): the reader is a Swiss institution.
  */
-import { DECISION_FAQ, SECTORS, type Copy } from "./sectors.ts";
+import { BRIEF_SECTOR, DECISION_FAQ, SECTORS, type Copy } from "./sectors.ts";
 
 export type BriefFact = {
   text: Copy;
@@ -35,7 +35,7 @@ export function faqAnswer(question: string): Copy {
   return entry.a;
 }
 
-const CARE = SECTORS.find((s) => s.id === "care");
+const CARE = SECTORS.find((s) => s.id === BRIEF_SECTOR);
 if (!CARE) throw new Error("The brief is about care, and care is not a sector");
 
 export const BRIEF = {

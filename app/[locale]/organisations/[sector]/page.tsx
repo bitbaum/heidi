@@ -17,6 +17,9 @@ import { RowLink, RowList } from "../../_components/shared/rows";
 import { HeaderPhoto } from "../../_components/shared/scene";
 import { PathSteps } from "../../_components/shared/path-steps";
 import { DecisionFaq } from "../../_components/organisations/decision-faq";
+import { PassOn } from "../../_components/organisations/pass-on";
+import { PILOT_WORDS } from "@/lib/config/pilot-words";
+import { runPath } from "@/lib/domain/progress/links";
 import { PilotForm } from "../../_components/organisations/pilot-form";
 import { CountView } from "../../_components/shared/count-view";
 import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
@@ -56,6 +59,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata(raw, `organisations/${sector.id}`, { title: sector.name[lang], description: sector.moment[lang] });
 }
 
+const LINK = "inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent";
+
 /**
  * One sector, as a page somebody can be sent to: "this is your room, this is
  * what exists for it today, this is what trying it looks like, ask here".
@@ -70,7 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * and the question are the rows of `sectors.ts`, checked there; the
  * situations are read from the pack.
  */
-export default async function SectorPage({ params }: { params: Promise<{ locale: string; sector: string }> }) {
+export default async function SectorPage({ params, searchParams }: { params: Promise<{ locale: string; sector: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale: raw, sector: id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const sector = SECTORS.find((s) => s.id === id);
@@ -79,6 +84,8 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
   const t = dict.organisations;
   const lang = sectorLocale(locale);
   const p = SECTOR_PAGE;
+  const pilot = PILOT_WORDS[lang];
+  const fromMail = (await searchParams).utm_medium === "email";
   const base = href(locale, "organisations");
   const scenes = sector.scenes.map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
   const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary, {}, DISPLAY.senses);
@@ -104,19 +111,33 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
               before the photo: one screen, one door to the form, and a second,
               smaller one for whoever wants to see the product first. */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href="#pilot" className={CTA} data-sector-cta>
-              {p.formTitle[lang]} ↓
-            </a>
-            {scenes[0] && (
-              <Link href={`${href(locale, "situations")}/${scenes[0].id}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-sector-try>
-                {p.tryScene[lang]}
-              </Link>
+            {/* From a mail that said «try one yourself», that is the one filled button. Closing it comes back here without the mail's parameters, where the pilot is. */}
+            {fromMail && scenes[0] ? (
+              <>
+                <Link href={runPath(locale, scenes[0].id, `${base}/${sector.id}`)} prefetch={false} className={CTA} data-sector-try>
+                  {pilot.tryNow}
+                </Link>
+                <a href="#pilot" className={LINK} data-sector-cta>
+                  {p.formTitle[lang]} ↓
+                </a>
+              </>
+            ) : (
+              <>
+                <a href="#pilot" className={CTA} data-sector-cta>
+                  {p.formTitle[lang]} ↓
+                </a>
+                {scenes[0] && (
+                  <Link href={`${href(locale, "situations")}/${scenes[0].id}`} className={LINK} data-sector-try>
+                    {p.tryScene[lang]}
+                  </Link>
+                )}
+              </>
             )}
             <Link href={`${base}/demo`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-org-demo>
               {orgWords(locale).demo.link}
             </Link>
           </div>
-          <p className="mb-0 mt-3 text-sm text-fg-muted">{p.terms[lang]}</p>
+          <p className="mb-0 mt-3 text-sm text-fg-muted">{fromMail && scenes[0] ? pilot.tryTerms : p.terms[lang]}</p>
         </PageHeader>
       </div>
       <div className="pt-6">
@@ -273,12 +294,16 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
         </Section>
 
         <Section>
+          <PassOn sector={sector.id} locale={locale} lang={lang} dict={dict} />
+        </Section>
+
+        <Section>
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
         </Section>
 
         <Section>
           <h2 id="pilot" className="scroll-mt-anchor font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{p.formTitle[lang]}</h2>
-          <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{p.formLead[lang]}</p>
+          <p className="mb-6 mt-3 max-w-measure text-base leading-relaxed text-fg-secondary">{pilot.formLead}</p>
           <PilotForm sector={sector.id} lang={lang} locale={locale} micT={dict.chat} contact={CONTACT_EMAIL} />
           <div className="mt-10 max-w-measure border-l-2 border-border-strong pl-4">
             <h3 className="font-heading text-lg font-semibold text-fg-primary">{DATA_BOUNDARY.title[lang]}</h3>

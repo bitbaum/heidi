@@ -307,9 +307,9 @@ const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals" | "other", st
       "",
       "{hook}",
       "",
-      "Wir bauen Heidi: {promise} Die Situationen können Sie hier selbst ausprobieren: {link}",
+      "Wir bauen Heidi: {promise}",
       "",
-      "{ask}",
+      "Probieren Sie eine Situation selbst aus, ein paar Minuten auf dem Handy, ohne Konto: {link}",
       "",
       "Freundliche Grüsse",
       "{from}",
@@ -323,7 +323,7 @@ const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals" | "other", st
       "",
       "Eine Ergänzung zu meiner letzten Nachricht. In einer Befragung von 103 Spitalmitarbeitenden in Bern und im Thurgau verstanden alle ausländischen Fachpersonen Dialekt, aber nur 57 Prozent sprachen ihn. Das Nebeneinander von Mundart und Hochdeutsch nannten die Befragten gerade bei Notfällen eine Hürde (Späti 2020): https://gupea.ub.gu.se/handle/2077/64674",
       "",
-      "Passt das zu dem, was Sie bei {organisation} sehen?",
+      "{ask}",
       "",
       "Freundliche Grüsse",
       "{from}",
@@ -407,7 +407,7 @@ export function draftFor(prospect: Prospect, step: number, who: { from: string; 
   const template = SEQUENCE_DE[Math.min(step, SEQUENCE_DE.length - 1)]!;
   const kind = p.segment === "care" || p.segment === "spitex" ? "care" : p.segment === "hospitals" ? "hospitals" : "other";
   if (template.healthOnly && !health) {
-    const body = ["{greeting}", "", "Eine Ergänzung zu meiner letzten Nachricht. {pain}", "", "Passt das zu dem, was Sie bei {organisation} sehen? Wie es aussieht: {link}", "", "Freundliche Grüsse", "{from}"].join("\n");
+    const body = ["{greeting}", "", "Eine Ergänzung zu meiner letzten Nachricht. {pain}", "", "Wie es aussieht: {link}", "", "{ask}", "", "Freundliche Grüsse", "{from}"].join("\n");
     return { subject: "Eine kurze Ergänzung", body: fill(body, { ...values, pain: p.pain }) };
   }
   return { subject: template.subject[kind], body: fill(template.body, values) };

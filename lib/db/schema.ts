@@ -1,6 +1,7 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
 import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
+import { sql } from "drizzle-orm";
 import { bigint, boolean, customType, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
 
@@ -1346,6 +1347,8 @@ export const orgRequests = pgTable("org_requests", {
   repliedAt: timestamp("replied_at", { withTimezone: true }),
   /** The campaign the page was reached with (`lib/domain/growth/links.ts` `campaignOf`), when it had one. */
   campaign: text("campaign"),
+  /** Hash of the link in the confirmation mail that opens the pilot (`orgs.startPilot`). Null: it waits for the owner. */
+  startToken: text("start_token").unique(),
 });
 
 /**
@@ -2493,6 +2496,13 @@ export const organisations = pgTable("organisations", {
   monthlyCapMicro: bigint("monthly_cap_micro", { mode: "number" }),
   adminToken: text("admin_token").unique(),
   joinToken: text("join_token").notNull().unique(),
+  /** The request it came from (`org_requests`): who the pilot's few mails go to. Null: the owner made it without one. */
+  requestId: uuid("request_id"),
+  /** The owner stopped it: nobody can join or claim it, and no mail goes out. Those in it keep their days. */
+  stoppedAt: timestamp("stopped_at", { withTimezone: true }),
+  /** The lead's own switch for the pilot's mails, and which of them went out (`orgs/lead-mails.ts`). */
+  leadMails: boolean("lead_mails").notNull().default(true),
+  mailed: text("mailed").array().notNull().default(sql`'{}'::text[]`),
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

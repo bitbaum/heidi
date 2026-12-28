@@ -2,6 +2,7 @@ import { dbConfigured } from "../../../../lib/db/index.ts";
 import { after } from "next/server";
 import { sweepAll } from "../../../../lib/channels/service.ts";
 import { sweepDigest } from "../../../../lib/mail/digest-sweep.ts";
+import { sweepPilots } from "../../../../lib/mail/pilot-sweep.ts";
 import { sweepReminders } from "../../../../lib/mail/reminder-sweep.ts";
 import { sweepErrorAlert } from "../../../../lib/mail/error-alert.ts";
 import { authorised } from "../../../../lib/domain/cron/authorised.ts";
@@ -41,6 +42,13 @@ export async function POST(request: Request) {
       await sweepReminders();
     } catch (error) {
       console.warn("[cron] reminders failed", error instanceof Error ? error.name : "unknown");
+    }
+    // The few mails of a running pilot (`lib/mail/pilot-sweep.ts`): working hours only, no model.
+    try {
+      const { orgs } = await import("../../../../lib/domain/orgs/store.ts");
+      await sweepPilots(orgs);
+    } catch (error) {
+      console.warn("[cron] pilot mails failed", error instanceof Error ? error.name : "unknown");
     }
     // The weekly mail to admins rides here too. In every hour but Monday's
     // 06:00 UTC it returns before reading anything (`lib/mail/digest-policy.ts`),

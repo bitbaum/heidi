@@ -59,7 +59,7 @@ export default async function MyCoursePage({ params }: Params) {
           <CourseCard
             key={c.course}
             data={{ ...c, name: courseName(courseById(c.course)!, locale) }}
-            links={{ check: href(locale, `check/${org.sector}`), scene: (scene) => runPath(locale, scene), confirmation: `${here}/confirmation?course=${encodeURIComponent(c.course)}` }}
+            links={{ check: href(locale, `check/${org.sector}`), scene: (scene) => runPath(locale, scene, here), confirmation: `${here}/confirmation?course=${encodeURIComponent(c.course)}` }}
             w={w}
             dict={dict}
             date={(iso) => formatDate(iso, locale)}

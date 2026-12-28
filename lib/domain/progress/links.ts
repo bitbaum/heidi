@@ -28,7 +28,7 @@ export function drillPath(locale: string, drill: Drill, { nail = false, back }: 
   return `/${locale}/practice/session?${params.toString()}`;
 }
 
-/** The guided run of one situation: «Situation starten». */
-export function runPath(locale: string, scene: string): string {
-  return `/${locale}/situations/${scene}/run`;
+/** The guided run of one situation: «Situation starten». `back`: the page closing it returns to; else the situation's own. */
+export function runPath(locale: string, scene: string, back?: string): string {
+  return `/${locale}/situations/${scene}/run${back ? `?${new URLSearchParams({ [BACK_PARAM]: back })}` : ""}`;
 }
