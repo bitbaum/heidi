@@ -18,7 +18,7 @@ export function TeamMatchBoard({ view, w, number, date }: { view: MatchView; w: 
       <p className="kicker m-0">{fill(view.over ? w.over : w.open, { date: date(view.match.endsAt) })}</p>
       {line && (
         <p className="m-0 mt-2 font-heading text-lg font-semibold leading-snug text-fg-primary" data-match-line={line.kind}>
-          {line.kind === "tie" ? w.tie : line.kind === "alone" ? w.alone : fill(line.kind === "won" ? w.won : w.ahead, { team: line.team })}
+          {"team" in line ? fill(line.kind === "won" ? w.won : w.ahead, { team: line.team }) : line.kind === "tie" ? w.tie : w.alone}
         </p>
       )}
       <ol className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
