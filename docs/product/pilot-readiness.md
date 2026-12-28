@@ -78,8 +78,10 @@ from two weeks on, a confirmation without a score or a level
 (`me/course/[id]`). The lead's stage and message: `org/[id]`. The owner sets a
 pilot up from its request and extends it: `manage/orgs`. To show in a meeting:
 `/organisations/demo`, the same components with an invented team.
-A team can join together on one Wi-Fi: forty sign-ups an hour from one network
-address (`arrivalsPerHour`, `lib/auth/index.ts`); it was five.
+**Open:** five sign-ups an hour from one network address stop a team that joins
+together on one Wi-Fi. `accountkit` 0.46.0 has the setting (`arrivalsPerHour`);
+set it to 40 in `lib/auth/index.ts` once that version is on npm. Until then,
+they sign up with mobile data or spread out.
 
 **A pilot opens by itself** — done 2026-12-28 (`lib/domain/orgs/self-start.ts`).
 Whoever asks with a work address gets a mail; its link opens their team page:

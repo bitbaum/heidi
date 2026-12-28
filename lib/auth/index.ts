@@ -31,8 +31,6 @@ export const { GET, POST, getSession, requireUser, authStatus, getAuth } =
     isDatabaseConfigured: () => dbConfigured(),
     getDatabase: () => getDb(),
     legacyIdentityProvider: "orangecat",
-    // A care team joins together, on one Wi-Fi: five an hour stopped it at the sixth person.
-    arrivalsPerHour: 40,
     // The funnel's `signup_done` (`domain/metrics/sign-up.ts`): counted once per person, never blocking the sign-in.
     onAccountCreated: async (account) => {
       const { countSignUp } = await import("../domain/metrics/sign-up.ts");
