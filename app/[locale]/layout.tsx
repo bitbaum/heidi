@@ -25,13 +25,16 @@ import { PhoneTabs, PhoneTop } from "./_components/shell/phone-frame";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
 import { ROUTES } from "@/lib/i18n/routes";
-import { courseOptions } from "@/lib/course/choice";
+import { cookies } from "next/headers";
+import { COURSE_COOKIE, courseOptions } from "@/lib/course/choice";
+import { dbConfigured } from "@/lib/db";
+import { seatCourse } from "@/lib/domain/orgs/start";
 import { pageCourseData, requestAccess } from "@/lib/course/request";
 import { courseOffers, unoffered } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { courseDictionary } from "@/lib/course/words";
 import { COURSE_ATTRIBUTE } from "@/lib/course/current";
-import { offered } from "@/lib/course/registry";
+import { offered, type CourseId } from "@/lib/course/registry";
 import { CourseProvider } from "./_components/course/course-provider";
 import { CourseAsk } from "./_components/course/course-ask";
 import { SyncRunner } from "./_components/sync/sync-runner";
@@ -101,7 +104,14 @@ export default async function LocaleLayout({
   const hidden = unoffered(courseOffers(course));
   // Only the course question needs it, and only with the switch on, where the
   // page is dynamic anyway: `auth()` is one read per request, shared with the header.
-  const signedIn = multi && authEnabled ? Boolean((await auth())?.actorId) : false;
+  const actorId = multi && authEnabled ? (await auth())?.actorId : undefined;
+  const signedIn = Boolean(actorId);
+  // Read only for a device that has not chosen yet: every other page costs no query.
+  let seat: CourseId | null = null;
+  if (actorId && dbConfigured() && !(await cookies()).has(COURSE_COOKIE)) {
+    const { orgs } = await import("@/lib/domain/orgs/store");
+    seat = seatCourse(await orgs.of(actorId).catch(() => []), course.course.id, options.map((o) => o.id));
+  }
 
   return (
     <html
@@ -208,7 +218,7 @@ export default async function LocaleLayout({
           <SyncRunner />
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
-          {multi && <CourseAsk current={course.course.id} courses={options} signedIn={signedIn} t={dict.settings.course} />}
+          {multi && <CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} t={dict.settings.course} />}
         </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,

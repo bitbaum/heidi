@@ -1,10 +1,13 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/config/seo";
 import { SITE_URL } from "@/lib/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
-import { operatorWords } from "@/lib/i18n/dictionaries/operator";
+import { formatDate } from "@/lib/i18n/dates";
+import { isUuid } from "@/lib/http/ids";
+import { LEAD_LETTER, operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { SITUATIONS } from "@/lib/situations/active";
 import { COURSES, DEFAULT_COURSE, courseById, offered } from "@/lib/course/registry";
 import { courseName } from "@/lib/course/choice";
@@ -23,9 +26,10 @@ const FIELD = "min-h-11 w-full rounded-control border border-border-strong bg-su
  * Adding one shows its admin link once, on the next screen; only its hash is
  * stored, as for the managers' invitation links.
  */
-export default async function Orgs({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ admin?: string }> }) {
+export default async function Orgs({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ admin?: string; org?: string; from?: string; extended?: string; seats?: string }> }) {
   const { locale } = await params;
-  const fresh = (await searchParams).admin;
+  const query = await searchParams;
+  const fresh = query.admin;
   const here = `/${locale}/manage/orgs`;
   const words = operatorWords(locale);
   const w = words.orgs;
@@ -45,24 +49,71 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
     const { orgs, readNewOrg } = await import("@/lib/domain/orgs/store");
     const wanted = readNewOrg({ ...Object.fromEntries(form.entries()), courses: form.getAll("courses") }, SITUATIONS.map((pack) => pack.id));
     if (!wanted) return;
-    const { adminToken } = await orgs.create({ ...wanted, createdBy: who.actorId });
-    redirect(`${here}?admin=${encodeURIComponent(adminToken)}`);
+    const { org, adminToken } = await orgs.create({ ...wanted, createdBy: who.actorId });
+    const from = String(form.get("from") ?? "");
+    redirect(`${here}?admin=${encodeURIComponent(adminToken)}&org=${org.id}${from ? `&from=${encodeURIComponent(from)}` : ""}`);
+  }
+
+  /** After the pilot, or when they pay: more days for everybody in it (`orgs.extend`). */
+  async function extend(form: FormData) {
+    "use server";
+    const { caller } = await import("@/lib/domain/admin/access");
+    if ((await caller())?.role !== "admin") return;
+    const { orgs } = await import("@/lib/domain/orgs/store");
+    const id = String(form.get("id") ?? "");
+    if (!isUuid(id)) return;
+    const given = await orgs.extend(id, Number(form.get("days")), String(form.get("key") ?? ""));
+    redirect(`${here}?extended=${given}&org=${id}`);
+  }
+
+  async function setSeats(form: FormData) {
+    "use server";
+    const { caller } = await import("@/lib/domain/admin/access");
+    if ((await caller())?.role !== "admin") return;
+    const { orgs } = await import("@/lib/domain/orgs/store");
+    const id = String(form.get("id") ?? "");
+    if (!isUuid(id)) return;
+    const saved = await orgs.setSeats(id, Number(form.get("seats")));
+    redirect(`${here}?seats=${saved ? "saved" : "refused"}&org=${id}`);
   }
 
   return (
     <Frame locale={locale} current="orgs" lead={w.lead}>
       {async () => {
         const { orgs } = await import("@/lib/domain/orgs/store");
-        const all = await orgs.list().catch(() => []);
+        const { run } = await import("@/lib/db/run");
+        const { orgRequestById } = await import("@/lib/domain/orgs/request");
+        const [all, request] = await Promise.all([orgs.list().catch(() => []), query.from ? orgRequestById(run, query.from).catch(() => null) : null]);
+        const ends = new Map(await Promise.all(all.map(async (org) => [org.id, [...(await orgs.seatEnds(org.id)).values()].sort((a, b) => a.getTime() - b.getTime())[0] ?? null] as const)));
+        const made = fresh ? all.find((org) => org.id === query.org) : undefined;
+        const adminUrl = fresh ? `${SITE_URL}/${request?.locale ?? locale}/org/admin/${encodeURIComponent(fresh)}` : "";
+        // What the request says, where the form has a field for it: the area if it is one with situations of its own, and a number if they wrote one.
+        const asked = !fresh && request ? request : null;
+        const people = Number(/\d+/.exec(asked?.people ?? "")?.[0] ?? NaN);
         return (
           <div className="max-w-measure">
             {fresh && (
               <div className="mb-8 rounded-control border border-border-strong p-4" data-orgs-admin-link>
                 <p className="mb-0 font-medium text-fg-primary">{w.adminReady}</p>
                 <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{w.adminOnce}</p>
-                <CopyText text={`${SITE_URL}/${locale}/org/admin/${encodeURIComponent(fresh)}`} words={words.copy} />
+                <CopyText text={adminUrl} words={words.copy} />
+                {made && (
+                  <>
+                    <p className="mb-0 mt-6 font-medium text-fg-primary">{w.letter}</p>
+                    <CopyText text={LEAD_LETTER[wordsLocale(request?.locale ?? locale)](request?.name ?? "", made.name, adminUrl, made.passDays)} words={words.copy} />
+                  </>
+                )}
               </div>
             )}
+            {query.extended !== undefined && (
+              <p role="status" className="mb-6 font-medium text-fg-primary" data-orgs-extended>{Number(query.extended) > 0 ? w.extended(Number(query.extended)) : w.notExtended}</p>
+            )}
+            {query.seats && (
+              <p role="status" className="mb-6 font-medium text-fg-primary">{query.seats === "saved" ? w.seatsSaved : w.seatsRefused}</p>
+            )}
+            <p className="mb-6">
+              <a href={`/${locale}/organisations/demo`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{w.example} →</a>
+            </p>
             {all.length === 0 ? (
               <p className="text-fg-secondary">{w.none}</p>
             ) : (
@@ -76,22 +127,51 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
                         {org.hasAdmin ? "" : ` · ${w.noAdmin}`}
                       </p>
                       <p className="mb-0 text-sm text-fg-secondary">{org.courses.map(nameOf).join(", ")}</p>
+                      {ends.get(org.id) && <p className="mb-0 text-sm text-fg-secondary">{w.ends(formatDate(ends.get(org.id)!.toISOString(), wordsLocale(locale)))}</p>}
                     </div>
                     <a href={`/${locale}/org/${org.id}`} className={BUTTON}>
                       {w.open}
                     </a>
+                    <details className="w-full">
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary">{w.change}</summary>
+                      <form action={extend} className="mt-2 flex flex-wrap items-end gap-3" data-orgs-extend>
+                        <input type="hidden" name="id" value={org.id} />
+                        {/* New with every page shown: the same form sent twice gives the days once. */}
+                        <input type="hidden" name="key" value={randomUUID()} />
+                        <label className="flex flex-col gap-1 text-sm text-fg-secondary">
+                          {w.extendDays}
+                          <input name="days" type="number" required min={7} max={400} defaultValue={30} className={FIELD} />
+                        </label>
+                        <button type="submit" className={BUTTON}>{w.extend}</button>
+                      </form>
+                      <p className="mb-0 mt-2 text-sm text-fg-muted">{w.extendHint}</p>
+                      <form action={setSeats} className="mt-4 flex flex-wrap items-end gap-3">
+                        <input type="hidden" name="id" value={org.id} />
+                        <label className="flex flex-col gap-1 text-sm text-fg-secondary">
+                          {w.seats}
+                          <input name="seats" type="number" required min={Math.max(1, org.taken)} max={500} defaultValue={org.seats} className={FIELD} />
+                        </label>
+                        <button type="submit" className={BUTTON}>{w.seatsSave}</button>
+                      </form>
+                    </details>
                   </li>
                 ))}
               </ul>
             )}
-            <form action={create} className="mt-8 flex flex-col gap-4" data-orgs-form>
+            <form id="new" key={asked?.id ?? "new"} action={create} className="mt-8 flex scroll-mt-anchor flex-col gap-4" data-orgs-form>
+              {asked && (
+                <p className="mb-0 text-fg-primary" data-orgs-from>
+                  {w.from(asked.organisation)} {asked.people ? w.asked(asked.people) : ""}
+                </p>
+              )}
+              <input type="hidden" name="from" value={asked?.id ?? ""} />
               <label className="flex flex-col gap-1 text-sm text-fg-secondary">
                 {w.name}
-                <input name="name" required minLength={2} maxLength={80} className={FIELD} />
+                <input name="name" required minLength={2} maxLength={80} defaultValue={asked?.organisation.slice(0, 80) ?? ""} className={FIELD} />
               </label>
               <label className="flex flex-col gap-1 text-sm text-fg-secondary">
                 {w.sector}
-                <select name="sector" defaultValue="care" className={FIELD}>
+                <select name="sector" defaultValue={asked ? (sectors.find((id) => id === asked.sector) ?? "everyday") : "care"} className={FIELD}>
                   {sectors.map((id) => (
                     <option key={id} value={id}>
                       {sectorName(id)}
@@ -110,7 +190,7 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
               </fieldset>
               <label className="flex flex-col gap-1 text-sm text-fg-secondary">
                 {w.seats}
-                <input name="seats" type="number" required min={1} max={500} defaultValue={12} className={FIELD} />
+                <input name="seats" type="number" required min={1} max={500} defaultValue={people >= 1 && people <= 500 ? people : 12} className={FIELD} />
               </label>
               <label className="flex flex-col gap-1 text-sm text-fg-secondary">
                 {w.passDays}

@@ -298,6 +298,7 @@ const de = {
     yourReply: "Deine Antwort",
     sendFailed: "Die Antwort konnte nicht gesendet werden. Unter «Zustand» siehst du, ob E-Mail funktioniert.",
     justSent: "Gesendet. Die Anfrage ist erledigt.",
+    setUp: "Pilot anlegen",
   },
   health: {
     good: "Alles funktioniert.",
@@ -331,6 +332,20 @@ const de = {
     noAdmin: "Noch kein Admin",
     days: (n: number) => `${n} Tage Zugang`,
     open: "Öffnen",
+    ends: (date: string) => `Der erste Zugang endet am ${date}`,
+    change: "Verlängern oder Plätze ändern",
+    extendDays: "Tage mehr für alle, die dabei sind",
+    extend: "Für alle verlängern",
+    extendHint: "Die Tage kommen bei jeder Person hinten dazu. Wer später beitritt, bekommt die Tage oben.",
+    extended: (n: number) => (n === 1 ? "1 Person hat mehr Tage bekommen." : `${n} Personen haben mehr Tage bekommen.`),
+    notExtended: "Niemand hat mehr Tage bekommen: Es ist noch niemand dabei, oder diese Verlängerung war schon gemacht.",
+    seatsSave: "Plätze speichern",
+    seatsSaved: "Plätze gespeichert.",
+    seatsRefused: "Nicht gespeichert: Es sind schon mehr Plätze belegt.",
+    from: (org: string) => `Aus der Anfrage von ${org}. Prüfe die Angaben, dann anlegen.`,
+    asked: (people: string) => `Angefragt: ${people} Personen`,
+    letter: "Nachricht für die Kontaktperson",
+    example: "Beispiel zum Zeigen",
   },
   help: {
     lead: "Was nur andere Menschen tun können. Jede Aufgabe hat einen Link und eine fertige Nachricht: kopieren oder direkt senden. Wer den Link öffnet, braucht kein Konto.",
@@ -954,6 +969,7 @@ const en: Words = {
     yourReply: "Your reply",
     sendFailed: "The reply could not be sent. «Health» shows whether email works.",
     justSent: "Sent. The request is done.",
+    setUp: "Set up the pilot",
   },
   health: {
     good: "Everything works.",
@@ -987,6 +1003,20 @@ const en: Words = {
     noAdmin: "No admin yet",
     days: (n: number) => `${n} days of access`,
     open: "Open",
+    ends: (date: string) => `The first access ends on ${date}`,
+    change: "Extend, or change the seats",
+    extendDays: "More days for everybody in it",
+    extend: "Extend for everybody",
+    extendHint: "The days are added to the end of what each person has. Whoever joins later gets the days above.",
+    extended: (n: number) => (n === 1 ? "1 person got more days." : `${n} people got more days.`),
+    notExtended: "Nobody got more days: nobody has joined yet, or this extension was already made.",
+    seatsSave: "Save the seats",
+    seatsSaved: "Seats saved.",
+    seatsRefused: "Not saved: more seats than that are taken.",
+    from: (org: string) => `From the request of ${org}. Check the details, then add it.`,
+    asked: (people: string) => `Asked for: ${people} people`,
+    letter: "Message for the contact person",
+    example: "An example to show",
   },
   help: {
     lead: "What only other people can do. Each job has a link and a ready message: copy it or send it straight away. Whoever opens the link needs no account.",
@@ -1351,6 +1381,36 @@ export const REPLY_DRAFT = {
       from,
     ],
   },
+} as const;
+
+/** What the owner sends with the admin link, in the language the request came in. Formal, like the reply. */
+export const LEAD_LETTER = {
+  de: (name: string, org: string, link: string, days: number) =>
+    [
+      `Guten Tag${name ? ` ${name}` : ""}`,
+      "",
+      `Der Pilot für ${org} ist bereit. Mit diesem Link öffnen Sie Ihre Seite:`,
+      link,
+      "",
+      "Der Link gilt einmal und ist für die Person, die den Pilot bei Ihnen betreut. Sie legen dabei ein Konto an, dann zeigt Ihre Seite den nächsten Schritt und eine fertige Nachricht für Ihr Team.",
+      "",
+      `Jede Person hat ab dem Beitritt ${days} Tage Zugang. Es kostet nichts und verlängert sich nicht von selbst.`,
+      "",
+      "Freundliche Grüsse",
+    ].join("\n"),
+  en: (name: string, org: string, link: string, days: number) =>
+    [
+      `Dear ${name || "colleague"}`,
+      "",
+      `The pilot for ${org} is ready. This link opens your page:`,
+      link,
+      "",
+      "The link works once and is for the person who runs the pilot on your side. You create an account, and your page then shows the next step and a message ready for your team.",
+      "",
+      `Each person has ${days} days of access from the day they join. It costs nothing and does not renew by itself.`,
+      "",
+      "Kind regards",
+    ].join("\n"),
 } as const;
 
 export type OperatorWords = Words;

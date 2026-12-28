@@ -42,7 +42,7 @@ export type Known = {
  * steps (`metrics/funnel.ts`, `funnel_counts`), counted with the course and
  * the audience, which a key here cannot carry.
  */
-export const GO = ["home:view", "home:shared", "home:try", "home:answer", "home:more", "org:hub", "org:pilot", "join:view", "review:open", "word:view"] as const;
+export const GO = ["home:view", "home:shared", "home:try", "home:answer", "home:more", "org:hub", "org:demo", "org:pilot", "join:view", "review:open", "word:view"] as const;
 
 export const OUTCOMES = ["right", "wrong", "skipped"] as const;
 export const SCOPES = ["all", "scene", "topic", "other"] as const;

@@ -2,9 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { SPEND_WINDOW_MS } from "../../config/spend.ts";
-import { checks, organisations, orgMembers, spendLedger, studyGroups } from "../../db/schema.ts";
+import { checks, entitlementGrants, organisations, orgMembers, spendLedger, studyGroups } from "../../db/schema.ts";
 import { coveredCourses, readCourseList } from "../../pay/courses.ts";
 import { grantDays } from "../../pay/grants.ts";
+import { seatEnd } from "./journey.ts";
 
 /**
  * ORGANISATIONS AS CUSTOMERS (`organisations`, `org_members` in the schema).
@@ -23,8 +24,7 @@ import { grantDays } from "../../pay/grants.ts";
  * answers, chats or what anybody practised.
  *
  * Seats count members, not the admin: a trainer who runs the pilot does not
- * take a learner's place. An admin who also learns joins by the join link
- * like everybody else.
+ * take a learner's place. The join link leaves an admin an admin.
  */
 
 export const MIN_SEATS = 1;
@@ -240,7 +240,8 @@ export function orgsOn(database: typeof db) {
           .select()
           .from(orgMembers)
           .where(and(eq(orgMembers.orgId, row.id), eq(orgMembers.actorId, who.actorId)));
-        if (mine && mine.leftAt === null && mine.role === "member") return { outcome: "already" as const, org };
+        // The admin too: joining made them a member, and they lost the page they run the pilot from.
+        if (mine && mine.leftAt === null) return { outcome: "already" as const, org };
         const [{ n }] = (await tx
           .select({ n: sql<number>`count(*)::int` })
           .from(orgMembers)
@@ -255,6 +256,64 @@ export function orgsOn(database: typeof db) {
         const pass = await grantDays(tx as never, { actorId: who.actorId, source: "org", ref: row.id, days: row.passDays, courses: org.courses }, now);
         return { outcome: "joined" as const, org, until: pass?.expiresAt ?? null };
       });
+    },
+
+    /**
+     * More days for everybody in it now: the pilot goes on, or they pay. Added
+     * to the end of what each person holds, like every grant (`grantDays`).
+     * `key` is made when the form is shown, so a form sent twice gives once.
+     * Returns how many people got them.
+     */
+    async extend(orgId: string, days: number, key: string, now = new Date()): Promise<number> {
+      if (!Number.isInteger(days) || days < MIN_PASS_DAYS || days > MAX_PASS_DAYS || !/^[A-Za-z0-9-]{8,64}$/.test(key)) return 0;
+      return database.transaction(async (tx) => {
+        const [row] = await tx.select().from(organisations).where(eq(organisations.id, orgId)).for("update");
+        if (!row) return 0;
+        const people = await tx
+          .select({ actorId: orgMembers.actorId })
+          .from(orgMembers)
+          .where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)))
+          .orderBy(asc(orgMembers.actorId));
+        let given = 0;
+        for (const { actorId } of people) {
+          if (await grantDays(tx as never, { actorId, source: "org", ref: `${orgId}:${key}`, days, courses: orgOf(row).courses }, now)) given += 1;
+        }
+        return given;
+      });
+    },
+
+    /** More or fewer seats; never fewer than are taken. */
+    async setSeats(orgId: string, seats: number): Promise<boolean> {
+      if (!Number.isInteger(seats) || seats < MIN_SEATS || seats > MAX_SEATS) return false;
+      const [{ n }] = (await activeMembers(orgId)) as [{ n: number }];
+      if (seats < n) return false;
+      return (await database.update(organisations).set({ seats }).where(eq(organisations.id, orgId)).returning({ id: organisations.id })).length > 0;
+    },
+
+    /**
+     * Until when each person now in it has days FROM IT (`seatEnd`). Not their
+     * pass's own end: somebody who also bought Plus would show the
+     * organisation what they bought.
+     */
+    async seatEnds(orgId: string): Promise<Map<string, Date>> {
+      const rows = await database
+        .select({ actorId: entitlementGrants.actorId, days: entitlementGrants.days, createdAt: entitlementGrants.createdAt })
+        .from(entitlementGrants)
+        .innerJoin(orgMembers, and(eq(orgMembers.actorId, entitlementGrants.actorId), eq(orgMembers.orgId, orgId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)))
+        .where(and(eq(entitlementGrants.source, "org"), sql`(${entitlementGrants.ref} = ${orgId} or ${entitlementGrants.ref} like ${`${orgId}:%`})`));
+      const byPerson = new Map<string, { days: number; createdAt: Date }[]>();
+      for (const r of rows) byPerson.set(r.actorId, [...(byPerson.get(r.actorId) ?? []), r]);
+      return new Map([...byPerson].flatMap(([actorId, grants]) => { const end = seatEnd(grants); return end ? [[actorId, end] as const] : []; }));
+    },
+
+    /** The organisation, if `actorId` is learning in it, with when they joined and the name they joined under. */
+    async asMember(orgId: string, actorId: string): Promise<(Org & { joinedAt: string; displayName: string }) | null> {
+      const [row] = await database
+        .select({ org: organisations, joinedAt: orgMembers.joinedAt, displayName: orgMembers.displayName })
+        .from(organisations)
+        .innerJoin(orgMembers, eq(orgMembers.orgId, organisations.id))
+        .where(and(eq(organisations.id, orgId), eq(orgMembers.actorId, actorId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)));
+      return row ? { ...orgOf(row.org), joinedAt: row.joinedAt.toISOString(), displayName: row.displayName } : null;
     },
 
     /** The organisation, if `actorId` is its admin. */

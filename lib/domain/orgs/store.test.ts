@@ -70,6 +70,38 @@ test("joining takes a seat and grants the pass once; a full organisation says so
   assert.deepEqual((await orgs.members(org.id)).map((m) => m.actorId).sort(), ["a", "c"]);
 });
 
+test("the admin who opens their own join link stays the admin", async () => {
+  const { orgs } = await database();
+  const { org, adminToken } = await orgs.create({ name: "Seeblick", sector: "care", seats: 2, passDays: 42, createdBy: "owner" }, NOW);
+  await orgs.claimAdmin(adminToken, person("lead"), NOW);
+  assert.equal((await orgs.join(org.joinToken, person("lead"), NOW)).outcome, "already");
+  assert.ok(await orgs.asAdmin(org.id, "lead"), "the page they run the pilot from is still theirs");
+  assert.equal(await orgs.asMember(org.id, "lead"), null);
+});
+
+test("extending gives everybody in it more days once, says until when, and seats never go below those taken", async () => {
+  const { pg, orgs } = await database();
+  const { org } = await orgs.create({ name: "Seeblick", sector: "care", seats: 3, passDays: 42, createdBy: "owner" }, NOW);
+  const other = (await orgs.create({ name: "Bergblick", sector: "care", seats: 3, passDays: 42, createdBy: "owner" }, NOW)).org;
+  assert.equal(await orgs.extend(org.id, 30, "form-0000", NOW), 0, "nobody has joined");
+  for (const id of ["a", "b", "gone"]) await orgs.join(org.joinToken, person(id), NOW);
+  await orgs.join(other.joinToken, person("a"), NOW);
+  await orgs.leave(org.id, "gone", NOW);
+
+  const later = new Date(NOW.getTime() + 40 * DAY);
+  assert.equal(await orgs.extend(org.id, 30, "form-0001", later), 2);
+  assert.equal(await orgs.extend(org.id, 30, "form-0001", later), 0, "the same form sent twice");
+  assert.equal(await orgs.extend(org.id, 3, "form-0002", later), 0, "too few days");
+  const ends = await orgs.seatEnds(org.id);
+  assert.deepEqual([...ends].map(([id, end]) => [id, end.getTime()]).sort(), [["a", NOW.getTime() + 72 * DAY], ["b", NOW.getTime() + 72 * DAY]], "from this organisation only: a's other seat is not shown here");
+  const pass = await pg.query<{ expires_at: Date }>("select expires_at from entitlements where actor_id = 'b'");
+  assert.equal(new Date(pass.rows[0]!.expires_at).getTime(), NOW.getTime() + 72 * DAY);
+
+  assert.equal(await orgs.setSeats(org.id, 1), false, "two are taken");
+  assert.equal(await orgs.setSeats(org.id, 20), true);
+  assert.equal((await orgs.asMember(org.id, "b"))!.seats, 20);
+});
+
 test("a new join link stops the old one", async () => {
   const { orgs } = await database();
   const { org } = await orgs.create({ name: "Seeblick", sector: "care", seats: 5, passDays: 42, createdBy: "owner" }, NOW);

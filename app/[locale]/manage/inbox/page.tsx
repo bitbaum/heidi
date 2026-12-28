@@ -110,6 +110,11 @@ export default async function Inbox({ params, searchParams }: { params: Promise<
                         <button type="submit" className={`${PRIMARY} mt-3`}>{w.send}</button>
                       </form>
                     )}
+                    {who.role === "admin" && (
+                      <p className="mb-0 mt-3">
+                        <a href={`/${locale}/manage/orgs?from=${encodeURIComponent(r.id)}#new`} className={BUTTON} data-request-set-up>{w.setUp}</a>
+                      </p>
+                    )}
                     <form action={setDone} className="mt-2">
                       <input type="hidden" name="id" value={r.id} />
                       <input type="hidden" name="done" value={done ? "0" : "1"} />

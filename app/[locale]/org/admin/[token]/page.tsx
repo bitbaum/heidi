@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth, authEnabled, signIn } from "@/lib/auth";
+import { auth, authEnabled } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
+import { authLabels } from "@/lib/i18n/auth-labels";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { afterSignIn } from "@/lib/domain/preferences/language";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { isToken } from "@/lib/domain/orgs/store";
 import { PageHeader, Section, Shell } from "../../../_components/shell/page-shell";
 
@@ -31,6 +33,7 @@ export default async function OrgClaim({ params, searchParams }: { params: Promi
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.org;
+  const labels = authLabels(locale);
   const here = href(locale, `org/admin/${token}`);
   const usable = dbConfigured() && authEnabled && isToken(token);
 
@@ -64,16 +67,14 @@ export default async function OrgClaim({ params, searchParams }: { params: Promi
               </button>
             </form>
           ) : (
-            <form
-              action={async () => {
-                "use server";
-                await signIn("orangecat", { redirectTo: afterSignIn(here) });
-              }}
-            >
-              <button type="submit" className={PRIMARY}>
-                {dict.auth.signInWith}
-              </button>
-            </form>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link href={`${href(locale, "sign-up")}?next=${encodeURIComponent(here)}`} prefetch={false} className={PRIMARY}>
+                {labels.createAccount}
+              </Link>
+              <Link href={`${href(locale, "sign-in")}?next=${encodeURIComponent(here)}`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+                {orgWords(locale).join.known}
+              </Link>
+            </div>
           )}
         </div>
       </Section>

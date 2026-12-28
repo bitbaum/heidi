@@ -4,6 +4,7 @@ import { fill } from "@/lib/i18n/fill";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { href } from "@/lib/i18n/routes";
 import { DATA_BOUNDARY, FIGURE_LABEL, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, sectorLocale, type SectorId } from "@/lib/config/sectors";
 import type { PhotoId } from "@/lib/config/photos";
@@ -111,6 +112,9 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
                 {p.tryScene[lang]}
               </Link>
             )}
+            <Link href={`${base}/demo`} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent" data-org-demo>
+              {orgWords(locale).demo.link}
+            </Link>
           </div>
           <p className="mb-0 mt-3 text-sm text-fg-muted">{p.terms[lang]}</p>
         </PageHeader>
