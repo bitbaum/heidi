@@ -144,7 +144,8 @@ export function NextActionCard({
   // The lesson's goal in the reader's language where the course wrote one (`textIn`).
   const aim = (scene: string) => {
     const lesson = scenes[scene]?.lesson;
-    return lesson ? textIn(lesson, locale, unwrittenIn(picked.course, locale)).text : undefined;
+    // A step of this page's course (another course's is the card above): `picked.course` is null with one course.
+    return lesson ? textIn(lesson, locale, unwrittenIn(course, locale)).text : undefined;
   };
   const sceneTitle = (scene: string) => scenes[scene]?.title ?? kit.names[`scene:${scene}`]?.title ?? scene;
 
