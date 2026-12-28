@@ -282,7 +282,8 @@ course, and how to add one: `docs/engineering/multi-course.md`.
   still speaks to the reader in their own. The screen says so
   and offers the site in the languages the course is written in: a line
   under the course in every course menu, the first visit's question, and a
-  note on Practice and in Settings (`CourseNote`). Nothing else chooses a
+  note on Practice, on the grammar page, where a lesson starts and in
+  Settings (`CourseNote`). Nothing else chooses a
   language: the profile's row «Language» is the site's own switch.
 - **Every main screen names the course.** In the header from 640 to 1023px
   and from 1536px; in a row under it from 1024 to 1535px, where the bar is

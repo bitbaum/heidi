@@ -21,6 +21,7 @@ import { textIn } from "@/lib/i18n/hand-written";
 import { unwrittenIn } from "@/lib/course/read-in";
 import { sceneFormHref } from "../../../_components/situations/scene-flow";
 import { LessonFlow, type LessonPath } from "../../../_components/lessons/lesson-flow";
+import { CourseNote } from "../../../_components/course/course-note";
 import { glossesIn } from "@/lib/domain/meaning/seed";
 import { GlossSeed } from "../../../_components/shared/meaning";
 import { SceneReading } from "../../../_components/lessons/scene-reading";
@@ -88,6 +89,7 @@ export default async function LessonPage({
       paths={lessonPaths}
       pool={pool}
       reading={<SceneReading points={points} tag={data.display.tag} bridgeTag={data.display.bridgeTag} voiceT={dict.voice} />}
+      note={<CourseNote locale={locale} course={course.id} t={dict.settings.course} className="mb-6" />}
       runHref={href(locale, `situations/${id}/run`)}
       lessonHref={(href(locale, "situations") + "/{id}/lesson")}
       pathHref={`${href(locale, "practice")}#guided-path`}

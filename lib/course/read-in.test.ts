@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import { getDictionary } from "../i18n/index.ts";
 import { explainedTo } from "./choice.ts";
 import assert from "node:assert/strict";
@@ -162,5 +163,14 @@ test("the English course's front page names the explanation language its reader 
   for (const locale of LOCALES) {
     const eyebrow = getDictionary(locale, english).home.eyebrow;
     assert.equal(GERMAN[locale]!.test(eyebrow), readIn("en", locale).language === "de", `${locale}: «${eyebrow}», and the reader gets ${readIn("en", locale).language}`);
+  }
+});
+
+test("the pages that show a course's written texts say so to a reader it is not written for", () => {
+  // The grammar page was found without it on the live site (2026-12-28): German rules between Russian headings,
+  // and the line that said why stood on another page.
+  for (const page of ["practice/page.tsx", "settings/page.tsx", "grammar/page.tsx", "situations/[id]/lesson/page.tsx"]) {
+    const source = readFileSync(new URL(`../../app/[locale]/${page}`, import.meta.url), "utf8");
+    assert.match(source, /<CourseNote locale=\{locale\} course=\{[\w.]+\} t=\{(dict\.settings|t)\.course\}/, `${page} draws no CourseNote`);
   }
 });
