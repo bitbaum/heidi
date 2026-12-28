@@ -25,11 +25,10 @@ import { PhoneTabs, PhoneTop } from "./_components/shell/phone-frame";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
 import { ROUTES } from "@/lib/i18n/routes";
-import { cookies } from "next/headers";
-import { COURSE_COOKIE, courseOptions } from "@/lib/course/choice";
+import { courseOptions } from "@/lib/course/choice";
 import { dbConfigured } from "@/lib/db";
 import { seatCourse } from "@/lib/domain/orgs/start";
-import { pageCourseData, requestAccess } from "@/lib/course/request";
+import { deviceNamesCourse, pageCourseData, requestAccess } from "@/lib/course/request";
 import { courseOffers, unoffered } from "@/lib/course/offers";
 import { courseLean, startLean } from "@/lib/course/lean";
 import { courseDictionary } from "@/lib/course/words";
@@ -108,7 +107,7 @@ export default async function LocaleLayout({
   const signedIn = Boolean(actorId);
   // Read only for a device that has not chosen yet: every other page costs no query.
   let seat: CourseId | null = null;
-  if (actorId && dbConfigured() && !(await cookies()).has(COURSE_COOKIE)) {
+  if (actorId && dbConfigured() && !(await deviceNamesCourse())) {
     const { orgs } = await import("@/lib/domain/orgs/store");
     seat = seatCourse(await orgs.of(actorId).catch(() => []), course.course.id, options.map((o) => o.id));
   }
