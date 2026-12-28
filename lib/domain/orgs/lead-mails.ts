@@ -1,4 +1,4 @@
-import { OFFICE_TIME_ZONE } from "../../config/pilot-words.ts";
+import { SITE_TIME_ZONE } from "../../config/site.ts";
 import type { Org, OrgMember, CourseChecks } from "./store.ts";
 import { leadStage, type LeadStageId } from "./journey.ts";
 import { orgStarts } from "./start.ts";
@@ -41,7 +41,7 @@ export function leadMailDue(input: { stage: LeadStageId; claimedAt: string; mail
 
 /** Working hours where these people work: Monday to Friday, eight to five. */
 export function officeHours(now: Date): boolean {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: OFFICE_TIME_ZONE, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TIME_ZONE, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
   const hour = Number(parts.hour);
   return !["Sat", "Sun"].includes(parts.weekday!) && hour >= 8 && hour < 17;
 }

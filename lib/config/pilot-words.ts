@@ -9,8 +9,6 @@ import { SELF_DAYS, SELF_SEATS, START_LINK_DAYS } from "../domain/orgs/self-star
  */
 const B = ASSISTANT_NAME;
 
-/** Where the people who get these mails work: the mails go out in their office hours. */
-export const OFFICE_TIME_ZONE = "Europe/Zurich";
 
 const de = {
   /** Above the form. */

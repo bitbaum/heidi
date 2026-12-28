@@ -394,6 +394,9 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
   },
 ];
 
+/** The sector with a sheet to print for the management (`config/brief.ts`). */
+export const BRIEF_SECTOR = "care";
+
 /**
  * What Heidi is NOT for, said on the page that addresses care homes and
  * hospitals.

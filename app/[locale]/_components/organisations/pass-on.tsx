@@ -1,6 +1,5 @@
-import { BRIEF } from "@/lib/config/brief";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
-import type { SectorLocale } from "@/lib/config/sectors";
+import { BRIEF_SECTOR, type SectorLocale } from "@/lib/config/sectors";
 import { pageUrl } from "@/lib/config/seo";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -16,7 +15,7 @@ export function PassOn({ sector, locale, lang, dict }: { sector: string | null; 
   const text = w.text({
     page: pageUrl(locale, sector ? `organisations/${sector}` : "organisations"),
     demo: pageUrl(locale, "organisations/demo"),
-    ...(sector === BRIEF.sector.id ? { brief: pageUrl(locale, "organisations/brief") } : {}),
+    ...(sector === BRIEF_SECTOR ? { brief: pageUrl(locale, "organisations/brief") } : {}),
   });
   return (
     <div lang={lang} data-pass-on>
