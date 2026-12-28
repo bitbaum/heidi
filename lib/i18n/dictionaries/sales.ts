@@ -111,6 +111,7 @@ export type SalesWords = {
     until: string;
     newPerson: string;
     person: Record<"name" | "role" | "email" | "phone", string>;
+    personSaved: string;
     logSave: string;
     logged: string;
     logErrors: Record<"outcome" | "failed" | "denied", string>;
@@ -141,7 +142,7 @@ export type SalesWords = {
     work: string;
     park: string;
     relist: string;
-    next: Record<"website" | "people" | "reach", string>;
+    next: Record<"website" | "people" | "reach" | "wait" | "asked", string>;
     notFound: string;
   };
   calls: {
@@ -281,6 +282,7 @@ const de: SalesWords = {
     until: "Wieder melden am",
     newPerson: "Neue Person aus dem Gespräch",
     person: { name: "Name", role: "Funktion", email: "E-Mail", phone: "Telefon" },
+    personSaved: "Gespeichert.",
     logSave: "Festhalten",
     logged: "Festgehalten.",
     logErrors: { outcome: "Wähle, wie es ausging.", failed: "Das ging nicht. Nichts wurde gespeichert.", denied: "Nur Admins können das." },
@@ -311,7 +313,7 @@ const de: SalesWords = {
     work: "Daran arbeiten",
     park: "Später",
     relist: "Zurück auf die Liste",
-    next: { website: "Als Nächstes: die Website finden.", people: "Als Nächstes: wer entscheidet.", reach: "Als Nächstes: anrufen oder schreiben." },
+    next: { website: "Als Nächstes: die Website finden.", people: "Als Nächstes: wer entscheidet.", reach: "Als Nächstes: anrufen oder schreiben.", wait: "Geschrieben. Als Nächstes: auf die Antwort warten; die nächste Mail steht unter «Wachstum», wenn sie fällig ist.", asked: "Sie haben geantwortet. Es gehen keine weiteren Mails hinaus." },
     notFound: "Diese Organisation gibt es nicht (mehr) im Markt.",
   },
   calls: {
@@ -456,6 +458,7 @@ const en: SalesWords = {
     until: "Follow up on",
     newPerson: "New person from the call",
     person: { name: "Name", role: "Role", email: "Email", phone: "Phone" },
+    personSaved: "Saved.",
     logSave: "Log",
     logged: "Logged.",
     logErrors: { outcome: "Choose how it went.", failed: "That did not work. Nothing was saved.", denied: "Only admins can do this." },
@@ -486,7 +489,7 @@ const en: SalesWords = {
     work: "Work on this",
     park: "Later",
     relist: "Back to the list",
-    next: { website: "Next: find the website.", people: "Next: who decides.", reach: "Next: call or write." },
+    next: { website: "Next: find the website.", people: "Next: who decides.", reach: "Next: call or write.", wait: "Written to. Next: wait for the answer; the next mail is under “Growth” when it is due.", asked: "They have answered. No more mails go out." },
     notFound: "This organisation is not (or no longer) in the market.",
   },
   calls: {

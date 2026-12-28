@@ -34,7 +34,8 @@ const CHEVRON = (
  * and the page it was found on. The section that is the next step is
  * lifted; the rest sit flat, and what is only looked up is folded.
  */
-export default async function Organisation({ params }: { params: Promise<{ locale: string; key: string }> }) {
+export default async function Organisation({ params, searchParams }: { params: Promise<{ locale: string; key: string }>; searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const { locale: raw, key: rawKey } = await params;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const lang = wordsLocale(locale);
@@ -67,7 +68,7 @@ export default async function Organisation({ params }: { params: Promise<{ local
         const phones = [...new Set(accounts.map((a) => a.phone).filter((p): p is string => !!p))].slice(0, 3);
         const email = accounts.find((a) => a.email)?.email;
         const named = people.some((p) => p.name);
-        const next: "website" | "people" | "reach" = !website ? "website" : !named ? "people" : "reach";
+        const next: "website" | "people" | "reach" | "wait" | "asked" = state.stage === "contacted" ? "wait" : state.stage !== "new" ? "asked" : !website ? "website" : !named ? "people" : "reach";
         const typeName = org.profile?.name ?? org.segment;
         const n = (v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang]).format(v);
         const where = unit.sites.length === 1 ? [unit.sites[0]!.place.street, [unit.sites[0]!.place.postcode, unit.sites[0]!.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ") : unit.sites.length > 1 ? w.sites.replace("{n}", String(unit.sites.length)) : "";
@@ -188,6 +189,7 @@ export default async function Organisation({ params }: { params: Promise<{ local
                     ))}
                   </ul>
                 )}
+                {saved === "person" ? <p role="status" className="m-0 text-sm font-medium text-fg-primary" data-person-saved>{w.personSaved}</p> : null}
                 {website ? <PeopleFinder who={who} words={w} primary={PRIMARY} button={BUTTON} next={next === "people"} known={known} /> : null}
                 <details>
                   <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4">+ {w.addByHand}</summary>

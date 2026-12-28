@@ -110,6 +110,26 @@ export type JoinOutcome =
   | { outcome: "full"; org: Org }
   | { outcome: "unknown" };
 
+/** What a request opens: the same bounded pilot whether it opens by itself or the owner said yes (`self-start.ts`). */
+function pilotFrom(request: typeof orgRequests.$inferSelect, sectors: readonly string[], adminHash: string, now: Date): typeof organisations.$inferInsert {
+  const courses = readCourseList(undefined);
+  return {
+    name: request.organisation.slice(0, MAX_ORG_NAME),
+    // An area with no situations of its own starts with everyday ones, as in the back office.
+    sector: sectors.includes(request.sector) ? request.sector : "everyday",
+    seats: SELF_SEATS,
+    passDays: SELF_DAYS,
+    course: courses[0]!,
+    courses,
+    monthlyCapMicro: SELF_CAP_MICRO,
+    adminToken: adminHash,
+    joinToken: newToken(),
+    requestId: request.id,
+    createdBy: SELF_STARTED,
+    createdAt: now,
+  };
+}
+
 export type StartOutcome =
   | { outcome: "open"; first: boolean; adminToken: string; org: Org }
   | { outcome: "running"; orgId: string }
@@ -266,27 +286,30 @@ export function orgsOn(database: typeof db) {
           .innerJoin(orgRequests, eq(orgRequests.id, organisations.requestId))
           .where(and(eq(organisations.createdBy, SELF_STARTED), sql`split_part(${orgRequests.email}, '@', 2) = ${domain}`, sql`${organisations.createdAt} > ${new Date(now.getTime() - PER_DOMAIN_DAYS * 86_400_000).toISOString()}`))) as [{ n: number }];
         if (n >= PER_DOMAIN) return { outcome: "ask" as const };
-        const courses = readCourseList(undefined);
         const [row] = await tx
           .insert(organisations)
-          .values({
-            name: request.organisation.slice(0, MAX_ORG_NAME),
-            // An area with no situations of its own starts with everyday ones, as in the back office.
-            sector: sectors.includes(request.sector) ? request.sector : "everyday",
-            seats: SELF_SEATS,
-            passDays: SELF_DAYS,
-            course: courses[0]!,
-            courses,
-            monthlyCapMicro: SELF_CAP_MICRO,
-            adminToken: tokenHash(adminToken),
-            joinToken: newToken(),
-            requestId: request.id,
-            createdBy: SELF_STARTED,
-            createdAt: now,
-          })
+          .values(pilotFrom(request, sectors, tokenHash(adminToken), now))
           .returning();
         await tx.update(orgRequests).set({ handledAt: now }).where(eq(orgRequests.id, request.id));
         return { outcome: "open" as const, first: true, adminToken, org: orgOf(row!) };
+      });
+    },
+
+    /**
+     * The owner says yes to a request that could not open by itself: the
+     * pilot is made, and a link for the mail comes back. Pressed again, the
+     * same pilot gets a new link (the first mail was lost).
+     */
+    async approve(requestId: string, sectors: readonly string[], now = new Date()): Promise<{ token: string; org: Org } | null> {
+      return database.transaction(async (tx) => {
+        const [request] = await tx.select().from(orgRequests).where(eq(orgRequests.id, requestId)).for("update");
+        if (!request) return null;
+        const token = newToken();
+        const [mine] = await tx.select().from(organisations).where(eq(organisations.requestId, request.id)).orderBy(asc(organisations.createdAt)).limit(1);
+        if (mine?.stoppedAt) return null;
+        const row = mine ?? (await tx.insert(organisations).values(pilotFrom(request, sectors, tokenHash(newToken()), now)).returning())[0]!;
+        await tx.update(orgRequests).set({ startToken: tokenHash(token), handledAt: now }).where(eq(orgRequests.id, request.id));
+        return { token, org: orgOf(row) };
       });
     },
 

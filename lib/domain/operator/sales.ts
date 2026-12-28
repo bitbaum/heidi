@@ -2,7 +2,7 @@ import type { Run } from "../../db/run.ts";
 import { crmFocus, positioningOf, prospectIdOf, unitFact } from "../../config/growth.ts";
 import { segmentDefaults } from "../../config/segments.ts";
 import { VOICE_DE } from "../../config/sales-voice.ts";
-import { SITE_URL } from "../../config/site.ts";
+import { ASSISTANT_NAME, SITE_URL } from "../../config/site.ts";
 import { market, type MarketUnit } from "../../kits/crm/market.ts";
 import type { Contact } from "../../kits/crm/model.ts";
 import type { Profile } from "../../kits/crm/segments.ts";
@@ -81,12 +81,19 @@ export function factsOf(unit: MarketUnit): Brief["facts"] {
   ].slice(0, 12);
 }
 
+/** Under a mail: the person's name as people write it, and where the product is. */
+export function signatureOf(name: string | null): string {
+  const person = (name ?? "").trim();
+  const product = `${ASSISTANT_NAME}, ${new URL(SITE_URL).host}`;
+  return person ? `${person.charAt(0).toUpperCase()}${person.slice(1)}\n${product}` : product;
+}
+
 /**
  * The writer's brief for one organisation. The type's words come from the
  * workspace (a type added in the back office has its own); a field it left
  * empty falls back to the product's positioning for the segment.
  */
-export function briefOf(org: Organisation, sender: string, person: Contact | null = bestContact(org.people, org.profile?.roles)): Brief {
+export function briefOf(org: Organisation, sender: string, person: Contact | null = bestContact(org.people, org.profile?.roles), signature?: string): Brief {
   const p = org.profile;
   const fallback = positioningOf(org.segment);
   const proof = p?.proof || fallback.proof || `${SITE_URL}/de/organisations`;
@@ -103,6 +110,7 @@ export function briefOf(org: Organisation, sender: string, person: Contact | nul
       roles: p?.roles ?? [],
     },
     sender,
+    ...(signature ? { signature } : {}),
     voice: VOICE_DE,
     link: tracked(proof, { source: "mail", medium: "email", campaign: `outreach-${org.segment || "other"}`, content: `${org.prospectId}-0` }),
   };

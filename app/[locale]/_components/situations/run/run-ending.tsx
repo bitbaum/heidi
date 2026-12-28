@@ -57,6 +57,7 @@ export function RunEnding({
   reading,
   play,
   lesson,
+  backLabel,
   onNextPart,
 }: {
   kit: SituationKit;
@@ -76,6 +77,8 @@ export function RunEnding({
   play?: PlayHandover;
   /** The lesson this run was opened from: its test is the next step. */
   lesson?: LessonHandover;
+  /** The page this was tried from waits for them: the button goes back there. */
+  backLabel?: string;
   /** Starts the named part of this situation, counted from 0. */
   onNextPart: (part: number) => void;
 }) {
@@ -104,9 +107,13 @@ export function RunEnding({
         </>
       }
       // From a lesson the button says what is next (its test); another situation's name would contradict it.
-      mark={lesson ? undefined : onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
+      mark={lesson || backLabel ? undefined : onward !== null ? <p className="mb-0 max-w-measure text-base text-fg-secondary">{fill(e.partLeft, { n: String(onward + 1), of: String(ended.parts) })}</p> : ended.next && nextTitle ? <NextSituationMark title={nextTitle} why={ended.next.why} t={t} /> : <p className="mb-0 max-w-measure text-base text-fg-secondary">{e.nextNone}</p>}
       primary={
-        lesson ? (
+        backLabel ? (
+          <CloseLink href={closeHref} className={ENDING_PRIMARY}>
+            {backLabel}
+          </CloseLink>
+        ) : lesson ? (
           <Link href={lesson.href} className={ENDING_PRIMARY} data-run-to-lesson>
             {lesson.label} →
           </Link>
@@ -125,7 +132,7 @@ export function RunEnding({
         )
       }
       secondary={
-        lesson && onward !== null ? (
+        (lesson || backLabel) && onward !== null ? (
           <button type="button" onClick={() => onNextPart(onward)} className={ENDING_QUIET}>
             {fill(e.nextPart, { n: String(onward + 1) })}
           </button>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { CallState, MailState, PeopleState, ScriptState, WebsiteState } from "../states";
 
 /**
@@ -118,6 +119,8 @@ export async function addPersonAction(form: FormData): Promise<void> {
     state: "unverified",
   });
   refresh(locale, org.unit.key);
+  // The form empties on save, which looked like nothing had happened.
+  redirect(`/${locale}/manage/growth/org/${encodeURIComponent(org.unit.key)}?saved=person#org-people`);
 }
 
 /** Something read about them, with the link it was read on: what a mail may say. No link, no fact. */
@@ -186,16 +189,16 @@ export async function mailAction(prev: MailState, form: FormData): Promise<MailS
       refresh(locale, org.unit.key);
       return sent ? { status: "sent", to: draft.to } : { status: "draft", ...draft, template: prev.status === "draft" ? prev.template : false, failed: true };
     }
-    const { bestContact, briefOf } = await import("@/lib/domain/operator/sales");
+    const { bestContact, briefOf, signatureOf } = await import("@/lib/domain/operator/sales");
     const { writeMail } = await import("@/lib/domain/growth/writer");
     const { freeAsk } = await import("@/lib/domain/growth/ai");
     const person = bestContact(org.people, org.profile?.roles);
-    const brief = briefOf(org, sender(who.name), person);
+    const brief = briefOf(org, sender(who.name), person, signatureOf(who.name));
     const to = person?.email ?? org.unit.group?.email ?? org.unit.sites.find((s) => s.email)?.email ?? "";
-    const written = await writeMail(brief, freeAsk("growth-first-mail", 900));
+    const written = await writeMail(brief, freeAsk("growth-first-mail", 900, {}, 15_000));
     if (written.ok) return { status: "draft", to, ...written.value, template: false };
     const { draftFor, prospectFromUnit } = await import("@/lib/config/growth");
-    const fallback = draftFor(prospectFromUnit(org.unit, org.people, 0), 0, { from: sender(who.name), ...(person?.name ? { name: person.name } : {}) });
+    const fallback = draftFor(prospectFromUnit(org.unit, org.people, 0), 0, { from: signatureOf(who.name), ...(person?.name ? { name: person.name } : {}) });
     return { status: "draft", to, ...fallback, template: true };
   } catch {
     return { status: "error", why: "failed" };

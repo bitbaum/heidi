@@ -28,14 +28,14 @@ type Deps = { env?: Env; complete?: typeof kitComplete; fetch?: typeof fetchPage
 const TIMEOUT_MS = 45_000;
 
 /** An `ask` over the free chain: each attempt a different model, so one bad answer is not asked twice. */
-export function freeAsk(feature: string, maxTokens: number, deps: Deps = {}): Ask {
+export function freeAsk(feature: string, maxTokens: number, deps: Deps = {}, timeoutMs = TIMEOUT_MS): Ask {
   const { chain, env } = modelChain(null, deps.env ?? process.env, "free");
   const complete = deps.complete ?? kitComplete;
   const answered = new Set<Link>();
   return async (messages: Message[]) => {
     const rest = chain.filter((link) => !answered.has(link));
     if (rest.length === 0) throw new Error("no other free model left to ask");
-    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.3, maxTokens, timeoutMs: TIMEOUT_MS, app: "heidi", feature, messages });
+    const result = await complete({ chain: rest, env, health: llmHealth, temperature: 0.3, maxTokens, timeoutMs, app: "heidi", feature, messages });
     answered.add(result.link);
     return { text: result.text, model: result.id };
   };

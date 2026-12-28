@@ -18,6 +18,23 @@ export async function isProspect(run: Run, id: string): Promise<boolean> {
   return (await heidiProspects(run)).some((p) => p.id === id);
 }
 
+/**
+ * The HTML part: the same words, and the link shown as the page it opens. The
+ * whole address with its campaign took three lines of a short mail.
+ */
+export function mailHtml(body: string): string {
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const inner = body
+    .split(/(https?:\/\/\S+)/)
+    .map((part) => {
+      if (!/^https?:\/\//.test(part)) return escape(part);
+      const url = part.replace(/[.,;:!?)]+$/, "");
+      return `<a href="${escape(url)}">${escape(url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""))}</a>${escape(part.slice(url.length))}`;
+    })
+    .join("");
+  return `<div style="white-space:pre-wrap;font:16px/1.5 system-ui,sans-serif">${inner}</div>`;
+}
+
 export type SendInput = { id: string; step: number; to: string; subject: string; body: string };
 
 export async function sendOutreach(run: Run, input: SendInput, actorId: string): Promise<boolean> {
@@ -33,10 +50,9 @@ export async function sendOutreach(run: Run, input: SendInput, actorId: string):
   const { mailEnv } = await import("../../auth/mail.ts");
   const { sender } = await import("../../auth/sender.ts");
   await sender.resolve();
-  // Plain text, and the HTML part is the same text: no image, no pixel, no tracking.
-  const escaped = body.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+  // Plain text, and the HTML part is the same text: no image, no pixel.
   const result = await sendMail(
-    { to, subject, text: body, html: `<div style="white-space:pre-wrap;font:16px/1.5 system-ui,sans-serif">${escaped}</div>`, replyTo: CONTACT_EMAIL },
+    { to, subject, text: body, html: mailHtml(body), replyTo: CONTACT_EMAIL },
     { env: mailEnv(process.env), idempotencyKey: `growth:${input.id}:${input.step}` },
   );
   if (!result.sent) return false;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useStorageReady } from "@/lib/browser/store";
 import { courseAskAllowed } from "@/lib/course/ask";
 import { hasChosen, readChoice, rememberCourse, switchCourse, withPrimary, writeChoice, type CourseOption } from "@/lib/course/choice";
@@ -40,6 +40,8 @@ export function CourseAsk({
 }) {
   const ready = useStorageReady();
   const pathname = usePathname();
+  // The router's, not the window's: on the way in by a link the window still has the page before.
+  const search = useSearchParams().toString();
   const [answered, setAnswered] = useState(false);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function CourseAsk({
     rememberCourse(seat);
   }, [ready, seat, current]);
 
-  if (seat || !ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn, window.location.search) || hasChosen(window.localStorage, document.cookie)) return null;
+  if (seat || !ready || answered || courses.length < 2 || !courseAskAllowed(pathname, signedIn, search) || hasChosen(window.localStorage, document.cookie)) return null;
 
   const choose = (course: CourseId) => {
     if (course !== current) return switchCourse(course);

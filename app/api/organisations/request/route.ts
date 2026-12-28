@@ -10,6 +10,7 @@ import { ownerMail, readOrgRequest, saveOrgRequest, dropStartToken } from "../..
 import { isWorkAddress } from "../../../../lib/domain/orgs/self-start.ts";
 import { newToken, tokenHash } from "../../../../lib/domain/orgs/store.ts";
 import { LOCALES, type Locale } from "../../../../lib/i18n/locales.ts";
+import { prospectAsked } from "../../../../lib/domain/operator/asked.ts";
 import { requestMail, sendPilotMail } from "../../../../lib/mail/pilot-mail.ts";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,11 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[orgs] a request could not be kept", error instanceof Error ? error.name : "unknown");
     return json({ error: "unavailable" }, 503);
+  }
+  try {
+    await prospectAsked(run, read);
+  } catch (error) {
+    console.warn("[orgs] request kept, its prospect was not marked", error instanceof Error ? error.name : "unknown");
   }
   let mail: "start" | "later" | "none" = "none";
   try {

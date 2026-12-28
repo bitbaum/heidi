@@ -68,6 +68,8 @@ export type Brief = {
   facts: readonly { text: string; source?: string }[];
   /** The product's agreed words for this kind of customer. */
   profile: { audience?: string; pain?: string; promise?: string; offer?: string; avoid?: readonly string[]; roles?: readonly string[] };
+  /** What a mail is signed with, when it is more than the caller's name and firm. May have line breaks. */
+  signature?: string;
   /** Who writes or calls ("Anna Muster, Heidi"). */
   sender: string;
   /** The one link a mail carries (tracked). */
@@ -75,7 +77,7 @@ export type Brief = {
   voice: Voice;
 };
 
-export type WriterProblem = DraftProblem | "number-not-in-facts" | "claim" | "no-link-slot" | "shape";
+export type WriterProblem = DraftProblem | "number-not-in-facts" | "claim" | "no-link-slot" | "one-block" | "shape";
 
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -110,14 +112,14 @@ function firstJson(text: string): Record<string, unknown> | null {
   }
 }
 
-function briefText(brief: Brief): string {
+function briefText(brief: Brief, withPerson = true): string {
   const p = brief.profile;
   const l = brief.voice.labels;
   const facts = brief.facts.length ? brief.facts.map((f) => `- ${f.text}${f.source ? ` (${l.source}: ${f.source})` : ""}`).join("\n") : `- ${l.noFacts}`;
   const person = [brief.person?.name, brief.person?.role].filter(Boolean).join(", ");
   return [
     `${l.organisation}: ${brief.organisation}`,
-    `${l.person}: ${person || l.unknownPerson}`,
+    withPerson ? `${l.person}: ${person || l.unknownPerson}` : "",
     `${l.facts}:\n${facts}`,
     p.audience ? `${l.audience}: ${p.audience}` : "",
     p.pain ? `${l.pain}: ${p.pain}` : "",
@@ -161,16 +163,17 @@ async function attempt<T>(messages: Message[], ask: Ask, attempts: number, check
 export function mailMessages(brief: Brief): Message[] {
   const profile = { ...brief.profile };
   delete profile.offer;
+  // Nor who reads it: the greeting is ours, and a model that knew the name told people their own job.
   return [
     { role: "system", content: brief.voice.prompts.mail },
-    { role: "user", content: briefText({ ...brief, profile }) },
+    { role: "user", content: briefText({ ...brief, profile }, false) },
   ];
 }
 
 /** The mail as sent: our greeting, the model's middle with the link filled in, our sign-off. */
 export function assembleMail(brief: Brief, subject: string, middle: string): MailDraft {
   const { voice } = brief;
-  const body = [voice.greeting(brief.person?.name), "", voice.spell(middle.trim()).replace("{link}", brief.link), "", voice.signoff, brief.sender].join("\n");
+  const body = [voice.greeting(brief.person?.name), "", voice.spell(middle.trim()).replace("{link}", brief.link), "", voice.signoff, brief.signature ?? brief.sender].join("\n");
   return { subject: voice.spell(squash(subject)).replace(/[.!]+$/, ""), body };
 }
 
@@ -178,6 +181,8 @@ export function mailProblems(brief: Brief, subject: string, middle: string): Wri
   const problems: WriterProblem[] = [];
   if ((middle.match(/\{link\}/g) ?? []).length !== 1) problems.push("no-link-slot");
   if (/\{(greeting|from|name)\}/.test(middle)) problems.push("shape");
+  // One block of text is not read on a phone.
+  if (!/\S\s*\n\s*\n\s*\S/.test(middle.trim())) problems.push("one-block");
   if (unknownNumbers(`${subject}\n${middle}`, brief).length) problems.push("number-not-in-facts");
   if (claimsIn(`${subject}\n${middle}`, brief.voice)) problems.push("claim");
   problems.push(...problemsOf(assembleMail(brief, subject, middle)));
