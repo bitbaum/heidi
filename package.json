@@ -41,7 +41,7 @@
     "@bitbaum/accountkit": "^0.46.0",
     "@bitbaum/adminkit": "^0.10.0",
     "@bitbaum/ai-kit": "^1.44.1",
-    "@bitbaum/bip-kit": "^0.17.0",
+    "@bitbaum/bip-kit": "^0.18.0",
     "@bitbaum/chatkit": "^0.67.1",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/langkit": "^0.4.0",
