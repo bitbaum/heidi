@@ -21,6 +21,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-28
+
+- In its last three days, a plan that was paid once says in the chat that it ends, on which day, and that nothing is charged, with a button to extend it. Until now only the account menu showed the date.
+- The gift page shows no price while gifts are not on sale. It named CHF 12 for 30 days, more than Plus itself costs.
+
 ## 2026-12-26
 
 - Giving money back ends the plan. On «Käufe» the owner presses a button after sending it: the days from that purchase go, other bought days stay, and the amount leaves the figures.

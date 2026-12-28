@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
-import { planBadgeProps, planWordsOf, resolvePlan, SOON_DAYS, type PlanFacts } from "./plan-badge.ts";
+import { endingSoon, planBadgeProps, planWordsOf, resolvePlan, SOON_DAYS, type PlanFacts } from "./plan-badge.ts";
 
 const NOW = new Date("2026-12-06T12:00:00Z");
 const DAY = 86_400_000;
@@ -115,6 +115,24 @@ describe("planBadgeProps: what the component is handed", () => {
     assert.equal(props({ planId: "plus-year", expiresAt: inDays(10), renews: true }).detail, null);
     assert.equal(props({ ownKey: true }).planName, "Free · own key");
     assert.equal(props({ planId: "code", expiresAt: inDays(10) }).planName, "Organisation");
+  });
+
+  test("the chat says a bought plan ends in its last three days, and nothing else", () => {
+    const ends = (f: Partial<Parameters<typeof resolvePlan>[0]>) => {
+      const plan = resolvePlan({ planId: null, expiresAt: null, renews: false, ownKey: false, ...f }, NOW);
+      return endingSoon(plan, NOW) !== null;
+    };
+    for (const planId of ["plus-month", "max-year", "month"]) {
+      assert.equal(ends({ planId, expiresAt: inDays(2) }), true, planId);
+      assert.equal(ends({ planId, expiresAt: inDays(5) }), false, planId);
+      assert.equal(ends({ planId, expiresAt: inDays(-1) }), false, planId);
+    }
+    assert.equal(ends({ planId: "plus-month", expiresAt: inDays(2), renews: true }), false, "it renews");
+    assert.equal(ends({ planId: "org-code", expiresAt: inDays(2) }), false, "not theirs to extend");
+    for (const locale of LOCALES) {
+      const { ending } = getDictionary(locale).plans.orangecat;
+      assert.ok(ending.includes("{plan}") && ending.includes("{date}"), locale);
+    }
   });
 
   test("every locale has every word, and the date slot", () => {

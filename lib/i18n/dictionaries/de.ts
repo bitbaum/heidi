@@ -1932,6 +1932,7 @@ export const de = {
       pending: "Bezahl auf OrangeCat. Sobald die Zahlung angekommen ist, startet dein Plan hier von selbst.",
       open: "Zu OrangeCat",
       active: "{plan} ist aktiv bis {date}.",
+      ending: "{plan} endet am {date}. Danach hast du wieder den Gratis-Plan. Es wird nichts belastet.",
       paid: "Bezahlt. {plan} ist aktiv bis {date}.",
     },
     testMode: "Testmodus: Es wird kein echtes Geld belastet.",

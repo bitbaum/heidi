@@ -94,6 +94,18 @@ export function resolvePlan(facts: PlanFacts, now: Date = new Date()): ResolvedP
   return { kind, status, until, top: kind === "max" };
 }
 
+/** Days before the end at which the chat says so. */
+export const ENDING_DAYS = 3;
+
+/**
+ * The end to say in the chat, or null: a plan somebody bought, in its last
+ * days, that nothing renews. An organisation's seat is not theirs to extend.
+ */
+export function endingSoon(plan: ResolvedPlan, now: Date = new Date()): string | null {
+  if (!plan.until || !["plus", "max", "pass"].includes(plan.kind)) return null;
+  return new Date(plan.until).getTime() - now.getTime() <= ENDING_DAYS * DAY_MS ? plan.until : null;
+}
+
 /** The words the badge needs, from the dictionary. */
 export type PlanWords = {
   caption: string;
