@@ -6,7 +6,11 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../../db/schema.ts";
 import { sweepPilots } from "../../mail/pilot-sweep.ts";
-import { leadMailDue, officeHours, pilotStanding } from "./lead-mails.ts";
+import type { Run } from "../../db/run.ts";
+import { type LeadMoment, leadMailDue, nextLeadMail, officeHours, pilotStanding } from "./lead-mails.ts";
+import { pilotsOverview } from "./pilots.ts";
+import { pilotStory, stuck } from "./story.ts";
+import { addNote, notesOf, readGoOn, spoken, waiting } from "./talk.ts";
 import { saveOrgRequest, type OrgRequest } from "./request.ts";
 import { capFor, isWorkAddress, PER_DOMAIN, SELF_CAP_MICRO, SELF_DAYS, SELF_SEATS, START_LINK_DAYS } from "./self-start.ts";
 import { newToken, orgsOn, tokenHash } from "./store.ts";
@@ -110,21 +114,88 @@ test("the owner's yes opens the same pilot for an address that could not; presse
   assert.equal(await orgs.approve(id, SECTORS, NOW), null, "stopped stays stopped");
 });
 
-test("each mail once, at its moment", () => {
-  const due = (stage: Parameters<typeof leadMailDue>[0]["stage"], days: number, mailed: string[] = []) => leadMailDue({ stage, claimedAt: NOW.toISOString(), mailed }, later(days));
-  assert.equal(due("invite", 2), null);
-  assert.equal(due("invite", 3), "invite");
-  assert.equal(due("invite", 3, ["invite"]), null);
-  assert.equal(due("invite", 15), null);
-  assert.equal(due("first-check", 5), null);
-  assert.equal(due("practise", 10), null);
-  assert.equal(due("second-check", 25, ["invite"]), "second");
-  assert.equal(due("result", 40, ["invite", "second"]), "result");
-  assert.equal(due("result", 40, ["result"]), null);
+test("each mail once, at its moment, and the first number comes before the fourth week", () => {
+  const due = (input: Partial<LeadMoment>, days: number) => leadMailDue({ stage: "invite", claimedAt: NOW.toISOString(), mailed: [], people: 0, started: false, ...input }, later(days));
+  assert.equal(due({}, 1), "welcome", "it did not go out at once");
+  assert.equal(due({ mailed: ["welcome"] }, 1), null);
+  assert.equal(due({ mailed: ["welcome"] }, 2), "invite");
+  assert.equal(due({ mailed: ["welcome", "invite"] }, 3), null);
+  assert.equal(due({}, 15), null);
+  assert.equal(due({ stage: "first-check", people: 1 }, 5), "joined");
+  assert.equal(due({ stage: "first-check", people: 1, mailed: ["joined"] }, 5), null);
+  assert.equal(due({ stage: "practise", people: 3, started: true, mailed: ["joined"] }, 5), "start");
+  assert.equal(due({ stage: "practise", people: 3, started: true, mailed: ["start"] }, 10), null, "«the first person joined» is old news by then");
+  assert.equal(due({ stage: "second-check", people: 3, started: true, mailed: ["start"] }, 25), "second");
+  assert.equal(due({ stage: "result", people: 3, started: true, mailed: ["second"] }, 40), "result");
+  assert.equal(due({ stage: "result", mailed: ["result"] }, 40), null);
+  assert.equal(nextLeadMail({ stage: "practise", claimedAt: NOW.toISOString(), mailed: ["welcome", "start"], people: 3, started: true }), "second");
+  assert.equal(nextLeadMail({ stage: "practise", claimedAt: NOW.toISOString(), mailed: ["welcome"], people: 3, started: true }), "start");
   assert.ok(officeHours(NOW));
   assert.ok(!officeHours(new Date("2026-12-13T09:00:00Z")), "Sunday");
   assert.ok(!officeHours(new Date("2026-12-14T05:00:00Z")), "six in the morning");
   assert.ok(!officeHours(new Date("2026-12-14T16:30:00Z")), "half past five");
+});
+
+test("a start link proves its address until somebody runs the pilot, and one that was not used is reminded once, with a new link", async () => {
+  const { orgs, ask } = await database();
+  const token = await ask();
+  assert.deepEqual(await orgs.provenBy(token, NOW), { email: "lead@seeblick.example", name: "Muster" });
+  assert.equal(await orgs.provenBy(newToken(), NOW), null);
+  const sent: string[] = [];
+  const send = async (_to: string, mail: { text: string }) => Boolean(sent.push(mail.text));
+  assert.deepEqual(await sweepPilots(orgs, later(1), send), { sent: 0, failed: 0 });
+  assert.deepEqual(await sweepPilots(orgs, later(2), async () => false), { sent: 0, failed: 1 });
+  assert.ok(await orgs.provenBy(token, later(2)), "a reminder that did not go out leaves the first link working");
+  assert.deepEqual(await sweepPilots(orgs, later(2), send), { sent: 1, failed: 0 });
+  assert.deepEqual(await sweepPilots(orgs, later(3), send), { sent: 0, failed: 0 }, "once");
+  assert.equal(await orgs.provenBy(token, later(3)), null, "replaced");
+  const fresh = /org\/start\/([\w-]+)/.exec(sent[0]!)![1]!;
+  const opened = await orgs.startPilot(fresh, SECTORS, later(3));
+  assert.ok(opened.outcome === "open");
+  await orgs.claimAdmin(opened.adminToken, person("lead"), later(3));
+  assert.equal(await orgs.provenBy(fresh, later(3)), null, "somebody runs it: the link makes no more accounts");
+});
+
+test("what is said around a pilot: it waits until the owner answers, the automatic mails are kept, and the story counts people without naming them", async () => {
+  const { pg, orgs, ask } = await database();
+  const run: Run = async (sql, params) => (await pg.query(sql, [...params])).rows as Record<string, unknown>[];
+  const started = await orgs.startPilot(await ask(), SECTORS, NOW);
+  assert.ok(started.outcome === "open");
+  const id = started.org.id;
+  await orgs.claimAdmin(started.adminToken, person("lead"), NOW);
+  await orgs.markMailed(id, "welcome");
+  await orgs.markMailed(id, "welcome");
+  assert.deepEqual((await notesOf(run, id)).map((n) => [n.side, n.body]), [["auto", "welcome"]], "once");
+  for (const who of ["ana", "bo"]) await orgs.join(started.org.joinToken, person(who), later(1));
+  await addNote(run, { orgId: id, side: "lead", kind: "question", body: "Wie lange?" }, later(1));
+  await addNote(run, { orgId: id, side: "lead", kind: "go-on", body: "20" }, later(2));
+  const open = waiting(await notesOf(run, id));
+  assert.deepEqual([open?.note.kind, open?.since], ["go-on", later(1).toISOString()]);
+  const key = "11111111-1111-4111-8111-111111111111";
+  for (let i = 0; i < 2; i++) await addNote(run, { id: key, orgId: id, side: "owner", kind: "reply", body: "Gern." }, later(3));
+  const notes = await notesOf(run, id);
+  assert.equal(waiting(notes), null);
+  assert.equal(spoken(notes).length, 3, "the same form twice is one answer, the mails are not talk");
+  const story = await pilotStory(run, id, notes);
+  assert.deepEqual(story.find((s) => s.kind === "joined"), { at: later(1).toISOString(), kind: "joined", n: 2 });
+  assert.ok(["asked", "opened", "started"].every((kind) => story.some((s) => s.kind === kind)));
+  assert.doesNotMatch(JSON.stringify(story), /ana|Person/);
+  const [pilot] = await pilotsOverview(orgs, run, later(4));
+  assert.deepEqual([pilot!.stage, pilot!.next, pilot!.stuck, pilot!.waiting], ["first-check", "joined", null, null]);
+});
+
+test("a wish to go on needs a number of people and one of the offered lengths", () => {
+  assert.deepEqual(readGoOn({ people: "20", months: "12", note: " bald " }), { people: 20, months: 12, note: "bald" });
+  for (const bad of [{ people: "0", months: "12" }, { people: "20", months: "5" }, { people: "", months: "3" }, { people: "2.5", months: "3" }]) assert.equal(readGoOn({ note: null, ...bad }), null);
+});
+
+test("a pilot asks for the owner's hand when the link stays closed or nobody comes", () => {
+  const at = (claimedAt: string | null, days: number, more = {}) => stuck({ claimedAt, openedAt: NOW.toISOString(), stage: "invite", stopped: false, fromRequest: true, ...more }, later(days));
+  assert.equal(at(null, 4), null);
+  assert.equal(at(null, 5), "unopened");
+  assert.equal(at(NOW.toISOString(), 5), "nobody");
+  assert.equal(at(NOW.toISOString(), 5, { stage: "practise" }), null);
+  assert.equal(at(null, 9, { stopped: true }), null);
 });
 
 test("the sweep writes to the person who asked, once; a refused mail is tried again; switched off or stopped, none", async () => {
@@ -143,6 +214,7 @@ test("the sweep writes to the person who asked, once; a refused mail is tried ag
     if (works) sent.push({ to, subject: mail.subject, text: mail.text, key });
     return works;
   };
+  await orgs.markMailed(started.org.id, "welcome");
   await orgs.setLeadMails(started.org.id, false);
   assert.deepEqual(await sweepPilots(orgs, later(3), send), { sent: 0, failed: 0 }, "switched off");
   await orgs.setLeadMails(started.org.id, true);

@@ -1,7 +1,9 @@
+import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
-import { authEnabled } from "@/lib/auth";
+import { after } from "next/server";
+import { auth, authEnabled } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { ASSISTANT_NAME, CONTACT_EMAIL, SITE_URL } from "@/lib/config/site";
+import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { isUuid } from "@/lib/http/ids";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
@@ -14,14 +16,20 @@ import { pilotStanding } from "@/lib/domain/orgs/lead-mails";
 import { capFor } from "@/lib/domain/orgs/self-start";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { sectorLocale } from "@/lib/config/sectors";
+import { orgScenes } from "@/lib/domain/orgs/course-scenes";
+import { runPath } from "@/lib/domain/progress/links";
 import { orgStarts } from "@/lib/domain/orgs/start";
+import { GO_ON_MONTHS, notesOf, spoken, waiting } from "@/lib/domain/orgs/talk";
 import { CheckFigures, LeadNow } from "../../_components/organisations/lead-now";
+import { CTA } from "../../_components/shared/cta";
+import { TextField } from "../../_components/shared/text-field";
 import { CopyText } from "../../manage/copy-text";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { AppTabs } from "../../_components/shell/phone-frame";
 
 const BUTTON = "inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
 const FOLD = "inline-flex min-h-11 cursor-pointer items-center text-sm text-link underline underline-offset-4 hover:text-accent";
+const INPUT = "mt-1 min-h-11 rounded-control border border-border-strong bg-surface-base px-3 text-base text-fg-primary";
 const MAX_TEAM_NAME = 60;
 
 /** The phone's three screens of this page. */
@@ -39,13 +47,28 @@ async function allowed(orgId: string) {
   if (!who.ok) return null;
   const { orgs } = await import("@/lib/domain/orgs/store");
   const org = await orgs.asAdmin(orgId, who.actorId);
-  if (org) return { org, who };
+  if (org) return { org, who, lead: true };
   const { caller } = await import("@/lib/domain/admin/access");
   const owner = await caller().catch(() => null);
   if (owner?.role !== "admin") return null;
   const all = await orgs.list();
   const found = all.find((o) => o.id === orgId);
-  return found ? { org: found, who } : null;
+  return found ? { org: found, who, lead: false } : null;
+}
+
+/** What the lead writes: kept with the pilot, mailed to the owner, answered on this page (`orgs/talk.ts`). */
+async function say(id: string, here: string, kind: "question" | "go-on", body: string): Promise<void> {
+  const ok = await allowed(id);
+  if (!ok?.lead || !body) return;
+  const { allow, groupWrite } = await import("@/lib/domain/limits");
+  if (!(await allow(groupWrite, null, "org-note", ok.who.actorId)).allowed) redirect(`${here}?failed=1#talk`);
+  const { run } = await import("@/lib/db/run");
+  const { addNote } = await import("@/lib/domain/orgs/talk");
+  const note = await addNote(run, { orgId: id, side: "lead", kind, body });
+  const { tellOwner } = await import("@/lib/mail/pilot-mail");
+  after(() => tellOwner(kind, ok.org, body, note.id));
+  // Not a redirect to `#talk`: the browser takes that as a jump on the same page and keeps showing the old one.
+  revalidatePath(here);
 }
 
 /**
@@ -63,18 +86,25 @@ async function allowed(orgId: string) {
  * On a phone it is three screens (`view`), each with its button at the foot;
  * from 48rem every section is on the one page, whichever address opened it.
  */
-export async function OrgView({ params, view }: { params: Promise<{ locale: string; id: string }>; view: OrgViewId }) {
+export async function OrgView({ params, view, failed = false }: { params: Promise<{ locale: string; id: string }>; view: OrgViewId; failed?: boolean }) {
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
+  // One language for the whole page, the one the pilot's pages and mails speak; the message for the team keeps the reader's own.
+  const lang = sectorLocale(locale);
+  const dict = getDictionary(lang);
   const t = dict.org;
   const base = href(locale, `org/${id}`);
+  const p = PILOT_WORDS[lang].page;
   const at = (v: OrgViewId) => (v === "team" ? base : `${base}/${v}`);
   const here = at(view);
   const on = (v: OrgViewId) => (v === view ? undefined : "max-md:hidden");
 
   const access = await allowed(id);
-  if (!access) notFound();
+  if (!access) {
+    // The mails lead here, often on another device: signed out is not a dead end. Says nothing about whether the page exists.
+    if (dbConfigured() && authEnabled && !(await auth())?.actorId) redirect(`${href(locale, "sign-in")}?next=${encodeURIComponent(here)}`);
+    notFound();
+  }
   const { org } = access;
 
   async function rotate() {
@@ -120,6 +150,19 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
     redirect(here);
   }
 
+  async function ask(form: FormData) {
+    "use server";
+    await say(id, here, "question", String(form.get("body") ?? "").trim());
+  }
+
+  async function goOn(form: FormData) {
+    "use server";
+    const { readGoOn } = await import("@/lib/domain/orgs/talk");
+    const wanted = readGoOn({ people: form.get("people"), months: form.get("months"), note: form.get("note") });
+    if (!wanted) redirect(`${here}?failed=1#talk`);
+    await say(id, here, "go-on", [PILOT_WORDS[sectorLocale(locale)].page.goOnSaid(wanted.people, wanted.months), wanted.note].filter(Boolean).join("\n\n"));
+  }
+
   async function createTeam(form: FormData) {
     "use server";
     const ok = await allowed(id);
@@ -136,11 +179,12 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
   }
 
   const { orgs } = await import("@/lib/domain/orgs/store");
-  const [members, teams, checked, usage, ends] = await Promise.all([orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null), orgs.seatEnds(org.id)]);
-  const chf = (micro: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
+  const { run } = await import("@/lib/db/run");
+  const [notes, members, teams, checked, usage, ends] = await Promise.all([notesOf(run, org.id), orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null), orgs.seatEnds(org.id)]);
+  const chf = (micro: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
   const nameOf = (c: string) => {
     const course = courseById(c);
-    return course ? (course.names[locale] ?? course.names.en).name : c;
+    return course ? (course.names[lang] ?? course.names.en).name : c;
   };
   const courseNames = org.courses.map(nameOf);
   // The courses that have this sector's check; the others are taught and not measured (`orgStarts`).
@@ -148,16 +192,25 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
   const now = pilotStanding(org, members, checked);
   const sector = dict.situations.domains[org.sector as keyof typeof dict.situations.domains]?.title;
   const joinUrl = `${SITE_URL}/${locale}/org/join/${org.joinToken}`;
-  const w = orgWords(locale);
-  const mails = PILOT_WORDS[sectorLocale(locale)].lead;
+  const w = orgWords(lang);
+  const team = orgWords(locale).lead;
+  const mails = PILOT_WORDS[lang].lead;
+  const scene = orgScenes(org.sector, org.courses[0] ?? org.course)[0];
+  const said = spoken(notes);
+  const asked = notes.findLast((n) => n.kind === "go-on");
+  // The offer is out once the owner has answered after it.
+  const open = Boolean(asked) && waiting(notes) !== null;
+  const joined = members.filter((m) => m.role === "member");
+  const ending = now.stage === "result" || now.stage === "second-check";
   const firstEnd = [...ends.values()].sort((a, b) => a.getTime() - b.getTime())[0];
-  const day = (iso: string) => formatDate(iso, locale);
-  const tenths = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 }).format(x);
+  const day = (iso: string) => formatDate(iso, lang);
+  const tenths = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { maximumFractionDigits: 1 }).format(x);
   const signed = (x: number) => `${x > 0 ? "+" : ""}${tenths(x)}`;
 
   return (
     <Shell>
-      <PageHeader eyebrow={sector ?? t.eyebrow} title={org.name} />
+      <div lang={lang}>
+      <PageHeader eyebrow={sector ?? t.eyebrow} title={org.name} lead={joined.length === 0 ? p.opened : undefined} />
 
       <div className={on("team")}>
         <div className="py-6 md:py-12">
@@ -168,17 +221,76 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
               ends: firstEnd?.toISOString() ?? null,
               joinUrl,
               courseUrl: `${SITE_URL}/${locale}/me/course/${org.id}`,
-              contact: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${ASSISTANT_NAME}: ${org.name}`)}`,
             }}
             w={w.lead}
+            p={p}
+            say={team}
             dict={dict}
             date={day}
+            number={tenths}
           >
-            <a href={href(locale, "organisations/demo")} className="inline-flex min-h-11 items-center self-start text-link underline underline-offset-4 hover:text-accent">
-              {w.lead.example}
-            </a>
+            {joined.length === 0 && (
+              <div data-lead-try>
+                <h2 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{p.tryTitle}</h2>
+                <p className="m-0 mt-2 max-w-measure text-base text-fg-secondary">{p.tryLead}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  {scene && <a href={runPath(locale, scene, here)} className={BUTTON}>{p.tryDo}</a>}
+                  <a href={href(locale, "organisations/demo")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{w.lead.example}</a>
+                </div>
+              </div>
+            )}
           </LeadNow>
         </div>
+      </div>
+
+      <div className={on("team")}>
+      <Section>
+        <div id="talk" className="flex max-w-measure scroll-mt-anchor flex-col gap-6" data-org-talk>
+          {failed && <p role="alert" className="m-0 text-base text-danger">{p.failed}</p>}
+          {said.length > 0 && (
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {said.map((n) => (
+                <li key={n.id} className={`rounded-control p-4 ${n.side === "owner" ? "bg-surface-raised" : "border border-border-subtle"}`} data-note={n.kind}>
+                  <p className="m-0 text-sm text-fg-muted">{n.side === "owner" ? ASSISTANT_NAME : p.you} · {day(n.at)}</p>
+                  <p className="m-0 mt-1 whitespace-pre-wrap wrap-anywhere text-base text-fg-primary">{n.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {waiting(notes) && <p role="status" className="m-0 text-base font-medium text-fg-primary">{open ? p.goOnThere : p.said}</p>}
+          {/* A new key once something was sent: the field is empty and folded again. */}
+          {access.lead && !open && (
+            <Fold key={`go-on-${notes.length}`} open={ending} title={ending ? w.lead.goOnTitle : p.goOn} name="go-on">
+              <p className="m-0 text-base text-fg-secondary">{p.goOnLead}</p>
+              <form action={goOn} className="mt-4 flex flex-col gap-4">
+                <div className="flex flex-wrap gap-4">
+                  <label className="flex flex-col text-sm text-fg-secondary">
+                    {p.people}
+                    <input name="people" type="number" inputMode="numeric" required min={1} max={500} defaultValue={Math.max(joined.length, org.seats)} className={`${INPUT} w-28`} />
+                  </label>
+                  <label className="flex flex-col text-sm text-fg-secondary">
+                    {p.duration}
+                    <select name="months" defaultValue={12} className={INPUT}>
+                      {GO_ON_MONTHS.map((n) => <option key={n} value={n}>{p.months(n)}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <TextField name="note" aria-label={p.note} placeholder={p.note} multiline rows={2} micT={dict.chat} locale={locale} />
+                <button type="submit" className={`${now.stage === "result" ? CTA : BUTTON} self-start`}>{p.goOnDo}</button>
+              </form>
+            </Fold>
+          )}
+          {access.lead && (
+            <Fold key={`ask-${notes.length}`} title={p.ask} name="ask">
+              <p className="m-0 text-base text-fg-secondary">{p.askLead}</p>
+              <form action={ask} className="mt-4 flex flex-col gap-3">
+                <TextField name="body" aria-label={p.askLabel} placeholder={p.askLabel} multiline rows={4} micT={dict.chat} locale={locale} />
+                <button type="submit" className={`${BUTTON} self-start`}>{p.askDo}</button>
+              </form>
+            </Fold>
+          )}
+        </div>
+      </Section>
       </div>
 
       <div className={on("invite")}>
@@ -187,8 +299,11 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
           <h2 className="text-xl font-semibold text-fg-primary">{t.joinLink}</h2>
           <p className="mt-2 text-base text-fg-secondary">{fill(t.joinLinkLead, { days: String(org.passDays) })}</p>
           <CopyText text={joinUrl} words={{ copy: dict.play.copy, copied: dict.play.copied }} />
-          <p className="mb-0 mt-6 text-sm font-medium text-fg-primary">{w.lead.message}</p>
-          <CopyText text={fill(w.lead.inviteText, { link: joinUrl })} words={{ copy: w.lead.copy, copied: dict.play.copied }} />
+          {/* On a wide screen it is already at the top while nobody has joined. */}
+          <div className={now.stage === "invite" ? "md:hidden" : undefined}>
+            <p className="mb-0 mt-6 text-sm font-medium text-fg-primary">{w.lead.message}</p>
+            <CopyText text={fill(team.inviteText, { link: joinUrl })} words={{ copy: w.lead.copy, copied: dict.play.copied }} />
+          </div>
           <details className="mt-4">
             <summary className={FOLD}>{t.newLink}</summary>
             <p className="mb-0 mt-1 text-sm text-fg-secondary">{w.lead.renew}</p>
@@ -222,6 +337,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
       </div>
       )}
 
+      {joined.length > 0 && (
       <div className={on("team")}>
       <Section>
         <div className="max-w-measure" data-org-people>
@@ -243,7 +359,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
                       {m.role === "admin" && <span className="ml-2 text-sm font-normal text-fg-muted">{t.admin}</span>}
                     </p>
                     <p className="mb-0 text-sm text-fg-muted">
-                      {fill(t.joinedOn, { date: formatDate(m.joinedAt, locale) })}
+                      {fill(t.joinedOn, { date: formatDate(m.joinedAt, lang) })}
                       {m.role === "member" && status && ` · ${status}`}
                     </p>
                   </div>
@@ -267,10 +383,13 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
       </Section>
       </div>
 
+      )}
+
       <div className={on("team")}>
       <Section>
-        <div className="max-w-measure" data-org-teams>
-          <h2 className="text-xl font-semibold text-fg-primary">{t.teams}</h2>
+        <details className="max-w-measure" data-org-teams>
+          <summary className={FOLD}>{p.more}</summary>
+          <h2 className="mt-3 text-xl font-semibold text-fg-primary">{t.teams}</h2>
           <p className="mt-2 text-base text-fg-secondary">{t.teamsLead}</p>
           {teams.length === 0 ? (
             <p className="mt-3 text-sm text-fg-muted">{t.noTeams}</p>
@@ -295,7 +414,14 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
               {t.createTeam}
             </button>
           </form>
-        </div>
+          {org.fromRequest && (
+            <form action={setLeadMails} className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-secondary" data-lead-mails={org.leadMails ? "on" : "off"}>
+              <input type="hidden" name="on" value={org.leadMails ? "0" : "1"} />
+              <span>{org.leadMails ? mails.settingOn : mails.settingOff}</span>
+              <button type="submit" className="min-h-11 text-link underline underline-offset-4 hover:text-accent">{org.leadMails ? mails.turnOff : mails.turnOn}</button>
+            </form>
+          )}
+        </details>
       </Section>
       </div>
       <div className={on("progress")}>
@@ -329,16 +455,7 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
       </Section>
       </div>
 
-      {org.fromRequest && (
-        <div className={on("team")}>
-          <form action={setLeadMails} lang={sectorLocale(locale)} className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-8 pt-4 text-sm text-fg-secondary" data-lead-mails={org.leadMails ? "on" : "off"}>
-            <input type="hidden" name="on" value={org.leadMails ? "0" : "1"} />
-            <span>{org.leadMails ? mails.settingOn : mails.settingOff}</span>
-            <button type="submit" className="min-h-11 text-link underline underline-offset-4 hover:text-accent">{org.leadMails ? mails.turnOff : mails.turnOn}</button>
-          </form>
-        </div>
-      )}
-
+      </div>
       <AppTabs
         label={t.eyebrow}
         items={[
@@ -349,5 +466,17 @@ export async function OrgView({ params, view }: { params: Promise<{ locale: stri
         ]}
       />
     </Shell>
+  );
+}
+
+function Fold({ title, name, open, children }: { title: string; name: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={open} data-fold={name} className="group border-t border-border-subtle pt-2">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-heading text-lg font-semibold text-fg-primary hover:text-accent">
+        {title}
+        <span aria-hidden="true" className="text-2xl font-normal text-fg-muted group-open:rotate-45">+</span>
+      </summary>
+      <div className="mt-2">{children}</div>
+    </details>
   );
 }

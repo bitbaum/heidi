@@ -13,6 +13,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** The team's page, its people first on a phone (`view.tsx`). */
-export default function OrgTeamPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
-  return <OrgView params={params} view="team" />;
+export default async function OrgTeamPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ failed?: string }> }) {
+  return <OrgView params={params} view="team" failed={(await searchParams).failed === "1"} />;
 }

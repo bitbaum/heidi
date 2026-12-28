@@ -12,6 +12,7 @@ import {
   groupChallenges,
   groupMembers,
   orgMembers,
+  orgMessages,
   organisations,
   groupMessages,
   languageInterest,
@@ -109,7 +110,7 @@ export const ERASED = {
   admin_invites: "deleted where they sent or used it",
   admin_events: "kept: the history of who could manage stays whole, no longer attributed to them",
   checks: "deleted: a learner's before-and-after scores",
-  org_members: "deleted: they leave every organisation, and a seat they held is free again",
+  org_members: "deleted: they leave every organisation, and a seat they held is free again; what they wrote to us as the lead of a pilot goes too",
   organisations: "kept for the organisation's people, no longer attributed to whoever set it up",
   growth_events: "kept: the outreach log is the product's sales record, no longer attributed to whoever clicked",
   crm_contacts: "deleted where the address is the account's: a person the owner found at an organisation, if it is them",
@@ -170,6 +171,8 @@ export async function eraseActorData(actorId: string, email?: string | null): Pr
     await tx.update(adminEvents).set({ actor: NOBODY }).where(eq(adminEvents.actor, actorId));
     await tx.update(adminEvents).set({ target: NOBODY }).where(eq(adminEvents.target, actorId));
     await tx.delete(checks).where(eq(checks.actorId, actorId));
+    // What they wrote to us as the lead of a pilot, before the row that says they were the lead goes.
+    await tx.delete(orgMessages).where(and(eq(orgMessages.side, "lead"), inArray(orgMessages.orgId, tx.select({ id: orgMembers.orgId }).from(orgMembers).where(and(eq(orgMembers.actorId, actorId), eq(orgMembers.role, "admin"))))));
     await tx.delete(orgMembers).where(eq(orgMembers.actorId, actorId));
     await tx.update(groupChallenges).set({ createdBy: NOBODY }).where(eq(groupChallenges.createdBy, actorId));
     await tx.update(organisations).set({ createdBy: NOBODY }).where(eq(organisations.createdBy, actorId));

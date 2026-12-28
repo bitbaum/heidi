@@ -1,10 +1,10 @@
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
+import type { PilotPageWords } from "@/lib/config/pilot-words";
 import type { OrgWords } from "@/lib/i18n/dictionaries/org-course";
-import type { OrgCheck } from "@/lib/domain/orgs/store";
+import { MIN_FOR_AVERAGE, type OrgCheck } from "@/lib/domain/orgs/store";
 import type { LeadStageId } from "@/lib/domain/orgs/journey";
-import { CopyText } from "../../manage/copy-text";
-import { CTA } from "../shared/cta";
+import { ShareMessage } from "./share-message";
 
 export type LeadNowData = {
   stage: LeadStageId;
@@ -13,23 +13,25 @@ export type LeadNowData = {
   seats: number;
   first: number;
   second: number;
+  figures: OrgCheck | null;
   /** When the second check is due, and when the first person's days end; ISO. */
   secondFrom: string | null;
   ends: string | null;
   /** For `invite`, and for the other messages. */
   joinUrl: string;
   courseUrl: string;
-  /** Where «shall we go on?» goes; null in the example. */
-  contact: string | null;
 };
 
 /**
- * The first thing on the lead's page: what the pilot needs now, the message
- * to forward for it, and three counts. The rest of the page is under it.
+ * The first thing on the lead's page: what the pilot needs now with the
+ * message to forward for it, the team's first number as soon as there is one
+ * (how far it is until then), and the four steps from here to the result.
+ *
+ * `say` is the message's words: a team in Lugano gets it in Italian although
+ * the page around it speaks to a decision-maker in German or English.
  */
-export function LeadNow({ data, w, dict, date, children }: { data: LeadNowData; w: OrgWords["lead"]; dict: Dictionary; date: (iso: string) => string; children?: React.ReactNode }) {
-  const { stage, people, first, second, check } = data;
-  const count = (n: number, total: number) => fill(w.of, { n: String(n), total: String(total) });
+export function LeadNow({ data, w, p, say, dict, date, number, children }: { data: LeadNowData; w: OrgWords["lead"]; p: PilotPageWords; say: OrgWords["lead"]; dict: Dictionary; date: (iso: string) => string; number: (x: number) => string; children?: React.ReactNode }) {
+  const { stage, people, first, second, check, figures } = data;
   const title = { invite: w.inviteTitle, "first-check": w.firstTitle, practise: w.practiseTitle, "second-check": w.secondTitle, result: w.resultTitle }[stage];
   const body = {
     invite: w.inviteBody,
@@ -38,41 +40,54 @@ export function LeadNow({ data, w, dict, date, children }: { data: LeadNowData; 
     "second-check": fill(w.secondBody, { n: String(second), total: String(people) }),
     result: check ? w.resultBody : w.resultOnly,
   }[stage];
-  const message = stage === "invite" ? fill(w.inviteText, { link: data.joinUrl }) : stage === "first-check" ? fill(w.firstText, { link: data.courseUrl }) : stage === "second-check" ? fill(w.secondText, { link: data.courseUrl }) : null;
-  const counts = [
-    { label: w.joined, value: count(people, data.seats) },
-    ...(check && people > 0 ? [{ label: w.first, value: count(first, people) }, { label: w.second, value: count(second, people) }] : []),
+  const message = stage === "invite" ? fill(say.inviteText, { link: data.joinUrl }) : stage === "first-check" ? fill(say.firstText, { link: data.courseUrl }) : stage === "second-check" ? fill(say.secondText, { link: data.courseUrl }) : null;
+  const missing = MIN_FOR_AVERAGE - first;
+  const now = stage === "invite" ? 0 : stage === "first-check" ? 1 : stage === "practise" ? 2 : 3;
+  const steps = [
+    { title: p.invite, detail: p.joined(people, data.seats), done: people > 0, now: now === 0 },
+    ...(check
+      ? [
+          { title: p.first, detail: people > 0 ? p.of(first, people) : "", done: people > 0 && first >= people, now: now === 1 },
+          { title: p.practise, detail: data.secondFrom ? p.until(date(data.secondFrom)) : p.weeks, done: now > 2, now: now === 2 },
+          { title: p.result, detail: now === 3 ? p.of(second, people) : data.secondFrom ? p.from(date(data.secondFrom)) : "", done: stage === "result", now: now === 3 && stage !== "result" },
+        ]
+      : [{ title: p.practise, detail: p.weeks, done: stage === "result", now: stage === "practise" }]),
   ];
   return (
-    <div data-lead-stage={stage} className="flex min-w-0 max-w-3xl flex-col gap-6">
+    <div data-lead-stage={stage} className="flex min-w-0 max-w-3xl flex-col gap-8">
       <div className="rounded-control border border-border-strong bg-surface-raised p-5 sm:p-6">
         <p className="kicker m-0">{w.now}</p>
         <h2 className="m-0 mt-2 font-heading text-xl font-semibold leading-snug text-fg-primary">{title}</h2>
         <p className="m-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{body}</p>
-        {message && (
-          <div className="mt-4">
-            <p className="m-0 text-sm font-medium text-fg-primary">{w.message}</p>
-            <CopyText text={message} words={{ copy: w.copy, copied: dict.play.copied }} />
-          </div>
-        )}
+        {message && <ShareMessage text={message} subject={w.message} words={{ share: p.share, copy: w.copy, copied: dict.play.copied, byMail: p.byMail }} />}
       </div>
-      <dl className="m-0 grid grid-cols-safe gap-3 sm:grid-cols-3">
-        {counts.map((c) => (
-          <div key={c.label} className="border-t-2 border-border-strong pt-3">
-            <dt className="text-sm text-fg-secondary">{c.label}</dt>
-            <dd className="m-0 font-heading text-xl font-semibold text-fg-primary">{c.value}</dd>
-          </div>
-        ))}
-      </dl>
-      {data.ends && <p className="m-0 text-base text-fg-secondary" data-lead-ends>{fill(w.ends, { date: date(data.ends) })}</p>}
-      {children}
-      {(stage === "result" || stage === "second-check") && (
-        <div className="border-l-2 border-border-strong pl-4" data-lead-go-on>
-          <h3 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{w.goOnTitle}</h3>
-          <p className="m-0 mt-1 max-w-measure text-base leading-relaxed text-fg-secondary">{w.goOnBody}</p>
-          {data.contact && <a href={data.contact} className={`${CTA} mt-3`}>{w.goOnDo}</a>}
+      {check && people > 0 && (
+        <div data-lead-figure={figures?.change ? "change" : figures?.before ? "start" : "wait"}>
+          <h2 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{figures?.change ? p.changeTitle : p.startTitle}</h2>
+          {figures?.before ? (
+            <p className="m-0 mt-2 flex max-w-measure flex-wrap items-baseline gap-x-3 text-base text-fg-secondary">
+              <span className="font-heading text-4xl font-semibold tracking-display text-fg-primary">{figures.change ? `${figures.change.mean > 0 ? "+" : ""}${number(figures.change.mean)}` : number(figures.before.mean)}</span>
+              <span className="min-w-0">{figures.change ? p.changeFigure(figures.change.n) : p.startFigure(figures.before.n)}</span>
+            </p>
+          ) : (
+            missing > 0 && <p className="m-0 mt-2 max-w-measure text-base text-fg-secondary">{p.startWait(missing)}</p>
+          )}
         </div>
       )}
+      <div>
+        <h2 className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary">{p.way}</h2>
+        <ol className="m-0 mt-3 flex list-none flex-col p-0" data-lead-way>
+          {steps.map((step, i) => (
+            <li key={step.title} aria-current={step.now ? "step" : undefined} className="flex items-baseline gap-3 border-t border-border-subtle py-3">
+              <span aria-hidden="true" className={`w-5 shrink-0 text-center font-semibold ${step.done ? "text-correct" : "text-fg-muted"}`}>{step.done ? "✓" : i + 1}</span>
+              <span className={`min-w-0 flex-1 text-base ${step.now ? "font-semibold text-fg-primary" : "text-fg-secondary"}`}>{step.title}</span>
+              <span className="text-right text-sm text-fg-muted">{step.detail}</span>
+            </li>
+          ))}
+        </ol>
+        {data.ends && <p className="m-0 mt-2 text-sm text-fg-muted" data-lead-ends>{fill(w.ends, { date: date(data.ends) })}</p>}
+      </div>
+      {children}
     </div>
   );
 }

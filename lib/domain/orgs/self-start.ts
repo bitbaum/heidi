@@ -16,6 +16,8 @@ export const SELF_DAYS = 42;
 /** CHF 20 in any thirty days for the whole team, in millionths. The lead can lower it, not raise it. */
 export const SELF_CAP_MICRO = 20_000_000;
 export const START_LINK_DAYS = 14;
+/** A link nobody opened gets one reminder after this long. */
+export const START_REMIND_DAYS = 2;
 /** A group of homes shares a domain; a script would open more. */
 export const PER_DOMAIN = 3;
 export const PER_DOMAIN_DAYS = 30;

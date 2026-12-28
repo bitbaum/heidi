@@ -2,11 +2,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { SPEND_WINDOW_MS } from "../../config/spend.ts";
-import { checks, entitlementGrants, organisations, orgMembers, orgRequests, spendLedger, studyGroups } from "../../db/schema.ts";
+import { checks, entitlementGrants, organisations, orgMembers, orgMessages, orgRequests, spendLedger, studyGroups } from "../../db/schema.ts";
 import { coveredCourses, readCourseList } from "../../pay/courses.ts";
 import { grantDays } from "../../pay/grants.ts";
 import { seatEnd } from "./journey.ts";
-import { PER_DOMAIN, PER_DOMAIN_DAYS, SELF_CAP_MICRO, SELF_DAYS, SELF_SEATS, SELF_STARTED, START_LINK_DAYS, domainOf } from "./self-start.ts";
+import { PER_DOMAIN, PER_DOMAIN_DAYS, SELF_CAP_MICRO, SELF_DAYS, SELF_SEATS, SELF_STARTED, START_LINK_DAYS, START_REMIND_DAYS, domainOf } from "./self-start.ts";
 
 /**
  * ORGANISATIONS AS CUSTOMERS (`organisations`, `org_members` in the schema).
@@ -228,17 +228,17 @@ export function orgsOn(database: typeof db) {
     },
 
     /** Every organisation, newest first, with seats taken: for the owner. */
-    async list(): Promise<Array<Org & { taken: number; hasAdmin: boolean }>> {
+    async list(): Promise<Array<Org & { taken: number; hasAdmin: boolean; claimedAt: string | null; mailed: string[] }>> {
       const rows = await database.select().from(organisations).orderBy(sql`${organisations.createdAt} desc`);
       const out = [];
       for (const row of rows) {
         const [{ n }] = (await activeMembers(row.id)) as [{ n: number }];
         const [admin] = await database
-          .select({ a: orgMembers.actorId })
+          .select({ at: orgMembers.joinedAt })
           .from(orgMembers)
           .where(and(eq(orgMembers.orgId, row.id), eq(orgMembers.role, "admin"), isNull(orgMembers.leftAt)))
           .limit(1);
-        out.push({ ...orgOf(row), taken: n, hasAdmin: Boolean(admin) });
+        out.push({ ...orgOf(row), taken: n, hasAdmin: Boolean(admin), claimedAt: admin?.at.toISOString() ?? null, mailed: row.mailed });
       }
       return out;
     },
@@ -326,6 +326,43 @@ export function orgsOn(database: typeof db) {
       return row.org || now.getTime() - row.at.getTime() <= START_LINK_DAYS * 86_400_000 ? row.name : null;
     },
 
+    /**
+     * Who is behind a start link nobody has used yet: the address it was sent
+     * to has been proven by opening it, so the page can make their account
+     * (`auth.signInProven`). Null once somebody runs the pilot.
+     */
+    async provenBy(token: string, now = new Date()): Promise<{ email: string; name: string } | null> {
+      if (!isToken(token) || (await this.askedWith(token, now)) === null) return null;
+      const [row] = await database
+        .select({ email: orgRequests.email, name: orgRequests.name, org: organisations.id, unclaimed: organisations.adminToken })
+        .from(orgRequests)
+        .leftJoin(organisations, eq(organisations.requestId, orgRequests.id))
+        .where(eq(orgRequests.startToken, tokenHash(token)))
+        .limit(1);
+      return row && (!row.org || row.unclaimed) ? { email: row.email, name: row.name } : null;
+    },
+
+    /**
+     * Start links nobody has used for two days: each gets ONE reminder. Only a
+     * hash is kept, so the reminder carries a new link and the old one stops.
+     * The caller marks it once the mail was accepted.
+     */
+    async unstarted(now = new Date()): Promise<{ requestId: string; email: string; organisation: string; locale: string; askedAt: Date }[]> {
+      const since = sql<Date>`coalesce(${orgRequests.handledAt}, ${orgRequests.createdAt})`;
+      const at = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+      const rows = await database
+        .select({ requestId: orgRequests.id, email: orgRequests.email, organisation: orgRequests.organisation, locale: orgRequests.locale, askedAt: since })
+        .from(orgRequests)
+        .leftJoin(organisations, eq(organisations.requestId, orgRequests.id))
+        .where(and(sql`${orgRequests.startToken} is not null`, isNull(orgRequests.startRemindedAt), isNull(organisations.stoppedAt), sql`(${organisations.id} is null or ${organisations.adminToken} is not null)`, sql`${since} <= ${at(START_REMIND_DAYS)}`, sql`${orgRequests.createdAt} > ${at(START_LINK_DAYS - 1)}`));
+      return rows.map((r) => ({ ...r, askedAt: new Date(r.askedAt) }));
+    },
+
+    /** The new link of a reminder that was accepted, and that it was the one. */
+    async remindStart(requestId: string, token: string, now = new Date()): Promise<void> {
+      await database.update(orgRequests).set({ startToken: tokenHash(token), startRemindedAt: now }).where(and(eq(orgRequests.id, requestId), isNull(orgRequests.startRemindedAt)));
+    },
+
     /** Stopped: nobody joins or claims it and no mail goes out. Those in it keep the days they were given. */
     async setStopped(orgId: string, stopped: boolean, now = new Date()): Promise<void> {
       await database.update(organisations).set({ stoppedAt: stopped ? now : null }).where(eq(organisations.id, orgId));
@@ -350,8 +387,20 @@ export function orgsOn(database: typeof db) {
       return rows.map((r) => ({ org: orgOf(r.org), to: r.to, name: r.name, locale: r.locale, claimedAt: new Date(r.claimedAt).toISOString(), mailed: r.org.mailed }));
     },
 
+    async byId(orgId: string): Promise<Org | null> {
+      const [row] = await database.select().from(organisations).where(eq(organisations.id, orgId));
+      return row ? orgOf(row) : null;
+    },
+
+    /** Who asked for it: where answers go. Null for one the owner made without a request. */
+    async contact(orgId: string): Promise<{ email: string; name: string; locale: string } | null> {
+      const [row] = await database.select({ email: orgRequests.email, name: orgRequests.name, locale: orgRequests.locale }).from(organisations).innerJoin(orgRequests, eq(orgRequests.id, organisations.requestId)).where(eq(organisations.id, orgId));
+      return row ?? null;
+    },
+
     async markMailed(orgId: string, kind: string): Promise<void> {
-      await database.update(organisations).set({ mailed: sql`array_append(${organisations.mailed}, ${kind})` }).where(and(eq(organisations.id, orgId), sql`not (${kind} = any(${organisations.mailed}))`));
+      const marked = await database.update(organisations).set({ mailed: sql`array_append(${organisations.mailed}, ${kind})` }).where(and(eq(organisations.id, orgId), sql`not (${kind} = any(${organisations.mailed}))`)).returning({ id: organisations.id });
+      if (marked.length > 0) await database.insert(orgMessages).values({ orgId, side: "auto", kind: "mail", body: kind });
     },
 
     /** The organisation behind a join link, for the page that asks before joining. */

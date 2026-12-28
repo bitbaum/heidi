@@ -23,6 +23,13 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-28
 
+- Starting a pilot takes one button. The link in the mail proves the address, so it opens the team's page and makes the account; it used to send people to the learners' sign-up page to type the address again and choose a password. An address that already has an account signs in as before.
+- Whoever runs a pilot gets the message for their team as a mail at once, hears when the first person joins, and sees the team's first average as soon as three people have taken the check. The first news used to come in the fourth week. Six mails at most, and one reminder if the link was never opened.
+- The team's page says «Sie», shows the way from the invitation to the result, and shares the message with one press. Asking for an offer to go on, and asking us anything, are forms on it; the answers are kept there.
+- The back office shows for each pilot where it stands, what happened, what goes out by itself next and who waits for an answer, and answers from there. The owner is told whenever somebody starts a pilot, also one the owner opened.
+- The second check opens three weeks after the first at the latest. Somebody who had not practised eight situations followed the message to a page without it.
+- The links in a pilot's mails ask a signed-out reader to sign in. They showed «page not found».
+
 - One press opens a pilot for a request from a private address, and its link goes out in the same mail everybody else gets. The owner used to fill in a form and copy the link into a letter by hand.
 - Trying a situation from an organisation's page is no longer covered by the question which language to learn, and its end leads back to the pilot. The end only offered the next part.
 - Whoever asks for a pilot after a mail from us gets no reminder of that mail. The request was not noted on their file.

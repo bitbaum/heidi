@@ -402,6 +402,8 @@ describe("every stored record type names its course", () => {
     "admin_events",
     // A pilot asked for by an organisation: about a person and a sector, not a course.
     "org_requests",
+    // What the lead of a pilot and the owner wrote to each other: about an organisation, not a course.
+    "org_messages",
     // The owner's outreach log (`growth/`): about an organisation the product writes to, not a learner's course.
     "growth_events",
     // The market (`kits/crm`): organisations the product sells to and the people there, not a learner's course.

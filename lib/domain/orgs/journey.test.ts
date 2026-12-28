@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHECK_GAP_DAYS, GOAL_SCENES, PILOT_DAYS, coursePath, leadStage, seatEnd, type CourseScene } from "./journey.ts";
+import { CHECK_ANYWAY_DAYS, CHECK_GAP_DAYS, GOAL_SCENES, PILOT_DAYS, coursePath, leadStage, seatEnd, type CourseScene } from "./journey.ts";
 
 const NOW = new Date("2026-12-28T09:00:00.000Z");
 const DAY = 86_400_000;
@@ -14,6 +14,8 @@ test("a course has one next step from joining to done", () => {
   assert.deepEqual([at({ before: ago(1) }).step, at({ before: ago(1) }).goal], ["practise", GOAL_SCENES]);
   assert.equal(at({ before: ago(3), scenes: scenes(9, 0, 5) }).step, "wait", "all practised, but too early to measure again");
   assert.equal(at({ before: ago(CHECK_GAP_DAYS), scenes: scenes(9, 0, 5) }).step, "second-check");
+  assert.equal(at({ before: ago(CHECK_GAP_DAYS), scenes: scenes(6, 0, 8) }).step, "practise");
+  assert.equal(at({ before: ago(CHECK_ANYWAY_DAYS), scenes: scenes(6, 0, 8) }).step, "second-check", "the check does not wait for the eighth situation for ever");
   assert.equal(at({ before: ago(30), after: ago(1), scenes: scenes(7, 0, 7) }).step, "practise", "the second check does not replace the practice");
   const done = at({ before: ago(30), after: ago(1), scenes: scenes(9, 0, 5) });
   assert.deepEqual([done.step, done.reached, done.opensAt], ["done", GOAL_SCENES, null], "never «9 of 8»");
