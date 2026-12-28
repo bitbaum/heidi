@@ -1839,6 +1839,7 @@ export const en: Dictionary = {
       pending: "Pay on OrangeCat. As soon as the payment has arrived, your plan starts here by itself.",
       open: "Go to OrangeCat",
       active: "{plan} is active until {date}.",
+      ending: "{plan} ends on {date}. After that you are back on Free. Nothing is charged.",
       paid: "Paid. {plan} is active until {date}.",
     },
     testMode: "Test mode: no real money is charged.",

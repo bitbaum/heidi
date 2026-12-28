@@ -1858,6 +1858,7 @@ export const gsw: Dictionary = {
       pending: "Zahl uf OrangeCat. Sobald d Zahlig aacho isch, startet din Plan da vo sälber.",
       open: "Zu OrangeCat",
       active: "{plan} isch aktiv bis {date}.",
+      ending: "{plan} hört am {date} uuf. Nachher häsch wider de Gratis-Plan. Es wird nüt belaschtet.",
       paid: "Zahlt. {plan} isch aktiv bis {date}.",
     },
     testMode: "Testmodus: Es wird kei ächts Gäld abbuechet.",

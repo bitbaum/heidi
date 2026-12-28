@@ -1838,6 +1838,7 @@ export const it: Dictionary = {
       pending: "Paga su OrangeCat. Appena il pagamento è arrivato, il tuo piano parte qui da solo.",
       open: "Vai a OrangeCat",
       active: "{plan} è attivo fino al {date}.",
+      ending: "{plan} finisce il {date}. Dopo torni al piano gratuito. Non viene addebitato nulla.",
       paid: "Pagato. {plan} è attivo fino al {date}.",
     },
     testMode: "Modalità test: non viene addebitato denaro vero.",

@@ -11,10 +11,13 @@ import { sceneTalk } from "./scene-talk";
 import { PassWelcome } from "./pass-welcome";
 import { isActive } from "@bitbaum/paykit/checkout";
 import { formatDate } from "@/lib/i18n/dates";
+import { href } from "@/lib/i18n/routes";
 import { fill } from "@/lib/i18n/fill";
 import { isSubscriptionPlan } from "@/lib/config/payments";
 import { holdsSubscription, plusStanding } from "@/lib/pay/plus";
 import { paidWelcome } from "@/lib/pay/standing-line";
+import { endingSoon, planWordsOf, resolvePlan } from "@/lib/pay/plan-badge";
+import { planFactsOf } from "@/lib/pay/plan-standing";
 import { entitlementOf } from "@/lib/pay/store";
 import { guidedFor } from "@/lib/variety/guided";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -58,8 +61,19 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   const renews = entitlement && actorId ? await plusStanding(actorId).then((s) => holdsSubscription(s.standing), () => false) : false;
   const once = entitlement && isSubscriptionPlan(entitlement.planId) ? fill(dict.plans.orangecat.paid, { plan: entitlement.planId.startsWith("max-") ? dict.plans.max.name : dict.plans.plus.name }) : dict.plans.welcome;
 
+  // A plan paid once ends without a word otherwise: said in its last days.
+  const plan = actorId && !entitlement ? resolvePlan({ ...(await planFactsOf(actorId)), ownKey: false }) : null;
+  const ends = plan ? endingSoon(plan) : null;
+
   return (
     <>
+    {plan && ends && (
+      <PassWelcome
+        message={fill(dict.plans.orangecat.ending, { plan: planWordsOf(dict)[plan.kind === "own-key" ? "ownKey" : plan.kind], date: formatDate(ends, locale) })}
+        dismiss={dict.plans.dismiss}
+        extend={{ href: href(locale, "plans"), label: dict.plans.orangecat.extend }}
+      />
+    )}
     {entitlement && isActive(entitlement) && (
       <PassWelcome
         message={fill(paidWelcome(entitlement.planId, { pass: once, plus: dict.plans.plus.paid, max: dict.plans.max.paid }, renews), {

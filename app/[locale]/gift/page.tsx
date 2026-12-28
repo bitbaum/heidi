@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { auth, authEnabled } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
-import { PASS_LIST_PRICE } from "@/lib/config/payments";
 import { pageMetadata } from "@/lib/config/seo";
 import { getDictionary } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/dates";
@@ -33,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  *
  * WHAT IT SAYS BEFORE ANYTHING IS PAID: one payment, never renews, the days
  * start when the code is redeemed, a code can be redeemed for 24 months, and
- * the buyer's own plan does not change. The price is the pass's
- * (`PASS_LIST_PRICE`), said whether or not it is on sale.
+ * the buyer's own plan does not change. The price is said while a gift can
+ * be bought: before that it stood here at CHF 12, beside a Plus for CHF 9.
  *
  * SALES OFF (`HEIDI_SALES_ENABLED`): the same page, with «Coming soon» and
  * the notify form in place of the button, exactly as on /plans. A gift that
@@ -55,7 +54,7 @@ export default async function GiftPage({ params }: Props) {
   const money = (price: Price) => (price.currency === "CHF" ? chf(price.amount) : fill(dict.pass.auto.sats, { sats: new Intl.NumberFormat(tag).format(price.amount) }));
   const mine: GiftView[] = actorId && dbConfigured() ? await gifts.of(actorId).catch(() => []) : [];
   const label = (id: "month" | "year") => (id === "year" ? t.year : t.month);
-  const shown = offer.on ? offer.periods.map((o) => ({ id: o.id, price: money(o.price) })) : (["month", "year"] as const).map((id) => ({ id, price: chf(PASS_LIST_PRICE[id]) }));
+  const shown = offer.on ? offer.periods.map((o) => ({ id: o.id, price: money(o.price) })) : [];
 
   return (
     <Shell>
@@ -80,14 +79,14 @@ export default async function GiftPage({ params }: Props) {
             />
           ) : (
             <div className="flex flex-col gap-4" data-gift={offer.on ? "sign-in" : "soon"}>
-              <ul className="m-0 grid list-none grid-cols-safe gap-3 p-0 sm:grid-cols-2">
+              {shown.length > 0 && <ul className="m-0 grid list-none grid-cols-safe gap-3 p-0 sm:grid-cols-2">
                 {shown.map((o) => (
                   <li key={o.id} className="flex min-w-0 flex-col gap-1 rounded-control border border-border-subtle p-4">
                     <p className="m-0 text-sm font-medium text-fg-secondary">{label(o.id)}</p>
                     <p className="m-0 font-heading text-2xl font-semibold text-fg-primary">{o.price}</p>
                   </li>
                 ))}
-              </ul>
+              </ul>}
               {offer.on ? (
                 <Link
                   href={signInPath(href(locale, "gift"))}

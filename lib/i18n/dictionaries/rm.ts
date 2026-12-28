@@ -1854,6 +1854,7 @@ export const rm: Dictionary = {
       pending: "Paja sin OrangeCat. Uschespert ch’il pajament è arrivà, cumenza tes plan qua da sasez.",
       open: "Tar OrangeCat",
       active: "{plan} è activ fin ils {date}.",
+      ending: "{plan} finescha ils {date}. Suenter has ti puspè il plan gratuit. I na vegn debità nagut.",
       paid: "Pajà. {plan} è activ fin ils {date}.",
     },
     testMode: "Modus da test: i na vegn debità nagins daners vairs.",
