@@ -27,5 +27,5 @@ export function PlanBadgeLive({
 }) {
   const { config } = useByok();
   const plan = resolvePlan({ ...facts, ownKey: Boolean(config) });
-  return <PlanBadge {...planBadgeProps(plan, words, { upgradeHref, formatDate: (iso) => formatDate(iso, locale), layout })} />;
+  return <PlanBadge {...planBadgeProps(plan, words, { org: facts.org, upgradeHref, formatDate: (iso) => formatDate(iso, locale), layout })} />;
 }

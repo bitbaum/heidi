@@ -2,6 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
+import { GRANT_PLAN } from "./grants.ts";
 import { endingSoon, planBadgeProps, planWordsOf, resolvePlan, SOON_DAYS, type PlanFacts } from "./plan-badge.ts";
 
 const NOW = new Date("2026-12-06T12:00:00Z");
@@ -28,6 +29,15 @@ describe("resolvePlan: each state the badge can show", () => {
 
   test("a held plan wins over an own key", () => {
     assert.equal(resolvePlan(facts({ planId: "plus-month", expiresAt: inDays(20), renews: true, ownKey: true }), NOW).kind, "plus");
+  });
+
+  test("a team seat: Heidi Team with whose team and until when, and nothing to buy", () => {
+    const team = facts({ planId: GRANT_PLAN.org, expiresAt: inDays(40), org: "Seeblick" });
+    assert.deepEqual(resolvePlan(team, NOW), { kind: "team", status: "org", until: inDays(40), top: true });
+    const badge = planBadgeProps(resolvePlan(team, NOW), words, { org: team.org, upgradeHref: "/en/plans", formatDate: (iso) => iso.slice(0, 10) });
+    assert.deepEqual([badge.planName, badge.upgradeHref], [words.team, null]);
+    assert.match(badge.detail ?? "", /^Seeblick, until 2027-/);
+    assert.equal(endingSoon(resolvePlan({ ...team, expiresAt: inDays(1) }, NOW), NOW), null, "not told to buy what their employer provides");
   });
 
   test("Plus: a renewing subscription shows no end", () => {

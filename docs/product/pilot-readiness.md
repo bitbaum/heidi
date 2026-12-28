@@ -86,10 +86,19 @@ Whoever asks with a work address gets a mail; its link opens their team page:
 12 seats, 42 days each, at most CHF 20 of AI in thirty days, three pilots per
 domain a month. The owner gets a mail and can stop it in `manage/orgs`. An
 address anybody can have (Gmail, Bluewin) waits for the owner, as before. The
-lead gets at most three mails (`lead-mails.ts`): nobody has joined, time for the
-second check, the result; they can turn them off on their page.
+lead gets at most six mails, one for each step (`mail-kinds.ts`, `lead-mails.ts`);
+they can turn them off on their page.
 The first mail to an organisation asks for one thing, trying a situation, and
 its page has a message to pass on to whoever decides (`pass-on.tsx`).
+**Who sees what** — done 2026-12-28. A seat reads «Heidi Team», whose and until
+when, with nothing to buy (`lib/pay/plan-badge.ts`); the lead has the same access
+without taking a seat. A member's home page starts with the course's next step.
+After a week they answer two questions (`voice.ts`); the lead sees totals from
+three answers up and has a text with the result for whoever pays.
+
+**What we measure** (`pilot-funnel.ts`, shown in `manage/orgs`): asked, opened,
+team has joined, first number, result, wants to go on. The one to watch is the
+first number (three first checks), and that it comes within seven days.
 **Open:** after the result, what it costs: a price per person, an offer and an
 invoice (B1, B2).
 

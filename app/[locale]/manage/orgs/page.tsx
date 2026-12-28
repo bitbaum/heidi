@@ -96,7 +96,8 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
         const { run } = await import("@/lib/db/run");
         const { orgRequestById } = await import("@/lib/domain/orgs/request");
         const { pilotsOverview } = await import("@/lib/domain/orgs/pilots");
-        const [pilots, request] = await Promise.all([pilotsOverview(orgs, run).catch(() => []), query.from ? orgRequestById(run, query.from).catch(() => null) : null]);
+        const { pilotFunnel } = await import("@/lib/domain/orgs/pilot-funnel");
+        const [funnel, pilots, request] = await Promise.all([pilotFunnel(run).catch(() => null), pilotsOverview(orgs, run).catch(() => []), query.from ? orgRequestById(run, query.from).catch(() => null) : null]);
         const all = pilots.map((p) => p.org);
         const ends = new Map(await Promise.all(all.map(async (org) => [org.id, [...(await orgs.seatEnds(org.id)).values()].sort((a, b) => a.getTime() - b.getTime())[0] ?? null] as const)));
         const made = fresh ? all.find((org) => org.id === query.org) : undefined;
@@ -124,6 +125,21 @@ export default async function Orgs({ params, searchParams }: { params: Promise<{
             )}
             {query.seats && (
               <p role="status" className="mb-6 font-medium text-fg-primary">{query.seats === "saved" ? w.seatsSaved : w.seatsRefused}</p>
+            )}
+            {funnel && funnel.asked > 0 && (
+              <section className="mb-8" data-pilot-funnel>
+                <h2 className="m-0 font-heading text-lg font-semibold text-fg-primary">{w.page.funnel}</h2>
+                <ol className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+                  {(["asked", "opened", "joined", "number", "result", "goOn"] as const).map((step) => (
+                    <li key={step} className="flex items-center gap-3 text-base text-fg-primary">
+                      <span className="w-1/2 shrink-0">{w.page.steps[step]}</span>
+                      <span aria-hidden="true" className="h-3 min-w-0 flex-1 bg-surface-raised"><span className="block h-full bg-action" style={{ width: `${(100 * funnel[step]) / funnel.asked}%` }} /></span>
+                      <span className="w-8 shrink-0 text-right font-semibold tabular-nums">{funnel[step]}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mb-0 mt-3 text-sm text-fg-secondary">{funnel.daysToNumber === null ? w.page.noDays : w.page.days(funnel.daysToNumber)}</p>
+              </section>
             )}
             <p className="mb-6">
               <a href={`/${locale}/organisations/demo`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{w.example} →</a>

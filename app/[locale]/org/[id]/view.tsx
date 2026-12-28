@@ -180,7 +180,7 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
 
   const { orgs } = await import("@/lib/domain/orgs/store");
   const { run } = await import("@/lib/db/run");
-  const [notes, members, teams, checked, usage, ends] = await Promise.all([notesOf(run, org.id), orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null), orgs.seatEnds(org.id)]);
+  const [notes, members, teams, checked, usage, ends, voice] = await Promise.all([notesOf(run, org.id), orgs.members(org.id), orgs.teams(org.id), orgs.checks(org), orgs.usage(org).catch(() => null), orgs.seatEnds(org.id), orgs.voices(org.id)]);
   const chf = (micro: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { style: "currency", currency: "CHF" }).format(micro / 1_000_000);
   const nameOf = (c: string) => {
     const course = courseById(c);
@@ -218,6 +218,9 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
             data={{
               ...now,
               seats: org.seats,
+              voice,
+              org: org.name,
+              exampleUrl: `${SITE_URL}${href(locale, "organisations/demo")}`,
               ends: firstEnd?.toISOString() ?? null,
               joinUrl,
               courseUrl: `${SITE_URL}/${locale}/me/course/${org.id}`,

@@ -76,7 +76,7 @@ export default async function Pilot({ params, searchParams }: { params: Promise<
         const pilot = (await pilotsOverview(orgs, run)).find((x) => x.org.id === id);
         if (!pilot) notFound();
         const { org, stage, next, notes, waiting } = pilot;
-        const [story, to] = await Promise.all([pilotStory(run, id, notes), orgs.contact(id)]);
+        const [story, to, voice] = await Promise.all([pilotStory(run, id, notes), orgs.contact(id), orgs.voices(id)]);
         const mailName = (kind: string) => PILOT_WORDS[lang].lead[kind as LeadMail]?.subject ?? kind;
         const from = signatureOf(who.name);
         const nudge = pilot.stuck && !notes.some((n) => n.side === "owner") ? p.nudge[pilot.stuck](to?.name ?? "", org.name, from) : null;
@@ -89,6 +89,7 @@ export default async function Pilot({ params, searchParams }: { params: Promise<
               <h2 className="m-0 mt-1 wrap-anywhere font-heading text-2xl font-semibold text-fg-primary">{org.name}</h2>
               <p className="m-0 mt-2 text-lg font-medium text-fg-primary">{org.stopped ? w.stopped : p.stage[stage]}</p>
               <p className="m-0 mt-1 text-base text-fg-secondary">{w.taken(org.taken, org.seats)}</p>
+              {voice && <p className="m-0 mt-1 text-base text-fg-primary" data-pilot-voice>{p.voice(voice.goesOn, voice.answers)}</p>}
               {!org.stopped && org.fromRequest && <p className="m-0 mt-1 text-base text-fg-secondary" data-pilot-next={next ?? "none"}>{!org.leadMails ? p.mailsOff : next ? p.next(mailName(next)) : p.nothingNext}</p>}
               {org.hasAdmin && <a href={`/${locale}/org/${org.id}`} className="mt-1 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{p.theirs}</a>}
             </div>

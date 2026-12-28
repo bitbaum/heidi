@@ -17,7 +17,7 @@ export const examplePeople = (now: Date) => PEOPLE.map(([name, days, after]) => 
 
 export const EXAMPLE_FIGURES: OrgCheck = { before: { mean: 5.2, n: 6 }, after: { mean: 7.3, n: 4 }, change: { mean: 2, n: 4 } };
 
-export function exampleLead(now: Date, locale: string) {
+export function exampleLead(now: Date, locale: string, org: string) {
   const people = examplePeople(now);
   const second = people.filter((p) => p.after).length;
   const { stage, secondFrom } = leadStage({ joined: people.map((p) => p.joinedAt), first: people.length, second, check: true }, now);
@@ -30,6 +30,9 @@ export function exampleLead(now: Date, locale: string) {
     first: people.length,
     second,
     figures: EXAMPLE_FIGURES,
+    voice: { answers: 6, helps: 5, goesOn: 5 },
+    org,
+    exampleUrl: `${SITE_URL}/${locale}/organisations/demo`,
     ends: new Date(Date.parse(people[0]!.joinedAt) + (PILOT_DAYS + 14) * DAY_MS).toISOString(),
     // The public page, not a join link: a message copied out of the example leads somewhere true.
     joinUrl: `${SITE_URL}/${locale}/organisations`,

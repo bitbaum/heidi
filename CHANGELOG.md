@@ -23,6 +23,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-28
 
+- Somebody with a seat from their organisation sees «Heidi Team», whose team it is and until when, with nothing to buy. Their account said «Heidi Pass» with an Upgrade button.
+- Whoever runs a pilot has the full version as well, for the same days, without taking a seat. They decided about something they could only use as a free visitor.
+- The home page of somebody with a seat starts with their course's next step. It was a line above a general suggestion.
+- After a week the team is asked two questions: does it help at work, and do they want to go on. Whoever runs the pilot sees totals from three answers up, and has a ready text with the result for their management.
+- The back office shows how far pilots get, from the request to «wants to go on», and how many days pass until a team's first number.
+
 - Starting a pilot takes one button. The link in the mail proves the address, so it opens the team's page and makes the account; it used to send people to the learners' sign-up page to type the address again and choose a password. An address that already has an account signs in as before.
 - Whoever runs a pilot gets the message for their team as a mail at once, hears when the first person joins, and sees the team's first average as soon as three people have taken the check. The first news used to come in the fourth week. Six mails at most, and one reminder if the link was never opened.
 - The team's page says «Sie», shows the way from the invitation to the result, and shares the message with one press. Asking for an offer to go on, and asking us anything, are forms on it; the answers are kept there.

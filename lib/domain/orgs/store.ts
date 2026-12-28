@@ -6,6 +6,7 @@ import { checks, entitlementGrants, organisations, orgMembers, orgMessages, orgR
 import { coveredCourses, readCourseList } from "../../pay/courses.ts";
 import { grantDays } from "../../pay/grants.ts";
 import { seatEnd } from "./journey.ts";
+import { isHelps, teamVoice, type Helps, type TeamVoice, type Voice } from "./voice.ts";
 import { PER_DOMAIN, PER_DOMAIN_DAYS, SELF_CAP_MICRO, SELF_DAYS, SELF_SEATS, SELF_STARTED, START_LINK_DAYS, START_REMIND_DAYS, domainOf } from "./self-start.ts";
 
 /**
@@ -253,6 +254,8 @@ export function orgsOn(database: typeof db) {
           .insert(orgMembers)
           .values({ orgId: row.id, actorId: who.actorId, displayName: who.displayName, role: "admin", joinedAt: now })
           .onConflictDoUpdate({ target: [orgMembers.orgId, orgMembers.actorId], set: { role: "admin", leftAt: null } });
+        // Whoever decides for the team has to be able to use it: the same days as a seat, without taking one.
+        await grantDays(tx as never, { actorId: who.actorId, source: "org", ref: row.id, days: row.passDays, courses: orgOf(row).courses }, now);
         return orgOf(row);
       });
     },
@@ -460,7 +463,7 @@ export function orgsOn(database: typeof db) {
         const people = await tx
           .select({ actorId: orgMembers.actorId })
           .from(orgMembers)
-          .where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)))
+          .where(and(eq(orgMembers.orgId, orgId), isNull(orgMembers.leftAt)))
           .orderBy(asc(orgMembers.actorId));
         let given = 0;
         for (const { actorId } of people) {
@@ -523,6 +526,23 @@ export function orgsOn(database: typeof db) {
         .where(and(eq(orgMembers.actorId, actorId), isNull(orgMembers.leftAt)))
         .orderBy(asc(organisations.name));
       return rows.map((r) => ({ ...orgOf(r.org), role: r.role === "admin" ? ("admin" as const) : ("member" as const) }));
+    },
+
+    /** What one person in a team answered (`voice.ts`); null for whoever has no seat. */
+    async voiceOf(orgId: string, actorId: string): Promise<Voice | null> {
+      const [row] = await database.select({ helps: orgMembers.helps, goesOn: orgMembers.goesOn }).from(orgMembers).where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.actorId, actorId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)));
+      return row ? { helps: isHelps(row.helps) ? row.helps : null, goesOn: row.goesOn } : null;
+    },
+
+    /** The last answer counts. */
+    async setVoice(orgId: string, actorId: string, voice: { helps: Helps; goesOn: boolean }): Promise<void> {
+      await database.update(orgMembers).set(voice).where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.actorId, actorId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)));
+    },
+
+    /** The team's answers as totals, or null while fewer than three have answered. Never who said what. */
+    async voices(orgId: string): Promise<TeamVoice | null> {
+      const rows = await database.select({ helps: orgMembers.helps, goesOn: orgMembers.goesOn }).from(orgMembers).where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.role, "member"), isNull(orgMembers.leftAt)));
+      return teamVoice(rows);
     },
 
     /** Everybody in it now, admin first, then by name. */

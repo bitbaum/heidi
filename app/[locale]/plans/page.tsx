@@ -30,6 +30,8 @@ import { passesEnabled } from "@/lib/pay/service";
 import { callerIsOwner } from "@/lib/domain/owner/session";
 import { orangeCatOpen } from "@/lib/pay/orangecat-plans";
 import { holdsSubscription, overlapFor, plusStanding, subscriptionOffer, type TierOffer } from "@/lib/pay/plus";
+import { orgWords } from "@/lib/i18n/dictionaries/org-course";
+import { TEAM_PLAN_ID, planWordsOf } from "@/lib/pay/plan-badge";
 import { standingLine } from "@/lib/pay/standing-line";
 import { payEnv } from "@/lib/pay/settings";
 import { remindersOn } from "@/lib/mail/store";
@@ -310,7 +312,11 @@ export default async function PlansPage({ params, searchParams }: Props) {
   const vendors = BYOK_VENDORS.map((v) => v.label).join(", ");
 
   // ── The plan this person holds, and the table that compares the three ──
-  const held = actorId ? resolvePlan({ ...(await planFactsOf(actorId)), ownKey: false }).kind : null;
+  const facts = actorId ? await planFactsOf(actorId) : null;
+  const held = facts ? resolvePlan({ ...facts, ownKey: false }).kind : null;
+  // Whoever has a seat is told first that there is nothing to buy; the plans stay below, for afterwards.
+  const seat = orgWords(locale).course;
+  const team = held === "team" && facts?.org ? { included: seat.included, body: fill(seat.includedBody, { org: facts.org }) } : null;
   const current: PlanId | null = held === "free" || held === "plus" || held === "max" ? held : null;
   const rules = dbConfigured() ? await currentRules((await pageCourseData()).course.id).catch(() => DEFAULT_RULEBOOK) : DEFAULT_RULEBOOK;
   const c = t.compare;
@@ -381,7 +387,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
       {/* globals.css hides the phone's bottom bar here: this page is read card by card. */}
       <span data-chrome="plans" hidden />
       <FunnelView step="plans_view" />
-      {!reviewData && <PageHeader title={t.headline} lead={t.lead} measure="24ch" />}
+      {!reviewData && <PageHeader title={team ? team.included : t.headline} lead={team ? team.body : t.lead} measure="24ch" />}
 
       {reviewData && review ? (
         <Section id="review">
@@ -421,6 +427,8 @@ export default async function PlansPage({ params, searchParams }: Props) {
                 ? standingLine(subscribed.tier === "max" ? m.manage : p.manage, subscribed.standing, (date) => formatDate(date, locale))
                 : isSubscriptionPlan(pass.planId)
                   ? fill(oc.active, { plan: pass.planId.startsWith("max-") ? m.name : p.name, date: formatDate(pass.expiresAt, locale) })
+                  : pass.planId === TEAM_PLAN_ID
+                    ? `${planWordsOf(dict).team}, ${fill(dict.auth.plan.until, { date: formatDate(pass.expiresAt, locale) })}`
                   : fill(t.passActive, { date: formatDate(pass.expiresAt, locale) })}
             </p>
           )}
