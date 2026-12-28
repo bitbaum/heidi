@@ -275,7 +275,8 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
                     </select>
                   </label>
                 </div>
-                <TextField name="note" aria-label={p.note} placeholder={p.note} multiline rows={2} micT={dict.chat} locale={locale} />
+                {/* The microphone arrives a moment after the page: its room is kept, so the button under it does not move away from a finger. */}
+                <TextField className="min-h-32" name="note" aria-label={p.note} placeholder={p.note} multiline rows={2} micT={dict.chat} locale={locale} />
                 <button type="submit" className={`${now.stage === "result" ? CTA : BUTTON} self-start`}>{p.goOnDo}</button>
               </form>
             </Fold>
