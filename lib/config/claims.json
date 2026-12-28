@@ -1,0 +1,704 @@
+{
+  "about": "What this product's pages promise, in one list. `bip-claims check` (@bitbaum/bip-kit; `check:claims`, part of verify) fails when a sentence listed here is on no page any more, when a proof is gone, when something planned names no item of ROADMAP.md or one that has shipped, when a page says again what was taken back (`wrong`), when a measured figure stands on a page without its entry in `numbers` (where and when), or when the «Coming soon» button is handed to a page without its link to the roadmap (`labels`). `lib/config/claims.test.ts` holds what only this product has. A claim: `page` and `key` are where the words live (a dictionary path, the same in every locale, or a config page: `paper#gate`, `roadmap#french`), `say` is the English sentence as the page has it, `claim` is what we hold ourselves to. `proof` is one code path a visitor uses and one test that fails when the claim stops being true; `also` is what else it rests on (`flow`, `test`, or `limitation`: where the product says plainly what it does not do yet). `works` is true today; `preview` is an item of the roadmap that is in progress, with the work that exists; `planned` is not there yet and names its roadmap item. A claim with nothing to point at is not listed: it is softened or removed from the copy, in every locale. Plans, Privacy, Legal and Investors own their claims separately; only their «Coming soon» and the figures on the investor page are here.",
+  "pages": [
+    "lib/i18n/dictionaries/en.ts",
+    "lib/i18n/dictionaries/de.ts",
+    "lib/config/sectors.ts",
+    "lib/config/paper.ts",
+    "lib/config/roadmap.ts",
+    "lib/config/investors.ts",
+    "app/[locale]/plans/page.tsx",
+    "app/[locale]/gift/page.tsx"
+  ],
+  "facts": {
+    "recordingsBySpeakers": {
+      "value": "false",
+      "counted": {
+        "capture": {
+          "file": "lib/pay/plan-cards.ts",
+          "pattern": "NATIVE_RECORDINGS_EXIST = (true|false)"
+        }
+      },
+      "wrong": [
+        "\"(?:Real Zurich recordings|Echte Zürcher Aufnahmen)",
+        "is always one you have not heard|ist immer eine, die du nicht gehört hast"
+      ]
+    },
+    "sourceForAClinicalFinding": {
+      "value": "none in the repository",
+      "wrong": [
+        "documented clinical risk|dokumentiertes klinisches Risiko",
+        "covered by nothing|gar nicht abgedeckt"
+      ]
+    },
+    "berneseAndValaisCourses": {
+      "value": "planned",
+      "wrong": [
+        "Bernese and Valais German are being built|Berndeutsch und Walliserdeutsch sind im Aufbau"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "home-trust-line",
+      "page": "home",
+      "key": "home.trustLine",
+      "state": "works",
+      "say": "Free to start. The check needs no account.",
+      "claim": "Free to start; the warm-up needs no account",
+      "proof": {
+        "path": "lib/pay/plan-cards.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "app/[locale]/warmup/session/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "home-trust-check-body",
+      "page": "home",
+      "key": "home.trust.checkBody",
+      "state": "works",
+      "say": "A fixed list of rules, not a language model, reads every Zurich line before you see it.",
+      "claim": "A fixed rule list, not a model, reads every line before it is shown",
+      "proof": {
+        "path": "lib/variety/check.ts",
+        "test": "lib/variety/check.test.ts"
+      },
+      "also": [
+        {
+          "kind": "test",
+          "path": "lib/variety/leak.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "home-trust-open-body",
+      "page": "home",
+      "key": "home.trust.openBody",
+      "state": "works",
+      "say": "Which model is answering right now, and how often its lines pass the check first time, is on a public page.",
+      "claim": "Which model answers and how often it passes the check first time is public",
+      "proof": {
+        "path": "app/[locale]/models/page.tsx",
+        "test": "lib/domain/model/measured.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/domain/model/measured.ts"
+        }
+      ]
+    },
+    {
+      "id": "home-trust-native-body",
+      "page": "home",
+      "key": "home.trust.nativeBody",
+      "state": "works",
+      "say": "Tap «Not right?» under any line and tell us; we correct by hand.",
+      "claim": "Not yet checked by speakers, each situation says so; «Not right?» under any line reaches the people who write Heidi",
+      "proof": {
+        "path": "lib/domain/review/lines.ts",
+        "test": "lib/domain/review/lines.test.ts"
+      },
+      "also": [
+        {
+          "kind": "limitation",
+          "path": "lib/dialects/grid.ts"
+        }
+      ]
+    },
+    {
+      "id": "home-dialect-lead",
+      "page": "home",
+      "key": "home.dialectLead",
+      "state": "works",
+      "say": "can already tell where a message comes from.",
+      "claim": "Heidi can tell where a message comes from",
+      "proof": {
+        "path": "lib/variety/detect.ts",
+        "test": "lib/variety/detect.test.ts"
+      }
+    },
+    {
+      "id": "home-dialect-body",
+      "page": "home",
+      "key": "home.dialectBody",
+      "state": "works",
+      "say": "Other dialects are planned, each with its own sentences and its own check.",
+      "claim": "One dialect per course; others are planned",
+      "proof": {
+        "path": "lib/course/registry.ts",
+        "test": "lib/course/registry.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/course/catalogue.ts"
+        }
+      ]
+    },
+    {
+      "id": "home-together-play",
+      "page": "home",
+      "key": "home.together.play",
+      "state": "works",
+      "say": "Or host a live round, everyone on their own phone. Nobody needs an account.",
+      "claim": "A shared round needs no account",
+      "proof": {
+        "path": "app/api/play/challenges/route.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/domain/play"
+        }
+      ]
+    },
+    {
+      "id": "home-problems-items-message-solution",
+      "page": "home",
+      "key": "home.problems.items.message.solution",
+      "state": "works",
+      "say": "Paste the message into the chat, or a screenshot of it.",
+      "claim": "A pasted message or a screenshot is explained, the reply checked",
+      "proof": {
+        "path": "app/api/chat/route.ts",
+        "test": "lib/domain/model/auto-route.test.ts"
+      }
+    },
+    {
+      "id": "home-problems-items-work-solution",
+      "page": "home",
+      "key": "home.problems.items.work.solution",
+      "state": "works",
+      "say": "whoever is secure in a situation can get a certificate anyone can check by its link.",
+      "claim": "Each person decides whether to show progress; certificates checkable by link",
+      "proof": {
+        "path": "lib/domain/teams/overview.ts",
+        "test": "lib/domain/teams/overview.test.ts"
+      },
+      "also": [
+        {
+          "kind": "test",
+          "path": "lib/domain/progress/certificate.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "home-problems-items-media-solution",
+      "page": "home",
+      "key": "home.problems.items.media.solution",
+      "state": "works",
+      "say": "The listening page labels every programme as dialect or Standard German",
+      "claim": "The listening page labels every programme dialect or Standard German",
+      "proof": {
+        "path": "lib/listening/sources.ts",
+        "test": "lib/listening/sources.test.ts"
+      }
+    },
+    {
+      "id": "home-problems-items-trust-solution",
+      "page": "home",
+      "key": "home.problems.items.trust.solution",
+      "state": "works",
+      "say": "the scenes say plainly that no native speaker has reviewed them yet.",
+      "claim": "No native speaker has reviewed the scenes yet, and they say so",
+      "proof": {
+        "path": "lib/domain/review/lines.ts"
+      },
+      "also": [
+        {
+          "kind": "limitation",
+          "path": "lib/dialects/grid.ts"
+        }
+      ]
+    },
+    {
+      "id": "home-org-points-team-body",
+      "page": "home",
+      "key": "home.orgPoints.teamBody",
+      "state": "works",
+      "say": "gets a certificate per situation that anyone can check through a link.",
+      "claim": "A team chooses situations; a certificate per situation checkable by link",
+      "proof": {
+        "path": "lib/domain/progress/certificate.ts",
+        "test": "lib/domain/progress/certificate.test.ts"
+      }
+    },
+    {
+      "id": "about-lead",
+      "page": "about",
+      "key": "about.lead",
+      "state": "works",
+      "say": "Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
+      "claim": "Zurich German, Swiss Standard German and Swiss French are open; Swiss Italian and Romansh are written and open next",
+      "proof": {
+        "path": "lib/course/registry.ts",
+        "test": "lib/course/registry.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/config/roadmap.ts"
+        }
+      ]
+    },
+    {
+      "id": "about-sections",
+      "page": "about",
+      "key": "about.sections",
+      "state": "works",
+      "say": "We read what the research says first, and only then built.",
+      "claim": "Research first, corrections published; what is live today and what is next",
+      "proof": {
+        "path": "lib/research/sources.ts",
+        "test": "lib/research/sources.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/config/roadmap.ts"
+        }
+      ]
+    },
+    {
+      "id": "method-sections",
+      "page": "method",
+      "key": "method.sections",
+      "state": "works",
+      "say": "Exposure beats rules",
+      "claim": "Exposure over rules; rules inside practice; a new voice is the test; speaking last",
+      "proof": {
+        "path": "lib/research/sources.ts"
+      },
+      "also": [
+        {
+          "kind": "limitation",
+          "path": "lib/pay/plan-cards.ts"
+        },
+        {
+          "kind": "flow",
+          "path": "lib/domain/practice/session.ts"
+        }
+      ]
+    },
+    {
+      "id": "research-decisions",
+      "page": "method",
+      "key": "research.decisions",
+      "state": "planned",
+      "say": "None exist yet: recording with speakers is on the roadmap.",
+      "claim": "An unfamiliar test voice and our own Zurich recordings are aims; no recordings by speakers exist yet",
+      "roadmap": "native-review",
+      "also": [
+        {
+          "kind": "limitation",
+          "path": "lib/pay/plan-cards.ts"
+        }
+      ]
+    },
+    {
+      "id": "method-loop-steps",
+      "page": "method",
+      "key": "method.loopSteps",
+      "state": "works",
+      "say": "The same words come back later, in a different sentence.",
+      "claim": "Explained when needed, the same words come back later",
+      "proof": {
+        "path": "lib/domain/practice/session.ts",
+        "test": "lib/domain/practice/memory.test.ts"
+      }
+    },
+    {
+      "id": "technology-heidi-body",
+      "page": "technology",
+      "key": "technology.heidiBody",
+      "state": "works",
+      "say": "The dialect check runs without a model.",
+      "claim": "Dictation writes what you mean; the voice says which language it speaks; the check runs without a model",
+      "proof": {
+        "path": "app/api/transcribe/route.ts",
+        "test": "lib/research/speech-claims.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/voice/variety.ts"
+        },
+        {
+          "kind": "flow",
+          "path": "lib/variety/check.ts"
+        }
+      ]
+    },
+    {
+      "id": "technology-engine-notes",
+      "page": "technology",
+      "key": "technology.engineNotes",
+      "state": "works",
+      "say": "With no key or no quota the route answers 503 and says so.",
+      "claim": "The order is our measured ranking; no key or quota answers 503",
+      "proof": {
+        "path": "lib/domain/model/chain.ts",
+        "test": "lib/domain/model/chain.test.ts"
+      },
+      "also": [
+        {
+          "kind": "test",
+          "path": "lib/research/engine.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "technology-eval-what",
+      "page": "technology",
+      "key": "technology.evalWhat",
+      "state": "works",
+      "say": "A score against a native ideal is a judgement about a person",
+      "claim": "Speaking reports only what can be measured; no pronunciation score",
+      "proof": {
+        "path": "lib/domain/speaking/feedback.ts",
+        "test": "lib/domain/speaking/feedback.test.ts"
+      }
+    },
+    {
+      "id": "technology-corpora-lead",
+      "page": "technology",
+      "key": "technology.corporaLead",
+      "state": "works",
+      "say": "The public collections this field rests on.",
+      "claim": "Public corpora and their licences",
+      "proof": {
+        "path": "lib/research/language-tech.ts",
+        "test": "lib/research/language-tech.test.ts"
+      }
+    },
+    {
+      "id": "paper-gate",
+      "page": "whitepaper",
+      "key": "paper#gate",
+      "state": "works",
+      "say": "Every line is checked before you see it",
+      "claim": "Every line is checked before you see it",
+      "proof": {
+        "path": "lib/variety/check.ts",
+        "test": "lib/variety/check.test.ts"
+      }
+    },
+    {
+      "id": "paper-variety",
+      "page": "whitepaper",
+      "key": "paper#variety",
+      "state": "works",
+      "say": "Course records and variety packs",
+      "claim": "Course records and variety packs",
+      "proof": {
+        "path": "lib/course/registry.ts",
+        "test": "lib/course/stored.test.ts"
+      }
+    },
+    {
+      "id": "paper-measure",
+      "page": "whitepaper",
+      "key": "paper#measure",
+      "state": "works",
+      "say": "A question must not give its answer away",
+      "claim": "No question can be answered from its options; the check has two forms held out of practice",
+      "proof": {
+        "path": "lib/domain/questions/standard.ts",
+        "test": "lib/variety/packs/authored/sector-gist.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/domain/check/forms.ts"
+        }
+      ]
+    },
+    {
+      "id": "paper-refuse",
+      "page": "whitepaper",
+      "key": "paper#refuse",
+      "state": "works",
+      "say": "A register of claims we do not make",
+      "claim": "A register of claims we do not make",
+      "proof": {
+        "test": "lib/research/speech-claims.test.ts"
+      }
+    },
+    {
+      "id": "paper-privacy",
+      "page": "whitepaper",
+      "key": "paper#privacy",
+      "state": "works",
+      "say": "The device keeps what it can",
+      "claim": "The device keeps what it can",
+      "proof": {
+        "path": "lib/browser/course-store.ts"
+      }
+    },
+    {
+      "id": "paper-what",
+      "page": "whitepaper",
+      "key": "paper#what",
+      "state": "works",
+      "say": "Lessons, real messages and conversation",
+      "claim": "Lessons, real messages and conversation",
+      "proof": {
+        "path": "app/api/chat/route.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/domain/inventory/current.ts"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-native-review",
+      "page": "roadmap",
+      "key": "roadmap#native-review",
+      "state": "preview",
+      "say": "Review Zürich German with speakers",
+      "claim": "Lines can be read and corrected by speakers",
+      "roadmap": "native-review",
+      "proof": {
+        "path": "lib/domain/review/lines.ts"
+      }
+    },
+    {
+      "id": "roadmap-zurich-lexicon",
+      "page": "roadmap",
+      "key": "roadmap#zurich-lexicon",
+      "state": "preview",
+      "say": "Ground answers in Zürich vocabulary",
+      "claim": "Grounding answers in Zurich vocabulary is in progress",
+      "roadmap": "zurich-lexicon",
+      "proof": {
+        "path": "lib/dialects/grid.ts",
+        "test": "lib/dialects/grid.test.ts"
+      }
+    },
+    {
+      "id": "roadmap-zurich-journey",
+      "page": "roadmap",
+      "key": "roadmap#zurich-journey",
+      "state": "preview",
+      "say": "Make Zürich practice useful in everyday life",
+      "claim": "Guided paths are in progress",
+      "roadmap": "zurich-journey",
+      "proof": {
+        "path": "lib/variety/guided.ts"
+      }
+    },
+    {
+      "id": "roadmap-swiss-standard",
+      "page": "roadmap",
+      "key": "roadmap#swiss-standard",
+      "state": "preview",
+      "say": "Swiss Standard German and Swiss French: open, being built out",
+      "claim": "Swiss Standard German and Swiss French are open, with grammar, listening questions and a care check",
+      "roadmap": "swiss-standard",
+      "proof": {
+        "path": "lib/variety/packs/de-ch.ts",
+        "test": "lib/domain/orgs/sector-courses.test.ts"
+      },
+      "also": [
+        {
+          "kind": "test",
+          "path": "lib/course/grammar.test.ts"
+        },
+        {
+          "kind": "flow",
+          "path": "lib/course/registry.ts"
+        },
+        {
+          "kind": "test",
+          "path": "lib/config/languages.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-french",
+      "page": "roadmap",
+      "key": "roadmap#french",
+      "state": "preview",
+      "say": "Italian and Romansh: written, open next",
+      "claim": "Swiss Italian and Romansh are written and not open yet",
+      "roadmap": "french",
+      "proof": {
+        "path": "lib/variety/packs/it-ch.ts",
+        "test": "lib/config/languages.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/variety/packs/rm.ts"
+        }
+      ]
+    },
+    {
+      "id": "organisations-hero-title",
+      "page": "organisations",
+      "key": "organisations.heroTitle",
+      "state": "works",
+      "say": "Your staff practise the language they need at work",
+      "claim": "Every sector can train in every open course; the page counts what each has",
+      "proof": {
+        "path": "lib/domain/orgs/sector-courses.ts",
+        "test": "lib/domain/orgs/sector-courses.test.ts"
+      }
+    },
+    {
+      "id": "organisations-teams-body",
+      "page": "organisations",
+      "key": "organisations.teamsBody",
+      "state": "works",
+      "say": "Whoever masters a situation gets a certificate for it, which you can check through its link.",
+      "claim": "A team chooses its focus; people decide whether to show standing; certificates by link",
+      "proof": {
+        "path": "lib/domain/teams/overview.ts",
+        "test": "lib/domain/teams/overview.test.ts"
+      },
+      "also": [
+        {
+          "kind": "test",
+          "path": "lib/domain/progress/certificate.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "organisations-passes-body",
+      "page": "organisations",
+      "key": "organisations.passesBody",
+      "state": "works",
+      "say": "three times as much in the chat",
+      "claim": "A pass asks three times as much in the chat; one code per person",
+      "proof": {
+        "path": "lib/config/payments.ts",
+        "test": "lib/pay/codes.test.ts"
+      },
+      "also": [
+        {
+          "kind": "flow",
+          "path": "lib/config/caps.ts"
+        },
+        {
+          "kind": "flow",
+          "path": "lib/pay/codes.ts"
+        }
+      ]
+    },
+    {
+      "id": "plans-soon-button",
+      "page": "plans",
+      "key": "plans.soonButton",
+      "state": "planned",
+      "say": "Coming soon, get notified",
+      "roadmap": "paid-plans"
+    },
+    {
+      "id": "plans-plus-soon-price",
+      "page": "plans",
+      "key": "plans.plus.soonPrice",
+      "state": "planned",
+      "say": "Coming soon",
+      "roadmap": "paid-plans"
+    },
+    {
+      "id": "privacy-flows-pass-interest",
+      "page": "privacy",
+      "key": "privacy.flows.passInterest",
+      "state": "planned",
+      "say": "“Coming soon”: your address, to be told when passes are on sale",
+      "roadmap": "paid-plans"
+    }
+  ],
+  "labels": {
+    "tag": "\\b(soon)Button: \\w+\\.soonButton\\b[^\\n]*(?:\\n[^\\n]*)?",
+    "kinds": {
+      "soon": "planned"
+    },
+    "link": "#step-([a-z][a-z0-9-]*)"
+  },
+  "measured": [
+    "\\b\\d[\\d.,]*\\s?(?:%|percent)(?!\\w)",
+    "\\b\\d[\\d.,]*\\s?(?:ms|milliseconds|seconds)\\b",
+    "\\b\\d[\\d.,]*\\s?(?:x|×|times) (?:faster|smaller|cheaper)\\b",
+    "\\b(?:MERGED_CHANGES_READ|TESTS_READ_AT_LEAST) = \\d+"
+  ],
+  "numbers": [
+    {
+      "say": "MERGED_CHANGES_READ = 500;",
+      "where": "Merged changes of this repository, read by hand; the investor page prints the figure with its day wherever it appears",
+      "date": "2026-12-23"
+    },
+    {
+      "say": "TESTS_READ_AT_LEAST = 4500;",
+      "where": "The tests a full run reports (pnpm verify), read by hand; the investor page says «over» and prints the day",
+      "date": "2026-12-23"
+    },
+    {
+      "say": "0.7 seconds at the median",
+      "where": "Investor page: the run on the live site, five lines, the same free models; all 8 messages answered (/models)",
+      "date": "2026-11-29"
+    },
+    {
+      "say": "26 fully correctly (65%)",
+      "where": "howWeKnow.ai: our own test of 40 sentences, the same tool for every model",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "26 ganz richtig (65 %)",
+      "where": "howWeKnow.ai: our own test of 40 sentences, the same tool for every model",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "35 (87.5%)",
+      "where": "howWeKnow.ai: our own test of 40 sentences, the same tool for every model",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "35 (87,5 %)",
+      "where": "howWeKnow.ai: our own test of 40 sentences, the same tool for every model",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "36 of 53 Bernese words (68%)",
+      "where": "howWeKnow.ai: some fifty words asked from memory and held against the atlas",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "36 von 53 berndeutschen Wörtern (68 %)",
+      "where": "howWeKnow.ai: some fifty words asked from memory and held against the atlas",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "18 of 50 Valais words (36%)",
+      "where": "howWeKnow.ai: some fifty words asked from memory and held against the atlas",
+      "date": "2026-12-14"
+    },
+    {
+      "say": "18 von 50 Walliser Wörtern (36 %)",
+      "where": "howWeKnow.ai: some fifty words asked from memory and held against the atlas",
+      "date": "2026-12-14"
+    }
+  ],
+  "notMeasured": {
+    "Over 40% of residents aged 15 and over have a migration background": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
+    "value: \"61%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
+    "value: \"36%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
+    "value: \"32%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
+    "value: \"6%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
+    "at most 12% of each payment, so 88% stays": "The owner's rule for what models may cost (MODEL_SHARE in lib/config/spend.ts), not a measurement.",
+    "the best verifiable figure in the field is 12.1 %": "A published word error rate, listed with its source in lib/research/language-tech.ts; not measured by us.",
+    "die beste nachprüfbare Zahl im Feld liegt bei 12,1 %": "The same published word error rate, in German.",
+    "aiming at 70–80 % right costs about 20 to 60 % more questions": "A finding of the research named beside it (yang-2023, linacre-2006 in lib/research/sources.ts); not measured by us.",
+    "wer auf 70–80 % richtig zielt, braucht für dieselbe Sicherheit etwa 20 bis 60 % mehr Fragen": "The same finding, in German.",
+    "Back 5 seconds": "The words on a button of the player.",
+    "each question at the same time, for 20 seconds": "A rule of the live round, not a measurement."
+  }
+}
