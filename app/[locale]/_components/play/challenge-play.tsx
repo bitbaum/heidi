@@ -17,6 +17,7 @@ import type { ChallengeBoard, ChallengeResult, HeardCue } from "@/lib/domain/pla
 import { HeardQuestion } from "./heard-question";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { Actions, PRIMARY, QUIET } from "../exercises/actions";
+import { CTA } from "../shared/cta";
 import { NicknameField } from "./nickname-field";
 import { PlayQuestion } from "./play-question";
 import { ShareLink } from "./share-link";
@@ -84,6 +85,8 @@ export function ChallengePlay(props: {
    * to send on and another round, instead of «Challenge back».
    */
   solo?: boolean;
+  /** A team game (`orgs/team-match.ts`): straight to the questions, no board of names, and back to the game's page. */
+  team?: { title: string; back: string; label: string; note: string };
 }) {
   return (
     <ExerciseWordsProvider {...props.words}>
@@ -92,7 +95,9 @@ export function ChallengePlay(props: {
   );
 }
 
-function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, ownScope, format = "read", micT, locale, signedInAs, cues, listenT, voiceT, solo = false }: Parameters<typeof ChallengePlay>[0]) {
+function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, subjectKey, ownScope, format = "read", micT, locale, signedInAs, cues, listenT, voiceT, solo = false, team }: Parameters<typeof ChallengePlay>[0]) {
+  // Neither asks for a name nor shows a board: nobody was asked to compare people.
+  const quiet = solo || Boolean(team);
   const display = useDisplay();
   // On the board only by choice (G03): private play is marked and shows no rank.
   const device = useBrowserStore(playStore);
@@ -102,12 +107,12 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
   const maker = Boolean(device?.made?.[id]);
   const [choice, setRanked] = useState<boolean | null>(null);
   // A solo round is private: nobody was asked to compare, and no name was given.
-  const ranked = solo ? false : (choice ?? maker);
+  const ranked = quiet ? false : (choice ?? maker);
   const [typed, setTyped] = useState<string | null>(null);
   const nickname = typed ?? device?.nickname ?? "";
-  const [stage, setStage] = useState<Stage>(solo ? { kind: "play", at: 0 } : { kind: "intro" });
+  const [stage, setStage] = useState<Stage>(quiet ? { kind: "play", at: 0 } : { kind: "intro" });
   const picks = useRef<number[]>([]);
-  const [openedAt] = useState(() => (solo ? Date.now() : 0));
+  const [openedAt] = useState(() => (quiet ? Date.now() : 0));
   const startedAt = useRef(openedAt);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -138,7 +143,7 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
     setError(null);
     const made = playStore.read()?.made?.[id];
     const sent = await send<{ result: ChallengeResult; board: ChallengeBoard; rival?: Rival | null }>(`/api/play/challenges/${id}`, {
-      nickname: signedInAs ?? (cleanNickname(nickname) || (solo ? t.front.soloName : "")),
+      nickname: signedInAs ?? (cleanNickname(nickname) || (quiet ? t.front.soloName : "")),
       picks: picks.current,
       ms: Date.now() - startedAt.current,
       ranked,
@@ -243,10 +248,14 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
         </p>
         <p className="mb-0 text-base text-fg-secondary">{subject}</p>
         {rival && <Standing t={t.loop} right={result.right} rival={rival} />}
-        {!result.ranked && <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-private>{lt.private}</p>}
+        {team ? <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-team>{team.note}</p> : !result.ranked && <p className="mb-0 mt-2 text-sm text-fg-secondary" data-challenge-private>{lt.private}</p>}
       </div>
 
-      {solo ? (
+      {team ? (
+        <a href={team.back} className={`${CTA} self-start`} data-challenge-team-back>
+          {team.label}
+        </a>
+      ) : solo ? (
         <section aria-labelledby="challenge-solo" className="flex min-w-0 flex-col gap-3" data-challenge-solo>
           <h2 id="challenge-solo" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
             {t.front.soloShareTitle}
@@ -259,9 +268,9 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
         subjectKey && <ChallengeBack t={t} subjectKey={subjectKey} subject={subject} format={format} locale={locale} origin={origin} />
       )}
 
-      {!solo && <BoardSection t={t} lt={lt} board={board} id={id} />}
+      {!quiet && <BoardSection t={t} lt={lt} board={board} id={id} />}
 
-      {!solo && (
+      {!quiet && (
         <section aria-labelledby="challenge-again" className="flex min-w-0 flex-col gap-3">
           <h2 id="challenge-again" className="mb-0 font-heading text-xl font-semibold text-fg-primary">
             {t.challengeAgain}

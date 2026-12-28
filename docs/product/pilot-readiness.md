@@ -54,6 +54,12 @@ Done items keep their date. Each line names where it lives.
    - done 2026-12-28, the team's week on everybody's course page
      (`lib/domain/orgs/team-week.ts`): one goal, the sum from three people up,
      never a ranking, not shown to whoever runs the pilot;
+   - done 2026-12-28, the team game (`lib/domain/orgs/team-match.ts`): ten
+     questions of the team's course, each person once, the team's average
+     from three players up, against any other team that plays behind the
+     same link; started from the course page or the lead's page, where the
+     live round for a team meeting is linked too. The lead plays like
+     everybody and sees no single result;
    - still to build: recognition that names effort, not rank.
 8. **Difficulty you can see, and that follows the learner** — already there
    (corrected 2026-12-14; an earlier note here said it was not). Every

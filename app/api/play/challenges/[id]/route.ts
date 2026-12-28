@@ -10,6 +10,8 @@ import { sendPush } from "../../../../../lib/push/send.ts";
 import { signedInActor, signedInName } from "../../../../../lib/domain/play/who.ts";
 import { routeCourse } from "../../../../../lib/course/route.ts";
 import { noteActivity } from "../../../../../lib/domain/metrics/activity.ts";
+import { orgs } from "../../../../../lib/domain/orgs/store.ts";
+import { sideOf, teamMatches } from "../../../../../lib/domain/orgs/team-match.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,8 @@ export async function GET(request: Request, context: Context) {
  * chosen for each question, in order (-1 for none); the server marks them.
  * A signed-in player plays under their own name, whatever was typed.
  * `creatorSecret`, from the maker's browser, marks the maker's own go.
+ * IN A TEAM GAME (`orgs/team-match.ts`) a go is never on a board of names,
+ * whatever was asked, and a signed-in player's first go counts for their team.
  * After the answer is sent, the maker's browsers are told (`play/notify.ts`);
  * nothing there can delay or fail the hand-in.
  *
@@ -56,11 +60,22 @@ export async function POST(request: Request, context: Context) {
   const nickname = (await signedInName(request)) ?? cleanNickname(body?.nickname);
   if (!nickname) return Response.json({ error: "nickname" }, { status: 400 });
   try {
-    const outcome = await submitChallenge(run, id, { nickname, picks: body?.picks, ms: body?.ms, ranked: body?.ranked, creatorSecret: body?.creatorSecret }, Date.now());
+    const match = await teamMatches.read(id);
+    const outcome = await submitChallenge(run, id, { nickname, picks: body?.picks, ms: body?.ms, ranked: match ? false : body?.ranked, creatorSecret: body?.creatorSecret }, Date.now());
     if (outcome.ok) {
       const played = outcome.played;
+      const actor = await signedInActor(request);
+      if (match && actor) {
+        // The hand-in stands whether or not it could be counted for the team.
+        try {
+          const side = sideOf(match, await orgs.of(actor));
+          if (side) await teamMatches.record(match, { orgId: side, actorId: actor, right: outcome.result.right });
+        } catch (error) {
+          console.error("[play/team] a go could not be counted", error instanceof Error ? error.name : "unknown");
+        }
+      }
       // A signed-in player's day of play (`metrics/activity.ts`); someone playing under a nickname has no row.
-      noteActivity(await signedInActor(request), "play", routeCourse(request).id);
+      noteActivity(actor, "play", routeCourse(request).id);
       after(() => tellCreator(run, played, sendPush, Date.now()));
       return Response.json({ entry: outcome.entry, result: outcome.result, board: outcome.board, rival: outcome.rival });
     }

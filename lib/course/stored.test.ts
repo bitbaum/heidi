@@ -373,6 +373,8 @@ describe("every stored record type names its course", () => {
     "spend_ledger",
     // Who is in an organisation: the organisation's course is on `organisations`.
     "org_members",
+    // A team game and its goes: the course is on the challenge it belongs to (`play_challenges`).
+    "team_matches", "team_match_plays",
     // Days granted that were not a payment (code, gift, invite), and who invited whom: about a person's
     // pass, which is one for the whole site, not progress in a course.
     "entitlement_grants", "invite_links", "invite_attributions",

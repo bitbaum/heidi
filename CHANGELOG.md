@@ -27,6 +27,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - Whoever was promised a mail on the phone gets it: it is written when the call is noted, stays at the top of the organisation's page until it is sent, and a few days later the organisation is on the call list again.
 - «So verkaufst du» in the back office shows everything a customer gets and sees, in order, with the real mails and links to the real pages.
 - The growth page starts with the one next thing to do: call somebody, get a list with numbers while there is nobody to call, or write to a customer. For half an hour its button for the list led to a page that does not exist.
+- A team plays together: ten questions of its course, each person once on their own phone, and the team's average counts, from three players up. Any other team that opens the same link plays against it. It starts from the course page or the lead's page, lasts a week, and nobody sees a single person's result, the lead included. The same place links the live round for a team meeting. Before, a team had no game of its own.
 - A team has a goal for the week that everybody adds to. The course page shows the sum once three people have practised, never who practised how often, and whoever runs the pilot does not see it.
 
 - Somebody with a seat from their organisation sees «Heidi Team», whose team it is and until when, with nothing to buy. Their account said «Heidi Pass» with an Upgrade button.

@@ -910,11 +910,14 @@ export const FLOWS: readonly Flow[] = [
      * challenge made while signed in keeps the maker's actor id
      * (`creator_actor`), so their own push subscriptions are told when it is
      * played (`play/notify.ts`): with the player's name and score only when
-     * that player chose the board.
+     * that player chose the board. A TEAM GAME (`orgs/team-match.ts`) keeps,
+     * per signed-in player, the team played for and how many were right; it
+     * is shown as the team's average from three players up, to the teams in
+     * that game, and goes with its challenge.
      */
     id: "playTogether",
     place: "server",
-    where: "play_challenges · play_challenge_players · play_rooms · play_room_players · play_room_answers",
+    where: "play_challenges · play_challenge_players · play_rooms · play_room_players · play_room_answers · team_matches · team_match_plays",
     leavesDevice: true,
     recipients: [],
   },
