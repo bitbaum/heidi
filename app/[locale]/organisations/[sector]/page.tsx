@@ -111,10 +111,10 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
               before the photo: one screen, one door to the form, and a second,
               smaller one for whoever wants to see the product first. */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            {/* From a mail that said «try one yourself», that is the one filled button; from anywhere else it is the pilot. */}
+            {/* From a mail that said «try one yourself», that is the one filled button. Closing it comes back here without the mail's parameters, where the pilot is. */}
             {fromMail && scenes[0] ? (
               <>
-                <Link href={runPath(locale, scenes[0].id)} prefetch={false} className={CTA} data-sector-try>
+                <Link href={runPath(locale, scenes[0].id, `${base}/${sector.id}`)} prefetch={false} className={CTA} data-sector-try>
                   {pilot.tryNow}
                 </Link>
                 <a href="#pilot" className={LINK} data-sector-cta>

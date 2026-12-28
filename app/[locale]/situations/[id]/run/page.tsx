@@ -11,6 +11,7 @@ import { fill } from "@/lib/i18n/fill";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { SituationRun } from "../../../_components/situations/run/situation-run";
 import { situationKit } from "../../../_components/situations/situation-kit";
+import { BACK_PARAM, closeTarget } from "@/lib/domain/practice/sitting";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
 import { learnerLanguage } from "@/lib/domain/meaning/meaning";
@@ -50,7 +51,8 @@ export default async function SituationRunPage({
 }) {
   const { locale: raw, id } = await params;
   // Opened from the situation's lesson (`?lesson=1`): closing and the end go back to it.
-  const fromLesson = (await searchParams).lesson === "1";
+  const query = await searchParams;
+  const fromLesson = query.lesson === "1";
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
   // The request's course (A06): its run of this scene, or 404 where it has none.
@@ -76,7 +78,7 @@ export default async function SituationRunPage({
       words={exerciseWords(dict, locale)}
       sessionT={dict.session}
       speakingT={dict.speaking}
-      closeHref={fromLesson ? `${href(locale, "situations")}/${scene.id}/lesson` : `${href(locale, "situations")}/${scene.id}`}
+      closeHref={fromLesson ? `${href(locale, "situations")}/${scene.id}/lesson` : closeTarget(query[BACK_PARAM], `${href(locale, "situations")}/${scene.id}`)}
       lesson={fromLesson ? { href: `${href(locale, "situations")}/${scene.id}/lesson?step=test`, label: dict.lesson.toTest } : undefined}
       freshT={dict.learning.resume}
       play={

@@ -53,7 +53,7 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
       <PageHeader eyebrow={dict.organisations.title} title={w.demo.title} lead={w.demo.lead} measure="24ch">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href={`${href(locale, "organisations")}#pilot`} className={CTA}>{dict.organisations.pilotCta}</Link>
-          <Link href={runPath(locale, course.scenes[0]!.id)} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{w.demo.tryScene}</Link>
+          <Link href={runPath(locale, course.scenes[0]!.id, href(locale, "organisations/demo"))} prefetch={false} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">{w.demo.tryScene}</Link>
         </div>
       </PageHeader>
       <Section>
