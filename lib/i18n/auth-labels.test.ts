@@ -5,15 +5,13 @@ import { authLabels } from "./auth-labels.ts";
 import { LOCALES } from "./locales.ts";
 
 /**
- * «Continue with Google or GitHub» opens the shared sign-in's chooser, a
- * second step. The label now says so, in every language, and still names the
- * providers the service publishes.
+ * One button for each provider, and a tap goes straight to it (accountkit
+ * 0.43). Until then a chooser came first and the label said so.
  */
-test("the shared sign-in button says a choice follows, and names the providers", () => {
+test("a provider's button says it continues with that provider, in every language", () => {
   for (const locale of LOCALES) {
-    const label = signinButtonLabel(authLabels(locale), ["Google", "GitHub"]);
-    assert.match(label, /Google/, locale);
-    assert.match(label, /GitHub/, locale);
+    const label = signinButtonLabel(authLabels(locale), ["Google"]);
+    assert.equal(label, authLabels(locale).withOrangecat.replace("OrangeCat", "Google"), locale);
   }
-  assert.equal(signinButtonLabel(authLabels("en"), ["Google", "GitHub"]), "Continue, then choose Google or GitHub");
+  assert.equal(signinButtonLabel(authLabels("de"), ["Google"]), "Weiter mit Google");
 });
