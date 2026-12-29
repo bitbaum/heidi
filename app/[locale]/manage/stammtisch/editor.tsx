@@ -123,7 +123,7 @@ export function RuleEditor({ initial, defaults, w }: { initial: Rulebook; defaul
                             type="number"
                             inputMode="numeric"
                             aria-labelledby={`label-${field.path}`}
-                            className="min-h-11 w-24 rounded-control border border-border-strong bg-surface-page px-3 text-center font-mono text-fg-primary"
+                            className="min-h-11 w-24 rounded-control border border-border-strong bg-surface-page px-3 text-center font-mono text-base text-fg-primary"
                             min={field.min}
                             max={field.max}
                             step={field.step}

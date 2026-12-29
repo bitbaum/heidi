@@ -137,7 +137,7 @@ export function BankForm({ locale, words: w, presets }: { locale: string; words:
                               name="preset"
                               required
                               defaultValue={p.guess ?? ""}
-                              className="col-span-2 min-h-11 min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-sm text-fg-primary sm:col-span-1"
+                              className="col-span-2 min-h-11 min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary sm:col-span-1"
                             >
                               <option value="" disabled>
                                 {w.pick}

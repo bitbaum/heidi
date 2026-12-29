@@ -266,7 +266,7 @@ export function VocabularyBrowser({
               data-vocab-scene
               value={scene ?? ""}
               onChange={(event) => setScene(event.target.value || null)}
-              className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 text-sm text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+              className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary focus-visible:border-accent focus-visible:outline-none"
             >
               <option value="">{t.sceneAll}</option>
               {scenes.map((s) => (

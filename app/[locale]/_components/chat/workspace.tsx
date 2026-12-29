@@ -16,6 +16,7 @@ import { ModelChip } from "../byok/model-chip";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { composerOptions } from "./composer";
+import { practiceTag } from "@/lib/domain/speaking/chat-mic";
 import { SceneTalkBar, SceneTalkStart, type SceneTalk } from "./scene-talk";
 import { PasteButton } from "./paste-button";
 import { AnswerFooter } from "./transcript";
@@ -187,6 +188,10 @@ export function ChatWorkspace({
 
   const labels = useMemo(() => chatAppLabels(t), [t]);
 
+  // «Talk with Heidi» and a situation's role play are spoken in the language being learned,
+  // so their microphone listens in it; a question in the ordinary chat is heard in the reader's own.
+  const practiceIn = practiceTag(converse, display.practice.find((v) => v.id === "target"), display.bridgeTag) ?? undefined;
+
   // The word pick reads selections in the answers only — not in the list of
   // conversations or the box.
   const threadRef = useMemo(
@@ -201,7 +206,7 @@ export function ChatWorkspace({
   return (
     // `data-chrome="chat"` is the hook globals.css keys on to drop the footer
     // and stop the page itself scrolling; ChatApp fills what is left.
-    <div data-chrome="chat" ref={appRef} className="flex min-h-0 w-full flex-1 flex-col">
+    <div data-chrome="chat" data-mic-lang={practiceIn ?? LOCALE_TAGS[locale]} ref={appRef} className="flex min-h-0 w-full flex-1 flex-col">
       {adoption.offer && !keepOnArrival && (
         <AdoptPrompt
           t={f}
@@ -258,7 +263,7 @@ export function ChatWorkspace({
         }
         stopKeepsPartial={false}
         composer={{
-          ...composerOptions({ t, modelT: dict.model, locale, images: true, intent: prefs.intent }),
+          ...composerOptions({ t, modelT: dict.model, locale, images: true, intent: prefs.intent, practiceIn }),
           value: draft,
           onValueChange: setDraft,
           // The commonest first move there is: paste the line you were sent.

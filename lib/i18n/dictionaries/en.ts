@@ -410,7 +410,8 @@ export const en: Dictionary = {
     notSure: "I don't have a line {varietyIn} I'm sure enough of here. Try simpler words, or ask again.",
     mic: "Dictate",
     micStop: "Stop recording",
-    micListening: "Listening …",
+    micListening: "Listening … (English)",
+    micListeningCourse: "Listening … ({variety})",
     micTranscribing: "Transcribing …",
     micProblem: {
       mic: "No access to the microphone. You can still type.",

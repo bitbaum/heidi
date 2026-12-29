@@ -15,7 +15,7 @@ import { auth, authEnabled } from "@/lib/auth";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES, LOCALE_TAGS, isLocale, localeDirection, type Locale } from "@/lib/i18n/locales";
 import { ASSISTANT_NAME, SITE_URL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
-import { THEME_SCRIPT } from "@/lib/browser/theme";
+import { BAR_COLOURS, THEME_SCRIPT } from "@/lib/browser/theme";
 import { ZOD_JITLESS_SCRIPT } from "@/lib/browser/zod-jitless";
 import { SiteHeader } from "./_components/shell/site-header";
 import { AccountControl } from "./_components/shell/account-control";
@@ -59,6 +59,9 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   // The page runs to the edges of the glass; the frame and every pinned bar keep clear of them (`env(safe-area-inset-*)`).
   viewportFit: "cover",
+  // The bar a phone paints above the page (the installed app's status bar, the browser's toolbar) is the page's own
+  // colour, light or dark with the device; a reader's own choice of theme repaints it (`lib/browser/theme.ts`).
+  themeColor: BAR_COLOURS,
 };
 
 export function generateStaticParams() {

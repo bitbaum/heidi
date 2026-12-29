@@ -427,6 +427,7 @@ export const rm: Dictionary = {
     mic: "Dictar",
     micStop: "Finir la registraziun",
     micListening: "Jau taidel …",
+    micListeningCourse: "Jau taidel … ({variety})",
     micTranscribing: "Vegn transcrit …",
     micProblem: {
       mic: "Nagin access al microfon. Ti pos adina tippar.",

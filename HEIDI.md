@@ -295,6 +295,14 @@ course, and how to add one: `docs/engineering/multi-course.md`.
   `chat/output-language.ts`, held by `stray-language.test.ts`). Dropped by
   code, not asked for again: a model's habit of adding English is not a
   language of the screen.
+- **The chat's microphone listens for what is being practised.** In «Talk
+  with Heidi» and in a scene's role play a recording is heard as the
+  language of the course: French for the French course, German for the
+  Zurich German one, which no recogniser writes down. The button's word
+  says which language it is listening for. In an ordinary chat it listens
+  for the reader's own language, and says that. A course no recogniser
+  hears keeps the reader's (`speaking/chat-mic.ts`, held by
+  `chat-mic.test.ts`).
 - **Every main screen names the course.** In the header from 640 to 1023px
   and from 1536px; in a row under it from 1024 to 1535px, where the bar is
   full; and at the top of the phone's five screens (`CourseChip`), where
@@ -617,6 +625,17 @@ language and light/dark are in the menu sheet (and in the settings and the
 footer). From 1024px the language stays in the bar and its panel carries the
 appearance. Dropdowns hang from the row, not from their buttons, so none can
 leave a phone's screen.
+
+That header is what an outsider's page keeps. A learner's phone has none:
+five buttons at the foot of the screen and a way back at the top
+(`lib/phone/frame.ts`). The bar a phone paints above the page (the installed
+app's status bar, the browser's toolbar) is the page's own colour, light or
+dark with the device and with a reader's own choice of theme (`BAR_COLOURS`
+and `paintBar` in `lib/browser/theme.ts`); the app manifest has room for one
+colour and takes the dark one. Every field somebody types into is 16px or
+larger, because an iPhone enlarges the whole page into a smaller one:
+`lib/phone/fields.test.ts` reads that from the source, and the layout audit
+measures what is drawn (`ZOOM` in `scripts/audit/responsive.mjs`).
 
 Heidi says du to the reader in every interface language (du, tu, ti, ты);
 `address.test.ts` and `register.test.ts` fail on a formal form in any string.

@@ -418,7 +418,8 @@ export const ru: Dictionary = {
     notSure: "Здесь у меня нет достаточно надёжной фразы {varietyIn}. Попробуй сказать проще или спроси ещё раз.",
     mic: "Диктовать",
     micStop: "Остановить запись",
-    micListening: "Слушаю …",
+    micListening: "Слушаю … (русский)",
+    micListeningCourse: "Слушаю … ({variety})",
     micTranscribing: "Расшифровка …",
     micProblem: {
       mic: "Нет доступа к микрофону. Можно печатать.",

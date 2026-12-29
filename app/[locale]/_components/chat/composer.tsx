@@ -130,6 +130,7 @@ export function composerOptions({
   images,
   dictation = true,
   intent,
+  practiceIn,
 }: {
   t: Dictionary["chat"];
   modelT: Dictionary["model"];
@@ -138,15 +139,17 @@ export function composerOptions({
   dictation?: boolean;
   /** The current Translate / Talk choice; given, the pills are shown. */
   intent?: Intent;
+  /** A conversation in the language being learned: the tag its microphone listens in (`chatMicTag`). Absent, the reader's own. */
+  practiceIn?: string;
 }): Pick<ComposerProps, "ariaLabel" | "attach" | "attachmentOnlyText" | "voice" | "labels" | "modes" | "mode" | "onModeChange"> {
-  const labels = composerLabels(t, modelT);
+  const labels = composerLabels(t, modelT, Boolean(practiceIn));
 
   return {
     ariaLabel: t.placeholder,
     attach: images ? { maxFiles: MAX_IMAGES, maxImageEdge: MAX_EDGE, maxImageBytes: MAX_BYTES } : false,
     // A screenshot alone is the commonest question there is.
     attachmentOnlyText: images ? t.exampleUnderstand : undefined,
-    voice: dictation ? micVoice(locale) : false,
+    voice: dictation ? micVoice(locale, practiceIn) : false,
     labels,
     ...(intent ? intentModes(t, intent) : {}),
   };
@@ -170,14 +173,15 @@ export function intentModes(t: Dictionary["chat"], intent: Intent) {
 
 /**
  * The microphone's server leg and memory, shared by the composer and every
- * other field a person writes in (`TextField`): one route, one language tag,
- * one remembered verdict.
+ * other field a person writes in (`TextField`): one route, one remembered
+ * verdict, and one language tag, the reader's own unless the field is a
+ * conversation in the language being learned (`heardIn`, from `chatMicTag`).
  */
-export function micVoice(locale: Locale) {
+export function micVoice(locale: Locale, heardIn?: string) {
   return {
     transcribeUrl: TRANSCRIBE_URL,
     prefer: "server" as const,
-    lang: LOCALE_TAGS[locale],
+    lang: heardIn ?? LOCALE_TAGS[locale],
     // The key the privacy page names and "delete everything" clears.
     rememberKey: DICTATION_VERDICT_KEY,
   };
