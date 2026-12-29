@@ -6,13 +6,12 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { orgWords } from "@/lib/i18n/dictionaries/org-course";
 import { href } from "@/lib/i18n/routes";
-import { DATA_BOUNDARY, FIGURE_LABEL, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, sectorLocale, type SectorId } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, FIGURE_LABEL, HOW_IT_STARTS, SECTORS, SECTOR_PAGE, orgLocale, type SectorId } from "@/lib/config/sectors";
 import type { PhotoId } from "@/lib/config/photos";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { pageMetadata } from "@/lib/config/seo";
 import { sceneById } from "@/lib/situations/display";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
-import { OtherLanguage } from "../../_components/shared/other-language";
 import { RowLink, RowList } from "../../_components/shared/rows";
 import { HeaderPhoto } from "../../_components/shared/scene";
 import { PathSteps } from "../../_components/shared/path-steps";
@@ -54,7 +53,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; sector: string }> }): Promise<Metadata> {
   const { locale: raw, sector: id } = await params;
   const sector = SECTORS.find((s) => s.id === id);
-  const lang = sectorLocale(raw);
+  const lang = orgLocale(isLocale(raw) ? raw : DEFAULT_LOCALE);
   if (!sector) return pageMetadata(raw, null, { noindex: true });
   return pageMetadata(raw, `organisations/${sector.id}`, { title: sector.name[lang], description: sector.moment[lang] });
 }
@@ -82,7 +81,7 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
   if (!sector) notFound();
   const dict = getDictionary(locale);
   const t = dict.organisations;
-  const lang = sectorLocale(locale);
+  const lang = orgLocale(locale);
   const p = SECTOR_PAGE;
   const pilot = PILOT_WORDS[lang];
   const base = href(locale, "organisations");
@@ -144,7 +143,6 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
         </PageHeader>
       </div>
       <div className="pt-6">
-        <OtherLanguage asked={locale} got={lang} reason="byDesign" t={dict.language} />
       </div>
 
       <div lang={lang}>

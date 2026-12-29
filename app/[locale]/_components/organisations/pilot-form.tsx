@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { SECTOR_PAGE, type SectorLocale } from "@/lib/config/sectors";
+import { SECTOR_PAGE, type OrgLocale } from "@/lib/config/sectors";
 import { MAX_FIELD, MAX_MESSAGE } from "@/lib/domain/orgs/request";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { TextField } from "../shared/text-field";
@@ -33,7 +33,7 @@ export function PilotForm({
 }: {
   sector: string;
   choices?: readonly { id: string; name: string }[];
-  lang: SectorLocale;
+  lang: OrgLocale;
   locale: Locale;
   micT: Dictionary["chat"];
   contact: string;

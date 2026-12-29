@@ -13,7 +13,7 @@ import { SituationRun } from "../../../_components/situations/run/situation-run"
 import { situationKit } from "../../../_components/situations/situation-kit";
 import { BACK_PARAM, closeTarget } from "@/lib/domain/practice/sitting";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
-import { sectorLocale } from "@/lib/config/sectors";
+import { orgLocale } from "@/lib/config/sectors";
 import { segmentOf } from "@/lib/course/ask";
 import { CHALLENGE_SIZE } from "@/lib/domain/play/questions";
 import { playablePool } from "@/lib/domain/play/subject";
@@ -84,7 +84,7 @@ export default async function SituationRunPage({
       sessionT={dict.session}
       speakingT={dict.speaking}
       closeHref={fromLesson ? `${href(locale, "situations")}/${scene.id}/lesson` : closeTarget(query[BACK_PARAM], `${href(locale, "situations")}/${scene.id}`)}
-      backLabel={toOrganisations ? PILOT_WORDS[sectorLocale(locale)].backToPilot : undefined}
+      backLabel={toOrganisations ? PILOT_WORDS[orgLocale(locale)].backToPilot : undefined}
       lesson={fromLesson ? { href: `${href(locale, "situations")}/${scene.id}/lesson?step=test`, label: dict.lesson.toTest } : undefined}
       freshT={dict.learning.resume}
       play={

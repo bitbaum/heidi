@@ -41,6 +41,14 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-29",
+      tag: "feature",
+      title: "Informationen für Organisationen in sechs Sprachen",
+      summary:
+        "Die Seiten für Organisationen, das druckbare Kurzporträt und die E-Mails zum Pilotprojekt gibt es auf Deutsch, Englisch, Französisch, Italienisch, Rätoromanisch und Russisch.",
+      items: ["Die Abo-Seite hat eine kürzere Schaltfläche für Benachrichtigungen. Die Mundartenkarte erklärt ihren Zweck. Die Modellseite zeigt verfügbare Modelle und abgeschlossene Tests.", "Oberflächensprache und Kurs stehen im selben Menü. Die Hilfe ist in allen sechs Schriftsprachen verfügbar."],
+    },
+    {
       date: "2026-12-24",
       tag: "feature",
       title: "Hochdeutsch und Französisch sind da: drei Kurse statt einem",
@@ -1543,6 +1551,14 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-29",
+      tag: "feature",
+      title: "Information for organisations in six languages",
+      summary:
+        "The organisation pages, printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.",
+      items: ["The plans page has a shorter notification button, the dialect map describes its purpose, and the models page shows available models and completed evaluations.", "The language menu groups interface and course choices. Help is available in all six written languages."],
+    },
     {
       date: "2026-12-24",
       tag: "feature",

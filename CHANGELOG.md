@@ -35,6 +35,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - No field makes an iPhone zoom into the page. Three drop-down lists (the two of the learning path, the scene list of the vocabulary) were seen with text under 16px on the live site; two more fields were written small and four took their size from whatever stood around them. All nine now say their own size, a test reads the rule from the source, and the layout audit measures the drawn fields.
 - In the chat, no line under an answer is in a language nobody chose. Seen on the live site in Russian with the Zurich German course: the answer in Zurich German, what it means in Russian, and under them a note in English. The note and the line about the sender's tone are now shown only in the language being learned or the reader's own, and the line in the reader's language only when it is in theirs; the prompt names the language of both lines.
 
+- The language menu groups the interface and course choices. The help page now uses the selected written language, and browser CI checks for language leaks on help and organisation pages.
 - The Swiss French course has Russian lesson goals, path names, grammar explanations and exercise meanings. The bakery lesson explains «cornet» in Russian. The new translations include machine-written material awaiting review.
 
 ## 2026-12-28
@@ -170,6 +171,11 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - The preview picture of a shared link carries its title in the language of the page (#567).
 - The chat has its own state for «the free models are all taken» (`crowded`), with the way to practice and to a key of one's own, instead of «could not answer». Our own example lines are answered once and kept for a day (`lib/domain/chat/starter-answers.ts`).
 - A link to a page of your own, opened signed out, only said the page does not exist. It now also offers to sign in and takes you on to that page. In the back office, the form for what AI may cost comes first and keeps what was typed when a number has to be corrected.
+
+## 2026-12-29
+
+- Organisation pages, the printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.
+- The plans page has a shorter notification button, the dialect map describes its own purpose, and the models page shows completed evaluations and available models.
 
 ## 2026-12-17
 

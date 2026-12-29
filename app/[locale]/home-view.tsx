@@ -22,7 +22,7 @@ import { TrustSection } from "./_components/home/trust-section";
 import { TogetherSection } from "./_components/home/together-section";
 import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
-import { SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { SECTORS, orgLocale } from "@/lib/config/sectors";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { courseOffers } from "@/lib/course/offers";
 import { unwrittenIn } from "@/lib/course/read-in";
@@ -332,8 +332,8 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
                   width={390}
                   height={844}
                 />
-                <figcaption lang={sectorLocale(locale)} className="mx-auto mt-2 max-w-60 text-caption leading-snug text-fg-muted">
-                  {careVideo.caption[sectorLocale(locale)]}
+                <figcaption lang={orgLocale(locale)} className="mx-auto mt-2 max-w-60 text-caption leading-snug text-fg-muted">
+                  {careVideo.caption[orgLocale(locale)]}
                 </figcaption>
               </figure>
             )}

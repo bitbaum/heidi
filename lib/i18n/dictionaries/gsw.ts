@@ -603,7 +603,7 @@ export const gsw: Dictionary = {
         empty: "läär Antwort",
         error: "Fähler",
       },
-      lead: "Weli Modell für d Heidi antworted, und wie guet si da würkli sind. Gmässe a jedere Antwort, nöd gschätzt.",
+      lead: "Da gsehsch d verfüegbare Modell und d Resultat vo de abgschlossene Tests.",
       live: "Sit em letschte Neustart",
       stored: "Gspeichereti Antworte, letschti 30 Täg",
       /** Under the list: what each window counts (`models/page.tsx`). */
@@ -1688,7 +1688,7 @@ export const gsw: Dictionary = {
     passBuy: "Heidi Pass hole",
     passFailed: "D Zahlig hät nöd chönne starte. Probier's na einisch.",
     passActive: "Din Pass isch aktiv bis {date}.",
-    soonButton: "Bald da – Bescheid becho",
+    soonButton: "Bescheid becho",
     soonTitle: "Päss sind na nöd im Verchauf",
     soonLead: "Lah dini Adrässe da, und mir schriibed der eimal, sobald Päss verchauft wärded.",
     soonRoadmap: "Wo das staht: de Fahrplan",
@@ -5461,7 +5461,7 @@ export const gsw: Dictionary = {
   // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
   dialects: {
     title: "D Sprache und d Mundarte vo de Schwiiz",
-    lead: "Tipp uf es Gebiet: Jedi Mundart und jedi Landessprach hät ihri Site. D Heidi bringt dir hüt Züridütsch bii; di andere lernsch du da erkenne und verstah.",
+    lead: "Tipp uf es Gebiet, zum sini Sprache und Mundarte kännezlerne.",
     map: {
       label: "Charte vo de Schwiiz und vo Liechtenstein nach Sprachgebiet und Mundarte. Jedes Gebiet füert zu sinere Site.",
       hint: "Tipp uf es Gebiet, zum sini Site uufmache.",

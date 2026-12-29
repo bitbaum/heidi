@@ -13,7 +13,7 @@ import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, LOCALE_TAGS, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { CourseCard } from "../../_components/organisations/course-card";
-import { sectorLocale } from "@/lib/config/sectors";
+import { orgLocale } from "@/lib/config/sectors";
 import { TeamWeek } from "../../_components/organisations/team-week";
 import { TeamMatchBoard } from "../../_components/organisations/team-match";
 import { PassOn } from "../../_components/organisations/pass-on";
@@ -43,7 +43,7 @@ export default async function OrgDemo({ params }: { params: Promise<{ locale: st
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const w = orgWords(locale);
-  const lang = sectorLocale(locale);
+  const lang = orgLocale(locale);
   const now = new Date();
   const date = (iso: string) => formatDate(iso, locale);
   const number = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 }).format(x);

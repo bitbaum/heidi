@@ -1,5 +1,5 @@
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
-import { BRIEF_SECTOR, type SectorLocale } from "@/lib/config/sectors";
+import { BRIEF_SECTOR, type OrgLocale } from "@/lib/config/sectors";
 import { pageUrl } from "@/lib/config/seo";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -10,7 +10,7 @@ import { CopyText } from "../../manage/copy-text";
  * the one who signs is not. A message to forward, with the example, the
  * request, and the sheet to print where one exists (`config/brief.ts`).
  */
-export function PassOn({ sector, locale, lang, dict }: { sector: string | null; locale: Locale; lang: SectorLocale; dict: Dictionary }) {
+export function PassOn({ sector, locale, lang, dict }: { sector: string | null; locale: Locale; lang: OrgLocale; dict: Dictionary }) {
   const w = PILOT_WORDS[lang].pass;
   const text = w.text({
     page: pageUrl(locale, sector ? `organisations/${sector}` : "organisations"),

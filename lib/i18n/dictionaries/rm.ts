@@ -596,7 +596,7 @@ export const rm: Dictionary = {
         empty: "resposta vida",
         error: "errur",
       },
-      lead: "Tge models che respundan per Heidi e quant bain ch'els funcziunan propi qua. Mesirà a mintga resposta, betg stimà.",
+      lead: "Qua vesas ti ils models disponibels ed ils resultats dals tests terminads.",
       live: "Dapi l'ultim reniv",
       stored: "Respostas memorisadas, ultims 30 dis",
       /** Under the list: what each window counts (`models/page.tsx`). */
@@ -1684,7 +1684,7 @@ export const rm: Dictionary = {
     passBuy: "Prenda Heidi Pass",
     passFailed: "Il pajament n'ha betg pudì cumenzar. Emprova danovamain.",
     passActive: "Tes pass è activ fin ils {date}.",
-    soonButton: "Prest, avisar",
+    soonButton: "Avisar mai",
     soonTitle: "Ils pass na vegnan anc betg vendids",
     soonLead: "Lascha tia adressa e nus scrivain ina giada, cura che ils pass vegnan vendids.",
     soonRoadmap: "Nua che quai stat: il plan",
@@ -5527,7 +5527,7 @@ export const rm: Dictionary = {
   // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
   dialects: {
     title: "Las linguas ed ils dialects da la Svizra",
-    lead: "Tutga ina regiun: mintga dialect e mintga lingua naziunala ha sia pagina. Oz instruescha Heidi il tudestg da Turitg; qua emprendas ti d'enconuscher e da chapir ils auters.",
+    lead: "Tutga ina regiun per scuvrir sias linguas e ses dialects.",
     map: {
       label: "Charta da la Svizra e dal Liechtenstein tenor regiuns linguisticas e dialects. Mintga regiun maina a sia pagina.",
       hint: "Tutga ina regiun per avrir sia pagina.",
