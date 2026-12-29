@@ -1207,6 +1207,7 @@ export const rm: Dictionary = {
       askBody: "Ti pos midar quai da tut temp en las configuraziuns. Mintga curs tegna ses agen progress.",
       rule: "Heidi declera en la lingua en la quala ti legias la pagina: {language}.",
       explainedIn: "Decleraziuns: {language}",
+      fromStart: "Da l’entschatta",
       notYours: "Quest curs na datti anc betg en tia lingua.",
       readIn: "Leger la pagina en:",
       preview: "prevista",
@@ -4583,7 +4584,7 @@ export const rm: Dictionary = {
     pilotTerms: "In pilot: 4 emnas · in team · gratuit · in test avant e suenter",
     pilotLabel: "Tge ch’in pilot è",
     pilotFacts: [
-      { term: "Durada", body: "Quatter emnas cun ina partiziun u in team. En ina chasa da tgira diesch fin quindesch collavuraturs." },
+      { term: "Durada", body: "Quatter emnas cun ina partiziun u in team, fin a {seats} collavuraturs." },
       { term: "Custs", body: "Nagut. Tia glieud sa participescha cun in link, sin l’agen telefonin, en il navigatur, senza app d’installar." },
       { term: "Tge ch’el mesira", body: "Il medem test curt al cumenzament ed a la fin. Ti vesas il resultat sco media, mai las respostas d’ina singula persuna." },
       { term: "Suenter", body: "Nus dumandain tia glieud, sch’i ha gidà a la lavur, e ta mussain las respostas. Sch’i n’ha betg gidà, schain nus quai." },

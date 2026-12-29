@@ -99,7 +99,7 @@ None of these is measured by us yet. The pilot (§5) exists to measure the first
 
 | | |
 |---|---|
-| Who | One ward or home, 10–15 staff, chosen by them. |
+| Who | One ward or home, 10–15 staff, chosen by them. A pilot a home opens by itself holds 12 (`SELF_SEATS`, `lib/domain/orgs/self-start.ts`), which is the number every page gives; more is set by hand in `manage/orgs`. |
 | How long | 4 weeks, as the sector pages offer today. Extend to 6 weeks only if they ask; change `sectors.ts` if that becomes the norm. |
 | Cost | Free. The price after the pilot is written on the same sheet (below). |
 | Week 0 and week 4 | Two checks built from their scenes: the reading check (10 questions, live since 2026-12-14) and the listening check (9 heard lines, fide-style: hear, choose what was meant among three or four, one replay). The listening check is built (2026-12-16) and opens only when people have recorded its 18 lines; until then only the reading check runs, and we say so (§7, item 5). |

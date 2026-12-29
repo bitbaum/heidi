@@ -40,7 +40,7 @@ export function CourseChip({
   language: string;
   /** Where the site's language is changed, and what that setting is called. */
   settings: { href: string; label: string };
-  t: { menuLabel: string; choose: string; preview: string; close: string; rule: string; explainedIn: string; askBody: string };
+  t: { menuLabel: string; choose: string; preview: string; close: string; rule: string; explainedIn: string; fromStart: string; askBody: string };
 }) {
   const [open, setOpen] = useState(false);
   const here = courses.find((c) => c.id === current);

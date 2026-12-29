@@ -1194,6 +1194,7 @@ export const en: Dictionary = {
        */
       rule: "Heidi explains in the language you read the site in: {language}.",
       explainedIn: "Explanations: {language}",
+      fromStart: "From the start",
       notYours: "This course is not written in your language yet.",
       readIn: "Read the site in:",
       preview: "preview",
@@ -4575,7 +4576,7 @@ export const en: Dictionary = {
     pilotTerms: "A pilot: 4 weeks · one team · free · a check before and after",
     pilotLabel: "What a pilot is",
     pilotFacts: [
-      { term: "How long", body: "Four weeks with one ward or team. In a care home, ten to fifteen staff." },
+      { term: "How long", body: "Four weeks with one ward or team, up to {seats} staff." },
       { term: "What it costs", body: "Nothing. Your people join by a link, on their own phone, in the browser, with no app to install." },
       { term: "What it measures", body: "The same short check at the start and at the end. You see the result as an average, never one person's answers." },
       { term: "Afterwards", body: "We ask your people whether it helped at work and show you the answers. If it did not help, we say so." },

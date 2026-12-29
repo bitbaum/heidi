@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { SELF_SEATS } from "../domain/orgs/self-start.ts";
+import { fill } from "../i18n/fill.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
@@ -38,4 +40,34 @@ test("every language says what a pilot is in four rows and has the words for the
     for (const key of ["heroTitle", "heroLead", "pilotTerms", "pilotLabel", "pilotCta", "briefLink", "plansTitle", "plansFor", "plansPilot", "plansPasses"] as const)
       assert.ok(t[key].trim(), `${locale}: ${key}`);
   }
+});
+
+/**
+ * The hub said a pilot is for ten to fifteen staff while the product gives a
+ * team twelve seats and every other page said so (seen on the live site,
+ * 2026-12-29). The number is now the product's own, in one place.
+ */
+test("the hub gives a pilot the number of people the product really gives it", () => {
+  const hub = read("organisations/page.tsx");
+  assert.match(hub, /fill\(fact\.body, \{ seats: String\(SELF_SEATS\) \}\)/);
+  for (const locale of LOCALES) {
+    const [first, ...rest] = getDictionary(locale).organisations.pilotFacts;
+    assert.ok(first, locale);
+    assert.ok(first.body.includes("{seats}"), `${locale}: the first row names the seats: ${first.body}`);
+    const shown = fill(first.body, { seats: String(SELF_SEATS) });
+    assert.ok(shown.includes(String(SELF_SEATS)) && !/[{}]/.test(shown), `${locale}: ${shown}`);
+    // No other number of people stands beside it: a second one is how the two came apart.
+    assert.deepEqual(shown.match(/\d+/g), [String(SELF_SEATS)], `${locale}: ${shown}`);
+    for (const fact of rest) assert.ok(!/[{}]/.test(fact.body), `${locale}: ${fact.body}`);
+  }
+});
+
+test("the pages that write a pilot's size in words write the product's number", () => {
+  // `sectors.ts` says «bis zu zwölf» and «up to twelve»: words cannot be filled in, so the number and the words change together here.
+  const WORDS: Readonly<Record<number, { de: string; en: string }>> = { 12: { de: "zwölf", en: "twelve" } };
+  const words = WORDS[SELF_SEATS];
+  assert.ok(words, `SELF_SEATS is ${SELF_SEATS}: sectors.ts writes it in words. Change those lines and this table with it.`);
+  const sectors = readFileSync(new URL("./sectors.ts", import.meta.url), "utf8");
+  assert.ok(sectors.includes(`bis zu ${words.de} `), `sectors.ts no longer says «bis zu ${words.de}»`);
+  assert.ok(sectors.includes(`up to ${words.en} `), `sectors.ts no longer says «up to ${words.en}»`);
 });

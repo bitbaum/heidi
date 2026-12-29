@@ -84,6 +84,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Im Gespräch zum Üben hört das Mikrofon auf die Sprache, die du lernst, und sagt dir, welche das ist.",
         "Am Handy hat die Leiste über der Seite die Farbe der Seite, hell oder dunkel, und kein Feld vergrössert mehr die ganze Seite, wenn du hineintippst.",
         "Am Handy zeigt die Leiste unten sofort, welchen Knopf du gedrückt hast, auch wenn die Seite noch einen Moment braucht.",
+        "Die Kursauswahl sagt, warum ein Kurs in einer anderen Sprache erklärt wird: «Von Anfang an», wenn du die Seite in der Sprache liest, die der Kurs lehrt.",
+        "Die Seite für Organisationen nennt für einen Piloten dieselbe Zahl wie alle anderen Seiten: bis zu 12 Mitarbeitende.",
       ],
     },
     {
@@ -1580,6 +1582,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "In conversation practice the microphone listens for the language you are learning, and says which one.",
         "On a phone, the bar above the page has the page's colour, light or dark, and no field makes the whole page zoom in when you tap it.",
         "On a phone, the bar at the bottom shows at once which button you pressed, even when the page takes a moment to come.",
+        "The list of courses says why a course is explained in another language: «From the start», when you read the site in the language the course teaches.",
+        "The page for organisations gives a pilot the same number as every other page: up to 12 staff.",
       ],
     },
     {

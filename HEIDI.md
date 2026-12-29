@@ -283,7 +283,11 @@ course, and how to add one: `docs/engineering/multi-course.md`.
   and offers the site in the languages the course is written in: a line
   under the course in every course menu, the first visit's question, and a
   note on Practice, on the grammar page, where a lesson starts and in
-  Settings (`CourseNote`). Nothing else chooses a
+  Settings (`CourseNote`). All of them print one line from one function
+  (`explainedLine`, `lib/course/choice.ts`). Read in the very language a
+  course teaches, the line gives its reason first: «Von Anfang an ·
+  Erklärungen: Englisch», because such a course begins at nothing and so
+  cannot be explained in the language it teaches. Nothing else chooses a
   language: the profile's row «Language» is the site's own switch.
 - **In the chat, no line is in a language nobody chose.** Heidi writes the
   language being learned, and one line under her answer says what it means

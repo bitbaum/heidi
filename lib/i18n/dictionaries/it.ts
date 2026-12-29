@@ -1191,6 +1191,7 @@ export const it: Dictionary = {
       askBody: "Puoi cambiarla in ogni momento nelle impostazioni. Ogni corso conserva i suoi progressi.",
       rule: "Heidi spiega nella lingua in cui leggi il sito: {language}.",
       explainedIn: "Spiegazioni: {language}",
+      fromStart: "Fin dall’inizio",
       notYours: "Questo corso non esiste ancora nella tua lingua.",
       readIn: "Leggi il sito in:",
       preview: "anteprima",
@@ -4567,7 +4568,7 @@ export const it: Dictionary = {
     pilotTerms: "Un pilota: 4 settimane · un team · gratuito · un test prima e dopo",
     pilotLabel: "Che cos’è un pilota",
     pilotFacts: [
-      { term: "Durata", body: "Quattro settimane con un reparto o un team. In una casa di cura, da dieci a quindici collaboratori." },
+      { term: "Durata", body: "Quattro settimane con un reparto o un team, fino a {seats} collaboratori." },
       { term: "Costo", body: "Niente. Le tue persone entrano con un link, sul proprio telefono, nel browser, senza app da installare." },
       { term: "Che cosa misura", body: "Lo stesso breve test all’inizio e alla fine. Vedi il risultato come media, mai le risposte di una singola persona." },
       { term: "Poi", body: "Chiediamo alle tue persone se è servito sul lavoro e ti mostriamo le risposte. Se non è servito, lo diciamo." },

@@ -6,6 +6,7 @@ import { fill } from "@/lib/i18n/fill";
 import { useStorageReady } from "@/lib/browser/store";
 import {
   activeCourses,
+  explainedLine,
   rememberCourse,
   pairFor,
   switchCourse,
@@ -73,7 +74,7 @@ export function CourseSection({ t, courses, language }: { t: Dictionary["setting
                   <span className="block wrap-anywhere">{course.name}</span>
                   {!course.explained.own && (
                     <span className="block text-xs text-fg-muted" data-course-explained>
-                      {fill(t.explainedIn, { language: course.explained.language })}
+                      {explainedLine(course.explained, t)}
                     </span>
                   )}
                 </span>
