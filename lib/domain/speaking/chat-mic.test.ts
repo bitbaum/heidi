@@ -57,7 +57,10 @@ test("a course no recogniser hears keeps the reader's language: a recogniser gue
 
 test("the server leg takes what the chat sends: the tag's first part is a site language", () => {
   // chatkit posts the first part of `lang` as `locale`, and the route reads a site language from it.
-  for (const heard of Object.values(HEARD)) assert.ok(isLocale(heard.split("-")[0]!.toLowerCase()), `${heard} is not a site language: /api/transcribe would hear German`);
+  for (const heard of Object.values(HEARD)) {
+    assert.ok(heard, "every row of HEARD names a language");
+    assert.ok(isLocale(heard.split("-")[0]!.toLowerCase()), `${heard} is not a site language: /api/transcribe would hear German`);
+  }
   const route = source("../../../app/api/transcribe/route.ts");
   assert.match(route, /form\.get\("locale"\)/);
   assert.match(route, /isLocale\(rawLocale\) \? rawLocale : DEFAULT_LOCALE/);
