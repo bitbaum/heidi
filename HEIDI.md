@@ -635,7 +635,10 @@ and `paintBar` in `lib/browser/theme.ts`); the app manifest has room for one
 colour and takes the dark one. Every field somebody types into is 16px or
 larger, because an iPhone enlarges the whole page into a smaller one:
 `lib/phone/fields.test.ts` reads that from the source, and the layout audit
-measures what is drawn (`ZOOM` in `scripts/audit/responsive.mjs`).
+measures what is drawn (`ZOOM` in `scripts/audit/responsive.mjs`). A tapped
+button of the five is drawn as the current one at once, until its screen
+arrives: that is the site package's doing (`SiteTabBar`, from 0.18.0), not a
+rule of this repository.
 
 Heidi says du to the reader in every interface language (du, tu, ti, ты);
 `address.test.ts` and `register.test.ts` fail on a formal form in any string.
