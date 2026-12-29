@@ -28,6 +28,7 @@ export function ProblemsSection({
   scales = PROBLEM_SCALES.map((s) => s.id),
   compact = false,
   limit,
+  closing = true,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -42,6 +43,8 @@ export function ProblemsSection({
   compact?: boolean;
   /** At most this many moments per scale; the home page shows three and links on. */
   limit?: number;
+  /** The «not your moment? ask Heidi» line. It speaks to one learner («du»), so /organisations, which says «Sie», leaves it out. */
+  closing?: boolean;
 }) {
   const t = dict.home.problems;
 
@@ -78,15 +81,17 @@ export function ProblemsSection({
         );
       })}
 
-      <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-measure text-base leading-relaxed text-fg-primary sm:text-lg">{t.closing}</p>
-        <Link
-          href={href(locale, "chat")}
-          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90"
-        >
-          {t.closingCta} →
-        </Link>
-      </div>
+      {closing && (
+        <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-measure text-base leading-relaxed text-fg-primary sm:text-lg">{t.closing}</p>
+          <Link
+            href={href(locale, "chat")}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-control bg-action px-6 font-medium text-on-action hover:opacity-90"
+          >
+            {t.closingCta} →
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

@@ -75,7 +75,7 @@ export const HELP: readonly HelpEntry[] = [
   },
   {
     id: "voice",
-    q: { de: "Spricht {brand} Zürichdeutsch?", en: "Does {brand} speak Zurich German?" },
+    q: { de: "Liest {brand} Zürichdeutsch vor?", en: "Does {brand} read Zurich German aloud?" },
     a: {
       de: "Nein. Die Computerstimme spricht Hochdeutsch und hilft dir nur, die Wörter im Satz zu finden. Wie es wirklich klingt, hörst du von Menschen: auf der Seite Hören findest du Sendungen.",
       en: "No. The computer voice speaks Standard German and only helps you find the words in the sentence. For the real sound you need people: the listening page has programmes.",
@@ -113,8 +113,8 @@ export const HELP: readonly HelpEntry[] = [
     id: "mistake",
     q: { de: "Ein Satz ist falsch. Wo melde ich das?", en: "A sentence is wrong. Where do I say so?" },
     a: {
-      de: "Über den Link für Rückmeldungen unten auf jeder Seite. Bist du mit Zürichdeutsch aufgewachsen? Dann prüf unsere Sätze direkt, ohne Konto, ein Tipp pro Satz.",
-      en: "Through the feedback link at the foot of every page. Did you grow up with Zurich German? Then check our sentences directly: no account, one tap per sentence.",
+      de: "Über «Rückmeldung geben»: auf dem Handy unter «Ich», am Computer unten auf der Seite. Bist du mit Zürichdeutsch aufgewachsen? Dann prüf unsere Sätze direkt, ohne Konto, ein Tipp pro Satz.",
+      en: "Through «Give feedback»: on a phone under «Me», on a computer at the bottom of the page. Did you grow up with Zurich German? Then check our sentences directly: no account, one tap per sentence.",
     },
     link: { segment: "situations/review", words: { de: "Sätze prüfen", en: "Check sentences" } },
   },
