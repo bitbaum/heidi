@@ -319,7 +319,7 @@ export default async function OrganisationsPage({
         {/* What it costs a society when people cannot follow — moved here
             from the home page, where it came between a learner and the
             exercises. This is the page that argues it. */}
-        <ProblemsSection locale={locale} dict={dict} scales={["society"]} compact />
+        <ProblemsSection locale={locale} dict={dict} scales={["society"]} compact closing={false} />
 
         <section className="mt-14 border-t border-border-subtle pt-10">
           <DecisionFaq locale={locale} lang={lang} impressum={dict.impressum.title} />
