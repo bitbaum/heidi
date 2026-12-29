@@ -171,6 +171,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 ## 2026-12-29
 
 - Organisation pages, the printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.
+- The plans page has a shorter notification button, the dialect map describes its own purpose, and the models page shows completed evaluations and available models.
 
 ## 2026-12-17
 

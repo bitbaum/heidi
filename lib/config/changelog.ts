@@ -46,6 +46,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "Informationen für Organisationen in sechs Sprachen",
       summary:
         "Die Seiten für Organisationen, das druckbare Kurzporträt und die E-Mails zum Pilotprojekt gibt es auf Deutsch, Englisch, Französisch, Italienisch, Rätoromanisch und Russisch.",
+      items: ["Die Abo-Seite hat eine kürzere Schaltfläche für Benachrichtigungen. Die Mundartenkarte erklärt ihren Zweck. Die Modellseite zeigt verfügbare Modelle und abgeschlossene Tests."],
     },
     {
       date: "2026-12-24",
@@ -1554,6 +1555,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "Information for organisations in six languages",
       summary:
         "The organisation pages, printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.",
+      items: ["The plans page has a shorter notification button, the dialect map describes its purpose, and the models page shows available models and completed evaluations."],
     },
     {
       date: "2026-12-24",
