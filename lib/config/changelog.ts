@@ -41,6 +41,13 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-29",
+      tag: "feature",
+      title: "Informationen für Organisationen in sechs Sprachen",
+      summary:
+        "Die Seiten für Organisationen, das druckbare Kurzporträt und die E-Mails zum Pilotprojekt gibt es auf Deutsch, Englisch, Französisch, Italienisch, Rätoromanisch und Russisch.",
+    },
+    {
       date: "2026-12-24",
       tag: "feature",
       title: "Hochdeutsch und Französisch sind da: drei Kurse statt einem",
@@ -1541,6 +1548,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-29",
+      tag: "feature",
+      title: "Information for organisations in six languages",
+      summary:
+        "The organisation pages, printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.",
+    },
     {
       date: "2026-12-24",
       tag: "feature",

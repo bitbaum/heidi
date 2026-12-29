@@ -168,6 +168,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - The chat has its own state for «the free models are all taken» (`crowded`), with the way to practice and to a key of one's own, instead of «could not answer». Our own example lines are answered once and kept for a day (`lib/domain/chat/starter-answers.ts`).
 - A link to a page of your own, opened signed out, only said the page does not exist. It now also offers to sign in and takes you on to that page. In the back office, the form for what AI may cost comes first and keeps what was typed when a number has to be corrected.
 
+## 2026-12-29
+
+- Organisation pages, the printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.
+
 ## 2026-12-17
 
 - Four more courses written; a clearer first visit (#542, #543). Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same engine as Zurich German. They stay closed until people who speak them have checked the lines. Zurich German plays exactly as before.
