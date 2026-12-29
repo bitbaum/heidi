@@ -140,7 +140,7 @@ test("Romansh preview has first-steps grammar in Romansh, German and English", (
   const topics = ROMANSH.grammar ?? [];
   assert.equal(topics.length, 3);
   for (const locale of ["en", "rm", "de"] as const) {
-    const words = getDictionary(locale, courseById("rm")!).grammar.topics;
+    const words: Partial<Record<string, { rule: string }>> = getDictionary(locale, courseById("rm")!).grammar.topics;
     for (const topic of topics) {
       assert.ok(words[topic.id]?.rule, `${locale}: ${topic.id}`);
       assert.ok(topic.drills?.length, topic.id);
