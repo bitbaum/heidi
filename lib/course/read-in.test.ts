@@ -7,7 +7,7 @@ import { COURSES, offered } from "./registry.ts";
 import { packOf } from "../variety/active.ts";
 import { bridgeLanguageTag } from "../variety/pack.ts";
 import { guidedFor } from "../variety/guided.ts";
-import { glossLocales } from "../variety/packs/glosses/index.ts";
+import { glossLocales, loadGlosses } from "../variety/packs/glosses/index.ts";
 import { COURSE_TOPICS, topicWords } from "../i18n/dictionaries/course-topics.ts";
 import { textIn, type Texts } from "../i18n/hand-written.ts";
 import { LOCALES, READ_IN } from "../i18n/locales.ts";
@@ -51,7 +51,7 @@ function textsOf(course: (typeof COURSES)[number]): Texts[] {
 const GETS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "gsw-zh": { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "en", ru: "ru" },
   "de-ch": { de: "en*", gsw: "en*", fr: "fr", it: "it", rm: "en*", en: "en", ru: "ru" },
-  "fr-ch": { de: "de", gsw: "de", fr: "en*", it: "en*", rm: "en*", en: "en", ru: "en*" },
+  "fr-ch": { de: "de", gsw: "de", fr: "en*", it: "en*", rm: "en*", en: "en", ru: "ru" },
   en: { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "de*", ru: "ru" },
 };
 
@@ -135,12 +135,8 @@ test("a language this site does not speak gets the course's bridge, and it is no
 });
 
 test("a course menu says what the rule says: the language by its name in the reader's own, and the way out where it is not theirs", () => {
-  // Russian site, French course: no Russian meanings yet, so explained in the course's bridge and saying so.
   const ru = explainedTo("fr-ch", "ru");
-  assert.equal(ru.own, false);
-  assert.equal(ru.language, "английский");
-  assert.deepEqual(ru.written, ["en", "de"]);
-  assert.equal(ru.taught, false);
+  assert.deepEqual(ru, { language: "русский", own: true, written: [], taught: false, fromStart: false });
   // Russian site, Zurich German: all of it in Russian, so a menu adds no line and a page no note.
   assert.deepEqual(explainedTo("gsw-zh", "ru"), { language: "русский", own: true, written: [], taught: false, fromStart: false });
   // The site read in the language the course teaches: it is explained in another, and «not in your language yet» is not said.
@@ -188,7 +184,7 @@ test("a course read in the language it teaches says why it is explained in anoth
   assert.equal(explainedLine(explainedTo("en", "en"), words("en")), "From the start · Explanations: German");
   assert.equal(explainedLine(explainedTo("fr-ch", "fr"), words("fr")), "Dès le début · Explications : anglais");
   // A course that is only not written in the reader's language yet gives no reason: the note beside it does.
-  assert.equal(explainedLine(explainedTo("fr-ch", "ru"), words("ru")), "Язык объяснений: английский");
+  assert.equal(explainedLine(explainedTo("fr-ch", "ru"), words("ru")), "Язык объяснений: русский");
   for (const course of COURSES.filter(offered)) {
     for (const locale of LOCALES) {
       const got = explainedTo(course.id, locale);
@@ -212,4 +208,17 @@ test("every screen prints the one line, none of its own", () => {
   assert.deepEqual(own, [], "print `explainedLine(explained, t)` instead");
   const users = under("../../app/").filter((file) => readFileSync(new URL(file, import.meta.url), "utf8").includes("explainedLine("));
   assert.ok(users.length >= 4, `${users.length} screens print the line`);
+});
+
+test("the French bakery lesson gets its path, goal and cornet hint in Russian", async () => {
+  const course = COURSES.find(({ id }) => id === "fr-ch")!;
+  const guided = guidedFor(packOf(course));
+  const path = guided.paths.find(({ id }) => id === "everyday-romandie")!;
+  assert.deepEqual(textIn(path.title, "ru"), { text: "Повседневная жизнь в Романдии", lang: "ru" });
+  assert.deepEqual(textIn(guided.lessons.bakery!, "ru"), {
+    text: "Пойми, о чём тебя спрашивают в пекарне и сколько стоит заказ.",
+    lang: "ru",
+  });
+  const gloss = await loadGlosses(course.id, "ru");
+  assert.equal(gloss?.vocabulary["carrier bag (plastic or paper)"], "пакет (пластиковый или бумажный)");
 });

@@ -36,6 +36,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 - In the chat, no line under an answer is in a language nobody chose. Seen on the live site in Russian with the Zurich German course: the answer in Zurich German, what it means in Russian, and under them a note in English. The note and the line about the sender's tone are now shown only in the language being learned or the reader's own, and the line in the reader's language only when it is in theirs; the prompt names the language of both lines.
 
 - The language menu groups the interface and course choices. The help page now uses the selected written language, and browser CI checks for language leaks on help and organisation pages.
+- The Swiss French course has Russian lesson goals, path names, grammar explanations and exercise meanings. The bakery lesson explains «cornet» in Russian. The new translations include machine-written material awaiting review.
 
 ## 2026-12-28
 
