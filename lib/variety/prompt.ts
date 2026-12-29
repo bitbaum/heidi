@@ -289,7 +289,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     `  "dialect": "the ${pack.name} sentence they should send. REQUIRED for produce — it is the`,
     `              whole answer. Omit it for the other two modes.",`,
     '  "tone": "warm | neutral | formal | curt | playful | annoyed — ONLY in mode understand: the SENDER\'s tone; omit otherwise",',
-    '  "toneNote": "ONLY in mode understand: one short sentence on what that tone implies; omit otherwise",',
+    `  "toneNote": "ONLY in mode understand: one short sentence, in ${explainIn}, on what that tone implies; omit otherwise",`,
     '  "glosses": [',
     `    { "form": "the word", "standard": "the ${sibling?.name ?? "related"} equivalent or \\"\\"",`,
     standardOnly
@@ -308,7 +308,7 @@ export function systemPrompt(pack: VarietyPack, explainIn = "English", situation
     '    { "id": "grammar", "topic": "one of the topic ids listed below" }',
     "  ],",
     ...situationField(situations),
-    '  "note": "only a real caution about a RECEIVED message, else omit; never a description of the question, the answer or the chat, never about buttons, moves, axes or ids"',
+    `  "note": "only a real caution about a RECEIVED message, in ${explainIn}, else omit; never a description of the question, the answer or the chat, never about buttons, moves, axes or ids"`,
     "}",
     "",
     "At most four glosses, fewest is best; never gloss a word identical to the one they",

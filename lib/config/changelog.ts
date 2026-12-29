@@ -80,6 +80,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Gibt es einen Kurs noch nicht in deiner Sprache, steht das dort, wo du ihn wählst, beim Üben, in der Grammatik und am Anfang einer Lektion: mit der einen Sprache, in der er erklärt wird, und den Sprachen, in denen es ihn ganz gibt. Vorher standen im Englischkurs auf der russischen Seite englische Regeln neben deutschen Übersetzungen.",
         "Die Startseite von Englisch, Französisch und Hochdeutsch spricht nicht mehr von Zürichdeutsch, und der Titel im Browser nennt deinen Kurs.",
         "Grammatikregeln: Hochdeutsch jetzt auch auf Italienisch und Russisch, Englisch auf Französisch und Italienisch.",
+        "Im Chat steht unter einer Antwort keine Zeile mehr in einer Sprache, die du nicht gewählt hast: nur die Sprache, die du lernst, und deine eigene.",
       ],
     },
     {
@@ -1572,6 +1573,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "A course that is not written in your language yet says so where you choose it, where you practise, on the grammar page and where a lesson starts: with the one language it is explained in, and the languages it is written in. Before, the English course on the Russian site showed English rules beside German translations.",
         "The front page of English, French and Standard German no longer speaks of Zurich German, and the browser tab names your course.",
         "Grammar rules: Standard German now also in Italian and Russian, English in French and Italian.",
+        "In the chat, no line under an answer is in a language you did not choose: only the one you are learning and your own.",
       ],
     },
     {

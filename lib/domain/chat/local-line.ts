@@ -31,6 +31,7 @@
 import { packInScope } from "../../variety/scope.ts";
 import { readDialect } from "../../variety/detect.ts";
 import type { ReplyLanguage } from "./reply-language.ts";
+import { foreignTo } from "./output-language.ts";
 import type { Answer } from "./types.ts";
 
 /** What the line may be at most. Twenty words is what is asked for; a model counts loosely. */
@@ -89,6 +90,9 @@ export function readLocal(raw: unknown): string {
  * showing. Dropped when it was not asked for (a model that volunteers it), is
  * the answer over again, or is itself the variety: a second line of dialect
  * under the first helps nobody, and it is the one mistake a model makes here.
+ * Dropped too when it is plainly in a language the learner did not write in
+ * (`foreignTo`): the line is drawn as THEIR language, and English under a
+ * Russian reader's answer is a third language on the screen, not help.
  */
 export function withLocal(answer: Answer, learner: Pick<ReplyLanguage, "code">, wanted: boolean): Answer {
   const { local, localIn: _was, ...rest } = answer;
@@ -98,5 +102,6 @@ export function withLocal(answer: Answer, learner: Pick<ReplyLanguage, "code">, 
   if (same(line, rest.text) || (rest.dialect && same(line, rest.dialect))) return rest;
   const verdict = readDialect(line, packInScope()).verdict;
   if (verdict === "consistent" || verdict === "area") return rest;
+  if (foreignTo(line, [learner.code])) return rest;
   return { ...rest, local: line, localIn: learner.code };
 }

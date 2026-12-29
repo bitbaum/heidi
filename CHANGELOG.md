@@ -21,6 +21,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-29
+
+- In the chat, no line under an answer is in a language nobody chose. Seen on the live site in Russian with the Zurich German course: the answer in Zurich German, what it means in Russian, and under them a note in English. The note and the line about the sender's tone are now shown only in the language being learned or the reader's own, and the line in the reader's language only when it is in theirs; the prompt names the language of both lines.
+
 ## 2026-12-28
 
 - A learner chooses two things and no third: what to learn, and the language to read the site in. Heidi explains in that language: buttons, meanings, a lesson's goal, grammar rules and the chat. The profile row «Meanings in» is gone: it promised a third language and moved the exercises to another site language instead.
