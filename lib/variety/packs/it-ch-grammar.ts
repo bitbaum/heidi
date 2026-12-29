@@ -1,0 +1,155 @@
+import { build, choose } from "../drill-kit.ts";
+import type { GrammarDrill, GrammarTopic } from "../pack.ts";
+
+/** First grammar topics for the Swiss Italian course, with original examples. */
+export const IT_CH_GRAMMAR: readonly GrammarTopic[] = [
+  {
+    id: "essere-avere", band: "blocks", level: "A1",
+    note: "a form of essere or avere, including avere for hunger and age",
+    examples: [
+      { target: "Sono di Locarno.", bridge: "I am from Locarno." },
+      { target: "Avete un appuntamento?", bridge: "Do you have an appointment?" },
+      { target: "Ho fame.", bridge: "I am hungry." },
+    ],
+  },
+  {
+    id: "articles", band: "marks", level: "A1",
+    note: "the article before a noun, including lo and uno before s plus consonant or z",
+    examples: [
+      { target: "Il treno arriva a Bellinzona.", bridge: "The train arrives in Bellinzona." },
+      { target: "Lo sportello è chiuso.", bridge: "The counter is closed." },
+      { target: "Vorrei un biglietto.", bridge: "I would like a ticket." },
+    ],
+  },
+  {
+    id: "present-tense", band: "blocks", level: "A1",
+    note: "regular present-tense verb endings and dropping a subject pronoun",
+    examples: [
+      { target: "Abito a Lugano.", bridge: "I live in Lugano." },
+      { target: "Lavoriamo insieme.", bridge: "We work together." },
+      { target: "Prendete il treno?", bridge: "Are you taking the train?" },
+    ],
+  },
+  {
+    id: "negation", band: "blocks", level: "A1",
+    note: "putting non immediately before a simple verb",
+    examples: [
+      { target: "Non capisco.", bridge: "I do not understand." },
+      { target: "Oggi non lavoro.", bridge: "I am not working today." },
+    ],
+  },
+  {
+    id: "questions", band: "blocks", level: "A1",
+    note: "information questions with dove, quando, quanto or come",
+    examples: [
+      { target: "Dov’è la stazione?", bridge: "Where is the station?" },
+      { target: "Quanto costa?", bridge: "How much does it cost?" },
+      { target: "Quando parte il treno?", bridge: "When does the train leave?" },
+    ],
+  },
+  {
+    id: "agreement", band: "marks", level: "A1",
+    note: "agreement of an adjective with the noun's gender and number",
+    examples: [
+      { target: "La farmacia è aperta.", bridge: "The pharmacy is open." },
+      { target: "Il negozio è chiuso.", bridge: "The shop is closed." },
+      { target: "Le porte sono aperte.", bridge: "The doors are open." },
+    ],
+  },
+  {
+    id: "passato-prossimo", band: "blocks", level: "A2",
+    note: "the past formed by avere or essere followed by a past participle",
+    examples: [
+      { target: "Ho pagato con la carta.", bridge: "I paid by card." },
+      { target: "Siamo arrivati ieri.", bridge: "We arrived yesterday." },
+      { target: "Maria è arrivata ieri.", bridge: "Maria arrived yesterday." },
+    ],
+  },
+];
+
+export const IT_CH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = {
+  "essere-avere": [
+    choose("sono-locarno", "Io sono di Locarno.", "I am from Locarno.", "sono", ["sei", "siamo", "ho"]),
+    choose("avete-appuntamento", "Voi avete un appuntamento?", "Do you have an appointment?", "avete", ["hanno", "abbiamo", "siete"]),
+    choose("ha-fame", "Lui ha fame.", "He is hungry.", "ha", ["hai", "ho", "è"]),
+    build("siamo-ticino", "Siamo in Ticino oggi.", "We are in Ticino today.", "avete"),
+    build("sono-stanchi", "I bambini sono stanchi.", "The children are tired.", "hanno"),
+    build("ha-sete", "Mia sorella ha sete.", "My sister is thirsty.", "è"),
+    build("avete-tempo", "Avete tempo per un caffè?", "Do you have time for a coffee?", "siete"),
+    build("abbiamo-freddo", "Abbiamo freddo in cucina.", "We are cold in the kitchen.", "siamo"),
+    build("sei-posto", "Sei già al lavoro?", "Are you already at work?", "hai"),
+    build("sono-vacanza", "Sono in vacanza a Lugano.", "I am on holiday in Lugano.", "ho"),
+  ],
+  articles: [
+    choose("lo-sportello", "Lo sportello è chiuso.", "The counter is closed.", "Lo", ["Il", "La", "Gli"]),
+    choose("i-biglietti", "I biglietti costano dieci franchi.", "The tickets cost ten francs.", "I", ["Le", "Gli", "Il"]),
+    choose("una-fattura", "Cerco una fattura.", "I am looking for a bill.", "una", ["uno", "un", "un'"]),
+    build("zaino-sedia", "Lo zaino è sulla sedia.", "The backpack is on the chair.", "Il"),
+    build("scarpe-porta", "Le scarpe sono vicino alla porta.", "The shoes are near the door.", "Gli"),
+    build("amici-lugano", "Gli amici arrivano da Lugano.", "The friends are arriving from Lugano.", "Le"),
+    build("carta-borsa", "La carta è nella borsa.", "The card is in the bag.", "Il"),
+    build("uno-zaino", "Vorrei comprare uno zaino blu.", "I would like to buy a blue backpack.", "un"),
+    build("una-mela", "Vorrei una mela rossa.", "I would like a red apple.", "uno"),
+    build("orari-treni", "Gli orari dei treni cambiano.", "The train timetables change.", "Le"),
+  ],
+  "present-tense": [
+    choose("abito-lugano", "Io abito a Lugano.", "I live in Lugano.", "abito", ["abiti", "abita", "abitiamo"]),
+    choose("lavoriamo", "Noi lavoriamo insieme.", "We work together.", "lavoriamo", ["lavorano", "lavorate", "lavoro"]),
+    choose("prendete-treno", "Voi prendete il treno?", "Are you taking the train?", "prendete", ["prende", "prendiamo", "prendono"]),
+    build("parlo-italiano", "Io parlo italiano al lavoro.", "I speak Italian at work.", "parli"),
+    build("vivete-bellinzona", "Vivete vicino a Bellinzona?", "Do you live near Bellinzona?", "vivono"),
+    build("parte-mattina", "Il treno parte domani mattina.", "The train leaves tomorrow morning.", "partono"),
+    build("leggono-lettera", "Gli studenti leggono la lettera.", "The students read the letter.", "leggiamo"),
+    build("cerchi-casa", "Cerchi una casa a Lugano?", "Are you looking for a house in Lugano?", "cerca"),
+    build("aspettiamo-bus", "Aspettiamo il bus davanti alla scuola.", "We are waiting for the bus in front of the school.", "aspetta"),
+    build("ordina-acqua", "Luca ordina un bicchiere d’acqua.", "Luca orders a glass of water.", "ordinano"),
+  ],
+  negation: [
+    choose("non-capisco", "Non capisco.", "I do not understand.", "Non", ["Mai", "Senza", "Niente"]),
+    choose("non-lavoro", "Oggi non lavoro.", "I am not working today.", "non", ["mai", "nessuno", "niente"]),
+    build("non-abito", "Non abito più a Lugano.", "I no longer live in Lugano.", "sono"),
+    build("non-parla", "Marco non parla tedesco.", "Marco does not speak German.", "niente"),
+    build("non-arriva", "Il bus non arriva oggi.", "The bus does not come today.", "nessuno"),
+    build("non-mangiano", "I bambini non mangiano carne.", "The children do not eat meat.", "senza"),
+    build("non-abbiamo", "Non abbiamo tempo adesso.", "We do not have time now.", "nessuno"),
+    build("non-chiude", "La farmacia non chiude a mezzogiorno.", "The pharmacy does not close at noon.", "niente"),
+    build("non-lavoriamo", "Domani non lavoriamo qui.", "Tomorrow we are not working here.", "niente"),
+    build("non-apro", "Non apro la finestra stasera.", "I am not opening the window tonight.", "nessuno"),
+  ],
+  questions: [
+    choose("quanto-costa", "Quanto costa?", "How much does it cost?", "Quanto", ["Dove", "Quando", "Chi"]),
+    choose("quando-treno", "Quando parte il treno?", "When does the train leave?", "Quando", ["Quanto", "Come", "Chi"]),
+    build("dove-ospedale", "Dove si trova l’ospedale?", "Where is the hospital?", "Quando"),
+    build("come-chiamate", "Come si chiama questo paese?", "What is this village called?", "Quanto"),
+    build("quanto-tempo", "Quanto tempo dura il viaggio?", "How long does the trip take?", "Dove"),
+    build("quando-visita", "Quando arriva il medico?", "When will the doctor arrive?", "Chi"),
+    build("chi-paga", "Chi paga il biglietto?", "Who is paying for the ticket?", "Dove"),
+    build("quale-bus", "Quale bus va in centro?", "Which bus goes to the town centre?", "Quando"),
+    build("quante-persone", "Quante persone vengono a cena?", "How many people are coming to dinner?", "Dove"),
+    build("perche-corre", "Perché il bambino corre?", "Why is the child running?", "Quanto"),
+  ],
+  agreement: [
+    choose("farmacia-aperta", "La farmacia è aperta.", "The pharmacy is open.", "aperta", ["aperto", "aperti", "aperte"]),
+    choose("porte-aperte", "Le porte sono aperte.", "The doors are open.", "aperte", ["aperto", "aperta", "aperti"]),
+    choose("negozio-chiuso", "Il negozio è chiuso.", "The shop is closed.", "chiuso", ["chiuse", "chiusa", "chiusi"]),
+    build("porta-chiusa", "La porta è già chiusa.", "The door is already closed.", "chiuso"),
+    build("treni-pieni", "I treni sono tutti pieni.", "The trains are all full.", "piene"),
+    build("borse-pesanti", "Queste borse sono molto pesanti.", "These bags are very heavy.", "pesante"),
+    build("biglietto-valido", "Il biglietto è ancora valido.", "The ticket is still valid.", "valida"),
+    build("farmacie-aperte", "Le farmacie sono ancora aperte.", "The pharmacies are still open.", "aperti"),
+    build("scarpa-nera", "Questa scarpa è nera.", "This shoe is black.", "nero"),
+    build("zaini-nuovi", "Gli zaini sono tutti nuovi.", "The backpacks are all new.", "nuove"),
+  ],
+  "passato-prossimo": [
+    choose("ho-pagato", "Io ho pagato con la carta.", "I paid by card.", "ho", ["hai", "ha", "sono"]),
+    choose("siamo-arrivati", "Noi siamo arrivati ieri.", "We arrived yesterday.", "siamo", ["siete", "sono", "abbiamo"]),
+    choose("maria-arrivata", "Maria è arrivata ieri.", "Maria arrived yesterday.", "arrivata", ["arrivato", "arrivati", "arrivate"]),
+    build("abbiamo-preso", "Abbiamo preso il treno a Lugano.", "We took the train in Lugano.", "siamo"),
+    build("hanno-dormito", "I bambini hanno dormito bene.", "The children slept well.", "sono"),
+    build("e-partita", "Anna è partita questa mattina.", "Anna left this morning.", "ha"),
+    build("avete-letto", "Avete letto la mia lettera?", "Did you read my letter?", "siete"),
+    build("andati-centro", "Siamo andati in centro ieri.", "We went to the town centre yesterday.", "abbiamo"),
+    build("mangiato-casa", "Ho mangiato a casa oggi.", "I ate at home today.", "sono"),
+    build("arrivate-otto", "Le ragazze sono arrivate alle otto.", "The girls arrived at eight.", "arrivati"),
+  ],
+};
