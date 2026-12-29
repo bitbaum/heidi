@@ -104,6 +104,7 @@ export function SiteFooter({ locale, dict, endonym, hidden = [] }: { locale: Loc
                     /* `lang` as well as `hrefLang`: the text is the language's
                        own name for itself, so a screen reader switches voice. */
                     lang={l}
+                    data-langkit-exception={`language-name-${l}`}
                     prefetch={false}
                     aria-current={l === locale ? "true" : undefined}
                     className="inline-flex min-h-11 min-w-11 items-center break-words text-sm"
