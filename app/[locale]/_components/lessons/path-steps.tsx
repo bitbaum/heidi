@@ -11,11 +11,11 @@ export type PathStep = { id: string; title: string; done: boolean };
 
 export function PathSteps({ steps, current, label, just }: { steps: readonly PathStep[]; /** The lesson the learner is on. */ current?: string; /** What the row is, for a screen reader: «2 of 3 lessons done». */ label: string; /** The lesson passed a moment ago: its tick arrives. */ just?: string }) {
   return (
-    <ol aria-label={label} data-path-steps className="m-0 flex list-none flex-wrap items-center gap-x-1.5 gap-y-2.5 p-1">
+    <ol aria-label={label} data-path-steps className="m-0 flex list-none flex-wrap items-center gap-x-1 gap-y-2.5 sm:gap-x-1.5 p-1">
       {steps.map((step, index) => {
         const here = step.id === current && !step.done;
         return (
-          <li key={step.id} title={step.title} aria-current={here ? "step" : undefined} data-path-step={step.done ? "done" : here ? "here" : "ahead"} className="flex items-center gap-1.5">
+          <li key={step.id} title={step.title} aria-current={here ? "step" : undefined} data-path-step={step.done ? "done" : here ? "here" : "ahead"} className="flex items-center gap-1 sm:gap-1.5">
             <span
               className={`inline-flex size-7 items-center justify-center rounded-full border-2 font-mono text-caption tabular-nums ${
                 step.done ? "border-fg-primary bg-fg-primary text-surface-page" : here ? "border-fg-primary font-semibold text-fg-primary ring-2 ring-fg-primary ring-offset-2 ring-offset-surface-page" : "border-border-subtle text-fg-muted"
@@ -32,7 +32,7 @@ export function PathSteps({ steps, current, label, just }: { steps: readonly Pat
                 {index + 1}. {step.title}
               </span>
             </span>
-            {index < steps.length - 1 && <span aria-hidden="true" className={`h-0.5 w-3 rounded-full ${step.done ? "bg-fg-primary" : "bg-border-subtle"}`} />}
+            {index < steps.length - 1 && <span aria-hidden="true" className={`h-0.5 w-2 rounded-full sm:w-3 ${step.done ? "bg-fg-primary" : "bg-border-subtle"}`} />}
           </li>
         );
       })}
