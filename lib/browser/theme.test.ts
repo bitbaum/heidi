@@ -1,6 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_THEME, THEME_KEY, SCENE_EAGER_SCRIPT, THEME_SCRIPT, THEMES, applyTheme, decodeTheme, isTheme } from "./theme.ts";
+import { readFileSync } from "node:fs";
+import { BAR_COLOURS, BAR_MARK, DEFAULT_THEME, PAGE_COLOUR, THEME_KEY, SCENE_EAGER_SCRIPT, THEME_SCRIPT, THEMES, applyTheme, barColour, decodeTheme, isTheme } from "./theme.ts";
 
 describe("theme", () => {
   test("only the three known values are themes", () => {
@@ -145,5 +146,131 @@ describe("SCENE_EAGER_SCRIPT", () => {
 
   test("never both, and a throw leaves both lazy", () => {
     assert.deepEqual(run(null, false, true), ["lazy", "lazy"]);
+  });
+});
+
+/**
+ * THE BAR ABOVE THE PAGE (2026-12-29). No `theme-color` was sent at all, so
+ * the installed app opened with the manifest's white bar over a black page.
+ * A stand-in head rather than a grep: what counts is which tag a browser
+ * finds FIRST, and a string match cannot say that.
+ */
+type Tag = { attrs: Record<string, string>; setAttribute(name: string, value: string): void; remove(): void };
+
+function head(...already: Record<string, string>[]) {
+  const tags: Tag[] = [];
+  const make = (attrs: Record<string, string> = {}): Tag => {
+    const tag: Tag = {
+      attrs: { ...attrs },
+      setAttribute: (name, value) => {
+        tag.attrs[name] = value;
+      },
+      remove: () => {
+        tags.splice(tags.indexOf(tag), 1);
+      },
+    };
+    return tag;
+  };
+  for (const attrs of already) tags.push(make(attrs));
+  const node = {
+    get firstChild() {
+      return tags[0] ?? null;
+    },
+    insertBefore(tag: Tag, before: Tag | null) {
+      tags.splice(before ? tags.indexOf(before) : tags.length, 0, tag);
+      return tag;
+    },
+    querySelector(selector: string) {
+      const mark = /^meta\[([\w-]+)\]$/.exec(selector)?.[1];
+      return tags.find((tag) => mark !== undefined && mark in tag.attrs) ?? null;
+    },
+  };
+  const document = { head: node, createElement: () => make() };
+  return { tags, document };
+}
+
+/** The server's two tags, as `viewport.themeColor` sends them. */
+const SERVERS = BAR_COLOURS.map((entry) => ({ name: "theme-color", media: entry.media, content: entry.color }));
+
+/** The colour a browser paints the bar with: the first `theme-color` tag whose `media` holds (HTML, «theme-color»). */
+function bar(tags: readonly Tag[], deviceDark: boolean): string | undefined {
+  const holds = (media: string | undefined) => media === undefined || media === `(prefers-color-scheme: ${deviceDark ? "dark" : "light"})`;
+  return tags.find((tag) => tag.attrs.name === "theme-color" && holds(tag.attrs.media))?.attrs.content?.toLowerCase();
+}
+
+describe("the bar above the page", () => {
+  const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+
+  test("its two colours are the stylesheet's own page colours", () => {
+    // `globals.css` is the one source of colour. A tag in the head cannot read a custom property, so the two values are
+    // repeated in `theme.ts`, and this is what holds them together.
+    const primitive = (name: string) => new RegExp(`--primitive-${name}:\\s*(#[0-9a-f]{6});`).exec(css)?.[1];
+    assert.equal(PAGE_COLOUR.light, primitive("white"));
+    assert.equal(PAGE_COLOUR.dark, primitive("black"));
+    // And those two primitives ARE the page, wherever it is declared: light by default, dark for a dark device and for
+    // a reader who chose dark, light again on paper. A third colour here would be a page the bar does not know.
+    const pages = [...css.matchAll(/--color-surface-page:\s*var\(--primitive-(\w+)\);/g)].map((m) => m[1]);
+    assert.equal(pages[0], "white", "light is the default");
+    assert.ok(pages.filter((page) => page === "black").length >= 2, "dark for the device and dark for a choice");
+    assert.ok(pages.every((page) => page === "white" || page === "black"), `the page is one of the two: ${pages.join(", ")}`);
+  });
+
+  test("with nothing chosen it follows the device, from the server's first HTML", () => {
+    const { tags } = head(...SERVERS);
+    assert.equal(bar(tags, false), PAGE_COLOUR.light);
+    assert.equal(bar(tags, true), PAGE_COLOUR.dark);
+    const layout = readFileSync(new URL("../../app/[locale]/layout.tsx", import.meta.url), "utf8");
+    assert.match(layout, /themeColor: BAR_COLOURS/, "the locale layout sends them with every page");
+  });
+
+  test("a chosen theme wins over the device, before the first paint", () => {
+    for (const [stored, deviceDark, expected] of [
+      ['"dark"', false, PAGE_COLOUR.dark],
+      ['"light"', true, PAGE_COLOUR.light],
+      ['"dark"', true, PAGE_COLOUR.dark],
+      ['"system"', true, PAGE_COLOUR.dark],
+      ['"system"', false, PAGE_COLOUR.light],
+      [null, true, PAGE_COLOUR.dark],
+    ] as const) {
+      const { tags, document } = head(...SERVERS);
+      const storage = { getItem: () => stored };
+      new Function("localStorage", "document", THEME_SCRIPT)(storage, { ...document, documentElement: { setAttribute() {} } });
+      assert.equal(bar(tags, deviceDark), expected, `stored ${String(stored)} on a ${deviceDark ? "dark" : "light"} device`);
+      assert.equal(tags.length, stored === '"dark"' || stored === '"light"' ? 3 : 2, "one tag more for a choice, none for the device's own");
+    }
+  });
+
+  test("and it follows the choice when the reader changes it", () => {
+    const { tags, document } = head(...SERVERS);
+    const root = { setAttribute() {}, removeAttribute() {}, ownerDocument: document } as unknown as HTMLElement;
+
+    applyTheme("dark", root);
+    assert.equal(bar(tags, false), PAGE_COLOUR.dark);
+    applyTheme("light", root);
+    assert.equal(bar(tags, true), PAGE_COLOUR.light);
+    assert.equal(tags.filter((tag) => BAR_MARK in tag.attrs).length, 1, "the same tag is rewritten, not a second one added");
+
+    applyTheme("system", root);
+    assert.equal(tags.length, 2, "back to the device: the chosen tag is gone");
+    assert.equal(bar(tags, true), PAGE_COLOUR.dark);
+    assert.equal(bar(tags, false), PAGE_COLOUR.light);
+  });
+
+  test("the chosen tag is spelled so that React does not take it for the server's", () => {
+    // React adopts a <meta> already in the head by its `content` and `name` (not `media`): spelled like the server's
+    // entry, this tag would be adopted as that entry and removed with it. Capitals are the same colour to a browser.
+    for (const theme of ["light", "dark"] as const) {
+      assert.notEqual(barColour(theme), PAGE_COLOUR[theme]);
+      assert.equal(barColour(theme).toLowerCase(), PAGE_COLOUR[theme]);
+      assert.ok(BAR_COLOURS.every((entry) => entry.color !== barColour(theme)));
+    }
+    assert.ok(THEME_SCRIPT.includes(JSON.stringify(barColour("dark"))) && THEME_SCRIPT.includes(JSON.stringify(barColour("light"))));
+  });
+
+  test("the app's manifest takes its one colour from the same place", () => {
+    const manifest = readFileSync(new URL("../../app/manifest.ts", import.meta.url), "utf8");
+    assert.match(manifest, /background_color: PAGE_COLOUR\.dark/);
+    assert.match(manifest, /theme_color: PAGE_COLOUR\.dark/);
+    assert.ok(!/#[0-9a-fA-F]{6}/.test(manifest), "no colour of its own");
   });
 });

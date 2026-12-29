@@ -93,7 +93,7 @@ export function PreparePanel({ locale, t, kinds, micT, scenes, titles, paths, ro
         </fieldset>
         <label className="mt-5 flex min-w-0 flex-col gap-1 text-base font-medium">
           {t.date}
-          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 font-normal" />
+          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 text-base font-normal" />
         </label>
         <label className="mt-5 flex min-w-0 items-start gap-3 text-base">
           <input type="checkbox" checked={keep} onChange={(event) => setKeep(event.target.checked)} className="mt-1 size-5 shrink-0" />

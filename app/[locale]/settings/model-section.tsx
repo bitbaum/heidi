@@ -121,7 +121,7 @@ function OwnCap({ t, config, onSave }: { t: Dictionary["settings"]; config: Byok
               setValue(event.target.value);
               setSaved(false);
             }}
-            className="min-h-11 w-32 border border-border-strong bg-surface-page px-3 font-mono text-fg-primary"
+            className="min-h-11 w-32 border border-border-strong bg-surface-page px-3 font-mono text-base text-fg-primary"
           />
         </label>
         <button

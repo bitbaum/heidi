@@ -44,6 +44,68 @@ export function decodeTheme(raw: string | null): Theme {
 export function applyTheme(theme: Theme, root: HTMLElement): void {
   if (theme === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
+  paintBar(theme, root.ownerDocument);
+}
+
+/**
+ * The page's own colour in each theme, for the two places that cannot read
+ * the stylesheet: the bar a phone paints above the page (the status bar of
+ * the installed app, the toolbar of the browser) and the app manifest.
+ * `globals.css` stays the source (`--primitive-white`, `--primitive-black`);
+ * `theme.test.ts` fails when these two leave it.
+ */
+export const PAGE_COLOUR = { light: "#ffffff", dark: "#0d0d0d" } as const;
+
+/**
+ * THE BAR ABOVE THE PAGE IS THE PAGE'S COLOUR.
+ *
+ * No `theme-color` was ever sent, so a phone chose the bar itself: in the
+ * installed app that is the manifest's one colour, which was white, over a
+ * page that is black for every reader whose device is dark. The two entries
+ * below follow the DEVICE, one per scheme, and go out with the server's
+ * first HTML (`viewport` in the locale layout).
+ */
+export const BAR_COLOURS: { media: string; color: string }[] = [
+  { media: "(prefers-color-scheme: light)", color: PAGE_COLOUR.light },
+  { media: "(prefers-color-scheme: dark)", color: PAGE_COLOUR.dark },
+];
+
+/** Marks the one tag written for a reader who CHOSE a theme; the server's two follow the device. */
+export const BAR_MARK = "data-theme-bar";
+
+/**
+ * What that tag says: the page's colour, in CAPITALS.
+ *
+ * The capitals are load-bearing. React adopts a `<meta>` it finds in the
+ * head when the name and the content are the ones it is about to render, and
+ * it does not look at `media`: written as the server writes it, this tag
+ * would be taken for the server's own dark or light entry, and removed with
+ * it the next time the head is rendered. A browser reads both spellings as
+ * the same colour.
+ */
+export function barColour(theme: "light" | "dark"): string {
+  return PAGE_COLOUR[theme].toUpperCase();
+}
+
+/**
+ * A reader who chose the other theme than their device's: the bar follows
+ * the choice, like the page. A browser takes the FIRST `theme-color` tag
+ * whose `media` matches, so the chosen colour goes in first, with no
+ * condition, and comes out again for "system".
+ */
+function paintBar(theme: Theme, doc: Document | null | undefined): void {
+  const head = doc?.head;
+  if (!doc || !head) return;
+  const own = head.querySelector(`meta[${BAR_MARK}]`);
+  if (theme === "system") {
+    own?.remove();
+    return;
+  }
+  const tag = own ?? doc.createElement("meta");
+  tag.setAttribute("name", "theme-color");
+  tag.setAttribute(BAR_MARK, "");
+  tag.setAttribute("content", barColour(theme));
+  if (!own) head.insertBefore(tag, head.firstChild);
 }
 
 /**
@@ -70,8 +132,13 @@ export function applyTheme(theme: Theme, root: HTMLElement): void {
  * the flash this script exists to prevent. Stripping them here is the one
  * place the two encodings meet, and `decodeTheme` does the same on the React
  * side.
+ *
+ * AND THE BAR ABOVE THE PAGE, in the same breath: a reader who chose a theme
+ * gets the bar's colour stamped before the first paint too (`paintBar` is
+ * the same act after it), or the installed app would open with the device's
+ * bar over the reader's page.
  */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t){t=t.replace(/^"|"$/g,"")}if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}`;
+export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t){t=t.replace(/^"|"$/g,"")}if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);var h=document.head;if(h){var m=document.createElement("meta");m.setAttribute("name","theme-color");m.setAttribute(${JSON.stringify(BAR_MARK)},"");m.setAttribute("content",t==="dark"?${JSON.stringify(barColour("dark"))}:${JSON.stringify(barColour("light"))});h.insertBefore(m,h.firstChild)}}}catch(e){}`;
 
 /**
  * Hurry the opener's VISIBLE photograph, from the same parse as the page.

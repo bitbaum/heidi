@@ -254,7 +254,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           {choosable.length > 1 && (
             <label className="flex min-w-0 flex-col gap-1 text-sm text-fg-secondary">
               {lt.choosePath}
-              <select value={path.id} onChange={(event) => write({ guidedPath: event.target.value })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary">
+              <select value={path.id} onChange={(event) => write({ guidedPath: event.target.value })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary">
                 {choosable.map((entry) => (
                   <option key={entry.id} value={entry.id}>{say(entry.title).text}</option>
                 ))}
@@ -263,7 +263,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
           )}
           <label className="flex min-w-0 flex-col gap-1 text-sm text-fg-secondary">
             {lt.focus}
-            <select value={focus} onChange={(event) => write({ guidedFocus: event.target.value === "respond" ? "respond" : "understand" })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-fg-primary">
+            <select value={focus} onChange={(event) => write({ guidedFocus: event.target.value === "respond" ? "respond" : "understand" })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary">
               <option value="understand">{lt.focusUnderstand}</option>
               <option value="respond">{lt.focusRespond}</option>
             </select>

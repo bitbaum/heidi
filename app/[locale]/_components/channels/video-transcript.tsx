@@ -104,7 +104,7 @@ export function PastePanel({ t, videoUrl, onPasted, busy }: { t: T; videoUrl: st
           onChange={(e) => setText(e.target.value)}
           rows={6}
           placeholder={t.pastePlaceholder}
-          className="mt-2 w-full rounded-control border border-border-strong bg-surface-page px-3 py-2 font-mono text-sm text-fg-primary placeholder:text-fg-muted focus:border-fg-primary focus:outline-none"
+          className="mt-2 w-full rounded-control border border-border-strong bg-surface-page px-3 py-2 font-mono text-base text-fg-primary placeholder:text-fg-muted focus:border-fg-primary focus:outline-none"
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button

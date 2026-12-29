@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { ASSISTANT_NAME } from "@/lib/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { PAGE_COLOUR } from "@/lib/browser/theme";
 
 /**
  * The web app manifest. Without it Android and desktop browsers never offer
@@ -20,8 +21,11 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    // A manifest holds ONE colour and cannot follow the device, so the moment before the first page is the dark page's:
+    // white there was a flash of light on every opening for a reader whose phone is dark, and a dark moment in daylight
+    // is not. From the first page on the bar is the page's own, in either scheme (`viewport.themeColor`).
+    background_color: PAGE_COLOUR.dark,
+    theme_color: PAGE_COLOUR.dark,
     icons: [
       {
         src: "/app-icons/icon-192.png",

@@ -81,6 +81,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Die Startseite von Englisch, Französisch und Hochdeutsch spricht nicht mehr von Zürichdeutsch, und der Titel im Browser nennt deinen Kurs.",
         "Grammatikregeln: Hochdeutsch jetzt auch auf Italienisch und Russisch, Englisch auf Französisch und Italienisch.",
         "Im Chat steht unter einer Antwort keine Zeile mehr in einer Sprache, die du nicht gewählt hast: nur die Sprache, die du lernst, und deine eigene.",
+        "Im Gespräch zum Üben hört das Mikrofon auf die Sprache, die du lernst, und sagt dir, welche das ist.",
+        "Am Handy hat die Leiste über der Seite die Farbe der Seite, hell oder dunkel, und kein Feld vergrössert mehr die ganze Seite, wenn du hineintippst.",
       ],
     },
     {
@@ -1574,6 +1576,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "The front page of English, French and Standard German no longer speaks of Zurich German, and the browser tab names your course.",
         "Grammar rules: Standard German now also in Italian and Russian, English in French and Italian.",
         "In the chat, no line under an answer is in a language you did not choose: only the one you are learning and your own.",
+        "In conversation practice the microphone listens for the language you are learning, and says which one.",
+        "On a phone, the bar above the page has the page's colour, light or dark, and no field makes the whole page zoom in when you tap it.",
       ],
     },
     {

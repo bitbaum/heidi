@@ -24,6 +24,12 @@
  *         table cell at phone width. chatkit's `findBrokenWords` measures each
  *         word's line boxes (a word beside - / . @ : and anything over 24
  *         characters is exempt, since a link has to break somewhere).
+ *   ZOOM  a field somebody types into whose text is under 16px. An iPhone
+ *         enlarges the whole page when such a field takes the keyboard and
+ *         does not always go back, so a page that fits is suddenly wider
+ *         than the glass. Found by hand on 2026-12-29 on three drop-down
+ *         lists. `lib/phone/fields.test.ts` reads the same rule from the
+ *         source; this measures what is drawn, a package's fields included.
  *
  * AND IT OPENS THINGS, because measuring a page at rest missed a real one. The
  * account dropdown hangs `absolute right-0` off its button; the day the avatar
@@ -240,7 +246,29 @@ function findOverflow(viewport) {
       if (overflowX === "visible" || overflowX === "clip") clipped.push(describe(el, box));
     }
   }
-  return { over, clipped, doc: document.documentElement.scrollWidth };
+  /*
+   * ZOOM. Only what a finger can put the keyboard into: drawn, and no tick
+   * box, slider or file. `readOnly` shows a link for copying and opens no
+   * keyboard, so it may be as small as the link is long.
+   */
+  const zoom = [];
+  const NO_TEXT = ["checkbox", "radio", "hidden", "range", "file", "color", "submit", "button", "image", "reset"];
+  for (const el of document.querySelectorAll("input, textarea, select")) {
+    if (NO_TEXT.includes((el.getAttribute("type") ?? "").toLowerCase()) || el.readOnly) continue;
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    if (box.width === 0 || box.height === 0 || style.visibility === "hidden") continue;
+    const size = Number.parseFloat(style.fontSize);
+    if (size < 16) {
+      zoom.push({
+        tag: el.tagName.toLowerCase(),
+        size,
+        name: (el.getAttribute("aria-label") ?? el.getAttribute("placeholder") ?? el.getAttribute("name") ?? el.id ?? "").slice(0, 44),
+        cls: (el.getAttribute("class") ?? "").slice(0, 110),
+      });
+    }
+  }
+  return { over, clipped, zoom, doc: document.documentElement.scrollWidth };
 
   /**
    * Is this element simply further along inside something that scrolls?
@@ -403,6 +431,7 @@ let headerDrift = 0;
 let overflowing = 0;
 let unreachable = 0;
 let brokenWords = 0;
+let zooming = 0;
 
 for (const theme of THEMES) {
   for (const width of WIDTHS) {
@@ -652,6 +681,15 @@ for (const theme of THEMES) {
           );
         }
 
+        for (const { name, found } of states) {
+          if (found.zoom.length === 0) continue;
+          zooming += 1;
+          console.log(`\nZOOM ${locale}${path} @${width} ${theme}${name}: a phone zooms the page into ${found.zoom.length} field(s) under 16px`);
+          for (const o of found.zoom.slice(0, 6)) {
+            console.log(`   <${o.tag}> ${o.size}px "${o.name}"\n        ${o.cls}`);
+          }
+        }
+
         for (const { name, found, masthead } of states) {
           if (found.over.length === 0 && found.clipped.length === 0) continue;
 
@@ -723,6 +761,7 @@ await browser.close();
 console.log(
   `\n${renders} page renders measured — ${overflowing} with overflow` +
     (brokenWords > 0 ? `, ${brokenWords} with a word cut across two lines` : "") +
+    (zooming > 0 ? `, ${zooming} with a field a phone zooms into` : "") +
     (headerDrift > 0 ? `, ${headerDrift} where the header is not its token height` : "") +
     (navBreaches > 0 ? `, ${navBreaches} navigation-contract breaches at 834/1440` : "") +
     (unreachable > 0 ? `, and ${unreachable} that did not load at all` : ""),
@@ -731,5 +770,5 @@ if (unreachable > 0) {
   console.log("A page that does not load is not a layout finding. Check the server before reading the rest.");
 }
 process.exit(
-  overflowing === 0 && unreachable === 0 && headerDrift === 0 && navBreaches === 0 && brokenWords === 0 ? 0 : 1,
+  overflowing === 0 && unreachable === 0 && headerDrift === 0 && navBreaches === 0 && brokenWords === 0 && zooming === 0 ? 0 : 1,
 );

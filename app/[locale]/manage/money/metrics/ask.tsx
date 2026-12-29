@@ -34,7 +34,7 @@ export function AskBoard({ locale, tag }: { locale: string; tag: string }) {
             maxLength={500}
             required
             placeholder={words.placeholder}
-            className="min-h-11 w-full rounded-control border border-border-subtle bg-surface-page px-3 text-fg-primary"
+            className="min-h-11 w-full rounded-control border border-border-subtle bg-surface-page px-3 text-base text-fg-primary"
           />
         </label>
         <button className={PRIMARY} disabled={pending}>
