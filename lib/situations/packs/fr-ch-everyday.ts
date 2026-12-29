@@ -46,7 +46,7 @@ export const FR_CH_EVERYDAY_SCENES: readonly Situation[] = [
       A1.say("Et les œufs ?", "And the eggs?"),
       A1.hear("Les œufs sont dans le rayon juste derrière vous.", "The eggs are in the aisle just behind you."),
       A2.hear("Ce fromage est en promotion cette semaine : deux pour le prix d'un.", "This cheese is on offer this week: two for the price of one."),
-      A1.say("Merci beaucoup.", "Thank you very much."),
+      A1.say("Merci beaucoup.", "Thank you very much.", { acceptedAnswers: ["Un grand merci."] }),
       A1.hear("Bonjour ! Vous avez la carte de fidélité ?", "Hello! Do you have the loyalty card?"),
       A1.say("Non, je ne l'ai pas.", "No, I don't have it."),
       A1.hear("Il vous faut un cornet ?", "Do you need a bag?", { source: WIKT }),

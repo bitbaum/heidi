@@ -3215,7 +3215,7 @@ export const de = {
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
     conjugate: { modes: "Antworten durch", choose: "Wählen", tap: "Zusammensetzen", type: "Schreiben", tapAsk: "Tippe das Pronomen, dann die Form", typeAsk: "Schreib die Form", typeLabel: "Deine Antwort" },
-    articleType: { ask: "Schreib es jetzt mit Artikel", label: "Artikel und Wort" },
+    articleType: { ask: "Schreib jetzt den Artikel, mit oder ohne Nomen", label: "Artikel" },
     grammarLink: "Dazu in der Grammatik",
     wordLink: "Dazu im Wortschatz",
     ruleLink: "Die Regel dahinter",

@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { compareWords as compare, markDiffering, missingWords as missing, selfVerdict, spellingKey } from "./compare.ts";
+import { compareWords as compare, markDiffering, matchingTypedAnswer, missingWords as missing, selfVerdict, spellingKey } from "./compare.ts";
 import { spellingOf } from "../../variety/pack.ts";
 import { ZURICH_GERMAN } from "../../variety/packs/gsw-zh.ts";
 import { UKRAINIAN } from "../../variety/packs/uk.ts";
@@ -136,4 +136,13 @@ describe("whether a typed answer counts, said instead of left to guess", () => {
     assert.equal(parts.map((part) => part.text).join(""), target);
     assert.deepEqual(parts.filter((part) => part.marked).map((part) => part.text), ["gnau"]);
   });
+});
+
+test("a prompt-scoped synonym counts while an antonym and a missing negation do not", () => {
+  const spelling = { locale: "en", standardised: true, respellings: [] };
+  const answers = ["It is not expensive.", "It is not costly."];
+  assert.equal(matchingTypedAnswer("IT IS NOT COSTLY!", answers, spelling), answers[1]);
+  assert.equal(matchingTypedAnswer("It is not cheap.", answers, spelling), undefined);
+  assert.equal(matchingTypedAnswer("It is costly.", answers, spelling), undefined);
+  assert.equal(matchingTypedAnswer("It is not costly.", [answers[0]!], spelling), undefined);
 });

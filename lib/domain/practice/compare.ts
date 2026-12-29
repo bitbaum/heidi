@@ -159,10 +159,14 @@ export function selfVerdict(typed: string, target: string, spelling: Spelling): 
  * and the screen shows the course's line. `selfVerdict` is unchanged for the
  * lower levels, where the learner still decides.
  */
-export function typedVerdict(typed: string, target: string, spelling: Spelling): "right" | "wrong" {
+export function matchingTypedAnswer(typed: string, answers: readonly string[], spelling: Spelling): string | undefined {
   const keys = (line: string) => (line.match(WORD) ?? []).map((w) => spellingKey(w, spelling)).join(" ");
   const mine = keys(typed);
-  return mine !== "" && mine === keys(target) ? "right" : "wrong";
+  return mine ? answers.find((answer) => mine === keys(answer)) : undefined;
+}
+
+export function typedVerdict(typed: string, target: string, spelling: Spelling): "right" | "wrong" {
+  return matchingTypedAnswer(typed, [target], spelling) ? "right" : "wrong";
 }
 
 /**

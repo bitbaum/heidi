@@ -5,6 +5,7 @@ import type { Outcome } from "@/lib/domain/practice/resume";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { answerOf, explainingTopic, Trace } from "./chrome";
 import { Explanation } from "./explanation";
+import { ExerciseDispute } from "./dispute";
 import { useExerciseWords } from "./words";
 import { useMeaning } from "../shared/use-meaning";
 import { useDisplay } from "../course/use-display";
@@ -77,6 +78,7 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
             {/* The full explanation, folded: this list can be twenty rows,
                 and the rule line above is the summary. */}
             <Explanation item={item} compact />
+            {outcome === "wrong" && <ExerciseDispute item={item} answer={chose} />}
           </li>
         );
       })}

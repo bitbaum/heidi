@@ -71,6 +71,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "french",
             title: "Italienisch und Rätoromanisch: geschrieben, gehen als Nächstes auf",
             line: "Die Kurse in Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf."
+          },
+          {
+            id: "fair-grading",
+            title: "Übungsantworten in allen Kursen fair bewerten",
+            line: "Bei Artikelübungen zählt der richtige Artikel mit oder ohne Nomen und unabhängig von der Grossschreibung. Für schriftliche Übersetzungen lassen sich gleichwertige Antworten pro Aufgabe hinterlegen. Lernende können Bewertungen melden. Weitere geprüfte Alternativen, Synonyme und Antonyme folgen in allen sechs Kursvarianten."
           }
         ]
       },
@@ -161,6 +166,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
             id: "french",
             title: "Italian and Romansh: written, open next",
             line: "The Swiss Italian and Romansh courses are written and open next."
+          },
+          {
+            id: "fair-grading",
+            title: "Improve exercise grading across courses",
+            line: "Article drills accept a correct article with or without its noun, regardless of case. Typed translations can list equivalent answers for the specific prompt. Practice and test results can send disputed answers for review. Expand the verified alternatives and teach synonyms and antonyms explicitly in all six course varieties."
           }
         ]
       },

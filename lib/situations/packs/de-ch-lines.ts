@@ -34,7 +34,7 @@ export const DE_CH_TAG: VarietyTag = "de-CH";
 /** The source every line names: an id in `lib/research/sources.ts`. */
 export const DE_CH_SOURCE = "schreibweisungen";
 
-type Extra = Pick<Phrase, "skill" | "register">;
+type Extra = Pick<Phrase, "skill" | "register" | "acceptedAnswers">;
 
 /** A line said TO the learner (or a letter they read). */
 export function hear(target: string, bridge: string, level: DeclaredLevel, extra: Extra = {}): Phrase {

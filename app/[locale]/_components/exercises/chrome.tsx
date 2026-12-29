@@ -14,6 +14,7 @@ import { useDisplay } from "../course/use-display";
 import { Meaning } from "../shared/meaning";
 import type { PracticeItem } from "@/lib/domain/practice/types";
 import { Explanation } from "./explanation";
+import { ExerciseDispute } from "./dispute";
 import { useExerciseWords } from "./words";
 import { Actions, PRIMARY } from "./actions";
 
@@ -335,6 +336,7 @@ export function Verdict({
         )}
         <Explanation item={item} mine={mine} missed={!right} />
         <Trace item={item} />
+        {!right && <ExerciseDispute item={item} answer={mine} />}
       </div>
 
       <Actions status={<VerdictLine right={right} t={t} item={item} />}>
@@ -584,5 +586,5 @@ export const PROMPT_TEXT = "mt-4 font-heading text-3xl font-bold leading-[1.15] 
 export function ignoreKey(event: KeyboardEvent): boolean {
   if (event.metaKey || event.ctrlKey || event.altKey) return true;
   const target = event.target;
-  return target instanceof Element && Boolean(target.closest("input, textarea, select, [contenteditable=true]"));
+  return target instanceof Element && Boolean(target.closest("input, textarea, select, [contenteditable=true], [data-disagree], [data-disagree-open]"));
 }

@@ -90,7 +90,7 @@ export const EN_EVERYDAY_SCENES: readonly Situation[] = [
       A2.hear("By eleven, but you can leave your luggage with us.", "Bis elf, aber Sie können das Gepäck bei uns lassen."),
       A2.say("Excuse me, the heating in my room isn't working.", "Entschuldigung, die Heizung in meinem Zimmer geht nicht."),
       A2.hear("Oh, I'm so sorry. I'll send somebody up straight away.", "Oh, das tut mir sehr leid. Ich schicke sofort jemanden hinauf."),
-      A1.say("Thank you, that's very kind.", "Danke, das ist sehr nett."),
+      A1.say("Thank you, that's very kind.", "Danke, das ist sehr nett.", { acceptedAnswers: ["Thanks, that's very kind.", "Thank you, that's very nice."] }),
     ],
   },
   {

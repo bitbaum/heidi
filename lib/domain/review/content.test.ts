@@ -68,3 +68,31 @@ describe("«Not right?» about a word or a dialect form", () => {
     }
   });
 });
+
+test("an exercise dispute keeps the written attempt and the course's actual answer", () => {
+  const data = courseData("fr-ch");
+  const item = data.bank.items.find((entry) => entry.kind === "translate");
+  assert.ok(item?.kind === "translate");
+  const report = readContentReview({
+    kind: "question", key: item.id, verdict: "wrong", written: "  Un grand merci.  ", suggestion: "Same meaning",
+  }, data);
+  assert.equal(report?.suggestion, "wrote: Un grand merci. · Same meaning");
+  assert.deepEqual(readQuestionShown(report!.shown), { question: item.prompt, right: item.answer });
+});
+
+test("every course generates a translation with a prompt-specific alternative", () => {
+  for (const id of ["gsw-zh", "de-ch", "fr-ch", "en", "it-ch", "rm"]) {
+    const { bank } = courseData(id);
+    assert.ok(bank.items.some((item) => item.kind === "translate" && item.acceptedAnswers?.length), id);
+  }
+});
+
+test("a dispute on a grid saves its prompt and expected placements", () => {
+  const data = courseData(ACTIVE_COURSE.id);
+  const item = data.bank.items.find((entry) => entry.kind === "match");
+  assert.ok(item?.kind === "match");
+  const report = readContentReview({ kind: "question", key: item.id, verdict: "wrong", suggestion: "Same meaning" }, data);
+  assert.ok(report);
+  assert.equal(readQuestionShown(report.shown).question, item.targets.join(", "));
+  assert.match(readQuestionShown(report.shown).right, / — /u);
+});

@@ -11,6 +11,7 @@ import { Shell } from "../_components/shell/page-shell";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { RowLink, RowList } from "../_components/shared/rows";
 import { LanguageStatusMark } from "../_components/languages/language-status";
+import { LanguageMap } from "../_components/dialect/language-map";
 import { NotifyForm } from "../_components/languages/notify-form";
 
 /**
@@ -95,6 +96,10 @@ export default async function LanguagesPage({
       </Scene>
     <Shell>
       {leadRest && <p className="mb-0 max-w-measure pt-12 text-lead leading-relaxed text-fg-secondary sm:pt-16">{leadRest}</p>}
+
+      <div className="mt-10 max-w-4xl">
+        <LanguageMap locale={locale} t={dict.dialects.map} list={false} />
+      </div>
 
       {/* Rows: the name in its own language, what it is called here, where it
           stands. The one that exists opens; the others take a wish. */}

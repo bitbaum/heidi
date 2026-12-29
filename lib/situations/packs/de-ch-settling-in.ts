@@ -72,7 +72,7 @@ export const DE_CH_SETTLING_IN: SituationPack = {
         hear("Möchten Sie die Quittung?", "Would you like the receipt?", "A1"),
         say("Nein, danke.", "No, thank you.", "A1"),
         hear("Einen schönen Tag noch!", "Have a nice day!", "A1"),
-        say("Danke, gleichfalls!", "Thanks, you too!", "A1"),
+        say("Danke, gleichfalls!", "Thanks, you too!", "A1", { acceptedAnswers: ["Danke, ebenfalls!"] }),
       ],
     },
     {

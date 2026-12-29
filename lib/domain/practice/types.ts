@@ -480,8 +480,9 @@ export type TranslateItem = {
   marking: "self";
   /** The bridge sentence. This is the question. */
   prompt: string;
-  /** What the pack says, revealed after the attempt. Never auto-compared. */
+  /** The primary answer the pack teaches. */
   answer: string;
+  acceptedAnswers?: readonly string[];
   source: ItemSource;
 };
 

@@ -80,6 +80,7 @@ export function translateItems(pack: VarietyPack, packs: readonly SituationPack[
             marking: "self",
             prompt: phrase.bridge,
             answer: phrase.target,
+            ...(phrase.acceptedAnswers ? { acceptedAnswers: phrase.acceptedAnswers } : {}),
             source: {
               kind: "situation",
               scene: scene.id,
@@ -147,6 +148,7 @@ export function translateItems(pack: VarietyPack, packs: readonly SituationPack[
             marking: "self",
             prompt: phrase.bridge,
             answer: phrase.target,
+            ...(phrase.acceptedAnswers ? { acceptedAnswers: phrase.acceptedAnswers } : {}),
             source: {
               kind: "situation",
               scene: scene.id,

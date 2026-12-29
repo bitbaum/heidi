@@ -4,26 +4,21 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { MAX_REASON } from "@/lib/domain/review/lines";
-import { readerState } from "../review/review-store";
+import { readerState } from "./review-store";
 import { TextField } from "../shared/text-field";
 import { useCourse } from "../course/course-provider";
 
 type Sent = "sending" | "noted" | "failed";
 
 /**
- * «I don't agree», under a challenge question the player got wrong (owner,
- * 2026-12-16: German has no strict rules, and a player who would have said
- * it another way must be able to say so).
- *
- * Filed with every other «not right?» (`content_reviews`, kind `question`),
- * under the same random browser id, so the owner reads them in one place.
- * The server looks the question up itself; all this sends is which question,
- * which of its answers the player chose, and their reason. The thanks
- * promises that it is read, not that it changes anything.
+ * A learner can dispute a grade in practice, a test, or a challenge.
+ * Reviews use the same browser reader ID and content queue as word reports.
+ * The server resolves the original question and answer by course and ID.
  */
 export function Disagree({
   question,
   chose,
+  written,
   t,
   micT,
   locale,
@@ -32,6 +27,7 @@ export function Disagree({
   question: string;
   /** The answer the player chose, as the question words it («yes»/«no» for a yes-or-no question), or null. */
   chose: string | null;
+  written?: string;
   t: Dictionary["play"]["loop"];
   micT: Dictionary["chat"];
   locale: Locale;
@@ -49,7 +45,7 @@ export function Disagree({
       const response = await fetch("/api/review/content", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ reader: reader.id, course, kind: "question", key: question, verdict: "wrong", chose, suggestion: reason, via: reader.via }),
+        body: JSON.stringify({ reader: reader.id, course, kind: "question", key: question, verdict: "wrong", chose, written, suggestion: reason, via: reader.via }),
       });
       setSent(response.ok ? "noted" : "failed");
     } catch {

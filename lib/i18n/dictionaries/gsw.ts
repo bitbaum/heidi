@@ -3059,7 +3059,7 @@ export const gsw: Dictionary = {
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
     conjugate: { modes: "Antworte mit", choose: "Wähle", tap: "Zämesetze", type: "Schribe", tapAsk: "Tipp s Pronome, dänn d Form", typeAsk: "Schrib d Form", typeLabel: "Dini Antwort" },
-    articleType: { ask: "Schrib s jetz mit em Artikel", label: "Artikel und Wort" },
+    articleType: { ask: "Schrib jetz de Artikel, mit oder ohni Nomen", label: "Artikel" },
     grammarLink: "Dezue i de Grammatik",
     wordLink: "Das Wort im Wortschatz",
     ruleLink: "D Regel dehinter",
