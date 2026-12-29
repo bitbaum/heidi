@@ -136,7 +136,7 @@ function sentenceOf(item: PracticeItem, phrase: DisplayPhrase | undefined): stri
 export function explanationFor(item: PracticeItem): Explanation {
   const out: Explanation = { saidIn: [] };
 
-  if ("lesson" in item && !item.relation) {
+  if ("lesson" in item) {
     const rule = ruleOf({ id: item.lesson, slots: item.slots ?? {} });
     if (rule) out.lesson = rule;
     if (item.listen) out.listen = item.listen;

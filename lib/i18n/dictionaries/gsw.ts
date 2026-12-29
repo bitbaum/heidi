@@ -2901,8 +2901,6 @@ export const gsw: Dictionary = {
       transform: "Wele Satz seit genau das?",
       clock: "Weli Zahl isch das?",
       meaning: "Was heisst s Wort da?",
-      synonym: "Weles Wort meint bim Tempo s Gliiche?",
-      antonym: "Weles Wort meint bim Tempo s Gägeteil?",
       meaningAlone: "Was heisst s Wort?",
       meaningFromGerman: "Wele Wort isch das {varietyIn}?",
       spot: "Wele Wort isch nöd {variety}?",

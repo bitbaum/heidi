@@ -40,7 +40,6 @@ export function choiceOfItem(item: PracticeItem): Choice | null {
  */
 export function bankKind(item: PracticeItem): string {
   if (item.kind === "pick" && item.source.kind === "grammar") return "pick:drill";
-  if (item.kind === "meaning" && item.relation) return "meaning:relation";
   return item.kind === "meaning" && item.optionsIn === "target" ? "meaning:reverse" : item.kind;
 }
 

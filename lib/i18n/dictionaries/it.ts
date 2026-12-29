@@ -2881,8 +2881,6 @@ export const it: Dictionary = {
       transform: "Quale frase dice esattamente questo?",
       clock: "Che numero è?",
       meaning: "Che cosa vuol dire la parola qui?",
-      synonym: "Quale parola ha lo stesso significato quando si parla di velocità?",
-      antonym: "Quale parola ha il significato opposto quando si parla di velocità?",
       meaningAlone: "Che cosa vuol dire questa parola?",
       meaningFromGerman: "Quale parola lo dice {varietyIn}?",
       spot: "Quale parola non è {variety}?",

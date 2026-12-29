@@ -3017,8 +3017,6 @@ export const de = {
       transform: "Welcher Satz sagt genau das?",
       clock: "Welche Zahl ist das?",
       meaning: "Was heisst das Wort hier?",
-      synonym: "Welches Wort bedeutet beim Tempo dasselbe?",
-      antonym: "Welches Wort bedeutet beim Tempo das Gegenteil?",
       meaningAlone: "Was heisst dieses Wort?",
       meaningFromGerman: "Welches Wort sagt man dafür {varietyIn}?",
       spot: "Welches Wort ist nicht {variety}?",
