@@ -65,7 +65,7 @@ import { ROLEPLAY_TURNS, aboutTheirLines, activeRoleplay, asLinesToJudge, rolepl
 import { DEFAULT_CORRECTION, isCorrectionStyle, type CorrectionStyle } from "../profile/preferences.ts";
 import { asksOtherTime, hasTime, isScheduling } from "./schedule.ts";
 import { agreedFacts, factsAnchor, factsCorrection, missingChoice, missingFacts } from "./facts.ts";
-import { drift, driftInstruction, languageName } from "./output-language.ts";
+import { drift, driftInstruction, languageName, withoutStrayNotes } from "./output-language.ts";
 import { editsFromRaw, reviewInstruction, reviewRequest } from "./review.ts";
 import { exerciseFrom, leaked, practiseSource } from "./practise.ts";
 import { isLiveEventQuestion, liveEvents, renderLive } from "./live.ts";
@@ -965,7 +965,9 @@ export async function respondInThread(args: {
   if (turn.status === "skipped") return { status: "silent", reason: turn.reason };
 
   const parse = (raw: string, model: string) => {
-    const read = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety, ...(play?.phase === "feedback" ? { fixes: ROLEPLAY_TURNS } : {}) }), writtenIn), learnerLang, localWanted);
+    const shaped = withLocal(forReader(parseAnswer(raw, packInScope(), served || model, { explainInVariety, ...(play?.phase === "feedback" ? { fixes: ROLEPLAY_TURNS } : {}) }), writtenIn), learnerLang, localWanted);
+    // The quiet lines under it, held to the turn's languages (`withoutStrayNotes`): no third one, whatever the model wrote.
+    const read = withoutStrayNotes(shaped, [writtenIn, learnerLang.code, args.locale]);
     const stamped: Answer = { ...read, sentIn: chosen, explainedIn: writtenIn, ...(everyday ? { task: everyday.task } : {}), ...(translating ? { intent: "translate" as const } : {}) };
     // Conversation practice has one shape, whatever format the model answered in (`talkShape`).
     // No language chip there: a chip's sentence is an instruction about the previous text,

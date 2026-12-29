@@ -15,8 +15,9 @@
  */
 import { readLanguage } from "./reply-language.ts";
 import { packInScope } from "../../variety/scope.ts";
-import { LOCALE_TAGS, type Locale } from "../../i18n/locales.ts";
+import { LOCALE_TAGS, READ_IN, type Locale } from "../../i18n/locales.ts";
 import { ENGLISH_NAMES as ENGLISH, REQUEST_NAMES as NAMES } from "../../i18n/dictionaries/language-names.ts";
+import type { Answer } from "./types.ts";
 
 export type OutputLanguage = { code: string; name: string };
 
@@ -72,6 +73,60 @@ export function drift(text: string, expected: string): string | null {
   const family = new Set([TAUGHT(), BRIDGE()]);
   if (family.has(read) && family.has(expected)) return null;
   return read;
+}
+
+/**
+ * The language `line` was plainly written in, when none of `readers` reads it.
+ * Null when one of them does, and when the detector cannot say (a short line,
+ * a name, a quotation). Whoever reads the site in Swiss German reads the
+ * written standard too (`READ_IN`).
+ */
+export function foreignTo(line: string, readers: readonly string[]): string | null {
+  const read = readLanguage(line).code;
+  if (!read) return null;
+  return readers.some((code) => code === read || READ_IN[code] === read) ? null : read;
+}
+
+/**
+ * The course's own languages: the taught variety and the bridges related to
+ * it (its sibling, its roof). A `gloss` bridge is not one of them: English
+ * stands under most courses for a reader they are not written for, and is
+ * that reader's language or nobody's.
+ */
+const COURSE = () => [
+  TAUGHT(),
+  ...packInScope()
+    .bridges.filter((b) => b.relation !== "gloss")
+    .map((b) => b.tag.split("-")[0]!),
+];
+
+/**
+ * A LINE IN A LANGUAGE NOBODY CHOSE IS NOT SHOWN.
+ *
+ * Live on 2026-12-29, the Russian site with the Zurich German course and a
+ * pasted «Grüezi»: the answer in Zurich German, what it means in Russian, and
+ * under them a note in English («A greeting is a simple opening, no further
+ * context needed.»). A screen has two languages: the one being learned and
+ * the reader's own. A third is the model's habit, and nobody was asked
+ * whether they read it.
+ *
+ * So the two quiet lines under a decoded message, `note` and `toneNote`, stay
+ * only where they are in one of the turn's languages: the course's own
+ * (`COURSE`), or one of `readers` (the language the explanation is written
+ * in, the learner's, the page's). Dropped and never asked for again: both are
+ * optional, and a caution nobody asked for is not worth a second model call.
+ * A line the detector cannot place stays.
+ */
+export function withoutStrayNotes(answer: Answer, readers: readonly string[]): Answer {
+  const allowed = [...COURSE(), ...readers];
+  const stray = (line: string | undefined) => Boolean(line) && foreignTo(line!, allowed) !== null;
+  const note = stray(answer.note);
+  const toneNote = stray(answer.toneNote);
+  if (!note && !toneNote) return answer;
+  const rest = { ...answer };
+  if (note) delete rest.note;
+  if (toneNote) delete rest.toneNote;
+  return rest;
 }
 
 /** The second request after a drifted draft or explanation: which part, in which language. */

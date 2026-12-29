@@ -285,6 +285,16 @@ course, and how to add one: `docs/engineering/multi-course.md`.
   note on Practice, on the grammar page, where a lesson starts and in
   Settings (`CourseNote`). Nothing else chooses a
   language: the profile's row «Language» is the site's own switch.
+- **In the chat, no line is in a language nobody chose.** Heidi writes the
+  language being learned, and one line under her answer says what it means
+  in the learner's own (`chat/local-line.ts`); a learner who follows little
+  gets the whole explanation in theirs. The two quiet lines under a decoded
+  message (a caution, the sender's tone) are shown only in the course's own
+  languages or the reader's, and the line in the learner's language only
+  when it is in theirs (`withoutStrayNotes` and `foreignTo` in
+  `chat/output-language.ts`, held by `stray-language.test.ts`). Dropped by
+  code, not asked for again: a model's habit of adding English is not a
+  language of the screen.
 - **Every main screen names the course.** In the header from 640 to 1023px
   and from 1536px; in a row under it from 1024 to 1535px, where the bar is
   full; and at the top of the phone's five screens (`CourseChip`), where
