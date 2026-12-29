@@ -7,7 +7,7 @@
  *   node --experimental-strip-types scripts/media/build-audio.ts             # every course with a voice
  *   node --experimental-strip-types scripts/media/build-audio.ts fr-ch it-ch # only these
  *   node --experimental-strip-types scripts/media/build-audio.ts --check     # render nothing; say what is missing
- *   node … build-audio.ts --full --out /tmp/heidi-audio                      # every line, past COURSE_AUDIO_SCOPE, for the bucket
+ *   node … build-audio.ts --out /tmp/heidi-audio                             # somewhere else, for the bucket
  *
  * WHAT IT WRITES, per course, in `public/audio/<course>/`: one AAC file per
  * text (mono, 32 kbit/s, in MP4 so every browser plays it, Safari included),
@@ -32,7 +32,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { courseData } from "../../lib/course/data.ts";
-import { COURSE_AUDIO_SCOPE, COURSE_VOICES, fileVoiceOf, type FileVoice } from "../../lib/config/voices.ts";
+import { COURSE_VOICES, fileVoiceOf, type FileVoice } from "../../lib/config/voices.ts";
 import { courseVoice } from "../../lib/voice/read-aloud.ts";
 import { AUDIO_EXT, type AudioIndex } from "../../lib/voice/audio-files.ts";
 import { audioHash, spokenTexts, type CourseLines } from "./audio-lines.ts";
@@ -83,24 +83,17 @@ async function pool<T>(items: readonly T[], size: number, work: (item: T) => Pro
 
 type Plan = { dir: string; course: string; voice: FileVoice; index: AudioIndex; missing: { key: string; hash: string }[]; orphans: string[] };
 
-/**
- * The lines a course plays, or only those its scope keeps in the repository
- * (`COURSE_AUDIO_SCOPE`): the scenes of its first guided path, without the
- * reading texts.
- */
-function linesOf(course: string, full: boolean): CourseLines {
+/** The lines a course plays: every scene's lines, and its reading texts. */
+function linesOf(course: string): CourseLines {
   const data = courseData(course);
-  const scenes = data.situations.flatMap((d) => d.situations);
-  if (full || COURSE_AUDIO_SCOPE[course] !== "first-path") return { phrases: scenes.flatMap((s) => s.phrases), texts: data.reading.shelf };
-  const first = new Set(data.guided.paths[0]?.lessons ?? []);
-  return { phrases: scenes.filter((s) => first.has(s.id)).flatMap((s) => s.phrases), texts: [] };
+  return { phrases: data.situations.flatMap((d) => d.situations).flatMap((s) => s.phrases), texts: data.reading.shelf };
 }
 
 /** What a course needs: every text and its file, which files are not there yet, and which are no longer needed. */
-function planOf(course: string, { full = false, out = AUDIO_DIR } = {}): Plan | null {
+function planOf(course: string, { out = AUDIO_DIR } = {}): Plan | null {
   const voice = fileVoiceOf(course);
   if (!voice) return null;
-  const texts = spokenTexts(linesOf(course, full), courseVoice(courseData(course).pack));
+  const texts = spokenTexts(linesOf(course), courseVoice(courseData(course).pack));
   const files = Object.fromEntries(texts.map((key) => [key, audioHash(course, voice.id, key)]));
   const dir = join(out, course);
   const present = new Set(existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(`.${AUDIO_EXT}`)) : []);
@@ -142,7 +135,6 @@ function sizeOf(dir: string): { files: number; bytes: number } {
 async function main() {
   const args = process.argv.slice(2);
   const check = args.includes("--check");
-  const full = args.includes("--full");
   const outAt = args.indexOf("--out");
   const out = outAt >= 0 ? args[outAt + 1]! : AUDIO_DIR;
   const asked = args.filter((a, i) => !a.startsWith("--") && (outAt < 0 || i !== outAt + 1));
@@ -151,7 +143,7 @@ async function main() {
   const voices = process.env.PIPER_VOICES ?? join(tmpdir(), "piper-voices");
   let stale = false;
   for (const course of courses) {
-    const plan = planOf(course, { full, out });
+    const plan = planOf(course, { out });
     if (!plan) {
       say(`${course}: no voice in lib/config/voices.ts; its lines stay with the device's voice`);
       continue;

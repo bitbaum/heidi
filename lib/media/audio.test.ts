@@ -4,12 +4,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COURSE_VOICES, VOICES } from "../config/voices.ts";
-import { courseById } from "../course/registry.ts";
+import { COURSES, courseById } from "../course/registry.ts";
 import { packOf } from "../variety/active.ts";
 import { situationsFor } from "../situations/active.ts";
 import { courseVoice, sayable } from "../voice/read-aloud.ts";
 import { AUDIO_EXT, audioKey, isAudioIndex, type AudioIndex } from "../voice/audio-files.ts";
 import { audioHash } from "../../scripts/media/audio-lines.ts";
+import { planOf } from "../../scripts/media/build-audio.ts";
 import { audioObjects } from "../../scripts/media/upload-audio.mjs";
 
 /**
@@ -32,6 +33,16 @@ test("every audio folder is a course with a voice, and its index is well formed"
     assert.ok(voice, `${course}: has files but no voice in lib/config/voices.ts`);
     assert.equal(index.voice, voice.id, `${course}: rendered with another voice than the one configured`);
     assert.equal(index.name, voice.name);
+  }
+});
+
+test("every line a voice may say has its recording, so hearing it needs no voice on the device", () => {
+  for (const course of COURSES) {
+    if (courseVoice(packOf(course)).reads === "none") continue;
+    const plan = planOf(course.id);
+    assert.ok(plan, `${course.id}: a voice may read it, but lib/config/voices.ts lists no recording voice`);
+    const missing = plan.missing.map((m) => m.key);
+    assert.equal(missing.length, 0, `${course.id}: ${missing.length} lines have no recording, e.g. «${missing.slice(0, 3).join("», «")}». Run the «Audio» workflow on this branch.`);
   }
 });
 

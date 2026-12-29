@@ -1,0 +1,54 @@
+name: Audio
+
+# Records every course line that has no recording yet, with the open voices in
+# lib/config/voices.ts (scripts/media/build-audio.ts), and commits the files to
+# the branch it ran on. On GitHub, so it never runs on anybody's computer, and
+# no voice or model is called that costs anything.
+#
+# `lib/media/audio.test.ts` fails when a line has no file. To record it:
+# push a branch named audio/<anything>, or
+#   gh workflow run audio.yml --ref <branch>
+# A commit made here starts no other workflow, so open the pull request (or
+# push once more) after it.
+
+on:
+  push:
+    branches: ["audio/**"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: audio-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install piper-tts==1.9.2
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node --experimental-strip-types scripts/media/build-audio.ts
+        env:
+          PIPER_PYTHON: python
+      - name: Commit the recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/audio
+          if git diff --cached --quiet; then echo "nothing to record"; exit 0; fi
+          git commit -q -m "chore(audio): record the lines that had no file" -m "PRD: heidi R3"
+          git push origin "HEAD:$GITHUB_REF_NAME"
