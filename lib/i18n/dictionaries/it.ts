@@ -410,7 +410,8 @@ export const it: Dictionary = {
     notSure: "Qui non ho una frase {varietyIn} abbastanza affidabile da proporti. Prova con parole più semplici, o chiedi di nuovo.",
     mic: "Dettare",
     micStop: "Ferma la registrazione",
-    micListening: "Sto ascoltando …",
+    micListening: "Sto ascoltando … (italiano)",
+    micListeningCourse: "Sto ascoltando … ({variety})",
     micTranscribing: "Sto trascrivendo …",
     micProblem: {
       mic: "Nessun accesso al microfono. Puoi comunque scrivere.",

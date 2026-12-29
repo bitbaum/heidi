@@ -433,7 +433,8 @@ export const gsw: Dictionary = {
     notSure: "Da han ich kei Satz {varietyIn}, wo sicher isch. Probier s mit eifachere Wörter oder frog nomal.",
     mic: "Diktiere",
     micStop: "Ufnahm beände",
-    micListening: "Ich lose …",
+    micListening: "Ich lose … (Schwiizerdütsch)",
+    micListeningCourse: "Ich lose … ({variety})",
     micTranscribing: "Wird gschribe …",
     micProblem: {
       mic: "Kein Zuegriff ufs Mikrofon. Du chasch wiiterhin tippe.",

@@ -46,9 +46,11 @@ const NOT_THE_COURSE = new Set(["voice.claim.swissStandard", "voice.settingsBody
  * language explanations are given in and the label of an English meaning are
  * the same kind of name. The voice that would read with «an English mouth» is
  * the wrong voice for every course but English, which says its own sentence.
+ * The microphone names the reader's language while it listens for it
+ * (`chat.micListening`); where it listens for the course, a token names it.
  */
 const THE_READERS_LANGUAGE = new Set([
-  "language.notYet", "language.byDesign", "interfaceReview.intro", "vocabulary.known.names.en", "situationRun.follow.english", "chat.explanationsIn", "voice.claim.none",
+  "language.notYet", "language.byDesign", "interfaceReview.intro", "vocabulary.known.names.en", "situationRun.follow.english", "chat.explanationsIn", "voice.claim.none", "chat.micListening",
 ]);
 
 function interfaceKey(key: string): boolean {

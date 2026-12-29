@@ -450,7 +450,8 @@ export const de = {
     notSure: "Hier habe ich keinen Satz {varietyIn}, der sicher genug ist. Versuch es mit einfacheren Wörtern oder frag noch einmal.",
     mic: "Diktieren",
     micStop: "Aufnahme beenden",
-    micListening: "Ich höre …",
+    micListening: "Ich höre … (Deutsch)",
+    micListeningCourse: "Ich höre … ({variety})",
     micTranscribing: "Wird geschrieben …",
     micProblem: {
       mic: "Kein Zugriff aufs Mikrofon. Du kannst weiterhin tippen.",
