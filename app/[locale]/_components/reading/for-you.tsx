@@ -28,7 +28,8 @@ type Entry = FeedEntry & { href: string; title: string; lang?: string; body: str
  * (`forYou` in `lib/domain/reading/feed.ts`): the shelf's texts, the texts
  * Heidi already wrote for them on request (`mineStore`), and the articles
  * from openly licensed sources Heidi retold (`/api/reading/articles`, at the
- * level nearest theirs).
+ * level nearest theirs). The retold articles exist in one course only
+ * (`hasArticles`): in any other, `retold` is false and none is asked for.
  *
  * Read in the browser, because the interests and the level are the
  * profile's, which lives here. Until storage is read it shows the shelf's
@@ -38,7 +39,7 @@ type Entry = FeedEntry & { href: string; title: string; lang?: string; body: str
  * With no interests chosen, one line invites the four-tap setup; the feed is
  * then the shelf by level, which still works.
  */
-export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly FeedRow[]; base: string; setupHref: string; t: Dictionary["reading"]; options: Dictionary["profile"]["interests"]["options"] }) {
+export function ForYou({ rows, retold, base, setupHref, t, options }: { rows: readonly FeedRow[]; /** Whether this course has retold articles to list (`hasArticles`). */ retold: boolean; base: string; setupHref: string; t: Dictionary["reading"]; options: Dictionary["profile"]["interests"]["options"] }) {
   const display = useDisplay();
   const ready = useStorageReady();
   const profile = useBrowserStore(profileStore);
@@ -51,14 +52,14 @@ export function ForYou({ rows, base, setupHref, t, options }: { rows: readonly F
   // One of the learner's own interests to narrow the feed to, or all of them.
   const [only, setOnly] = useState<Interest | null>(null);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !retold) return;
     const abort = new AbortController();
     fetch(`/api/reading/articles?level=${level}`, { signal: abort.signal })
       .then((r) => (r.ok ? r.json() : { articles: [] }))
       .then((body: { articles?: Article[] }) => setArticles(Array.isArray(body.articles) ? body.articles : []))
       .catch(() => undefined);
     return () => abort.abort();
-  }, [ready, level]);
+  }, [ready, level, retold]);
 
   const entries: Entry[] = [
     ...mine.map((m) => ({

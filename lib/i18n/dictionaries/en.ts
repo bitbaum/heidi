@@ -3494,7 +3494,7 @@ export const en: Dictionary = {
     masteredGroups: "Word groups",
     masteredScenes: "Situations",
     masteredNote:
-      "This says something about what Heidi asks, not about Swiss German as a whole. These hold — it does not follow that a conversation {varietyIn} will.",
+      "This says something about what Heidi asks, not about the language as a whole. These hold — it does not follow that a conversation {varietyIn} will.",
     recentTitle: "Pick up where you left off",
     recentEmpty: "No conversations yet.",
   },

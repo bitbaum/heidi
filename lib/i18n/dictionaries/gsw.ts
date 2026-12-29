@@ -3507,7 +3507,7 @@ export const gsw: Dictionary = {
     masteredGroups: "Wortgruppe",
     masteredScenes: "Situatione",
     masteredNote:
-      "Das seit öppis über das, wo d Heidi fröget, nöd über Schwiizerdütsch überhaupt. Das da sitzt — drus folgt nöd, dass es Gspröch {varietyIn} sitzt.",
+      "Das seit öppis über das, wo d Heidi fröget, nöd über d Sprach überhaupt. Das da sitzt — drus folgt nöd, dass es Gspröch {varietyIn} sitzt.",
     recentTitle: "Wiitermache",
     recentEmpty: "Na kei Gspräch.",
   },

@@ -86,6 +86,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Am Handy zeigt die Leiste unten sofort, welchen Knopf du gedrückt hast, auch wenn die Seite noch einen Moment braucht.",
         "Die Kursauswahl sagt, warum ein Kurs in einer anderen Sprache erklärt wird: «Von Anfang an», wenn du die Seite in der Sprache liest, die der Kurs lehrt.",
         "Die Seite für Organisationen nennt für einen Piloten dieselbe Zahl wie alle anderen Seiten: bis zu 12 Mitarbeitende.",
+        "Wer Französisch, Englisch oder Hochdeutsch lernt, liest beim Lernen nichts mehr über Schweizerdeutsch: nicht beim Fortschritt, nicht beim Gespräch, und die Leseliste zeigt keine Nachrichten auf Zürichdeutsch mehr, die sich nicht öffnen liessen.",
       ],
     },
     {
@@ -1584,6 +1585,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "On a phone, the bar at the bottom shows at once which button you pressed, even when the page takes a moment to come.",
         "The list of courses says why a course is explained in another language: «From the start», when you read the site in the language the course teaches.",
         "The page for organisations gives a pilot the same number as every other page: up to 12 staff.",
+        "If you learn French, English or Standard German, no screen you learn on speaks of Swiss German any more: not your progress, not conversation practice, and the reading list no longer shows news in Zurich German that would not open.",
       ],
     },
     {

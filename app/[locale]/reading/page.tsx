@@ -7,6 +7,7 @@ import { href } from "@/lib/i18n/routes";
 import { ReadingList } from "../_components/reading/reading-list";
 import { Written } from "../_components/reading/written";
 import { feedRows, shelfRows } from "../_components/reading/reading-kit";
+import { hasArticles } from "@/lib/domain/reading/retold-course";
 import { ForYou } from "../_components/reading/for-you";
 import { Scene, SCENE_ACTION, leadParts } from "../_components/shared/scene";
 import { Shell } from "../_components/shell/page-shell";
@@ -72,7 +73,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
           <h2 id="reading-for-you" className="kicker mb-3 font-normal">
             {t.forYou.title}
           </h2>
-          <ForYou rows={feedRows(locale, course)} base={href(locale, "reading")} setupHref={href(locale, "profile")} t={t} options={dict.profile.interests.options} />
+          <ForYou rows={feedRows(locale, course)} retold={hasArticles(course)} base={href(locale, "reading")} setupHref={href(locale, "profile")} t={t} options={dict.profile.interests.options} />
         </section>
         {/* A course whose texts all wait off the shelf (`shelfOf`) has no list, not an empty heading. */}
         {course.reading.shelf.length > 0 && (

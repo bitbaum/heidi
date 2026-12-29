@@ -254,9 +254,9 @@ export const fr: Dictionary = {
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Parler avec Heidi",
-      lead: "Une conversation en Züridütsch, à ton niveau. Heidi la relance par une question, te corrige en douceur et range tes erreurs dans tes révisions.",
+      lead: "Une conversation {varietyIn}, à ton niveau. Heidi la relance par une question, te corrige en douceur et range tes erreurs dans tes révisions.",
       home: "Parler avec Heidi",
-      homeNote: "Une conversation en Züridütsch à ton niveau, avec des corrections en douceur.",
+      homeNote: "Une conversation {varietyIn} à ton niveau, avec des corrections en douceur.",
       better: "Mieux :",
       filed: "Dans tes révisions",
       starters: ["Demande-moi comment s’est passée ma journée", "Parlons du week-end", "Entraînons-nous à commander un café"],
@@ -3487,7 +3487,7 @@ export const fr: Dictionary = {
     masteredGroups: "Groupes de mots",
     masteredScenes: "Situations",
     masteredNote:
-      "Cela dit quelque chose de ce que Heidi demande, pas du suisse allemand en général. Ces points tiennent — il n\u2019en découle pas qu\u2019une conversation {varietyIn} tiendra.",
+      "Cela dit quelque chose de ce que Heidi demande, pas de la langue en général. Ces points tiennent — il n\u2019en découle pas qu\u2019une conversation {varietyIn} tiendra.",
     recentTitle: "Reprendre",
     recentEmpty: "Aucune conversation pour l'instant.",
   },

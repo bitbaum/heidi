@@ -317,6 +317,15 @@ course, and how to add one: `docs/engineering/multi-course.md`.
   `sibling` course only, with that course's own examples; the tab's title
   names the visitor's course (`own-front-page.test.ts`, in seven
   languages).
+- **No other course reads about Swiss German where it learns.** Every
+  text of every other course, in every site language, is walked by
+  `lib/course/other-courses.test.ts`: the dialect is named only where a
+  reason is written down in that file (pages about the product, the
+  dialect's own pages, and screens drawn for the dialect course only). A
+  sentence says `{variety}` and its forms instead. The retold news exists
+  in one course, the deployment's own: the reading feed of another lists
+  none, and its article page says «not found»
+  (`lib/domain/reading/retold-course.ts`).
 - **Every stored record names its course.** Browser stores that hold course
   progress (learner model, schedule, history, the sitting in progress, kept
   words, chosen situations, the other devices' records, and the answer to
