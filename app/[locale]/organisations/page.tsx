@@ -77,12 +77,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * one parameter. Written down here so the next person does not re-run the
  * check.
  *
- * WHY THE ARGUMENT IS NOT IN SEVEN LANGUAGES while the chrome is. The site is
- * seven because its readers are learners from everywhere; the reader here is a
- * Swiss institution, and Swiss institutions run in German, with English as the
- * second language of every HR department in Zurich. Seven machine-checked
- * translations of an unreviewed sales argument would be six liabilities. The
- * data room made the same call for the same reason.
+ * The organisation content uses the page locale. The Zurich dialect
+ * interface uses Swiss Standard German for these documents.
  */
 export default async function OrganisationsPage({
   params,

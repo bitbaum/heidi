@@ -19,7 +19,7 @@ type Params = { params: Promise<{ locale: string; token: string }>; searchParams
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata(locale, null, { title: PILOT_WORDS[orgLocale(locale)].start.go, noindex: true });
+  return pageMetadata(locale, null, { title: PILOT_WORDS[orgLocale(isLocale(locale) ? locale : DEFAULT_LOCALE)].start.go, noindex: true });
 }
 
 /**

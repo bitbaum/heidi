@@ -53,7 +53,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; sector: string }> }): Promise<Metadata> {
   const { locale: raw, sector: id } = await params;
   const sector = SECTORS.find((s) => s.id === id);
-  const lang = orgLocale(raw);
+  const lang = orgLocale(isLocale(raw) ? raw : DEFAULT_LOCALE);
   if (!sector) return pageMetadata(raw, null, { noindex: true });
   return pageMetadata(raw, `organisations/${sector.id}`, { title: sector.name[lang], description: sector.moment[lang] });
 }

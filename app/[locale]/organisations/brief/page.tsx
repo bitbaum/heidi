@@ -14,7 +14,7 @@ import { CountView } from "../../_components/shared/count-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const lang = orgLocale(raw);
+  const lang = orgLocale(isLocale(raw) ? raw : DEFAULT_LOCALE);
   return pageMetadata(raw, "organisations/brief", { title: BRIEF.title[lang], description: BRIEF.lead[lang] });
 }
 
