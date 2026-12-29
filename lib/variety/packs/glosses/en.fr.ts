@@ -8,6 +8,7 @@ export const GLOSSES: GlossSet = {
   locale: "fr",
   provenance: { by: "machine draft", reviewed: false, date: "2026-12-24" },
   vocabulary: {
+    "schnell": "vite",
     "hallo, guten Tag": "bonjour, salut",
     "guten Morgen": "bonjour (le matin)",
     "auf Wiedersehen": "au revoir",

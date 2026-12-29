@@ -13,6 +13,7 @@ import type { VocabularyEntry } from "../pack.ts";
  * LEVELS are declared, as in every course entered from zero.
  */
 export const EN_VOCABULARY: readonly VocabularyEntry[] = [
+  { target: "quickly", relationOnly: true, bridge: "schnell", group: "everyday", wordClass: "adverb", level: "A1" },
   { target: "hello", bridge: "hallo, guten Tag", group: "greetings", wordClass: "phrase", level: "A1" },
   { target: "good morning", bridge: "guten Morgen", group: "greetings", wordClass: "phrase", level: "A1" },
   { target: "goodbye", bridge: "auf Wiedersehen", group: "greetings", wordClass: "phrase", level: "A1" },

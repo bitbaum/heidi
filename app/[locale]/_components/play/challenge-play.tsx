@@ -291,6 +291,9 @@ function Challenge({ id, questions, subject, board: initialBoard, words, t, lt, 
             const mine = chosen[i] ?? -1;
             return (
               <li key={item.id} className="flex min-w-0 flex-col gap-0.5 border-b border-border-subtle pb-3">
+                {item.kind === "meaning" && item.relation && (
+                  <span className="text-sm text-fg-secondary">{words.t.ask[item.relation]}</span>
+                )}
                 <span lang={display.tag} className="wrap-anywhere text-base text-fg-primary">
                   <span aria-hidden="true" className={right ? "text-correct" : "text-incorrect-ink"}>
                     {right ? "✓ " : "✕ "}

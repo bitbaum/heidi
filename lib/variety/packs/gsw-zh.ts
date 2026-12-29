@@ -667,6 +667,7 @@ export const ZURICH_GERMAN: VarietyPack = {
   // What stops a German reader first, then what they will meet daily.
   vocabularyGroups: ["function", "verbs", "helvetisms", "everyday", "slang", "greetings"],
   vocabulary: [
+    { target: "tifig", relationOnly: true, bridge: "schnell", group: "everyday", wordClass: "adverb", source: "idiotikon", locator: "Christoph Landolt, Zürcher Sprachliche Wurzeln (2016), Zürcherdeutsche Wortliste, «tifig»" },
     // The short words. Individually tiny, collectively most of why a sentence
     // is unfollowable.
     { target: "nöd", bridge: "nicht", group: "function", wordClass: "particle" },

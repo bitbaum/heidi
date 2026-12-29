@@ -453,6 +453,8 @@ export type VocabularyEntry = {
   /** What a reader of the bridge language recognises. */
   bridge: string;
   group: VocabularyGroup;
+  /** A headword introduced for a dedicated word-relations drill. */
+  relationOnly?: true;
   /**
    * The article, for a noun. Absent for everything else, and absent for a noun
    * whose gender nobody here has checked — an absent article is honest, and a

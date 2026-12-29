@@ -25,6 +25,7 @@ const TLFI = "tlfi-cnrtl";
 const WIKT = "wiktionnaire-suisse";
 
 export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
+  { target: "vite", relationOnly: true, bridge: "quickly", group: "everyday", wordClass: "adverb", level: "A1" },
   // Greetings and politeness
   { target: "bonjour", bridge: "hello, good morning", group: "greetings", wordClass: "phrase", level: "A1" },
   { target: "bonsoir", bridge: "good evening", group: "greetings", wordClass: "phrase", level: "A1" },

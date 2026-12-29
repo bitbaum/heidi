@@ -68,6 +68,7 @@ const BE: VocabularyEntry = {
 };
 
 export const DE_CH_VOCABULARY: readonly VocabularyEntry[] = [
+  { ...word("schnell", "quickly", "everyday", "adverb", "A1"), relationOnly: true },
   // Greetings and politeness: the first things said in every scene.
   word("Guten Tag", "hello (formal)", "greetings", "phrase", "A1"),
   word("Guten Morgen", "good morning", "greetings", "phrase", "A1"),
