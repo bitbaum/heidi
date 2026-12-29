@@ -9,6 +9,13 @@
  * sounds the same on every device (`scripts/media/build-audio.ts`); the
  * device's voice stays as the fallback for a line with no file.
  *
+ * EVERY LINE OF EVERY COURSE HERE HAS A FILE, and a test holds it
+ * (`media/audio.test.ts`). The English course had no voice listed and lines
+ * added to the others were never rendered, so «Listen» said «there is no
+ * voice on this device» on a computer without one (the owner, 2026-12-29).
+ * The «Audio» workflow (`.github/workflows/audio.yml`) renders what is
+ * missing.
+ *
  * WHAT MAY BE LISTED. A voice whose model AND training data allow commercial
  * use: CC0, CC BY or MIT, read on the voice's own model card and its
  * dataset's page. Never a non-commercial licence (Meta's MMS-TTS is
@@ -48,8 +55,9 @@ const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 
 /**
- * Hi-Fi TTS (OpenSLR 109, CC BY 4.0): LibriVox reader 92's English, which
- * the medium French and Italian voices were finetuned from (their model cards).
+ * Hi-Fi TTS (OpenSLR 109, CC BY 4.0): LibriVox reader 92's English (Cori
+ * Samuel). The English voice is that reader's, and the medium French and
+ * Italian voices were finetuned from it (their model cards).
  */
 const HIFI_TTS: VoiceData = { name: "Hi-Fi TTS (reader 92)", url: "https://www.openslr.org/109/", licence: "CC BY 4.0", licenceUrl: CC_BY };
 
@@ -89,6 +97,14 @@ export const VOICES = {
     modelLicence: "MIT",
     data: [{ name: "OHF-Voice voice-datasets", by: "Open Home Foundation", url: "https://github.com/OHF-Voice/voice-datasets", licence: "CC0 1.0", licenceUrl: CC0 }, HIFI_TTS],
   },
+  cori: {
+    id: "en_GB-cori-medium",
+    name: "Cori",
+    lang: "en-GB",
+    model: `${PIPER}/en/en_GB/cori/medium`,
+    modelLicence: "MIT",
+    data: [HIFI_TTS],
+  },
 } as const satisfies Record<string, FileVoice>;
 
 export type VoiceId = keyof typeof VOICES;
@@ -106,22 +122,7 @@ export const COURSE_VOICES: Readonly<Record<string, VoiceId>> = {
   "de-ch": "thorsten",
   "fr-ch": "siwis",
   "it-ch": "paola",
-};
-
-/**
- * How much of a course's audio is kept IN THE REPOSITORY, where not all of
- * it. A course not listed has every line it plays rendered.
- *
- * Zurich German keeps the meanings of its first guided path only. Its 1,132
- * meanings would be about 14 MB more than the three courses whose own lines
- * are rendered (about 15 MB at 32 kbit/s), and they are its least needed
- * files: a German voice is the one a device most often has, and the dialect
- * lines themselves are never synthesised. The full set is rendered with
- * `build-audio.ts --full --out <dir>` and put in the bucket
- * (`upload-audio.mjs`), served from NEXT_PUBLIC_AUDIO_BASE.
- */
-export const COURSE_AUDIO_SCOPE: Readonly<Record<string, "first-path">> = {
-  "gsw-zh": "first-path",
+  en: "cori",
 };
 
 /** The voice a course's audio files are rendered with, or null. */
