@@ -2106,6 +2106,7 @@ export const de = {
     askLabel: "Im Satz zeigen",
     wordPage: "Eigene Seite des Worts",
     wordTitle: "Was heisst «{word}»? Bedeutung und Beispiel",
+    wordRelations: "Synonyme und Gegenteile üben",
     wordDescription: "«{word}» heisst «{meaning}». Mit Beispielsatz, Formen und den Situationen, in denen es gesagt wird.",
     allWords: "Alle {count} Wörter",
     askSay: "Zeig mir «{word}» in zwei kurzen Sätzen aus dem Alltag.",

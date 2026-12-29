@@ -2009,6 +2009,7 @@ export const en: Dictionary = {
     askLabel: "Show it in a sentence",
     wordPage: "This word's own page",
     wordTitle: "What does «{word}» mean? Meaning and example",
+    wordRelations: "Practise synonyms and antonyms",
     wordDescription: "«{word}» means «{meaning}». With an example sentence, its forms and the situations it is said in.",
     allWords: "All {count} words",
     askSay: "Show me «{word}» in two short everyday sentences.",

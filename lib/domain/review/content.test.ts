@@ -89,9 +89,15 @@ test("every course generates a translation with a prompt-specific alternative", 
 
 test("practice publishes synonym and antonym questions for every course", () => {
   for (const id of ["gsw-zh", "de-ch", "fr-ch", "en", "it-ch", "rm"]) {
-    const { bank } = courseData(id);
+    const { bank, pool } = courseData(id);
     const relations = bank.asked.filter((item) => item.kind === "meaning" && item.relation);
     assert.deepEqual(new Set(relations.map((item) => item.kind === "meaning" && item.relation)), new Set(["synonym", "antonym"]), id);
+    for (const item of relations) {
+      assert.equal(item.source.kind, "word");
+      if (item.source.kind !== "word") continue;
+      assert.ok(pool.sittingPool({ kind: "words", id: item.source.word }).includes(item), id);
+      assert.ok(!pool.sittingPool({ kind: "all" }).includes(item), id);
+    }
   }
 });
 

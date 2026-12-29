@@ -2024,6 +2024,7 @@ export const gsw: Dictionary = {
     askLabel: "Im Satz zeige",
     wordPage: "Eigni Siite vom Wort",
     wordTitle: "Was heisst «{word}»? Bedüütig und Bispiil",
+    wordRelations: "Gliichi und gegesätzlechi Wörter üebe",
     wordDescription: "«{word}» heisst «{meaning}». Mit eme Bispiilsatz, de Forme und de Situatione, wo mers seit.",
     allWords: "All {count} Wörter",
     askSay: "Zeig mer «{word}» i zwei churze Sätz us em Alltag.",

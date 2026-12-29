@@ -8,6 +8,7 @@ export const GLOSSES: GlossSet = {
   locale: "fr",
   provenance: { by: "machine draft", reviewed: false, date: "2026-12-24" },
   vocabulary: {
+    "quickly": "vite, rapidement",
     "hello (formal)": "bonjour",
     "good morning": "bonjour (le matin)",
     "good evening": "bonsoir",
@@ -1228,7 +1229,6 @@ export const GLOSSES: GlossSet = {
     "She has no time for you": "Elle n'a pas de temps pour vous",
     "She asks if you can wait": "Elle demande si vous pouvez attendre",
     "The appointment will be short": "Le rendez-vous sera court",
-    "quickly": "vite, rapidement",
     "Bring all your medicines": "Apportez tous vos médicaments",
     "Stop taking your medicines": "Arrêtez de prendre vos médicaments",
     "She has your list already": "Elle a déjà votre liste",

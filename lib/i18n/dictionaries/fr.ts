@@ -2004,6 +2004,7 @@ export const fr: Dictionary = {
     askLabel: "Voir dans une phrase",
     wordPage: "Page de ce mot",
     wordTitle: "Que veut dire «{word}» ? Sens et exemple",
+    wordRelations: "S’exercer aux synonymes et aux antonymes",
     wordDescription: "«{word}» veut dire «{meaning}». Avec une phrase d’exemple, ses formes et les situations où on le dit.",
     allWords: "Les {count} mots",
     askSay: "Montre-moi « {word} » dans deux courtes phrases du quotidien.",

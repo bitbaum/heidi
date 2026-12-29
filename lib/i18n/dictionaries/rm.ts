@@ -2020,6 +2020,7 @@ export const rm: Dictionary = {
     askLabel: "Mussar en ina frasa",
     wordPage: "Atgna pagina dal pled",
     wordTitle: "Tge vul dir «{word}»? Muntada ed exempel",
+    wordRelations: "Exercitar sinonims ed antonims",
     wordDescription: "«{word}» vul dir «{meaning}». Cun ina frasa d’exempel, sias furmas e las situaziuns nua ch’ins al di.",
     allWords: "Tut ils {count} pleds",
     askSay: "Mussa a mai «{word}» en duas frasas curtas dal mintgadi.",

@@ -1460,7 +1460,6 @@ export const GLOSSES: GlossSet = {
     "petition": "ходатайство",
     "pharmacist": "фармацевт",
     "popular vote": "всенародное голосование",
-    "quickly": "быстро",
     "quiet": "тихий",
     "rang": "звонить",
     "read again": "Читать далее",

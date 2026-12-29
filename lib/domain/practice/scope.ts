@@ -195,6 +195,7 @@ export function scopeQuery(scope: Scope): string {
  * though it came from a word or a scene.
  */
 export function inScope(item: PracticeItem, scope: Scope): boolean {
+  if (item.kind === "meaning" && item.relation && scope.kind !== "words") return false;
   if (scope.kind === "all") return true;
 
   const source = item.source;
