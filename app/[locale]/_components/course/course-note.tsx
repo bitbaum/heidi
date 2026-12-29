@@ -1,6 +1,5 @@
-import { explainedTo } from "@/lib/course/choice";
+import { explainedLine, explainedTo } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
-import { fill } from "@/lib/i18n/fill";
 import { LOCALE_NAMES, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { LanguageLink } from "../shell/language-link";
@@ -23,7 +22,7 @@ export function CourseNote({
 }: {
   locale: Locale;
   course: CourseId;
-  t: { notYours: string; explainedIn: string; readIn: string };
+  t: { notYours: string; explainedIn: string; fromStart: string; readIn: string };
   className?: string;
 }) {
   const explained = explainedTo(course, locale);
@@ -34,7 +33,7 @@ export function CourseNote({
       <p className="mb-0">
         {/* A reader of the German site learning German from zero is not waiting for a German explanation. */}
         {explained.taught ? "" : `${t.notYours} `}
-        {fill(t.explainedIn, { language: explained.language })}.
+        {explainedLine(explained, t)}.
       </p>
       {others.length > 0 && (
         <p className="mb-0 mt-1 flex flex-wrap items-center gap-x-4">

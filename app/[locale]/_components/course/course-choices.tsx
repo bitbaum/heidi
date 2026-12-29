@@ -1,8 +1,7 @@
 "use client";
 
-import type { CourseOption } from "@/lib/course/choice";
+import { explainedLine, type CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
-import { fill } from "@/lib/i18n/fill";
 
 /**
  * The courses as a sheet offers them: a name each, and under a course that is
@@ -24,7 +23,7 @@ export function CourseChoices({
   /** The course the page is in, marked; the first visit's question marks none. */
   current?: CourseId;
   onChoose: (course: CourseId) => void;
-  t: { preview: string; explainedIn: string };
+  t: { preview: string; explainedIn: string; fromStart: string };
 }) {
   return (
     <ul className="grid gap-2" {...(name === "ask" ? { "data-course-ask": "" } : { "data-course-sheet": "" })}>
@@ -40,7 +39,7 @@ export function CourseChoices({
               <span className="block wrap-anywhere">{course.name}</span>
               {!course.explained.own && (
                 <span className="block text-sm font-normal text-fg-secondary" data-course-explained>
-                  {fill(t.explainedIn, { language: course.explained.language })}
+                  {explainedLine(course.explained, t)}
                 </span>
               )}
             </span>

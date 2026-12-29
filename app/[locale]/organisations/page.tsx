@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { orgWords } from "@/lib/i18n/dictionaries/org-course";
+import { fill } from "@/lib/i18n/fill";
 import { href } from "@/lib/i18n/routes";
 import { DecisionFaq } from "../_components/organisations/decision-faq";
 import { PilotForm } from "../_components/organisations/pilot-form";
@@ -21,6 +22,7 @@ import { auth, authEnabled } from "@/lib/auth";
 import { CountView } from "../_components/shared/count-view";
 import { CTA } from "../_components/shared/cta";
 import { organisationCourses } from "@/lib/domain/orgs/sector-courses";
+import { SELF_SEATS } from "@/lib/domain/orgs/self-start";
 import { courseName } from "@/lib/course/choice";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -341,6 +343,12 @@ export default async function OrganisationsPage({
  * What a pilot is, in four rows: how long, what it costs, what it measures,
  * and what happens after. Beside the title on a laptop, under the button on
  * a phone, so the offer is read before anything else.
+ *
+ * How many people it holds is the number a pilot really gets (`SELF_SEATS`),
+ * filled in here. The row said ten to fifteen while the sector pages, the
+ * mail and the team's own page said up to twelve, which is what the product
+ * gives: a home that counted on fifteen would have met the limit on its
+ * first day.
  */
 function PilotFacts({ t }: { t: ReturnType<typeof getDictionary>["organisations"] }) {
   return (
@@ -350,7 +358,7 @@ function PilotFacts({ t }: { t: ReturnType<typeof getDictionary>["organisations"
         {t.pilotFacts.map((fact) => (
           <div key={fact.term} className="grid grid-cols-safe gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
             <dt className="font-heading text-base font-semibold leading-snug text-fg-primary">{fact.term}</dt>
-            <dd className="m-0 text-base leading-relaxed text-fg-secondary">{fact.body}</dd>
+            <dd className="m-0 text-base leading-relaxed text-fg-secondary">{fill(fact.body, { seats: String(SELF_SEATS) })}</dd>
           </div>
         ))}
       </dl>

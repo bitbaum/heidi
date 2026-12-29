@@ -47,7 +47,7 @@ export function CourseAsk({
   signedIn: boolean;
   /** The course of a seat from an organisation (`orgs/store.ts`), for a device that has not chosen. */
   seat: CourseId | null;
-  t: { ask: string; askBody: string; preview: string; close: string; rule: string; explainedIn: string };
+  t: { ask: string; askBody: string; preview: string; close: string; rule: string; explainedIn: string; fromStart: string };
 }) {
   const ready = useStorageReady();
   const pathname = usePathname();

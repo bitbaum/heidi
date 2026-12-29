@@ -1,7 +1,7 @@
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { getDictionary } from "../i18n/index.ts";
-import { explainedTo } from "./choice.ts";
+import { explainedLine, explainedTo } from "./choice.ts";
 import assert from "node:assert/strict";
 import { COURSES, offered } from "./registry.ts";
 import { packOf } from "../variety/active.ts";
@@ -142,12 +142,14 @@ test("a course menu says what the rule says: the language by its name in the rea
   assert.deepEqual(ru.written, ["de", "fr", "it"]);
   assert.equal(ru.taught, false);
   // Russian site, Zurich German: all of it in Russian, so a menu adds no line and a page no note.
-  assert.deepEqual(explainedTo("gsw-zh", "ru"), { language: "русский", own: true, written: [], taught: false });
+  assert.deepEqual(explainedTo("gsw-zh", "ru"), { language: "русский", own: true, written: [], taught: false, fromStart: false });
   // The site read in the language the course teaches: it is explained in another, and «not in your language yet» is not said.
   for (const [course, locale] of [["de-ch", "de"], ["de-ch", "gsw"], ["fr-ch", "fr"], ["en", "en"]] as const) {
     const got = explainedTo(course, locale);
     assert.equal(got.own, false, `${course} ${locale}`);
     assert.equal(got.taught, true, `${course} ${locale}`);
+    // Each of them begins at nothing, which is the reason a row gives (`explainedLine`).
+    assert.equal(got.fromStart, true, `${course} ${locale}`);
     assert.ok(got.written.length > 0 && !got.written.includes(locale), `${course} ${locale}: ${got.written.join(",")}`);
   }
   // Every way out a screen offers is a site language the course is whole in.
@@ -173,4 +175,41 @@ test("the pages that show a course's written texts say so to a reader it is not 
     const source = readFileSync(new URL(`../../app/[locale]/${page}`, import.meta.url), "utf8");
     assert.match(source, /<CourseNote locale=\{locale\} course=\{[\w.]+\} t=\{(dict\.settings|t)\.course\}/, `${page} draws no CourseNote`);
   }
+});
+
+/**
+ * «Explanations: English» stood bare under «Swiss Standard German» on the
+ * German site, straight under the sentence that says explanations come in
+ * the language of the site, and read as a fault (2026-12-29).
+ */
+test("a course read in the language it teaches says why it is explained in another", () => {
+  const words = (locale: string) => getDictionary(locale as (typeof LOCALES)[number]).settings.course;
+  assert.equal(explainedLine(explainedTo("de-ch", "de"), words("de")), "Von Anfang an · Erklärungen: Englisch");
+  assert.equal(explainedLine(explainedTo("en", "en"), words("en")), "From the start · Explanations: German");
+  assert.equal(explainedLine(explainedTo("fr-ch", "fr"), words("fr")), "Dès le début · Explications : anglais");
+  // A course that is only not written in the reader's language yet gives no reason: the note beside it does.
+  assert.equal(explainedLine(explainedTo("en", "ru"), words("ru")), "Язык объяснений: немецкий");
+  for (const course of COURSES.filter(offered)) {
+    for (const locale of LOCALES) {
+      const got = explainedTo(course.id, locale);
+      const t = words(locale);
+      assert.ok(t.fromStart.trim(), `${locale}: no words for «from the start»`);
+      // The reason is given exactly where the site is read in the language taught, and never for a reader's own.
+      assert.equal(got.fromStart, got.taught, `${course.id} ${locale}: taught without a reason, or a reason without it`);
+      assert.equal(explainedLine(got, t).startsWith(t.fromStart), got.fromStart, `${course.id} ${locale}`);
+      if (got.own) assert.equal(got.fromStart, false, `${course.id} ${locale}`);
+    }
+  }
+});
+
+test("every screen prints the one line, none of its own", () => {
+  // Five menus, sheets and notes each filled «Explanations: {language}» themselves, so a reason added to one would have missed four.
+  const under = (dir: string): string[] =>
+    readdirSync(new URL(dir, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? under(`${dir}${entry.name}/`) : /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name) ? [`${dir}${entry.name}`] : [],
+    );
+  const own = under("../../app/").filter((file) => /\bexplainedIn\b[^\n]*\{ language:/.test(readFileSync(new URL(file, import.meta.url), "utf8")));
+  assert.deepEqual(own, [], "print `explainedLine(explained, t)` instead");
+  const users = under("../../app/").filter((file) => readFileSync(new URL(file, import.meta.url), "utf8").includes("explainedLine("));
+  assert.ok(users.length >= 4, `${users.length} screens print the line`);
 });

@@ -1191,6 +1191,7 @@ export const fr: Dictionary = {
       askBody: "Tu peux la changer à tout moment dans les réglages. Chaque cours garde sa propre progression.",
       rule: "Heidi explique dans la langue dans laquelle tu lis le site : {language}.",
       explainedIn: "Explications : {language}",
+      fromStart: "Dès le début",
       notYours: "Ce cours n’existe pas encore dans ta langue.",
       readIn: "Lire le site en :",
       preview: "aperçu",
@@ -4567,7 +4568,7 @@ export const fr: Dictionary = {
     pilotTerms: "Un pilote : 4 semaines · une équipe · gratuit · un test avant et après",
     pilotLabel: "Ce qu’est un pilote",
     pilotFacts: [
-      { term: "Durée", body: "Quatre semaines avec un service ou une équipe. Dans un EMS, dix à quinze collaborateurs." },
+      { term: "Durée", body: "Quatre semaines avec un service ou une équipe, jusqu’à {seats} collaborateurs." },
       { term: "Coût", body: "Rien. Tes équipes rejoignent par un lien, sur leur propre téléphone, dans le navigateur, sans app à installer." },
       { term: "Ce qu’il mesure", body: "Le même test court au début et à la fin. Tu vois le résultat en moyenne, jamais les réponses d’une seule personne." },
       { term: "Ensuite", body: "Nous demandons à tes équipes si cela les a aidées au travail et te montrons les réponses. Si cela n’a pas aidé, nous le disons." },

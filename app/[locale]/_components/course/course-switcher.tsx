@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useRef, useState } from "react";
-import { switchCourse, type CourseOption } from "@/lib/course/choice";
+import { explainedLine, switchCourse, type CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
 import { fill } from "@/lib/i18n/fill";
 import { useDismiss } from "../shared/use-dismiss";
@@ -32,7 +32,7 @@ export function CourseSwitcher({
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
-  t: { menuLabel: string; choose: string; preview: string; explainedIn: string };
+  t: { menuLabel: string; choose: string; preview: string; explainedIn: string; fromStart: string };
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export function CourseSwitcher({
           className="absolute right-0 top-full z-40 mt-1 w-64 overflow-hidden rounded-control border border-border-subtle bg-surface-card shadow-lift"
         >
           <p className="px-3 pb-1 pt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
-          <CourseList current={current} courses={courses} preview={t.preview} explainedIn={t.explainedIn} onSame={dismiss} className="pb-1" />
+          <CourseList current={current} courses={courses} preview={t.preview} words={t} onSame={dismiss} className="pb-1" />
         </div>
       )}
     </div>
@@ -79,11 +79,11 @@ export function CourseSwitcher({
  * for the switcher (1024–1535px, `CourseSwitcher`): the same list, under its
  * own heading.
  */
-export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string; explainedIn: string } }) {
+export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string; explainedIn: string; fromStart: string } }) {
   return (
     <div className="mb-3 hidden lg:block 2xl:hidden" data-course-section>
       <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
-      <CourseList current={current} courses={courses} preview={t.preview} explainedIn={t.explainedIn} onSame={() => undefined} className="-mx-3" />
+      <CourseList current={current} courses={courses} preview={t.preview} words={t} onSame={() => undefined} className="-mx-3" />
     </div>
   );
 }
@@ -107,15 +107,15 @@ export function CourseList({
   current,
   courses,
   preview,
-  explainedIn,
+  words,
   onSame,
   className = "",
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
   preview: string;
-  /** «Explanations: {language}», for a course that comes in another language than the site's. */
-  explainedIn: string;
+  /** The words of `explainedLine`, for a course that comes in another language than the site's. */
+  words: { explainedIn: string; fromStart: string };
   onSame: () => void;
   className?: string;
 }) {
@@ -137,7 +137,7 @@ export function CourseList({
                 <span className="block wrap-anywhere">{course.name}</span>
                 {!course.explained.own && (
                   <span className="block text-xs font-normal text-fg-muted" data-course-explained>
-                    {fill(explainedIn, { language: course.explained.language })}
+                    {explainedLine(course.explained, words)}
                   </span>
                 )}
               </span>

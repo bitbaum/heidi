@@ -1263,6 +1263,7 @@ export const de = {
       askBody: "Du kannst das jederzeit in den Einstellungen ändern. Jeder Kurs behält seinen eigenen Fortschritt.",
       rule: "Heidi erklärt in der Sprache, in der du die Seite liest: {language}.",
       explainedIn: "Erklärungen: {language}",
+      fromStart: "Von Anfang an",
       notYours: "Diesen Kurs gibt es in deiner Sprache noch nicht.",
       readIn: "Seite lesen auf:",
       preview: "Vorschau",
@@ -4775,7 +4776,7 @@ export const de = {
     pilotTerms: "Ein Pilot: 4 Wochen · ein Team · kostenlos · eine Prüfung vorher und nachher",
     pilotLabel: "Was ein Pilot ist",
     pilotFacts: [
-      { term: "Wie lange", body: "Vier Wochen mit einer Station oder einem Team. Im Pflegeheim zehn bis fünfzehn Mitarbeitende." },
+      { term: "Wie lange", body: "Vier Wochen mit einer Station oder einem Team, bis zu {seats} Mitarbeitende." },
       { term: "Was er kostet", body: "Nichts. Ihre Leute treten über einen Link bei, auf dem eigenen Handy, im Browser, ohne App aus einem Store." },
       { term: "Was er misst", body: "Dieselbe kurze Prüfung am Anfang und am Ende. Sie sehen das Ergebnis als Durchschnitt, nie die Antworten einer einzelnen Person." },
       { term: "Danach", body: "Wir fragen Ihre Leute, ob es im Alltag geholfen hat, und zeigen Ihnen die Antworten. Wenn es nichts gebracht hat, sagen wir das." },

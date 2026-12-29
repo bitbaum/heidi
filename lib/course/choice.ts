@@ -1,3 +1,4 @@
+import { fill } from "../i18n/fill.ts";
 import { LOCALE_TAGS, READ_IN, isLocale } from "../i18n/locales.ts";
 import { readIn, writtenIn } from "./read-in.ts";
 import { ACTIVE_COURSE, COURSE_PAIRS, COURSES, courseById, offered, type Course, type CourseId } from "./registry.ts";
@@ -133,8 +134,11 @@ export type CourseOption = { id: CourseId; name: string; short: string; preview?
  * `taught`: the site is read in the very language the course teaches (the
  * German site, Standard German from zero), where «not in your language yet»
  * would be untrue: a course is never explained in the language it teaches.
+ * `fromStart`: such a course begins at nothing (`entry: "zero"` in the
+ * registry), which is why it is explained in another language, and what a
+ * screen says first (`explainedLine`).
  */
-export type Explained = { language: string; own: boolean; written: readonly string[]; taught: boolean };
+export type Explained = { language: string; own: boolean; written: readonly string[]; taught: boolean; fromStart: boolean };
 
 /** A language's name in a site language («немецкий», «Deutsch»), as that language writes it. Server-side: a menu is handed the result. */
 export function languageNameIn(code: string, locale: string): string {
@@ -147,9 +151,33 @@ export function languageNameIn(code: string, locale: string): string {
 
 export function explainedTo(course: CourseId, locale: string): Explained {
   const { language, own } = readIn(course, locale);
-  const teaches = courseById(course)?.pack.split("-")[0]?.toLowerCase();
+  const found = courseById(course);
+  const teaches = found?.pack.split("-")[0]?.toLowerCase();
   const taught = !own && teaches !== undefined && (teaches === locale || (READ_IN as Readonly<Record<string, string>>)[locale] === teaches);
-  return { language: languageNameIn(language, locale), own, written: own ? [] : writtenIn(course).filter((l) => isLocale(l) && l !== locale), taught };
+  return {
+    language: languageNameIn(language, locale),
+    own,
+    written: own ? [] : writtenIn(course).filter((l) => isLocale(l) && l !== locale),
+    taught,
+    fromStart: taught && found?.entry === "zero",
+  };
+}
+
+/**
+ * THE ONE LINE UNDER A COURSE THAT IS NOT EXPLAINED IN THE READER'S LANGUAGE:
+ * «Explanations: German». Every menu, sheet and note prints this and nothing
+ * of its own, so no two of them can say different things about one course.
+ *
+ * A course read in the very language it teaches says its reason first:
+ * «From the start · Explanations: English». Bare, «Explanations: English»
+ * under «Swiss Standard German» on the German site read as a fault to a
+ * careful reader (2026-12-29): it stands straight under the sentence that
+ * says explanations come in the language of the site, and nothing said that
+ * this course is for somebody who does not read German yet.
+ */
+export function explainedLine(explained: Pick<Explained, "language" | "fromStart">, t: { explainedIn: string; fromStart: string }): string {
+  const line = fill(t.explainedIn, { language: explained.language });
+  return explained.fromStart ? `${t.fromStart} · ${line}` : line;
 }
 
 const capitalised = (name: string, locale: string) => name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
