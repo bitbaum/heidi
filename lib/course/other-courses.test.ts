@@ -108,6 +108,55 @@ test("every written reason is still needed", () => {
   assert.deepEqual(Object.keys(NAMED).filter((prefix) => !used.has(prefix)), []);
 });
 
+/**
+ * Sentences that rested on German, the language one course is learnt from.
+ * They were read by every course: «this time without the German», «your
+ * German», «how far from German», «I listen and answer in Standard German»,
+ * the word list «sounds almost like Standard German», «half of them are
+ * Standard German», and a Standard German voice reading dialect. The dialect
+ * course keeps them (`course-text-dialect.ts`); no other course may.
+ */
+const RESTED_ON_GERMAN = [
+  "situationRun.replay.lead",
+  "settings.learningMoved",
+  "progressBy.lead",
+  "progressBy.byLevel",
+  "placement.produce.options.none.hint",
+  "vocabulary.guessableNote",
+  "vocabulary.guessableShort",
+  "profile.chat.help",
+  "voice.dialectCaveat",
+  "channels.suggestedBody",
+  "practice.why.8.detail",
+];
+
+const GERMAN = /german|deutsch|dütsch|düütsch|allemand|tedesc|tudestg|немецк/iu;
+
+const read = (course: (typeof COURSES)[number], locale: (typeof LOCALES)[number], path: string) =>
+  path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown>)[key], getDictionary(locale, course)) as string;
+
+test("a learner of another course is not told about German where the sentence only meant the dialect course's bridge", () => {
+  const stray: string[] = [];
+  for (const course of others) {
+    for (const locale of LOCALES) {
+      for (const path of RESTED_ON_GERMAN) {
+        // The course's own name may itself say «German» (Swiss Standard German).
+        const own = course.names[locale]?.name ?? course.names.en.name;
+        const text = read(course, locale, path).split(own).join("");
+        if (GERMAN.test(text)) stray.push(`${course.id} ${locale} ${path}: ${text.slice(0, 100)}`);
+      }
+    }
+  }
+  assert.deepEqual(stray, []);
+});
+
+test("the dialect course still says what it rests on", () => {
+  const zurich = COURSES.find((course) => course.entry === "sibling")!;
+  assert.equal(read(zurich, "en", "situationRun.replay.lead"), "The whole exchange in order, this time without the German.");
+  assert.equal(read(zurich, "en", "progressBy.byLevel"), "How far from German");
+  assert.match(read(zurich, "de", "voice.dialectCaveat"), /Hochdeutsch-Stimme/);
+});
+
 test("the sentences found on 2026-12-29 name the course being learned", () => {
   const french = COURSES.find((course) => course.id === "fr-ch")!;
   const english = COURSES.find((course) => course.id === "en")!;

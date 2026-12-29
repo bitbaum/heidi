@@ -1158,7 +1158,7 @@ export const fr: Dictionary = {
   settings: {
     practiceTitle: "Pratique",
     practiceBody: "La difficulté, la longueur d’une série et la façon dont Heidi corrige dans la conversation. Cela vaut pour la prochaine série et la prochaine conversation.",
-    learningMoved: "Ta façon d’apprendre (ton allemand, ton objectif hebdomadaire, tes situations, la difficulté) se règle dans ton profil.",
+    learningMoved: "Ta façon d’apprendre (ton objectif hebdomadaire, tes situations, la difficulté) se règle dans ton profil.",
     remindersMoved: "Les rappels par e-mail s’activent et se désactivent dans ton profil.",
     appearanceTitle: "Apparence",
     appearanceBody: "Clair, sombre, ou selon le réglage de ton appareil. Le choix reste dans ce navigateur.",
@@ -1323,7 +1323,7 @@ export const fr: Dictionary = {
       none: "Cet appareil n’a aucune voix qui sache lire {varietyIn}. Heidi préfère se taire plutôt que de le lire avec une bouche anglaise.",
     },
     dialectCaveat:
-      "Une machine lit une orthographe dialectale avec une voix d'allemand standard. Utile pour repérer le mot dans la phrase, jamais pour copier la prononciation.",
+      "Cette voix est faite pour une autre langue. Utile pour repérer le mot dans la phrase, jamais pour copier la prononciation.",
     settingsTitle: "La voix de Heidi",
     settingsBody:
       "Rien n'est prononcé tant que tu ne le demandes pas. Aucun navigateur ne livre de voix en {variety} — le plus proche qu'un appareil propose est l'allemand standard suisse, et Heidi dit chaque fois ce que tu entends.",
@@ -1470,7 +1470,7 @@ export const fr: Dictionary = {
       spotify: "Spotify ne publie pas de flux. Prends le lien vers la page de l’éditeur ou vers Apple Podcasts.",
     },
     suggestedTitle: "Suggestions du répertoire",
-    suggestedBody: "Ce qui figure sous « Écouter » et possède un flux : podcasts et chaînes YouTube. Chaque entrée dit ce qui est parlé — la moitié est en allemand standard, et pour commencer c’est exactement ce qu’il faut.",
+    suggestedBody: "Ce qui figure sous « Écouter » et possède un flux : podcasts et chaînes YouTube. Chaque entrée dit ce qui est parlé.",
     notifications: {
       title: "Notifications",
       body: "Heidi prévient cet appareil quand une nouvelle vidéo paraît sur l’une de tes chaînes. Pour cela seulement — jamais pour te rappeler de réviser.",
@@ -2055,8 +2055,8 @@ export const fr: Dictionary = {
     filterAll: "Tous",
     status: {"new": "Nouveau", "learning": "En cours", "known": "Acquis"},
     guessableTitle: "Ceux-là, tu les comprends déjà",
-    guessableNote: "Ils sonnent presque comme en allemand standard, ou une règle de sons comme k → ch t’y mène. Il n'y a guère à apprendre.",
-    guessableShort: "Devinable depuis l'allemand.",
+    guessableNote: "C’est presque le même mot que dans une langue que tu connais peut-être déjà. Il n'y a guère à apprendre.",
+    guessableShort: "Facile à deviner.",
     sideLine: "En passant, en {language} : «{word}»",
     known: {
       like: "Comme «{word}» ({language}).",
@@ -2249,7 +2249,7 @@ export const fr: Dictionary = {
       question: "Combien de {variety} parles-tu déjà ?",
       help: "À part de ce que tu comprends. Personne ne le note : cela décide si ton parcours commence par l’écoute ou par de courtes réponses.",
       options: {
-        none: { title: "Rien encore", hint: "J’écoute et je réponds en allemand standard" },
+        none: { title: "Rien encore", hint: "Pour l’instant, j’écoute seulement" },
         short: { title: "De courtes réponses", hint: "Saluer, oui et non, quelques phrases toutes faites" },
         conversation: { title: "Je tiens une conversation", hint: "Lentement et avec des trous, mais je m’en sors" },
       },
@@ -2345,9 +2345,9 @@ export const fr: Dictionary = {
 
   progressBy: {
     title: "Ce qui est acquis",
-    lead: "Tes réponses, selon ce qui a été testé — et selon l'écart entre le {variety} et l'allemand.",
+    lead: "Tes réponses, selon ce qui a été testé — et selon le niveau.",
     bySkill: "Ce qui a été testé",
-    byLevel: "Écart avec l'allemand",
+    byLevel: "Par niveau",
     skills: {"understand": "Comprendre", "words": "Mots", "sounds": "Règles de sons", "forms": "Formes verbales", "articles": "Articles", "register": "Le dire poliment", "produce": "Le dire soi-même"},
     levels: {"1": "Comme en allemand", "2": "Par une règle de sons", "3": "Tout autre"},
     counts: "{right} justes · {missed} manquées",
@@ -2480,7 +2480,7 @@ export const fr: Dictionary = {
     },
     chat: {
       question: "Heidi doit-elle connaître ton profil dans le chat ?",
-      help: "Pour que les réponses te correspondent : avec «Oui», quelques lignes de ton profil accompagnent chaque message vers le modèle de langage qui répond : pourquoi tu apprends, tes situations et ton niveau d’allemand. Rien d’autre, et rien de ton historique d’exercices. Avec «Non», le chat ne sait rien de toi.",
+      help: "Pour que les réponses te correspondent : avec «Oui», quelques lignes de ton profil accompagnent chaque message vers le modèle de langage qui répond : pourquoi tu apprends et tes situations. Rien d’autre, et rien de ton historique d’exercices. Avec «Non», le chat ne sait rien de toi.",
       on: "Connaît ton profil",
       off: "Ne te connaît pas",
       yes: "Oui, adapter les réponses à moi",
@@ -3171,7 +3171,7 @@ export const fr: Dictionary = {
       {
         claim: "Une mauvaise option peut rester — alors chacune est testée avant.",
         detail:
-          "Lire de mauvaises options dans un QCM pousse à les redonner plus tard comme réponse, même quand on demande de ne pas deviner ; le retour immédiat réduit ce tort. Ainsi chaque mauvaise option est une variante proche de la bonne, et avant de montrer une question Heidi laisse des stratégies simples la résoudre : l’option qui ressemble le plus à l’allemand, celle qui détonne, celle qui partage le plus de mots avec les autres. Si l’une d’elles trouve la réponse, la question n’est pas posée. Le 16 décembre 2026, cela a retiré des questions « Quelle phrase est juste ? » des situations que compter les mots communs résolvait 192 fois sur 205.",
+          "Lire de mauvaises options dans un QCM pousse à les redonner plus tard comme réponse, même quand on demande de ne pas deviner ; le retour immédiat réduit ce tort. Ainsi chaque mauvaise option est une variante proche de la bonne, et avant de montrer une question Heidi laisse des stratégies simples la résoudre : l’option qui ressemble le plus à ce qui est demandé, celle qui détonne, celle qui partage le plus de mots avec les autres. Si l’une d’elles trouve la réponse, la question n’est pas posée. Le 16 décembre 2026, cela a retiré des questions « Quelle phrase est juste ? » des situations que compter les mots communs résolvait 192 fois sur 205.",
         source: ["roediger-marsh-2005", "butler-roediger-2008"],
       },
       {
@@ -5269,7 +5269,7 @@ export const fr: Dictionary = {
     },
     replay: {
       title: "Encore une fois, en entier",
-      lead: "Tout l’échange dans l’ordre, cette fois sans l’allemand.",
+      lead: "Tout l’échange dans l’ordre, cette fois sans la traduction.",
       done: "Aller à la fin",
       all: "Tout afficher",
     },

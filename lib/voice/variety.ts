@@ -111,6 +111,24 @@ export type VoiceClaim = string;
 
 export const NO_VOICE: VoiceClaim = "none";
 
+/** The claim of a voice that is the taught variety's own: `claim: "target"` in a pack's ranks (`read-aloud.ts` reads the same key). */
+export const TARGET_VOICE: VoiceClaim = "target";
+
+/**
+ * Whether the voice behind this claim is borrowed from another language.
+ *
+ * The listen button adds a caveat under a line of the taught variety: «a
+ * machine reading dialect spelling with a Standard German voice … never copy
+ * how it sounds». That is true of a borrowed voice and of nothing else. It was
+ * asked of every line that was heard at all, so a learner of Swiss French,
+ * hearing French read by a French voice, was told a Standard German voice was
+ * reading dialect (2026-12-29). A voice of the variety's own has no caveat,
+ * and no voice has nothing to warn about.
+ */
+export function borrowedVoice(claim: VoiceClaim): boolean {
+  return claim !== NO_VOICE && claim !== TARGET_VOICE;
+}
+
 export function claimFor(voice: VoiceLike | null, ranks: readonly VoiceRank[] = VARIETY.speech.voices): VoiceClaim {
   const rank = voice ? rankOf(voice, ranks) : -1;
   return rank < 0 ? NO_VOICE : ranks[rank]!.claim;

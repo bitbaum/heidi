@@ -1222,7 +1222,7 @@ export const de = {
   settings: {
     practiceTitle: "Üben",
     practiceBody: "Wie schwer, wie lang eine Runde ist und wie Heidi im Gespräch korrigiert. Es gilt für die nächste Runde und das nächste Gespräch.",
-    learningMoved: "Wie du lernst (dein Deutsch, dein Wochenziel, deine Situationen, die Schwierigkeit), stellst du in deinem Profil ein.",
+    learningMoved: "Wie du lernst (dein Wochenziel, deine Situationen, die Schwierigkeit), stellst du in deinem Profil ein.",
     remindersMoved: "Erinnerungen per E-Mail schaltest du in deinem Profil ein und aus.",
     /**
      * Appearance. The palette existed long before the control did: the dark
@@ -1416,7 +1416,7 @@ export const de = {
       none: "Dieses Gerät hat keine Stimme, die {variety} lesen kann. Heidi schweigt lieber, als es mit englischem Mund zu lesen.",
     },
     dialectCaveat:
-      "Eine Maschine liest Dialektschreibung mit einer Hochdeutsch-Stimme. Gut, um das Wort im Satz zu finden — nie, um die Aussprache zu übernehmen.",
+      "Diese Stimme ist für eine andere Sprache gemacht. Gut, um das Wort im Satz zu finden — nie, um die Aussprache zu übernehmen.",
     settingsTitle: "Heidis Stimme",
     settingsBody:
       "Gesprochen wird nur, wenn du darum bittest. Kein Browser bringt eine Stimme {varietyIn} mit — das Nächste, was ein Gerät anbietet, ist Schweizer Hochdeutsch, und Heidi sagt jedes Mal, was du gerade hörst.",
@@ -1563,7 +1563,7 @@ export const de = {
       spotify: "Spotify gibt keinen Feed heraus. Nimm den Link zur Seite des Senders oder zu Apple Podcasts.",
     },
     suggestedTitle: "Vorschläge aus dem Verzeichnis",
-    suggestedBody: "Was unter «Hören» steht und einen Feed hat: Podcasts und YouTube-Kanäle. Bei jedem steht, was gesprochen wird — die Hälfte davon ist Hochdeutsch, und das ist für den Anfang genau richtig.",
+    suggestedBody: "Was unter «Hören» steht und einen Feed hat: Podcasts und YouTube-Kanäle. Bei jedem steht, was gesprochen wird.",
     notifications: {
       title: "Benachrichtigungen",
       body: "Heidi sagt diesem Gerät Bescheid, wenn auf einem deiner Kanäle ein neues Video erscheint. Nur dafür — nie, um dich ans Üben zu mahnen.",
@@ -2166,8 +2166,8 @@ export const de = {
     filterAll: "Alle",
     status: {"new": "Neu", "learning": "Am Lernen", "known": "Sitzt"},
     guessableTitle: "Diese verstehst du auch so",
-    guessableNote: "Sie klingen fast wie auf Hochdeutsch, oder eine Lautregel wie k → ch führt dich hin. Lernen musst du diese kaum.",
-    guessableShort: "Vom Deutschen her zu erraten.",
+    guessableNote: "Sie sind fast dasselbe Wort wie in einer Sprache, die du vielleicht schon kannst. Lernen musst du diese kaum.",
+    guessableShort: "Leicht zu erraten.",
     sideLine: "Nebenbei auf {language}: «{word}»",
     known: {
       like: "Wie «{word}» ({language}).",
@@ -2378,7 +2378,7 @@ export const de = {
       question: "Wie viel {variety} sprichst du schon?",
       help: "Getrennt davon, was du verstehst. Niemand bewertet das: Es entscheidet, ob dein Lernweg mit Zuhören oder mit kurzen Antworten beginnt.",
       options: {
-        none: { title: "Noch nichts", hint: "Ich höre zu und antworte auf Hochdeutsch" },
+        none: { title: "Noch nichts", hint: "Ich höre bisher nur zu" },
         short: { title: "Kurze Antworten", hint: "Grüssen, Ja und Nein, ein paar feste Sätze" },
         conversation: { title: "Ich kann ein Gespräch führen", hint: "Langsam und mit Lücken, aber ich komme durch" },
       },
@@ -2474,9 +2474,9 @@ export const de = {
 
   progressBy: {
     title: "Was sitzt",
-    lead: "Deine Antworten, nach dem, was geprüft wurde — und danach, wie weit das {variety} vom Deutschen weg ist.",
+    lead: "Deine Antworten, nach dem, was geprüft wurde — und nach Stufe.",
     bySkill: "Was geprüft wurde",
-    byLevel: "Wie weit vom Deutschen",
+    byLevel: "Nach Stufe",
     skills: {"understand": "Verstehen", "words": "Wörter", "sounds": "Lautregeln", "forms": "Verbformen", "articles": "Artikel", "register": "Höflich sagen", "produce": "Selber sagen"},
     levels: {"1": "Wie im Deutschen", "2": "Mit einer Lautregel", "3": "Ganz anders"},
     counts: "{right} richtig · {missed} daneben",
@@ -2616,7 +2616,7 @@ export const de = {
     },
     chat: {
       question: "Soll Heidi im Chat dein Profil kennen?",
-      help: "Damit die Antworten zu dir passen: Mit «Ja» gehen mit jeder Nachricht ein paar Zeilen aus deinem Profil an das Sprachmodell, das antwortet: wofür du lernst, deine Situationen und wie gut dein Deutsch ist. Sonst nichts, und nichts aus deinem Übungsverlauf. Mit «Nein» weiss der Chat nichts über dich.",
+      help: "Damit die Antworten zu dir passen: Mit «Ja» gehen mit jeder Nachricht ein paar Zeilen aus deinem Profil an das Sprachmodell, das antwortet: wofür du lernst und deine Situationen. Sonst nichts, und nichts aus deinem Übungsverlauf. Mit «Nein» weiss der Chat nichts über dich.",
       on: "Kennt dein Profil",
       off: "Kennt dich nicht",
       yes: "Ja, Antworten auf mich zuschneiden",
@@ -3347,7 +3347,7 @@ export const de = {
       {
         claim: "Eine falsche Option kann hängen bleiben — darum wird jede vorher geprüft.",
         detail:
-          "Wer in einem Multiple-Choice-Test falsche Optionen liest, gibt sie später eher als Antwort, auch wenn er nicht raten soll; Feedback mindert diesen Schaden. Darum ist jede falsche Option eine nahe Variante der richtigen, und bevor eine Frage gezeigt wird, lässt Heidi einfache Strategien sie lösen: die Option, die am meisten nach Deutsch aussieht, die eine, die aus der Reihe fällt, die mit den meisten gemeinsamen Wörtern. Findet eine davon die Antwort, wird die Frage nicht gestellt. Am 16. Dezember 2026 fielen so «Welcher Satz stimmt?»-Fragen in den Situationen weg, die das Zählen gemeinsamer Wörter 192-mal von 205 löste.",
+          "Wer in einem Multiple-Choice-Test falsche Optionen liest, gibt sie später eher als Antwort, auch wenn er nicht raten soll; Feedback mindert diesen Schaden. Darum ist jede falsche Option eine nahe Variante der richtigen, und bevor eine Frage gezeigt wird, lässt Heidi einfache Strategien sie lösen: die Option, die dem Gefragten am ähnlichsten sieht, die eine, die aus der Reihe fällt, die mit den meisten gemeinsamen Wörtern. Findet eine davon die Antwort, wird die Frage nicht gestellt. Am 16. Dezember 2026 fielen so «Welcher Satz stimmt?»-Fragen in den Situationen weg, die das Zählen gemeinsamer Wörter 192-mal von 205 löste.",
         source: cite("roediger-marsh-2005", "butler-roediger-2008"),
       },
       {
@@ -5528,7 +5528,7 @@ export const de = {
     },
     replay: {
       title: "Noch einmal das Ganze",
-      lead: "Das ganze Gespräch der Reihe nach, diesmal ohne Deutsch.",
+      lead: "Das ganze Gespräch der Reihe nach, diesmal ohne Übersetzung.",
       done: "Weiter zum Schluss",
       all: "Alles zeigen",
     },

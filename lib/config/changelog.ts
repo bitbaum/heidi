@@ -46,6 +46,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "Hochdeutsch und Französisch sind da: drei Kurse statt einem",
       summary: "Schweizer Hochdeutsch und Französisch der Romandie, beide von Anfang an. Der Kurs lässt sich oben wechseln; der Fortschritt bleibt in jedem Kurs erhalten.",
       items: [
+        "Der Englischkurs ist jetzt auch auf Russisch: Wörter, Sätze, Antworten, Lernwege, Rollenspiele und Grammatik (maschinell geschrieben, noch nicht gegengelesen).",
+        "Behoben: Kurse, die nicht vom Deutschen ausgehen, reden nicht mehr von «deinem Deutsch» oder von einer Hochdeutsch-Stimme.",
         "Behoben: In geführten Situationen stand die richtige Antwort manchmal in einer anderen Sprache als die falschen und verriet sich so. Jetzt stehen alle Antworten in deiner Sprache.",
         "Deine allererste Frage zeigt immer, was sie bedeutet.",
         "Falsche Antworten im Englischkurs sind jetzt Sätze, die jemand sagen könnte, und derbe Wörter kommen erst, wenn du die üblichen kennst.",
@@ -1545,6 +1547,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       title: "Standard German and French are here: three courses instead of one",
       summary: "Swiss Standard German and the French of western Switzerland, both from the very beginning. Switch course at the top; each course keeps its own progress.",
       items: [
+        "The English course is now in Russian too: words, lines, answers, paths, role plays and grammar (machine-written, not yet reviewed).",
+        "Fixed: courses that do not start from German no longer speak of your German or of a Standard German voice.",
         "Fixed: in guided situations the right answer was sometimes in a different language from the wrong ones, and gave itself away. All answers are in your language now.",
         "Your very first question always shows what it means.",
         "Wrong answers in the English course are now sentences somebody could say, and crude words only come once you know the usual ones.",

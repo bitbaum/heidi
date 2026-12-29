@@ -52,7 +52,7 @@ const GETS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "gsw-zh": { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "en", ru: "ru" },
   "de-ch": { de: "en*", gsw: "en*", fr: "fr", it: "it", rm: "en*", en: "en", ru: "ru" },
   "fr-ch": { de: "de", gsw: "de", fr: "en*", it: "en*", rm: "en*", en: "en", ru: "en*" },
-  en: { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "de*", ru: "de*" },
+  en: { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "de*", ru: "ru" },
 };
 
 test("the course list names each course's bridge language as its pack does", () => {
@@ -135,11 +135,11 @@ test("a language this site does not speak gets the course's bridge, and it is no
 });
 
 test("a course menu says what the rule says: the language by its name in the reader's own, and the way out where it is not theirs", () => {
-  // Russian site, English course: explained in German («немецкий»), not the reader's own, written in German, French and Italian.
-  const ru = explainedTo("en", "ru");
+  // Russian site, French course: no Russian meanings yet, so explained in the course's bridge and saying so.
+  const ru = explainedTo("fr-ch", "ru");
   assert.equal(ru.own, false);
-  assert.equal(ru.language, "немецкий");
-  assert.deepEqual(ru.written, ["de", "fr", "it"]);
+  assert.equal(ru.language, "английский");
+  assert.deepEqual(ru.written, ["en", "de"]);
   assert.equal(ru.taught, false);
   // Russian site, Zurich German: all of it in Russian, so a menu adds no line and a page no note.
   assert.deepEqual(explainedTo("gsw-zh", "ru"), { language: "русский", own: true, written: [], taught: false, fromStart: false });
@@ -188,7 +188,7 @@ test("a course read in the language it teaches says why it is explained in anoth
   assert.equal(explainedLine(explainedTo("en", "en"), words("en")), "From the start · Explanations: German");
   assert.equal(explainedLine(explainedTo("fr-ch", "fr"), words("fr")), "Dès le début · Explications : anglais");
   // A course that is only not written in the reader's language yet gives no reason: the note beside it does.
-  assert.equal(explainedLine(explainedTo("en", "ru"), words("ru")), "Язык объяснений: немецкий");
+  assert.equal(explainedLine(explainedTo("fr-ch", "ru"), words("ru")), "Язык объяснений: английский");
   for (const course of COURSES.filter(offered)) {
     for (const locale of LOCALES) {
       const got = explainedTo(course.id, locale);

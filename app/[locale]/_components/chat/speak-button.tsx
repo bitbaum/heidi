@@ -2,7 +2,7 @@
 
 import { plainTextForSpeech } from "@bitbaum/chatkit";
 import type { Dictionary } from "@/lib/i18n";
-import { claimText, NO_VOICE } from "@/lib/voice/variety";
+import { borrowedVoice, claimText } from "@/lib/voice/variety";
 import { useSpeech } from "../voice/use-speech";
 import { useVoiceSettings } from "../voice/use-voice-settings";
 
@@ -25,6 +25,10 @@ import { useVoiceSettings } from "../voice/use-voice-settings";
  * melody wrong. Useful for locating a word in a sentence, useless as a model
  * to imitate, and silence about the difference would be exactly the lemons
  * trade §6 exists to refuse.
+ *
+ * The caveat is about a BORROWED voice (`borrowedVoice`), so a course whose
+ * lines are read by a voice of its own language (Swiss French, English,
+ * Swiss Standard German) does not read it.
  */
 export function Speak({ text, t, dialect = false }: { text: string; t: Dictionary["voice"]; dialect?: boolean }) {
   const { settings } = useVoiceSettings();
@@ -100,7 +104,7 @@ export function Speak({ text, t, dialect = false }: { text: string; t: Dictionar
           className="max-w-measure text-caption leading-snug text-fg-muted"
         >
           {claimText(t.claim, speech.claim)}
-          {speaking && dialect && speech.claim !== NO_VOICE && ` ${t.dialectCaveat}`}
+          {speaking && dialect && borrowedVoice(speech.claim) && ` ${t.dialectCaveat}`}
         </span>
       )}
     </span>

@@ -30,6 +30,7 @@ const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{
   en: {
     fr: () => import("./en.fr.ts"),
     it: () => import("./en.it.ts"),
+    ru: () => import("./en.ru.ts"),
   },
 };
 

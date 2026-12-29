@@ -674,7 +674,7 @@ export const gsw: Dictionary = {
   settings: {
     practiceTitle: "Üebe",
     practiceBody: "Wie schwär, wie lang e Rundi isch und wie d Heidi im Gspröch korrigiert. Es gilt für di nächscht Rundi und s nächscht Gspröch.",
-    learningMoved: "Wie du lernsch (dis Dütsch, dis Wucheziel, dini Situatione, d Schwierigkeit), stellsch du i dim Profil ii.",
+    learningMoved: "Wie du lernsch (dis Wucheziel, dini Situatione, d Schwierigkeit), stellsch du i dim Profil ii.",
     remindersMoved: "D Erinnerige per E-Mail schaltisch du i dim Profil ii und uus.",
     appearanceTitle: "Darstellig",
     appearanceBody: "Hell, dunkel, oder eso wie s dis Grät grad iigstellt hät. D Wahl bliibt i dem Browser.",
@@ -1347,7 +1347,7 @@ export const gsw: Dictionary = {
       none: "Dä Apparat hät kei Stimm, wo {variety} läse chan. D Heidi seit lieber nüt, als dass si s mit eme änglische Muul list.",
     },
     dialectCaveat:
-      "E Maschine list Mundart-Schrift mit ere Hochdütsch-Stimm. Guet, zum s Wort im Satz finde — nie, zum d Uussprach übernäh.",
+      "Die Stimm isch für en anderi Sprach gmacht. Guet, zum s Wort im Satz finde — nie, zum d Uussprach übernäh.",
     settingsTitle: "D Heidi ihri Stimm",
     settingsBody:
       "Gredt wird nur, wänn du drum bittisch. Kein Browser bringt e Stimm {varietyIn} mit — s Nächschte, wo en Apparat cha, isch Schwiizer Hochdütsch, und d Heidi seit jedes Mal, was du grad ghörsch.",
@@ -1490,7 +1490,7 @@ export const gsw: Dictionary = {
       spotify: "Spotify git kän Feed use. Nimm de Link zur Siite vom Sänder oder zu Apple Podcasts.",
     },
     suggestedTitle: "Vorschleeg us em Verzeichnis",
-    suggestedBody: "Was under «Ghöre» staht und en Feed hät: Podcasts und YouTube-Kanäl. Bi jedem staht, was gredt wird — d Hälfti devo isch Hochdütsch, und für de Aafang isch das genau richtig.",
+    suggestedBody: "Was under «Ghöre» staht und en Feed hät: Podcasts und YouTube-Kanäl. Bi jedem staht, was gredt wird.",
     notifications: {
       title: "Benachrichtigige",
       body: "D Heidi seit dem Grät Bscheid, wänn uf eim vo dine Kanäl es neus Video chunnt. Nu defür — nie, zum dich as Üebe maane.",
@@ -2075,8 +2075,8 @@ export const gsw: Dictionary = {
     filterAll: "Alli",
     status: {"new": "Nöi", "learning": "Am Lerne", "known": "Sitzt"},
     guessableTitle: "Die verstaasch du au eso",
-    guessableNote: "Si tönd fascht wie uf Hochdüütsch, oder e Lutregel wie k → ch füert dich häre. Lerne muesch du die chuum.",
-    guessableShort: "Vom Düütsche här z errate.",
+    guessableNote: "Si sind fascht s gliiche Wort wie inere Sprach, wo du villicht scho chasch. Lerne muesch du die chuum.",
+    guessableShort: "Liecht z errate.",
     sideLine: "Näbebii uf {language}: «{word}»",
     known: {
       like: "Wie «{word}» ({language}).",
@@ -2269,7 +2269,7 @@ export const gsw: Dictionary = {
       question: "Wie vil {variety} redsch du scho?",
       help: "Apart vo dem, was du verstaasch. Niemer bewertet das: Es entscheidet, öb din Lärnwäg mit Zuelose oder mit churze Antworte aafangt.",
       options: {
-        none: { title: "No nüt", hint: "Ich lose zue und antworte uf Hochdütsch" },
+        none: { title: "No nüt", hint: "Ich lose bis jetzt nur zue" },
         short: { title: "Churzi Antworte", hint: "Grüesse, Ja und Nei, es paar feschti Sätz" },
         conversation: { title: "Ich cha es Gspröch füere", hint: "Langsam und mit Lücke, aber ich chume dure" },
       },
@@ -2365,9 +2365,9 @@ export const gsw: Dictionary = {
 
   progressBy: {
     title: "Was sitzt",
-    lead: "Dini Antworte, nach dem, was prüeft worde isch — und wie wiit s {variety} vom Dütsch ewäg isch.",
+    lead: "Dini Antworte, nach dem, was prüeft worde isch — und nach Stufe.",
     bySkill: "Was prüeft worde isch",
-    byLevel: "Wie wiit vom Dütsch",
+    byLevel: "Nach Stufe",
     skills: {"understand": "Verstah", "words": "Wörter", "sounds": "Luutregle", "forms": "Verbforme", "articles": "Artikel", "register": "Höflich säge", "produce": "Sälber säge"},
     levels: {"1": "Wie im Dütsch", "2": "Mit ere Luutregle", "3": "Ganz andersch"},
     counts: "{right} richtig · {missed} dernäbe",
@@ -2500,7 +2500,7 @@ export const gsw: Dictionary = {
     },
     chat: {
       question: "Söll d Heidi im Chat dis Profil känne?",
-      help: "Demit d Antworte zu dir passed: Mit «Ja» gönd mit jedere Nachricht es paar Ziile us dim Profil as Sprachmodäll, wo antwortet: für was du lernsch, dini Situatione und wie guet dis Dütsch isch. Susch nüt, und nüt us dim Üebigsverlauf. Mit «Nei» weiss de Chat nüt über dich.",
+      help: "Demit d Antworte zu dir passed: Mit «Ja» gönd mit jedere Nachricht es paar Ziile us dim Profil as Sprachmodäll, wo antwortet: für was du lernsch und dini Situatione. Susch nüt, und nüt us dim Üebigsverlauf. Mit «Nei» weiss de Chat nüt über dich.",
       on: "Kännt dis Profil",
       off: "Kännt dich nöd",
       yes: "Ja, Antworte uf mich zueschniide",
@@ -3191,7 +3191,7 @@ export const gsw: Dictionary = {
       {
         claim: "E falschi Option cha hange blibe — drum wird jedi vorher prüeft.",
         detail:
-          "Wer i some Multiple-Choice-Test falschi Optione list, git si spöter ehner als Antwort, au wänn er nöd söll rate; Feedback macht dä Schade chliiner. Drum isch jedi falschi Option e nöchi Variante vo de richtige, und bevor e Frag zeigt wird, lönd d Heidi eifachi Strategie si löse: d Option, wo am meischte nach Hochdütsch uusgseht, die, wo usem Rahme fallt, die mit de meischte gliiche Wörter. Findet eini devo d Antwort, wird d Frag nöd gstellt. Am 16. Dezämber 2026 sind so «Wele Satz stimmt?»-Frage i de Situatione wäggfalle, wo s Zelle vo gliiche Wörter 192-mal vo 205 glöst hät.",
+          "Wer i some Multiple-Choice-Test falschi Optione list, git si spöter ehner als Antwort, au wänn er nöd söll rate; Feedback macht dä Schade chliiner. Drum isch jedi falschi Option e nöchi Variante vo de richtige, und bevor e Frag zeigt wird, lönd d Heidi eifachi Strategie si löse: d Option, wo am meischte uusgseht wie das, wo gfröget wird, die, wo usem Rahme fallt, die mit de meischte gliiche Wörter. Findet eini devo d Antwort, wird d Frag nöd gstellt. Am 16. Dezämber 2026 sind so «Wele Satz stimmt?»-Frage i de Situatione wäggfalle, wo s Zelle vo gliiche Wörter 192-mal vo 205 glöst hät.",
         source: ["roediger-marsh-2005", "butler-roediger-2008"],
       },
       {
@@ -5289,7 +5289,7 @@ export const gsw: Dictionary = {
     },
     replay: {
       title: "Nomal s Ganze",
-      lead: "S ganze Gspräch de Reie naa, das Mal ohni Dütsch.",
+      lead: "S ganze Gspräch de Reie naa, das Mal ohni Übersetzig.",
       done: "Wiiter zum Schluss",
       all: "Alles zeige",
     },

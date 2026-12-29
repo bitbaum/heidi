@@ -1157,7 +1157,7 @@ export const en: Dictionary = {
   settings: {
     practiceTitle: "Practice",
     practiceBody: "How hard, how long a round is and how Heidi corrects you in a conversation. It applies to the next round and the next conversation.",
-    learningMoved: "How you learn (your German, your weekly goal, your situations, the difficulty) is set in your profile.",
+    learningMoved: "How you learn (your weekly goal, your situations, the difficulty) is set in your profile.",
     remindersMoved: "Email reminders are switched on and off in your profile.",
     appearanceTitle: "Appearance",
     appearanceBody: "Light, dark, or whatever your device is set to. The choice stays in this browser.",
@@ -1332,7 +1332,7 @@ export const en: Dictionary = {
       none: "This device has no voice that can read {variety}, so Heidi stays quiet rather than reading it with an English mouth.",
     },
     dialectCaveat:
-      "A machine reading dialect spelling with a Standard German voice. Use it to find the word in the sentence, never to copy how it sounds.",
+      "This voice was made for another language. Use it to find the word in the sentence, never to copy how it sounds.",
     settingsTitle: "Heidi's voice",
     settingsBody:
       "Nothing is ever spoken until you ask for it. No browser anywhere ships a {variety} voice — the closest any device offers is Swiss Standard German, and Heidi says which one you are hearing every time she speaks.",
@@ -1475,7 +1475,7 @@ export const en: Dictionary = {
       spotify: "Spotify publishes no feed. Use the link to the publisher's page or to Apple Podcasts.",
     },
     suggestedTitle: "Suggestions from the register",
-    suggestedBody: "What is listed under «Listen» and has a feed: podcasts and YouTube channels. Each one says what is spoken — half of them are Standard German, and for a start that is exactly right.",
+    suggestedBody: "What is listed under «Listen» and has a feed: podcasts and YouTube channels. Each one says what is spoken.",
     notifications: {
       title: "Notifications",
       body: "Heidi tells this device when a new video appears on one of your channels. Only for that — never to nag you to practise.",
@@ -2060,8 +2060,8 @@ export const en: Dictionary = {
     filterAll: "All",
     status: {"new": "New", "learning": "Learning", "known": "Sticks"},
     guessableTitle: "You understand these anyway",
-    guessableNote: "They sound almost like Standard German, or a sound rule like k → ch gets you there. There is little to learn.",
-    guessableShort: "Guessable from German.",
+    guessableNote: "They are nearly the same word in a language you may already know. There is little to learn.",
+    guessableShort: "Easy to guess.",
     sideLine: "Along the way, in {language}: «{word}»",
     known: {
       like: "Like «{word}» ({language}).",
@@ -2254,7 +2254,7 @@ export const en: Dictionary = {
       question: "How much {variety} do you already say?",
       help: "Separate from what you understand. Nobody marks it: it decides whether your path starts with listening or with short replies.",
       options: {
-        none: { title: "Nothing yet", hint: "I listen and answer in Standard German" },
+        none: { title: "Nothing yet", hint: "I only listen so far" },
         short: { title: "Short answers", hint: "Greetings, yes and no, a few set phrases" },
         conversation: { title: "I can hold a conversation", hint: "Slowly and with gaps, but I get through" },
       },
@@ -2350,9 +2350,9 @@ export const en: Dictionary = {
 
   progressBy: {
     title: "What sticks",
-    lead: "Your answers, by what was tested — and by how far the {variety} is from German.",
+    lead: "Your answers, by what was tested — and by level.",
     bySkill: "What was tested",
-    byLevel: "How far from German",
+    byLevel: "By level",
     skills: {"understand": "Understanding", "words": "Words", "sounds": "Sound rules", "forms": "Verb forms", "articles": "Articles", "register": "Saying it politely", "produce": "Saying it yourself"},
     levels: {"1": "Like German", "2": "By a sound rule", "3": "Quite different"},
     counts: "{right} right · {missed} missed",
@@ -2485,7 +2485,7 @@ export const en: Dictionary = {
     },
     chat: {
       question: "Should Heidi know your profile in the chat?",
-      help: "So that the answers fit you: with «Yes», a few lines of your profile go with each message to the language model that answers: what you are learning for, your situations and how good your German is. Nothing else, and nothing from your practice record. With «No», the chat knows nothing about you.",
+      help: "So that the answers fit you: with «Yes», a few lines of your profile go with each message to the language model that answers: what you are learning for and your situations. Nothing else, and nothing from your practice record. With «No», the chat knows nothing about you.",
       on: "Knows your profile",
       off: "Does not know you",
       yes: "Yes, fit the answers to me",
@@ -3178,7 +3178,7 @@ export const en: Dictionary = {
       {
         claim: "A wrong option can stick — so each one is tried before you see it.",
         detail:
-          "Reading wrong options in a multiple-choice test can make people give them as answers later, even when told not to guess; feedback reduces that harm. So every wrong option is a close version of the right one, and before a question is shown Heidi lets simple strategies try it: the option that looks most like German, the odd one out, the one that shares the most words with the others. If one of them finds the answer, the question is not asked. On 16 December 2026 this removed «which line is right?» questions in the situations that counting shared words answered 192 times in 205.",
+          "Reading wrong options in a multiple-choice test can make people give them as answers later, even when told not to guess; feedback reduces that harm. So every wrong option is a close version of the right one, and before a question is shown Heidi lets simple strategies try it: the option that looks most like what is asked, the odd one out, the one that shares the most words with the others. If one of them finds the answer, the question is not asked. On 16 December 2026 this removed «which line is right?» questions in the situations that counting shared words answered 192 times in 205.",
         source: ["roediger-marsh-2005", "butler-roediger-2008"],
       },
       {
@@ -5277,7 +5277,7 @@ export const en: Dictionary = {
     },
     replay: {
       title: "The whole thing once more",
-      lead: "The whole exchange in order, this time without the German.",
+      lead: "The whole exchange in order, this time without the translation.",
       done: "On to the end",
       all: "Show everything",
     },

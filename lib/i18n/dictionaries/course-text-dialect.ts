@@ -21,6 +21,16 @@ import type { Locale } from "../locales.ts";
  *
  * Each sentence is the one the shared dictionaries held before they were made
  * true of every course, word for word: the Zurich course reads what it read.
+ *
+ * THE SENTENCES THAT REST ON GERMAN (2026-12-29). A dialect course is learnt
+ * from German, and ten sentences said so to everybody: «this time without the
+ * German» after a scene, «your German» in Settings and in the profile's chat
+ * question, «how far from German» on Progress, «I listen and answer in
+ * Standard German», the word list's «they sound almost like Standard
+ * German», «half of them are Standard German» over the podcasts, and the
+ * caveat that a Standard German voice is reading dialect. A learner of Swiss
+ * French read every one. They are here now, and `other-courses.test.ts`
+ * holds that a course with no German in it reads none.
  */
 export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
   en: {
@@ -35,6 +45,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "The Swiss make a great deal of radio, television and film in dialect, most of it free. Nobody tells a learner which of it is dialect at all — so that is the first thing every entry here says.",
     },
     vocabulary: {
+      guessableNote: "They sound almost like Standard German, or a sound rule like k → ch gets you there. There is little to learn.",
+      guessableShort: "Guessable from German.",
       lead: "The words a sentence snags on — ordered by how often you hear them and whether German lets you guess them. Learn them ten at a time.",
       note: "Direction: dialect → German. This is for understanding what was said, not for writing — what you should write yourself is over in the dialects section.",
       filterPlaceholder: "Type dialect or German …",
@@ -53,6 +65,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "To finish, if you like: where is your dialect from?",
     },
     situationRun: {
+      replay: { lead: "The whole exchange in order, this time without the German." },
       turnLoop: {
         voicePerson: "Spoken by a person who speaks the dialect.",
         voiceMachine: "Read by a machine voice, in Standard German: this is not how the dialect sounds.",
@@ -70,6 +83,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         refused: "That was not {variety}. Try it in dialect.",
       },
     },
+    settings: {
+      learningMoved: "How you learn (your German, your weekly goal, your situations, the difficulty) is set in your profile.",
+    },
+    progressBy: {
+      lead: "Your answers, by what was tested — and by how far the {variety} is from German.",
+      byLevel: "How far from German",
+    },
+    placement: {
+      produce: { options: { none: { hint: "I listen and answer in Standard German" } } },
+    },
+    profile: {
+      chat: { help: "So that the answers fit you: with «Yes», a few lines of your profile go with each message to the language model that answers: what you are learning for, your situations and how good your German is. Nothing else, and nothing from your practice record. With «No», the chat knows nothing about you." },
+    },
+    voice: {
+      dialectCaveat: "A machine reading dialect spelling with a Standard German voice. Use it to find the word in the sentence, never to copy how it sounds.",
+    },
+    channels: {
+      suggestedBody: "What is listed under «Listen» and has a feed: podcasts and YouTube channels. Each one says what is spoken — half of them are Standard German, and for a start that is exactly right.",
+    },
   },
   de: {
     nav: {
@@ -83,6 +115,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "Die Schweiz macht sehr viel Radio, Fernsehen und Film auf Mundart, das meiste davon gratis. Nur sagt niemand einem Lernenden, was davon überhaupt Mundart ist — deshalb steht das hier bei jedem Eintrag zuerst.",
     },
     vocabulary: {
+      guessableNote: "Sie klingen fast wie auf Hochdeutsch, oder eine Lautregel wie k → ch führt dich hin. Lernen musst du diese kaum.",
+      guessableShort: "Vom Deutschen her zu erraten.",
       lead: "Die Wörter, an denen ein Satz hängen bleibt — geordnet danach, wie oft man sie hört und ob man sie vom Deutschen her erraten kann. Lern sie zehn auf einmal.",
       note: "Richtung: Mundart → Deutsch. Hier geht es ums Verstehen, nicht ums Schreiben — was du selbst schreiben solltest, steht bei den Mundarten.",
       filterPlaceholder: "Mundart oder Deutsch tippen …",
@@ -101,6 +135,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "Zum Schluss, wenn du magst: Woher kommt dein Dialekt?",
     },
     situationRun: {
+      replay: { lead: "Das ganze Gespräch der Reihe nach, diesmal ohne Deutsch." },
       turnLoop: {
         voicePerson: "Gesprochen von einer Person, die den Dialekt spricht.",
         voiceMachine: "Vorgelesen von einer Maschinenstimme, auf Hochdeutsch: so klingt der Dialekt nicht.",
@@ -118,6 +153,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         refused: "Das war nicht {variety}. Versuch es im Dialekt.",
       },
     },
+    settings: {
+      learningMoved: "Wie du lernst (dein Deutsch, dein Wochenziel, deine Situationen, die Schwierigkeit), stellst du in deinem Profil ein.",
+    },
+    progressBy: {
+      lead: "Deine Antworten, nach dem, was geprüft wurde — und danach, wie weit das {variety} vom Deutschen weg ist.",
+      byLevel: "Wie weit vom Deutschen",
+    },
+    placement: {
+      produce: { options: { none: { hint: "Ich höre zu und antworte auf Hochdeutsch" } } },
+    },
+    profile: {
+      chat: { help: "Damit die Antworten zu dir passen: Mit «Ja» gehen mit jeder Nachricht ein paar Zeilen aus deinem Profil an das Sprachmodell, das antwortet: wofür du lernst, deine Situationen und wie gut dein Deutsch ist. Sonst nichts, und nichts aus deinem Übungsverlauf. Mit «Nein» weiss der Chat nichts über dich." },
+    },
+    voice: {
+      dialectCaveat: "Eine Maschine liest Dialektschreibung mit einer Hochdeutsch-Stimme. Gut, um das Wort im Satz zu finden — nie, um die Aussprache zu übernehmen.",
+    },
+    channels: {
+      suggestedBody: "Was unter «Hören» steht und einen Feed hat: Podcasts und YouTube-Kanäle. Bei jedem steht, was gesprochen wird — die Hälfte davon ist Hochdeutsch, und das ist für den Anfang genau richtig.",
+    },
   },
   gsw: {
     nav: {
@@ -131,6 +185,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "D Schwiiz macht sehr vill Radio, Färnseh und Film uf Mundart, s meischte gratis. Nur seit niemert eim, was devo überhaupt Mundart isch — drum staht das da bi jedem Iitrag zerscht.",
     },
     vocabulary: {
+      guessableNote: "Si tönd fascht wie uf Hochdüütsch, oder e Lutregel wie k → ch füert dich häre. Lerne muesch du die chuum.",
+      guessableShort: "Vom Düütsche här z errate.",
       lead: "D Wörter, wo en Satz dra hänge bliibt — gordnet dernaa, wie vill mer si ghört und öb mer si vom Düütsche här cha errate. Lern si zää mitenand.",
       note: "Richtig: Mundart → Dütsch. Da gaht's ums Verstah, nöd ums Schriibe — was du sälber schriibe söttisch, staht bi de Mundarte.",
       filterPlaceholder: "Mundart oder Düütsch tippe …",
@@ -149,6 +205,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "Zum Schluss, wänn du magsch: Vo wo chunnt din Dialäkt?",
     },
     situationRun: {
+      replay: { lead: "S ganze Gspräch de Reie naa, das Mal ohni Dütsch." },
       turnLoop: {
         voicePerson: "Gredt vo öpperem, wo de Dialäkt redt.",
         voiceMachine: "Vorgläse vo nere Maschinestimm, uf Hochdütsch: so tönt de Dialäkt nöd.",
@@ -166,6 +223,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         refused: "Das isch nöd {variety} gsi. Probier s im Dialäkt.",
       },
     },
+    settings: {
+      learningMoved: "Wie du lernsch (dis Dütsch, dis Wucheziel, dini Situatione, d Schwierigkeit), stellsch du i dim Profil ii.",
+    },
+    progressBy: {
+      lead: "Dini Antworte, nach dem, was prüeft worde isch — und wie wiit s {variety} vom Dütsch ewäg isch.",
+      byLevel: "Wie wiit vom Dütsch",
+    },
+    placement: {
+      produce: { options: { none: { hint: "Ich lose zue und antworte uf Hochdütsch" } } },
+    },
+    profile: {
+      chat: { help: "Demit d Antworte zu dir passed: Mit «Ja» gönd mit jedere Nachricht es paar Ziile us dim Profil as Sprachmodäll, wo antwortet: für was du lernsch, dini Situatione und wie guet dis Dütsch isch. Susch nüt, und nüt us dim Üebigsverlauf. Mit «Nei» weiss de Chat nüt über dich." },
+    },
+    voice: {
+      dialectCaveat: "E Maschine list Mundart-Schrift mit ere Hochdütsch-Stimm. Guet, zum s Wort im Satz finde — nie, zum d Uussprach übernäh.",
+    },
+    channels: {
+      suggestedBody: "Was under «Ghöre» staht und en Feed hät: Podcasts und YouTube-Kanäl. Bi jedem staht, was gredt wird — d Hälfti devo isch Hochdütsch, und für de Aafang isch das genau richtig.",
+    },
   },
   fr: {
     nav: {
@@ -179,6 +255,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "La Suisse produit énormément de radio, de télévision et de cinéma en dialecte, en grande partie gratuits. Mais personne ne dit à un apprenant ce qui est vraiment du dialecte — c'est donc la première chose indiquée ici pour chaque entrée.",
     },
     vocabulary: {
+      guessableNote: "Ils sonnent presque comme en allemand standard, ou une règle de sons comme k → ch t’y mène. Il n'y a guère à apprendre.",
+      guessableShort: "Devinable depuis l'allemand.",
       lead: "Les mots sur lesquels une phrase accroche — classés selon la fréquence à laquelle on les entend et selon que l'allemand permet de les deviner. Apprends-les dix par dix.",
       note: "Sens : dialecte → allemand. Il s'agit ici de comprendre, pas d'écrire — ce que tu devrais écrire toi-même se trouve du côté des dialectes.",
       filterPlaceholder: "Tape en dialecte ou en allemand …",
@@ -197,6 +275,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "Pour finir, si tu veux : d'où vient ton dialecte ?",
     },
     situationRun: {
+      replay: { lead: "Tout l’échange dans l’ordre, cette fois sans l’allemand." },
       turnLoop: {
         voicePerson: "Dit par une personne qui parle le dialecte.",
         voiceMachine: "Lu par une voix de synthèse, en allemand standard : le dialecte ne sonne pas ainsi.",
@@ -214,6 +293,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         refused: "Ce n'était pas du {variety}. Essaie en dialecte.",
       },
     },
+    settings: {
+      learningMoved: "Ta façon d’apprendre (ton allemand, ton objectif hebdomadaire, tes situations, la difficulté) se règle dans ton profil.",
+    },
+    progressBy: {
+      lead: "Tes réponses, selon ce qui a été testé — et selon l'écart entre le {variety} et l'allemand.",
+      byLevel: "Écart avec l'allemand",
+    },
+    placement: {
+      produce: { options: { none: { hint: "J’écoute et je réponds en allemand standard" } } },
+    },
+    profile: {
+      chat: { help: "Pour que les réponses te correspondent : avec «Oui», quelques lignes de ton profil accompagnent chaque message vers le modèle de langage qui répond : pourquoi tu apprends, tes situations et ton niveau d’allemand. Rien d’autre, et rien de ton historique d’exercices. Avec «Non», le chat ne sait rien de toi." },
+    },
+    voice: {
+      dialectCaveat: "Une machine lit une orthographe dialectale avec une voix d'allemand standard. Utile pour repérer le mot dans la phrase, jamais pour copier la prononciation.",
+    },
+    channels: {
+      suggestedBody: "Ce qui figure sous « Écouter » et possède un flux : podcasts et chaînes YouTube. Chaque entrée dit ce qui est parlé — la moitié est en allemand standard, et pour commencer c’est exactement ce qu’il faut.",
+    },
   },
   it: {
     nav: {
@@ -227,6 +325,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "La Svizzera produce moltissima radio, televisione e cinema in dialetto, in gran parte gratis. Solo che a chi impara nessuno dice che cosa sia davvero dialetto — perciò qui è la prima cosa indicata per ogni voce.",
     },
     vocabulary: {
+      guessableNote: "Suonano quasi come in tedesco standard, oppure una regola di suono come k → ch ti porta alla parola. C'è poco da imparare.",
+      guessableShort: "Indovinabile dal tedesco.",
       lead: "Le parole su cui una frase si inceppa — ordinate per quanto spesso si sentono e se il tedesco permette di indovinarle. Imparale dieci alla volta.",
       note: "Direzione: dialetto → tedesco. Qui si tratta di capire, non di scrivere — quello che dovresti scrivere tu si trova nella sezione dei dialetti.",
       filterPlaceholder: "Scrivi in dialetto o in tedesco …",
@@ -245,6 +345,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "Per finire, se vuoi: di dov'è il tuo dialetto?",
     },
     situationRun: {
+      replay: { lead: "Tutto lo scambio in ordine, questa volta senza il tedesco." },
       turnLoop: {
         voicePerson: "Detto da una persona che parla il dialetto.",
         voiceMachine: "Letto da una voce sintetica, in tedesco standard: il dialetto non suona così.",
@@ -262,6 +363,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         refused: "Non era {variety}. Prova in dialetto.",
       },
     },
+    settings: {
+      learningMoved: "Come impari (il tuo tedesco, l’obiettivo settimanale, le situazioni, la difficoltà) si imposta nel tuo profilo.",
+    },
+    progressBy: {
+      lead: "Le tue risposte, per ciò che è stato verificato — e per quanto {theVariety} è lontano dal tedesco.",
+      byLevel: "Quanto lontano dal tedesco",
+    },
+    placement: {
+      produce: { options: { none: { hint: "Ascolto e rispondo in tedesco standard" } } },
+    },
+    profile: {
+      chat: { help: "Perché le risposte siano adatte a te: con «Sì», alcune righe del tuo profilo accompagnano ogni messaggio al modello linguistico che risponde: perché stai imparando, le tue situazioni e quanto è buono il tuo tedesco. Nient’altro, e niente della tua cronologia di esercizi. Con «No», la chat non sa nulla di te." },
+    },
+    voice: {
+      dialectCaveat: "Una macchina legge una grafia dialettale con una voce di tedesco standard. Utile per individuare la parola nella frase, mai per copiarne la pronuncia.",
+    },
+    channels: {
+      suggestedBody: "Quello che sta sotto «Ascoltare» e ha un feed: podcast e canali YouTube. Per ognuno è scritto cosa si parla — la metà è tedesco standard, e per cominciare va benissimo.",
+    },
   },
   rm: {
     nav: {
@@ -275,6 +395,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "La Svizra fa fitg bler radio, televisiun e film en dialect, la gronda part gratuitamain. Mo nagin di ad in emprendider tge ch'è propi dialect — perquai è quai qua la emprima chaussa che mintga endataziun di.",
     },
     vocabulary: {
+      guessableNote: "Els tunan bunamain sco en tudestg standard, u ina regla da tuns sco k → ch ta maina tar il pled. I dat pauc d'emprender.",
+      guessableShort: "Engiavinabel dal tudestg.",
       lead: "Ils pleds, vi dals quals ina frasa resta pendida — ordinads tenor quant savens ch'ins als auda e sch'ins als po engiavinar dal tudestg. Emprenda els diesch a la giada.",
       note: "Direcziun: idiom → tudestg. Qua sa tracti da chapir, betg da scriver — quai che ti duessas scriver stat tar ils idioms.",
       filterPlaceholder: "Tippa en dialect u en tudestg …",
@@ -293,6 +415,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "Per finir, sche ti vuls: danunder vegn tes dialect?",
     },
     situationRun: {
+      replay: { lead: "L’entir discurs en l’urden, questa giada senza tudestg." },
       turnLoop: {
         voicePerson: "Ditg d’ina persuna che discurra il dialect.",
         voiceMachine: "Prelegì d’ina vusch sintetica, en tudestg da scrittira: uschia na tuna il dialect betg.",
@@ -310,6 +433,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         refused: "Quai n'era betg {variety}. Emprova en dialect.",
       },
     },
+    settings: {
+      learningMoved: "Co che ti emprendas (tes tudestg, tia finamira da l’emna, tias situaziuns, la difficultad) reglas ti en tes profil.",
+    },
+    progressBy: {
+      lead: "Tias respostas, tenor quai ch'è vegnì controllà — e tenor la distanza tranter {theVariety} ed il tudestg.",
+      byLevel: "Distanza dal tudestg",
+    },
+    placement: {
+      produce: { options: { none: { hint: "Jau tadl e respund en tudestg da scrittira" } } },
+    },
+    profile: {
+      chat: { help: "Per che las respostas constettian per tai: cun «Gea» van cun mintga messadi in pèr lingias da tes profil al model linguistic che respunda: per tge che ti emprendas, tias situaziuns e quant bun che tes tudestg è. Nagut auter, e nagut da tes exercizis. Cun «Na» na sa il chat nagut da tai." },
+    },
+    voice: {
+      dialectCaveat: "Ina maschina legia ina ortografia dialectala cun ina vusch da tudestg standard. Bun per chattar il pled en la frasa, mai per surpigliar la pronunzia.",
+    },
+    channels: {
+      suggestedBody: "Quai che stat sut «Tadlar» ed ha in feed: podcasts e chanals da YouTube. Tar mintgin stat tge che vegn discurrì — la mesadad è tudestg da standard, e per cumenzar è quai gist endretg.",
+    },
   },
   ru: {
     nav: {
@@ -323,6 +465,8 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       lead: "В Швейцарии делают очень много радио, телевидения и кино на диалекте, и почти всё это бесплатно. Только никто не говорит изучающему, что из этого вообще диалект, — поэтому здесь это первое, что сказано о каждой записи.",
     },
     vocabulary: {
+      guessableNote: "Они звучат почти как на литературном немецком, или к ним ведёт звуковое правило вроде k → ch. Учить тут почти нечего.",
+      guessableShort: "Угадывается по немецкому.",
       lead: "Слова, на которых спотыкается фраза, — по тому, как часто их слышно и можно ли угадать их по немецкому. Учи по десять за раз.",
       note: "Направление: диалект → немецкий. Здесь речь о понимании, а не о письме — что писать самому, сказано в разделе о диалектах.",
       filterPlaceholder: "Введи на диалекте или по-немецки …",
@@ -341,6 +485,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       origin: "Напоследок, если хочешь: откуда твой диалект?",
     },
     situationRun: {
+      replay: { lead: "Весь разговор по порядку, на этот раз без немецкого." },
       turnLoop: {
         voicePerson: "Говорит человек, который говорит на диалекте.",
         voiceMachine: "Читает синтетический голос, на литературном немецком: диалект звучит не так.",
@@ -357,6 +502,25 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
       errors: {
         refused: "Это не {variety}. Попробуй на диалекте.",
       },
+    },
+    settings: {
+      learningMoved: "Как ты учишься (твой немецкий, цель на неделю, ситуации, сложность), настраивается в профиле.",
+    },
+    progressBy: {
+      lead: "Твои ответы — по тому, что проверялось, и по тому, насколько {variety} далёк от немецкого.",
+      byLevel: "Насколько далеко от немецкого",
+    },
+    placement: {
+      produce: { options: { none: { hint: "Я слушаю и отвечаю на литературном немецком" } } },
+    },
+    profile: {
+      chat: { help: "Чтобы ответы подходили тебе: с ответом «Да» вместе с каждым сообщением языковой модели, которая отвечает, уходит несколько строк из профиля: для чего ты учишься, твои ситуации и насколько хорош твой немецкий. Больше ничего, и ничего из истории занятий. С ответом «Нет» чат ничего о тебе не знает." },
+    },
+    voice: {
+      dialectCaveat: "Машина читает диалектное написание голосом литературного немецкого. Годится, чтобы найти слово во фразе, и никогда — чтобы перенять произношение.",
+    },
+    channels: {
+      suggestedBody: "То, что есть в разделе «Слушать» и имеет ленту: подкасты и YouTube-каналы. У каждого указано, на чём говорят — половина на литературном немецком, и для начала это как раз то, что нужно.",
     },
   },
 };
