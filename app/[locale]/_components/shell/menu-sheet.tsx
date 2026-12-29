@@ -10,7 +10,7 @@ import { focusStore } from "@/lib/browser/focus-store";
 import { SessionLink } from "../session/links";
 import { NavIcon } from "./nav-icon";
 import type { HeidiNavItem } from "./header-nav";
-import { SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { SECTOR_PAGE, SECTORS, orgLocale } from "@/lib/config/sectors";
 
 /**
  * What the phone menu holds, top to bottom, in the order of how often it is
@@ -89,8 +89,8 @@ export function useSheetGroups({
         wide: false,
         data: { "data-menu-orgs": "" },
         items: [
-          row(href(locale, "organisations"), SECTOR_PAGE.back[sectorLocale(locale)], "organisations", blurbs.organisations, "exact"),
-          ...SECTORS.map((sector) => row(href(locale, `organisations/${sector.id}`), sector.name[sectorLocale(locale)], undefined)),
+          row(href(locale, "organisations"), SECTOR_PAGE.back[orgLocale(locale)], "organisations", blurbs.organisations, "exact"),
+          ...SECTORS.map((sector) => row(href(locale, `organisations/${sector.id}`), sector.name[orgLocale(locale)], undefined)),
         ],
       },
     ],

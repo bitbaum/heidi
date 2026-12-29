@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { auth, authEnabled, hasAccount, signInProven } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
-import { sectorLocale } from "@/lib/config/sectors";
+import { orgLocale } from "@/lib/config/sectors";
 import { pageMetadata } from "@/lib/config/seo";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -19,7 +19,7 @@ type Params = { params: Promise<{ locale: string; token: string }>; searchParams
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata(locale, null, { title: PILOT_WORDS[sectorLocale(locale)].start.go, noindex: true });
+  return pageMetadata(locale, null, { title: PILOT_WORDS[orgLocale(locale)].start.go, noindex: true });
 }
 
 /**
@@ -36,7 +36,7 @@ export default async function StartPilot({ params, searchParams }: Params) {
   const { locale: raw, token } = await params;
   const { r } = await searchParams;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const lang = sectorLocale(locale);
+  const lang = orgLocale(locale);
   const w = PILOT_WORDS[lang].start;
   const { orgs } = await import("@/lib/domain/orgs/store");
   const here = href(locale, `org/start/${token}`);

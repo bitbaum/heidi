@@ -4,18 +4,17 @@ import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { BRIEF, BRIEF_ANSWERS } from "@/lib/config/brief";
-import { DATA_BOUNDARY, FIGURE_LABEL, sectorLocale } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, FIGURE_LABEL, orgLocale } from "@/lib/config/sectors";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { pageMetadata, pageUrl } from "@/lib/config/seo";
 import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
 import { sceneById } from "@/lib/situations/display";
-import { OtherLanguage } from "../../_components/shared/other-language";
 import { PrintButton } from "../../_components/groups/print-button";
 import { CountView } from "../../_components/shared/count-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const lang = sectorLocale(raw);
+  const lang = orgLocale(raw);
   return pageMetadata(raw, "organisations/brief", { title: BRIEF.title[lang], description: BRIEF.lead[lang] });
 }
 
@@ -34,7 +33,7 @@ export default async function BriefPage({ params }: { params: Promise<{ locale: 
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
-  const lang = sectorLocale(locale);
+  const lang = orgLocale(locale);
   const b = BRIEF;
   const care = b.sector;
   const scenes = care.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
@@ -56,7 +55,6 @@ export default async function BriefPage({ params }: { params: Promise<{ locale: 
         </Link>
       </div>
       <div className="mb-8 print:hidden">
-        <OtherLanguage asked={locale} got={lang} reason="byDesign" t={dict.language} />
       </div>
 
       <article lang={lang} data-brief className="flex flex-col gap-6 print:gap-[2.5mm]">
