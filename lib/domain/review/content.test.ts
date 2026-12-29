@@ -94,3 +94,13 @@ test("practice publishes synonym and antonym questions for every course", () => 
     assert.deepEqual(new Set(relations.map((item) => item.kind === "meaning" && item.relation)), new Set(["synonym", "antonym"]), id);
   }
 });
+
+test("a dispute on a grid saves its prompt and expected placements", () => {
+  const data = courseData(ACTIVE_COURSE.id);
+  const item = data.bank.items.find((entry) => entry.kind === "match");
+  assert.ok(item?.kind === "match");
+  const report = readContentReview({ kind: "question", key: item.id, verdict: "wrong", suggestion: "Same meaning" }, data);
+  assert.ok(report);
+  assert.equal(readQuestionShown(report.shown).question, item.targets.join(", "));
+  assert.match(readQuestionShown(report.shown).right, / — /u);
+});

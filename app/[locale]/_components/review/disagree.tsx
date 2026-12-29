@@ -11,15 +11,9 @@ import { useCourse } from "../course/course-provider";
 type Sent = "sending" | "noted" | "failed";
 
 /**
- * «I don't agree», under a challenge question the player got wrong (owner,
- * 2026-12-16: German has no strict rules, and a player who would have said
- * it another way must be able to say so).
- *
- * Filed with every other «not right?» (`content_reviews`, kind `question`),
- * under the same random browser id, so the owner reads them in one place.
- * The server looks the question up itself; all this sends is which question,
- * which of its answers the player chose, and their reason. The thanks
- * promises that it is read, not that it changes anything.
+ * A learner can dispute a grade in practice, a test, or a challenge.
+ * Reviews use the same browser reader ID and content queue as word reports.
+ * The server resolves the original question and answer by course and ID.
  */
 export function Disagree({
   question,
