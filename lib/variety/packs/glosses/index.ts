@@ -21,6 +21,7 @@ const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{
   },
   "fr-ch": {
     de: () => import("./fr-ch.de.ts"),
+    ru: () => import("./fr-ch.ru.ts"),
   },
   "de-ch": {
     fr: () => import("./de-ch.fr.ts"),

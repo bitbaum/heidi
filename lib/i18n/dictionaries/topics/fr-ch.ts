@@ -54,6 +54,58 @@ export const FR_CH_TOPICS: CourseTopics = {
       watch: "With être the participle agrees: «Elle est allée», «Nous sommes allés». And ne … pas goes around avoir or être: «Je n'ai pas compris».",
     },
   },
+  ru: {
+    "etre-avoir": {
+      title: "être и avoir: быть и иметь",
+      rule: "être: je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont. avoir: j’ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont.",
+      watch: "Голод, холод и возраст выражают через avoir: «J’ai faim», «J’ai froid», «J’ai trente ans».",
+    },
+    "present-tense": {
+      title: "Настоящее время глаголов на -er",
+      rule: "Убери -er и добавь окончание: je -e, tu -es, il/elle -e, nous -ons, vous -ez, ils/elles -ent. Например: je parle, nous parlons, vous parlez.",
+      watch: "parle, parles и parlent звучат одинаково. Окончания при nous и vous слышны. В остальных случаях ориентируйся на подлежащее.",
+    },
+    articles: {
+      title: "Артикли le, la, les и un, une, des",
+      rule: "Определённые артикли: le для мужского рода, la для женского, les для множественного числа. Неопределённые: un, une и des. Перед гласной le и la сокращаются до l’.",
+      watch: "Во французском существительное обычно употребляется с артиклем: «J’aime le café» — «Я люблю кофе».",
+    },
+    negation: {
+      title: "Отрицание ne … pas",
+      rule: "ne ставится перед глаголом, pas — после него: «Je ne comprends pas». После отрицания un, une, du и des обычно заменяются на de: «Je n’ai pas de voiture».",
+      watch: "В разговоре ne часто опускают: «Je sais pas». В нейтральной письменной речи пиши ne.",
+    },
+    questions: {
+      title: "Вопросы с est-ce que и вопросительными словами",
+      rule: "Поставь est-ce que перед утверждением, чтобы получился вопрос. Вопросительное слово обычно ставится в начале: où, quand, comment, combien, qui, pourquoi.",
+      watch: "В разговоре вопрос можно задать и без перестановки слов, повысив голос в конце: «Vous parlez anglais ?».",
+    },
+    agreement: {
+      title: "Согласование прилагательных: petit, petite, petits, petites",
+      rule: "У многих прилагательных женский род образуется с помощью -e, а множественное число — с помощью -s. Большинство ставится после существительного, но некоторые частые прилагательные, например petit, grand, bon и nouveau, обычно ставятся перед ним.",
+      watch: "Буква -e часто меняет звучание: в petit конечное t не звучит, в petite звучит. Окончание -s обычно не произносится.",
+    },
+    partitive: {
+      title: "Частичные артикли du, de la, de l’ и des",
+      rule: "Так говорят, когда точное количество не указано: du pain, de la monnaie, de l’eau, des légumes. После отрицания обычно ставится de: «pas de café».",
+      watch: "В русском можно сказать «Я возьму хлеба». Во французском здесь нужен артикль: «Je prends du pain».",
+    },
+    contractions: {
+      title: "Слитные формы au, aux, du и des",
+      rule: "à + le = au, à + les = aux, de + le = du, de + les = des. С la и l’ формы не сливаются: à la gare, de l’hôpital.",
+      watch: "Перед определённым артиклем le используются слитные формы au и du: «au marché», «du marché».",
+    },
+    "near-future": {
+      title: "Ближайшее будущее: aller + инфинитив",
+      rule: "Поставь aller в настоящем времени, а за ним — смысловой глагол в инфинитиве: «Je vais appeler demain». Формы aller: je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont.",
+      watch: "Отрицание ne … pas ставится вокруг aller: «Je ne vais pas travailler».",
+    },
+    "passe-compose": {
+      title: "Прошедшее время passé composé: avoir или être и причастие",
+      rule: "Большинство глаголов образуют passé composé с avoir: «J’ai travaillé». Некоторые, например arriver и partir, используют être: «Je suis arrivé», «Elle est partie». У правильных глаголов на -er причастие оканчивается на -é.",
+      watch: "С être причастие согласуется с подлежащим: «Elle est allée», «Nous sommes allés». Частицы ne … pas окружают вспомогательный глагол: «Je n’ai pas compris».",
+    },
+  },
   de: {
     "etre-avoir": {
       title: "être und avoir: sein und haben",
