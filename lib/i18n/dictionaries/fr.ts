@@ -580,7 +580,7 @@ export const fr: Dictionary = {
         empty: "réponse vide",
         error: "erreur",
       },
-      lead: "Quels modèles répondent pour Heidi, et ce qu'ils valent vraiment ici. Mesuré à chaque réponse, pas estimé.",
+      lead: "Découvre les modèles disponibles et les résultats des tests terminés.",
       live: "Depuis le dernier redémarrage",
       stored: "Réponses enregistrées, 30 derniers jours",
       /** Under the list: what each window counts (`models/page.tsx`). */
@@ -1668,7 +1668,7 @@ export const fr: Dictionary = {
     passBuy: "Prends le Heidi Pass",
     passFailed: "Le paiement n'a pas pu démarrer. Réessaie.",
     passActive: "Ton pass est actif jusqu'au {date}.",
-    soonButton: "Bientôt, me prévenir",
+    soonButton: "Me prévenir",
     soonTitle: "Les pass ne sont pas encore en vente",
     soonLead: "Laisse ton adresse et nous t'écrivons une fois, à la mise en vente.",
     soonRoadmap: "Où cela en est : la feuille de route",
@@ -5511,7 +5511,7 @@ export const fr: Dictionary = {
   // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
   dialects: {
     title: "Les langues et les dialectes de la Suisse",
-    lead: "Touche une région : chaque dialecte et chaque langue nationale a sa page. Aujourd'hui, Heidi enseigne le zurichois ; ici, tu apprends à reconnaître et à comprendre les autres.",
+    lead: "Touche une région pour découvrir ses langues et ses dialectes.",
     map: {
       label: "Carte de la Suisse et du Liechtenstein par région linguistique et par dialecte. Chaque région mène à sa page.",
       hint: "Touche une région pour ouvrir sa page.",

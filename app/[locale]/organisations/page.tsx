@@ -10,12 +10,11 @@ import { DecisionFaq } from "../_components/organisations/decision-faq";
 import { PilotForm } from "../_components/organisations/pilot-form";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { PathSteps } from "../_components/shared/path-steps";
-import { DATA_BOUNDARY, HOW_IT_STARTS, SECTOR_PAGE, SECTORS, sectorLocale } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, HOW_IT_STARTS, SECTOR_PAGE, SECTORS, orgLocale } from "@/lib/config/sectors";
 import { moduleOf } from "@/lib/domain/situations/module";
 import { sceneById } from "@/lib/situations/display";
 import { CONTACT_EMAIL } from "@/lib/config/site";
 import { PageHeader, Section, Shell } from "../_components/shell/page-shell";
-import { OtherLanguage } from "../_components/shared/other-language";
 import { ProblemsSection } from "../_components/home/problems-section";
 import { pageMetadata } from "@/lib/config/seo";
 import { auth, authEnabled } from "@/lib/auth";
@@ -78,12 +77,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * one parameter. Written down here so the next person does not re-run the
  * check.
  *
- * WHY THE ARGUMENT IS NOT IN SEVEN LANGUAGES while the chrome is. The site is
- * seven because its readers are learners from everywhere; the reader here is a
- * Swiss institution, and Swiss institutions run in German, with English as the
- * second language of every HR department in Zurich. Seven machine-checked
- * translations of an unreviewed sales argument would be six liabilities. The
- * data room made the same call for the same reason.
+ * The organisation content uses the page locale. The Zurich dialect
+ * interface uses Swiss Standard German for these documents.
  */
 export default async function OrganisationsPage({
   params,
@@ -96,7 +91,7 @@ export default async function OrganisationsPage({
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
   const t = dict.organisations;
-  const lang = sectorLocale(locale);
+  const lang = orgLocale(locale);
 
   /**
    * Which sector, from the URL.
@@ -156,13 +151,6 @@ export default async function OrganisationsPage({
             fold; on a laptop the card stands beside it and says it in full. */}
         <p className="mb-0 mt-3 text-sm text-fg-muted lg:hidden">{t.pilotTerms}</p>
       </PageHeader>
-
-      {/* The sector argument is German and English, for the reason
-          `sectors.ts` gives at length. A French reader gets told that
-          rather than left to wonder. */}
-      <div className="pt-8">
-        <OtherLanguage asked={locale} got={lang} reason="byDesign" t={dict.language} />
-      </div>
 
       <Section>
         {/*

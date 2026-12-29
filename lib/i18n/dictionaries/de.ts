@@ -625,7 +625,7 @@ export const de = {
         empty: "leere Antwort",
         error: "Fehler",
       },
-      lead: "Welche Modelle Heidi antworten, und wie gut sie hier tatsächlich sind. Gemessen an jeder Antwort, nicht geschätzt.",
+      lead: "Hier siehst du die verfügbaren Modelle und die Ergebnisse der abgeschlossenen Tests.",
       live: "Seit dem letzten Neustart",
       stored: "Gespeicherte Antworten, letzte 30 Tage",
       /** Under the list: what each window counts (`models/page.tsx`). */
@@ -1761,7 +1761,7 @@ export const de = {
     passBuy: "Hol dir den Heidi Pass",
     passFailed: "Die Zahlung konnte nicht gestartet werden. Bitte versuche es noch einmal.",
     passActive: "Dein Pass ist aktiv bis {date}.",
-    soonButton: "Bald verfügbar – benachrichtigt werden",
+    soonButton: "Bescheid bekommen",
     soonTitle: "Pässe sind noch nicht im Verkauf",
     soonLead: "Hinterlasse deine Adresse, und wir schreiben dir einmal, sobald Pässe verkauft werden.",
     soonRoadmap: "Wo das steht: der Fahrplan",
@@ -5778,7 +5778,7 @@ export const de = {
   // the three language pages. Every dialect FORM is in `lib/dialects/register.ts`.
   dialects: {
     title: "Sprachen und Mundarten der Schweiz",
-    lead: "Tipp auf ein Gebiet: Jede Mundart und jede Landessprache hat ihre Seite. Heidi lehrt heute Zürichdeutsch; die anderen lernst du hier erkennen und verstehen.",
+    lead: "Tippe auf ein Gebiet, um seine Sprachen und Mundarten kennenzulernen.",
     map: {
       label: "Karte der Schweiz und Liechtensteins nach Sprachgebieten und Mundarten. Jedes Gebiet führt zu seiner Seite.",
       hint: "Tipp auf ein Gebiet, um seine Seite zu öffnen.",

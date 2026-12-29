@@ -3,7 +3,7 @@ import { mailEnv } from "../auth/mail.ts";
 import { MAIL_BRAND, mailLanguage } from "../auth/mail-copy.ts";
 import { sender } from "../auth/sender.ts";
 import { PILOT_WORDS } from "../config/pilot-words.ts";
-import { sectorLocale } from "../config/sectors.ts";
+import { orgLocale } from "../config/sectors.ts";
 import { CONTACT_EMAIL, SITE_URL } from "../config/site.ts";
 import type { LeadMail } from "../domain/orgs/mail-kinds.ts";
 import type { OrgCheck } from "../domain/orgs/store.ts";
@@ -36,7 +36,7 @@ function mail(input: { locale: Locale; subject: string; heading: string; lead: s
 
 /** Straight after the form: with the link that opens the pilot, or that somebody will answer. */
 export function requestMail(input: { locale: Locale; organisation: string; startToken: string | null }): Mail {
-  const w = PILOT_WORDS[sectorLocale(input.locale)];
+  const w = PILOT_WORDS[orgLocale(input.locale)];
   if (input.startToken) {
     const m = w.startMail;
     return mail({ ...m, locale: input.locale, lead: m.lead(input.organisation), url: `${SITE_URL}${href(input.locale, `org/start/${input.startToken}`)}`, notes: [m.facts, m.ignore] });
@@ -47,7 +47,7 @@ export function requestMail(input: { locale: Locale; organisation: string; start
 
 /** The link was never opened: once, with a new one (`orgs.unstarted`). */
 export function remindMail(input: { locale: Locale; organisation: string; startToken: string }): Mail {
-  const m = PILOT_WORDS[sectorLocale(input.locale)].remindMail;
+  const m = PILOT_WORDS[orgLocale(input.locale)].remindMail;
   return mail({ ...m, locale: input.locale, lead: m.lead(input.organisation), url: `${SITE_URL}${href(input.locale, `org/start/${input.startToken}`)}`, notes: [m.ignore] });
 }
 
@@ -55,7 +55,7 @@ export function remindMail(input: { locale: Locale; organisation: string; startT
 export const teamMessage = (locale: Locale, joinToken: string): string => fill(orgWords(locale).lead.inviteText, { link: `${SITE_URL}/${locale}/org/join/${joinToken}` });
 
 export function leadMail(kind: LeadMail, input: { locale: Locale; name: string; organisation: string; orgId: string; joinToken: string; figures?: OrgCheck | null }): Mail {
-  const w = PILOT_WORDS[sectorLocale(input.locale)].lead;
+  const w = PILOT_WORDS[orgLocale(input.locale)].lead;
   const number = (x: number) => new Intl.NumberFormat(LOCALE_TAGS[input.locale], { maximumFractionDigits: 1 }).format(x);
   const { before, after } = input.figures ?? {};
   const more =
@@ -71,7 +71,7 @@ export function leadMail(kind: LeadMail, input: { locale: Locale; name: string; 
 
 /** The owner's answer from the back office: their words, and the page the conversation is on. */
 export function answerMail(input: { locale: Locale; organisation: string; orgId: string; body: string }): Mail {
-  const w = PILOT_WORDS[sectorLocale(input.locale)].lead;
+  const w = PILOT_WORDS[orgLocale(input.locale)].lead;
   const [first = "", ...more] = input.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const subject = w.answer.subject(input.organisation);
   return mail({ locale: input.locale, subject, heading: subject, lead: first, more, button: w.button, url: pageOf(input.locale, input.orgId), notes: [], reason: w.answer.reason });

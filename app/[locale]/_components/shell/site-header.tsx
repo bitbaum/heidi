@@ -2,20 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SiteMasthead, type LinkProps, type SiteLocale } from "@bitbaum/sitekit/react";
+import { SiteMasthead, type LinkProps } from "@bitbaum/sitekit/react";
 import { brandChrome } from "@bitbaum/design-tokens/brand";
 import { brand } from "@/lib/config/brand";
 import type { Dictionary } from "@/lib/i18n";
-import { isLocale, LOCALE_GROUP, LOCALE_NAMES, LOCALE_SHORT, MENU_ORDER, type Locale } from "@/lib/i18n/locales";
+import type { Locale } from "@/lib/i18n/locales";
 import { href, type NavGroup, type RouteKey } from "@/lib/i18n/routes";
-import { rememberLanguage } from "./language-link";
+import { localeLinks, rememberLanguage } from "./language-link";
 import { CowMark } from "./cow-mark";
 import { useHeaderNav } from "./header-nav";
 import { SheetPractise, useSheetGroups } from "./menu-sheet";
 import { ThemeRow } from "./theme-control";
 import { FeedbackLink } from "./feedback-link";
-import { CourseSection, CourseSwitcher } from "../course/course-switcher";
-import { CourseMenuRow } from "../course/course-menu-row";
+import { CourseSection } from "../course/course-switcher";
 import type { CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
 
@@ -41,11 +40,8 @@ function ChromeLink(props: LinkProps) {
  *     people look for in the corner without being told where they are;
  *   - the MENU is the one door to every page.
  *
- * The LANGUAGE and the light/dark choice are settings: chosen once, then left
- * alone. On a phone they live at the foot of the menu sheet (and in the
- * settings and the footer); from 1024px the language is in the bar as a globe
- * and its code (`barLocales: "wide"`), and its panel carries the appearance
- * too (`localesExtra`).
+ * The language disclosure contains the interface language and the course.
+ * It lives in the menu sheet on a phone and in the bar on a wide screen.
  *
  * The menu shows its WORD beside the glyph from 380px, as live does; below
  * that it is the glyph alone, so sign-in and «Für Teams» keep their room
@@ -88,18 +84,7 @@ export function SiteHeader({
   const sheet = useSheetGroups({ locale, dict, groups, groupLabel });
   const many = courses && courses.options.length > 1 ? courses : undefined;
 
-  // The page being read, in each language: switching keeps you where you are.
-  // Sending everyone to the home page is why people stop using these.
-  const parts = pathname.split("/").filter(Boolean);
-  const rest = (parts.length > 0 && isLocale(parts[0]) ? parts.slice(1) : parts).join("/");
-  const locales: SiteLocale[] = MENU_ORDER.map((l) => ({
-    href: rest ? `/${l}/${rest}` : `/${l}`,
-    label: LOCALE_NAMES[l],
-    hreflang: l,
-    short: LOCALE_SHORT[l],
-    group: LOCALE_GROUP[l],
-    current: l === locale,
-  }));
+  const locales = localeLinks(pathname, locale);
 
   return (
     <SiteMasthead
@@ -134,8 +119,6 @@ export function SiteHeader({
       sheetActionsPlacement="top"
       sheetActions={
         <div className="grid grid-cols-1">
-          {/* «Course: Zurich German», first, when the site teaches more than one. */}
-          {many && <CourseMenuRow current={many.current} courses={many.options} t={dict.settings.course} />}
           <SheetPractise locale={locale} label={dict.nav.quickPractice} />
         </div>
       }
@@ -143,12 +126,8 @@ export function SiteHeader({
       localesLabel={dict.footer.languageTitle}
       localeGroupLabels={{ national: dict.nav.langNational, dialect: dict.nav.langDialect, other: dict.nav.langOther }}
       localesIcon={<Globe />}
-      localesExtra={
-        <div className="grid gap-3">
-          {many && <CourseSection current={many.current} courses={many.options} t={dict.settings.course} />}
-          <ThemeRow t={dict.settings.theme} />
-        </div>
-      }
+      localeChoices={many && <CourseSection current={many.current} courses={many.options} t={dict.settings.course} />}
+      localesExtra={<ThemeRow t={dict.settings.theme} />}
       barLocales="wide"
       barLocalesStyle="switch"
       localesFoldPriority={3.5}
@@ -163,9 +142,6 @@ export function SiteHeader({
            anchored to its own button a dropdown is right only for the last
            control in the row (see `account-menu.tsx`). */
         <div className="relative flex items-center gap-1 lg:gap-2">
-          {/* Which language is being taught, when the site teaches more than one:
-              its name, from 640px; below that, the first row of the menu. */}
-          {many && <CourseSwitcher current={many.current} courses={many.options} t={dict.settings.course} />}
           <div className="flex items-center gap-1 lg:gap-2">{account}</div>
           {/* The door for whoever buys for a team, on the first screen of every
               page on a phone: it sat 825px down the home page, below the fold,

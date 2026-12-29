@@ -264,6 +264,22 @@ jobs:
           for f in "$logs"/*.log; do echo "$(basename "$f" .log): $(grep -E 'measured|panels' "$f" | tail -1)"; done
           [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
 
+      - name: Check out the shared language audit
+        uses: actions/checkout@v7
+        with:
+          repository: bitbaum/kits
+          ref: 789ad5077a23b1cc27b8136e3d5e6ee651e99637
+          sparse-checkout: packages/langkit/src
+          path: .ci-langkit
+          persist-credentials: false
+
+      - name: Organisation and help pages in every site language
+        env:
+          BASE: http://127.0.0.1:3000
+          ROUTES: organisations,help
+          LANGKIT_RENDERED_SOURCE: ${{ github.workspace }}/.ci-langkit/packages/langkit/src/rendered.ts
+        run: pnpm -s run audit:language
+
       # The engines that are not Chromium. Every check above, and the fleet's
       # post-deploy phone check, runs Chromium; a learner on an iPhone is on
       # WebKit whatever icon they tap. The main pages at a phone's width:

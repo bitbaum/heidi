@@ -7,7 +7,7 @@ import { FORBIDDEN_CLAIMS, SECTORS, SECTOR_PAGE, HOW_IT_STARTS, DATA_BOUNDARY, D
  * one place worth enforcing with a test rather than with good intentions.
  */
 
-test("every sector is written in both languages, with nothing left blank", () => {
+test("every sector is written in every language, with nothing left blank", () => {
   for (const s of SECTORS) {
     for (const [field, copy] of Object.entries({
       name: s.name,
@@ -18,6 +18,7 @@ test("every sector is written in both languages, with nothing left blank", () =>
     })) {
       assert.ok(copy.de.trim().length > 0, `${s.id}.${field} has no German`);
       assert.ok(copy.en.trim().length > 0, `${s.id}.${field} has no English`);
+      for (const lang of ["fr", "it", "rm", "ru"] as const) assert.ok(copy[lang].trim().length > 0, `${s.id}.${field} has no ${lang}`);
       assert.notEqual(copy.de, copy.en, `${s.id}.${field} is the same string twice — one is untranslated`);
     }
   }

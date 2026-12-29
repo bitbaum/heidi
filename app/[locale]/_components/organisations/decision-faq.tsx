@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DATA_BOUNDARY, DECISION_FAQ, SECTOR_PAGE } from "@/lib/config/sectors";
+import { DATA_BOUNDARY, DECISION_FAQ, SECTOR_PAGE, type OrgLocale } from "@/lib/config/sectors";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { PhoneFold } from "../shell/phone-fold";
@@ -12,7 +12,7 @@ import { PhoneFold } from "../shell/phone-fold";
  *
  * On a phone each question is a row that opens; from 48rem all are answered.
  */
-export function DecisionFaq({ locale, lang, impressum }: { locale: Locale; lang: "de" | "en"; impressum: string }) {
+export function DecisionFaq({ locale, lang, impressum }: { locale: Locale; lang: OrgLocale; impressum: string }) {
   return (
     <div lang={lang}>
       <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{SECTOR_PAGE.decisionTitle[lang]}</h2>

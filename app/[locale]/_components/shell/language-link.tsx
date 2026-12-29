@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { SiteLocale } from "@bitbaum/sitekit/react";
 import type { ComponentProps } from "react";
 import { LANGUAGE_ROUTE } from "@/lib/domain/preferences/language";
-import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { isLocale, LOCALE_GROUP, LOCALE_NAMES, LOCALE_SHORT, MENU_ORDER, type Locale } from "@/lib/i18n/locales";
 
 /**
  * A link to the site in another language that also tells the account, so a
@@ -33,12 +34,10 @@ export function LanguageLink({
   ...props
 }: ComponentProps<typeof Link> & { language: Locale; keepPage?: boolean }) {
   const pathname = usePathname();
-  const parts = pathname.split("/").filter(Boolean);
-  const rest = (parts.length > 0 && isLocale(parts[0]) ? parts.slice(1) : parts).join("/");
   return (
     <Link
       {...props}
-      href={keepPage ? (rest ? `/${language}/${rest}` : `/${language}`) : props.href}
+      href={keepPage ? inLanguage(pathname, language) : props.href}
       onClick={(event) => {
         onClick?.(event);
         rememberLanguage(language);
@@ -55,4 +54,23 @@ export function rememberLanguage(language: string): void {
     body: JSON.stringify({ locale: language }),
     keepalive: true,
   }).catch(() => {});
+}
+
+function inLanguage(pathname: string, language: Locale): string {
+  const parts = pathname.split("/").filter(Boolean);
+  const rest = (parts.length > 0 && isLocale(parts[0]) ? parts.slice(1) : parts).join("/");
+  return rest ? `/${language}/${rest}` : `/${language}`;
+}
+
+/** The interface-language options keep the current route and name themselves. */
+export function localeLinks(pathname: string, current: Locale): SiteLocale[] {
+  return MENU_ORDER.map((locale) => ({
+    href: inLanguage(pathname, locale),
+    label: LOCALE_NAMES[locale],
+    hreflang: locale,
+    short: LOCALE_SHORT[locale],
+    group: LOCALE_GROUP[locale],
+    current: locale === current,
+    data: { "data-langkit-exception": `language-name-${locale}` },
+  }));
 }

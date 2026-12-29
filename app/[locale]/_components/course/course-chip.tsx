@@ -1,6 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { SiteLocales } from "@bitbaum/sitekit/react";
+import { LOCALE_NAMES, type Locale } from "@/lib/i18n/locales";
+import { localeLinks, rememberLanguage } from "../shell/language-link";
 import { useState } from "react";
 import { switchCourse, type CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
@@ -21,28 +24,24 @@ import { Chevron } from "./course-switcher";
  * screen has to say (owner, 2026-12-28: «we need to know if I'm learning
  * English or Hochdeutsch or Swiss German»).
  *
- * The button says «Course: …» with the short name, as the wide header does
- * (`CourseSwitcher`); its sheet holds BOTH choices a learner has and no
- * third: the course, and the language Heidi speaks to them in, which is the
- * site's. A course that is not written in that language says which one it
- * comes in (`CourseChoices`).
+ * The sheet holds both language choices directly for app screens where the
+ * masthead is hidden. It uses the same link and persistence rules as the menu.
  */
 export function CourseChip({
   current,
   courses,
-  language,
-  settings,
+  locale,
+  languageLabel,
   t,
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
-  /** The site's language in its own name («Русский»). */
-  language: string;
-  /** Where the site's language is changed, and what that setting is called. */
-  settings: { href: string; label: string };
+  locale: Locale;
+  languageLabel: string;
   t: { menuLabel: string; choose: string; preview: string; close: string; rule: string; explainedIn: string; fromStart: string; askBody: string };
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const here = courses.find((c) => c.id === current);
   if (!here) return null;
   return (
@@ -60,19 +59,18 @@ export function CourseChip({
       </button>
       {open && (
         <ModalSheet title={t.choose} closeLabel={t.close} onClose={() => setOpen(false)}>
-          <p className="mb-4 max-w-measure text-base leading-relaxed text-fg-secondary">{fill(t.rule, { language })}</p>
+          <p className="mb-4 max-w-measure text-base leading-relaxed text-fg-secondary">{fill(t.rule, { language: LOCALE_NAMES[locale] })}</p>
           <CourseChoices name="sheet" courses={courses} current={current} onChoose={(course) => (course === current ? setOpen(false) : switchCourse(course))} t={t} />
           <p className="mb-0 mt-4 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.askBody}</p>
-          <p className="mb-0 mt-1">
-            <Link
-              href={settings.href}
-              prefetch={false}
-              onClick={() => setOpen(false)}
-              className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-accent"
-            >
-              {settings.label}: {language} →
-            </Link>
-          </p>
+          <div className="mt-4 border-t border-border-subtle pt-4">
+            <p className="mb-2 text-sm font-semibold">{languageLabel}</p>
+            <SiteLocales
+              locales={localeLinks(pathname, locale)}
+              label={languageLabel}
+              onChoose={(chosen) => rememberLanguage(chosen.hreflang)}
+              currentStyle="filled"
+            />
+          </div>
         </ModalSheet>
       )}
     </>

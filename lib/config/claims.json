@@ -541,7 +541,7 @@
       "page": "plans",
       "key": "plans.soonButton",
       "state": "planned",
-      "say": "Coming soon, get notified",
+      "say": "Notify me",
       "roadmap": "paid-plans"
     },
     {
@@ -566,7 +566,7 @@
       "key": "plans.soonButton",
       "language": "de",
       "state": "planned",
-      "say": "Bald verfügbar – benachrichtigt werden",
+      "say": "Bescheid bekommen",
       "roadmap": "paid-plans"
     },
     {

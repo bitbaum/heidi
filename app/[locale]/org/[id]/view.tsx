@@ -15,7 +15,7 @@ import { courseById } from "@/lib/course/registry";
 import { pilotStanding } from "@/lib/domain/orgs/lead-mails";
 import { capFor } from "@/lib/domain/orgs/self-start";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
-import { sectorLocale } from "@/lib/config/sectors";
+import { orgLocale } from "@/lib/config/sectors";
 import { orgScenes } from "@/lib/domain/orgs/course-scenes";
 import { runPath } from "@/lib/domain/progress/links";
 import { orgStarts } from "@/lib/domain/orgs/start";
@@ -93,7 +93,7 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
   const { locale: raw, id } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   // One language for the whole page, the one the pilot's pages and mails speak; the message for the team keeps the reader's own.
-  const lang = sectorLocale(locale);
+  const lang = orgLocale(locale);
   const dict = getDictionary(lang);
   const t = dict.org;
   const base = href(locale, `org/${id}`);
@@ -163,7 +163,7 @@ export async function OrgView({ params, view, failed = false }: { params: Promis
     const { readGoOn } = await import("@/lib/domain/orgs/talk");
     const wanted = readGoOn({ people: form.get("people"), months: form.get("months"), note: form.get("note") });
     if (!wanted) redirect(`${here}?failed=1#talk`);
-    await say(id, here, "go-on", [PILOT_WORDS[sectorLocale(locale)].page.goOnSaid(wanted.people, wanted.months), wanted.note].filter(Boolean).join("\n\n"));
+    await say(id, here, "go-on", [PILOT_WORDS[orgLocale(locale)].page.goOnSaid(wanted.people, wanted.months), wanted.note].filter(Boolean).join("\n\n"));
   }
 
   async function createTeam(form: FormData) {

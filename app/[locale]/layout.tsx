@@ -24,7 +24,7 @@ import { PhoneFeedbackPlace } from "./_components/shell/feedback-link";
 import { PhoneTabs, PhoneTop } from "./_components/shell/phone-frame";
 import { ChatDock } from "./_components/chat/dock";
 import { ReturnScroll } from "./_components/session/links";
-import { ROUTES, href } from "@/lib/i18n/routes";
+import { ROUTES } from "@/lib/i18n/routes";
 import { courseOptions } from "@/lib/course/choice";
 import { dbConfigured } from "@/lib/db";
 import { seatCourse } from "@/lib/domain/orgs/start";
@@ -189,7 +189,7 @@ export default async function LocaleLayout({
             locale={locale}
             dict={dict}
             account={<AccountControl locale={locale} dict={dict} />}
-          courses={multi ? { current: course.course.id, options } : undefined}
+            courses={multi ? { current: course.course.id, options } : undefined}
             hidden={hidden}
           />
 
@@ -198,7 +198,7 @@ export default async function LocaleLayout({
             locale={locale}
             back={dict.phone.back}
             // What the learner is learning, on the five main screens of a phone, which have no header to say it.
-            course={options.length > 1 ? <CourseChip current={course.course.id} courses={options} language={LOCALE_NAMES[locale]} settings={{ href: `${href(locale, "settings")}#language`, label: dict.settings.languageTitle }} t={dict.settings.course} /> : undefined}
+            course={options.length > 1 ? <CourseChip current={course.course.id} courses={options} locale={locale} languageLabel={dict.settings.languageTitle} t={dict.settings.course} /> : undefined}
             names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.phone.practise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
           />
 

@@ -1,87 +1,12 @@
 "use client";
 
-import { useCallback, useId, useRef, useState } from "react";
 import { explainedLine, switchCourse, type CourseOption } from "@/lib/course/choice";
 import type { CourseId } from "@/lib/course/registry";
-import { fill } from "@/lib/i18n/fill";
-import { useDismiss } from "../shared/use-dismiss";
 
-/**
- * Which language the page is teaching, and the others one tap away (A06).
- *
- * Drawn by the header only with `HEIDI_MULTI_COURSE` on and more than one
- * course offered, so a one-course site never shows it. THE COURSE'S NAME AND
- * A CHEVRON, NEVER A GLYPH ALONE: it was a book icon with the name hidden on
- * a phone, an unexplained symbol beside the account (the owner had just
- * complained about an unexplained «C» there). Where the name does not fit
- * beside the account and the menu (below 640px), the bar draws nothing and
- * the menu sheet's first row says «Course: Zurich German» (`CourseMenuRow`).
- * Choosing loads the page again in that course (`switchCourse`); each course
- * keeps its own progress.
- *
- * NOT BESIDE THE FULL NAVIGATION BELOW 1536px. From 1024px the bar holds the
- * whole navigation, and with this button beside it the French, Romansh,
- * German and Russian headers ran 12–155px past the edge at 1280 (measured
- * 2026-12-17, short names already in). There the courses are a section of
- * the language menu instead (`CourseSection`), one tap behind the globe.
- */
-export function CourseSwitcher({
-  current,
-  courses,
-  t,
-}: {
-  current: CourseId;
-  courses: readonly CourseOption[];
-  t: { menuLabel: string; choose: string; preview: string; explainedIn: string; fromStart: string };
-}) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useId();
-  const dismiss = useCallback(() => setOpen(false), []);
-  useDismiss({ open, onDismiss: dismiss, containerRef: root, focusRef: button });
-  const here = courses.find((c) => c.id === current);
-  // The full name for the label, the short one on the bar: a long name ran the header past the edge (`shortName`).
-  const name = here?.name ?? current;
-
-  return (
-    <div ref={root} className="hidden sm:block lg:hidden 2xl:block">
-      <button
-        ref={button}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls={open ? panel : undefined}
-        aria-haspopup="true"
-        aria-label={fill(t.menuLabel, { course: name })}
-        className="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-control px-2 text-sm font-medium text-fg-primary transition-colors hover:text-fg-secondary"
-        data-course-switcher
-      >
-        <span className="max-w-40 truncate">{here?.short ?? name}</span>
-        <Chevron open={open} />
-      </button>
-
-      {open && (
-        <div
-          id={panel}
-          className="absolute right-0 top-full z-40 mt-1 w-64 overflow-hidden rounded-control border border-border-subtle bg-surface-card shadow-lift"
-        >
-          <p className="px-3 pb-1 pt-3 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
-          <CourseList current={current} courses={courses} preview={t.preview} words={t} onSame={dismiss} className="pb-1" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * The courses as a section of the language menu, where the bar has no room
- * for the switcher (1024–1535px, `CourseSwitcher`): the same list, under its
- * own heading.
- */
+/** Course choices inside the shared language disclosure. */
 export function CourseSection({ current, courses, t }: { current: CourseId; courses: readonly CourseOption[]; t: { choose: string; preview: string; explainedIn: string; fromStart: string } }) {
   return (
-    <div className="mb-3 hidden lg:block 2xl:hidden" data-course-section>
+    <div className="min-w-0" data-course-section>
       <p className="mb-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.choose}</p>
       <CourseList current={current} courses={courses} preview={t.preview} words={t} onSame={() => undefined} className="-mx-3" />
     </div>

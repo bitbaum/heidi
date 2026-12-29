@@ -6,6 +6,9 @@ import { answerMail, leadMail, requestMail } from "./pilot-mail.ts";
 
 const FIGURES = { before: { mean: 5.2, n: 4 }, after: { mean: 7.25, n: 3 }, change: { mean: 2, n: 3 } };
 
+import { LOCALES } from "../i18n/locales.ts";
+import { orgLocale } from "../config/sectors.ts";
+
 test("the confirmation carries the start link for a work address, and the example otherwise", () => {
   const start = requestMail({ locale: "de", organisation: "Seeblick & Söhne", startToken: "t".repeat(32) });
   for (const part of [start.text, start.html]) assert.match(part, new RegExp(`/de/org/start/${"t".repeat(32)}`));
@@ -16,14 +19,14 @@ test("the confirmation carries the start link for a work address, and the exampl
   assert.match(later.text, /organisations\/demo/);
 });
 
-test("every mail to a lead: German or English, one button, says how to turn it off, no open slot and no ß", () => {
-  for (const locale of ["de", "en", "fr"] as const) {
+test("every mail to a lead: in the reader's language, one button, says how to turn it off, no open slot and no ß", () => {
+  for (const locale of LOCALES) {
     for (const kind of LEAD_MAILS) {
       const mail = leadMail(kind, { locale, name: "Muster", organisation: "Seeblick", orgId: "o-1", joinToken: "j-1", figures: FIGURES });
       // The welcome carries the message to forward, with its own link.
       assert.equal((mail.text.match(/https?:\/\//g) ?? []).length, kind === "welcome" ? 2 : 1, `${locale} ${kind}`);
       assert.match(mail.text, /\/org\/o-1/);
-      assert.ok(mail.text.includes(PILOT_WORDS[locale === "de" ? "de" : "en"].lead.reason));
+      assert.ok(mail.text.includes(PILOT_WORDS[orgLocale(locale)].lead.reason));
       assert.doesNotMatch(mail.subject + mail.text, /[{}ß]|undefined/);
     }
   }
