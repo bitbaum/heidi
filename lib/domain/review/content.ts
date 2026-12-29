@@ -40,7 +40,8 @@ const ARROW = " → ";
 
 /** A question in one line with the answer Heidi counts as right. */
 export function questionShown(item: PlayItem): string {
-  return `${promptLine(item)}${ARROW}${optionLabels(item, YES_NO)[answerOf(item)] ?? ""}`;
+  const relation = item.kind === "meaning" && item.relation ? `${item.relation}: ` : "";
+  return `${relation}${promptLine(item)}${ARROW}${optionLabels(item, YES_NO)[answerOf(item)] ?? ""}`;
 }
 
 /** `questionShown`, read back into its two halves for the owner's portal. */

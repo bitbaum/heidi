@@ -69,7 +69,9 @@ export function QuestionCard({
 
 
   const ask =
-    item.kind === "pair"
+    item.kind === "meaning" && item.relation
+      ? t.ask[item.relation]
+      : item.kind === "pair"
       ? item.variety === "target"
         ? t.ask.pairTarget
         : t.ask.pairBridge

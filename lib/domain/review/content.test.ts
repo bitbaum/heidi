@@ -86,3 +86,11 @@ test("every course generates a translation with a prompt-specific alternative", 
     assert.ok(bank.items.some((item) => item.kind === "translate" && item.acceptedAnswers?.length), id);
   }
 });
+
+test("practice publishes synonym and antonym questions for every course", () => {
+  for (const id of ["gsw-zh", "de-ch", "fr-ch", "en", "it-ch", "rm"]) {
+    const { bank } = courseData(id);
+    const relations = bank.asked.filter((item) => item.kind === "meaning" && item.relation);
+    assert.deepEqual(new Set(relations.map((item) => item.kind === "meaning" && item.relation)), new Set(["synonym", "antonym"]), id);
+  }
+});
