@@ -4,12 +4,9 @@ import { brandChrome } from "@bitbaum/design-tokens/brand";
 import { brand } from "@/lib/config/brand";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { LOCALE_NAMES, MENU_ORDER } from "@/lib/i18n/locales";
 import { href, navGroups, WELCOME, type NavGroup, type Route, type RouteKey } from "@/lib/i18n/routes";
 import { FeedbackLink } from "./feedback-link";
-import { LanguageLink } from "./language-link";
 
-const HEADING = "font-mono text-caption uppercase tracking-caps text-fg-muted";
 
 /** No prefetch down here: the header already has these routes. */
 function FooterLink(props: LinkProps) {
@@ -34,8 +31,8 @@ function FooterLink(props: LinkProps) {
  *     project on the right. Four headings in a two-by-two grid left a ragged
  *     hole under the short ones.
  *
- * The bottom rows are what people come to a footer for — the languages, then
- * feedback, settings, privacy, the Impressum — and the copyright line last.
+ * The bottom rows provide feedback, settings, privacy and legal information.
+ * The masthead language disclosure contains the language choices.
  * Settings has a reason to be here that is not taste: signed in it lives in
  * the avatar menu, a client component, so with JavaScript off a footer link
  * is the only route to it.
@@ -87,34 +84,6 @@ export function SiteFooter({ locale, dict, endonym, hidden = [] }: { locale: Loc
       }
       extra={
         <>
-          <div role="navigation" aria-labelledby="footer-languages" className="order-first basis-full">
-            <h2 id="footer-languages" className={HEADING}>
-              {dict.footer.languageTitle}
-            </h2>
-            {/* Two columns on a phone, one row from a tablet: seven known names,
-                each given a column wide enough that none is cut mid-word. */}
-            <ul className="mt-1 grid grid-cols-2 gap-x-6 sm:flex sm:flex-wrap sm:gap-x-6">
-              {MENU_ORDER.map((l) => (
-                <li key={l}>
-                  <LanguageLink
-                    language={l}
-                    href={href(l, "")}
-                    keepPage
-                    hrefLang={l}
-                    /* `lang` as well as `hrefLang`: the text is the language's
-                       own name for itself, so a screen reader switches voice. */
-                    lang={l}
-                    data-langkit-exception={`language-name-${l}`}
-                    prefetch={false}
-                    aria-current={l === locale ? "true" : undefined}
-                    className="inline-flex min-h-11 min-w-11 items-center break-words text-sm"
-                  >
-                    <span className={l === locale ? "font-semibold text-fg-primary" : "text-fg-secondary hover:text-fg-primary"}>{LOCALE_NAMES[l]}</span>
-                  </LanguageLink>
-                </li>
-              ))}
-            </ul>
-          </div>
           <div
             role="navigation"
             aria-label={dict.footer.projectTitle}
