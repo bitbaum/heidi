@@ -140,8 +140,9 @@ export function MasteredPanel({
       </div>
 
       {/* The caveat, said once and plainly: this is about the pack, not about
-          Swiss German. A learner who read it as the latter would have been
-          given exactly the false confidence §8 exists to prevent. */}
+          the language. A learner who read it as the latter would have been
+          given exactly the false confidence §8 exists to prevent. It named
+          Swiss German to every course: a learner of French read it too. */}
       <p className="mt-6 max-w-measure text-sm leading-relaxed text-fg-muted">{t.masteredNote}</p>
     </section>
   );

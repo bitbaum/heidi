@@ -3684,7 +3684,7 @@ export const de = {
     masteredGroups: "Wortgruppen",
     masteredScenes: "Situationen",
     masteredNote:
-      "Das sagt etwas über das, was Heidi fragt, nicht über Schweizerdeutsch insgesamt. Was hier steht, sitzt — daraus folgt nicht, dass ein Gespräch {varietyIn} klappt.",
+      "Das sagt etwas über das, was Heidi fragt, nicht über die Sprache insgesamt. Was hier steht, sitzt — daraus folgt nicht, dass ein Gespräch {varietyIn} klappt.",
     recentTitle: "Weitermachen",
     recentEmpty: "Noch keine Gespräche.",
   },

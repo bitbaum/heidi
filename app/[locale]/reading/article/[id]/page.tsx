@@ -6,9 +6,9 @@ import { href } from "@/lib/i18n/routes";
 import { dbConfigured } from "@/lib/db";
 import { exerciseWords } from "../../../_components/exercises/words-of";
 import { articleShown, shelfRows } from "../../../_components/reading/reading-kit";
+import { hasArticles } from "@/lib/domain/reading/retold-course";
 import { ReadingRun } from "../../../_components/reading/reading-run";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
-import { defaultCourseData } from "@/lib/course/data";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +33,9 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
   const wanted = rawLevel === "2" ? 2 : rawLevel === "3" ? 3 : 1;
   const article = await retoldArticle(id, wanted);
   if (!article) notFound();
-  // Articles are retold in the deployment's own course (`api/cron/reading`) and
-  // carry no course: in another course there is no article to show.
+  // In another course there is no article to show (`hasArticles`), and its feed lists none.
   const course = await pageCourseData();
-  if (course.pack !== defaultCourseData().pack) notFound();
+  if (!hasArticles(course)) notFound();
   const dict = await pageDictionary(locale);
   return (
     <ReadingRun

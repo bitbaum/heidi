@@ -270,9 +270,9 @@ export const rm: Dictionary = {
     /** «Talk with Heidi» (`/chat?talk=1`, `conversePrompt`): the page, its entry on Home, and the corrections under an answer. */
     talk: {
       title: "Discurrer cun Heidi",
-      lead: "In discurs en Züridütsch, sin tes nivel. Heidi al tegna en moviment cun ina dumonda, ta curregia cun precauziun e metta tes sbagls en tia repetiziun.",
+      lead: "In discurs {varietyIn}, sin tes nivel. Heidi al tegna en moviment cun ina dumonda, ta curregia cun precauziun e metta tes sbagls en tia repetiziun.",
       home: "Discurrer cun Heidi",
-      homeNote: "In discurs en Züridütsch sin tes nivel, cun correcturas delicatas.",
+      homeNote: "In discurs {varietyIn} sin tes nivel, cun correcturas delicatas.",
       better: "Meglier:",
       filed: "En tia repetiziun",
       starters: ["Dumonda co che mes di è stà", "Discurrin dal weekend", "Exercitain da empustar in caffè"],
@@ -3503,7 +3503,7 @@ export const rm: Dictionary = {
     masteredGroups: "Gruppas da pleds",
     masteredScenes: "Situaziuns",
     masteredNote:
-      "Quai di insatge davart quai che Heidi dumonda, betg davart il tudestg svizzer en general. Quai tegna — da quai na resulta betg ch\u2019ina conversaziun {varietyIn} tegnia.",
+      "Quai di insatge davart quai che Heidi dumonda, betg davart la lingua en general. Quai tegna — da quai na resulta betg ch\u2019ina conversaziun {varietyIn} tegnia.",
     recentTitle: "Cuntinuar",
     recentEmpty: "Anc naginas conversaziuns.",
   },
