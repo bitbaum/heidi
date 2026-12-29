@@ -3039,7 +3039,7 @@ export const it: Dictionary = {
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
     conjugate: { modes: "Rispondi con", choose: "Scegli", tap: "Componi", type: "Scrivi", tapAsk: "Tocca il pronome, poi la forma", typeAsk: "Scrivi la forma", typeLabel: "La tua risposta" },
-    articleType: { ask: "Ora scrivilo con l’articolo", label: "Articolo e parola" },
+    articleType: { ask: "Ora scrivi l’articolo, con o senza il nome", label: "Articolo" },
     grammarLink: "La grammatica dietro a questo",
     wordLink: "Questa parola nel vocabolario",
     ruleLink: "La regola dietro",

@@ -36,7 +36,7 @@ export function tapTiles(item: FormItem): { words: string[]; extra: string[] } {
 }
 
 /**
- * Whether a typed «s Velo» is the article and noun asked for: case, spacing
+ * Whether a typed «s» or «s Velo» supplies the requested article: case, spacing
  * and a trailing full stop do not count, and the article must be there — «Velo»
  * alone is the very mistake the drill is for. Swiss keyboards write «ä ö ü»
  * directly, so nothing is folded. An elided article is written against its
@@ -48,5 +48,6 @@ export function acceptsArticle(item: Pick<ArticleItem, "noun" | "options" | "ans
   if (!article) return false;
   // A phone keyboard types «’» where the pack writes «'»: the same apostrophe.
   const tight = (text: string) => normalised(text, locale).replace(/’/gu, "'").replace(/' /gu, "'");
-  return tight(typed) === tight(withItsArticle(article, item.noun));
+  const given = tight(typed);
+  return given === tight(article) || given === tight(withItsArticle(article, item.noun));
 }

@@ -37,6 +37,8 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
   // The article drill's second step: the article written out with its noun (`article-step.tsx`).
   const [wrote, setWrote] = useState<{ right: boolean; text: string } | null>(null);
   const writing = reveal === "now" && choice.kind === "article";
+  const right = chose === choice.answer && (wrote?.right ?? true);
+  const given = wrote && !wrote.right ? wrote.text : chose === null ? undefined : choice.options[chose];
 
   /**
    * In a test, PRESSING AN OPTION IS THE WHOLE TURN.
@@ -124,10 +126,10 @@ export function ChoiceView({ item, reveal, onAnswer }: ExerciseViewProps) {
 
       {chose !== null && reveal === "now" && (!writing || wrote !== null) && (
         <Verdict
-          right={chose === choice.answer && (wrote?.right ?? true)}
+          right={right}
           item={item}
-          mine={chose === choice.answer && (wrote?.right ?? true) ? undefined : (wrote && !wrote.right ? wrote.text : choice.options[chose])}
-          onNext={() => onAnswer(chose === choice.answer && (wrote?.right ?? true) ? "right" : "wrong", choice.options[chose])}
+          mine={right ? undefined : given}
+          onNext={() => onAnswer(right ? "right" : "wrong", given)}
         />
       )}
     </>

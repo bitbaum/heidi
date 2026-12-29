@@ -18,6 +18,9 @@ Both courses are open, with learning paths, grammar, listening questions and a c
 ### Italian and Romansh: written, open next {#french}
 The Swiss Italian and Romansh courses are written and open next.
 
+### Improve exercise grading across courses {#fair-grading}
+Article drills accept a correct article with or without its noun, regardless of case. Typed translations can list equivalent answers for the specific prompt. Practice and test results can send disputed answers for review. Expand the verified alternatives and teach synonyms and antonyms explicitly in all six course varieties.
+
 ## Next
 
 ### Explanations in your own language {#english}

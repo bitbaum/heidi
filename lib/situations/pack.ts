@@ -81,6 +81,8 @@ export type Phrase = {
   /** The same line in the bridge, so a reader of German can anchor it. */
   bridge: string;
   direction: Direction;
+  /** Alternate complete replies with the same meaning in this situation. */
+  acceptedAnswers?: readonly string[];
   /** The level of this line, for a course that declares levels (`DeclaredLevel` in the variety contract). */
   level?: DeclaredLevel;
   /**

@@ -459,6 +459,8 @@ export type VocabularyEntry = {
    * guessed one is a confident falsehood aimed at somebody who cannot detect it.
    */
   article?: Article;
+  /** Other valid articles when the noun is presented without context. */
+  alternateArticles?: readonly Article[];
   /**
    * The article of the BRIDGE noun — `die` for `Strassenbahn` beside `s Tram`.
    *

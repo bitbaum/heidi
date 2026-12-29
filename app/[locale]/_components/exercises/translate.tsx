@@ -7,12 +7,13 @@ import { useDisplay } from "../course/use-display";
 import { useCourse } from "../course/course-provider";
 import type { TranslateItem } from "@/lib/domain/practice/types";
 import type { ExerciseViewProps } from "./view";
+import { ExerciseDispute } from "./dispute";
 import { useExerciseWords } from "./words";
 import { PROMPT_TEXT, Trace, ignoreKey } from "./chrome";
 import { Explanation } from "./explanation";
 import { Actions, PRIMARY, QUIET, SECONDARY } from "./actions";
 import { fill } from "@/lib/i18n/fill";
-import { compareWords, markDiffering, selfVerdict, typedVerdict } from "@/lib/domain/practice/compare";
+import { compareWords, markDiffering, selfVerdict, matchingTypedAnswer } from "@/lib/domain/practice/compare";
 import { courseJudges } from "@/lib/domain/mastery/difficulty";
 import { Meaning } from "../shared/meaning";
 import { tilesFor } from "@/lib/domain/practice/tiles";
@@ -119,7 +120,9 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
   const field = useRef<HTMLTextAreaElement>(null);
   // On Hard the course judges, not the learner (`courseJudges`).
   const hard = courseJudges(translate, "type");
-  const judged = typedVerdict(wrote, translate.answer, display.spelling);
+  const matched = shown ? matchingTypedAnswer(wrote, [translate.answer, ...(translate.acceptedAnswers ?? [])], display.spelling) : undefined;
+  const reference = matched ?? translate.answer;
+  const judged = matched ? "right" : "wrong";
 
   /**
    * FOCUS ON ARRIVAL, and it is not a flourish.
@@ -172,8 +175,8 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
     onShown();
   }
 
-  const { missing, differs } = shownComparison(wrote, translate.answer, display.spelling);
-  const verdict = selfVerdict(wrote, translate.answer, display.spelling);
+  const { missing, differs } = shownComparison(wrote, reference, display.spelling);
+  const verdict = selfVerdict(wrote, reference, display.spelling);
   const f = t.fresh;
 
   return (
@@ -199,7 +202,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
             lang={display.tag} dir={display.dir}
             className="mt-1 wrap-anywhere font-heading text-2xl font-semibold leading-snug tracking-display text-dialect"
           >
-            {markDiffering(translate.answer, { missing, differs }).map((part, i) =>
+            {markDiffering(reference, { missing, differs }).map((part, i) =>
               part.marked ? (
                 <mark key={i} lang={display.tag} dir={display.dir} className="rounded-sm bg-transparent text-dialect underline decoration-2 underline-offset-4">
                   {part.text}
@@ -262,6 +265,7 @@ function TypedAnswer({ item, onAnswer, onShown }: { item: TranslateItem; onAnswe
 
           <Trace item={item} />
           <Explanation item={item} mine={wrote.trim() || undefined} />
+          {hard && judged === "wrong" && <ExerciseDispute item={item} answer={wrote} />}
           <Actions>
             {hard ? (
               <button type="button" onClick={() => onAnswer(judged, wrote, "type")} className={PRIMARY} data-course-judged={judged}>

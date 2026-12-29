@@ -60,7 +60,7 @@ export function articleItems(pack: VarietyPack): ArticleItem[] {
 
   for (const entry of pack.vocabulary ?? []) {
     const article = entry.article;
-    if (!article) continue;
+    if (!article || entry.alternateArticles?.some((alternate) => alternate !== article)) continue;
     if (mapped && (!entry.bridgeArticle || articles.fromBridge[entry.bridgeArticle] === article)) continue;
 
     // Only the articles this noun's first letter allows (`elision.ts`): «l'» before

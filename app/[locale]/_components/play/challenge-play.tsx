@@ -27,7 +27,7 @@ import { PlayerSafety, useHiddenNames } from "./player-safety";
 import { clock, refusal, send } from "./api";
 import { makeChallenge } from "./made";
 import { SoloStart } from "./solo-start";
-import { Disagree } from "./disagree";
+import { Disagree } from "../review/disagree";
 import { SessionLink } from "../session/links";
 import { subjectsScope, type Scope } from "@/lib/domain/practice/scope";
 import { subjectOf } from "@/lib/domain/practice/subject";

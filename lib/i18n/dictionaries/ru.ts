@@ -3048,7 +3048,7 @@ export const ru: Dictionary = {
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
     conjugate: { modes: "Ответить", choose: "Выбрать", tap: "Собрать", type: "Написать", tapAsk: "Нажми на местоимение, потом на форму", typeAsk: "Напиши форму", typeLabel: "Твой ответ" },
-    articleType: { ask: "Теперь напиши с артиклем", label: "Артикль и слово" },
+    articleType: { ask: "Теперь напиши артикль, со словом или без него", label: "Артикль" },
     grammarLink: "Грамматика за этим",
     wordLink: "Это слово в словаре",
     ruleLink: "Правило за этим",

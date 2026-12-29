@@ -3055,7 +3055,7 @@ export const rm: Dictionary = {
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
     conjugate: { modes: "Respunder cun", choose: "Tscherner", tap: "Cumponer", type: "Scriver", tapAsk: "Tutga il pronom, lura la forma", typeAsk: "Scriva la forma", typeLabel: "Tia resposta" },
-    articleType: { ask: "Scriva ussa cun l’artitgel", label: "Artitgel e pled" },
+    articleType: { ask: "Scriva ussa l’artitgel, cun u senza il nomen", label: "Artitgel" },
     grammarLink: "La grammatica davos quai",
     wordLink: "Quest pled en il vocabulari",
     ruleLink: "La regla davos",

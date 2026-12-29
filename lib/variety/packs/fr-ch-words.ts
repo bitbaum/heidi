@@ -119,7 +119,7 @@ export const FR_CH_VOCABULARY: readonly VocabularyEntry[] = [
   { target: "pharmacie", article: "la", bridge: "pharmacy", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "ordonnance", article: "l'", bridge: "prescription", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "rendez-vous", article: "le", bridge: "appointment", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "médecin", article: "le", bridge: "doctor", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "médecin", article: "le", alternateArticles: ["la"], bridge: "doctor", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "appartement", article: "l'", bridge: "flat, apartment", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "loyer", article: "le", bridge: "rent", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "les charges", bridge: "service charges (on top of the rent)", group: "everyday", wordClass: "noun", level: "A2" },

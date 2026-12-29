@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { MAX_REASON } from "@/lib/domain/review/lines";
-import { readerState } from "../review/review-store";
+import { readerState } from "./review-store";
 import { TextField } from "../shared/text-field";
 import { useCourse } from "../course/course-provider";
 
@@ -24,6 +24,7 @@ type Sent = "sending" | "noted" | "failed";
 export function Disagree({
   question,
   chose,
+  written,
   t,
   micT,
   locale,
@@ -32,6 +33,7 @@ export function Disagree({
   question: string;
   /** The answer the player chose, as the question words it («yes»/«no» for a yes-or-no question), or null. */
   chose: string | null;
+  written?: string;
   t: Dictionary["play"]["loop"];
   micT: Dictionary["chat"];
   locale: Locale;
@@ -49,7 +51,7 @@ export function Disagree({
       const response = await fetch("/api/review/content", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ reader: reader.id, course, kind: "question", key: question, verdict: "wrong", chose, suggestion: reason, via: reader.via }),
+        body: JSON.stringify({ reader: reader.id, course, kind: "question", key: question, verdict: "wrong", chose, written, suggestion: reason, via: reader.via }),
       });
       setSent(response.ok ? "noted" : "failed");
     } catch {

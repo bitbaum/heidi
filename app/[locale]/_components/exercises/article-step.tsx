@@ -9,7 +9,7 @@ import { useExerciseWords } from "./words";
 import { Actions, PRIMARY, QUIET } from "./actions";
 
 /**
- * Step two of the article drill: write the article with its noun.
+ * Step two of the article drill: write the article, optionally with its noun.
  *
  * Choosing `de`, `d` or `s` is recognition; writing «s Velo» is the thing a
  * learner will have to do with their own mouth, and the only way a Standard

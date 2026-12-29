@@ -31,16 +31,18 @@ export type ExerciseWords = {
   notRightT: Dictionary["notRight"];
   /** «Listen» on a line the course's voice can read, and what it says about that voice (`voice/listen-line.tsx`). */
   voiceT: Dictionary["voice"];
+  disputeT: Dictionary["play"]["loop"];
+  micT: Dictionary["chat"];
   locale: Locale;
 };
 
 const Words = createContext<ExerciseWords | null>(null);
 
-export function ExerciseWordsProvider({ t, grammarT, situationsT, vocabularyT, learnT, notRightT, voiceT, locale, children }: ExerciseWords & { children: React.ReactNode }) {
+export function ExerciseWordsProvider({ t, grammarT, situationsT, vocabularyT, learnT, notRightT, voiceT, disputeT, micT, locale, children }: ExerciseWords & { children: React.ReactNode }) {
   // One object per change of any slice: a fresh one each render would re-render every view under it.
   const value = useMemo(
-    () => ({ t, grammarT, situationsT, vocabularyT, learnT, notRightT, voiceT, locale }),
-    [t, grammarT, situationsT, vocabularyT, learnT, notRightT, voiceT, locale],
+    () => ({ t, grammarT, situationsT, vocabularyT, learnT, notRightT, voiceT, disputeT, micT, locale }),
+    [t, grammarT, situationsT, vocabularyT, learnT, notRightT, voiceT, disputeT, micT, locale],
   );
   return <Words.Provider value={value}>{children}</Words.Provider>;
 }

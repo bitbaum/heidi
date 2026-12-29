@@ -16,7 +16,7 @@ import type { Phrase, Register } from "../pack.ts";
 export const TLFI = "tlfi-cnrtl";
 export const WIKT = "wiktionnaire-suisse";
 
-type Extra = { source?: string; register?: Register; skill?: string };
+type Extra = { source?: string; register?: Register; skill?: string; acceptedAnswers?: Phrase["acceptedAnswers"] };
 
 function line(direction: Phrase["direction"], level: DeclaredLevel, target: string, bridge: string, extra: Extra = {}): Phrase {
   return {
@@ -27,6 +27,7 @@ function line(direction: Phrase["direction"], level: DeclaredLevel, target: stri
     source: extra.source ?? TLFI,
     ...(extra.register ? { register: extra.register } : {}),
     ...(extra.skill ? { skill: extra.skill } : {}),
+    ...(extra.acceptedAnswers ? { acceptedAnswers: extra.acceptedAnswers } : {}),
   };
 }
 

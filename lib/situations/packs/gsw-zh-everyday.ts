@@ -217,7 +217,7 @@ export const EVERYDAY: SituationPack = {
         { target: "Für das müend Sie a de Schalter drüü.", bridge: "Dafür müssen Sie an Schalter drei.", direction: "hear", source: "idiotikon" },
         { target: "Das chönd Sie au online mache.", bridge: "Das können Sie auch online erledigen.", direction: "hear", source: "idiotikon" },
         { target: "Chönd Sie mir säge, was ich no bruuche?", bridge: "Können Sie mir sagen, was ich noch brauche?", direction: "say", source: "idiotikon" },
-        { target: "Merci für d Hilf.", bridge: "Danke für die Hilfe.", direction: "say", source: "idiotikon" },
+        { target: "Merci für d Hilf.", acceptedAnswers: ["Danke für d Hilf."], bridge: "Danke für die Hilfe.", direction: "say", source: "idiotikon" },
         { target: "Schöne Tag no.", bridge: "Noch einen schönen Tag.", direction: "hear", source: "idiotikon" },
         { target: "Ich möcht min Uusländeruuswiis verlängere.", bridge: "Ich möchte meinen Ausländerausweis verlängern.", direction: "say", source: "idiotikon" },
         { target: "Händ Sie de alt Uuswiis debii?", bridge: "Haben Sie den alten Ausweis dabei?", direction: "hear", grammar: "articles", source: "idiotikon" },

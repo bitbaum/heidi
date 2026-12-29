@@ -82,7 +82,10 @@ export function shownFor(kind: unknown, key: unknown, data: ReviewedCourse): str
   }
   if (kind === "question") {
     const item = playItem(key, data);
-    return item ? questionShown(item) : undefined;
+    if (item) return questionShown(item);
+    const translation = data.bank.items.find((entry) => entry.id === key && entry.kind === "translate");
+    if (translation?.kind === "translate") return `${translation.prompt}${ARROW}${translation.answer}`;
+    return undefined;
   }
   if (kind === "lexicon") {
     const concept = LEXICON.find((c) => c.id === key);
@@ -100,7 +103,7 @@ export function readContentReview(raw: unknown, data: ReviewedCourse): ContentRe
   const shown = shownFor(kind, v.key, data);
   if (shown === undefined) return null;
   const verdict = v.verdict as Verdict;
-  const typed = verdict === "ok" ? "" : kind === "question" ? disagreement(v.key as string, v.chose, v.suggestion, data) : tidy(v.suggestion, MAX_SUGGESTION);
+  const typed = verdict === "ok" ? "" : kind === "question" ? disagreement(v.key as string, v.chose, v.written, v.suggestion, data) : tidy(v.suggestion, MAX_SUGGESTION);
   const origin = tidy(v.origin, MAX_ORIGIN);
   const via = readVia(v.via);
   return { kind, key: v.key as string, verdict, ...(typed ? { suggestion: typed } : {}), ...(origin ? { origin } : {}), ...(via ? { via } : {}), shown };
@@ -111,15 +114,17 @@ export function readContentReview(raw: unknown, data: ReviewedCourse): ContentRe
  * only when it is one of that question's own answers (a client cannot put
  * words in their mouth), and their reason, if they gave one.
  */
-function disagreement(key: string, chose: unknown, reason: unknown, data: ReviewedCourse): string {
+function disagreement(key: string, chose: unknown, written: unknown, reason: unknown, data: ReviewedCourse): string {
   const item = playItem(key, data);
   // A challenge may lay a question out with another set of wrong answers
   // (`withWrongs`, `practice/present.ts`): those are its answers too.
   const alternatives = item && "alternatives" in item ? ((item as { alternatives?: readonly (readonly string[])[] }).alternatives ?? []) : [];
   const labels = item ? [...optionLabels(item, YES_NO), ...alternatives.flat()] : [];
   const picked = typeof chose === "string" && labels.includes(chose) ? chose : "";
+  const typed = tidy(written, MAX_SUGGESTION - MAX_REASON - 10);
   const why = tidy(reason, MAX_REASON);
-  return [picked ? `chose: ${picked}` : "", why].filter(Boolean).join(" · ").slice(0, MAX_SUGGESTION);
+  const answer = typed ? `wrote: ${typed}` : picked ? `chose: ${picked}` : "";
+  return [answer, why].filter(Boolean).join(" · ").slice(0, MAX_SUGGESTION);
 }
 
 export async function saveContentReview(run: Run, reader: string, review: ContentReviewInput, now: Date, course: CourseId): Promise<void> {

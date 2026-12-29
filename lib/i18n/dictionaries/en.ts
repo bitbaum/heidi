@@ -3046,7 +3046,7 @@ export const en: Dictionary = {
     },
     /** The conjugation drill's three ways to answer, and the article drill's second step. */
     conjugate: { modes: "Answer by", choose: "Choose", tap: "Build it", type: "Write", tapAsk: "Tap the pronoun, then the form", typeAsk: "Type the form", typeLabel: "Your answer" },
-    articleType: { ask: "Now write it with its article", label: "Article and word" },
+    articleType: { ask: "Now write the article, with or without the noun", label: "Article" },
     grammarLink: "The grammar behind this",
     wordLink: "This word in the vocabulary",
     ruleLink: "The rule behind it",

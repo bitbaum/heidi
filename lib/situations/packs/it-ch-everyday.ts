@@ -264,7 +264,7 @@ export const IT_CH_EVERYDAY: SituationPack = {
         { target: "A che ora tornate?", bridge: "What time will you be back?", direction: "say", source: STD },
         { target: "Verso le quattro, davanti alla scuola.", bridge: "Around four, in front of the school.", direction: "hear", source: STD },
         { target: "Se c'è qualcosa, mi può sempre scrivere.", bridge: "If anything comes up, you can always write to me.", direction: "hear", source: STD },
-        { target: "Grazie mille, arrivederci.", bridge: "Thank you very much, goodbye.", direction: "say", source: STD },
+        { target: "Grazie mille, arrivederci.", acceptedAnswers: ["Grazie tante, arrivederci."], bridge: "Thank you very much, goodbye.", direction: "say", source: STD },
       ],
     },
     {

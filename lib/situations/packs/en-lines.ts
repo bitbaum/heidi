@@ -9,7 +9,7 @@ import type { Phrase, Register } from "../pack.ts";
  */
 export const WIKTIONARY = "wiktionary-en";
 
-type Extra = { register?: Register; skill?: string };
+type Extra = { register?: Register; skill?: string; acceptedAnswers?: Phrase["acceptedAnswers"] };
 
 const line = (direction: Phrase["direction"], level: DeclaredLevel, target: string, bridge: string, extra: Extra = {}): Phrase => ({ target, bridge, direction, level, source: WIKTIONARY, ...extra });
 
