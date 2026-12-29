@@ -370,7 +370,7 @@ describe("the samples, read as a learner", () => {
     const vocabulary = VARIETY.vocabulary ?? [];
     const entryOf = (word: string) => vocabulary.find((e) => e.target === word || (e.forms ?? []).some((f) => f.target === word));
     for (const item of PACK_ITEMS) {
-      if (item.kind !== "meaning" || item.optionsIn !== "target") continue;
+      if (item.kind !== "meaning" || item.optionsIn !== "target" || !item.german) continue;
       const answer = entryOf(item.options[item.answer]!)!;
       for (const [i, option] of item.options.entries()) {
         if (i === item.answer) continue;

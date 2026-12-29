@@ -11,6 +11,7 @@ export const GLOSSES: GlossSet = {
   locale: "de",
   provenance: { by: "machine draft", reviewed: false, date: "2026-12-24" },
   vocabulary: {
+    "quickly": "schnell",
     "hello, good morning": "guten Tag, guten Morgen",
     "good evening": "guten Abend",
     "hi, bye (to friends)": "hallo, tschüss (unter Freunden)",
@@ -1301,7 +1302,6 @@ export const GLOSSES: GlossSet = {
     "nobody": "niemand",
     "try": "versuchen",
     "will find": "werden finden",
-    "quickly": "schnell",
     "bring": "mitbringen",
     "longer": "länger",
     "feel": "fühlen",

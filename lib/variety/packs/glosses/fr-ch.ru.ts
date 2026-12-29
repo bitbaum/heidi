@@ -9,6 +9,7 @@ export const GLOSSES: GlossSet = {
     "date": "2026-12-29"
   },
   "vocabulary": {
+    "quickly": "быстро",
     "already": "уже",
     "also, too": "также, тоже",
     "appointment": "приём, запись на приём",
@@ -1460,7 +1461,6 @@ export const GLOSSES: GlossSet = {
     "petition": "ходатайство",
     "pharmacist": "фармацевт",
     "popular vote": "всенародное голосование",
-    "quickly": "быстро",
     "quiet": "тихий",
     "rang": "звонить",
     "read again": "Читать далее",

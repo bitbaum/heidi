@@ -2009,6 +2009,7 @@ export const en: Dictionary = {
     askLabel: "Show it in a sentence",
     wordPage: "This word's own page",
     wordTitle: "What does «{word}» mean? Meaning and example",
+    wordRelations: "Practise synonyms and antonyms",
     wordDescription: "«{word}» means «{meaning}». With an example sentence, its forms and the situations it is said in.",
     allWords: "All {count} words",
     askSay: "Show me «{word}» in two short everyday sentences.",
@@ -2888,6 +2889,8 @@ export const en: Dictionary = {
       clock: "Which number is that?",
       meaning: "What does the word mean here?",
       /** The word stands alone: the pack has no sentence for it, so there is no "here". */
+      synonym: "Which word means the same thing when talking about speed?",
+      antonym: "Which word means the opposite when talking about speed?",
       meaningAlone: "What does this word mean?",
       meaningFromGerman: "Which word says this {varietyIn}?",
       spot: "Which word is not {variety}?",

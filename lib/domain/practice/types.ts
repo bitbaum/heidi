@@ -568,6 +568,8 @@ export type QuestionItem = {
   focusArticle?: string;
   /** Which word of `said` is being asked about, for a `meaning` item. */
   focus?: string;
+  /** A same-language vocabulary question about meaning in a defined sense. */
+  relation?: "synonym" | "antonym";
   options: readonly string[];
   /**
    * What the options are written in. Decides the `lang` a screen reader

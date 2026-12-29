@@ -10,6 +10,7 @@ export const GLOSSES: GlossSet = {
   locale: "it",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
+    "schnell": "velocemente",
     "Montag": "lunedì",
     "Dienstag": "martedì",
     "Mittwoch": "mercoledì",

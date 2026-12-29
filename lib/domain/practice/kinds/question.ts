@@ -1,4 +1,5 @@
 import { bridgeGrammar, type VarietyPack, type VocabularyEntry } from "../../../variety/pack.ts";
+import { SPEED_WORDS } from "../../../variety/packs/word-relations.ts";
 import { saysWord } from "../../../text/words.ts";
 import { lookAlike, resembles } from "../../../text/look-alike.ts";
 import { QUESTION_OPTIONS, type QuestionItem } from "../types.ts";
@@ -447,6 +448,30 @@ export function sayItems(pack: VarietyPack, lines: readonly { target: string; br
     });
   }
   return out;
+}
+
+export function relationItems(pack: VarietyPack): QuestionItem[] {
+  const speed = SPEED_WORDS[pack.tag];
+  if (!speed) return [];
+  const { target } = speed;
+  const entry = pack.vocabulary?.find((word) => word.target === target);
+  if (!entry) return [];
+  return (["synonym", "antonym"] as const).map((relation) => {
+    const [correct, ...wrong] = speed[relation];
+    const id = `meaning:speed:${relation}`;
+    return {
+      id,
+      kind: "meaning",
+      marking: "objective",
+      said: target,
+      focus: target,
+      relation,
+      ...place(id, correct, wrong),
+      optionsIn: "target",
+      lesson: "word",
+      source: { kind: "word", word: target, group: entry.group },
+    };
+  });
 }
 
 export const MEANING_KIND: ExerciseKind = {

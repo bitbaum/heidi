@@ -87,6 +87,7 @@ export const ROMANSH: VarietyPack = {
   semanticFields: RM_SEMANTIC_FIELDS,
   fieldDecoys: RM_FIELD_DECOYS,
   vocabulary: [
+    { target: "spert", relationOnly: true, bridge: "quickly", group: "everyday", wordClass: "adverb", level: "A1", source: PG, locator: "«schnell» → «spert» (adv.), entry 52f61552e4b0972e80929b2b" },
     // greetings
     { target: "Allegra!", bridge: "Hello! (the Swiss greeting)", group: "greetings", wordClass: "phrase", source: PG, locator: "«Grüezi!» → «Allegra!», entry 52f6154be4b0972e80921644" },
     { target: "Bun di!", bridge: "Good day! / Good morning!", group: "greetings", wordClass: "phrase", source: PG, locator: "«Guten Tag!» → «Bun di!», entry 52f6153de4b0972e8090e6de" },

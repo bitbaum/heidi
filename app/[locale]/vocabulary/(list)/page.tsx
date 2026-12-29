@@ -11,6 +11,8 @@ import { SourceList } from "../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
 import { MasteryList } from "../../_components/mastery/mastery-list";
 import { leanPlan } from "@/lib/domain/mastery/mastery";
+import { SessionLink } from "../../_components/session/links";
+import { wordsScope } from "@/lib/domain/practice/scope";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -63,6 +65,9 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
   const sources = DISPLAY.vocabularySources.filter((s): s is SourceId => s in SOURCES);
 
   const rows = vocabRows(locale, dict, data);
+  const relations = data.bank.asked.flatMap((item) =>
+    item.kind === "meaning" && item.relation && item.source.kind === "word" ? [item.source.word] : [],
+  );
 
   return (
     <Shell>
@@ -70,6 +75,12 @@ export default async function VocabularyPage({ params }: { params: Promise<{ loc
 
       {/* The same words as other dialects say them (`vocabulary/dialects/<area>`): only a course with dialect areas has other dialects. */}
       {DISPLAY.areas.length > 0 && <DialectSwitch locale={locale} title={t.dialects.switchLabel} lead={t.dialects.switchLead} />}
+
+      {relations.length > 0 && (
+        <SessionLink locale={locale} scope={wordsScope(relations)} className="mt-6 inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+          {t.wordRelations}
+        </SessionLink>
+      )}
 
       {/* How well each group holds, by the same measure as a situation page (`docs/mastery.md`). */}
       <div className="mt-8">

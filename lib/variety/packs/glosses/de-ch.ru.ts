@@ -8,6 +8,7 @@ export const GLOSSES: GlossSet = {
   locale: "ru",
   provenance: { by: "machine draft", reviewed: false, date: "2026-12-24" },
   vocabulary: {
+    "quickly": "быстро, скоро",
     "hello (formal)": "здравствуйте, добрый день",
     "good morning": "доброе утро",
     "good evening": "добрый вечер",
@@ -1228,7 +1229,6 @@ export const GLOSSES: GlossSet = {
     "She has no time for you": "У неё нет для вас времени",
     "She asks if you can wait": "Она спрашивает, можете ли вы подождать",
     "The appointment will be short": "Приём будет коротким",
-    "quickly": "быстро, скоро",
     "Bring all your medicines": "Принесите все ваши лекарства",
     "Stop taking your medicines": "Перестаньте принимать лекарства",
     "She has your list already": "Ваш список у неё уже есть",

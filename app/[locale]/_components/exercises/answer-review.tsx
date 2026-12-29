@@ -48,6 +48,12 @@ export function AnswerReview({ given }: { given: readonly Given[] }) {
               {outcome === "right" ? t.right : outcome === "skipped" ? t.testUnanswered : t.wrong}
             </p>
 
+            {item.kind === "meaning" && item.relation && (
+              <p className="mt-1 text-sm text-fg-secondary">
+                {t.ask[item.relation]} <span lang={display.tag} dir={display.dir}>«{item.said}»</span>
+              </p>
+            )}
+
             {/* What they chose, only when it was not the answer. Printing
                 "you chose X, the answer is X" on a correct row is noise on
                 the rows nobody needs to read. */}

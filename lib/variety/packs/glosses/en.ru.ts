@@ -8,6 +8,7 @@ export const GLOSSES: GlossSet = {
   locale: "ru",
   provenance: { by: "machine draft", reviewed: false, date: "2026-12-29" },
   vocabulary: {
+    "schnell": "быстро",
     "hallo, guten Tag": "привет, здравствуйте",
     "guten Morgen": "доброе утро",
     "auf Wiedersehen": "до свидания",
