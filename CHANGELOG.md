@@ -23,6 +23,7 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2026-12-29
 
+- The Swiss Italian and Rumantsch Grischun previews have their first grammar topics and practice questions. They remain available in course preview.
 - **Listening works without a voice on your device.** The English course had no recordings at all, and many German, French and Zurich lines had none either, so «Listen» could only say there was no voice on the device. Every course line is now recorded on our side with open voices, English with a British one (Cori), and a check fails when a line has no recording.
 - The English course is explained in Russian: its 697 word meanings, lines, question options and example sentences, its lesson goals, role plays and grammar rules. Somebody who set the site to Russian and chose English got every translation in German, because no Russian set existed. Machine-written, not reviewed yet.
 - A course that does not start from German no longer speaks of German where the sentence only meant the dialect course: «this time without the German», «your German», «how far from German», «half of them are Standard German», and the listen button's warning that a Standard German voice was reading dialect, shown under French read by a French voice.

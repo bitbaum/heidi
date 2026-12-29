@@ -3,6 +3,8 @@ import type { Locale } from "../locales.ts";
 import { DE_CH_TOPICS } from "./topics/de-ch.ts";
 import { EN_TOPICS } from "./topics/en.ts";
 import { FR_CH_TOPICS } from "./topics/fr-ch.ts";
+import { IT_CH_TOPICS } from "./topics/it-ch.ts";
+import { RM_TOPICS } from "./topics/rm.ts";
 
 /**
  * A COURSE'S GRAMMAR TOPICS IN WORDS: the title, the rule and where it
@@ -32,6 +34,8 @@ export type CourseTopics = { en: Readonly<Record<string, TopicWords>> } & Partia
 export const COURSE_TOPICS: Readonly<Record<string, CourseTopics>> = {
   "de-ch": DE_CH_TOPICS,
   "fr-ch": FR_CH_TOPICS,
+  "it-ch": IT_CH_TOPICS,
+  rm: RM_TOPICS,
   en: EN_TOPICS,
 };
 

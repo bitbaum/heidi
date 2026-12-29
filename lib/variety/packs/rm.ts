@@ -1,6 +1,8 @@
 import type { VarietyPack } from "../pack.ts";
 import { ENGLISH_GLOSS } from "./english-gloss.ts";
 import { RM_FIELD_DECOYS, RM_SEMANTIC_FIELDS } from "./rm-semantic.ts";
+import { withDrills } from "../drill-kit.ts";
+import { RM_DRILLS, RM_GRAMMAR } from "./rm-grammar.ts";
 
 /**
  * Romansh — Rumantsch Grischun, from zero. A SCAFFOLD, status `building`.
@@ -74,9 +76,10 @@ export const ROMANSH: VarietyPack = {
 
   // From zero: no sibling to correspond with.
   correspondences: [],
+  grammar: withDrills(RM_GRAMMAR, RM_DRILLS),
 
-  // Nouns carry the article the dictionary's gender gives them; nothing asks
-  // an article question yet (no entry declares a bridge article).
+  // Nouns carry the dictionary’s article. Topic drills teach il and la directly,
+  // since the English bridge has no gender for the automatic article questions.
   articles: { target: ["il", "la", "l'"], fromBridge: {} },
   // The keys the dictionaries already label: an RG build reads them in every interface language.
   vocabularyGroups: ["greetings", "function", "everyday", "verbs"],

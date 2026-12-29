@@ -2,6 +2,8 @@ import type { VarietyPack, VocabularyEntry } from "../pack.ts";
 import { IT_CH_RULES, IT_CH_WRITTEN } from "./it-ch-conventions.ts";
 import { ENGLISH_GLOSS } from "./english-gloss.ts";
 import { IT_CH_FIELD_DECOYS, IT_CH_SEMANTIC_FIELDS } from "./it-ch-semantic.ts";
+import { withDrills } from "../drill-kit.ts";
+import { IT_CH_DRILLS, IT_CH_GRAMMAR } from "./it-ch-grammar.ts";
 
 /**
  * SWISS ITALIAN («italiano svizzero») as a course of its own, from zero:
@@ -139,6 +141,7 @@ export const SWISS_ITALIAN: VarietyPack = {
 
   // From zero: no sibling to correspond with.
   correspondences: [],
+  grammar: withDrills(IT_CH_GRAMMAR, IT_CH_DRILLS),
 
   vocabularyGroups: ["greetings", "helvetisms", "everyday", "verbs", "function"],
   vocabulary: IT_CH_VOCABULARY,

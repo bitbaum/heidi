@@ -2,6 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_COURSE, courseById, courseFromEnv, offered } from "./registry.ts";
 import { catalogueCourse, statusOf } from "./catalogue.ts";
+import { getDictionary } from "../i18n/index.ts";
 import { packOf } from "../variety/active.ts";
 import { SWISS_ITALIAN } from "../variety/packs/it-ch.ts";
 import { SWISS_ITALIAN_CONTENT } from "../variety/packs/it-ch-content.ts";
@@ -122,4 +123,17 @@ test("four guided paths, every lesson a scene the course has, with a goal, a rol
     assert.match(guided.conversationPrompt(undefined, path.id, "en") ?? "", /Ticino/);
   }
   assert.match(guided.conversationPrompt("bakery", undefined, "de") ?? "", /Tessin/);
+});
+
+
+test("Swiss Italian preview has localized grammar topics with practice questions", () => {
+  const topics = SWISS_ITALIAN.grammar ?? [];
+  assert.equal(topics.length, 7);
+  for (const locale of ["en", "it", "de"] as const) {
+    const words = getDictionary(locale, COURSE).grammar.topics;
+    for (const topic of topics) {
+      assert.ok(words[topic.id]?.rule, `${locale}: ${topic.id}`);
+      assert.ok(topic.drills?.length, topic.id);
+    }
+  }
 });
