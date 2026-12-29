@@ -75,7 +75,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "fair-grading",
             title: "Übungsantworten in allen Kursen fair bewerten",
-            line: "Bei Artikelübungen zählt der richtige Artikel mit oder ohne Nomen und unabhängig von der Grossschreibung. Für schriftliche Übersetzungen lassen sich gleichwertige Antworten pro Aufgabe hinterlegen. Lernende können Bewertungen melden. Weitere geprüfte Alternativen, Synonyme und Antonyme folgen in allen sechs Kursvarianten."
+            line: "Bei Artikelübungen zählt der richtige Artikel mit oder ohne Nomen und unabhängig von der Grossschreibung. Für schriftliche Übersetzungen lassen sich gleichwertige Antworten pro Aufgabe hinterlegen. Lernende können Bewertungen melden. Alle sechs Kursvarianten üben Synonyme und Antonyme zum Thema Tempo. Weitere geprüfte Alternativen und mehr Wortschatz folgen."
           }
         ]
       },
@@ -170,7 +170,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "fair-grading",
             title: "Improve exercise grading across courses",
-            line: "Article drills accept a correct article with or without its noun, regardless of case. Typed translations can list equivalent answers for the specific prompt. Practice and test results can send disputed answers for review. Expand the verified alternatives and teach synonyms and antonyms explicitly in all six course varieties."
+            line: "Article drills accept a correct article with or without its noun, regardless of case. Typed translations can list equivalent answers for the specific prompt. Practice and test results can send disputed answers for review. All six course varieties have introductory synonym and antonym exercises about speed. Expand the verified alternatives and cover more vocabulary."
           }
         ]
       },

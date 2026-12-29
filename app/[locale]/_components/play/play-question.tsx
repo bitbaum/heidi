@@ -26,7 +26,9 @@ export function PlayQuestion({ item, onChoose, inert = false }: { item: PlayItem
   const { t } = useExerciseWords();
   const View = VIEWS[item.kind];
   const ask =
-    item.kind === "pair"
+    item.kind === "meaning" && item.relation
+      ? t.ask[item.relation]
+      : item.kind === "pair"
       ? item.variety === "target"
         ? t.ask.pairTarget
         : t.ask.pairBridge

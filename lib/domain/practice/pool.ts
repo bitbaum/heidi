@@ -108,9 +108,10 @@ export function poolOf(source: PoolSource): Pool {
     // A word question that quotes a scene quotes one of THESE scenes, or none.
     const chosen = new Set(scenes.map((scene) => scene.id));
     const fromElsewhere = (item: PracticeItem) => item.kind === "pick" && item.scene !== undefined && !chosen.has(item.scene);
+    // Same-language meaning questions belong to vocabulary practice.
     return [
       ...own,
-      ...items.filter((item) => item.source.kind === "word" && saidHere(item.source.word) && !fromElsewhere(item)),
+      ...items.filter((item) => item.source.kind === "word" && !(item.kind === "meaning" && item.relation) && saidHere(item.source.word) && !fromElsewhere(item)),
     ];
   }
 

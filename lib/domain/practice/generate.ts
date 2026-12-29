@@ -2,6 +2,7 @@ import type { VarietyPack } from "../../variety/pack.ts";
 import type { SituationPack } from "../../situations/pack.ts";
 import type { SavedWord } from "../saved/types.ts";
 import { generateAll, KINDS, PACK_KINDS } from "./kinds/registry.ts";
+import { relationItems } from "./kinds/question.ts";
 import type { PracticeItem } from "./types.ts";
 import { levelSourceFor, withLevels } from "./levels.ts";
 import { DEFAULT_COURSE, scopedId, type Course, type EntryMode } from "../../course/registry.ts";
@@ -48,23 +49,29 @@ export function allItems(
   saved: readonly SavedWord[],
   situations: readonly SituationPack[] = [],
 ): PracticeItem[] {
-  return generateAll({ pack, saved, situations }, KINDS);
+  return [...generateAll({ pack: forGeneralPractice(pack), saved, situations }, KINDS), ...relationItems(pack)];
 }
 
 /**
  * The half a server can build: everything except the learner's own words.
  *
- * Derived from the registry rather than by listing the kinds again, so a new
- * server-side kind reaches `/practice` by existing. `recall` is excluded
- * because those words live in the browser and have never been sent anywhere —
- * see `ExerciseKind.fromPack`.
+ * The registry generates the general bank and leaves browser-only recall out
+ * (see `ExerciseKind.fromPack`). Authored word relations sit alongside it so
+ * introducing a headword for one does not generate unrelated exercises.
  */
 export function packItems(
   pack: VarietyPack,
   situations: readonly SituationPack[] = [],
   entry: EntryMode = DEFAULT_COURSE.entry,
 ): PracticeItem[] {
-  return withLevels(generateAll({ pack, saved: [], situations }, PACK_KINDS), levelSourceFor(entry, pack, situations));
+  const general = generateAll({ pack: forGeneralPractice(pack), saved: [], situations }, PACK_KINDS);
+  return withLevels([...general, ...relationItems(pack)], levelSourceFor(entry, pack, situations));
+}
+
+/** Keep a dedicated vocabulary drill from changing automatically generated decks. */
+function forGeneralPractice(pack: VarietyPack): VarietyPack {
+  if (!pack.vocabulary?.some((word) => word.relationOnly)) return pack;
+  return { ...pack, vocabulary: pack.vocabulary.filter((word) => !word.relationOnly) };
 }
 
 /**

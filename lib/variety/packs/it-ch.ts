@@ -61,6 +61,7 @@ const swiss = (target: string, bridge: string, source: string, italy: string, ex
 });
 
 export const IT_CH_VOCABULARY: readonly VocabularyEntry[] = [
+  { target: "velocemente", relationOnly: true, bridge: "quickly", group: "everyday", wordClass: "adverb", level: "A2" },
   // Greetings and politeness: the first words of every scene.
   word("buongiorno", "good morning, hello", "greetings", ["Buongiorno, desidera?", "Hello, what would you like?"], { level: "A1", wordClass: "phrase" }),
   word("buonasera", "good evening", "greetings", ["Buonasera, sono la nuova vicina.", "Good evening, I'm the new neighbour."], { level: "A1", wordClass: "phrase" }),

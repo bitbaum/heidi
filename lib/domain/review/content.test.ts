@@ -87,6 +87,14 @@ test("every course generates a translation with a prompt-specific alternative", 
   }
 });
 
+test("practice publishes synonym and antonym questions for every course", () => {
+  for (const id of ["gsw-zh", "de-ch", "fr-ch", "en", "it-ch", "rm"]) {
+    const { bank } = courseData(id);
+    const relations = bank.asked.filter((item) => item.kind === "meaning" && item.relation);
+    assert.deepEqual(new Set(relations.map((item) => item.kind === "meaning" && item.relation)), new Set(["synonym", "antonym"]), id);
+  }
+});
+
 test("a dispute on a grid saves its prompt and expected placements", () => {
   const data = courseData(ACTIVE_COURSE.id);
   const item = data.bank.items.find((entry) => entry.kind === "match");
