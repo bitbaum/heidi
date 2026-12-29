@@ -511,7 +511,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
     },
     fr: {
       home: { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en français", sub: "Pour celles et ceux qui, en Suisse, ont besoin de l'anglais au travail, en route et avec les gens." },
-      grammar: { bands: { marks: { lead: "On te comprend sans elles. Avec elles, ça sonne anglais et pas comme de l'allemand traduit." } } },
+      grammar: { bands: { marks: { lead: "On te comprend sans elles. Avec elles, ça sonne anglais et pas comme une traduction." } } },
       situationRun: { registers: { formal: "formel", informal: "familier" } },
       footer: { place: "L'anglais en Suisse" },
       situations: { verified: "Les mots sont de l'anglais général en orthographe britannique, et chaque phrase est vérifiée automatiquement selon les règles d'écriture du cours." },
@@ -521,7 +521,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
     },
     it: {
       home: { headline: "Parlare inglese quando conta.", eyebrow: "Inglese · spiegato in italiano", sub: "Per chi in Svizzera ha bisogno dell'inglese al lavoro, in viaggio e tra la gente." },
-      grammar: { bands: { marks: { lead: "Ti capiscono anche senza. Con queste suona inglese e non tedesco tradotto." } } },
+      grammar: { bands: { marks: { lead: "Ti capiscono anche senza. Con queste suona inglese e non una traduzione." } } },
       situationRun: { registers: { formal: "formale", informal: "informale" } },
       footer: { place: "L'inglese in Svizzera" },
       situations: { verified: "Le parole sono inglese generale in ortografia britannica, e ogni frase è verificata automaticamente secondo le regole di scrittura del corso." },
@@ -531,7 +531,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
     },
     rm: {
       home: { headline: "Discurrer englais cura ch'i quinta.", eyebrow: "Englais · explitgà en tudestg", sub: "Per tuts en Svizra che dovran l'englais a la lavur, sin viadi e tranter la glieud." },
-      grammar: { bands: { marks: { lead: "Ins ta chapescha er senza els. Cun els tuna quai englais e betg sco tudestg translatà." } } },
+      grammar: { bands: { marks: { lead: "Ins ta chapescha er senza els. Cun els tuna quai englais e betg sco ina translaziun." } } },
       situationRun: { registers: { formal: "formal", informal: "informal" } },
       footer: { place: "L'englais en Svizra" },
       situations: { verified: "Ils pleds èn englais general en l'ortografia britannica, e mintga frasa vegn controllada automaticamain tenor las reglas da scriver dal curs." },
@@ -540,8 +540,8 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     ru: {
-      home: { headline: "Говорить по-английски, когда это важно.", eyebrow: "Английский · с объяснениями на немецком", sub: "Для тех, кому в Швейцарии нужен английский на работе, в дороге и среди людей." },
-      grammar: { bands: { marks: { lead: "Вас поймут и без них. С ними это звучит по-английски, а не как перевод с немецкого." } } },
+      home: { headline: "Говорить по-английски, когда это важно.", eyebrow: "Английский · с объяснениями на русском", sub: "Для тех, кому в Швейцарии нужен английский на работе, в дороге и среди людей." },
+      grammar: { bands: { marks: { lead: "Вас поймут и без них. С ними это звучит по-английски, а не как перевод." } } },
       situationRun: { registers: { formal: "официально", informal: "неофициально" } },
       footer: { place: "Английский в Швейцарии" },
       situations: { verified: "Слова общеупотребительные, правописание британское, и каждая фраза автоматически проверена по правилам письма курса." },

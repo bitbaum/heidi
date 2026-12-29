@@ -1158,7 +1158,7 @@ export const it: Dictionary = {
   settings: {
     practiceTitle: "Esercizio",
     practiceBody: "Quanto è difficile, quanto dura una serie e come Heidi corregge nella conversazione. Vale per la prossima serie e la prossima conversazione.",
-    learningMoved: "Come impari (il tuo tedesco, l’obiettivo settimanale, le situazioni, la difficoltà) si imposta nel tuo profilo.",
+    learningMoved: "Come impari (l’obiettivo settimanale, le situazioni, la difficoltà) si imposta nel tuo profilo.",
     remindersMoved: "I promemoria per e-mail si attivano e disattivano nel tuo profilo.",
     appearanceTitle: "Aspetto",
     appearanceBody: "Chiaro, scuro, o come è impostato il tuo dispositivo. La scelta resta in questo browser.",
@@ -1323,7 +1323,7 @@ export const it: Dictionary = {
       none: "Questo apparecchio non ha alcuna voce che sappia leggere {theVariety}. Heidi preferisce tacere piuttosto che leggerlo con una bocca inglese.",
     },
     dialectCaveat:
-      "Una macchina legge una grafia dialettale con una voce di tedesco standard. Utile per individuare la parola nella frase, mai per copiarne la pronuncia.",
+      "Questa voce è fatta per un’altra lingua. Utile per individuare la parola nella frase, mai per copiarne la pronuncia.",
     settingsTitle: "La voce di Heidi",
     settingsBody:
       "Non viene detto nulla finché non lo chiedi tu. Nessun browser porta con sé una voce {varietyIn}: il massimo che un apparecchio offre è il tedesco standard svizzero, e Heidi dice ogni volta che cosa stai sentendo.",
@@ -1470,7 +1470,7 @@ export const it: Dictionary = {
       spotify: "Spotify non pubblica un feed. Usa il link alla pagina dell’editore o ad Apple Podcasts.",
     },
     suggestedTitle: "Suggerimenti dall’elenco",
-    suggestedBody: "Quello che sta sotto «Ascoltare» e ha un feed: podcast e canali YouTube. Per ognuno è scritto cosa si parla — la metà è tedesco standard, e per cominciare va benissimo.",
+    suggestedBody: "Quello che sta sotto «Ascoltare» e ha un feed: podcast e canali YouTube. Per ognuno è scritto cosa si parla.",
     notifications: {
       title: "Notifiche",
       body: "Heidi avvisa questo dispositivo quando esce un nuovo video su uno dei tuoi canali. Solo per questo — mai per sollecitarti a esercitarti.",
@@ -2055,8 +2055,8 @@ export const it: Dictionary = {
     filterAll: "Tutte",
     status: {"new": "Nuova", "learning": "In corso", "known": "Acquisita"},
     guessableTitle: "Queste le capisci comunque",
-    guessableNote: "Suonano quasi come in tedesco standard, oppure una regola di suono come k → ch ti porta alla parola. C'è poco da imparare.",
-    guessableShort: "Indovinabile dal tedesco.",
+    guessableNote: "Sono quasi la stessa parola in una lingua che forse conosci già. C'è poco da imparare.",
+    guessableShort: "Facile da indovinare.",
     sideLine: "Strada facendo, in {language}: «{word}»",
     known: {
       like: "Come «{word}» ({language}).",
@@ -2249,7 +2249,7 @@ export const it: Dictionary = {
       question: "Quanto {variety} parli già?",
       help: "Separato da quello che capisci. Nessuno lo valuta: decide se il tuo percorso inizia con l’ascolto o con risposte brevi.",
       options: {
-        none: { title: "Ancora niente", hint: "Ascolto e rispondo in tedesco standard" },
+        none: { title: "Ancora niente", hint: "Per ora ascolto soltanto" },
         short: { title: "Risposte brevi", hint: "Salutare, sì e no, qualche frase fatta" },
         conversation: { title: "So sostenere una conversazione", hint: "Lentamente e con qualche buco, ma ce la faccio" },
       },
@@ -2345,9 +2345,9 @@ export const it: Dictionary = {
 
   progressBy: {
     title: "Cosa è acquisito",
-    lead: "Le tue risposte, per ciò che è stato verificato — e per quanto {theVariety} è lontano dal tedesco.",
+    lead: "Le tue risposte, per ciò che è stato verificato — e per livello.",
     bySkill: "Cosa è stato verificato",
-    byLevel: "Quanto lontano dal tedesco",
+    byLevel: "Per livello",
     skills: {"understand": "Capire", "words": "Parole", "sounds": "Regole dei suoni", "forms": "Forme verbali", "articles": "Articoli", "register": "Dirlo con garbo", "produce": "Dirlo da sé"},
     levels: {"1": "Come in tedesco", "2": "Con una regola dei suoni", "3": "Del tutto diverso"},
     counts: "{right} giuste · {missed} sbagliate",
@@ -2480,7 +2480,7 @@ export const it: Dictionary = {
     },
     chat: {
       question: "Heidi deve conoscere il tuo profilo nella chat?",
-      help: "Perché le risposte siano adatte a te: con «Sì», alcune righe del tuo profilo accompagnano ogni messaggio al modello linguistico che risponde: perché stai imparando, le tue situazioni e quanto è buono il tuo tedesco. Nient’altro, e niente della tua cronologia di esercizi. Con «No», la chat non sa nulla di te.",
+      help: "Perché le risposte siano adatte a te: con «Sì», alcune righe del tuo profilo accompagnano ogni messaggio al modello linguistico che risponde: perché stai imparando e le tue situazioni. Nient’altro, e niente della tua cronologia di esercizi. Con «No», la chat non sa nulla di te.",
       on: "Conosce il tuo profilo",
       off: "Non ti conosce",
       yes: "Sì, adatta le risposte a me",
@@ -3171,7 +3171,7 @@ export const it: Dictionary = {
       {
         claim: "Un’opzione sbagliata può restare — perciò ognuna viene provata prima.",
         detail:
-          "Leggere opzioni sbagliate in un test a scelta multipla porta a ridarle più tardi come risposta, anche quando si chiede di non tirare a indovinare; il riscontro immediato riduce questo danno. Perciò ogni opzione sbagliata è una variante vicina a quella giusta, e prima di mostrare una domanda Heidi la fa risolvere da strategie semplici: l’opzione che sembra più tedesca, quella fuori dal coro, quella che condivide più parole con le altre. Se una la risolve, la domanda non viene posta. Il 16 dicembre 2026 così sono uscite domande «Quale frase è giusta?» delle situazioni che il conteggio delle parole comuni risolveva 192 volte su 205.",
+          "Leggere opzioni sbagliate in un test a scelta multipla porta a ridarle più tardi come risposta, anche quando si chiede di non tirare a indovinare; il riscontro immediato riduce questo danno. Perciò ogni opzione sbagliata è una variante vicina a quella giusta, e prima di mostrare una domanda Heidi la fa risolvere da strategie semplici: l’opzione che somiglia di più a ciò che viene chiesto, quella fuori dal coro, quella che condivide più parole con le altre. Se una la risolve, la domanda non viene posta. Il 16 dicembre 2026 così sono uscite domande «Quale frase è giusta?» delle situazioni che il conteggio delle parole comuni risolveva 192 volte su 205.",
         source: ["roediger-marsh-2005", "butler-roediger-2008"],
       },
       {
@@ -5269,7 +5269,7 @@ export const it: Dictionary = {
     },
     replay: {
       title: "Ancora una volta, tutto",
-      lead: "Tutto lo scambio in ordine, questa volta senza il tedesco.",
+      lead: "Tutto lo scambio in ordine, questa volta senza la traduzione.",
       done: "Vai alla fine",
       all: "Mostra tutto",
     },

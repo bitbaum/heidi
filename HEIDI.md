@@ -326,6 +326,10 @@ course, and how to add one: `docs/engineering/multi-course.md`.
   in one course, the deployment's own: the reading feed of another lists
   none, and its article page says «not found»
   (`lib/domain/reading/retold-course.ts`).
+- **A sentence that rests on German is the dialect course's alone.** «Your
+  German», «how far from German» and the warning about a Standard German
+  voice are in `course-text-dialect.ts`; every other course reads a sentence
+  that names no language it is not about (`other-courses.test.ts`).
 - **Every stored record names its course.** Browser stores that hold course
   progress (learner model, schedule, history, the sitting in progress, kept
   words, chosen situations, the other devices' records, and the answer to

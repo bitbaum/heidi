@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { claimFor, NO_VOICE, pickVoice, SPEECH_LANG, weakestClaim, type VoiceLike } from "./variety.ts";
+import { borrowedVoice, claimFor, NO_VOICE, pickVoice, SPEECH_LANG, weakestClaim, type VoiceLike } from "./variety.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
 import { UKRAINIAN } from "../variety/packs/uk.ts";
 import { getDictionary, LOCALES } from "../i18n/index.ts";
@@ -73,6 +73,14 @@ test("every claim the taught pack can make has its sentence in every language", 
       assert.ok(claims[claim]?.trim(), `${locale} has no sentence for the voice claim "${claim}"`);
     }
   }
+});
+
+test("only a voice borrowed from another language earns the dialect caveat", () => {
+  assert.equal(borrowedVoice(claimFor(voice("Daniel", "de-CH"), ZURICH)), true);
+  assert.equal(borrowedVoice(weakestClaim(ZURICH)), true);
+  // A voice of the course's own language (French reading Swiss French) and no voice at all: nothing to warn about.
+  assert.equal(borrowedVoice("target"), false);
+  assert.equal(borrowedVoice(NO_VOICE), false);
 });
 
 test("speech is requested as de-CH, because no synthesiser implements gsw", () => {

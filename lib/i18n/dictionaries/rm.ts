@@ -1174,7 +1174,7 @@ export const rm: Dictionary = {
   settings: {
     practiceTitle: "Exercitar",
     practiceBody: "Quant grev, quant lunga ch’ina runda è e co che Heidi curregia en il discurs. Quai vala per la proxima runda e il proxim discurs.",
-    learningMoved: "Co che ti emprendas (tes tudestg, tia finamira da l’emna, tias situaziuns, la difficultad) reglas ti en tes profil.",
+    learningMoved: "Co che ti emprendas (tia finamira da l’emna, tias situaziuns, la difficultad) reglas ti en tes profil.",
     remindersMoved: "Las regurdientschas per e-mail activeschas e deactiveschas ti en tes profil.",
     appearanceTitle: "Apparientscha",
     appearanceBody: "Cler, stgir, u sco tes apparat è endrizzà. La tscherna resta en quest navigatur.",
@@ -1339,7 +1339,7 @@ export const rm: Dictionary = {
       none: "Quest apparat n’ha nagina vusch che sa leger {variety}. Heidi taschai plitost che al leger cun ina bucca englaisa.",
     },
     dialectCaveat:
-      "Ina maschina legia ina ortografia dialectala cun ina vusch da tudestg standard. Bun per chattar il pled en la frasa, mai per surpigliar la pronunzia.",
+      "Questa vusch è fatga per in’autra lingua. Bun per chattar il pled en la frasa, mai per surpigliar la pronunzia.",
     settingsTitle: "La vusch da Heidi",
     settingsBody:
       "Nagut vegn ditg avant che ti giavischas quai. Nagin navigatur porta ina vusch per {theVariety} — il pli datiers ch'in apparat offra è il tudestg standard svizzer, e Heidi di mintga giada tge che ti audas.",
@@ -1486,7 +1486,7 @@ export const rm: Dictionary = {
       spotify: "Spotify na publitgescha nagin feed. Prenda la colliaziun a la pagina da l’editur u ad Apple Podcasts.",
     },
     suggestedTitle: "Propostas or dal register",
-    suggestedBody: "Quai che stat sut «Tadlar» ed ha in feed: podcasts e chanals da YouTube. Tar mintgin stat tge che vegn discurrì — la mesadad è tudestg da standard, e per cumenzar è quai gist endretg.",
+    suggestedBody: "Quai che stat sut «Tadlar» ed ha in feed: podcasts e chanals da YouTube. Tar mintgin stat tge che vegn discurrì.",
     notifications: {
       title: "Communicaziuns",
       body: "Heidi infurmescha quest apparat cura ch’in nov video cumpara sin in da tes chanals. Mo per quai — mai per t'admonir da far exercizis.",
@@ -2071,8 +2071,8 @@ export const rm: Dictionary = {
     filterAll: "Tuts",
     status: {"new": "Nov", "learning": "Vid emprender", "known": "Emprendì"},
     guessableTitle: "Quels chapeschas ti er uschia",
-    guessableNote: "Els tunan bunamain sco en tudestg standard, u ina regla da tuns sco k → ch ta maina tar il pled. I dat pauc d'emprender.",
-    guessableShort: "Engiavinabel dal tudestg.",
+    guessableNote: "Els èn bunamain il medem pled sco en ina lingua che ti enconuschas forsa gia. I dat pauc d'emprender.",
+    guessableShort: "Lev d'engiavinar.",
     sideLine: "Sper via, en {language}: «{word}»",
     known: {
       like: "Sco «{word}» ({language}).",
@@ -2265,7 +2265,7 @@ export const rm: Dictionary = {
       question: "Quant {variety} discurras ti gia?",
       help: "Separà da quai che ti chapeschas. Nagin na giuditgescha quai: i decida, sche tia via d’emprender cumenza cun tadlar u cun respostas curtas.",
       options: {
-        none: { title: "Anc nagut", hint: "Jau tadl e respund en tudestg da scrittira" },
+        none: { title: "Anc nagut", hint: "Per il mument tadl jau mo" },
         short: { title: "Respostas curtas", hint: "Salidar, gea e na, in pèr frasas fixas" },
         conversation: { title: "Jau sai manar ina conversaziun", hint: "Plaun e cun mancanzas, ma jau ma fatsch tras" },
       },
@@ -2361,9 +2361,9 @@ export const rm: Dictionary = {
 
   progressBy: {
     title: "Quai che tegna",
-    lead: "Tias respostas, tenor quai ch'è vegnì controllà — e tenor la distanza tranter {theVariety} ed il tudestg.",
+    lead: "Tias respostas, tenor quai ch'è vegnì controllà — e tenor il nivel.",
     bySkill: "Quai ch'è vegnì controllà",
-    byLevel: "Distanza dal tudestg",
+    byLevel: "Tenor nivel",
     skills: {"understand": "Chapir", "words": "Pleds", "sounds": "Reglas da tuns", "forms": "Furmas verbalas", "articles": "Artitgels", "register": "Dir quai a moda curtaschaivla", "produce": "Dir sez"},
     levels: {"1": "Sco en tudestg", "2": "Cun ina regla da tuns", "3": "Cumplettamain auter"},
     counts: "{right} endretg · {missed} fallà",
@@ -2496,7 +2496,7 @@ export const rm: Dictionary = {
     },
     chat: {
       question: "Duai Heidi enconuscher tes profil en il chat?",
-      help: "Per che las respostas constettian per tai: cun «Gea» van cun mintga messadi in pèr lingias da tes profil al model linguistic che respunda: per tge che ti emprendas, tias situaziuns e quant bun che tes tudestg è. Nagut auter, e nagut da tes exercizis. Cun «Na» na sa il chat nagut da tai.",
+      help: "Per che las respostas constettian per tai: cun «Gea» van cun mintga messadi in pèr lingias da tes profil al model linguistic che respunda: per tge che ti emprendas e tias situaziuns. Nagut auter, e nagut da tes exercizis. Cun «Na» na sa il chat nagut da tai.",
       on: "Enconuscha tes profil",
       off: "Na t’enconuscha betg",
       yes: "Gea, adattar las respostas a mai",
@@ -3187,7 +3187,7 @@ export const rm: Dictionary = {
       {
         claim: "Ina opziun faussa po restar — perquai vegn mintgina controllada ordavant.",
         detail:
-          "Tgi che legia opziuns faussas en in test cun tscherna multipla las dat pli tard pli savens sco resposta, er sch’el na duai betg tschentar; in resun immediat reducescha quest donn. Perquai è mintga opziun faussa ina varianta datiers da la dretga, ed avant che mussar ina dumonda lascha Heidi strategias simplas la schliar: l’opziun che para il pli tudestga, quella che croda ord la retscha, quella cun ils pli blers pleds communabels. Sch’ina da quellas chatta la resposta, na vegn la dumonda betg tschentada. Ils 16 da december 2026 èn uschia crudadas davent dumondas «Tge frasa è endretg?» da las situaziuns che dumbrar ils pleds communabels schliava 192 giadas sin 205.",
+          "Tgi che legia opziuns faussas en in test cun tscherna multipla las dat pli tard pli savens sco resposta, er sch’el na duai betg tschentar; in resun immediat reducescha quest donn. Perquai è mintga opziun faussa ina varianta datiers da la dretga, ed avant che mussar ina dumonda lascha Heidi strategias simplas la schliar: l’opziun che sumeglia il pli a quai ch’è dumandà, quella che croda ord la retscha, quella cun ils pli blers pleds communabels. Sch’ina da quellas chatta la resposta, na vegn la dumonda betg tschentada. Ils 16 da december 2026 èn uschia crudadas davent dumondas «Tge frasa è endretg?» da las situaziuns che dumbrar ils pleds communabels schliava 192 giadas sin 205.",
         source: ["roediger-marsh-2005", "butler-roediger-2008"],
       },
       {
@@ -5285,7 +5285,7 @@ export const rm: Dictionary = {
     },
     replay: {
       title: "Anc ina giada l’entir",
-      lead: "L’entir discurs en l’urden, questa giada senza tudestg.",
+      lead: "L’entir discurs en l’urden, questa giada senza translaziun.",
       done: "Vinavant a la fin",
       all: "Mussar tut",
     },
