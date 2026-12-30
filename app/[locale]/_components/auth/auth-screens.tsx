@@ -81,7 +81,7 @@ export function HeidiSignIn(props: {
  *
  *   1. an email address and a password (the package's form, with the OIDC
  *      buttons and Lightning taken out of it);
- *   2. Google or GitHub, through the shared sign-in;
+ *   2. Google, through the shared sign-in;
  *   3. OrangeCat, in view after them (a fold hid it from the people who use it);
  *   4. a Lightning wallet, folded under «More ways».
  *
@@ -137,7 +137,7 @@ export function HeidiSignUp(props: {
       {codeFor && (
         <SignUpCode client={authClient} email={codeFor} labels={labels} classes={CLASSES} next={props.next} signInPath={props.signInPath} />
       )}
-      {/* Every sign-in button stays in view, Google or GitHub before OrangeCat:
+      {/* Every sign-in button stays in view, Google before OrangeCat:
           folded under «More ways», OrangeCat was a button the account journey
           (CI, 2026-12-17) and a returning OrangeCat member could not see. */}
       {(methods.signin || methods.github || methods.orangecat) && (
