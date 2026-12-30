@@ -31,3 +31,15 @@ test("a missing glossary does not poison the same language in another course", a
   await tick();
   assert.equal(cache.get("gsw-zh", "ru")?.hello, "привет");
 });
+
+test("a failed glossary can be retried on a later visit", async () => {
+  let attempts = 0;
+  const cache = createGlossCache(async () => ++attempts === 1 ? null : { hello: "привет" });
+  cache.ensure("fr-ch", "ru");
+  await tick();
+  assert.equal(cache.pending("fr-ch", "ru"), false);
+  cache.ensure("fr-ch", "ru");
+  assert.equal(cache.pending("fr-ch", "ru"), true);
+  await tick();
+  assert.equal(cache.get("fr-ch", "ru")?.hello, "привет");
+});
