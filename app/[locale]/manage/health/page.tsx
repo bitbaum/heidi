@@ -4,6 +4,26 @@ import Link from "next/link";
 import { formatDate } from "@/lib/i18n/dates";
 import { Frame } from "../frame";
 
+const registrationAttemptLabel: Record<string, string> = {
+  de: "Passwort-Registrierungsversuche (30 Tage)",
+  gsw: "Passwort-Registrierungsversuech (30 Täg)",
+  en: "Password registration attempts (30 days)",
+  fr: "Tentatives d’inscription par mot de passe (30 jours)",
+  it: "Tentativi di registrazione con password (30 giorni)",
+  rm: "Emprovas da registraziun cun pled-clav (30 dis)",
+  ru: "Попытки регистрации с паролем (30 дней)",
+};
+
+const signInRequestLabel: Record<string, string> = {
+  de: "Anmeldeanfragen (30 Tage)",
+  gsw: "Aamäldigsaafrage (30 Täg)",
+  en: "Sign-in requests (30 days)",
+  fr: "Demandes de connexion (30 jours)",
+  it: "Richieste di accesso (30 giorni)",
+  rm: "Dumondas d’annunzia (30 dis)",
+  ru: "Запросы на вход (30 дней)",
+};
+
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
@@ -33,6 +53,11 @@ export default async function Health({ params }: { params: Promise<{ locale: str
         const { operatorWords, wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const w = operatorWords(locale).health;
         const errors = await recentErrors(run, 8).catch(() => []);
+        // Counts are requests, not people: a provider start and callback may each count.
+        const access = await run(
+          `select step, sum(count)::int as count from funnel_counts where step in ($1, $2) and day >= current_date - 29 group by step`,
+          ["auth_password_registration_request", "auth_sign_in_request"],
+        ).then((rows) => Object.fromEntries(rows.map((row) => [String(row.step), Number(row.count)]))).catch(() => null);
         const turns = health.ai?.turns;
         const state: Record<keyof typeof w.rows, boolean> = {
           site: health.ok !== false,
@@ -68,6 +93,12 @@ export default async function Health({ params }: { params: Promise<{ locale: str
                 <p className="mb-0 mt-2 text-sm">
                   <Link href={`/${locale}/owner/models`} prefetch={false} className="text-link underline underline-offset-4">{w.models}</Link>
                 </p>
+              )}
+              {access !== null && (
+                <div className="mt-4 text-sm text-fg-secondary">
+                  <p className="mb-0">{registrationAttemptLabel[locale] ?? registrationAttemptLabel.en}: {access.auth_password_registration_request ?? 0}</p>
+                  <p className="mb-0 mt-1">{signInRequestLabel[locale] ?? signInRequestLabel.en}: {access.auth_sign_in_request ?? 0}</p>
+                </div>
               )}
               <p className="kicker mb-0 mt-5">{w.errors}</p>
               {errors.length === 0 ? (
