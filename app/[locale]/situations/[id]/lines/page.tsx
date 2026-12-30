@@ -13,7 +13,11 @@ import { SessionLink } from "../../../_components/session/links";
 import { PageHeader, Shell } from "../../../_components/shell/page-shell";
 import { SourceList } from "../../../_components/shared/source-list";
 import { pageMetadata } from "@/lib/config/seo";
-import { Meaning } from "../../../_components/shared/meaning";
+import { GlossSeed, Meaning } from "../../../_components/shared/meaning";
+import { learnerLanguage } from "@/lib/domain/meaning/meaning";
+import { glossesIn } from "@/lib/domain/meaning/seed";
+import { glossaryOf } from "@/lib/variety/gloss";
+import { glossLocales, loadGlosses } from "@/lib/variety/packs/glosses";
 import { LineVoices, PlayLine } from "../../../_components/situations/line-voices";
 import { ListenLine } from "../../../_components/voice/listen-line";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
@@ -114,7 +118,12 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
    */
   const askableLines = [...(askableLinesOf(course.bank.items).get(scene.id) ?? [])].sort((a, b) => a - b);
 
+  const language = learnerLanguage(locale, glossLocales(course.course.id));
+  const glosses = language ? await loadGlosses(course.course.id, language).catch(() => null) : null;
+  const glossary = glosses ? glossaryOf(glosses) : null;
+
   return (
+    <GlossSeed glosses={glossary && glossesIn(scene.phrases, glossary)}>
     <Shell>
       <PageHeader eyebrow={domainWords?.title} title={words.title} lead={words.scene} />
 
@@ -270,5 +279,6 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
       </div>
       <SourceList locale={locale} title={dict.dialect.sourcesTitle} ids={sources} className="mt-14 border-t border-border-subtle pt-8" />
 </Shell>
+    </GlossSeed>
   );
 }
