@@ -33,6 +33,10 @@ export const { GET, POST, getSession, requireUser, authStatus, getAuth } =
     isDatabaseConfigured: () => dbConfigured(),
     getDatabase: () => getDb(),
     legacyIdentityProvider: "orangecat",
+    onAuthEvent: async (event) => {
+      const { recordAccessEvent } = await import("./access-events.ts");
+      await recordAccessEvent(event, await signUpCourse());
+    },
     // A care team joins together, on one Wi-Fi: five an hour stopped it at the sixth person.
     arrivalsPerHour: 40,
     // The funnel's `signup_done` (`domain/metrics/sign-up.ts`): counted once per person, never blocking the sign-in.
