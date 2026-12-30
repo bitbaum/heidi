@@ -1261,7 +1261,7 @@ export const en: Dictionary = {
       "Sign in to save conversations, take your progress to every device and get certificates. Practising, the two-minute check and the dialect check work without an account.",
     whyTitle: "Your account",
     whyBody:
-      "A Heidi account needs only an email address and a password, or a passkey — no real name and no other product.",
+      "Create a Heidi account with your email and a password. You can add a passkey afterwards. No real name or other product is needed.",
     whyShared: "If you already have OrangeCat, one click signs you in.",
     emailOnly: "Signing up with email works on its own: you do not need an OrangeCat account.",
     gainsTitle: "What an account gives you",

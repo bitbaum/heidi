@@ -1268,7 +1268,7 @@ export const rm: Dictionary = {
       "S'annunziar per memorisar conversaziuns, prender tes progress sin mintga apparat e retschaiver attestats. Ils exercizis, il test da duas minutas e la controlla dal dialect funcziunan er senza conto.",
     whyTitle: "Tes conto",
     whyBody:
-      "In conto tar Heidi dovra mo ina adressa d'e-mail ed in pled-clav u ina passkey — nagin num vair e nagin auter product.",
+      "Creescha tes conto Heidi cun e-mail e pled-clav. Suenter pos ti agiuntar ina clav d’access. Ti na dovras nagin num vair e nagin auter product.",
     whyShared: "Tgi che ha gia in conto OrangeCat, s'annunzia cun in clic.",
     emailOnly: "L’annunzia cun e-mail funcziunescha era senza OrangeCat: ti na dovras nagin conto OrangeCat.",
     gainsTitle: "Tge che in conto ta dat",
