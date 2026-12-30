@@ -1,7 +1,7 @@
 import { mailConfigured } from "@/lib/auth";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { signInMethods } from "@bitbaum/accountkit/auth";
+import { heidiSignInMethods } from "@/lib/auth/methods";
 import { authStatus, getSession } from "@/lib/auth";
 import { safeReturn } from "@/lib/auth/paths";
 import { getDictionary } from "@/lib/i18n";
@@ -34,7 +34,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
   const dict = getDictionary(locale);
   const labels = authLabels(locale);
   // The OrangeCat sentence promises a button; it is said only where the button is.
-  const methods = signInMethods(process.env, mailConfigured());
+  const methods = heidiSignInMethods(process.env, mailConfigured());
   const ready = authStatus().ready;
   return (
     <Shell>
@@ -69,7 +69,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
         )}
         {ready && <SyncInformed line={dict.profile.sync.signIn} />}
         <p className="mt-10 max-w-measure text-sm leading-relaxed text-fg-secondary">
-          {methods.signin ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody}
+          {methods.orangecat ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody}
         </p>
       </div>
     </Shell>

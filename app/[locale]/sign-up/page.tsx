@@ -1,7 +1,7 @@
 import { mailConfigured } from "@/lib/auth";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { signInMethods } from "@bitbaum/accountkit/auth";
+import { heidiSignInMethods } from "@/lib/auth/methods";
 import { authStatus, getSession } from "@/lib/auth";
 import { joinedHome, safeReturn } from "@/lib/auth/paths";
 import { chatAllowance } from "@/lib/domain/chat/allowance";
@@ -38,14 +38,14 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   const forTeam = /^\/[a-z]+\/org\//.test(next);
   const labels = authLabels(locale);
   // The OrangeCat sentence promises a button; it is said only where the button is.
-  const methods = signInMethods(process.env, mailConfigured());
+  const methods = heidiSignInMethods(process.env, mailConfigured());
   // The main reason to sign up since guests get two answers: said first, with the real numbers.
   const allowance = chatAllowance();
   const gains = allowance ? [allowanceWords(dict.auth, locale, allowance).gain, ...dict.auth.gains] : dict.auth.gains;
   return (
     <Shell>
       <FunnelView step="signup_view" />
-      <PageHeader title={labels.createAccount} lead={methods.signin ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody} />
+      <PageHeader title={labels.createAccount} lead={methods.orangecat ? `${dict.auth.whyBody} ${dict.auth.whyShared}` : dict.auth.whyBody} />
       {/* WHY, BEFORE HOW. The lead says what an account costs (an address,
           nothing else); this says what it is for, each line a thing the
           product does for an account and not for a guest. */}
