@@ -39,7 +39,11 @@ export async function countSignUp(account: { userId: string }, course: string, d
       storedMethods: Number(stored?.n ?? 0),
       now: deps.now ?? new Date(),
     });
-    if (first) await countFunnel("signup_done", course, "guest", { run });
+    if (first) {
+      await countFunnel("signup_done", course, "guest", { run });
+      const { notifyNewRegistration } = await import("../../mail/registration-alert.ts");
+      await notifyNewRegistration(account.userId);
+    }
   } catch (error) {
     console.error("[heidi/funnel] a sign-up could not be counted", { error: (error as Error).name });
   }

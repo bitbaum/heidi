@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { signUpToKeep } from "./guest";
 import { failureSentence, fromWire, toAnswer, toThread } from "./chat-app";
+import { TURN_TIMEOUT_MS } from "./turn-runner";
 import { savedConversationTransport, streamingDraftTransport } from "./transports";
 import { fileInto } from "@/lib/domain/saved/corrections";
 import { savedStore } from "../vocabulary/use-saved";
@@ -44,15 +45,33 @@ export function useWorkspaceTransport({
     async (turn) => {
       const [text, images] = fromWire(turn.text, turn.attachments);
       const send = signedIn && turn.conversationId ? savedConversationTransport(turn.conversationId) : streamingDraftTransport();
-      const result = await send({
-        text,
-        history: toThread(turn.history),
-        locale,
-        byok,
-        images,
-        converse,
-        signal: turn.signal,
-        onText: (soFar) => turn.update({ text: soFar }),
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      if (turn.signal.aborted) abort();
+      else turn.signal.addEventListener("abort", abort, { once: true });
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      const result = await Promise.race([
+        send({
+          text,
+          history: toThread(turn.history),
+          locale,
+          byok,
+          images,
+          converse,
+          signal: controller.signal,
+          onText: (soFar) => {
+            if (!controller.signal.aborted) turn.update({ text: soFar });
+          },
+        }),
+        new Promise<Awaited<ReturnType<typeof send>>>((resolve) => {
+          timeout = setTimeout(() => {
+            controller.abort();
+            resolve({ status: "error", kind: "unreachable" });
+          }, TURN_TIMEOUT_MS);
+        }),
+      ]).finally(() => {
+        if (timeout) clearTimeout(timeout);
+        turn.signal.removeEventListener("abort", abort);
       });
 
       if (result.status === "ok") {
