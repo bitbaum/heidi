@@ -110,3 +110,13 @@ test("Russian Swiss French number distractors preserve their value", async () =>
   assert.equal(glossary.seventy, "семьдесят");
   assert.equal(glossary.ninety, "девяносто");
 });
+
+test("Russian Swiss French glosses do not repeat a word accidentally", async () => {
+  const set = await loadGlosses("fr-ch", "ru");
+  assert.ok(set);
+  for (const section of GLOSS_SECTIONS) {
+    for (const [bridge, gloss] of Object.entries(set[section])) {
+      assert.doesNotMatch(gloss, /(?:^|[^\p{L}])([\p{L}]{3,})\s+\1(?=$|[^\p{L}])/iu, `${section}: ${bridge}`);
+    }
+  }
+});
