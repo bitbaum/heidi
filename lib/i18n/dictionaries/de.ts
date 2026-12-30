@@ -1332,7 +1332,7 @@ export const de = {
       "Melde dich an, um Gespräche zu speichern, deinen Fortschritt auf jedes Gerät mitzunehmen und Nachweise zu holen. Üben, der Zwei-Minuten-Check und die Dialektprüfung gehen auch ohne Konto.",
     whyTitle: "Dein Konto",
     whyBody:
-      "Ein Konto bei Heidi braucht nur eine E-Mail-Adresse und ein Passwort oder einen Passkey — keinen echten Namen und kein anderes Produkt.",
+      "Erstelle dein Heidi-Konto mit E-Mail und Passwort. Einen Passkey kannst du danach hinzufügen. Du brauchst keinen echten Namen und kein anderes Produkt.",
     whyShared: "Wer schon ein OrangeCat-Konto hat, meldet sich mit einem Klick an.",
     emailOnly: "Die Anmeldung per E-Mail funktioniert für sich allein: du brauchst kein OrangeCat-Konto.",
     gainsTitle: "Was du mit einem Konto bekommst",
