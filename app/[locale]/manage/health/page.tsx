@@ -4,6 +4,16 @@ import Link from "next/link";
 import { formatDate } from "@/lib/i18n/dates";
 import { Frame } from "../frame";
 
+const registrationAttemptLabel: Record<string, string> = {
+  de: "Passwort-Registrierungsversuche (30 Tage)",
+  gsw: "Passwort-Registrierungsversuech (30 Täg)",
+  en: "Password registration attempts (30 days)",
+  fr: "Tentatives d’inscription par mot de passe (30 jours)",
+  it: "Tentativi di registrazione con password (30 giorni)",
+  rm: "Emprovas da registraziun cun pled-clav (30 dis)",
+  ru: "Попытки регистрации с паролем (30 дней)",
+};
+
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
@@ -76,7 +86,7 @@ export default async function Health({ params }: { params: Promise<{ locale: str
               )}
               {registrations !== null && (
                 <p className="mb-0 mt-4 text-sm text-fg-secondary">
-                  {wordsLocale(locale) === "de" ? "Passwort-Registrierungsversuche (30 Tage)" : "Password registration attempts (30 days)"}: {registrations}
+                  {registrationAttemptLabel[locale] ?? registrationAttemptLabel.en}: {registrations}
                 </p>
               )}
               <p className="kicker mb-0 mt-5">{w.errors}</p>
