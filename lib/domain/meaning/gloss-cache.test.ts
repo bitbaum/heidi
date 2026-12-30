@@ -38,7 +38,10 @@ test("a failed glossary can be retried on a later visit", async () => {
   cache.ensure("fr-ch", "ru");
   await tick();
   assert.equal(cache.pending("fr-ch", "ru"), false);
+  let notified = false;
+  cache.subscribe(() => { notified = true; });
   cache.ensure("fr-ch", "ru");
+  assert.equal(notified, true);
   assert.equal(cache.pending("fr-ch", "ru"), true);
   await tick();
   assert.equal(cache.get("fr-ch", "ru")?.hello, "привет");

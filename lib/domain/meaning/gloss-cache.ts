@@ -23,8 +23,9 @@ export function createGlossCache(load: (course: string, locale: string) => Promi
     ensure(course: string, locale: string): void {
       const id = key(course, locale);
       if (loaded.has(id) || loading.has(id)) return;
-      failed.delete(id);
+      const retry = failed.delete(id);
       loading.add(id);
+      if (retry) for (const listener of listeners) listener();
       void load(course, locale)
         .then((value) => { if (value) loaded.set(id, value); else failed.add(id); })
         .catch(() => { failed.add(id); })
