@@ -24,6 +24,16 @@ const signInRequestLabel: Record<string, string> = {
   ru: "Запросы на вход (30 дней)",
 };
 
+const learnerActivityLabel: Record<string, string> = {
+  de: "Aktivität eingeloggter Lernender (7 / 30 Tage)",
+  gsw: "Aktivität vo iigloggte Lernende (7 / 30 Täg)",
+  en: "Signed-in learner activity (7 / 30 days)",
+  fr: "Activité des apprenants connectés (7 / 30 jours)",
+  it: "Attività degli utenti connessi (7 / 30 giorni)",
+  rm: "Activitad da persunas annunziadas (7 / 30 dis)",
+  ru: "Активность авторизованных учащихся (7 / 30 дней)",
+};
+
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
@@ -50,9 +60,11 @@ export default async function Health({ params }: { params: Promise<{ locale: str
         };
         const { run } = await import("@/lib/db/run");
         const { recentErrors } = await import("@/lib/domain/errors/sink");
+        const { surfaceActivitySummary } = await import("@/lib/domain/metrics/activity");
         const { operatorWords, wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const w = operatorWords(locale).health;
-        const errors = await recentErrors(run, 8).catch(() => []);
+        const errors = await recentErrors(run, 20).catch(() => []);
+        const activity = await surfaceActivitySummary(run).catch(() => []);
         // Counts are requests, not people: a provider start and callback may each count.
         const access = await run(
           `select step, sum(count)::int as count from funnel_counts where step in ($1, $2) and day >= current_date - 29 group by step`,
@@ -98,6 +110,21 @@ export default async function Health({ params }: { params: Promise<{ locale: str
                 <div className="mt-4 text-sm text-fg-secondary">
                   <p className="mb-0">{registrationAttemptLabel[locale] ?? registrationAttemptLabel.en}: {access.auth_password_registration_request ?? 0}</p>
                   <p className="mb-0 mt-1">{signInRequestLabel[locale] ?? signInRequestLabel.en}: {access.auth_sign_in_request ?? 0}</p>
+                </div>
+              )}
+              {activity.length > 0 && (
+                <div className="mt-5" data-health-activity>
+                  <p className="kicker mb-0">{learnerActivityLabel[locale] ?? learnerActivityLabel.en}</p>
+                  <ul className="m-0 mt-1 flex list-none flex-col divide-y divide-border-subtle p-0 text-sm">
+                    {activity.map((row) => (
+                      <li key={row.surface} className="flex items-baseline justify-between gap-4 py-1.5">
+                        <span className="font-mono text-fg-primary">{row.surface}</span>
+                        <span className="text-fg-secondary">
+                          {row.people7d} / {row.people30d} ({row.days30d}d)
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
               <p className="kicker mb-0 mt-5">{w.errors}</p>

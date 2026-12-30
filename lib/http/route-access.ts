@@ -62,6 +62,10 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "mail/preferences": "session",
   "mail/unsubscribe": "open",
   "mastery/[key]": "open",
+  // Signed-in daily study-surface ping (`activity_days`): guests ignored (204), rate-limited (`limits.funnel`).
+  "metrics/activity": "open",
+  // Browser crash reports (`error_events`, PII-scrubbed): always 204, rate-limited (`limits.cspReport`).
+  "metrics/client-error": "open",
   "metrics/v1": "secret",
   "model/check": "open",
   "model/free": "open",
