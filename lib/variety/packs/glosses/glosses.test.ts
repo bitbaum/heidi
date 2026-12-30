@@ -98,3 +98,15 @@ for (const [course, locale, set, EXPECTED] of SETS) {
     });
   });
 }
+
+test("Russian Swiss French number distractors preserve their value", async () => {
+  const set = await loadGlosses("fr-ch", "ru");
+  assert.ok(set);
+  const glossary = glossaryOf(set);
+  // These options appear together in the bakery warm-up. A wrong numeral
+  // makes a plausible answer incorrect even when all entries have a gloss.
+  assert.equal(glossary.fifty, "пятьдесят");
+  assert.equal(glossary.sixty, "шестьдесят");
+  assert.equal(glossary.seventy, "семьдесят");
+  assert.equal(glossary.ninety, "девяносто");
+});
