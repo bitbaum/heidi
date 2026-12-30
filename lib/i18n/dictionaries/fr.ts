@@ -1252,7 +1252,7 @@ export const fr: Dictionary = {
       "Connecte-toi pour enregistrer tes conversations, retrouver tes progrès sur tous tes appareils et obtenir des attestations. Les exercices, le test de deux minutes et la vérification du dialecte fonctionnent sans compte.",
     whyTitle: "Ton compte",
     whyBody:
-      "Un compte Heidi ne demande qu'une adresse e-mail et un mot de passe, ou une clé d'accès — ni vrai nom, ni autre produit.",
+      "Crée ton compte Heidi avec ton e-mail et un mot de passe. Tu pourras ajouter une clé d’accès ensuite. Aucun vrai nom ni autre produit n’est nécessaire.",
     whyShared: "Si tu as déjà OrangeCat, un clic suffit pour te connecter.",
     emailOnly: "L’inscription par e-mail suffit : tu n’as pas besoin de compte OrangeCat.",
     gainsTitle: "Ce qu'un compte t'apporte",

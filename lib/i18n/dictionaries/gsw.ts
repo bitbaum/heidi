@@ -769,7 +769,7 @@ export const gsw: Dictionary = {
       "Mäld dich a, zum Gspräch spichere, din Fortschritt uf jedes Grät mitnää und Nachwiis hole. Üebe, de Zwei-Minute-Check und d Dialektprüefig gönd au ohni Konto.",
     whyTitle: "Dis Konto",
     whyBody:
-      "Es Konto bi de Heidi bruucht nume e E-Mail-Adrässe und es Passwort oder en Passkey — kei richtige Name und kes anders Produkt.",
+      "Mach dis Heidi-Konto mit E-Mail und Passwort. En Passkey chasch nachhär dezuefüege. Du bruchsch kei richtige Name und kes anders Produkt.",
     whyShared: "Wär scho es OrangeCat-Konto hät, meldet sich mit eim Klick aa.",
     emailOnly: "D Aamäldig per E-Mail gaat au ohni OrangeCat: du bruchsch kes OrangeCat-Konto.",
     gainsTitle: "Was dir es Konto bringt",
