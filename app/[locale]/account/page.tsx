@@ -2,7 +2,8 @@ import { mailConfigured } from "@/lib/auth";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isDeliverable, signInMethods } from "@bitbaum/accountkit/auth";
+import { isDeliverable } from "@bitbaum/accountkit/auth";
+import { heidiSignInMethods } from "@/lib/auth/methods";
 import { getAuth, getSession } from "@/lib/auth";
 import { signInPath } from "@/lib/auth/paths";
 import { getDictionary } from "@/lib/i18n";
@@ -46,7 +47,7 @@ export default async function AccountPage({ params }: Props) {
           // One sentence, not two: the panel's own line for an old session is
           // the page's «sign in again to confirm», and the button is under it.
           labels={{ ...authLabels(locale), errors: { ...authLabels(locale).errors, SESSION_EXPIRED: dict.auth.reauth.again } }}
-          methods={signInMethods(process.env, mailConfigured())}
+          methods={heidiSignInMethods(process.env, mailConfigured())}
           user={{
             name: user.name ?? "",
             email: isDeliverable(user.email) ? user.email : null,
