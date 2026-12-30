@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createAuthRuntime } from "@bitbaum/accountkit/auth/next";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import { dbConfigured, getDb } from "../db/index.ts";
+import { run } from "../db/run.ts";
 import { authSite, heidiAuthMailer } from "./mail.ts";
 import { publicName } from "../domain/public-name.ts";
 import { signInPath } from "./paths.ts";
@@ -33,6 +34,8 @@ export const { GET, POST, getSession, requireUser, authStatus, getAuth } =
     isDatabaseConfigured: () => dbConfigured(),
     getDatabase: () => getDb(),
     legacyIdentityProvider: "orangecat",
+    identify: "clear",
+    heteronyms: { run },
     onAuthEvent: async (event) => {
       const { recordAccessEvent } = await import("./access-events.ts");
       await recordAccessEvent(event, await signUpCourse());

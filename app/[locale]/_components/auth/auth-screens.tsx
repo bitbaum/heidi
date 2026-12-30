@@ -163,6 +163,7 @@ export function HeidiSignUp(props: {
 }
 
 export function HeidiAccount(props: {
+  locale?: string;
   labels: AuthLabels;
   methods: SignInMethods;
   user: { name: string; email: string | null; emailVerified: boolean; role: string; twoFactorEnabled: boolean };
@@ -173,10 +174,16 @@ export function HeidiAccount(props: {
   /** The words for «sign in again to confirm» under the delete control (`ReauthNotice`). */
   reauth: Dictionary["auth"]["reauth"];
 }) {
-  const { reauth, ...panel } = props;
+  const { reauth, locale, ...panel } = props;
   return (
     <div data-chrome="account">
-        <AccountPanel client={authClient} classes={CLASSES} {...panel} />
+        <AccountPanel
+          client={authClient}
+          classes={CLASSES}
+          locale={locale}
+          heteronyms={{ informal: true }}
+          {...panel}
+        />
         <ReauthNotice t={reauth} accountPath={props.accountPath} />
     </div>
   );

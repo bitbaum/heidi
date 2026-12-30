@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { useHeteronyms } from "@bitbaum/accountkit/heteronyms/react";
 
 import { useDismiss } from "../shared/use-dismiss";
 import { NamePrompt } from "./name-prompt";
@@ -69,9 +70,11 @@ export function AccountMenu({
   planSlot?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [switchingTo, setSwitchingTo] = useState<string | null>(null);
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const { targets, switchTo } = useHeteronyms({ enabled: open });
 
   const dismiss = useCallback(() => setOpen(false), []);
   useDismiss({ open, onDismiss: dismiss, containerRef: wrap, focusRef: button });
@@ -145,6 +148,37 @@ export function AccountMenu({
           {planSlot && <div className="border-b border-border-subtle px-4 py-3">{planSlot}</div>}
 
           {!name?.trim() && <NamePrompt t={{ ask: t.nameAsk, save: t.nameSave }} />}
+
+          {targets.length > 0 && (
+            <div className="border-b border-border-subtle">
+              {targets.map((target) => (
+                <button
+                  key={target.id}
+                  type="button"
+                  disabled={switchingTo !== null}
+                  onClick={() => {
+                    setSwitchingTo(target.id);
+                    void switchTo(target.id)
+                      .then(() => window.location.reload())
+                      .catch(() => setSwitchingTo(null));
+                  }}
+                  className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-surface-sunk"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-fg-primary">
+                      {target.user.name || target.id}
+                    </span>
+                    {target.note && (
+                      <span className="block truncate text-xs text-fg-muted">{target.note}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 font-mono text-caption text-fg-muted">
+                    {switchingTo === target.id ? "…" : "⇄"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <ul>
             {items.map((item) => (

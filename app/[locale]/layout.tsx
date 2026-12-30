@@ -38,6 +38,7 @@ import { CourseProvider } from "./_components/course/course-provider";
 import { CourseAsk } from "./_components/course/course-ask";
 import { CourseChip } from "./_components/course/course-chip";
 import { SyncRunner } from "./_components/sync/sync-runner";
+import { SessionMonitor } from "./_components/shell/session-monitor";
 import { ShellWordsProvider } from "./_components/shell/shell-words";
 import { shellWords } from "@/lib/i18n/shell-words";
 
@@ -223,6 +224,7 @@ export default async function LocaleLayout({
           {/* Progress sync between devices. Renders nothing, and does nothing at
               all unless the learner switched it on in settings. */}
           <SyncRunner />
+          <SessionMonitor signedIn={signedIn} />
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
           {multi && <Suspense fallback={null}><CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} language={LOCALE_NAMES[locale]} t={dict.settings.course} /></Suspense>}

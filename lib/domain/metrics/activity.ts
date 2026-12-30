@@ -1,6 +1,9 @@
 import type { Run } from "../../db/run.ts";
 import { dayOf } from "../spend/usage.ts";
 import { appRun } from "./app-run.ts";
+import type { Surface } from "./surfaces.ts";
+
+export { SURFACES, browserSurface, surfaceForPath, type Surface } from "./surfaces.ts";
 
 /**
  * WHO WAS ACTIVE, a day at a time (`activity_days`).
@@ -28,8 +31,33 @@ import { appRun } from "./app-run.ts";
  * caller, a failure logged and dropped.
  */
 
-export const SURFACES = ["practice", "reading", "speaking", "chat", "play", "stammtisch"] as const;
-export type Surface = (typeof SURFACES)[number];
+export interface SurfaceActivityRow {
+  surface: string;
+  people7d: number;
+  people30d: number;
+  days30d: number;
+}
+
+/** Aggregated signed-in learner activity per surface (counts only, never individuals). */
+export async function surfaceActivitySummary(run: Run): Promise<SurfaceActivityRow[]> {
+  const rows = await run(
+    `select surface,
+            count(distinct case when day >= current_date - 6 then actor_id end)::int as people_7d,
+            count(distinct actor_id)::int as people_30d,
+            count(*)::int as days_30d
+       from activity_days
+      where day >= current_date - 29
+      group by surface
+      order by people_7d desc, people_30d desc, surface asc`,
+    [],
+  );
+  return rows.map((r) => ({
+    surface: String(r.surface),
+    people7d: Number(r.people_7d ?? 0),
+    people30d: Number(r.people_30d ?? 0),
+    days30d: Number(r.days_30d ?? 0),
+  }));
+}
 
 /**
  * How long a row is kept: a year and a month, so a month can be compared

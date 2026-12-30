@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
+import { reportClientError } from "@/lib/browser/session-monitor";
 import { Shell } from "./_components/shell/page-shell";
 import { useShellWords } from "./_components/shell/shell-words";
 
@@ -33,6 +34,7 @@ export default function LocaleError({ error, retry }: { error: unknown; retry: (
 
   useEffect(() => {
     console.error("[heidi/page]", error);
+    reportClientError(window.location.pathname, error);
     heading.current?.focus();
   }, [error]);
 

@@ -1,6 +1,6 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
-import { createManagerTables } from "@bitbaum/accountkit/auth/schema";
+import { createHeteronymTables, createManagerTables } from "@bitbaum/accountkit/auth/schema";
 import { sql } from "drizzle-orm";
 import { bigint, boolean, customType, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_COURSE } from "../course/registry.ts";
@@ -1456,6 +1456,12 @@ export const crmContacts = pgTable(
  * 0030 created.
  */
 export const { adminInvites, adminEvents } = createManagerTables();
+
+/**
+ * Heteronyms (`@bitbaum/accountkit/heteronyms`): circles of independent
+ * identities under one keeper, plus single-use SHA-256 handover offers.
+ */
+export const { identityLinks, identityHandovers } = createHeteronymTables();
 
 /**
  * Practising together (`lib/domain/play/`): a challenge behind a link, and a
