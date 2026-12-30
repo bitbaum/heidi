@@ -33,6 +33,11 @@ export default async function Health({ params }: { params: Promise<{ locale: str
         const { operatorWords, wordsLocale } = await import("@/lib/i18n/dictionaries/operator");
         const w = operatorWords(locale).health;
         const errors = await recentErrors(run, 8).catch(() => []);
+        // Password submissions are separate from account creations and include rejected requests.
+        const registrations = await run(
+          `select coalesce(sum(count), 0)::int as count from funnel_counts where step = $1 and day >= current_date - 29`,
+          ["auth_password_registration_attempt"],
+        ).then((rows) => Number(rows[0]?.count ?? 0)).catch(() => null);
         const turns = health.ai?.turns;
         const state: Record<keyof typeof w.rows, boolean> = {
           site: health.ok !== false,
@@ -67,6 +72,11 @@ export default async function Health({ params }: { params: Promise<{ locale: str
               {who.role === "admin" && (
                 <p className="mb-0 mt-2 text-sm">
                   <Link href={`/${locale}/owner/models`} prefetch={false} className="text-link underline underline-offset-4">{w.models}</Link>
+                </p>
+              )}
+              {registrations !== null && (
+                <p className="mb-0 mt-4 text-sm text-fg-secondary">
+                  {wordsLocale(locale) === "de" ? "Passwort-Registrierungsversuche (30 Tage)" : "Password registration attempts (30 days)"}: {registrations}
                 </p>
               )}
               <p className="kicker mb-0 mt-5">{w.errors}</p>
