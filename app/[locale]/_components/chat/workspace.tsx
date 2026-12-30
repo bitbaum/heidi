@@ -264,10 +264,10 @@ export function ChatWorkspace({
         stopKeepsPartial={false}
         composer={{
           ...composerOptions({ t, modelT: dict.model, locale, images: true, intent: prefs.intent, practiceIn }),
-          defaultValue: initialDraft,
+          value: draft,
           onValueChange: setDraft,
           // The commonest first move there is: paste the line you were sent.
-          tools: <PasteButton label={t.paste} value={draft} onPaste={(text) => chatRef.current?.fill(text)} />,
+          tools: <PasteButton label={t.paste} value={draft} onPaste={setDraft} />,
         }}
         thread={{
           // Where the reader switched between Translate and Talk (the dock
