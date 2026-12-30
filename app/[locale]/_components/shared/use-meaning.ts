@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useSyncExternalStore
 import { useParams } from "next/navigation";
 import { createCourseStore } from "@/lib/browser/course-store";
 import { useBrowserStore } from "@/lib/browser/store";
-import { currentCourse } from "@/lib/course/current";
+import { createGlossCache } from "@/lib/domain/meaning/gloss-cache";
 import { useCourse } from "../course/course-provider";
 import {
   decodeBridgeLevel,
@@ -47,50 +47,19 @@ export const germanBridgeStore = createCourseStore("germanBridge", (raw: string)
   }
 });
 
-/**
- * The sets fetched so far, by language. More than one may be in use at once:
- * the language meanings are shown in, and a side language (`use-side.ts`).
- */
-const loaded = new Map<string, Glossary>();
-const loading = new Set<string>();
-/** Asked for and not to be had (offline, a failed chunk): the bridge form is shown rather than nothing. */
-const failed = new Set<string>();
-const listeners = new Set<() => void>();
+/** Cache each course and language separately: switching courses must never reuse another course's meanings. */
+const cache = createGlossCache(async (course, locale) => {
+  const set = await loadGlosses(course, locale);
+  return set ? glossaryOf(set) : null;
+});
 
-function subscribe(onChange: () => void): () => void {
-  listeners.add(onChange);
-  return () => void listeners.delete(onChange);
-}
-
-function ensureGlossary(locale: string): void {
-  if (loaded.has(locale) || loading.has(locale)) return;
-  loading.add(locale);
-  void loadGlosses(currentCourse().id, locale)
-    .then((set) => {
-      if (set) loaded.set(locale, glossaryOf(set));
-      else failed.add(locale);
-    })
-    // Offline or a failed chunk: meanings stay in the bridge language.
-    .catch(() => void failed.add(locale))
-    .finally(() => {
-      loading.delete(locale);
-      for (const l of listeners) l();
-    });
-}
-
-/**
- * One language's glosses, fetched when asked for and not before. Null while
- * they load, where the course has none, and for `null` (nothing wanted).
- */
+/** One language's glosses for the current course, fetched only when needed. */
 export function useGlossary(locale: string | null): Glossary | null {
+  const course = useCourse().id;
   useEffect(() => {
-    if (locale) ensureGlossary(locale);
-  }, [locale]);
-  return useSyncExternalStore(
-    subscribe,
-    () => (locale ? (loaded.get(locale) ?? null) : null),
-    NOTHING,
-  );
+    if (locale) cache.ensure(course, locale);
+  }, [course, locale]);
+  return useSyncExternalStore(cache.subscribe, () => cache.get(course, locale), NOTHING);
 }
 
 const NOTHING = () => null;
@@ -105,11 +74,8 @@ export const SeedContext = createContext<Glossary | null>(null);
  * (seen 2026-12-24), and an answer in the wrong language is a wrong question.
  */
 function useGlossaryPending(locale: string | null): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => locale !== null && !loaded.has(locale) && !failed.has(locale),
-    () => locale !== null,
-  );
+  const course = useCourse().id;
+  return useSyncExternalStore(cache.subscribe, () => cache.pending(course, locale), () => locale !== null);
 }
 
 /** The interface language of the page, from its route. */

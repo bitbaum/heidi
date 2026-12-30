@@ -264,6 +264,9 @@ jobs:
           for f in "$logs"/*.log; do echo "$(basename "$f" .log): $(grep -E 'measured|panels' "$f" | tail -1)"; done
           [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
 
+      - name: Russian glossary on first render
+        run: node scripts/audit/gloss-first-render.mjs
+
       - name: Check out the shared language audit
         uses: actions/checkout@v7
         with:
