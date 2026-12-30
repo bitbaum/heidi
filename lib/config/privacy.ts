@@ -547,6 +547,15 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Which study surfaces this signed-in tab has already noted today (`lib/browser/session-monitor.ts`),
+    // so a reload does not send a duplicate ping. Gone when the tab closes.
+    id: "activitySent",
+    place: "device",
+    where: "sessionStorage · heidi.activity.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // Only when somebody presses Share on a phrase and confirms the preview
     // (`lib/domain/share/`, off unless HEIDI_SHARE_PAGES=1): a public page.
     id: "sharedPhrases",

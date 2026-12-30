@@ -184,6 +184,7 @@ describe("every stored record type names its course", () => {
     "heidi.progress.streak.v1": "days practised, whichever course it was",
     "heidi.sync.v1": "this device's sync switch and id",
     "heidi.funnel.v1": "which funnel steps this tab already sent; the server reads the course from the request",
+    "heidi.activity.v1": "which study surfaces this signed-in tab already noted today; the server reads the course from the request",
     "heidi.byok.v1": "the learner's own model key",
     "heidi.theme.v1": "light or dark",
     "heidi.practice.move-on.v1": "whether a right answer moves on by itself: how this person likes to read, in any course",
@@ -447,6 +448,8 @@ describe("every stored record type names its course", () => {
     // Heidi's own wording in an interface language (`domain/review/interface.ts`): the site, not a course.
     "ui_reviews",
     "users", "sessions", "accounts", "verifications", "passkeys", "two_factors",
+    // Heteronyms (`@bitbaum/accountkit/heteronyms`): keeper-to-life links and single-use handovers, per account not per course.
+    "identity_links", "identity_handovers",
   ];
 
   test("every table is a course table with a course column, or is listed as not one", () => {
