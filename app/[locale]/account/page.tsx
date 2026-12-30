@@ -60,6 +60,7 @@ export default async function AccountPage({ params }: Props) {
           )}
           reauth={dict.auth.reauth}
           accountPath={href(locale, "account")}
+          signInPath={href(locale, "sign-in")}
           homePath={href(locale, "")}
         />
       </div>

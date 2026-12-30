@@ -169,6 +169,7 @@ export function HeidiAccount(props: {
   linked: string[];
   accountPath: string;
   homePath: string;
+  signInPath: string;
   /** The words for «sign in again to confirm» under the delete control (`ReauthNotice`). */
   reauth: Dictionary["auth"]["reauth"];
 }) {
