@@ -65,14 +65,14 @@ export async function countFunnel(step: FunnelStep, course: string, audience: Fu
   }
 }
 
-/** Password registration submissions, counted separately from account creation.
- * Social provider requests cannot be identified as registration until an account is created.
+/** Access requests are counts, not people; an OAuth start and callback are separate requests.
+ * Social sign-in cannot be classified as registration before an account is created.
  */
-export async function countPasswordRegistrationAttempt(course: string, deps: FunnelDeps = {}): Promise<void> {
+export async function countAccessRequest(kind: "password_registration" | "sign_in", course: string, deps: FunnelDeps = {}): Promise<void> {
   try {
     const run = deps.run ?? (await appRun());
-    if (run) await run(ADD, [dayOf(deps.now ?? new Date()), "auth_password_registration_attempt", course, "guest"]);
+    if (run) await run(ADD, [dayOf(deps.now ?? new Date()), `auth_${kind}_request`, course, "guest"]);
   } catch (error) {
-    console.error("[heidi/funnel] a registration attempt could not be counted", { error: (error as Error).name });
+    console.error("[heidi/funnel] an access request could not be counted", { error: (error as Error).name });
   }
 }
