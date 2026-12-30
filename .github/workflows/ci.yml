@@ -298,11 +298,8 @@ jobs:
           BASE: http://127.0.0.1:3000
         run: pnpm -s run audit:browsers
 
-  # Accounts end to end in a browser (fleet's shared journey). A job here since
-  # 23 Dec 2026 rather than a run of its own; the job id keeps its check's name,
-  # `account / lifecycle`. NOT in `verify` below: it was never required, and a
-  # red one does not hold a merge. Pull requests only, as before, so a re-armed
-  # dispatch of this file on main does not run it; by hand: browser-smoke.yml.
+  # Accounts end to end in a browser (fleet's shared journey). Pull requests
+  # must pass it before merge; on main it is skipped, as before.
   account:
     if: github.event_name == 'pull_request'
     permissions:
@@ -316,10 +313,9 @@ jobs:
       # Recovery as a person sees it: shown with mail, hidden without it.
       integration-check-script: scripts/audit/account-recovery.mjs
 
-  # The one check branch protection requires. Green only when every shard and
-  # the site job are green — a skipped or cancelled job is not a pass.
+  # The required check includes the account journey for every pull request.
   verify:
-    needs: [unit, site]
+    needs: [unit, site, account]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -328,6 +324,8 @@ jobs:
         env:
           UNIT: ${{ needs.unit.result }}
           SITE: ${{ needs.site.result }}
+          ACCOUNT: ${{ needs.account.result }}
+          EVENT: ${{ github.event_name }}
         run: |
-          echo "unit=$UNIT site=$SITE"
-          [ "$UNIT" = success ] && [ "$SITE" = success ]
+          echo "unit=$UNIT site=$SITE account=$ACCOUNT"
+          [ "$UNIT" = success ] && [ "$SITE" = success ] && { [ "$EVENT" != pull_request ] || [ "$ACCOUNT" = success ]; }
