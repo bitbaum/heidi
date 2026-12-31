@@ -576,6 +576,10 @@ export const rm: Dictionary = {
   },
 
   model: {
+    /** The model sheet (`byok/model-sheet.tsx`): what it is for, in a word and a line; and the heading over the own-key part. */
+    sheetTitle: "Model",
+    sheetLead: "Heidi tscherna il model per tai. Tscherna in auter qua sutvart, u collia tia atgna clav.",
+    ownTitle: "Tia atgna clav (avanzà)",
     /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
     tryAnother: "Emprova in auter model",
     chip: "Model",

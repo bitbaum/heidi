@@ -583,6 +583,10 @@ export const gsw: Dictionary = {
   },
 
   model: {
+    /** The model sheet (`byok/model-sheet.tsx`): what it is for, in a word and a line; and the heading over the own-key part. */
+    sheetTitle: "Modell",
+    sheetLead: "D Heidi wählt s Modell für dich. Wähl une es anders, oder verbind din eigete Schlüssel.",
+    ownTitle: "Eigete Schlüssel (für Fortgschritteni)",
     /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
     tryAnother: "Anders Modell wähle",
     chip: "Modell",

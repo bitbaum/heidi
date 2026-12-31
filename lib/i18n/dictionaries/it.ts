@@ -560,6 +560,10 @@ export const it: Dictionary = {
   },
 
   model: {
+    /** The model sheet (`byok/model-sheet.tsx`): what it is for, in a word and a line; and the heading over the own-key part. */
+    sheetTitle: "Modello",
+    sheetLead: "Heidi sceglie il modello per te. Scegline un altro qui sotto, o collega la tua chiave.",
+    ownTitle: "La tua chiave (avanzato)",
     /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
     tryAnother: "Prova un altro modello",
     chip: "Modello",
