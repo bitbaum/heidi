@@ -31,7 +31,7 @@ export const salesRu: SalesWords = {
     note: "Примечание",
     yourList: "Твой список",
     organisations: "Организаций",
-    sites: "отделений",
+    sites: "отделение|отделения|отделений",
     reach: "С кем можно связаться",
     reachOf: { phone: "есть телефон", website: "есть сайт", email: "есть e-mail", person: "известно, с кем говорить" },
     half: "Половина всего ({total} {unit}) приходится на {n} из {of} организаций.",

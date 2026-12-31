@@ -88,9 +88,9 @@ export const US: Place<AdminLang> = {
       posts: true,
       title: { en: "Write in one group", de: "Schreib in eine Gruppe", ru: "Напиши в одну группу" },
       why: {
-        en: "In a group for Russian speakers, one good post reaches hundreds of people.",
-        de: "In einer Gruppe für Russischsprachige erreicht ein guter Beitrag Hunderte.",
-        ru: "В группе для тех, кто говорит по-русски, один хороший пост увидят сотни людей.",
+        en: "In a group for Russian speakers, one post reaches many people at once.",
+        de: "In einer Gruppe für Russischsprachige erreicht ein Beitrag viele Menschen auf einmal.",
+        ru: "В группе для тех, кто говорит по-русски, один пост увидят сразу многие.",
       },
       how: [
         { en: "Choose one group, best one you are already in.", de: "Wähl eine Gruppe, am besten eine, in der du schon bist.", ru: "Выбери одну группу, лучше ту, где ты уже есть." },
@@ -123,9 +123,9 @@ export const US: Place<AdminLang> = {
       sheet: true,
       title: { en: "Take a sheet to one place", de: "Bring ein Blatt an einen Ort", ru: "Отнеси листок в одно место" },
       why: {
-        en: "A sheet on a notice board works for weeks, also for people who are in no group.",
-        de: "Ein Blatt am Anschlagbrett wirkt wochenlang, auch bei Menschen, die in keiner Gruppe sind.",
-        ru: "Листок на доске объявлений работает неделями, в том числе для тех, кого нет ни в каких группах.",
+        en: "A sheet can hang on a notice board for weeks. It also reaches people who are in no group.",
+        de: "Ein Blatt kann wochenlang am Anschlagbrett hängen. Es erreicht auch Menschen, die in keiner Gruppe sind.",
+        ru: "Листок может висеть на доске объявлений неделями. Его увидят и те, кого нет ни в каких группах.",
       },
       how: [
         { en: "Print the sheet, five copies. The code on it opens the website.", de: "Druck das Blatt fünfmal aus. Der Code darauf öffnet die Website.", ru: "Распечатай листок, пять штук. Код на нём открывает сайт." },
@@ -168,9 +168,9 @@ export const US: Place<AdminLang> = {
       again: 14,
       title: { en: "Show it to one English teacher", de: "Zeig es einer Englischlehrperson", ru: "Покажи одному учителю английского" },
       why: {
-        en: "One teacher has twenty students. If the teacher likes it, all of them hear about it.",
-        de: "Eine Lehrperson hat zwanzig Lernende. Gefällt es ihr, erfahren alle davon.",
-        ru: "У одного учителя двадцать учеников. Если ему понравится, узнают все.",
+        en: "A teacher has a whole class. If the teacher likes it, all of them hear about it.",
+        de: "Eine Lehrperson hat eine ganze Klasse. Gefällt es ihr, erfahren alle davon.",
+        ru: "У одного учителя целый класс. Если ему понравится, узнают все.",
       },
       how: [
         { en: "Find an English class for adults near you: at a library, a college, a church.", de: "Such einen Englischkurs für Erwachsene in deiner Nähe: in einer Bibliothek, einem College, einer Kirche.", ru: "Найди рядом курсы английского для взрослых: в библиотеке, колледже, церкви." },
@@ -253,7 +253,7 @@ export const US: Place<AdminLang> = {
   rules: [
     { text: { en: "Always say that you help with it. Never pretend to have found it by chance.", de: "Sag immer, dass du mithilfst. Tu nie so, als hättest du es zufällig entdeckt.", ru: "Всегда говори, что ты в этом участвуешь. Никогда не делай вид, что это случайная находка." } },
     { text: { en: "Say only what is true today. Promise no results and no dates.", de: "Sag nur, was heute stimmt. Versprich keine Erfolge und keine Termine.", ru: "Говори только то, что есть сегодня. Не обещай результатов и сроков." } },
-    { text: { en: "Write to a person once. If they say no or do not answer, leave it at that.", de: "Schreib jemandem einmal. Bei einem Nein oder ohne Antwort bleibt es dabei.", ru: "Пиши человеку один раз. Если он отказался или не ответил, на этом всё." } },
+    { text: { en: "Write to somebody you do not know only once. If they say no or do not answer, leave it at that.", de: "Schreib Menschen, die du nicht kennst, nur einmal. Bei einem Nein oder ohne Antwort bleibt es dabei.", ru: "Незнакомому человеку пиши только один раз. Если он отказался или не ответил, на этом всё." } },
     {
       text: { en: "No mails and no text messages to companies or strangers yet. American law wants a postal address in every business mail, and we do not have one yet. Visits, calls and groups are fine.", de: "Noch keine E-Mails und keine SMS an Firmen oder Fremde. Das amerikanische Gesetz verlangt in jeder geschäftlichen E-Mail eine Postadresse, und wir haben noch keine. Besuche, Anrufe und Gruppen sind in Ordnung.", ru: "Пока никаких писем и СМС компаниям и незнакомым людям. По американскому закону в каждом деловом письме должен быть почтовый адрес, а у нас его ещё нет. Заходить, звонить и писать в группы можно." },
       source: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business",

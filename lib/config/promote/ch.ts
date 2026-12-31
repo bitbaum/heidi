@@ -73,7 +73,7 @@ export const CH: Place<AdminLang> = {
       again: 7,
       posts: true,
       title: { en: "Write in one group", de: "Schreib in eine Gruppe", ru: "Напиши в одну группу" },
-      why: { en: "In a group for people who are new here, one good post reaches hundreds.", de: "In einer Gruppe für Neuzugezogene erreicht ein guter Beitrag Hunderte.", ru: "В группе для недавно приехавших один хороший пост увидят сотни людей." },
+      why: { en: "In a group for people who are new here, one post reaches many people at once.", de: "In einer Gruppe für Neuzugezogene erreicht ein Beitrag viele Menschen auf einmal.", ru: "В группе для недавно приехавших один пост увидят сразу многие." },
       how: [
         { en: "Choose one group, best one you are already in.", de: "Wähl eine Gruppe, am besten eine, in der du schon bist.", ru: "Выбери одну группу, лучше ту, где ты уже есть." },
         { en: "Read its rules. If posts about products need permission, ask the admin first.", de: "Lies die Regeln. Braucht es für solche Beiträge eine Erlaubnis, frag zuerst die Leitung.", ru: "Прочитай правила. Если на такие посты нужно разрешение, сначала спроси администратора." },
@@ -162,7 +162,7 @@ export const CH: Place<AdminLang> = {
   rules: [
     { text: { en: "Always say that you help with it. Never pretend to have found it by chance.", de: "Sag immer, dass du mithilfst. Tu nie so, als hättest du es zufällig entdeckt.", ru: "Всегда говори, что ты в этом участвуешь. Никогда не делай вид, что это случайная находка." } },
     { text: { en: "Say only what is true today. Promise no results and no dates.", de: "Sag nur, was heute stimmt. Versprich keine Erfolge und keine Termine.", ru: "Говори только то, что есть сегодня. Не обещай результатов и сроков." } },
-    { text: { en: "Write to a person once. If they say no or do not answer, leave it at that.", de: "Schreib jemandem einmal. Bei einem Nein oder ohne Antwort bleibt es dabei.", ru: "Пиши человеку один раз. Если он отказался или не ответил, на этом всё." } },
+    { text: { en: "Write to somebody you do not know only once. If they say no or do not answer, leave it at that.", de: "Schreib Menschen, die du nicht kennst, nur einmal. Bei einem Nein oder ohne Antwort bleibt es dabei.", ru: "Незнакомому человеку пиши только один раз. Если он отказался или не ответил, на этом всё." } },
     { text: { en: "Pay for nothing. Everything here works without money.", de: "Bezahl nichts. Alles hier geht ohne Geld.", ru: "Ни за что не плати. Всё здесь делается без денег." } },
   ],
 };

@@ -1,3 +1,4 @@
+import { plural } from "../plural-ru.ts";
 import type { FieldId } from "../../kits/crm/columns.ts";
 import type { AdminLang } from "../admin-lang.ts";
 import { crmRu } from "./crm.ru.ts";
@@ -412,3 +413,12 @@ const en: CrmWords = {
 export const CRM_WORDS: Record<AdminLang, CrmWords> = { de, en, ru: crmRu };
 /** `lang` is the back office's language (`admin-lang.ts`). */
 export const crmWords = (lang: AdminLang): CrmWords => CRM_WORDS[lang];
+
+/**
+ * A unit's word after its number. German and English write one form; Russian
+ * writes its three, apart by a bar («место|места|мест»).
+ */
+export function unitAfter(n: number, word: string): string {
+  const [one, few, many] = word.split("|");
+  return few && many ? plural(n, one!, few, many) : word;
+}

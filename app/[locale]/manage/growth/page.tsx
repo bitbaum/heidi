@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { BUTTON, Frame, PRIMARY } from "../frame";
 import { CopyText } from "../copy-text";
 import { postPageWords } from "@/lib/config/post-words";
-import { crmWords } from "@/lib/i18n/dictionaries/crm";
+import { crmWords, unitAfter } from "@/lib/i18n/dictionaries/crm";
 import { QuickAdd } from "./market/quick-add";
 import { ReplyIn } from "./reply-in";
 import type { CallOutcome } from "@bitbaum/adminkit/growth";
@@ -215,7 +215,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
             </dl>
             <p className="mb-0 mt-4">
               <a href={`${here}/market`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-link underline underline-offset-4" data-growth-market>
-                {crm.inMarket}: {inMarket} {crm.stats.units} →
+                {crm.inMarket}: {inMarket} {unitAfter(inMarket, crm.stats.units)} →
               </a>
             </p>
 
@@ -240,7 +240,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
                           <span className="min-w-0 flex-1">
                             <a href={`/${locale}/manage/growth/org/${encodeURIComponent(row.key)}`} className="block font-medium text-fg-primary underline-offset-4 wrap-anywhere hover:underline">{row.name}</a>
                             <span className="block text-sm text-fg-muted">
-                              {[row.type, row.size ? `${row.size.value.toLocaleString(LOCALE_TAGS[lang])} ${crm.units[row.size.unit] ?? row.size.unit}` : "", c.reasons[row.reason](day(row.since))].filter(Boolean).join(" · ")}
+                              {[row.type, row.size ? `${row.size.value.toLocaleString(LOCALE_TAGS[lang])} ${unitAfter(row.size.value, crm.units[row.size.unit] ?? row.size.unit)}` : "", c.reasons[row.reason](day(row.since))].filter(Boolean).join(" · ")}
                             </span>
                             <span className="block text-sm tabular-nums text-fg-secondary">{row.phone}</span>
                           </span>

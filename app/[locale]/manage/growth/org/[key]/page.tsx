@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { manageMetadata } from "@/lib/config/seo-manage";
 import { formatDate } from "@/lib/i18n/dates";
-import { crmWords } from "@/lib/i18n/dictionaries/crm";
+import { crmWords, unitAfter } from "@/lib/i18n/dictionaries/crm";
 import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import { salesWords } from "@/lib/i18n/dictionaries/sales";
@@ -80,7 +80,7 @@ export default async function Organisation({ params, searchParams }: { params: P
         const typeName = org.profile?.name ?? org.segment;
         const n = (v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang]).format(v);
         const where = unit.sites.length === 1 ? [unit.sites[0]!.place.street, [unit.sites[0]!.place.postcode, unit.sites[0]!.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ") : unit.sites.length > 1 ? w.sites.replace("{n}", String(unit.sites.length)) : "";
-        const meta = [where, unit.size ? `${n(unit.size.value)} ${crm.units[unit.size.unit] ?? unit.size.unit}` : ""].filter(Boolean);
+        const meta = [where, unit.size ? `${n(unit.size.value)} ${unitAfter(unit.size.value, crm.units[unit.size.unit] ?? unit.size.unit)}` : ""].filter(Boolean);
         const known = people.flatMap((p) => [p.name, p.email].filter((v): v is string => !!v).map((v) => v.toLowerCase()));
         const facts = factsOf(unit);
         const history = events.filter((e) => e.kind !== "address").reverse();
@@ -317,7 +317,7 @@ export default async function Organisation({ params, searchParams }: { params: P
                     {unit.sites.map((site) => (
                       <li key={site.key} className="min-w-0 wrap-anywhere">
                         <span className="font-medium text-fg-primary">{site.name}</span>
-                        {site.size ? <span className="text-fg-secondary"> · {n(site.size.value)} {crm.units[site.size.unit] ?? site.size.unit}</span> : null}
+                        {site.size ? <span className="text-fg-secondary"> · {n(site.size.value)} {unitAfter(site.size.value, crm.units[site.size.unit] ?? site.size.unit)}</span> : null}
                         <span className="block text-fg-secondary">{[site.place.street, [site.place.postcode, site.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
                         {site.phone ? (
                           <a href={`tel:${site.phone}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4">
