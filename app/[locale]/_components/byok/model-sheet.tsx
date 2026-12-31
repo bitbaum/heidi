@@ -78,13 +78,18 @@ export function ModelSheet({
   const prefs = useChatPrefs();
   // Whether this reader already holds a pass, so the sheet says so instead of offering one.
   const [hasPass, setHasPass] = useState(false);
+  // Whether a pass can be bought at all. Off, the sheet does not offer one: the
+  // button led to a waiting list, from the one place a reader came to get a better model.
+  const [onSale, setOnSale] = useState(false);
   useEffect(() => {
     if (!passHref) return;
     let gone = false;
     fetch("/api/pay/state")
       .then((response) => (response.ok ? response.json() : null))
-      .then((body: { pass?: unknown } | null) => {
-        if (!gone && body?.pass === true) setHasPass(true);
+      .then((body: { pass?: unknown; sales?: unknown } | null) => {
+        if (gone) return;
+        if (body?.pass === true) setHasPass(true);
+        if (body?.sales === true) setOnSale(true);
       })
       .catch(() => undefined);
     return () => {
@@ -111,11 +116,15 @@ export function ModelSheet({
       freePick={prefs.model}
       onFreePick={(model) => pickFreeModel(model, setChatPrefs, onClose)}
       compareHref={modelsHref}
-      plan={passHref ? { href: passHref, active: hasPass } : undefined}
+      plan={passHref && (onSale || hasPass) ? { href: passHref, active: hasPass } : undefined}
       format={shortModel}
       labels={{
-        title: t.connectTitle,
-        lead: servedLine ? `${t.connectLead} ${servedLine}` : t.connectLead,
+        // What the sheet is for first: which model answers. It opened on the
+        // own-key pitch («Connect your own model», screenshots, API keys), the
+        // advanced way, above the choice most readers came for (2026-12-31).
+        title: t.sheetTitle,
+        lead: servedLine ? `${t.sheetLead} ${servedLine}` : t.sheetLead,
+        ownTitle: t.ownTitle,
         close: t.close,
         vendor: t.providerLabel,
         getKey: t.getKey,
@@ -136,8 +145,8 @@ export function ModelSheet({
         pickHint: t.pickHint,
         auto: t.auto,
         autoHint: t.autoHint,
-        // What «Auto» decides across text, picture and speech (AI03, `lib/domain/model/auto-route.ts`).
-        freeNote: t.served.auto,
+        // What «Auto» decides across text, picture and speech (AI03) is on `/models`, behind
+        // «compare»: here it was a paragraph between the choice and the next thing to do.
         compare: t.compare,
         answeredBy: t.answeredBy,
         safetyTitle: t.safetyTitle,

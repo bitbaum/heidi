@@ -1,5 +1,6 @@
 import { reviewEveryDays } from "../../../../lib/domain/coach/review.ts";
 import { callerTier } from "../../../../lib/pay/service.ts";
+import { salesEnabled } from "../../../../lib/config/sales.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -12,5 +13,5 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request) {
   const tier = await callerTier(request).catch(() => "free" as const);
-  return Response.json({ pass: tier !== "free", tier, reviewEveryDays: reviewEveryDays(tier) }, { headers: { "cache-control": "private, no-store" } });
+  return Response.json({ pass: tier !== "free", tier, sales: salesEnabled(), reviewEveryDays: reviewEveryDays(tier) }, { headers: { "cache-control": "private, no-store" } });
 }
