@@ -87,3 +87,9 @@ test("the box's words are real strings in every language", () => {
       assert.ok(typeof labels[key] === "string" && labels[key]!.trim().length > 0, `${locale}: ${key}`);
   }
 });
+
+test("near a holiday, writing to someone is the first starter, and it sends the prompt", () => {
+  const starters = chatStarters([{ kind: "compose", text: "write" }] as never, undefined, "x", { title: "New Year: someone to write to?", prompt: "Help me write…" });
+  assert.deepEqual(starters[0], { label: "New Year: someone to write to?", text: "Help me write…" });
+  assert.equal(starters.length, 2);
+});
