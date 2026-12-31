@@ -19,6 +19,7 @@ import { useBrowserStore } from "@/lib/browser/store";
 import { profileStore } from "../profile/profile-store";
 import { startLevelOf } from "@/lib/domain/profile/profile";
 import { StatusMark, WordRow } from "./word-list";
+import { FoldMark } from "../shared/fold-mark";
 import { Meaning } from "../shared/meaning";
 import { articleBefore } from "@/lib/variety/elision";
 
@@ -117,7 +118,8 @@ export function VocabularyBrowser({
   const fieldId = useId();
 
   const searching = query.trim().length > 0;
-  const filtering = searching || group !== null || only !== null || wordClass !== null || scene !== null;
+  const narrowed = [group, only, wordClass, scene].filter((v) => v !== null).length;
+  const filtering = searching || narrowed > 0;
   const clearFilters = () => {
     setQuery("");
     setGroup(null);
@@ -225,60 +227,70 @@ export function VocabularyBrowser({
             )}
           </div>
 
-          <Chips label={t.groupLabel}>
-            <Chip pressed={group === null} onClick={() => setGroup(null)}>
-              {t.filterAll}
-            </Chip>
-            {groups.map((g) => (
-              <Chip key={g.id} pressed={group === g.id} onClick={() => setGroup(group === g.id ? null : g.id)}>
-                {g.title}
-              </Chip>
-            ))}
-          </Chips>
-
-          {/* Only once storage has been read: before that every word is "new",
-              and a filter that empties the list a moment later is a flicker. */}
-          {ready && (
-            <Chips label={t.statusLabel}>
-              <Chip pressed={only === null} onClick={() => setOnly(null)}>
-                {t.filterAll}
-              </Chip>
-              {STATUSES.map((s) => (
-                <Chip key={s} pressed={only === s} onClick={() => setOnly(only === s ? null : s)}>
-                  <StatusMark status={s} label={t.status[s]} decorative />
-                  {t.status[s]}
+          {/* ONE LINE UNTIL SOMEBODY WANTS IT. Four rows of buttons stood between a phone and its first word. */}
+          <details className="group">
+            <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-base font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
+              {t.filters}
+              {narrowed > 0 && <span className="tabular-nums text-fg-muted">{narrowed}</span>}
+              <FoldMark />
+            </summary>
+            <div className="flex flex-col gap-4 pt-3">
+              <Chips label={t.groupLabel}>
+                <Chip pressed={group === null} onClick={() => setGroup(null)}>
+                  {t.filterAll}
                 </Chip>
-              ))}
-            </Chips>
-          )}
+                {groups.map((g) => (
+                  <Chip key={g.id} pressed={group === g.id} onClick={() => setGroup(group === g.id ? null : g.id)}>
+                    {g.title}
+                  </Chip>
+                ))}
+              </Chips>
 
-          <Chips label={t.classLabel}>
-            <Chip pressed={wordClass === null} onClick={() => setWordClass(null)}>
-              {t.filterAll}
-            </Chip>
-            {classes.map((c) => (
-              <Chip key={c} pressed={wordClass === c} onClick={() => setWordClass(wordClass === c ? null : c)}>
-                {t.classes[c]}
-              </Chip>
-            ))}
-          </Chips>
+              {/* Only once storage has been read: before that every word is "new",
+                  and a filter that empties the list a moment later is a flicker. */}
+              {ready && (
+                <Chips label={t.statusLabel}>
+                  <Chip pressed={only === null} onClick={() => setOnly(null)}>
+                    {t.filterAll}
+                  </Chip>
+                  {STATUSES.map((s) => (
+                    <Chip key={s} pressed={only === s} onClick={() => setOnly(only === s ? null : s)}>
+                      <StatusMark status={s} label={t.status[s]} decorative />
+                      {t.status[s]}
+                    </Chip>
+                  ))}
+                </Chips>
+              )}
 
-          <label className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.sceneLabel}</span>
-            <select
-              data-vocab-scene
-              value={scene ?? ""}
-              onChange={(event) => setScene(event.target.value || null)}
-              className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary focus-visible:border-accent focus-visible:outline-none"
-            >
-              <option value="">{t.sceneAll}</option>
-              {scenes.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          </label>
+              <Chips label={t.classLabel}>
+                <Chip pressed={wordClass === null} onClick={() => setWordClass(null)}>
+                  {t.filterAll}
+                </Chip>
+                {classes.map((c) => (
+                  <Chip key={c} pressed={wordClass === c} onClick={() => setWordClass(wordClass === c ? null : c)}>
+                    {t.classes[c]}
+                  </Chip>
+                ))}
+              </Chips>
+
+              <label className="flex flex-wrap items-center gap-2">
+                <span className="mr-1 font-mono text-caption uppercase tracking-caps text-fg-muted">{t.sceneLabel}</span>
+                <select
+                  data-vocab-scene
+                  value={scene ?? ""}
+                  onChange={(event) => setScene(event.target.value || null)}
+                  className="min-h-11 max-w-full rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+                >
+                  <option value="">{t.sceneAll}</option>
+                  {scenes.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
 
           {/* ONE TAP FROM ANY FILTER TO PRACTICE. Whatever narrows the list —
               a search, a group, a class, a situation — the button practises
@@ -385,7 +397,7 @@ function NextWords({
   }
 
   return (
-    <section aria-labelledby="next-words" className="border-y border-border-subtle py-8">
+    <section aria-labelledby="next-words">
       <h2 id="next-words" className="subhead">
         {t.nextTitle}
       </h2>

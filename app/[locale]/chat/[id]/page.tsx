@@ -1,3 +1,4 @@
+import { chromeWords } from "@/lib/i18n/chrome-words";
 import { guidedFor } from "@/lib/variety/guided";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { sceneTalk } from "../scene-talk";
@@ -70,7 +71,7 @@ export default async function ConversationPage({
       // app keeps this address current with `replaceState`.
       key={id}
       locale={locale}
-      dict={dict}
+      dict={chromeWords(dict)}
       explanationsIn={explanationsInLabels()}
       signedIn
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}

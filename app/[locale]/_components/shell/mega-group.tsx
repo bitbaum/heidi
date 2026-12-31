@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { useDisplay } from "../course/use-display";
@@ -14,7 +14,7 @@ import { useDisplay } from "../course/use-display";
  * exist, we teach this one" is the true shape. The panel itself closes when
  * one of these is followed (sitekit's `MenuDismiss`).
  */
-export function DialectLine({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function DialectLine({ locale, dict }: { locale: Locale; dict: ChromeWords }) {
   const display = useDisplay();
   // Only a course with dialect areas has a line of them; the others had the heading over nothing.
   if (display.areas.length === 0) return null;

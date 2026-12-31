@@ -1,4 +1,4 @@
-import type { Dictionary } from "@/lib/i18n";
+import type { ScopeWords } from "@/lib/i18n/chrome-words";
 import { scenesIn, wordsIn, type Scope } from "@/lib/domain/practice/scope";
 import { fill } from "@/lib/i18n/fill";
 
@@ -15,26 +15,26 @@ import { fill } from "@/lib/i18n/fill";
  * hand-edited URL should show what it asked for, so the person can see their
  * typo, rather than a friendly label that hides it.
  */
-export function scopeName(dict: Dictionary, scope: Scope): string {
+export function scopeName(dict: ScopeWords, scope: Scope): string {
   switch (scope.kind) {
     case "all":
       return "";
     case "topic":
-      return dict.grammar.topics[scope.id as keyof typeof dict.grammar.topics]?.title ?? scope.id;
+      return dict.grammar.topics[scope.id]?.title ?? scope.id;
     case "scene":
-      return dict.situations.scenes[scope.id as keyof typeof dict.situations.scenes]?.title ?? scope.id;
+      return dict.situations.scenes[scope.id]?.title ?? scope.id;
     case "group":
       return dict.vocabulary.groups[scope.id as keyof typeof dict.vocabulary.groups] ?? scope.id;
     case "skill":
       return dict.progressBy.skills[scope.id as keyof typeof dict.progressBy.skills] ?? scope.id;
     case "scenes": {
       const titles = scenesIn(scope.id).map(
-        (id) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title ?? id,
+        (id) => dict.situations.scenes[id]?.title ?? id,
       );
       return titles.slice(0, 2).join(", ") + (titles.length > 2 ? " …" : "");
     }
     case "module":
-      return dict.situations.domains[scope.id as keyof typeof dict.situations.domains]?.title ?? scope.id;
+      return dict.situations.domains[scope.id]?.title ?? scope.id;
     case "subjects":
       return dict.practice.builder.kinds.weak;
     case "words": {

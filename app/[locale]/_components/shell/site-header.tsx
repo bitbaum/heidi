@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { SiteMasthead, type LinkProps } from "@bitbaum/sitekit/react";
 import { brandChrome } from "@bitbaum/design-tokens/brand";
 import { brand } from "@/lib/config/brand";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { href, type NavGroup, type RouteKey } from "@/lib/i18n/routes";
 import { localeLinks, rememberLanguage } from "./language-link";
@@ -60,7 +60,7 @@ export function SiteHeader({
   hidden = [],
 }: {
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   /** Rendered on the server (it reads the session) and passed in as a slot,
    *  because a client component cannot render a server component as a child. */
   account?: React.ReactNode;

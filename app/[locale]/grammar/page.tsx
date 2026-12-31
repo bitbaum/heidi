@@ -8,6 +8,7 @@ import { CourseNote } from "../_components/course/course-note";
 import { Meaning } from "../_components/shared/meaning";
 import { PracticeInstead } from "../_components/shared/practice-instead";
 import { SessionLink } from "../_components/session/links";
+import { inTaughtLanguage } from "@/lib/i18n/dictionaries/course-topics";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageCourseData, pageDictionary } from "@/lib/course/request";
 import { itemsInScope, type DRILL_SKILLS } from "@/lib/domain/practice/scope";
@@ -117,6 +118,7 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                 {inBand.map((topic) => {
                   const topicWords = t.topics[topic.id as keyof typeof t.topics];
                   const first = topic.examples[0];
+                  const taught = (part: "title" | "rule") => (inTaughtLanguage(course.course.id, topic.id, part) ? course.display.tag : undefined);
 
                   const askable = course.pool.practisable.topic.includes(topic.id);
 
@@ -136,13 +138,14 @@ export default async function GrammarPage({ params }: { params: Promise<{ locale
                     >
                       <h3 className="font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">
                         <Link
+                          lang={taught("title")}
                           href={`${href(locale, "grammar")}/${topic.id}`}
                           className="hover:text-accent focus-visible:text-accent"
                         >
                           {topicWords.title}
                         </Link>
                       </h3>
-                      <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{topicWords.rule}</p>
+                      <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary" lang={taught("rule")}>{topicWords.rule}</p>
 
                       {first && (
                         <p className="mb-0 mt-3 text-base leading-snug">

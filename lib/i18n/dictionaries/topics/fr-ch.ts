@@ -57,7 +57,7 @@ export const FR_CH_TOPICS: CourseTopics = {
   ru: {
     "etre-avoir": {
       title: "être и avoir: быть и иметь",
-      rule: "être: je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont. avoir: j’ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont.",
+      rule: "je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont. j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont.",
       watch: "Голод, холод и возраст выражают через avoir: «J’ai faim», «J’ai froid», «J’ai trente ans».",
     },
     "present-tense": {

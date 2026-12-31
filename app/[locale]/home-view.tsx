@@ -1,3 +1,4 @@
+import { chromeWords } from "@/lib/i18n/chrome-words";
 import { textIn } from "@/lib/i18n/hand-written";
 import { HomePath } from "./_components/lessons/home-path";
 import { WorkDoor } from "./_components/home/work-door";
@@ -268,7 +269,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             over it. Seen in a recording on a phone, 2026-11-28. */}
         <section className="grid grid-cols-safe items-start gap-x-16 gap-y-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr]" data-home-chat>
           <div id="try" className="scroll-mt-anchor lg:col-start-2 lg:row-start-1">
-            <Chat locale={locale} dict={dict} dialect={{ tag: course.display.tag, showcase: course.display.showcase?.line }} />
+            <Chat locale={locale} dict={chromeWords(dict)} dialect={{ tag: course.display.tag, showcase: course.display.showcase?.line }} />
           </div>
           <div className={`min-w-0 lg:col-start-1 lg:row-start-1 ${tour ? "" : "max-md:hidden"}`}>
             <p className="mb-0 max-w-[28ch] font-heading text-2xl font-semibold leading-snug tracking-display text-fg-primary sm:text-3xl">{subheadline}</p>

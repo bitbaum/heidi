@@ -55,6 +55,8 @@ export type Source = {
   url: string;
   /** Absent means `article`, which is what all of these were to begin with. */
   kind?: SourceKind;
+  /** The language a reference work's title is in, so the page can say so to a screen reader. An article's is English. */
+  lang?: "de" | "gsw" | "fr" | "it" | "rm" | "en";
 };
 
 export const SOURCES = {
@@ -113,6 +115,7 @@ export const SOURCES = {
   },
   "hls-mehrsprachigkeit": {
     kind: "reference",
+    lang: "de",
     authors: "Lüdi",
     year: 2008,
     title: "Mehrsprachigkeit",
@@ -128,6 +131,7 @@ export const SOURCES = {
    */
   "bfs-bevoelkerung": {
     kind: "reference",
+    lang: "de",
     authors: "Bundesamt für Statistik (BFS)",
     year: 2026,
     title: "Bevölkerung",
@@ -136,6 +140,7 @@ export const SOURCES = {
   },
   "hls-landesverteidigung": {
     kind: "reference",
+    lang: "de",
     authors: "Jorio",
     year: 2006,
     title: "Geistige Landesverteidigung",
@@ -150,6 +155,7 @@ export const SOURCES = {
    */
   "tlfi-cnrtl": {
     kind: "reference",
+    lang: "fr",
     authors: "ATILF (CNRS & Université de Lorraine)",
     year: 1994,
     title: "Trésor de la langue française informatisé (TLFi)",
@@ -163,6 +169,7 @@ export const SOURCES = {
    */
   "wiktionnaire-suisse": {
     kind: "reference",
+    lang: "fr",
     authors: "Wiktionnaire contributors",
     year: 2026,
     title: "Wiktionnaire: français de Suisse",
@@ -171,6 +178,7 @@ export const SOURCES = {
   },
   "idiotikon": {
     kind: "reference",
+    lang: "de",
     authors: "Antiquarische Gesellschaft in Zürich",
     year: 1881,
     title: "Schweizerisches Idiotikon: Wörterbuch der schweizerdeutschen Sprache",
@@ -206,6 +214,7 @@ export const SOURCES = {
   },
   "kuenzle-2011": {
     kind: "reference",
+    lang: "de",
     authors: "Künzle, A.",
     year: 2011,
     title: "Schweizer und Deutsche: Tonfall und Wortwahl",
@@ -217,6 +226,7 @@ export const SOURCES = {
   },
   "benini-2023": {
     kind: "reference",
+    lang: "de",
     authors: "Benini, S.",
     year: 2023,
     title: "Wer ist unhöflicher, Schweizer oder Deutsche?",
@@ -235,6 +245,7 @@ export const SOURCES = {
    */
   "hotzenkoecherle-1984": {
     kind: "reference",
+    lang: "de",
     authors: "Hotzenköcherle, R. (ed. Bigler & Schläpfer)",
     year: 1984,
     title: "Die Sprachlandschaften der deutschen Schweiz",
@@ -243,6 +254,7 @@ export const SOURCES = {
   },
   "dialektatlas-2025": {
     kind: "reference",
+    lang: "de",
     authors: "Leemann, Steiner, Studerus, Oberholzer, Jeszenszky, Tomaschek & Kistler",
     year: 2025,
     title: "Dialäktatlas: 1950 bis heute",
@@ -258,6 +270,7 @@ export const SOURCES = {
   },
   "weber-zuerich-grammatik": {
     kind: "reference",
+    lang: "de",
     authors: "Weber, A.",
     year: 1987,
     title: "Zürichdeutsche Grammatik",
@@ -266,6 +279,7 @@ export const SOURCES = {
   },
   "gallmann-zuerich-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Gallmann, H.",
     year: 2010,
     title: "Zürichdeutsches Wörterbuch",
@@ -281,6 +295,7 @@ export const SOURCES = {
   },
   "marti-bern-grammatik": {
     kind: "reference",
+    lang: "de",
     authors: "Marti, W.",
     year: 1985,
     title: "Berndeutsch-Grammatik für die heutige Mundart zwischen Thun und Jura",
@@ -289,6 +304,7 @@ export const SOURCES = {
   },
   "suter-basel-grammatik": {
     kind: "reference",
+    lang: "de",
     authors: "Suter, R.",
     year: 1992,
     title: "Baseldeutsch-Grammatik",
@@ -297,6 +313,7 @@ export const SOURCES = {
   },
   "suter-basel-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Suter, R.",
     year: 2006,
     title: "Baseldeutsch-Wörterbuch",
@@ -305,6 +322,7 @@ export const SOURCES = {
   },
   "bossard-zuger-mundartbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Bossard, H. & Dalcher, P.",
     year: 1962,
     title: "Zuger Mundartbuch",
@@ -313,6 +331,7 @@ export const SOURCES = {
   },
   "aschwanden-urner-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Aschwanden, F.",
     year: 2013,
     title: "Neues Urner Mundart-Wörterbuch",
@@ -321,6 +340,7 @@ export const SOURCES = {
   },
   "schaffhauser-mundartwoerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Richli, A. et al.",
     year: 2003,
     title: "Schaffhauser Mundartwörterbuch",
@@ -329,6 +349,7 @@ export const SOURCES = {
   },
   "sonderegger-appenzeller-sprachbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Sonderegger, S. & Gadmer, T.",
     year: 1999,
     title: "Appenzeller Sprachbuch",
@@ -337,6 +358,7 @@ export const SOURCES = {
   },
   "meng-baden-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Meng, H.",
     year: 1986,
     title: "Mundartwörterbuch der Landschaft Baden im Aargau",
@@ -345,6 +367,7 @@ export const SOURCES = {
   },
   "glarner-mundartwoerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Verein Glarner Mundartwörterbuch (ed.)",
     year: 2024,
     title: "Glarner Mundartwörterbuch",
@@ -353,6 +376,7 @@ export const SOURCES = {
   },
   "solothurner-mundartverein": {
     kind: "reference",
+    lang: "de",
     authors: "Friedli, M.",
     year: 2024,
     title: "Eigenart der Solothurner Dialekte",
@@ -361,6 +385,7 @@ export const SOURCES = {
   },
   "schmutz-haas-sensler-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Schmutz, C. & Haas, W.",
     year: 2000,
     title: "Senslerdeutsches Wörterbuch",
@@ -369,6 +394,7 @@ export const SOURCES = {
   },
   "davoser-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Schmid, M. & Issler, G.",
     year: 1982,
     title: "Davoserdeutsches Wörterbuch",
@@ -377,6 +403,7 @@ export const SOURCES = {
   },
   "rheinwalder-woerterbuch": {
     kind: "reference",
+    lang: "de",
     authors: "Lorez-Brunold, C. & T.",
     year: 1987,
     title: "Rheinwalder Mundartwörterbuch",
@@ -385,6 +412,7 @@ export const SOURCES = {
   },
   "bohnenberger-walliser-mundart": {
     kind: "reference",
+    lang: "de",
     authors: "Bohnenberger, K.",
     year: 1913,
     title: "Die Mundart der deutschen Walliser im Heimattal und in den Aussenorten",
@@ -393,6 +421,7 @@ export const SOURCES = {
   },
   "wikipedia-baseldeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Baseldeutsch",
@@ -401,6 +430,7 @@ export const SOURCES = {
   },
   "wikipedia-berndeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Berndeutsch",
@@ -409,6 +439,7 @@ export const SOURCES = {
   },
   "wikipedia-liechtensteinische-mundarten": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Liechtensteinische Mundarten",
@@ -417,6 +448,7 @@ export const SOURCES = {
   },
   "hlfl-sprache": {
     kind: "reference",
+    lang: "de",
     authors: "Anton Banzer",
     year: 2011,
     title: "Sprache",
@@ -425,6 +457,7 @@ export const SOURCES = {
   },
   "srf-liechtensteinerisch": {
     kind: "reference",
+    lang: "de",
     authors: "André Perler",
     year: 2025,
     title: "Mundart: «A kle anders» – so tönt Liechtensteinerisch",
@@ -433,6 +466,7 @@ export const SOURCES = {
   },
   "hlfl-walser": {
     kind: "reference",
+    lang: "de",
     authors: "Kurt Wanner",
     year: 2011,
     title: "Walser (Walliser)",
@@ -441,6 +475,7 @@ export const SOURCES = {
   },
   "hlfl-rheinberger": {
     kind: "reference",
+    lang: "de",
     authors: "Harald Wanger",
     year: 2011,
     title: "Rheinberger, Josef Gabriel",
@@ -449,6 +484,7 @@ export const SOURCES = {
   },
   "hlfl-ruefen": {
     kind: "reference",
+    lang: "de",
     authors: "Gertrud Haidvogl",
     year: 2011,
     title: "Rüfen",
@@ -457,6 +493,7 @@ export const SOURCES = {
   },
   "wikipedia-triesenberg": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Triesenberg",
@@ -465,6 +502,7 @@ export const SOURCES = {
   },
   "commons-liechtenstein-pronunciation": {
     kind: "reference",
+    lang: "en",
     authors: "Flo Sorg; Plutowiki",
     year: 2019,
     title: "Liechtenstein German pronunciation",
@@ -473,6 +511,7 @@ export const SOURCES = {
   },
   "wikipedia-zuerichdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Zürichdeutsch",
@@ -481,6 +520,7 @@ export const SOURCES = {
   },
   "wikipedia-strassenbahn-basel": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Strassenbahn Basel",
@@ -489,6 +529,7 @@ export const SOURCES = {
   },
   "wikipedia-senslerdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Senslerdeutsch",
@@ -497,6 +538,7 @@ export const SOURCES = {
   },
   "wikipedia-ostschweizer-dialekt": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Ostschweizer Dialekt",
@@ -513,6 +555,7 @@ export const SOURCES = {
    */
   "swisstopo-boundaries": {
     kind: "reference",
+    lang: "en",
     authors: "Federal Office of Topography swisstopo",
     year: 2025,
     title: "swissBOUNDARIES3D, release 2025-04",
@@ -521,6 +564,7 @@ export const SOURCES = {
   },
   "bfs-sprachgebiete-2020": {
     kind: "reference",
+    lang: "de",
     authors: "Bundesamt für Statistik (BFS)",
     year: 2022,
     title: "Raumgliederungen der Schweiz: Sprachgebiete 2020",
@@ -529,6 +573,7 @@ export const SOURCES = {
   },
   "bfs-sprachliche-praktiken-2025": {
     kind: "reference",
+    lang: "de",
     authors: "Bundesamt für Statistik (BFS)",
     year: 2025,
     title: "Sprachliche Praktiken in der Schweiz. Ergebnisse der Erhebung zur Sprache, Religion und Kultur 2024",
@@ -537,6 +582,7 @@ export const SOURCES = {
   },
   "wikipedia-buendnerromanisch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Bündnerromanisch",
@@ -545,6 +591,7 @@ export const SOURCES = {
   },
   "wikipedia-rumantsch-grischun": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Rumantsch Grischun",
@@ -560,6 +607,7 @@ export const SOURCES = {
    */
   "pledari-grond": {
     kind: "reference",
+    lang: "rm",
     authors: "Lia Rumantscha",
     year: 2026,
     title: "Pledari Grond: rumantsch grischun – tudestg, tudestg – rumantsch grischun",
@@ -569,6 +617,7 @@ export const SOURCES = {
   /** The grammar the Romansh lines' patterns were checked against, by paragraph. */
   "caduff-2006": {
     kind: "reference",
+    lang: "rm",
     authors: "Renzo Caduff, Uorschla N. Caprez, Georges Darms",
     year: 2006,
     title: "Grammatica d'instrucziun dal rumantsch grischun",
@@ -577,6 +626,7 @@ export const SOURCES = {
   },
   "wikipedia-mattenenglisch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Mattenenglisch",
@@ -585,6 +635,7 @@ export const SOURCES = {
   },
   "wikipedia-walser": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Walser",
@@ -593,6 +644,7 @@ export const SOURCES = {
   },
   "wikipedia-solothurner-dialekt": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Solothurner Dialekt",
@@ -601,6 +653,7 @@ export const SOURCES = {
   },
   "srf-zentralschweiz-mundart": {
     kind: "reference",
+    lang: "de",
     authors: "Radio SRF 1, Mundart",
     year: 2026,
     title: "Dialekte raten: Woran erkennt man die Mundart der Zentralschweiz?",
@@ -609,6 +662,7 @@ export const SOURCES = {
   },
   "srf-aargauerdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Radio SRF 1, Mundart",
     year: 2026,
     title: "Dialekte in der Schweiz: Aargauerdeutsch gibt es nicht",
@@ -617,6 +671,7 @@ export const SOURCES = {
   },
   "srf-glarner-mundartwoerter": {
     kind: "reference",
+    lang: "de",
     authors: "Radio SRF 1, Mundart",
     year: 2025,
     title: "ESAF im Kanton Glarus: Diese 10 Glarner Mundartwörter müssen Sie kennen",
@@ -625,6 +680,7 @@ export const SOURCES = {
   },
   "srf-appenzell-toggenburg": {
     kind: "reference",
+    lang: "de",
     authors: "Radio SRF 1, Mundart",
     year: 2026,
     title: "Dialekträtsel Ostschweiz: Was unterscheidet Appenzellerinnen von Toggenburgern?",
@@ -633,6 +689,7 @@ export const SOURCES = {
   },
   "dialektkarten-sds": {
     kind: "reference",
+    lang: "de",
     authors: "Sprachatlas der deutschen Schweiz (Hotzenköcherle et al., eds.), digitised by dialektkarten.ch",
     year: 2026,
     title: "Sprachatlas der deutschen Schweiz (SDS), digitised maps, version 3",
@@ -641,6 +698,7 @@ export const SOURCES = {
   },
   "ksds-online": {
     kind: "reference",
+    lang: "de",
     authors: "Christen, Glaser & Friedli (eds.); Schweizerisches Idiotikon",
     year: 2025,
     title: "Kleiner Sprachatlas der deutschen Schweiz — the maps online",
@@ -649,6 +707,7 @@ export const SOURCES = {
   },
   "idiotikon-oepper-naebis": {
     kind: "reference",
+    lang: "de",
     authors: "Landolt, C.",
     year: 2014,
     title: "Säit öpper öppis? ötschwär ötschis? etter ettis? näber näbis? eswär eswas? einwär einwas?",
@@ -657,6 +716,7 @@ export const SOURCES = {
   },
   "wikipedia-schweizerdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Schweizerdeutsch",
@@ -665,6 +725,7 @@ export const SOURCES = {
   },
   "wikipedia-kanton-luzern": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Kanton Luzern, section «Alemannische Dialekte»",
@@ -673,6 +734,7 @@ export const SOURCES = {
   },
   "wikipedia-buendnerdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Bündnerdeutsch",
@@ -681,6 +743,7 @@ export const SOURCES = {
   },
   "wikipedia-churerdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Churerdeutsch",
@@ -689,6 +752,7 @@ export const SOURCES = {
   },
   "wikipedia-walliserdeutsch": {
     kind: "reference",
+    lang: "de",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Walliserdeutsch",
@@ -697,6 +761,7 @@ export const SOURCES = {
   },
   "sds-atlas": {
     kind: "reference",
+    lang: "de",
     authors: "Hotzenköcherle, Schläpfer, Trüb, Zinsli (eds.)",
     year: 1997,
     title: "Sprachatlas der deutschen Schweiz (SDS)",
@@ -707,6 +772,7 @@ export const SOURCES = {
   },
   "kleiner-sprachatlas": {
     kind: "reference",
+    lang: "de",
     authors: "Christen, Glaser & Friedli (eds.)",
     year: 2010,
     title: "Kleiner Sprachatlas der deutschen Schweiz",
@@ -829,6 +895,7 @@ export const SOURCES = {
   },
   "linacre-2006": {
     kind: "reference",
+    lang: "en",
     authors: "Linacre",
     year: 2006,
     title: "Computer adaptive tests (CAT), item selection, standard errors and stopping rules",
@@ -851,6 +918,7 @@ export const SOURCES = {
   },
   "fide-handbuch-2023": {
     kind: "reference",
+    lang: "de",
     authors: "fide (SEM / Secrétariat fide)",
     year: 2023,
     title: "fide-Test: Handbuch",
@@ -1023,6 +1091,7 @@ export const SOURCES = {
    */
   "dieth": {
     kind: "reference",
+    lang: "gsw",
     authors: "Dieth",
     year: 1986,
     title: "Schwyzertütschi Dialäktschrift",
@@ -1086,6 +1155,7 @@ export const SOURCES = {
    */
   "wiktionary-fr": {
     kind: "reference",
+    lang: "fr",
     authors: "Wiktionnaire contributors",
     year: 2026,
     title: "Wiktionnaire",
@@ -1094,6 +1164,7 @@ export const SOURCES = {
   },
   "wiktionary-it": {
     kind: "reference",
+    lang: "it",
     authors: "Wikizionario contributors",
     year: 2026,
     title: "Wikizionario",
@@ -1102,6 +1173,7 @@ export const SOURCES = {
   },
   "wiktionary-en": {
     kind: "reference",
+    lang: "en",
     authors: "Wiktionary contributors",
     year: 2026,
     title: "Wiktionary",
@@ -1110,6 +1182,7 @@ export const SOURCES = {
   },
   "wiktionary-de": {
     kind: "reference",
+    lang: "de",
     authors: "Wiktionary contributors",
     year: 2026,
     title: "Wiktionary (Deutsch)",
@@ -1129,6 +1202,7 @@ export const SOURCES = {
    */
   schreibweisungen: {
     kind: "reference",
+    lang: "de",
     authors: "Schweizerische Bundeskanzlei",
     year: 2013,
     title: "Schreibweisungen. Weisungen der Bundeskanzlei zur Schreibung und zu Formulierungen in den deutschsprachigen amtlichen Texten des Bundes",
@@ -1141,6 +1215,7 @@ export const SOURCES = {
   /** The genders, forms and meanings of the Swiss Standard German word list; it marks Swiss words «schweizerisch». */
   "duden-online": {
     kind: "reference",
+    lang: "de",
     authors: "Dudenredaktion",
     year: 2026,
     title: "Duden online: Wörterbuch",
@@ -1155,6 +1230,7 @@ export const SOURCES = {
    */
   "treccani-vocabolario": {
     kind: "reference",
+    lang: "it",
     authors: "Istituto della Enciclopedia Italiana",
     year: 2026,
     title: "Vocabolario Treccani",
@@ -1163,6 +1239,7 @@ export const SOURCES = {
   },
   "pandolfi-casoni-2009": {
     kind: "reference",
+    lang: "it",
     authors: "Pandolfi, E. M. & Casoni, M.",
     year: 2009,
     title: "Aspetti dell'italiano in Svizzera",
@@ -1172,6 +1249,7 @@ export const SOURCES = {
   },
   "moretti-2011": {
     kind: "reference",
+    lang: "it",
     authors: "Moretti, B.",
     year: 2011,
     title: "Svizzera, italiano di",
@@ -1180,6 +1258,7 @@ export const SOURCES = {
   },
   "wikipedia-italiano-svizzera": {
     kind: "reference",
+    lang: "it",
     authors: "Wikipedia contributors",
     year: 2026,
     title: "Lingua italiana in Svizzera",
@@ -1189,6 +1268,7 @@ export const SOURCES = {
   },
   "ch-licenza-di-condurre": {
     kind: "reference",
+    lang: "it",
     authors: "Confederazione Svizzera (ch.ch)",
     year: 2026,
     title: "Ottenere la licenza di condurre",
@@ -1197,6 +1277,7 @@ export const SOURCES = {
   },
   "lugano-controllo-abitanti": {
     kind: "reference",
+    lang: "it",
     authors: "Città di Lugano",
     year: 2026,
     title: "Controllo abitanti",
@@ -1205,6 +1286,7 @@ export const SOURCES = {
   },
   "co-art-257a": {
     kind: "reference",
+    lang: "it",
     authors: "Confederazione Svizzera",
     year: 1911,
     title: "Codice delle obbligazioni (RS 220), art. 257a",
@@ -1215,17 +1297,33 @@ export const SOURCES = {
 
 export type SourceId = keyof typeof SOURCES;
 
-/** The reference as a reader expects to see it: authors, year, venue. */
-export function citation(id: SourceId, locale?: string): string {
-  const s: Source = SOURCES[id];
-  const venue = (locale && s.venueIn?.[locale]) || s.venue;
-  return `${s.authors} ${s.year}. ${s.title}. ${venue}.`;
+/**
+ * What follows the title, for this reader. An article's journal and pages are
+ * the same in every language. What a reference work has there is a sentence
+ * ABOUT it, written in English: it is shown in the reader's language or not
+ * at all, never as an English sentence on a German page.
+ */
+function venueFor(s: Source, locale?: string): string | null {
+  if (!locale || locale === "en" || s.kind !== "reference") return (locale && s.venueIn?.[locale]) || s.venue;
+  return s.venueIn?.[locale] ?? null;
 }
 
-/** Is this reference printed in the reader's own language rather than in English. */
-export function citedIn(id: SourceId, locale?: string): boolean {
+/** The reference as a reader expects to see it: authors, year, title, venue. */
+export function citation(id: SourceId, locale?: string): string {
   const s: Source = SOURCES[id];
-  return Boolean(locale && s.venueIn?.[locale]);
+  const venue = venueFor(s, locale);
+  return `${s.authors} ${s.year}. ${s.title}.${venue ? ` ${venue}.` : ""}`;
+}
+
+/**
+ * The language this reference is printed in, where it is not the page's: English for an article, a
+ * work's own for a title that stands alone. Undefined where its note is in the reader's language.
+ */
+export function citedIn(id: SourceId, locale?: string): string | undefined {
+  const s: Source = SOURCES[id];
+  const venue = venueFor(s, locale);
+  if (venue === null) return s.lang;
+  return venue === s.venue ? "en" : undefined;
 }
 
 /** Short form for a dense list — "Clopper & Pisoni 2004". */

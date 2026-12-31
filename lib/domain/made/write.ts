@@ -3,7 +3,7 @@ import { extractJson } from "../chat/parse.ts";
 import type { Level } from "../paths/draft.ts";
 import { siblingOf, type VarietyPack } from "../../variety/pack.ts";
 import { bridgeLanguage, meaningLanguage, type Spoken } from "./languages.ts";
-import { decodeWritten, MADE_LINES, type MadeScene } from "./made.ts";
+import { decodeWritten, MADE_LINES, swissSpelled, type MadeScene } from "./made.ts";
 
 /**
  * THE LINES OF ONE MADE CONVERSATION, written by a model and held to what the
@@ -63,7 +63,7 @@ function doubtsOf(written: NonNullable<MadeScene["written"]>, pack: VarietyPack,
 
 function read(told: Told): NonNullable<MadeScene["written"]> | null {
   try {
-    return decodeWritten({ ...(extractJson(told.text) as Record<string, unknown>), model: told.model });
+    return decodeWritten({ ...(extractJson(swissSpelled(told.text)) as Record<string, unknown>), model: told.model });
   } catch {
     return null;
   }

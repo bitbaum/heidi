@@ -4,9 +4,7 @@ import type { RunScene } from "../domain/situations/scene.ts";
 /**
  * A COURSE'S QUESTIONS, WORKED OUT WHEN THE RELEASE IS BUILT.
  *
- * A bank takes seconds to work out, and Node answers nobody meanwhile. With
- * five courses of sixty situations every release left the site standing for
- * ten minutes, up to forty seconds at a time (measured live, 2026-12-31).
+ * A bank takes seconds to work out, and Node answers nobody meanwhile.
  * The result is plain data and never changes within a release, so
  * `scripts/prepare-courses.mjs` works it out once, before `next build`, and
  * the server reads a file: 20 ms instead of 14 s for the largest course.

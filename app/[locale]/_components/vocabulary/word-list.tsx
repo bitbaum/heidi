@@ -107,11 +107,14 @@ export function WordRow({
             {row.article && <span className="font-normal text-fg-muted">{articleBefore(row.article)}</span>}
             <Highlight text={row.target} ranges={match?.target ?? []} markClassName={MATCH_MARK} />
           </span>
-          <span lang={display.bridgeTag} className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
-            <Meaning
-              text={row.bridge}
-              bridge={<Highlight text={row.bridge} ranges={match?.bridge ?? []} markClassName={MATCH_MARK} />}
-            />
+          {/* Only the meaning is in the bridge language: the labels beside it are the page's own words. */}
+          <span className="col-start-2 text-base leading-snug text-fg-secondary sm:col-start-3">
+            <span lang={display.bridgeTag}>
+              <Meaning
+                text={row.bridge}
+                bridge={<Highlight text={row.bridge} ranges={match?.bridge ?? []} markClassName={MATCH_MARK} />}
+              />
+            </span>
             {/* A real space, not only a margin: copied or read aloud, a margin
                 stitches «Franken» and «umgangssprachlich» into one word. */}
             {row.register && " "}

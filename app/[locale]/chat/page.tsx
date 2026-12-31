@@ -1,3 +1,4 @@
+import { chromeWords } from "@/lib/i18n/chrome-words";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { auth, authEnabled } from "@/lib/auth";
@@ -97,7 +98,7 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
       // went into it.
       key={randomUUID()}
       locale={locale}
-      dict={dict}
+      dict={chromeWords(dict)}
       explanationsIn={explanationsInLabels()}
       signedIn={signedIn}
       // «Talk with Heidi», the entry on Home: a conversation at the learner's level (`conversePrompt`).

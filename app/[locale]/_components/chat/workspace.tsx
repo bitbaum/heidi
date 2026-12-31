@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChatApp, ThreadDivider, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import { type Occasion, occasionToday } from "@/lib/domain/chat/occasions";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { explainedInLabel, type ExplanationsInLabels } from "@/lib/i18n/explained-in";
@@ -113,7 +113,7 @@ export function ChatWorkspace({
   /** The situation this conversation plays (`/chat?lesson=<scene>`). */
   scene?: SceneTalk | null;
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   /** Each site language's «Explanations in …», from the server (`explanationsInLabels`). */
   explanationsIn: ExplanationsInLabels;
   signedIn: boolean;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PathOffer } from "../made/path-offer";
 import { count } from "@/lib/browser/count";
 import { HEIDI_ID, LEARNER_ID } from "@/lib/domain/chat/types";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import { EmptyChat } from "../chat/empty-chat";
 import type { Locale } from "@/lib/i18n/locales";
 import { ModelSheet } from "../byok/model-sheet";
@@ -35,7 +35,7 @@ export function Chat({
   dialect,
 }: {
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   /**
    * The variety being taught: its BCP-47 tag, so a screen reader does not read
    * Züridütsch with German phonology, and the pack's flagship line, offered as

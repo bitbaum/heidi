@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
 import { useByok } from "../byok/use-byok";
@@ -40,7 +40,7 @@ import { streamingDraftTransport } from "./transports";
  * below, so the hook would carry a condition that two of its three callers can
  * never take. The shared part is the signed-out draft; that is what is shared.
  */
-export function useDraftChat({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function useDraftChat({ locale, dict }: { locale: Locale; dict: ChromeWords }) {
   const byok = useByok();
   const draft = useDraft();
   const [sheetOpen, setSheetOpen] = useState(false);
