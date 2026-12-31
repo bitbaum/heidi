@@ -92,21 +92,31 @@ export const dictationDaily: Limit | null =
 export async function allowToday(
   request: Request,
   opts: { tier: Tier; ownKey: boolean; actorId?: string | null },
-): Promise<LimitResult | null> {
+): Promise<SpentToday | null> {
   const of = chatDailyFor(opts.tier);
   if (!of || opts.ownKey) return null;
   const result = await allow(of, request, "chat-day", opts.actorId);
-  return result.allowed ? null : result;
+  return result.allowed ? null : { ...result, tier: opts.tier };
 }
+
+/** A day's allowance that is used up, and whose it was: a payer is not offered what they already hold. */
+export type SpentToday = LimitResult & { tier?: Tier };
+
+/** The header value for a spent day: a free one (the way on is a pass) or a paid plan's (nothing to sell). */
+export const DAILY_FREE = "daily";
+export const DAILY_PLAN = "daily-plan";
 
 /**
  * The refusal when the day's allowance is spent. Its own header, so a client
  * can tell "come back tomorrow, or get a pass" from "give it a moment".
  */
-export function dailyLimitReached(result: LimitResult): Response {
+export function dailyLimitReached(result: SpentToday): Response {
   const headers = new Headers(toHeaders(result));
-  headers.set(DAILY_LIMIT_HEADER, "daily");
-  return Response.json({ error: "Today's free questions are used up.", limit: "daily", operator: false }, { status: 429, headers });
+  // Somebody who pays was shown «get a pass» at their own plan's limit (found 2026-12-31): told apart here.
+  const paid = result.tier === "plus" || result.tier === "max";
+  const limit = paid ? DAILY_PLAN : DAILY_FREE;
+  headers.set(DAILY_LIMIT_HEADER, limit);
+  return Response.json({ error: paid ? "Today's questions on this plan are used up." : "Today's free questions are used up.", limit, operator: false }, { status: 429, headers });
 }
 
 export const DAILY_LIMIT_HEADER = "x-heidi-limit";

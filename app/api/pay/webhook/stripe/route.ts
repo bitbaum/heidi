@@ -3,6 +3,7 @@ import { dbConfigured } from "../../../../../lib/db/index.ts";
 import { billingFor, handleSubscriptionEvent, withPlanFromPrice } from "../../../../../lib/pay/plus.ts";
 import { payEnv } from "../../../../../lib/pay/settings.ts";
 import { cardProviderFor, settle } from "../../../../../lib/pay/service.ts";
+import { readStripeRefund, refundStripeInvoice } from "../../../../../lib/pay/stripe-refund.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,9 @@ export async function POST(request: Request) {
   if (plus) {
     const verdict = billingFor(plus).verifyWebhook(raw, request.headers);
     if (!verdict.ok) return Response.json({ error: "Bad signature." }, { status: 400 });
+    // A subscription invoice given back in full (`stripe-refund.ts`): read only once the signature holds.
+    const refund = readStripeRefund(raw);
+    if (refund) return Response.json({ received: true, outcome: await refundStripeInvoice(refund.invoiceId) });
     if (verdict.event) {
       // A switch between Plus and Max in the portal is read from the new Price (`withPlanFromPrice`).
       const outcome = await handleSubscriptionEvent(withPlanFromPrice(verdict.event, raw), plus);

@@ -13,7 +13,7 @@ import { allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, 
 import { teaserGate, teaserRefused } from "../../../../lib/domain/spend/teaser.ts";
 import { recordingUsage, type Actor } from "../../../../lib/domain/spend/usage.ts";
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
-import { metered } from "../../../../lib/domain/spend/gate.ts";
+import { metered, ownKeyServes } from "../../../../lib/domain/spend/gate.ts";
 import type { Tier } from "../../../../lib/pay/tier.ts";
 import { countUsage } from "../../../../lib/domain/usage/count.ts";
 import { dbConfigured } from "../../../../lib/db/index.ts";
@@ -88,7 +88,7 @@ const realDeps: Deps = {
     const pass = tier !== "free";
     const allowed = await allow(pass ? chatWithPass : chatLimit, request, "chat");
     if (!allowed.allowed) return { refused: tooMany(allowed), pass: tier };
-    const ownKey = readByok(byok).ok;
+    const ownKey = await ownKeyServes(byok, "reading");
     // A guest's one text and the day's teaser ceiling (`spend/teaser.ts`).
     const accountId = holder?.actorId ?? (await signedIn(request).catch(() => null));
     const teaser = await teaserGate(request, { feature: "reading", accountId, tier, ownKey });

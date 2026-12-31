@@ -16,6 +16,7 @@ import { isCrowdedSentence, type ChatCapKind } from "./chat-cap-kind";
  *
  *   guest   a free account, which keeps this conversation (`signUpToKeep`)
  *   limit   the plans: a pass gives more today
+ *   plan    a paid plan's own day is used up: tomorrow, and nothing to sell to somebody who already pays
  *   paused  nothing to buy is pushed: the person did nothing wrong
  *   crowded every free model is taken for now: the same situation as a guided run (`scene`), or practice;
  *           neither needs a model; and a key of one's own
@@ -27,7 +28,7 @@ export function ChatCap({ kind, t, locale, scene = null, said }: { kind: ChatCap
   return (
     <div data-chat-cap={kind} role="status" className="mt-1 rounded-control border border-border-strong bg-surface-raised p-4">
       <p className="m-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{sentence}</p>
-      {kind !== "paused" && (
+      {kind !== "paused" && kind !== "plan" && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {kind === "guest" ? (
             <>

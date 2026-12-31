@@ -8,7 +8,7 @@ import { draftByRules, type Level } from "../../../../lib/domain/paths/draft.ts"
 import { draftScenesFor } from "../../../../lib/domain/prepare/scenes.ts";
 import { fetchPage } from "../../../../lib/kits/crm/fetch-page.ts";
 import { tierOf } from "../../../../lib/pay/tier.ts";
-import { metered } from "../../../../lib/domain/spend/gate.ts";
+import { metered, ownKeyServes } from "../../../../lib/domain/spend/gate.ts";
 import { teaserGate } from "../../../../lib/domain/spend/teaser.ts";
 import { recordingUsage } from "../../../../lib/domain/spend/usage.ts";
 import { reportServerError } from "../../../../lib/domain/errors/report.ts";
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   const tier = actorId ? await tierOf(actorId) : "free";
   const { chain, own } = modelChain(body?.byok, process.env, tier);
   if (chain.length === 0) return byRules();
-  const teaser = await teaserGate(request, { feature: "path", accountId: actorId, tier, ownKey: own });
+  const teaser = await teaserGate(request, { feature: "path", accountId: actorId, tier, ownKey: own && (await ownKeyServes(body?.byok, "path")) });
   if (!teaser.ok) return byRules();
 
   try {

@@ -60,7 +60,7 @@ export type SendResult =
   /** Heidi declined to speak. Normal in a group; not an error anywhere. */
   | { status: "silent" }
   /** `retryAt`: when the free models are back, for `crowded`, if the server knew. */
-  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated" | "crowded"; retryAt?: number };
+  | { status: "error"; kind: "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "plan" | "guest" | "paused" | "untranslated" | "crowded"; retryAt?: number };
 
 export type Transport = (args: SendArgs) => Promise<SendResult>;
 
@@ -125,6 +125,8 @@ function errorFor(res: Response): SendResult {
   // The day's free questions are used up: "try again in a moment" would be
   // false too. Told apart from the five-minute window by the route's header.
   if (status === 429 && res.headers.get("x-heidi-limit") === "daily") return { status: "error", kind: "limit" };
+  // The same day's end on a paid plan (`dailyLimitReached`): no pass is offered to somebody who holds one.
+  if (status === 429 && res.headers.get("x-heidi-limit") === "daily-plan") return { status: "error", kind: "plan" };
   // A visitor without an account has had their answers (`chat/guest.ts`): the sign-up prompt, not an error.
   if (status === 429 && res.headers.get("x-heidi-limit") === "guest") return { status: "error", kind: "guest" };
   // The owner's daily ceiling on the free side (`spend/teaser.ts`): until tomorrow, said so, and Retry cannot help.

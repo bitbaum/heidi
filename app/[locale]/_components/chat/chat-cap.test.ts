@@ -10,7 +10,7 @@ import { COURSES, offered } from "../../../../lib/course/registry.ts";
 import { guidedFor } from "../../../../lib/variety/guided.ts";
 
 test("the free allowance's caps are read as caps; every other failure stays a failure", () => {
-  for (const kind of ["guest", "limit", "paused", "crowded"]) assert.equal(capOf(kind), kind);
+  for (const kind of ["guest", "limit", "plan", "paused", "crowded"]) assert.equal(capOf(kind), kind);
   for (const kind of ["failed", "unreachable", "blind", "unconfigured", undefined, 3]) assert.equal(capOf(kind), null);
 });
 
@@ -20,8 +20,22 @@ test("the dock tells a cap by the dictionary's own sentence, in every language",
     assert.equal(capOfSentence(t.guest.limit, t), "guest", locale);
     assert.equal(capOfSentence(t.dailyLimit, t), "limit", locale);
     assert.equal(capOfSentence(t.caps.paused, t), "paused", locale);
+    assert.equal(capOfSentence(t.caps.plan, t), "plan", locale);
     assert.equal(capOfSentence(t.caps.crowded, t), "crowded", locale);
     assert.equal(capOfSentence(t.failed, t), null, locale);
+  }
+});
+
+test("somebody who pays is not offered a pass at their own plan's limit", () => {
+  // Found 2026-12-31: Plus and Max holders got the free card, «get a pass» and all.
+  const card = readFileSync(new URL("./chat-cap.tsx", import.meta.url), "utf8");
+  assert.match(card, /kind !== "paused" && kind !== "plan" &&/, "no buttons on the plan card");
+  for (const locale of LOCALES) {
+    const t = getDictionary(locale).chat;
+    assert.notEqual(t.caps.plan, t.dailyLimit, locale);
+    assert.doesNotMatch(t.caps.plan, /pass|Pass|пропуск/, `${locale}: the plan sentence sells nothing`);
+    // The count a pass gives is configurable (`caps.ts`): the sentence promises more, never a multiple.
+    assert.doesNotMatch(t.dailyLimit, /three times|dreimal|drüümal|trois fois|tre volte|trais giadas|втрое/, locale);
   }
 });
 

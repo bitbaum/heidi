@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readByok } from "../model/byok.ts";
-import { metered, recordCallForTest } from "./gate.ts";
+import { metered, ownKeyServes, recordCallForTest } from "./gate.ts";
 import type { SpendMeter } from "./meter.ts";
 import { DEFAULT_OWN_CAP_USD, ownCapMicro, ownHoldMicro, ownKeyId } from "./own-key.ts";
 
@@ -110,4 +110,23 @@ test("Heidi's own francs and a reader's dollars are separate counts", async () =
   await meter.reserve("same-id", "chat", 900, 1000, undefined, { payer: "own-key" });
   assert.equal((await meter.state("same-id")).spent, 0, "Heidi's window does not see the reader's dollars");
   assert.equal((await meter.state("same-id", undefined, "own-key")).spent, 900);
+});
+
+test("only a key that will really be used is exempt from the free counts", async () => {
+  // Found 2026-12-31: a well-formed key with a one-cent limit skipped the day's allowance,
+  // the guest count and the teaser ceiling, and was then answered on the free route, without end.
+  const { meter } = fakeMeter();
+  const deps = { meter, database: true };
+  assert.equal(await ownKeyServes(BYOK, "chat", deps), true, "a key with room is the reader's own turn");
+  assert.equal(await ownKeyServes({ ...BYOK, capUsd: 0.01 }, "chat", deps), false, "no room for one turn: an ordinary, counted turn");
+  assert.equal(await ownKeyServes({ ...BYOK, key: "" }, "chat", deps), false);
+  assert.equal(await ownKeyServes(undefined, "chat", deps), false);
+  assert.equal(await ownKeyServes(BYOK, "chat", { meter, database: false }), false, "uncountable: the key is not used, so not exempt");
+});
+
+test("a key whose limit is spent stops being exempt", async () => {
+  const { rows, meter } = fakeMeter();
+  const deps = { meter, database: true };
+  rows.push({ id: "x", actorId: ownKeyId(KEY), micro: ownCapMicro(BYOK), payer: "own-key", state: "committed" });
+  assert.equal(await ownKeyServes(BYOK, "chat", deps), false);
 });

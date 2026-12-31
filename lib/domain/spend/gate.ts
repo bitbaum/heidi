@@ -133,6 +133,31 @@ export async function metered<T>(
   return recordingUsage(actor, kind, () => meteredWork(who, kind, work, deps), { env: deps.env, now: deps.now, store: deps.usage });
 }
 
+/**
+ * Will this turn really run on the reader's own key?
+ *
+ * The routes exempt an own-key turn from the day's allowance, the guest count
+ * and the teaser ceiling, because it spends nothing of ours. They used to ask
+ * only whether the key was WELL-FORMED (`readByok`), while `ownKeyMetered`
+ * below answers on the free route whenever the key's own limit has no room.
+ * Together: a made-up key with a one-cent limit was exempt from every count
+ * and then served free, without end (found 2026-12-31). The exemption is now
+ * for a key that will be used: well-formed, countable, and with room for this
+ * turn inside its own limit. Anything else is an ordinary turn, counted as one.
+ *
+ * A read, not a hold: `ownKeyMetered` still reserves. A turn that passes here
+ * and loses the reserve to a concurrent one runs free once; it cannot repeat.
+ */
+export async function ownKeyServes(byok: unknown, kind: SpendKind, deps: Pick<MeteredDeps, "meter" | "env" | "now" | "database"> = {}): Promise<boolean> {
+  if (byok === undefined || byok === null) return false;
+  const own = readByok(byok);
+  if (!own.ok) return false;
+  if (!(deps.database ?? dbConfigured())) return false;
+  const state = await (deps.meter ?? spendMeter).state(ownKeyId(own.config.key), deps.now, "own-key").catch(() => null);
+  if (!state) return false;
+  return state.spent + ownHoldMicro(own.config, BUDGETS[kind], deps.env ?? process.env) <= ownCapMicro(own.config);
+}
+
 /** `metered` without the usage record: the hold, the work, the settle. */
 async function meteredWork<T>(
   who: Who,

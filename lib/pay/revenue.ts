@@ -10,8 +10,8 @@ import { passCodes, payCheckouts, paySubscriptions, revenueLedger } from "../db/
  *
  * WHY. Heidi must never spend more on somebody's model calls than they pay
  * (owner, 2026-12-14). The franc cap is therefore a share of what THIS person
- * paid (`lib/domain/spend/cap.ts`), not a constant per plan: an intro month
- * at CHF 8 buys less than a full one at CHF 15, a year paid at once is spread
+ * paid (`lib/domain/spend/cap.ts`), not a constant per plan: a Plus month
+ * at CHF 9 buys less than a Max month at CHF 15, a year paid at once is spread
  * over its 365 days, and days nobody paid for (an invite, a code the owner
  * issued) buy no billed model at all.
  *

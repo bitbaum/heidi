@@ -71,6 +71,11 @@ test("the refusal says which limit it is, so the chat can offer a pass instead o
   assert.equal(daily.status, 429);
   assert.equal(daily.headers.get("x-heidi-limit"), "daily");
   assert.equal((await daily.json()).limit, "daily");
+  // Somebody who pays is told it is their plan's day, so no screen offers them a pass.
+  const paid = dailyLimitReached({ ...spent, tier: "plus" });
+  assert.equal(paid.headers.get("x-heidi-limit"), "daily-plan");
+  assert.equal(dailyLimitReached({ ...spent, tier: "max" }).headers.get("x-heidi-limit"), "daily-plan");
+  assert.equal(dailyLimitReached({ ...spent, tier: "free" }).headers.get("x-heidi-limit"), "daily");
   // The five-minute refusal does not carry it.
   assert.equal(tooMany(spent).headers.get("x-heidi-limit"), null);
 });
@@ -83,7 +88,8 @@ test("both chat routes apply it after reading which key the turn brings, and the
     // allowance is applied with the asker's tier and whether the turn brings its own key.
     assert.match(
       src,
-      /allowToday\(request, \{ tier, ownKey: readByok\(byok\)\.ok|const ownKey = readByok\(byok\)\.ok;\s*const spent = await allowToday\(request, \{ tier, ownKey \}\)/,
+      // `ownKeyServes`, never `readByok(...).ok`: a well-formed key that will not be used is a counted turn (2026-12-31).
+      /const ownKey = await ownKeyServes\(byok, "chat"\);\s*const spent = await allowToday\(request, \{ tier, ownKey[ ,]/,
       `${route} does not apply the day's allowance`,
     );
     assert.match(src, /if \(spent\) return dailyLimitReached\(spent\);/);
@@ -99,7 +105,7 @@ test("both chat routes apply it after reading which key the turn brings, and the
 
 test("the speaking judgement draws on the same daily count as the chat", () => {
   const src = readFileSync(new URL("../../app/api/speaking/take/route.ts", import.meta.url), "utf8");
-  assert.match(src, /const ownKey = readByok\(take\.byok\)\.ok;[\s\S]{0,600}allowToday\(request, \{ tier, ownKey \}\)/);
+  assert.match(src, /const ownKey = await ownKeyServes\(take\.byok, "speaking"\);[\s\S]{0,600}allowToday\(request, \{ tier, ownKey \}\)/);
   assert.match(src, /dailyLimitReached\(spent\)/);
   // One key for both, so they are one count.
   const limits = readFileSync(new URL("./limits.ts", import.meta.url), "utf8");
