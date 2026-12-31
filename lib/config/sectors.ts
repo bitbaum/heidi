@@ -317,7 +317,7 @@ const FOUNDING: readonly Sector[] = [
     // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
     industries: ["school"],
     scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
-    courseScenes: { "de-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "parent-teacher-talk", "appointment-email"], "fr-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment"] },
+    courseScenes: { "it-ch": ["sick-call", "school-parents", "appointment", "at-work"], "de-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "parent-teacher-talk", "appointment-email"], "fr-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment"] },
     pilot: {
       de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und Sie, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",
@@ -363,7 +363,7 @@ const FOUNDING: readonly Sector[] = [
       ru: "Хотите ли вы это перепродавать или рекомендовать. От этого меняется вся модель.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
-    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
+    courseScenes: { "it-ch": ["neighbours", "shopping", "tram", "bakery", "at-work", "doctor"], "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
@@ -430,7 +430,7 @@ const FOUNDING: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-moving.ts`), then what it shares with everyday life.
     scenes: ["apartment-viewing", "apartment-handover", "health-insurance", "new-doctor", "municipality", "neighbours", "laundry-room", "bank", "tram"],
-    courseScenes: { "de-ch": ["registration-office", "flat-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "neighbours", "laundry-room"] },
+    courseScenes: { "it-ch": ["apartment-viewing", "municipality", "health-insurance", "neighbours", "post-office", "doctor"], "de-ch": ["registration-office", "flat-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "neighbours", "laundry-room"] },
     pilot: {
       de: "Die nächsten fünf Fachkräfte, die Sie begleiten, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
       en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",
@@ -478,7 +478,7 @@ const FOUNDING: readonly Sector[] = [
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
     industries: ["office"],
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
-    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
+    courseScenes: { "it-ch": ["team-meeting", "coffee-break", "office-phone", "at-work"], "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",

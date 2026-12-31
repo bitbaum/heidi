@@ -11,7 +11,7 @@ export default script(
     say("A2", "Guet. Wie isch Ihre Name, und was staht uf de Police für e Nummere?", "Gut. Wie ist Ihr Name, und welche Nummer steht auf der Police?"),
     hear("A2", "Nadja Widmer. D Nummere isch vier, sibe, null, zwei, nüün. Händ Sie s?", "Nadja Widmer. Die Nummer ist vier, sieben, null, zwei, neun. Haben Sie es?"),
     say("A2", "Vier, sibe, null, zwei, nüün. Und wänn isch das passiert?", "Vier, sieben, null, zwei, neun. Und wann ist das passiert?"),
-    hear("B1", "Am Morge irgendwänn. Am halbi eis bin ich heicho, da isch de Teppich scho gschwumme.", "Irgendwann am Morgen. Um halb eins bin ich nach Hause gekommen, da ist der Teppich schon geschwommen."),
+    hear("B1", "Am Morge irgendwänn. Am halbi eis bin ich hei cho, da isch de Teppich scho gschwumme.", "Irgendwann am Morgen. Um halb eins bin ich nach Hause gekommen, da ist der Teppich schon geschwommen."),
     say("A2", "Oje. Was isch susch no kaputt?", "Oje. Was ist sonst noch kaputt?"),
     hear("B1", "De Holzbode chunt ufe, und bi de Nachberin under mir hät s en Fläck a de Decki.", "Der Holzboden kommt hoch, und bei der Nachbarin unter mir hat es einen Fleck an der Decke."),
     say("B1", "Mached Sie bitte vo allem Fotos, au vo de Maschine, bevor Sie ufrumed.", "Machen Sie bitte von allem Fotos, auch von der Maschine, bevor Sie aufräumen."),

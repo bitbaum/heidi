@@ -10,7 +10,6 @@ export const GLOSSES: GlossSet = {
   locale: "ru",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
-    "gleich": "одинаково",
     "schnell": "быстро",
     "Montag": "понедельник",
     "Dienstag": "вторник",
@@ -1440,6 +1439,7 @@ export const GLOSSES: GlossSet = {
     "Bleiben Sie am Telefon, bis die Ambulanz da ist.": "Оставайтесь на линии, пока не приедет скорая.",
   },
   authored: {
+    "gleich": "одинаково",
     "Den Rücken nicht mehr selbst waschen können": "Больше не может сам мыть спину",
     "Den Rücken noch gut selbst waschen können": "Ещё хорошо может сам мыть спину",
     "Den Rücken lieber selbst waschen wollen": "Хочет сам мыть спину",

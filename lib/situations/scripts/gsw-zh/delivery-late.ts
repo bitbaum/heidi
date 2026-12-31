@@ -8,7 +8,7 @@ export default script(
     hear("B1", "Da isch no emal d Druckerei Egli. Bi mir stönd vier Lüüt ume und warted uf s Papier!", "Hier ist noch einmal die Druckerei Egli. Bei mir stehen vier Leute herum und warten auf das Papier!"),
     say("B1", "Grüezi Frau Egli. De Lastwage staht vor Winterthur im Stau. Ich ha grad mit em Fahrer gredt.", "Guten Tag Frau Egli. Der Lastwagen steht vor Winterthur im Stau. Ich habe gerade mit dem Fahrer geredet."),
     hear("B1", "Am achti händ Sie gseit, i ere Stund. Jetzt isch es zähni!", "Um acht haben Sie gesagt, in einer Stunde. Jetzt ist es zehn!"),
-    say("B1", "Das stimmt, das isch euse Fehler. Wänn s guet laufft, isch er am halbi zwölfi bi Ihne.", "Das stimmt, das ist unser Fehler. Wenn es gut läuft, ist er um halb zwölf bei Ihnen."),
+    say("B1", "Das stimmt, das isch euse Fähler. Wänn s guet laufft, isch er am halbi zwölfi bi Ihne.", "Das stimmt, das ist unser Fehler. Wenn es gut läuft, ist er um halb zwölf bei Ihnen."),
     hear("B1", "Und wänn s nöd guet laufft?", "Und wenn es nicht gut läuft?"),
     say("B1", "Dänn wird s eis. Sobald er us em Stau isch, lüt ich Ihne aa und säg Ihne di gnaui Ziit.", "Dann wird es eins. Sobald er aus dem Stau ist, rufe ich Sie an und sage Ihnen die genaue Zeit."),
     hear("A2", "Isch wenigschtens alles druf?", "Ist wenigstens alles drauf?"),

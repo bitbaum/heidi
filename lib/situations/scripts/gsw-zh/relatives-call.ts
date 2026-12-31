@@ -12,7 +12,7 @@ export default script(
     hear("B1", "Und worum lütet mir niemer aa? Ich ha s vo de Nachberin müesse ghöre!", "Und warum ruft mich niemand an? Ich musste es von der Nachbarin hören!"),
     say("B1", "Das verstah ich guet, das hett nöd sölle passiere. Ich säg s hüt no de Leiterin.", "Das verstehe ich gut, das hätte nicht passieren sollen. Ich sage es heute noch der Leiterin."),
     hear("B1", "Überchunt si jetzt anderi Medikamänt?", "Bekommt sie jetzt andere Medikamente?"),
-    say("B1", "Über d Medikamänt dörf ich nüt säge. Das erchlärt Ihne d Frau Amstad, eusi Pflegefachfrau.", "Über die Medikamente darf ich nichts sagen. Das erklärt Ihnen Frau Amstad, unsere Pflegefachfrau."),
+    say("B1", "Über d Medikamänt dörf ich nüt säge. Das erchläärt Ihne d Frau Amstad, eusi Pflegefachfrau.", "Über die Medikamente darf ich nichts sagen. Das erklärt Ihnen Frau Amstad, unsere Pflegefachfrau."),
     hear("B1", "Dänn gänd Sie mir si doch grad!", "Dann geben Sie sie mir doch gleich!"),
     say("B1", "Si isch grad bi eme Bewohner. Dörf si Ihne am drüü zrugglüte?", "Sie ist gerade bei einem Bewohner. Darf sie Sie um drei zurückrufen?"),
     hear("A2", "Am drüü schaff ich. Gaht s au am halbi füfi?", "Um drei arbeite ich. Geht es auch um halb fünf?"),

@@ -32,7 +32,18 @@ export type Guided = {
 
 export const NO_GUIDED: Guided = { paths: [], rolePlays: {}, lessons: {}, checkpoints: {}, conversationPrompt: () => undefined };
 
+/** One per course, assembled once: its own paths and the shared ones are the same object however it is asked for. */
+const assembled = new Map<string, Guided>();
+
 export function guidedFor(pack: Pick<VarietyPack, "tag">): Guided {
+  const known = assembled.get(pack.tag);
+  if (known) return known;
+  const made = assemble(pack);
+  assembled.set(pack.tag, made);
+  return made;
+}
+
+function assemble(pack: Pick<VarietyPack, "tag">): Guided {
   const own = contentFor(pack).guided ?? NO_GUIDED;
   const course = COURSES.find((c) => c.pack === pack.tag);
   return course ? withMoments(own, course.id, scriptScenes(pack.tag)) : own;

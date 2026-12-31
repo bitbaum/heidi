@@ -96,7 +96,12 @@ describe("a course entered from zero reads the level somebody declared", () => {
     const items = packItems(VARIETY, SITUATIONS, "zero");
     assert.ok(items.length > 0);
     // The politeness questions are the exception, set for all of them at once: never a beginner's (`declaredLevels`).
-    for (const item of items) assert.equal(item.source.level, item.source.kind === "ladder" ? STEP_OF.B1 : undefined, `${item.id} got a level nobody declared`);
+    // The conversations written since 2026-12-31 declare a level on every line; the older scenes here do not.
+    const declared = new Set(SITUATIONS.flatMap((p) => p.situations).filter((s) => s.phrases.every((line) => line.level)).map((s) => s.id));
+    for (const item of items) {
+      if (item.source.kind === "situation" && declared.has(item.source.scene)) continue;
+      assert.equal(item.source.level, item.source.kind === "ladder" ? STEP_OF.B1 : undefined, `${item.id} got a level nobody declared`);
+    }
   });
 
   test("the six bands fall onto the three steps in order", () => {

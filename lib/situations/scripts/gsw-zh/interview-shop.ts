@@ -9,7 +9,7 @@ export default script(
     say("B1", "Mini Wanderschue sind vo da. De Verchäufer hät mir di tüürere usgredt, das hät mir gfalle.", "Meine Wanderschuhe sind von hier. Der Verkäufer hat mir die teureren ausgeredet, das hat mir gefallen."),
     hear("A2", "Das isch sicher de Urs gsi! Händ Sie scho emal a ere Kasse gschaffet?", "Das war sicher Urs! Haben Sie schon einmal an einer Kasse gearbeitet?"),
     say("A2", "Ja, drüü Jahr i ere Papeterie. Am Aabig han ich au d Abrächnig gmacht.", "Ja, drei Jahre in einer Papeterie. Am Abend habe ich auch die Abrechnung gemacht."),
-    hear("B1", "Am Aabig fehled drissg Franke i de Kasse. Was mached Sie?", "Am Abend fehlen dreissig Franken in der Kasse. Was machen Sie?"),
+    hear("B1", "Am Aabig fähled drissg Franke i de Kasse. Was mached Sie?", "Am Abend fehlen dreissig Franken in der Kasse. Was machen Sie?"),
     say("B1", "Ich zell no emal. Wänn s immer no nöd stimmt, schriib ich s uf und säg s Ihne. Sälber leg ich nüt dezue.", "Ich zähle noch einmal. Wenn es immer noch nicht stimmt, schreibe ich es auf und sage es Ihnen. Selbst lege ich nichts dazu."),
     hear("A2", "Guet eso. Ich bruuche öpper für zwei Samschtig im Monet. Gaht das bi Ihne?", "Gut so. Ich brauche jemanden für zwei Samstage im Monat. Geht das bei Ihnen?"),
     say("A2", "Zwei gönd guet, nur de erscht Samschtig im Monet nöd.", "Zwei gehen gut, nur der erste Samstag im Monat nicht."),
@@ -24,7 +24,7 @@ export default script(
   [
     { id: "this-shop", heard: 0, right: 1, wrong: [5, 9, 13], lesson: "question-word", listen: { word: "i dem Lade", means: "in diesem Laden" } },
     { id: "register", heard: 2, right: 3, wrong: [5, 7, 13], lesson: "yes-no", listen: { word: "Kasse", means: "Kasse" } },
-    { id: "short", heard: 4, right: 5, wrong: [3, 9, 11], lesson: "question-word", listen: { word: "fehled", means: "fehlen" } },
+    { id: "short", heard: 4, right: 5, wrong: [3, 9, 11], lesson: "question-word", listen: { word: "fähled", means: "fehlen" } },
     { id: "weekdays", heard: 8, right: 9, wrong: [3, 5, 1], lesson: "question-word", listen: { word: "weli Täg", means: "welche Tage" } },
   ],
 );

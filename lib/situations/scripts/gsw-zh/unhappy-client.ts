@@ -5,7 +5,7 @@ const { hear, say } = ourLines;
 export default script(
   "unhappy-client",
   [
-    hear("B1", "Was isch eigetli los bi Ihne? D Stüel sind drüü Täg z spaat cho, und vier fehled!", "Was ist eigentlich los bei Ihnen? Die Stühle sind drei Tage zu spät gekommen, und vier fehlen!"),
+    hear("B1", "Was isch eigetli los bi Ihne? D Stüel sind drüü Täg z spaat cho, und vier fähled!", "Was ist eigentlich los bei Ihnen? Die Stühle sind drei Tage zu spät gekommen, und vier fehlen!"),
     say("A2", "Das tuet mer leid. Verzelled Sie mer bitte alles vo Aafang aa.", "Das tut mir leid. Erzählen Sie mir bitte alles von Anfang an."),
     hear("B1", "Vierzg han ich bstellt, am Zischtig hetted si sölle da si. Hüt isch Friitig, und es sind nur sächsedrissg.", "Vierzig habe ich bestellt, am Dienstag hätten sie da sein sollen. Heute ist Freitag, und es sind nur sechsunddreissig."),
     say("B1", "Ich verstah, dass Sie sich ärgered. Bis wänn bruuched Sie di letschte vier?", "Ich verstehe, dass Sie sich ärgern. Bis wann brauchen Sie die letzten vier?"),

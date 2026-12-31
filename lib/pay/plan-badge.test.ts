@@ -124,7 +124,7 @@ describe("planBadgeProps: what the component is handed", () => {
     assert.equal(props({ planId: "max-year", expiresAt: inDays(10), renews: true }).planName, "Heidi Max");
     assert.equal(props({ planId: "plus-year", expiresAt: inDays(10), renews: true }).detail, null);
     assert.equal(props({ ownKey: true }).planName, "Free · own key");
-    assert.equal(props({ planId: "code", expiresAt: inDays(10) }).planName, "Organisation");
+    assert.equal(props({ planId: "code", expiresAt: inDays(10) }).planName, "Organization");
   });
 
   test("the chat says a bought plan ends in its last three days, and nothing else", () => {

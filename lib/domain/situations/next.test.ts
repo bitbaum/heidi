@@ -7,9 +7,12 @@ import { EMPTY_MODEL } from "../practice/model.ts";
 import { NEXT_REASONS, PREVIEW_SIZE, SITUATION_GROUPS, nextSituation, orderSituations, previewOf, yoursOf } from "./next.ts";
 import { progressAcross, SITUATION_STATES, type SituationProgress, type SituationState } from "./progress.ts";
 import { OUTLINES } from "./scenes.ts";
+import { MOMENTS } from "../../situations/moments/index.ts";
 
 const NOW = new Date("2026-11-25T10:00:00.000Z");
-const FRESH = progressAcross(OUTLINES, { model: EMPTY_MODEL, memory: NO_MEMORY }, NOW);
+/** The course's older scenes, a fixed list the order can be read against; the shared conversations grow with every industry. */
+const SHARED = new Set(MOMENTS.map((moment) => moment.id));
+const FRESH = progressAcross(OUTLINES.filter((outline) => !SHARED.has(outline.id)), { model: EMPTY_MODEL, memory: NO_MEMORY }, NOW);
 
 /** The build's scenes, with some of them moved to another state. */
 function withStates(states: Record<string, SituationState>): SituationProgress[] {

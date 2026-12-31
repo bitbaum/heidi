@@ -19,7 +19,7 @@ export const PHARMA: Industry = {
       after: "interview-phone",
       words: {
         de: word("Gespräch für Labor oder Produktion", "Wie du dokumentierst, was Sauberkeit für dich heisst, ob du in Schichten arbeitest und was du bei einem Fehler tust."),
-        gsw: word("Gspröch für Labor oder Produkzioon", "Wie du dokumentiersch, was Suuberkeit für dich heisst, öb du i Schichte schaffsch und was du bi me Fääler machsch."),
+        gsw: word("Gspröch für Labor oder Produkzioon", "Wie du dokumentiersch, was Suuberkeit für dich heisst, öb du i Schichte schaffsch und was du bi me Fähler machsch."),
         en: word("Interview for a lab or production job", "How you document your work, what cleanliness means to you, whether you work shifts and what you do about a mistake."),
         fr: word("Entretien pour le labo ou la production", "Comment tu documentes ton travail, ce que la propreté veut dire pour toi, le travail par équipes et ce que tu fais en cas d’erreur."),
         it: word("Colloquio per laboratorio o produzione", "Come documenti il lavoro, che cosa significa per te la pulizia, se lavori a turni e che cosa fai in caso di errore."),

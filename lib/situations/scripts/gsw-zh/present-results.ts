@@ -12,7 +12,7 @@ export default script(
     hear("B1", "I welem Monet isch es am schlimmschte gsi?", "In welchem Monat war es am schlimmsten?"),
     say("B1", "Im Auguscht. Da gsehnd ihr, wie d Linie abegaht. Sit em Septämber gaht s wider ufe.", "Im August. Hier seht ihr, wie die Linie hinuntergeht. Seit September geht es wieder hinauf."),
     hear("B1", "Und was händ ihr degege gmacht?", "Und was habt ihr dagegen gemacht?"),
-    say("B2", "Mir lifered nur no zweimal i de Wuche, defür mit volle Lastwäge. Das spart öppe viertuusig im Monet.", "Wir liefern nur noch zweimal in der Woche, dafür mit vollen Lastwagen. Das spart etwa viertausend im Monat."),
+    say("B2", "Mir lifered nur no zweimal i de Wuche, defür isch jede Lastwage voll. Das spart öppe viertuusig im Monet.", "Wir liefern nur noch zweimal in der Woche, dafür mit vollen Lastwagen. Das spart etwa viertausend im Monat."),
     hear("B2", "Und wie vill Chunde händ mir deswäge verlore?", "Und wie viele Kunden haben wir deswegen verloren?"),
     say("B1", "Die Zahl han ich nöd debii. Ich schick si eu bis morn am Mittag.", "Diese Zahl habe ich nicht dabei. Ich schicke sie euch bis morgen Mittag."),
     hear("B1", "Säg wenigschtens ungefähr. Zäh oder hundert?", "Sag wenigstens ungefähr. Zehn oder hundert?"),

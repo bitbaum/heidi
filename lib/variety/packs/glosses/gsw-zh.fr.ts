@@ -10,7 +10,6 @@ export const GLOSSES: GlossSet = {
   locale: "fr",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
-    "gleich": "pareil",
     "schnell": "vite",
     "Montag": "lundi",
     "Dienstag": "mardi",
@@ -1440,6 +1439,7 @@ export const GLOSSES: GlossSet = {
     "Bleiben Sie am Telefon, bis die Ambulanz da ist.": "Restez au téléphone jusqu’à l’arrivée de l’ambulance.",
   },
   authored: {
+    "gleich": "pareil",
     "Den Rücken nicht mehr selbst waschen können": "Ne plus pouvoir se laver le dos seul",
     "Den Rücken noch gut selbst waschen können": "Pouvoir encore bien se laver le dos seul",
     "Den Rücken lieber selbst waschen wollen": "Préférer se laver le dos soi-même",

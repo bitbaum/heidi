@@ -9,6 +9,7 @@ export const IT_CH_TOPICS: CourseTopics = {
     questions: { title: "Where, when and how much", rule: "Use dove for a place, quando for a time and quanto to ask how much.", watch: "Before è, dove often shortens to dov’: «Dov’è la stazione?»." },
     agreement: { title: "Adjective agreement", rule: "With adjectives like aperto, use -o or -a in the singular and -i or -e in the plural.", watch: "Compare «la farmacia è aperta» and «le porte sono aperte»." },
     "passato-prossimo": { title: "The past with avere or essere", rule: "Use the present of avere or essere followed by the past participle: «Ho pagato», «Sono arrivata».", watch: "With essere, make the participle agree with the subject: «Maria è arrivata»." },
+    "modal-verbs": { title: "Can, must and would like", rule: "After posso, devo and voglio the second verb stays in its basic form: «Posso pagare», «Devo cambiare».", watch: "To ask politely, say vorrei instead of voglio: «Vorrei parlare con la dottoressa»." },
   },
   it: {
     "essere-avere": { title: "Essere e avere", rule: "Usa essere per l’identità e la provenienza. Usa avere per il possesso, l’età e alcune sensazioni.", watch: "Per dire che hai bisogno di mangiare, dici «Ho fame»." },
@@ -18,6 +19,7 @@ export const IT_CH_TOPICS: CourseTopics = {
     questions: { title: "Dove, quando e quanto", rule: "Usa dove per un luogo, quando per un momento e quanto per chiedere una quantità.", watch: "Davanti a è, dove spesso si abbrevia in dov’: «Dov’è la stazione?»." },
     agreement: { title: "L’accordo degli aggettivi", rule: "Negli aggettivi come aperto usa -o o -a al singolare e -i o -e al plurale.", watch: "Confronta «la farmacia è aperta» e «le porte sono aperte»." },
     "passato-prossimo": { title: "Il passato prossimo con avere o essere", rule: "Usa il presente di avere o essere seguito dal participio passato: «Ho pagato», «Sono arrivata».", watch: "Con essere, il participio concorda con il soggetto: «Maria è arrivata»." },
+    "modal-verbs": { title: "Potere, dovere e volere", rule: "Dopo posso, devo e voglio il secondo verbo resta all’infinito: «Posso pagare», «Devo cambiare».", watch: "Per chiedere con gentilezza usa vorrei al posto di voglio: «Vorrei parlare con la dottoressa»." },
   },
   de: {
     "essere-avere": { title: "Essere und avere", rule: "Für Identität und Herkunft brauchst du essere, für Besitz, Alter und manche Empfindungen avere.", watch: "Auf Italienisch hast du Hunger: «Ho fame»." },
@@ -27,6 +29,7 @@ export const IT_CH_TOPICS: CourseTopics = {
     questions: { title: "Wo, wann und wie viel", rule: "Für einen Ort fragst du mit dove, für eine Zeit mit quando und für eine Menge mit quanto.", watch: "Vor è wird dove oft zu dov’: «Dov’è la stazione?»." },
     agreement: { title: "Adjektive anpassen", rule: "Bei Adjektiven wie aperto steht in der Einzahl -o oder -a, in der Mehrzahl -i oder -e.", watch: "Vergleiche «la farmacia è aperta» und «le porte sono aperte»." },
     "passato-prossimo": { title: "Die Vergangenheit mit avere oder essere", rule: "Auf avere oder essere in der Gegenwart folgt das Partizip: «Ho pagato», «Sono arrivata».", watch: "Mit essere passt du das Partizip an das Subjekt an: «Maria è arrivata»." },
+    "modal-verbs": { title: "Können, müssen und möchte", rule: "Nach posso, devo und voglio bleibt das zweite Verb in der Grundform: «Posso pagare», «Devo cambiare».", watch: "Höflich bittest du mit vorrei statt mit voglio: «Vorrei parlare con la dottoressa»." },
   },
   fr: {
     "essere-avere": { title: "Essere et avere", rule: "Utilise essere pour l’identité et l’origine. Utilise avere pour ce que tu possèdes, ton âge et certaines sensations.", watch: "La faim se dit avec avere, comme en français : «Ho fame», «J’ai faim»." },
@@ -36,6 +39,7 @@ export const IT_CH_TOPICS: CourseTopics = {
     questions: { title: "Où, quand et combien", rule: "Utilise dove pour un lieu, quando pour un moment et quanto pour demander combien.", watch: "Devant è, dove devient souvent dov’ : «Dov’è la stazione?»." },
     agreement: { title: "L’accord des adjectifs", rule: "Les adjectifs comme aperto se terminent par -o ou -a au singulier et par -i ou -e au pluriel.", watch: "Compare «la farmacia è aperta» et «le porte sono aperte»." },
     "passato-prossimo": { title: "Le passé avec avere ou essere", rule: "Utilise le présent de avere ou essere, suivi du participe passé : «Ho pagato», «Sono arrivata».", watch: "Avec essere, le participe s’accorde avec le sujet : «Maria è arrivata»." },
+    "modal-verbs": { title: "Pouvoir, devoir et vouloir", rule: "Après posso, devo et voglio, le deuxième verbe reste à l’infinitif : «Posso pagare», «Devo cambiare».", watch: "Pour demander poliment, dis vorrei au lieu de voglio : «Vorrei parlare con la dottoressa»." },
   },
   ru: {
     "essere-avere": { title: "Essere и avere: быть и иметь", rule: "Глагол essere нужен, чтобы сказать, кто ты и откуда. Глагол avere — чтобы сказать, что у тебя есть, сколько тебе лет и что ты чувствуешь, например голод или холод.", watch: "«Я хочу есть» по-итальянски — «Ho fame», буквально «имею голод»." },
@@ -45,5 +49,6 @@ export const IT_CH_TOPICS: CourseTopics = {
     questions: { title: "Где, когда и сколько", rule: "О месте спрашивай со словом dove, о времени — с quando, о количестве или цене — с quanto.", watch: "Перед è слово dove часто сокращается до dov’: «Dov’è la stazione?»." },
     agreement: { title: "Согласование прилагательных", rule: "Прилагательные типа aperto оканчиваются на -o или -a в единственном числе и на -i или -e во множественном.", watch: "Сравни: «la farmacia è aperta» и «le porte sono aperte»." },
     "passato-prossimo": { title: "Прошедшее время с avere или essere", rule: "Поставь avere или essere в настоящем времени и добавь причастие: «Ho pagato», «Sono arrivata».", watch: "С essere причастие согласуется с подлежащим: «Maria è arrivata»." },
+    "modal-verbs": { title: "Мочь, быть должным и хотеть", rule: "После posso, devo и voglio второй глагол остаётся в неопределённой форме: «Posso pagare», «Devo cambiare».", watch: "Для вежливой просьбы говори vorrei, а не voglio: «Vorrei parlare con la dottoressa»." },
   },
 };

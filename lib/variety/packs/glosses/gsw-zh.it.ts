@@ -10,7 +10,6 @@ export const GLOSSES: GlossSet = {
   locale: "it",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
-    "gleich": "uguale",
     "schnell": "velocemente",
     "Montag": "lunedì",
     "Dienstag": "martedì",
@@ -1440,6 +1439,7 @@ export const GLOSSES: GlossSet = {
     "Bleiben Sie am Telefon, bis die Ambulanz da ist.": "Resti al telefono finché arriva l’ambulanza.",
   },
   authored: {
+    "gleich": "uguale",
     "Den Rücken nicht mehr selbst waschen können": "Non riuscire più a lavarsi la schiena da solo",
     "Den Rücken noch gut selbst waschen können": "Riuscire ancora bene a lavarsi la schiena da solo",
     "Den Rücken lieber selbst waschen wollen": "Preferire lavarsi la schiena da solo",

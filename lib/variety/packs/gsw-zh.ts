@@ -3629,8 +3629,13 @@ export const ZURICH_GERMAN: VarietyPack = {
       ["aa", "ah"],
       ["Sätz", "setz"],
       ["statt", "staht"],
-      // «ich chum» and the imperative «chumm!»: two forms of one verb.
-      ["chum", "chumm"],
+      // «ich chum» and the imperative «chumm!»: two forms of one verb; «chuum» is «hardly».
+      ["chum", "chumm", "chuum"],
+      // True and goods; crooked and a ship.
+      ["wahr", "Waar"],
+      ["schief", "Schiff"],
+      // For and fire.
+      ["für", "Füür"],
     ],
     locale: "de",
     /**

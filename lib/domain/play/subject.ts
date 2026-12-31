@@ -6,7 +6,7 @@ import { isPlayable, type PlayItem } from "./questions.ts";
 import { INTERESTS, type Interest } from "../../listening/interests.ts";
 import type { CourseData } from "../../course/data.ts";
 import { fieldsFor } from "../../variety/fields.ts";
-import { MAX_SCOPE_WORDS } from "../practice/scope.ts";
+import { MAX_SCOPE_SCENES, MAX_SCOPE_WORDS } from "../practice/scope.ts";
 
 /**
  * What a challenge or a live round is about: everything, one area (care,
@@ -96,7 +96,7 @@ function fieldOf(id: Interest, data: Pick<PlayCourse, "pack">): { scenes: readon
 
 /** The practice scope nearest a topic, for «keep practising on your own»: its scenes, else everything. */
 export function topicScope(id: Interest, data: Pick<PlayCourse, "pack">): Scope {
-  const scenes = fieldOf(id, data).scenes.slice(0, MAX_SCOPE_WORDS);
+  const scenes = fieldOf(id, data).scenes.slice(0, MAX_SCOPE_SCENES);
   if (scenes.length === 0) return ALL;
   return scenes.length === 1 ? { kind: "scene", id: scenes[0]! } : { kind: "scenes", id: scenes.join(",") };
 }

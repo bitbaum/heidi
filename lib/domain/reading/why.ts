@@ -79,7 +79,15 @@ export function whyNot(question: WhySource, chosen: number, show: (meaning: stri
     return { meaning, marked, ...(instead ? { instead } : {}) };
   }
   const meaning = show(right);
-  return { meaning, marked: differing(meaning, show(mine)), ...(instead ? { instead } : {}) };
+  const changed = differing(meaning, show(mine));
+  // The same words in another order («white in the morning, pink in the evening»): what changed places is the reason.
+  const marked = changed.length > 0 ? changed : moved(meaning, show(mine));
+  return { meaning, marked, ...(instead ? { instead } : {}) };
+}
+
+function moved(meaning: string, mine: string): string[] {
+  const other = tokensOf(mine).map(bare).filter(Boolean);
+  return [...new Set(tokensOf(meaning).map(bare).filter(Boolean).filter((word, i) => word !== other[i]))];
 }
 
 /**

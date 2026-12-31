@@ -101,6 +101,7 @@ test("a course's hand-written questions point at lines that exist and offer four
     // Asked in practice, or held for a sector's check: either way somebody is asked it.
     const checked = [...data.bank.checks.values()].flatMap((forms) => [...forms.before, ...forms.after]);
     const asked = [...data.bank.asked, ...checked].filter((item) => item.kind === "reply");
-    assert.equal(asked.length, authored.reply.length, `${course.id}: a reply question did not become a question`);
+    // A few may go so that no way of guessing beats chance over all of them (`balance`).
+    assert.ok(asked.length >= authored.reply.length * 0.9, `${course.id}: ${asked.length} of ${authored.reply.length} reply questions are asked`);
   }
 });

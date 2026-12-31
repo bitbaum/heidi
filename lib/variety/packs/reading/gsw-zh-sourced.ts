@@ -90,7 +90,7 @@ const TEXTS: readonly SourcedText[] = [
     id: "luetzelsee",
     title: "Lützelsee",
     sentences: [
-      "Es isch en subere, stille See mit ere hübsche Badi.",
+      "Es isch en suubere, stille See mit ere hübsche Badi.",
       "Er isch öppe 0,12 km² gross und sini tüüfsti Stell isch nur öppe 6,7 m.",
     ],
     paragraphs: [],

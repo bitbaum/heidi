@@ -46,7 +46,7 @@ Review the situations and their recordings with speakers, starting with care. Sh
 ### More languages through the same course system {#more-languages}
 Extend to languages such as Danish, Spanish, Ukrainian and Russian as learner testing allows.
 
-### Organisations and younger learners {#audiences}
+### Organizations and younger learners {#audiences}
 Organisations already have join links and seats for their team. Next: clear course permissions and usage limits per organisation, and a separate, age-appropriate experience for children.
 
 ### Have a say through Solon {#solon-voice}

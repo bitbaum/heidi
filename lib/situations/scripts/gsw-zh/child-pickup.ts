@@ -9,7 +9,7 @@ export default script(
     say("A2", "Grüezi. Mir kenned eus no nöd, gälled Sie? Wie isch Ihre Name?", "Guten Tag. Wir kennen uns noch nicht, nicht wahr? Wie ist Ihr Name?"),
     hear("A2", "Fabio Conti. Sini Mueter isch no bim Zahnarzt. Isch er parat?", "Fabio Conti. Seine Mutter ist noch beim Zahnarzt. Ist er bereit?"),
     say("B1", "Fascht. Uf euserem Blatt staht hüt aber nur s Mami. Ich lüt ere schnäll aa.", "Fast. Auf unserem Blatt steht heute aber nur die Mama. Ich rufe sie schnell an."),
-    hear("B1", "Mues das si? De Bueb kennt mich doch.", "Muss das sein? Der Bub kennt mich doch."),
+    hear("B1", "Mues das si? De Bueb kännt mich doch.", "Muss das sein? Der Bub kennt mich doch."),
     say("B1", "Ja, das mached mir bi allne eso. Es gaht um d Sicherheit vo de Chind, nöd um Sie.", "Ja, das machen wir bei allen so. Es geht um die Sicherheit der Kinder, nicht um Sie."),
     hear("A2", "Das stimmt au wider. Und wänn si nöd abnimmt?", "Das stimmt auch wieder. Und wenn sie nicht abnimmt?"),
     say("B1", "Dänn probier ich s bim Papi. Solang blibt de Nico bi eus.", "Dann versuche ich es beim Papa. Solange bleibt Nico bei uns."),

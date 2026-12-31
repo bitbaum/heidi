@@ -6,7 +6,7 @@ export default script(
   "status-update",
   [
     hear("A2", "Wie wiit bisch mit em Umbau vom Lade?", "Wie weit bist du mit dem Umbau des Ladens?"),
-    say("B1", "De Bode und s Liecht sind fertig. D Regal fehled no, de Lieferant isch z spaat.", "Der Boden und das Licht sind fertig. Die Regale fehlen noch, der Lieferant ist zu spät."),
+    say("B1", "De Bode und s Liecht sind fertig. D Regal fähled no, de Lieferant isch z spaat.", "Der Boden und das Licht sind fertig. Die Regale fehlen noch, der Lieferant ist zu spät."),
     hear("A2", "Aber mir mached doch am Friitig uf! Gaht das no?", "Aber wir machen doch am Freitag auf! Geht das noch?"),
     say("B1", "Nei, am Friitig gaht s nöd. Das säg ich lieber hüt als am Donnschtig.", "Nein, am Freitag geht es nicht. Das sage ich lieber heute als am Donnerstag."),
     hear("B1", "Sit wänn weisch du das?", "Seit wann weisst du das?"),

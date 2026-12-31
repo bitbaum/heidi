@@ -102,7 +102,7 @@ export const SOCIAL_MOMENTS: readonly Moment[] = [
     focus: "transfer",
     words: {
       de: word("Einen Vertrag kündigen", "Handy, Fitness oder Internet: Frist und Ablauf klären, ein Gegenangebot ablehnen und eine Bestätigung verlangen."),
-      gsw: word("En Vertraag chünde", "Händy, Fitness oder Internet: Frischt und Ablauf kläre, es Gägenaagebot ablehne und e Bestätigung verlange."),
+      gsw: word("En Vertraag chünde", "Händy, Fitness oder Internet: Frischt und Ablauf kläre, es Gägenaagebot ablehne und e Bestäätigig verlange."),
       en: word("Getting out of a contract", "Phone, gym or internet: settle the notice period, turn down a counter-offer and ask for confirmation."),
       fr: word("Résilier un contrat", "Téléphone, fitness ou internet : clarifier le délai, refuser une contre-offre et exiger une confirmation."),
       it: word("Disdire un contratto", "Telefono, palestra o internet: chiarire il termine, rifiutare una controfferta e chiedere una conferma."),

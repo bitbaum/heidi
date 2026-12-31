@@ -2,7 +2,7 @@ import { packInScope, scopedMemo, situationsInScope } from "../../variety/scope.
 import type { PracticeItem, SpotItem, VerifyItem } from "../practice/types.ts";
 import { balance, credit, failures, scoredOf, solversFor, transparent, turnsOnOpaque, type Choice, type Lens, type Scored } from "./standard.ts";
 import { nearMisses } from "../situations/near-miss.ts";
-import { bridgeGrammar, type VarietyPack } from "../../variety/pack.ts";
+import { bridgeGrammar, siblingOf, type VarietyPack } from "../../variety/pack.ts";
 import type { SituationPack } from "../../situations/pack.ts";
 
 /** A chosen-answer item as the solvers see it, or null. */
@@ -72,7 +72,10 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
       ...Object.keys(variety.homographs ?? {}),
       ...(variety.vocabulary ?? []).filter((e) => e.mistakenFor).map((e) => e.target.trim().toLowerCase()),
     ]),
-    lexicon: new Set(situations.flatMap((p) => p.situations.flatMap((s) => s.phrases.flatMap((ph) => ph.bridge.match(/\p{L}+/gu) ?? [])))),
+    // Only beside a sibling: a dialect word that looks like a German word IS that word. A French word that looks like
+    // some English word elsewhere in the course gives nothing away, and the longer the course, the more such words
+    // there are: at 2000 of them «ça va mieux» counted as read off, and good questions went (2026-12-31).
+    ...(siblingOf(variety) ? { lexicon: new Set(situations.flatMap((p) => p.situations.flatMap((s) => s.phrases.flatMap((ph) => ph.bridge.match(/\p{L}+/gu) ?? [])))) } : {}),
     taught: new Set(
       (variety.vocabulary ?? []).flatMap((e) => [e.target, ...(e.forms ?? []).map((f) => f.target)]).flatMap((t) => t.toLowerCase().match(/\p{L}+/gu) ?? []),
     ),
@@ -120,6 +123,10 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
   /** Whether one item, alone, meets the standard (before `balance`). */
   function meetsAlone(item: PracticeItem): boolean {
     if (item.kind === "verify") return true;
+    // «Which reply fits?» is written by hand, and its options are whole sentences: one of them is always the longest or
+    // shares a word with the question. Dropping every one that some solver happens to win threw away 575 of 890 fair
+    // questions, more with every solver added. They are judged together (`balance`), where a real giveaway shows.
+    if (item.kind === "reply") return true;
     if (item.kind === "gist" && !asksAnOpaqueLine(item)) return false;
     if (item.kind === "spot") {
       const s = scoredSpot(item);

@@ -9,7 +9,7 @@ export const INTERVIEW_MOMENTS: readonly Moment[] = [
     focus: "understand",
     words: {
       de: word("Der erste Anruf der Personalabteilung", "Passt es gerade? Ab wann du frei bist, welche Bewilligung du hast und wann ihr euch seht."),
-      gsw: word("De erscht Aaruef vom Personalbüro", "Passt s grad? Ab wänn du frei bisch, weli Bewilligung du häsch und wänn iir eu gseend."),
+      gsw: word("De erscht Aaruef vom Personalbüro", "Passt s grad? Ab wänn du frei bisch, weli Bewilligig du häsch und wänn iir eu gseend."),
       en: word("The first call from HR", "Is it a good moment? When you are free, which permit you have and when you will meet."),
       fr: word("Le premier appel des ressources humaines", "Le moment convient-il ? Quand tu es libre, quel permis tu as et quand vous vous voyez."),
       it: word("La prima telefonata delle risorse umane", "È un buon momento? Da quando puoi iniziare, che permesso hai e quando vi vedete."),

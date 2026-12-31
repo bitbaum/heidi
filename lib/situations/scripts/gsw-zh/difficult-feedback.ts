@@ -16,7 +16,7 @@ export default script(
     say("B1", "Das isch z vill für öpper elei. Weiss das d Chefin?", "Das ist zu viel für jemanden allein. Weiss das die Chefin?"),
     hear("B1", "Nei. Ich wett nöd, dass si meint, ich schaffi s nöd.", "Nein. Ich möchte nicht, dass sie meint, ich schaffe es nicht."),
     say("B2", "Gömmer zäme zu ere. Und was chasch du mir bis am Friitig sicher schicke?", "Gehen wir zusammen zu ihr. Und was kannst du mir bis Freitag sicher schicken?"),
-    hear("B1", "D Tabelle sicher, de Text erscht am Mäntig. Langet dir das?", "Die Tabelle sicher, den Text erst am Montag. Reicht dir das?"),
+    hear("B1", "D Tabelle sicher, de Täxt erscht am Mäntig. Langet dir das?", "Die Tabelle sicher, den Text erst am Montag. Reicht dir das?"),
     say("B1", "Ja, mit de Tabelle chan ich schaffe. Und wänn s chlämmt, schriibsch mer am Donnschtig.", "Ja, mit der Tabelle kann ich arbeiten. Und wenn es klemmt, schreibst du mir am Donnerstag."),
     hear("A2", "Abgmacht. Guet, häsch du s gseit.", "Abgemacht. Gut, dass du es gesagt hast."),
   ],

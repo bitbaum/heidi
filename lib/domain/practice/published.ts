@@ -14,6 +14,13 @@ import { DOMAINS, domainsOf } from "../../situations/display.ts";
 import { inPack } from "../../variety/scope.ts";
 
 /**
+ * Shared conversations a sector's check may also ask about, where the course's own scenes of that sector are too few to
+ * fill two forms: the talk is the sector's, though it stands under another heading (the interview for a care job).
+ * A check that its own scenes can fill never looks here, so a course that has one keeps it as it was.
+ */
+const CHECK_ALSO: Readonly<Record<string, readonly string[]>> = { care: ["interview-care", "patient-arrival", "patient-pain"] };
+
+/**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
  * about the pack that a practice page is allowed to see.
  *
@@ -96,7 +103,9 @@ export function courseBank(course: Course, variety: VarietyPack, situations: rea
     const caps = capsFor(pool);
     const checks: ReadonlyMap<string, CheckForms> = new Map(
       situations.flatMap((domain) => {
-        const forms = checkForms(pool, new Set(domain.situations.map((s) => s.id)), { practised, caps });
+        const own = domain.situations.map((s) => s.id);
+        const forms = checkForms(pool, new Set(own), { practised, caps })
+          ?? checkForms(pool, new Set([...own, ...(CHECK_ALSO[domain.id] ?? [])]), { practised, caps });
         return forms ? [[domain.id, forms] as const] : [];
       }),
     );

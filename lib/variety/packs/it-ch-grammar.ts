@@ -65,6 +65,15 @@ export const IT_CH_GRAMMAR: readonly GrammarTopic[] = [
       { target: "Maria è arrivata ieri.", bridge: "Maria arrived yesterday." },
     ],
   },
+  {
+    id: "modal-verbs", band: "blocks", level: "A2",
+    note: "potere, dovere and volere (and polite vorrei) followed by an infinitive",
+    examples: [
+      { target: "Posso pagare con la carta?", bridge: "Can I pay by card?" },
+      { target: "Devo cambiare treno?", bridge: "Do I have to change trains?" },
+      { target: "Vorrei parlare con la dottoressa.", bridge: "I would like to speak to the doctor." },
+    ],
+  },
 ];
 
 export const IT_CH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = {
@@ -151,5 +160,17 @@ export const IT_CH_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = {
     build("andati-centro", "Siamo andati in centro ieri.", "We went to the town centre yesterday.", "abbiamo"),
     build("mangiato-casa", "Ho mangiato a casa oggi.", "I ate at home today.", "sono"),
     build("arrivate-otto", "Le ragazze sono arrivate alle otto.", "The girls arrived at eight.", "arrivati"),
+  ],
+  "modal-verbs": [
+    choose("puo-aspettare", "Lei può aspettare qui.", "You can wait here.", "può", ["puoi", "posso", "possono"]),
+    choose("dobbiamo-firmare", "Noi dobbiamo firmare il contratto.", "We have to sign the contract.", "dobbiamo", ["devono", "dovete", "devo"]),
+    choose("vogliono-spostare", "Loro vogliono spostare la riunione.", "They want to move the meeting.", "vogliono", ["vuole", "vogliamo", "volete"]),
+    build("posso-entrare", "Posso entrare un momento?", "Can I come in for a moment?", "entro"),
+    build("vorrei-spostare", "Vorrei spostare il mio appuntamento.", "I would like to move my appointment.", "sposto"),
+    build("devi-compilare", "Devi compilare questo modulo.", "You have to fill in this form.", "compili"),
+    build("potete-mandare", "Potete mandare la fattura per e-mail?", "Can you send the bill by email?", "mandate"),
+    build("vuole-imparare", "Mio fratello vuole imparare l’italiano.", "My brother wants to learn Italian.", "impara"),
+    build("possiamo-iniziare", "Possiamo iniziare alle nove.", "We can start at nine.", "iniziamo"),
+    build("deve-prendere", "Il paziente deve prendere una pastiglia.", "The patient has to take a tablet.", "prende"),
   ],
 };

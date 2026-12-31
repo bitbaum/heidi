@@ -11,7 +11,7 @@ export default script(
     say("A1", "Au i de Pause?", "Auch in der Pause?"),
     hear("A2", "Im Pauseruum nöd. Und uf s Grüscht gaasch nur, wänn en grüene Zädel dra hanget.", "Im Pausenraum nicht. Und aufs Gerüst gehst du nur, wenn ein grüner Zettel daran hängt."),
     say("A2", "Und wänn de Zädel rot isch?", "Und wenn der Zettel rot ist?"),
-    hear("A2", "Dänn gaht niemer ufe. Wänn s brännt, chömed alli zum Sammelplatz. Weisch, was das isch?", "Dann geht niemand hinauf. Wenn es brennt, kommen alle zum Sammelplatz. Weisst du, was das ist?"),
+    hear("A2", "Dänn gaht niemer ufe. Wänn s Füür git, chömed alli zum Sammelplatz. Weisch, was das isch?", "Dann geht niemand hinauf. Wenn es brennt, kommen alle zum Sammelplatz. Weisst du, was das ist?"),
     say("A2", "Nei, das Wort kenn ich nöd. Zeigsch mer s?", "Nein, das Wort kenne ich nicht. Zeigst du es mir?"),
     hear("A2", "Lueg, dört bim Tor, under em grosse Baum. Dört zelled mir, öb alli da sind.", "Schau, dort beim Tor, unter dem grossen Baum. Dort zählen wir, ob alle da sind."),
     say("A2", "Alles klar. Du, Vesna, da obe fehlt es Brätt.", "Alles klar. Du, Vesna, da oben fehlt ein Brett."),

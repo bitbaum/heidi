@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { SITUATIONS } from "../../situations/active.ts";
 import { PACK_ITEMS } from "./published.ts";
 import { adjacentPool, sittingPool } from "./pool.ts";
 import {
@@ -417,7 +418,7 @@ describe("the end of a sitting", () => {
   test("counts words met and scenes started against what the course holds", () => {
     const catalog = catalogOf(PACK_ITEMS);
     assert.ok(catalog.words.length > 100);
-    assert.equal(catalog.scenes.length, 56);
+    assert.equal(catalog.scenes.length, SITUATIONS.flatMap((pack) => pack.situations).length);
     assert.deepEqual(courseProgress(EMPTY_MODEL, catalog).words, { n: 0, total: catalog.words.length });
     let model = EMPTY_MODEL;
     for (const item of APERO.slice(0, 30)) model = observe(model, item, "right");

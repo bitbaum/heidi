@@ -42,6 +42,7 @@ import {
 } from "./run.ts";
 import { PART_HEARD, outlineOf, partsOf, pickOf } from "./scene.ts";
 import { nearMisses } from "./near-miss.ts";
+import { MOMENTS } from "../../situations/moments/index.ts";
 import { askedAlone } from "../questions/bank.ts";
 import { saysWord } from "../../text/words.ts";
 import { OUTLINES, RUN_SCENES, runScene } from "./scenes.ts";
@@ -86,6 +87,9 @@ function walk(plan: RunPlan, outcomeOf: (step: RunStep, i: number) => RunOutcome
 }
 
 const allRight = (step: RunStep): RunOutcome => (ledgerItem(step) ? "right" : "done");
+
+/** The conversations shared by every course (`situations/moments`). */
+const SHARED = new Set(MOMENTS.map((moment) => moment.id));
 
 describe("conventions in a run", () => {
   test("a heard line's convention is in its reveal, a said line's is on its build step, and nowhere else", () => {
@@ -240,7 +244,7 @@ describe("the guided run of one situation", () => {
 
   test("how each situation is cut: a beat where it has one, about eight heard lines otherwise", () => {
     assert.deepEqual(
-      Object.fromEntries(RUN_SCENES.map((scene) => [scene.id, scene.parts.length])),
+      Object.fromEntries(RUN_SCENES.filter((scene) => !SHARED.has(scene.id)).map((scene) => [scene.id, scene.parts.length])),
       {
         shopping: 2, bakery: 2, tram: 2, "asking-the-way": 2, municipality: 3, bank: 2, neighbours: 2, "laundry-room": 2,
         repair: 2, buenzli: 2, "post-office": 2, pharmacy: 2, appointment: 2, doctor: 2, restaurant: 2, coiffeur: 2,
@@ -257,6 +261,8 @@ describe("the guided run of one situation", () => {
         "apartment-viewing": 2, "apartment-handover": 2, "health-insurance": 2, "new-doctor": 2,
       },
     );
+    // A shared conversation is twelve to sixteen lines, and one sitting.
+    for (const scene of RUN_SCENES.filter((s) => SHARED.has(s.id))) assert.equal(scene.parts.length, 1, scene.id);
     // The handover's beats are its parts; the morning care's two beats hold eight heard lines together and stay one sitting.
     assert.deepEqual(handover.parts, [{ from: 0, to: 9 }, { from: 10, to: 19 }]);
     assert.deepEqual(runScene("morning-care")!.parts, [{ from: 0, to: 19 }]);
@@ -487,8 +493,11 @@ describe("the guided run of one situation", () => {
     const short = plans
       .map((plan) => ({ ...plan, shortfall: plan.shortfall.filter((s) => s.kind !== "read-only") }))
       .filter((plan) => plan.shortfall.length > 0);
+    // The shared conversations hold whole sentences, few of them short enough to build (nine words); what the learner
+    // says in them is said and answered instead («which reply fits?»), so nothing but the building may fall short.
+    for (const plan of short.filter((p) => SHARED.has(p.scene))) assert.deepEqual(plan.shortfall.filter((s) => s.kind !== "build"), [], plan.scene);
     assert.deepEqual(
-      short.map((plan) => [plan.scene, plan.part, plan.shortfall]),
+      short.filter((plan) => !SHARED.has(plan.scene)).map((plan) => [plan.scene, plan.part, plan.shortfall]),
       [
         // «shopping» was here for one read-only line; a word of it joined the
         // vocabulary (2026-12-03), so the line is asked about now.
@@ -511,7 +520,7 @@ describe("the guided run of one situation", () => {
     // One is read for want of a fair question since 2026-12-14: «Das han ich
     // früener au gchochet.» could be asked only as a «Stimmt das?».
     assert.deepEqual(meals.readOnly.filter((r) => r.why !== "plain"), []);
-    for (const scene of RUN_SCENES) assert.ok(scene.follow.length >= 3 && scene.build.length >= TURN_BUILD, scene.id);
+    for (const scene of RUN_SCENES) assert.ok(scene.follow.length >= 3 && (scene.build.length >= TURN_BUILD || SHARED.has(scene.id)), scene.id);
   });
 
   test("a scene with one line to say, or none to ask, says so instead of padding", () => {

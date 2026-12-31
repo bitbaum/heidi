@@ -10,7 +10,6 @@ export const GLOSSES: GlossSet = {
   locale: "en",
   provenance: { by: "machine draft", reviewed: false, date: "2026-11-25" },
   vocabulary: {
-    "gleich": "the same",
     "schnell": "quickly",
     "Montag": "Monday",
     "Dienstag": "Tuesday",
@@ -1440,6 +1439,7 @@ export const GLOSSES: GlossSet = {
     "Bleiben Sie am Telefon, bis die Ambulanz da ist.": "Stay on the phone until the ambulance is there.",
   },
   authored: {
+    "gleich": "the same",
     "Den Rücken nicht mehr selbst waschen können": "No longer able to wash one's own back",
     "Den Rücken noch gut selbst waschen können": "Still well able to wash one's own back",
     "Den Rücken lieber selbst waschen wollen": "Preferring to wash one's back oneself",

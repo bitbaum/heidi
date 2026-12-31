@@ -1,5 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { courseData } from "./data.ts";
 import { COURSES, DEFAULT_COURSE, courseById, courseFromEnv, offered, parseScopedId } from "./registry.ts";
 import { catalogueCourse, statusOf } from "./catalogue.ts";
 import { scorecard } from "./scorecard.ts";
@@ -124,7 +125,7 @@ describe("its scenes, written for a learner from zero", () => {
       for (const s of pack.situations.filter((scene) => scene.words)) for (const locale of LOCALES) assert.ok(s.words?.[locale]?.title.trim() && s.words[locale]?.scene?.trim(), `${s.id}: ${locale}`);
     }
     const mine = new Set(SCENES.filter((s) => !s.words).map((s) => s.id));
-    const others = ALL_SITUATION_PACKS.filter((p) => !DE_CH_SITUATIONS.includes(p));
+    const others = ALL_SITUATION_PACKS.filter((p) => p.variety !== "de-CH");
     assert.deepEqual(others.flatMap((p) => p.situations.filter((s) => !s.words).map((s) => s.id)).filter((id) => mine.has(id)), []);
     const myDomains = new Set(DE_CH_SITUATIONS.filter((p) => !p.words).map((p) => p.id));
     assert.deepEqual(others.filter((p) => !p.words).map((p) => p.id).filter((id) => myDomains.has(id)), []);
@@ -260,7 +261,10 @@ test("the scorecard says served, and counts the written lines as the course's", 
   const row = scorecard().find((r) => r.subject.id === "de-ch")!;
   assert.equal(row.gates.find((g) => g.id === "A-served")?.passed, true);
   assert.equal(row.gates.find((g) => g.id === "L10-path")?.passed, false, "no level bands with exit forms yet");
-  assert.equal(row.parts.find((p) => p.id === "lines")?.have, LINES.length);
-  assert.equal(row.parts.find((p) => p.id === "scenes")?.have, SCENES.length);
+  // Its own scenes and the shared conversations it says.
+  const said = courseData("de-ch").situations.flatMap((pack) => pack.situations);
+  assert.ok(said.length > SCENES.length);
+  assert.equal(row.parts.find((p) => p.id === "lines")?.have, said.flatMap((scene) => scene.phrases).length);
+  assert.equal(row.parts.find((p) => p.id === "scenes")?.have, said.length);
   assert.ok(!row.groundwork.some((g) => g.includes("not offered")));
 });

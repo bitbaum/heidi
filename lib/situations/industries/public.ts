@@ -48,7 +48,7 @@ export const PUBLIC: Industry = {
       focus: "respond",
       words: {
         de: word("Jemand braucht eine Bestätigung", "Er weiss nicht, welches Formular: wofür er sie braucht, was du dafür sehen musst und wann er sie bekommt."),
-        gsw: word("Öpper bruucht e Bestätigung", "Er weiss nöd, weles Formular: für was er si bruucht, was du defür muesch gsee und wänn er si überchunt."),
+        gsw: word("Öpper bruucht e Bestäätigig", "Er weiss nöd, weles Formular: für was er si bruucht, was du defür muesch gsee und wänn er si überchunt."),
         en: word("Somebody needs a confirmation", "They do not know which form: what they need it for, what you have to see and when they will get it."),
         fr: word("Quelqu’un a besoin d’une attestation", "Il ne sait pas quel formulaire prendre : à quoi elle va servir, ce que tu dois voir et quand il l’aura."),
         it: word("Qualcuno ha bisogno di un’attestazione", "Non sa quale modulo: a che cosa gli serve, che cosa devi vedere e quando la riceve."),

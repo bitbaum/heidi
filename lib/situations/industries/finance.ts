@@ -19,7 +19,7 @@ export const FINANCE: Industry = {
       after: "interview-phone",
       words: {
         de: word("Gespräch bei einer Bank", "Warum diese Bank, was du tust, wenn eine Kundin mehr Risiko will, als ihr guttut, und wie du mit einem Fehler umgehst."),
-        gsw: word("Gspröch bi nere Bank", "Werum die Bank, was du machsch, wänn e Chundin mee Risiko wott, als ire guet tuet, und wie du mit eme Fääler umgaasch."),
+        gsw: word("Gspröch bi nere Bank", "Werum die Bank, was du machsch, wänn e Chundin mee Risiko wott, als ire guet tuet, und wie du mit eme Fähler umgaasch."),
         en: word("Interview at a bank", "Why this bank, what you do when a client wants more risk than is good for them, and how you deal with a mistake."),
         fr: word("Entretien dans une banque", "Pourquoi cette banque, que faire quand une cliente veut plus de risque qu’il ne lui en faut, et comment tu gères une erreur."),
         it: word("Colloquio in banca", "Perché questa banca, che cosa fai se una cliente vuole più rischio del dovuto e come affronti un errore."),
