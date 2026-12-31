@@ -10,7 +10,7 @@ import { patientAsk } from "../../../../lib/domain/model/patient.ts";
 import { redact } from "../../../../lib/domain/model/byok.ts";
 import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import type { Level } from "../../../../lib/domain/paths/draft.ts";
-import { metered } from "../../../../lib/domain/spend/gate.ts";
+import { metered, ownKeyServes } from "../../../../lib/domain/spend/gate.ts";
 import { teaserGate } from "../../../../lib/domain/spend/teaser.ts";
 import { appUsageStore, dayOf, recordingUsage } from "../../../../lib/domain/spend/usage.ts";
 import { tierOf, type Tier } from "../../../../lib/pay/tier.ts";
@@ -57,8 +57,10 @@ export async function POST(request: Request) {
   const tier: Tier = actorId ? await tierOf(actorId) : "free";
   const { chain, own } = modelChain(body?.byok, process.env, tier);
   if (chain.length === 0) return Response.json({ ok: false, reason: "failed" }, { status: 503 });
-  if (actorId && tier === "free" && !own && (await freeSpent(actorId))) return Response.json({ ok: false, reason: "plan" });
-  const teaser = await teaserGate(request, { feature: "scene", accountId: actorId, tier, ownKey: own });
+  // A key that will really be used (`ownKeyServes`); a well-formed one with no room is an ordinary, counted turn.
+  const ownKey = own && (await ownKeyServes(body?.byok, "scene"));
+  if (actorId && tier === "free" && !ownKey && (await freeSpent(actorId))) return Response.json({ ok: false, reason: "plan" });
+  const teaser = await teaserGate(request, { feature: "scene", accountId: actorId, tier, ownKey });
   if (!teaser.ok) return Response.json({ ok: false, reason: teaser.response.headers.get("x-heidi-limit") === "guest" ? "guest" : "failed" });
 
   try {

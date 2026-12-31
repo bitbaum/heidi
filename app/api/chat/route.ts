@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../lib/i18n/locales
 import { soloThread } from "../../../lib/domain/chat/thread.ts";
 import { answerOrRecall } from "../../../lib/domain/chat/starter-answers.ts";
 import { HEIDI_ID, LEARNER_ID, type Answer, type ChatMessage } from "../../../lib/domain/chat/types.ts";
-import { readByok, redact } from "../../../lib/domain/model/byok.ts";
+import { redact } from "../../../lib/domain/model/byok.ts";
 import { decodeAnswer, readAnswerTask } from "../../../lib/domain/chat/answer.ts";
 import { MAX_IMAGES, readImage } from "../../../lib/domain/chat/image.ts";
 import { DAILY_LIMIT_HEADER, allow, allowToday, chat as chatLimit, chatWithPass, dailyLimitReached, guestPerAddress, signedIn, tooMany } from "../../../lib/domain/limits.ts";
@@ -24,7 +24,7 @@ import {
 import { dbConfigured } from "../../../lib/db/index.ts";
 import { run } from "../../../lib/db/run.ts";
 import { callerPassHolder } from "../../../lib/pay/service.ts";
-import { metered, type Who } from "../../../lib/domain/spend/gate.ts";
+import { metered, ownKeyServes, type Who } from "../../../lib/domain/spend/gate.ts";
 import { teaserPaused } from "../../../lib/domain/spend/teaser.ts";
 import { reportServerError } from "../../../lib/domain/errors/report.ts";
 import { inRequestCourse } from "../../../lib/variety/request-pack.ts";
@@ -151,7 +151,8 @@ async function answerTurn(request: Request) {
 
   // The day's allowance of free turns (`allowToday`). Here, after the body,
   // because whether a turn draws on it depends on the key it brings.
-  const ownKey = readByok(byok).ok;
+  // Exempt only when the key will really be used (`ownKeyServes`): a well-formed key with no room is an ordinary turn.
+  const ownKey = await ownKeyServes(byok, "chat");
   const spent = await allowToday(request, { tier, ownKey });
   if (spent) return dailyLimitReached(spent);
 
