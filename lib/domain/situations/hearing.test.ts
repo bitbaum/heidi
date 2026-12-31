@@ -8,7 +8,7 @@ const VOICES: HeardVoice[] = [
   { id: "c", line: 5 },
   { id: "a", line: 2, origin: "Wiedikon" },
 ];
-const ASKED = { line: 2, question: { kind: "verify" } };
+const ASKED = { line: 2 };
 
 test("a line's recordings are its own, each once, in the server's order", () => {
   assert.deepEqual(voicesOfLine(VOICES, 2).map((v) => v.id), ["a", "b"]);
@@ -31,10 +31,7 @@ test("a line nobody has said keeps the text path, with no stand-in voice", () =>
   assert.deepEqual(hearingOf(ASKED, []), { mode: "text" }, "no recordings at all (no database): text");
 });
 
-test("a line only read, and «which one»: the recording plays beside the text, never instead of the question", () => {
-  const read = hearingOf({ line: 2, question: null }, VOICES);
-  assert.equal(read.mode === "audio" && read.listenFirst, false);
-  assert.equal(textShown(read, { answered: false, asked: false }), true);
+test("«which one»: the recording plays beside the text, never instead of the question", () => {
   const which = hearingOf({ ...ASKED, which: { ask: "which" } }, VOICES);
   assert.equal(which.mode === "audio" && which.listenFirst, false);
 });
@@ -54,8 +51,7 @@ test("no recording, but the course's voice reads the line: heard first by machin
   assert.equal(textShown(h, { answered: true, asked: false }), true, "revealed with the answer");
   // A person's recording comes first.
   assert.equal(hearingOf(ASKED, VOICES, true).mode, "audio");
-  // A line only read, or «which one is it?», is not hidden.
-  assert.equal(textShown(hearingOf({ line: 9, question: null }, VOICES, true), { answered: false, asked: false }), true);
+  // «Which one is it?» is not hidden.
   assert.equal(textShown(hearingOf({ ...ASKED, line: 9, which: { ask: "which" } }, VOICES, true), { answered: false, asked: false }), true);
   // Still waiting for the recordings: nothing decided yet.
   assert.deepEqual(hearingOf(ASKED, null, true), { mode: "pending" });
