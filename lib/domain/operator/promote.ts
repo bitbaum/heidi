@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Run } from "../../db/run.ts";
 import type { GrowthEvent, Post } from "@bitbaum/adminkit/growth";
-import { placeById, POSTS_FOR } from "../../config/promote/index.ts";
+import { goLink, placeById, POSTS_FOR } from "../../config/promote/index.ts";
 import { POST_LOCALES } from "../../config/post-words.ts";
 import { postsOf } from "../../config/posts.ts";
 import type { AdminLang } from "../../i18n/admin-lang.ts";
@@ -84,9 +84,7 @@ export async function postFor(place: string, events: PromoteLog["events"], lang:
   const open = (await readyPosts(place)).filter((p) => !events.get(`post:${p.id}`)?.some((e) => e.kind === "posted"));
   if (open.length === 0) return null;
   const post = open[skip % open.length]!;
-  const at = new URL(post.link);
-  at.searchParams.set("utm_source", `promote-${place}`);
-  const link = at.toString();
+  const link = goLink(place, `talk-${post.id.split(":")[2]}`);
   const same = lang !== pick.locale && (POST_LOCALES as readonly string[]).includes(lang) ? (await postsOf("conversations", lang)).find((p) => p.id === post.id.replace(`:${pick.locale}:`, `:${lang}:`)) : undefined;
   return { id: post.id, text: post.body.replace(post.link, link), link, in: pick.locale, means: same ? same.body.replace(same.link, "…") : null, more: open.length > 1 };
 }

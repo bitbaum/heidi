@@ -10,7 +10,7 @@
 //                 answers, no script error, nothing wider than the screen;
 //                 and an invitation is written in the invited person's language
 //   AS A HELPER   the whole way through «Spread the word» with nobody's help:
-//                 choose a place, do the first step, get the next, a ready
+//                 watch the walkthrough, choose a place, do the first step, get the next, a ready
 //                 post, the sheet to print; and what a helper may not open
 //                 stays shut
 //
@@ -76,6 +76,72 @@ export async function run({ page: signedIn, base, userId: me }) {
     }
   }
 
+  /**
+   * The walkthrough as a newcomer sees it: offered by itself, every sentence
+   * with its part of the screen in the light and not behind the words, spoken,
+   * and at its end the way to the first step. Closed, it is not offered again.
+   */
+  async function film(page) {
+    const card = page.getByTestId("guide");
+    await card.waitFor({ timeout: 15_000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: join(PICTURES, "film-0.png") });
+    const spoken = page.waitForResponse((r) => r.url().includes("/guide/ru/") && r.url().endsWith(".m4a"));
+    await card.getByRole("button", { name: "Со звуком" }).click();
+    assert.ok((await spoken).ok(), "the walkthrough has no voice");
+    await card.getByRole("button", { name: "Пауза" }).click();
+    const spots = [["next", "next", "next-open"], ["step-what", "step-how", "step-how"], ["words", "words-means", "words-send"], ["after-note", "after-note", "after-done"], ["answers", "answers", "stuck"]];
+    for (const [step, shots] of spots.entries()) {
+      // Line 0 names the task; the sentences follow, each with its own part.
+      for (let line = 0; line <= shots.length; line++) {
+        const what = `walkthrough ${step + 1}.${line}`;
+        await page.locator(`[data-testid=guide][data-line="${line}"]`).waitFor({ timeout: 15_000 });
+        const spot = shots[Math.max(line - 1, 0)];
+        const lit = await page
+          .waitForFunction(
+            (name) => {
+              const part = [...document.querySelectorAll(`[data-guide~="${name}"]`)].find((e) => e.getClientRects().length > 0)?.getBoundingClientRect();
+              const light = document.querySelector(".sk-film-light");
+              const glass = document.querySelector(".sk-film-glass")?.getBoundingClientRect();
+              if (!part || !light || !glass || light.style.opacity !== "1") return false;
+              const at = light.getBoundingClientRect();
+              // Arrived, not on its way: around the part, or from its beginning down to the words when it is taller.
+              const whole = Math.abs(at.top + 8 - part.top) < 3 && (Math.abs(at.bottom - 8 - part.bottom) < 3 || part.bottom > glass.top - 24);
+              return at.height > 30 && at.bottom <= glass.top + 2 && whole;
+            },
+            spot,
+            { timeout: 8000 },
+          )
+          .then(() => true, () => false);
+        if (line > 0 && !lit) problems.push(`${what}: «${spot}» is not in the light`);
+        if (line > 0) await page.screenshot({ path: join(PICTURES, `film-${step + 1}-${line}.png`) });
+        await card.getByRole("button", { name: step === spots.length - 1 && line === shots.length ? "Готово" : "Дальше" }).click();
+      }
+    }
+    await page.locator("[data-walkthrough-end]").waitFor();
+    await page.screenshot({ path: join(PICTURES, "film-end.png") });
+    await page.locator("[data-walkthrough-end] a").click();
+    await page.locator("form[data-promote=where]").waitFor();
+    const tomorrow = await page.context().newPage();
+    await tomorrow.goto(`${base}/ru/manage`);
+    await tomorrow.locator("[data-show-around]").waitFor();
+    await tomorrow.waitForTimeout(500);
+    assert.equal(await tomorrow.getByTestId("guide").count(), 0, "the walkthrough is offered again to somebody who has seen it");
+    await tomorrow.locator("[data-show-around]").click();
+    await tomorrow.getByTestId("guide").waitFor();
+    await tomorrow.close();
+    // What a friend is sent opens the course, at its own address.
+    const visitor = await page.context().browser().newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      const view = await visitor.newPage();
+      await view.goto(`${base}/go/us/friend`);
+      assert.match(view.url(), /\/ru\?.*utm_source=promote-us/, "the short link leads somewhere else");
+    } finally {
+      await visitor.close();
+    }
+    await page.goto(`${base}/ru/manage`);
+  }
+
   try {
     await become("admin");
     const all = [...screens("app/[locale]/manage", "manage"), ...screens("app/[locale]/owner", "owner")];
@@ -102,6 +168,7 @@ export async function run({ page: signedIn, base, userId: me }) {
     // A helper, from the front page of the back office to the second step, alone.
     await become("staff");
     await page.goto(`${base}/ru/manage`);
+    await film(page);
     await page.locator("[data-manage-promote=where] a").click();
     await page.locator("form[data-promote=where] button[value=us]").click();
     await page.locator("[data-promote=try]").waitFor();

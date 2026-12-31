@@ -23,6 +23,33 @@ export const POSTS_FOR: Readonly<Record<string, { course: CourseId; locale: Post
   ch: { course: "gsw-zh", locale: "en" },
 };
 
+/** What the walkthrough shows somebody who has not chosen yet. */
+export const firstPlace = (lang: AdminLang): Place<AdminLang> => (lang === "de" ? CH : US);
+
+/**
+ * THE LINK A PERSON SENDS IS SHORT: `/go/us/friend`. A message from a friend
+ * with a hundred characters of campaign codes under it reads like an
+ * advertisement. The page behind it, with the course and where it was shared,
+ * is looked up when it is opened (`app/go/[place]/[id]/route.ts`).
+ */
+export const goLink = (place: string, id: string): string => `${SITE_URL}/go/${place}/${id}`;
+
+/** Where a short link leads, or null for one nobody made. */
+export function goTarget(placeId: string, id: string): string | null {
+  const place = placeById(placeId);
+  if (!place) return null;
+  const sheet = SHEETS[place.id];
+  if (id === "sheet") return sheet ? shareLink(place.id, "sheet", sheet.lang, sheet.path) : null;
+  for (const step of place.steps) {
+    const ready = step.texts?.find((t) => t.id === id && t.path !== undefined);
+    if (ready) return shareLink(place.id, step.id, ready.in, ready.path);
+  }
+  const scene = /^talk-([a-z0-9-]{1,60})$/.exec(id)?.[1];
+  const pick = POSTS_FOR[place.id];
+  if (!scene || !pick) return null;
+  return tracked(`${SITE_URL}/${pick.locale}/situations/${scene}?learn=${pick.course}`, { source: `promote-${place.id}`, medium: "social", campaign: "conversations", content: `${pick.course}-${scene}-${pick.locale}` });
+}
+
 /** A page of the site, with where it was shared written into the address. */
 export function shareLink(place: string, step: string, locale: string, path = ""): string {
   const [page = "", query = ""] = path.split("?");
@@ -34,14 +61,11 @@ export function shareLink(place: string, step: string, locale: string, path = ""
 export const sitePath = (locale: string, path: string): string => `/${locale}/${path}`;
 
 /** The text as it goes out, and what it means to a reader of `lang`; null where that is the same language. */
-export function readyText(place: string, step: string, ready: Ready<AdminLang>, lang: AdminLang, name: string): { text: string; means: string | null; link: string | null } {
-  const link = ready.path === undefined ? null : shareLink(place, step, ready.in, ready.path);
+export function readyText(place: string, ready: Ready<AdminLang>, lang: AdminLang, name: string): { text: string; means: string | null; link: string | null } {
+  const link = ready.path === undefined ? null : goLink(place, ready.id);
   const say = (words: string) => fill(words, { name, link: link ?? "" });
   return { text: say(ready.text[ready.in]), means: ready.in === lang ? null : say(ready.text[lang]).replace(link ?? "\u0000", "…"), link };
 }
 
-/** The address on the sheet's code. Short, because it is printed: only what opens the course, and that it was a sheet. */
-export const sheetLink = (place: string): string => {
-  const sheet = SHEETS[place]!;
-  return shareLink(place, "sheet", sheet.lang, sheet.path);
-};
+/** The address on the sheet's code. The shorter it is, the coarser the code, and the better an old phone reads it. */
+export const sheetLink = (place: string): string => goLink(place, "sheet");

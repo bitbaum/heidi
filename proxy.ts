@@ -57,6 +57,8 @@ export function proxy(request: NextRequest) {
   if (main) return NextResponse.redirect(main, 307);
 
   const first = pathname.split("/")[1] ?? "";
+  // A short link somebody was sent (`lib/config/promote`, `goLink`): it knows its own language.
+  if (first === "go") return NextResponse.next();
   if (isLocale(first)) {
     // A link that opens one course (`lib/course/link.ts`): keep the course, and
     // show the same page at its own address. A redirect, so the page is rendered

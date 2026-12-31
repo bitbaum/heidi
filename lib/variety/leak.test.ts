@@ -132,8 +132,7 @@ const APP_ROOT = join(import.meta.dirname, "..", "..", "app");
 export const APP_BASELINE: Record<string, number> = {
   // The slug of an essay this page links to.
   "[locale]/dialect/page.tsx": 1,
-  // Ids of photographs in the register (`zurichDay`, `zurichNight`).
-  "[locale]/home-view.tsx": 2,
+  // The id of a photograph in the register (`zurichDay`).
   "[locale]/organisations/[sector]/page.tsx": 1,
   // Which interface language a text without a Swiss German version is read in, and the course a page without one opens.
   "[locale]/exams/[exam]/page.tsx": 1,

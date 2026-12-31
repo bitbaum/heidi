@@ -536,6 +536,8 @@ type CoursePhotos = {
   situations: ScenePhotos;
   /** The reading page, where a quieter place than the course's own fits better; else `place`. */
   reading?: ScenePhotos;
+  /** The front page, where another hour of the same place suits it better; else `place`. */
+  home?: ScenePhotos;
 };
 
 /*
@@ -559,6 +561,7 @@ const ZURICH_TOWN_HALL: ScenePhotos = { light: "townHallDay", dark: "townHallDay
 
 const ZURICH: CoursePhotos = {
   place: ZURICH_CITY,
+  home: { light: "zurichDay", dark: "zurichNight", position: "35% 50%" },
   /*
    * The care scenes open on the lake under the Glarus Alps, and on the city
    * at the blue hour for a night shift: the two pictures of the hospital
@@ -684,6 +687,12 @@ export const COURSE_PHOTOS: Readonly<Record<string, CoursePhotos>> = {
 /** The places a course's pages open with: its own, or Switzerland's. */
 export function coursePhotos(course: string): CoursePhotos {
   return COURSE_PHOTOS[course] ?? SWITZERLAND;
+}
+
+/** The place the front page stands in: where the visitor's course is spoken. */
+export function homePhotos(course: string): ScenePhotos {
+  const photos = coursePhotos(course);
+  return photos.home ?? photos.place;
 }
 
 /**

@@ -57,6 +57,8 @@ export type Place<L extends string> = {
   /** The language the answers are given in. */
   answersIn: L;
   rules: readonly Rule<L>[];
+  /** Organisations here get written letters, so a helper sees the ones that wait. */
+  letters?: boolean;
 };
 
 /** One thing somebody did, as the log keeps it. */

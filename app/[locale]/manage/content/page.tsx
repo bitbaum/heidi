@@ -5,7 +5,9 @@ import { getDictionary } from "@/lib/i18n";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { inventoryFor } from "@/lib/domain/inventory/current";
 import { courseName } from "@/lib/course/choice";
-import { ACTIVE_COURSE, COURSES, offered } from "@/lib/course/registry";
+import { ACTIVE_COURSE, courseById, COURSES, offered } from "@/lib/course/registry";
+import { adminLang } from "@/lib/i18n/admin-lang";
+import { courseNotes } from "@/lib/i18n/dictionaries/course-notes";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { questionsPerWord, thin, THIN_TOPIC, type Count } from "@/lib/domain/inventory/inventory";
 import { Frame } from "../frame";
@@ -121,17 +123,19 @@ export default async function Content({ params, searchParams }: { params: Promis
             {readiness().map((r) => {
               const have = r.situations.reduce((n, d) => n + d.have, 0);
               const of = r.situations.reduce((n, d) => n + d.of, 0);
+              const notes = courseNotes(adminLang(locale), r.course.id);
+              const known = courseById(r.course.id);
               return (
                 <li key={r.course.id} className="py-3" data-course={r.course.id}>
                   <p className="mb-0 flex flex-wrap items-baseline justify-between gap-x-4">
-                    <span className="font-medium text-fg-primary">{r.course.name} <span className="text-sm font-normal text-fg-muted">· {r.course.region}</span></span>
+                    <span className="font-medium text-fg-primary">{known ? courseName(known, wordsLocale(locale)) : r.course.name} <span className="text-sm font-normal text-fg-muted">· {notes.region}</span></span>
                     <span className="text-sm text-fg-secondary">{w.status[r.status]}</span>
                   </p>
                   <p className="mb-0 mt-1 text-sm tabular-nums text-fg-secondary">
                     {r.pack ? null : <>{w.noPack} · </>}
                     {w.coverage(have, of)} · {w.ladders(r.ladders)}
                   </p>
-                  {r.course.open.length > 0 && <p className="mb-0 mt-1 text-sm text-fg-muted">{w.openQuestions} {r.course.open.join(" · ")}</p>}
+                  {notes.open.length > 0 && <p className="mb-0 mt-1 text-sm text-fg-muted">{w.openQuestions} {notes.open.join(" · ")}</p>}
                 </li>
               );
             })}

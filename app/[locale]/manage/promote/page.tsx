@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { manageMetadata } from "@/lib/config/seo-manage";
 import { CONTACT_EMAIL } from "@/lib/config/site";
-import { PLACES, readyText, sitePath } from "@/lib/config/promote";
+import { firstPlace, PLACES, readyText, sitePath } from "@/lib/config/promote";
 import { getDictionary } from "@/lib/i18n";
 import { adminLang, type AdminLang } from "@/lib/i18n/admin-lang";
 import { formatDate } from "@/lib/i18n/dates";
@@ -16,6 +16,8 @@ import { TextField } from "../../_components/shared/text-field";
 import { manager } from "../admin-only";
 import { BUTTON, Frame } from "../frame";
 import { SendText, type SendWords } from "./send-text";
+import { Tour } from "../tour";
+import { ShowAround } from "../walkthrough";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -59,8 +61,11 @@ export default async function Promote({ params, searchParams }: { params: Promis
     const who = await manager();
     if (!who) return;
     const { run } = await import("@/lib/db/run");
-    const { stepDone } = await import("@/lib/domain/operator/promote");
-    const ok = await stepDone(run, { place: String(form.get("place") ?? ""), step: String(form.get("step") ?? ""), note: String(form.get("note") ?? ""), post: String(form.get("post") ?? "") }, who);
+    const { choosePlace, promoteLog, stepDone } = await import("@/lib/domain/operator/promote");
+    const place = String(form.get("place") ?? "");
+    // Done straight from the walkthrough's example: then this is where they work.
+    if (!(await promoteLog(run, who.actorId)).place) await choosePlace(run, place, who);
+    const ok = await stepDone(run, { place, step: String(form.get("step") ?? ""), note: String(form.get("note") ?? ""), post: String(form.get("post") ?? "") }, who);
     revalidatePath(here);
     redirect(ok ? `${here}?done=1` : here);
   }
@@ -71,10 +76,14 @@ export default async function Promote({ params, searchParams }: { params: Promis
         const { run } = await import("@/lib/db/run");
         const { postFor, promoteLog } = await import("@/lib/domain/operator/promote");
         const log = await promoteLog(run, who.actorId);
-        const place = query.choose === "1" ? null : log.place;
+        // Before a place is chosen, a named step is the walkthrough's: shown as an example, nothing saved.
+        const place = query.choose === "1" ? null : (log.place ?? (query.step ? firstPlace(lang) : null));
+        const tour = <Tour locale={locale} offer={log.place === null} />;
 
         if (!place) {
           return (
+            <>
+            {tour}
             <form action={choose} className="max-w-measure" data-promote="where">
               <h2 className="m-0 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{t.where}</h2>
               <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{t.whereLead}</p>
@@ -87,6 +96,8 @@ export default async function Promote({ params, searchParams }: { params: Promis
                 ))}
               </div>
             </form>
+            <ShowAround label={t.tour.start} className={`${BUTTON} mt-8`} />
+            </>
           );
         }
 
@@ -99,6 +110,8 @@ export default async function Promote({ params, searchParams }: { params: Promis
         const words: SendWords = { send: t.send, copy: t.copy, copied: t.copied, or: t.or, means: t.means, sms: t.sms, mail: t.mail, subject: t.subject };
         const skip = Math.max(0, Math.min(Number(query.post) || 0, 500));
         const post = step?.posts ? await postFor(place.id, log.events, lang, skip) : null;
+        // One page and nothing to send: opening it IS the step, so it is the button.
+        const only = step && step.doors?.length === 1 && !step.texts && !step.posts && !step.sheet ? step.doors[0]! : null;
         const micT = getDictionary(locale).chat;
         const done = log.all(place.id).slice(0, 20);
         const titleOf = (id: string) => place.steps.find((s) => s.id === id)?.title[lang] ?? id;
@@ -107,19 +120,16 @@ export default async function Promote({ params, searchParams }: { params: Promis
           <div className="max-w-measure" data-promote={step?.id ?? "rest"}>
             {query.done === "1" && <p role="status" className="mb-6 mt-0 font-medium text-fg-primary" data-promote-saved>✓ {t.saved}</p>}
 
-            <p className="mb-0 mt-0 text-base text-fg-secondary">
-              {place.name[lang]} ·{" "}
-              <Link href={`${here}?choose=1`} prefetch={false} className="text-link underline underline-offset-4">{t.change}</Link>
-            </p>
-            <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{place.who[lang]}</p>
-
+            {tour}
             {step ? (
-              <article className="mt-6 min-w-0" aria-labelledby="promote-step">
+              <article className="min-w-0" aria-labelledby="promote-step" data-guide="step">
+                <div data-guide="step-what">
                 <p className="kicker m-0">{step === suggested ? `${t.next} · ` : ""}{fill(t.minutes, { n: String(step.minutes) })}</p>
                 <h2 id="promote-step" className="mb-0 mt-2 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{step.title[lang]}</h2>
                 <p className="mb-0 mt-3 text-lg leading-relaxed text-fg-secondary">{step.why[lang]}</p>
+                </div>
 
-                <ol className="m-0 mt-6 flex list-none flex-col gap-4 p-0">
+                <ol className="m-0 mt-6 flex list-none flex-col gap-4 p-0" data-guide="step-how">
                   {step.how.map((line, i) => (
                     <li key={line.en} className="flex min-w-0 gap-4 text-lg leading-relaxed text-fg-primary">
                       <span aria-hidden="true" className="shrink-0 font-mono text-fg-muted">{i + 1}</span>
@@ -135,7 +145,9 @@ export default async function Promote({ params, searchParams }: { params: Promis
                   </div>
                 )}
 
-                {step.doors && step.doors.length > 0 && (
+                {only && <a href={only.url ?? sitePath(locale, only.path ?? "")} target="_blank" rel="noreferrer" className={`${WIDE} mt-6 bg-action text-on-action hover:opacity-90`} data-promote-door>{only.label[lang]}</a>}
+
+                {step.doors && step.doors.length > 0 && !only && (
                   <section className="mt-8" aria-labelledby="promote-doors">
                     <h3 id="promote-doors" className={H3}>{t.doors}</h3>
                     <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
@@ -166,9 +178,9 @@ export default async function Promote({ params, searchParams }: { params: Promis
                   <section className="mt-8" aria-labelledby="promote-texts">
                     <h3 id="promote-texts" className={H3}>{t.texts}</h3>
                     {step.texts.map((ready) => {
-                      const r = readyText(place.id, step.id, ready, lang, name);
+                      const r = readyText(place.id, ready, lang, name);
                       return (
-                        <div key={ready.id} className="mt-5 min-w-0">
+                        <div key={ready.id} className="mt-5 min-w-0" data-guide="words">
                           <h4 className="m-0 text-base font-medium text-fg-secondary">{ready.to[lang]}</h4>
                           <SendText text={r.text} link={r.link} lang={ready.in} means={r.means} readerLang={lang} words={words} spoken={ready.how === "say"} />
                         </div>
@@ -177,19 +189,21 @@ export default async function Promote({ params, searchParams }: { params: Promis
                   </section>
                 )}
 
-                <form action={finish} className="mt-10 border-t border-border-subtle pt-6">
+                <form action={finish} className="mt-10 border-t border-border-subtle pt-6" data-guide="after">
                   <h3 className={H3}>{t.after}</h3>
                   <input type="hidden" name="place" value={place.id} />
                   <input type="hidden" name="step" value={step.id} />
                   {post && <input type="hidden" name="post" value={post.id} />}
+                  <div data-guide="after-note">
                   <label htmlFor="promote-note" className="mb-1 mt-3 block text-base text-fg-primary">{t.note}</label>
                   <TextField id="promote-note" name="note" rows={3} maxLength={2000} micT={micT} locale={locale} />
                   <p className="mb-0 mt-1 text-sm text-fg-secondary">{t.noteHint}</p>
-                  <button type="submit" className={`${WIDE} mt-4 bg-action text-on-action hover:opacity-90`} data-promote-done>{t.done}</button>
+                  </div>
+                  <button type="submit" className={`${WIDE} mt-4 bg-action text-on-action hover:opacity-90`} data-promote-done data-guide="after-done">{t.done}</button>
                 </form>
               </article>
             ) : (
-              <section className="mt-6">
+              <section>
                 <h2 className="m-0 font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{t.rest}</h2>
                 <p className="mb-0 mt-3 text-lg leading-relaxed text-fg-secondary">{later ? fill(t.restUntil, { date: formatDate(later.toISOString(), lang) }) : t.restNever}</p>
               </section>
@@ -215,7 +229,7 @@ export default async function Promote({ params, searchParams }: { params: Promis
               </ul>
             </section>
 
-            <section className="mt-12" aria-labelledby="promote-answers">
+            <section className="mt-12" aria-labelledby="promote-answers" data-guide="answers">
               <h2 id="promote-answers" className={H3}>{t.answers}</h2>
               <p className="mb-0 mt-1 text-base text-fg-secondary">{t.answersLead}</p>
               <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
@@ -261,9 +275,18 @@ export default async function Promote({ params, searchParams }: { params: Promis
               )}
             </section>
 
-            <section className="mt-12">
+            <section className="mt-12" data-promote-place>
+              <h2 className={H3}>{place.name[lang]}</h2>
+              <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{place.who[lang]}</p>
+              <Link href={`${here}?choose=1`} prefetch={false} className="mt-1 inline-flex min-h-11 items-center text-base text-link underline underline-offset-4">{t.change}</Link>
+            </section>
+
+            <section className="mt-12" data-guide="stuck">
               <p className="mb-2 mt-0 text-base text-fg-primary">{t.stuck}</p>
-              <a href={`mailto:${CONTACT_EMAIL}`} className={BUTTON}>{t.stuckLink}</a>
+              <div className="flex flex-wrap gap-3">
+                <a href={`mailto:${CONTACT_EMAIL}`} className={BUTTON}>{t.stuckLink}</a>
+                <ShowAround label={t.tour.start} className={BUTTON} />
+              </div>
             </section>
           </div>
         );

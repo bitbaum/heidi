@@ -117,6 +117,20 @@ export const VOICES = {
       { name: "The LJ Speech Dataset", by: "Keith Ito, Linda Johnson (LibriVox)", url: "https://keithito.com/LJ-Speech-Dataset/", licence: "Public domain", licenceUrl: "https://keithito.com/LJ-Speech-Dataset/" },
     ],
   },
+  /**
+   * Speaks the back office's walkthrough, no course. Read on 2026-12-31, the
+   * voice's MODEL_CARD: recordings CC0, finetuned from the same reader 92 as
+   * the French and Italian ones. Not `irina` (no licence named) and not
+   * `ruslan` (CC BY-NC-SA).
+   */
+  dmitri: {
+    id: "ru_RU-dmitri-medium",
+    name: "Dmitri",
+    lang: "ru-RU",
+    model: `${PIPER}/ru/ru_RU/dmitri/medium`,
+    modelLicence: "MIT",
+    data: [{ name: "OHF-Voice voice-datasets", by: "Open Home Foundation", url: "https://github.com/OHF-Voice/voice-datasets", licence: "CC0 1.0", licenceUrl: CC0 }, HIFI_TTS],
+  },
 } as const satisfies Record<string, FileVoice>;
 
 export type VoiceId = keyof typeof VOICES;
@@ -143,5 +157,8 @@ export function fileVoiceOf(course: string): FileVoice | null {
   return id ? VOICES[id] : null;
 }
 
+/** Who speaks the walkthrough of the back office (`lib/config/manage-guide`), by its language. The «Audio» workflow reads this list. */
+export const GUIDE_VOICES = { de: "thorsten", en: "ljspeech", ru: "dmitri" } as const satisfies Record<string, VoiceId>;
+
 /** Every voice in use, each once: what the Impressum credits. */
-export const VOICES_IN_USE: readonly FileVoice[] = [...new Set(Object.values(COURSE_VOICES))].map((id) => VOICES[id]);
+export const VOICES_IN_USE: readonly FileVoice[] = [...new Set<VoiceId>([...Object.values(COURSE_VOICES), ...Object.values(GUIDE_VOICES)])].map((id) => VOICES[id]);

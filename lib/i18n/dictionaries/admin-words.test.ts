@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { CATALOGUE } from "../../course/catalogue.ts";
 import { ADMIN_LANGS } from "../admin-lang.ts";
+import { courseNotes } from "./course-notes.ts";
 
 /**
  * Every table of the back office's words, in every language it is written in:
@@ -79,3 +81,12 @@ for (const { file, name } of TABLES) {
     assert.deepEqual(left, []);
   });
 }
+
+test("what is open about a course is said in every language of the back office", () => {
+  for (const course of CATALOGUE)
+    for (const lang of ADMIN_LANGS) {
+      const notes = courseNotes(lang, course.id);
+      assert.equal(notes.open.length, course.open.length, `${course.id} ${lang}`);
+      if (lang !== "en") assert.notEqual(notes, course, `${course.id}: not written in ${lang}`);
+    }
+});

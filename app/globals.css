@@ -417,6 +417,21 @@
   --adk-font-heading: var(--font-heading);
 }
 
+/* The back office's walkthrough (`manage/walkthrough.tsx`, @bitbaum/sitekit/guide):
+   the light in our red, and the card at its end in our surfaces. A phone's bar
+   with the way back stays above the light. */
+:root {
+  --sk-film-glow: var(--color-accent);
+  --sk-film-top: 4rem;
+}
+.manage-film {
+  --sk-guide-surface: var(--color-surface-card);
+  --sk-guide-text: var(--color-fg-primary);
+  --sk-guide-muted: var(--color-fg-secondary);
+  --sk-guide-accent: var(--color-action);
+  --sk-guide-on-accent: var(--color-on-action);
+}
+
 /* The site header, its menus and the footer are @bitbaum/sitekit's
    (`shell/site-header.tsx`, `shell/site-footer.tsx`): the cow's surfaces,
    inks and hairlines, the red underline under the page you are on, mono

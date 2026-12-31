@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Run } from "../../db/run.ts";
+import { goTarget } from "../../config/promote/index.ts";
 import { choosePlace, postFor, promoteLog, stepDone, waiting } from "./promote.ts";
 
 /** The log as one list in memory: `record` inserts, `eventsBySubject` reads. */
@@ -35,7 +36,7 @@ test("a ready post is offered once, with its meaning for a reader of another lan
   const run = log();
   const first = (await postFor("us", (await promoteLog(run, anna.actorId)).events, "de"))!;
   assert.equal(first.in, "ru");
-  assert.ok(first.means && first.text.includes(first.link) && first.link.includes("promote-us"));
+  assert.ok(first.means && first.text.includes(first.link) && /\/go\/us\/talk-[a-z0-9-]+$/.test(first.link) && goTarget("us", first.link.split("/").at(-1)!)?.includes("promote-us"));
   assert.equal((await postFor("us", new Map(), "ru"))?.means, null);
   await stepDone(run, { place: "us", step: "group", post: first.id }, anna, day(3));
   const second = await postFor("us", (await promoteLog(run, ben.actorId)).events, "ru");
