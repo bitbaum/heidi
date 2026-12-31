@@ -91,10 +91,56 @@ function repairTruncated(text: string): string {
   return cut;
 }
 
+/**
+ * Where the object opened at `start` closes, or -1 if it never does.
+ *
+ * Observed live (2026-12-31): a complete answer followed by more text holding
+ * a brace — a second object, a stray `}` — made "first `{` to last `}`" span
+ * both, `JSON.parse` threw "non-whitespace character after JSON", the repair
+ * path kept the tail too, and a finished answer became "Heidi could not
+ * answer that just now".
+ */
+function objectEnd(text: string, start: number): number {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\" && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === "{" || ch === "[") depth++;
+    else if (ch === "}" || ch === "]") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
 export function extractJson(raw: string): unknown {
   const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   const start = text.indexOf("{");
   if (start === -1) throw new Error("no JSON object in the model's answer");
+
+  const closed = objectEnd(text, start);
+  if (closed !== -1) {
+    try {
+      return JSON.parse(text.slice(start, closed + 1));
+    } catch {
+      // fall through
+    }
+  }
 
   const end = text.lastIndexOf("}");
   if (end > start) {
@@ -196,16 +242,35 @@ function toSuggestion(value: unknown, pack: VarietyPack): Suggestion | null {
  * cannot tell it is broken, because not understanding is the state they are
  * already in. Treating it as a failed turn gives them a retry instead.
  *
- * Tuned to be quiet: a word must be four or more characters and repeat at
- * least five times before this fires, so ordinary emphasis and a genuinely
- * repeated key term both pass.
+ * Tuned to be quiet. Two signals, both relative to the length of the text:
+ *
+ *  - one word of four or more letters, five times or more, making up a
+ *    quarter of all such words (the observed loop above: 5 of 8);
+ *  - the same run of six words three times or more (a sentence on repeat).
+ *
+ * It was an absolute count — any word five times — until 2026-12-31, when a
+ * learner asked for a longer, more personal New Year's reply and got "could
+ * not answer": a real Zurich German letter says «isch», «dass» or the
+ * friend's name five times without looping. The longer the answer someone
+ * asked for, the surer the false alarm.
  */
 export function looksDegenerate(text: string): boolean {
   const words = text.toLowerCase().match(/\p{L}{4,}/gu);
   if (!words || words.length < 8) return false;
   const counts = new Map<string, number>();
   for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);
-  return [...counts.values()].some((n) => n >= 5);
+  const top = Math.max(...counts.values());
+  if (top >= 5 && top / words.length >= 0.25) return true;
+
+  const all = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const runs = new Map<string, number>();
+  for (let i = 0; i + 6 <= all.length; i++) {
+    const run = all.slice(i, i + 6).join(" ");
+    const n = (runs.get(run) ?? 0) + 1;
+    if (n >= 3) return true;
+    runs.set(run, n);
+  }
+  return false;
 }
 
 /**
