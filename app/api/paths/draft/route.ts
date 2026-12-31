@@ -1,8 +1,8 @@
 import { auth, authEnabled } from "../../../../lib/auth/index.ts";
 import { titleLanguage } from "../../../../lib/domain/made/languages.ts";
-import { planPrompt, readPlan } from "../../../../lib/domain/made/plan.ts";
+import { inTheirLanguage, planPrompt, readPlan, translated, translatePrompt, type Plan } from "../../../../lib/domain/made/plan.ts";
 import { cleanSource, gather, type ReadPage } from "../../../../lib/domain/made/source.ts";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "../../../../lib/i18n/locales.ts";
+import { DEFAULT_LOCALE, isLocale, LOCALES, type Locale } from "../../../../lib/i18n/locales.ts";
 import { extractJson } from "../../../../lib/domain/chat/parse.ts";
 import { draftByRules, type Level } from "../../../../lib/domain/paths/draft.ts";
 import { draftScenesFor } from "../../../../lib/domain/prepare/scenes.ts";
@@ -76,22 +76,33 @@ export async function POST(request: Request) {
 
   try {
     const { answer, plan } = await recordingUsage(teaser.actor, "path", async () => {
-      const { result } = await metered({ actorId, tier, ownKey: own, byok: body?.byok, guestId: teaser.guestId }, "path", (served, key) => {
+      const { result } = await metered({ actorId, tier, ownKey: own, byok: body?.byok, guestId: teaser.guestId }, "path", async (served, key) => {
         const now = modelChain(key, process.env, served);
-        return askModel({
+        const ask = (content: string, maxTokens: number) => askModel({
           feature: "path",
           priority: "waiting",
           chain: quickFirst(now.chain),
           env: now.env,
           health: llmHealth,
           temperature: 0.4,
-          maxTokens: 2000,
+          maxTokens,
           timeoutMs: TIMEOUT_MS,
           signal: request.signal,
-          messages: [{ role: "user", content: planPrompt({ source: text, scenes, start, course: data.pack.name, titles: titleLanguage(locale).name }) }],
+          messages: [{ role: "user", content }],
         });
+        const { name: titles, tag } = titleLanguage(locale);
+        const said = (of: Locale) => draftScenesFor(of, data);
+        const first = await ask(planPrompt({ source: text, scenes, start, course: data.pack.name, titles }), 2000);
+        const drafted = readPlan(extractJson(first.text), scenes, locale);
+        const theirs = inTheirLanguage(said(isLocale(tag) ? tag : locale), LOCALES.filter((of) => of !== tag && titleLanguage(of).tag === of).map(said));
+        const right = (plan: Plan | null) => plan !== null && plan.made.every((scene) => theirs(scene.about));
+        if (!drafted || right(drafted)) return { ...first, plan: drafted };
+        // Never shown in a language the reader did not choose: put right once, or left to the rules.
+        const second = await ask(translatePrompt(drafted, titles), 1200);
+        const plan = translated(drafted, extractJson(second.text));
+        return { ...first, plan: right(plan) ? plan : null };
       });
-      return { answer: result, plan: readPlan(extractJson(result.text), scenes, locale) };
+      return { answer: result, plan: result.plan };
     }, { used: ({ plan }) => plan !== null });
     if (!plan) return byRules();
     return teaser.seal(Response.json({ ...plan, by: "ai", model: answer.link.model, read, unread }));

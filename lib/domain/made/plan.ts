@@ -47,13 +47,54 @@ export function planPrompt({ source, scenes, start, course, titles }: PlanAsk): 
     "- The rest existing ones, by id, only where they really fit (an interview, a first day, a safety round).",
     "- Never two lessons about the same moment.",
     "- Use only what the description says about the place. Add no names of real people, no figures and no facts of your own.",
-    `- Write "title" (at most six words) and "about" (one sentence: who speaks with whom about what) in ${titles}, speaking to the learner informally as "you", whoever they are: "You explain …", never "The nurse explains …". The title too is in ${titles}${titles === course ? "" : `, never in ${course}: it is read before the language is known`}.`,
+    `- Write "title" (at most six words) and "about" (one sentence: who speaks with whom about what) in ${titles}, addressing the learner directly in the informal second person of ${titles}, whoever they are, and never as "the nurse" or "the employee". The title too is in ${titles}${titles === course ? "" : `, never in ${course}: it is read before the language is known`}.`,
     `- "brief": two to four English sentences on what the place does and what the learner does there, with the exact terms used there (instruments, materials, documents), every one of them in English: no word of the source's own language except the names of people, firms and places. It is all the writer of the conversations will see.`,
     '- "name": at most five words for the whole path, in the same language as the titles.',
     "If the description says too little to invent anything specific, make the new ones about the most likely everyday moments of that kind of work.",
     "",
     'Answer with JSON only: {"name":"…","brief":"…","lessons":[{"id":"<existing id>"},{"title":"<in ' + titles + '>","about":"<in ' + titles + '>"}]}',
   ].join("\n");
+}
+
+const wordsIn = (text: string): string[] => text.toLocaleLowerCase().match(/\p{L}+/gu) ?? [];
+type Said = Pick<DraftScene, "title" | "about">;
+
+/**
+ * Is this in the language the reader is shown? Told by the course's own titles and descriptions, which
+ * exist in every language of the site: a text belongs to the one it shares the most words with. No list
+ * of languages and no threshold, so a new one needs nothing but its descriptions. (Live 2026-12-31: a
+ * German reader's lessons were described in English.)
+ */
+export function inTheirLanguage(theirs: readonly Said[], others: readonly (readonly Said[])[]): (text: string) => boolean {
+  const wordsOf = (scenes: readonly Said[]) => new Set(scenes.flatMap((s) => wordsIn(`${s.title} ${s.about}`)));
+  const own = wordsOf(theirs);
+  const rest = others.map(wordsOf);
+  return (text) => {
+    const words = wordsIn(text);
+    const shared = (used: ReadonlySet<string>) => words.filter((word) => used.has(word)).length;
+    return words.length < 5 || shared(own) >= Math.max(1, ...rest.map(shared));
+  };
+}
+
+/** The titles and descriptions of a plan's new conversations, asked for again in the right language: small, unlike a second plan. */
+export function translatePrompt({ name, made }: Plan, titles: string): string {
+  return [
+    `Write these texts in ${titles}. They address the reader informally, in the second person. Keep the meaning; add nothing.`,
+    JSON.stringify({ name, lessons: made.map(({ title, about }) => ({ title, about })) }),
+    "Answer with JSON only, in the same shape and order.",
+  ].join("\n");
+}
+
+/** The plan with those texts in it; null when the answer does not hold one for each. */
+export function translated(plan: Plan, answer: unknown): Plan | null {
+  const v = (answer ?? {}) as Record<string, unknown>;
+  const rows = Array.isArray(v.lessons) ? (v.lessons as unknown[]) : [];
+  if (rows.length !== plan.made.length) return null;
+  const made = plan.made.map((scene, i) => {
+    const row = (rows[i] ?? {}) as Record<string, unknown>;
+    return { ...scene, title: one(row.title, 80), about: one(row.about, 240) };
+  });
+  return made.every((scene) => scene.title && scene.about) ? { ...plan, name: one(v.name, 60) || plan.name, made } : null;
 }
 
 export type Plan = { name: string; lessons: string[]; made: MadeScene[] };

@@ -1,7 +1,7 @@
 import { linkId, type AskResult, type Link } from "@bitbaum/ai-kit";
 import { VARIETY } from "../../variety/active.ts";
 import { askModel, type AskModelOptions } from "./ask.ts";
-import { mayCorrect } from "./chain.ts";
+import { mayCorrect, quickFirst } from "./chain.ts";
 import { turnMemory } from "./turn-memory.ts";
 
 /**
@@ -16,7 +16,8 @@ import { turnMemory } from "./turn-memory.ts";
  *
  * So a limit that names its wait is waited for, out of `patience`, which is
  * shared by every call of the same piece of work. The rest of the chain is
- * asked, in its own order, when the strong ones are out for longer or fail.
+ * asked when the strong ones are out for longer or fail, the quick ones first: four times out of four
+ * the slow ones cost up to a minute and the quick one wrote the answer after all (2026-12-31).
  * A chain with a paid link, or a reader's own key, is asked as it is.
  */
 const strong = (link: Link) => mayCorrect(link, VARIETY);
@@ -58,6 +59,6 @@ export function patientAsk(patienceMs: number, clock: Clock = REAL): (options: A
         if (signal?.aborted) throw error;
       }
     }
-    return askModel({ ...options, chain: chain.filter((link) => !strong(link)) });
+    return askModel({ ...options, chain: quickFirst(chain.filter((link) => !strong(link))) });
   };
 }
