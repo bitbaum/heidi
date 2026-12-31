@@ -1,5 +1,6 @@
 import type { CourseId } from "../../../course/registry.ts";
 import type { GlossSet } from "../../gloss.ts";
+import { withScripts } from "../../../situations/scripts/meanings.ts";
 
 /**
  * Which glosses exist, and how to fetch one set.
@@ -14,24 +15,24 @@ import type { GlossSet } from "../../gloss.ts";
  */
 const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{ GLOSSES: GlossSet }>>>>> = {
   "gsw-zh": {
-    en: () => import("./gsw-zh.en.ts"),
-    ru: () => import("./gsw-zh.ru.ts"),
-    fr: () => import("./gsw-zh.fr.ts"),
-    it: () => import("./gsw-zh.it.ts"),
+    en: () => withScripts(import("./gsw-zh.en.ts"), import("../../../situations/scripts/gsw-zh/meanings/en.ts")),
+    ru: () => withScripts(import("./gsw-zh.ru.ts"), import("../../../situations/scripts/gsw-zh/meanings/ru.ts")),
+    fr: () => withScripts(import("./gsw-zh.fr.ts"), import("../../../situations/scripts/gsw-zh/meanings/fr.ts")),
+    it: () => withScripts(import("./gsw-zh.it.ts"), import("../../../situations/scripts/gsw-zh/meanings/it.ts")),
   },
   "fr-ch": {
-    de: () => import("./fr-ch.de.ts"),
-    ru: () => import("./fr-ch.ru.ts"),
+    de: () => withScripts(import("./fr-ch.de.ts"), import("../../../situations/scripts/fr-ch/meanings/de.ts")),
+    ru: () => withScripts(import("./fr-ch.ru.ts"), import("../../../situations/scripts/fr-ch/meanings/ru.ts")),
   },
   "de-ch": {
-    fr: () => import("./de-ch.fr.ts"),
-    it: () => import("./de-ch.it.ts"),
-    ru: () => import("./de-ch.ru.ts"),
+    fr: () => withScripts(import("./de-ch.fr.ts"), import("../../../situations/scripts/de-ch/meanings/fr.ts")),
+    it: () => withScripts(import("./de-ch.it.ts"), import("../../../situations/scripts/de-ch/meanings/it.ts")),
+    ru: () => withScripts(import("./de-ch.ru.ts"), import("../../../situations/scripts/de-ch/meanings/ru.ts")),
   },
   en: {
-    fr: () => import("./en.fr.ts"),
-    it: () => import("./en.it.ts"),
-    ru: () => import("./en.ru.ts"),
+    fr: () => withScripts(import("./en.fr.ts"), import("../../../situations/scripts/en/meanings/fr.ts")),
+    it: () => withScripts(import("./en.it.ts"), import("../../../situations/scripts/en/meanings/it.ts")),
+    ru: () => withScripts(import("./en.ru.ts"), import("../../../situations/scripts/en/meanings/ru.ts")),
   },
 };
 

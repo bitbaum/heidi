@@ -1,6 +1,7 @@
 import type { ClockTemplate, GistTemplate, ReplyTemplate, TransformTemplate } from "../domain/practice/templates/template.ts";
 import type { VarietyPack } from "./pack.ts";
 import { contentFor } from "./content.ts";
+import { scriptReplies } from "../situations/scripts/index.ts";
 
 /**
  * The hand-written questions, by pack — a seam, like `active.ts`.
@@ -25,5 +26,7 @@ export type Authored = {
 export const NO_AUTHORED: Authored = { reply: [], gist: [], transform: [], clock: [] };
 
 export function authoredFor(pack: Pick<VarietyPack, "tag">): Authored {
-  return contentFor(pack).authored ?? NO_AUTHORED;
+  const own = contentFor(pack).authored ?? NO_AUTHORED;
+  const replies = scriptReplies(pack.tag);
+  return replies.length > 0 ? { ...own, reply: [...own.reply, ...replies] } : own;
 }

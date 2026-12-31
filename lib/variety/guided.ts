@@ -3,6 +3,9 @@ import type { Activity } from "../domain/exchange/activity.ts";
 import type { VarietyPack } from "./pack.ts";
 import { contentFor } from "./content.ts";
 import { VARIETY } from "./active.ts";
+import { COURSES } from "../course/registry.ts";
+import { withMoments } from "../situations/scripts/guided.ts";
+import { scriptScenes } from "../situations/scripts/index.ts";
 import type { Texts } from "../i18n/hand-written.ts";
 
 /**
@@ -30,7 +33,9 @@ export type Guided = {
 export const NO_GUIDED: Guided = { paths: [], rolePlays: {}, lessons: {}, checkpoints: {}, conversationPrompt: () => undefined };
 
 export function guidedFor(pack: Pick<VarietyPack, "tag">): Guided {
-  return contentFor(pack).guided ?? NO_GUIDED;
+  const own = contentFor(pack).guided ?? NO_GUIDED;
+  const course = COURSES.find((c) => c.pack === pack.tag);
+  return course ? withMoments(own, course.id, scriptScenes(pack.tag)) : own;
 }
 
 /** The guided paths of the course this deployment teaches; what pages ask for, so they never hold the pack. */
