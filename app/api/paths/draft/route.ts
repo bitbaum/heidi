@@ -85,7 +85,7 @@ export async function POST(request: Request) {
           env: now.env,
           health: llmHealth,
           temperature: 0.4,
-          maxTokens: 2500,
+          maxTokens: 2000,
           timeoutMs: TIMEOUT_MS,
           signal: request.signal,
           messages: [{ role: "user", content: planPrompt({ source: text, scenes, start, course: data.pack.name, titles: titleLanguage(locale).name }) }],

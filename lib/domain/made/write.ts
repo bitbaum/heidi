@@ -1,4 +1,4 @@
-import { doubtCorrection, doubtOf, purified, type Doubt } from "../chat/doubt.ts";
+import { doubtOf, purified, type Doubt } from "../chat/doubt.ts";
 import { extractJson } from "../chat/parse.ts";
 import type { Level } from "../paths/draft.ts";
 import { siblingOf, type VarietyPack } from "../../variety/pack.ts";
@@ -9,8 +9,8 @@ import { decodeWritten, MADE_LINES, swissSpelled, type MadeScene } from "./made.
  * THE LINES OF ONE MADE CONVERSATION, written by a model and held to what the
  * course's own are held to where a machine can: enough lines, both people
  * speaking, a level per line, replies that point at real lines, and the
- * course's own language gate (`chat/doubt.ts`), once with a second try that
- * is told by name what to change.
+ * course's own language gate (`chat/doubt.ts`), once with a second try for
+ * the lines it caught, told by name what to change.
  *
  * THE WORDS OF THE WORK ARE NO DOUBT. The gate counts words the course has
  * never written, and a laboratory's words are exactly those: the ones the
@@ -21,7 +21,11 @@ import { decodeWritten, MADE_LINES, swissSpelled, type MadeScene } from "./made.
  */
 export type WriteAsk = { scene: Pick<MadeScene, "title" | "about" | "brief" | "locale">; start: Level; pack: VarietyPack; published: readonly string[] };
 export type Told = { text: string; model: string };
-export type Ask = (messages: { role: "system" | "user" | "assistant"; content: string }[]) => Promise<Told>;
+export type Ask = (messages: { role: "system" | "user" | "assistant"; content: string }[], maxTokens: number) => Promise<Told>;
+
+/** Room for fourteen lines in three languages, and for a few of them: what a request may use counts against the minute whether it does or not. */
+const WHOLE_TOKENS = 3400;
+const REPAIR_TOKENS = 1400;
 
 const LEVELS: Record<Level, string> = {
   1: "Most lines A1 or A2, at most two B1. At most nine words a sentence, the most everyday words apart from the terms of the work.",
@@ -41,6 +45,7 @@ export function writePrompt({ scene, start, pack }: Omit<WriteAsk, "published">)
     `The conversation: ${scene.title}. ${scene.about}`,
     "",
     `- 12 to 14 lines (never fewer than ${MADE_LINES.min + 2}), taking turns, beginning with the other person. "by" is "hear" for what the other person says and "say" for what the learner says.`,
+    `- WHO IS WHO: the learner is the "you" of the description, the one who does that work there, in every "say" line. The patient, client, guest, relative or colleague they talk to speaks only the "hear" lines. A "say" line is never the patient's or the client's.`,
     `- ${LEVELS[start]} Give each line its CEFR "level".`,
     "- Something must happen: a question that needs an answer, something unclear that the learner asks about, a small problem that is solved. No speeches, no praise of the company.",
     "- Each line is what somebody would really say aloud there, with the exact terms of that work where they belong.",
@@ -88,15 +93,23 @@ function otherTexts(scene: WriteAsk["scene"], pack: VarietyPack, written: NonNul
   return (line: NonNullable<MadeScene["written"]>["lines"][number]) => (siblingOf(pack) ? [] : [...around, line.bridge, ...(meaning && line.meaning ? [line.meaning] : [])]);
 }
 
+type LineDoubt = { index: number; doubt: Doubt };
+
+/** The terms that are really spoken: a list of words nobody says teaches nothing. */
+function spokenWords(written: NonNullable<MadeScene["written"]>) {
+  const said = written.lines.map((line) => line.target.toLowerCase()).join("\n");
+  return written.words.filter(({ word }) => said.includes(word.toLowerCase()));
+}
+
 /** A line the course cannot stand behind: in a dialect also one full of words it has never written; in a written language what its rules object to, and words of another language. */
-function doubtsOf(written: NonNullable<MadeScene["written"]>, { scene, pack, published }: Pick<WriteAsk, "scene" | "pack" | "published">): Doubt[] {
+function doubtsOf(written: NonNullable<MadeScene["written"]>, { scene, pack, published }: Pick<WriteAsk, "scene" | "pack" | "published">): LineDoubt[] {
   const known = [...published, ...written.words.map((w) => w.word)];
   const others = otherTexts(scene, pack, written);
-  return written.lines.flatMap((line) => {
+  return written.lines.flatMap((line, index) => {
     const doubt = doubtOf(line.target, pack, known);
-    if (siblingOf(pack)) return doubt.doubtful ? [doubt] : [];
+    if (siblingOf(pack)) return doubt.doubtful ? [{ index, doubt }] : [];
     const carried = carriedOver(line.target, others(line));
-    return doubt.problems.length > 0 || carried.length > 0 ? [{ problems: doubt.problems, unseen: carried, doubtful: true }] : [];
+    return doubt.problems.length > 0 || carried.length > 0 ? [{ index, doubt: { problems: doubt.problems, unseen: carried, doubtful: true } }] : [];
   });
 }
 
@@ -108,27 +121,68 @@ function read(told: Told): NonNullable<MadeScene["written"]> | null {
   }
 }
 
+/** The second request: the faulty lines alone, with the conversation around them. */
+export function repairPrompt(written: NonNullable<MadeScene["written"]>, doubts: readonly LineDoubt[], { scene, pack }: Pick<WriteAsk, "scene" | "pack">): string {
+  const bridge = bridgeLanguage(pack);
+  const own = meaningLanguage(scene.locale, pack);
+  const why = ({ index, doubt }: LineDoubt) => `${index}: ${[...new Set([...doubt.problems.map((p) => (p.suggest ? `${p.form} → ${p.suggest}` : p.form)), ...doubt.unseen])].join("; ")}`;
+  return [
+    `A conversation in ${pack.name} for a language learner ("hear" is the other person, "say" the learner):`,
+    ...written.lines.map((line, index) => `${index} ${line.by}: ${line.target}`),
+    "",
+    `These lines hold words that are not ${pack.name} as this course writes it, or that it does not know:`,
+    ...doubts.map(why),
+    "",
+    `Write only these lines again, with the same meaning, in plain, natural ${pack.name}. "target" is the line in ${pack.name}, "bridge" its exact meaning in ${bridge.name}${own ? `, "meaning" its exact meaning in ${own.name}` : ""}.`,
+    `Answer with JSON only: {"lines":[{"index":${doubts[0]?.index ?? 0},"target":"…","bridge":"…"${own ? ',"meaning":"…"' : ""}}]}`,
+  ].join("\n");
+}
+
+/** The conversation with the lines a repair wrote again; anything else in the answer is ignored. */
+function repaired(written: NonNullable<MadeScene["written"]>, doubts: readonly LineDoubt[], told: Told): NonNullable<MadeScene["written"]> {
+  let rows: unknown;
+  try {
+    rows = (extractJson(swissSpelled(told.text)) as Record<string, unknown>).lines;
+  } catch {
+    return written;
+  }
+  const again = new Map<number, unknown>();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const { index, target, bridge, meaning } = (row ?? {}) as Record<string, unknown>;
+    if (typeof index === "number" && doubts.some((d) => d.index === index)) again.set(index, { target, bridge, ...(meaning ? { meaning } : {}) });
+  }
+  const lines = written.lines.map((line, index) => ({ ...line, ...(again.get(index) as object | undefined) }));
+  const next = decodeWritten({ ...written, lines });
+  return next && next.lines.length === written.lines.length ? next : written;
+}
+
+/**
+ * TWO REQUESTS AT MOST, BOTH SMALL. The strong free model allows 8,000 tokens a minute, counted as what
+ * is sent plus what may come back. Sending a whole conversation back to be written again asked for all
+ * of them, so it always went to a small model (live 2026-12-31). A second request now holds only the
+ * lines that need it; an answer nobody could read is asked for afresh.
+ */
 export async function writeScene(ask: WriteAsk & { model: Ask }): Promise<Written> {
   const { pack, published } = ask;
-  const messages: Parameters<Ask>[0] = [{ role: "user", content: writePrompt(ask) }];
-  let doubted = false;
-  for (const tries of [1, 2] as const) {
-    const told = await ask.model(messages);
-    const draft = read(told);
-    if (!draft) {
-      messages.push({ role: "assistant", content: told.text.slice(0, 4000) }, { role: "user", content: `That was not the JSON asked for, with at least ${MADE_LINES.min} lines by both people. Write it again.` });
-      continue;
-    }
-    const written = { ...draft, lines: draft.lines.map((line) => ({ ...line, target: purified(line.target, pack, published) })) };
-    const doubts = doubtsOf(written, ask);
-    // After the second try one line with rare words may stay; a line the rules object to may not.
-    const passes = doubts.length === 0 || (tries === 2 && doubts.length === 1 && doubts[0]!.problems.length === 0);
-    if (passes) return { ok: true, written, tries };
-    doubted = true;
-    const merged: Doubt = { problems: doubts.flatMap((d) => d.problems), unseen: [...new Set(doubts.flatMap((d) => d.unseen))], doubtful: true };
-    messages.push({ role: "assistant", content: told.text }, { role: "user", content: doubtCorrection(merged, pack.name) });
+  const whole = async (note = "") => read(await ask.model([{ role: "user", content: writePrompt(ask) + note }], WHOLE_TOKENS));
+  const pure = (written: NonNullable<MadeScene["written"]>) => ({ ...written, lines: written.lines.map((line) => ({ ...line, target: purified(line.target, pack, published) })) });
+  let tries: 1 | 2 = 1;
+  let draft = await whole();
+  if (!draft) {
+    tries = 2;
+    draft = await whole(`\nThe JSON must hold at least ${MADE_LINES.min} lines, spoken by both people.`);
   }
-  return { ok: false, reason: doubted ? "gate" : "unreadable" };
+  if (!draft) return { ok: false, reason: "unreadable" };
+  let written = pure(draft);
+  let doubts = doubtsOf(written, ask);
+  if (doubts.length > 0 && tries === 1) {
+    tries = 2;
+    written = pure(repaired(written, doubts, await ask.model([{ role: "user", content: repairPrompt(written, doubts, ask) }], REPAIR_TOKENS)));
+    doubts = doubtsOf(written, ask);
+  }
+  // After the second try one line with rare words may stay; a line the rules object to may not.
+  const passes = doubts.length === 0 || (tries === 2 && doubts.length === 1 && doubts[0]!.doubt.problems.length === 0);
+  return passes ? { ok: true, written: { ...written, words: spokenWords(written) }, tries } : { ok: false, reason: "gate" };
 }
 
 export type { Spoken };
