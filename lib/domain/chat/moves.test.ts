@@ -113,8 +113,10 @@ describe("what Heidi offers to do next", () => {
     assert.deepEqual(
       [...REPHRASE_AXES],
       [
-        // six tone dials …
+        // eight tone dials (longer and personal since 2026-12-31) …
         "shorter",
+        "longer",
+        "personal",
         "warmer",
         "firmer",
         "formal",
