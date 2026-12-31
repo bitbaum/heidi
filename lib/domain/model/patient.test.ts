@@ -21,7 +21,7 @@ function world(free: number) {
       log.push(`wait ${ms}`);
     },
     benchedUntil: () => known,
-    ask: async ({ chain }: AskModelOptions) => {
+    ask: async ({ chain = [] }: AskModelOptions) => {
       log.push(chain.map((l) => l.model.split("/")[1]).join("+"));
       if (chain[0] === best && clock < free) {
         known = free;
