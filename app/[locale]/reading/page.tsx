@@ -59,7 +59,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
         position={photo.position}
         night={photo.night}
       >
-        <a href="#for-you" className={SCENE_ACTION}>
+        <a href={course.reading.shelf.length > 0 ? "#list" : "#for-you"} className={SCENE_ACTION}>
           {t.ending.toList}
           <span aria-hidden="true">↓</span>
         </a>
@@ -81,7 +81,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ locale
             <h2 id="reading-list" className="kicker mb-3 font-normal">
               {t.listTitle}
             </h2>
-            <ReadingList rows={shelfRows(locale, course)} base={href(locale, "reading")} t={t} />
+            <ReadingList rows={shelfRows(locale, course)} base={href(locale, "reading")} t={t} more={dict.vocabulary.showMore} />
           </section>
         )}
         <section id="written" aria-labelledby="reading-written" className="scroll-mt-anchor pt-12 sm:pt-16">

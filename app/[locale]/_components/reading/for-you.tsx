@@ -32,12 +32,9 @@ type Entry = FeedEntry & { href: string; title: string; lang?: string; body: str
  * (`hasArticles`): in any other, `retold` is false and none is asked for.
  *
  * Read in the browser, because the interests and the level are the
- * profile's, which lives here. Until storage is read it shows the shelf's
- * first texts, as the server rendered them, so nothing jumps under a finger
- * that is already moving.
- *
- * With no interests chosen, one line invites the four-tap setup; the feed is
- * then the shelf by level, which still works.
+ * profile's, which lives here. Until something is known about the reader (an
+ * interest, a level, a text of theirs) there is no feed, only the line that
+ * invites the four-tap setup: the shelf itself stands right below.
  */
 export function ForYou({ rows, retold, base, setupHref, t, options }: { rows: readonly FeedRow[]; /** Whether this course has retold articles to list (`hasArticles`). */ retold: boolean; base: string; setupHref: string; t: Dictionary["reading"]; options: Dictionary["profile"]["interests"]["options"] }) {
   const display = useDisplay();
@@ -87,6 +84,8 @@ export function ForYou({ rows, retold, base, setupHref, t, options }: { rows: re
   const picked = only && interests.includes(only) ? only : null;
   const shown = picked ? entries.filter((e) => e.interests.includes(picked)) : entries;
   const feed = forYou(shown, { interests: picked ? [picked] : interests, level }, (id) => (ready ? stateOf(log, id, now) : "new")).slice(0, FEED_SIZE);
+  // With nothing known about the reader the feed is the shelf's first rows, which stand right below: one list, not two.
+  const personal = interests.length > 0 || mine.length > 0 || articles.length > 0 || (ready && Boolean(profile?.hears));
   const chip = (on: boolean) =>
     `inline-flex min-h-11 items-center rounded-full border px-4 text-base font-medium ${on ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-strong text-fg-primary hover:bg-surface-raised"}`;
 
@@ -113,7 +112,7 @@ export function ForYou({ rows, retold, base, setupHref, t, options }: { rows: re
         </div>
       )}
       {picked && feed.length === 0 && <p className="mb-4 max-w-measure text-base leading-relaxed text-fg-secondary">{fill(t.forYou.noneFor, { topic: options[picked] })}</p>}
-      <RowList ordered>
+      {personal && <RowList ordered>
         {feed.map((entry) => {
           const because = sharedInterests(entry, { interests })[0];
           return (
@@ -127,7 +126,7 @@ export function ForYou({ rows, retold, base, setupHref, t, options }: { rows: re
             />
           );
         })}
-      </RowList>
+      </RowList>}
     </div>
   );
 }

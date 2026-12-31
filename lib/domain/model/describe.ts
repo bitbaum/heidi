@@ -25,6 +25,16 @@ const MAKERS: Readonly<Record<string, string>> = {
   mistralai: "Mistral AI",
   moonshotai: "Moonshot AI",
   deepseek: "DeepSeek",
+  nvidia: "NVIDIA",
+  "z-ai": "Z.ai",
+  "prime-intellect": "Prime Intellect",
+  "x-ai": "xAI",
+  anthropic: "Anthropic",
+  minimax: "MiniMax",
+  nousresearch: "Nous Research",
+  "arcee-ai": "Arcee AI",
+  microsoft: "Microsoft",
+  cohere: "Cohere",
 };
 
 export type ModelDescription = {

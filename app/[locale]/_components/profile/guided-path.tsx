@@ -27,13 +27,13 @@ import { isMadeId, withMade } from "@/lib/domain/made/made";
 import { lessonPage, withMadeLessons } from "@/lib/domain/made/path";
 import { PathChooser, type MakerCatalog } from "./path-chooser";
 import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
+import { FoldMark } from "../shared/fold-mark";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
 // The next lesson's button is the one filled button of the pages a path is
 // shown on: on /practice the mixed round under it is outlined (`StartCard`).
 const NEXT = "mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 text-base font-semibold text-on-action hover:opacity-90 sm:inline-flex sm:w-auto";
 const OUTLINED = "inline-flex min-h-11 shrink-0 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
-const CHEVRON = "M2 4.5 6 8.5 10 4.5";
 
 /**
  * THE PATH AS A LIST, ONE ACTION PER LESSON.
@@ -241,9 +241,7 @@ export function GuidedPath({ locale, course, paths, scenes: ofCourse, checkpoint
                 <details className="group mt-1 text-sm" data-lesson-more={id}>
                   <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-fg-secondary hover:text-fg-primary [&::-webkit-details-marker]:hidden">
                     {lt.more}
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="transition-transform group-open:rotate-180">
-                      <path d={CHEVRON} strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <FoldMark />
                   </summary>
                   <div className="pb-2">
                     {scene.lesson.after && scene.lesson.why && scenes[scene.lesson.after] && (
