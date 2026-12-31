@@ -6,6 +6,7 @@
  * Swiss Standard German: no ß, ever. The deterministic gate rejects it in
  * dialect, and it would be incoherent for the site around it to use it.
  */
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { SourceId } from "../../research/sources.ts";
 
 /**
@@ -43,9 +44,9 @@ const teaser = {
 export const de = {
   teaser,
   meta: {
-    title: "Heidi — Schweizerdeutsch verstehen",
+    title: "Heidi — echte Gespräche auf Deutsch, Französisch und Englisch",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+      "Übe das Vorstellungsgespräch, die Sitzung, den Arztbesuch und die Nachricht der Nachbarin, bevor sie kommen. Ganze Gespräche, wie man sie in der Schweiz führt, auf deinem Niveau. Offen sind {openCourses}.",
   },
 
   /**
@@ -165,6 +166,16 @@ export const de = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "Bereit für das echte Gespräch.",
+      lead: "Für das Vorstellungsgespräch, die Sitzung, den Arztbesuch und das Leben im Haus. Heute Abend üben, morgen sagen.",
+      pick: "Welche Sprache brauchst du?",
+      free: "Kostenlos beginnen, ohne Konto.",
+      needs: "Für Gespräche, die wirklich kommen",
+      needsLead: "Jede Situation ist ein ganzes Gespräch, wie es hier geführt wird: Du hörst es, verstehst es und antwortest selbst.",
+      industries: "Für deine Arbeit",
+    },
     together: {
       title: "Zusammen lernen",
       lead: "Einen Dialekt spricht man mit Menschen. Darum ist Heidi nicht nur für eine Person allein.",
@@ -1206,7 +1217,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi hilft Menschen in der Schweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und echte Gespräche zu üben, bevor sie kommen. Offen sind {openCourses}.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1380,7 +1391,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine, und dazu Englisch, das viele Teams hier teilen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes, alle auf derselben Maschine geschrieben, und dazu Englisch, das viele Teams hier teilen. Offen sind {openCourses}. In Arbeit: {nextCourses}. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -2597,12 +2608,7 @@ export const de = {
       question: "Wo arbeitest du?",
       help: "Heidi legt dann in deinen Runden mehr Gewicht auf Sätze aus dieser Arbeit.",
       options: {
-        care: "Pflege und Betreuung",
-        hospitality: "Gastro und Hotel",
-        office: "Büro",
-        construction: "Bau und Handwerk",
-        health: "Gesundheit und Spital",
-        school: "Schule und Kinder",
+        ...industryNames("de"),
         other: "Etwas anderes",
       },
       other: "Was machst du? (freiwillig)",
@@ -2956,12 +2962,7 @@ export const de = {
           moving: "das Ankommen",
         },
         role: {
-          care: "Pflege",
-          hospitality: "Gastro",
-          office: "Büro",
-          construction: "Bau",
-          health: "Gesundheit",
-          school: "Schule",
+          ...industryShorts("de"),
           other: "deine Arbeit",
         },
         goal: {
@@ -5668,8 +5669,8 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch, dazu Englisch für die Arbeit und unterwegs. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
-    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Offen sind {openCourses}. In Arbeit: {nextCourses}. Die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Offen sind {openCourses}. In Arbeit: {nextCourses}.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {

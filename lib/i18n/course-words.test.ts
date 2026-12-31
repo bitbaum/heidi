@@ -9,7 +9,7 @@ import { gsw } from "./dictionaries/gsw.ts";
 import { it } from "./dictionaries/it.ts";
 import { rm } from "./dictionaries/rm.ts";
 import { ru } from "./dictionaries/ru.ts";
-import { COURSE_TOKEN, courseWords } from "./course-words.ts";
+import { COURSE_TOKEN, courseListWords, courseWords } from "./course-words.ts";
 
 const RAW = { de, en, fr, gsw, it, rm, ru } as const;
 
@@ -85,11 +85,22 @@ test("every course gives every form the dictionaries use, in every locale", () =
     const used = new Set<string>();
     for (const [, v] of strings(RAW[locale])) for (const m of v.matchAll(COURSE_TOKEN)) used.add(m[1]!);
     for (const course of COURSES) {
-      const words = courseWords(course, locale);
+      const words = { ...courseWords(course, locale), ...courseListWords(COURSES, locale) };
       const missing = [...used].filter((t) => !(t in words));
       assert.deepEqual(missing, [], `${course.id} has no ${locale} form for these tokens`);
     }
   }
+});
+
+test("the lists of open and coming courses follow the registry, in every locale", () => {
+  const courses = [
+    { names: { en: { name: "A", in: "" }, rm: { name: "talian", in: "" } } },
+    { names: { en: { name: "B", in: "" }, rm: { name: "englais", in: "" } } },
+    { names: { en: { name: "C", in: "" } }, status: "building" as const },
+  ];
+  assert.deepEqual(courseListWords(courses, "en"), { openCourses: "A and B", nextCourses: "C" });
+  assert.equal(courseListWords(courses, "rm").openCourses, "talian ed englais");
+  assert.equal(courseListWords(courses, "ru").openCourses, "A и B");
 });
 
 test("the served dictionary has no token left", () => {

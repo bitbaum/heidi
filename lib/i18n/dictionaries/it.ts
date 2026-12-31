@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { Dictionary } from "./de.ts";
 
 /**
@@ -24,9 +25,9 @@ const teaser = {
 export const it: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — capire lo svizzero tedesco",
+    title: "Heidi — conversazioni vere in tedesco, francese e inglese",
     description:
-      "Capire quello che si dice davvero attorno a te. Heidi decifra i messaggi reali, spiega le parole che ancora non conosci e controlla ogni risposta secondo forme dialettali vere. Lo zurighese, il tedesco standard svizzero, il francese della Svizzera romanda e l'inglese sono aperti; italiano e romancio sono scritti e aprono per primi.",
+      "Esercita il colloquio di lavoro, la riunione, la visita dal medico e il messaggio della vicina prima che arrivino. Conversazioni intere, come si fanno in Svizzera, al tuo livello. Aperti oggi: {openCourses}.",
   },
 
   language: {
@@ -140,6 +141,16 @@ export const it: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "A tuo agio nella conversazione vera.",
+      lead: "Per il colloquio di lavoro, la riunione, il medico e la vita nel palazzo. Da esercitare stasera, da dire domani.",
+      pick: "Di quale lingua hai bisogno?",
+      free: "Si comincia gratis, senza account.",
+      needs: "Per conversazioni che capitano davvero",
+      needsLead: "Ogni situazione è una conversazione intera, come si fa qui: la senti, la capisci e rispondi tu.",
+      industries: "Per il tuo lavoro",
+    },
     together: {
       title: "Imparare insieme",
       lead: "Un dialetto si parla con le persone. Per questo Heidi non è fatta per una persona sola.",
@@ -1300,7 +1311,7 @@ export const it: Dictionary = {
       },
     ],
     closing:
-      "Concretamente: prima le lingue di questo paese. I corsi di tedesco standard svizzero e di francese della Svizzera romanda sono aperti, scritti sulla stessa macchina; italiano svizzero e romancio sono scritti e aprono per primi. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
+      "Concretamente: prima le lingue di questo paese, tutte scritte sulla stessa macchina, e l'inglese, che qui molti team hanno in comune. Aperti oggi: {openCourses}. In preparazione: {nextCourses}. La metà parlata viaggia con noi: ognuna di queste lingue si sente molto più di quanto si scriva, e per ognuna esistono media che nessuno ha diviso fra dialetto e lingua standard. Quello che impariamo per strada, lo scriviamo.",
   },
 
   meaning: {
@@ -2461,12 +2472,7 @@ export const it: Dictionary = {
       question: "Dove lavori?",
       help: "Heidi dà allora più peso alle frasi di quel lavoro nei tuoi giri.",
       options: {
-        care: "Cura e assistenza",
-        hospitality: "Ristorazione e albergo",
-        office: "Ufficio",
-        construction: "Edilizia e artigianato",
-        health: "Salute e ospedale",
-        school: "Scuola e bambini",
+        ...industryNames("it"),
         other: "Altro",
       },
       other: "Che cosa fai? (facoltativo)",
@@ -2820,12 +2826,7 @@ export const it: Dictionary = {
           moving: "l’arrivo",
         },
         role: {
-          care: "le cure",
-          hospitality: "la ristorazione",
-          office: "l’ufficio",
-          construction: "il cantiere",
-          health: "la sanità",
-          school: "la scuola",
+          ...industryShorts("it"),
           other: "il tuo lavoro",
         },
         goal: {
@@ -5408,8 +5409,8 @@ export const it: Dictionary = {
   languages: {
     title: "Le lingue della Svizzera e del Liechtenstein",
     tagline: "Heidi. La lingua in cui vivi.",
-    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Oggi ce ne sono tre: lo zurighese, il tedesco standard svizzero e il francese della Svizzera romanda, e in più l'inglese per il lavoro e i viaggi. Italiano e romancio sono scritti e aprono per primi; gli altri dialetti sono previsti. Qui non ci sono date.",
-    homeLead: "Oggi qui si imparano lo zurighese, il tedesco standard svizzero, il francese della Svizzera romanda e l'inglese. Italiano e romancio sono scritti e aprono per primi.",
+    lead: "Heidi vuole diventare il posto dove si imparano le lingue della Svizzera e del Liechtenstein — per chi vive qui. Aperti oggi: {openCourses}. In preparazione: {nextCourses}. Gli altri dialetti sono previsti. Qui non ci sono date.",
+    homeLead: "Aperti oggi: {openCourses}. In preparazione: {nextCourses}.",
     homeCta: "Guarda tutte le lingue",
     builtBy: "Costruito a Zurigo, da una persona che è venuta a vivere qui.",
     status: {

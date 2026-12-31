@@ -23,8 +23,29 @@ export function courseWords(course: Pick<Course, "names">, locale: string): Cour
   return out;
 }
 
+/** «and» between the last two of a list. Written out: a browser without Romansh data would join it in another language than the server did. */
+const AND: Readonly<Record<string, string>> = { de: "und", gsw: "und", fr: "et", it: "e", rm: "e", en: "and", ru: "и" };
+
+/**
+ * Which courses are open and which are being written, named for a locale:
+ * `{openCourses}` and `{nextCourses}`. Seven dictionaries used to type both
+ * lists in five places each, so opening a course meant finding thirty-five
+ * sentences, and one of them (Swiss German) had already missed English.
+ * Now the list of courses (`course/registry.ts`) is the only place.
+ */
+export function courseListWords(courses: readonly Pick<Course, "names" | "status">[], locale: string): CourseWords {
+  const list = (building: boolean) => {
+    const names = courses.filter((c) => (c.status === "building") === building).map((c) => (c.names[locale] ?? c.names.en).name);
+    const last = names.pop() ?? "";
+    // Romansh says «ed» before a vowel.
+    const and = locale === "rm" && /^[aeiou]/i.test(last) ? "ed" : (AND[locale] ?? AND.en!);
+    return names.length ? `${names.join(", ")} ${and} ${last}` : last;
+  };
+  return { openCourses: list(false), nextCourses: list(true) };
+}
+
 /** Every token a dictionary string can hold. */
-export const COURSE_TOKEN = /\{([vV]ariety\w*|[tT]heVariety\w*|[oO]fTheVariety\w*)\}/g;
+export const COURSE_TOKEN = /\{([vV]ariety\w*|[tT]heVariety\w*|[oO]fTheVariety\w*|openCourses|nextCourses)\}/g;
 
 /**
  * Every string of a dictionary with the course tokens filled; everything else

@@ -17,6 +17,7 @@ import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
 import { DOMAINS, SCENES } from "./display.ts";
 import { MOMENT_DOMAINS, MOMENTS } from "./moments/index.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
+import { OWN_LINES } from "./pack.ts";
 import { CONVENTIONS, CONVENTION_IDS, conventionOf, isConvention } from "./conventions.ts";
 import { purityProblems, spellingClashes } from "../variety/purity.ts";
 import { SKILLS, isSkill, placesOf } from "./skills.ts";
@@ -139,7 +140,7 @@ describe("every situation pack", () => {
 
       test("every line names a source that exists", () => {
         for (const phrase of phrasesOf(pack)) {
-          assert.ok(phrase.source in SOURCES, `"${phrase.target}" cites "${phrase.source}", which is not a source`);
+          assert.ok(phrase.source === OWN_LINES || phrase.source in SOURCES, `"${phrase.target}" cites "${phrase.source}", which is not a source`);
           for (const citation of phrase.citations ?? []) {
             assert.ok(citation.source in SOURCES, `"${phrase.target}" cites "${citation.source}", which is not a source`);
             assert.ok(citation.locator.trim(), `"${phrase.target}" cites ${citation.source} without saying where`);

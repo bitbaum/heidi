@@ -14,6 +14,7 @@
  */
 
 import type { Figure, LeadSource, Profile } from "../kits/crm/segments.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 import { SECTORS, type SectorId } from "./sectors.ts";
 import { SITE_URL } from "./site.ts";
 
@@ -187,8 +188,23 @@ const NAMES: Record<string, { de: string; en: string }> = {
   partners: { de: "Forschung und Partner", en: "Research and partners" },
 };
 
-/** In the order the market shows them: where Heidi starts first. */
-const ORDER = ["care", "spitex", "hospitals", "schools", "languageSchools", "relocation", "employers", "partners"] as const;
+/** An industry's type is its offer's record (`industry-offers/`): what its public page says, and whom to write to. */
+for (const o of INDUSTRY_OFFERS) {
+  WORDS[o.id] = {
+    audience: o.sell.audience,
+    roles: [...o.sell.roles],
+    pain: `${o.moment.de} ${o.stake.de}`,
+    promise: o.offer.de,
+    offer: o.pilot.de,
+    avoid: [...NO_CLAIMS, ...(o.sell.avoid ?? [])],
+    proof: page(o.id),
+  };
+  if (o.figures?.length) FIGURES[o.id] = [...o.figures];
+  if (o.sources?.length) SOURCES[o.id] = [...o.sources];
+}
+
+/** In the order the market shows them: where Heidi starts first, partners last. */
+const ORDER = ["care", "spitex", "hospitals", "schools", "languageSchools", "relocation", "employers", ...INDUSTRY_OFFERS.map((o) => o.id), "partners"];
 
 export function segmentDefaults(lang: "de" | "en"): Profile[] {
   return ORDER.map((id) => ({

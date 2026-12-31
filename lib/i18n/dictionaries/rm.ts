@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { Dictionary } from "./de.ts";
 
 /**
@@ -40,9 +41,9 @@ const teaser = {
 export const rm: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — chapir il tudestg svizzer",
+    title: "Heidi — discurs vairs en tudestg, franzos ed englais",
     description:
-      "Chapir quai che vegn discurrì propi enturn tai. Heidi decifrescha messadis reals, declera ils pleds che ti n’enconuschas anc betg e controllescha mintga resposta tenor furmas dialectalas veras. Il tudestg da Turitg, il tudestg standard svizzer, il franzos da la Svizra romanda e l’englais èn averts; il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
+      "Exercitescha il discurs da preschentaziun, la sesida, la visita tar il medi ed il messadi da la vischina avant ch’els vegnan. Discurs entirs, sco ch’ins als maina en Svizra, sin tes nivel. Averts oz: {openCourses}.",
   },
 
   language: {
@@ -156,6 +157,16 @@ export const rm: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "Exercitescha il discurs vair.",
+      lead: "Per il discurs da preschentaziun, la sesida, il medi e la vita en chasa. Exercitar questa saira, dir damaun.",
+      pick: "Tge lingua dovras ti?",
+      free: "Cumenzar è gratuit, senza conto.",
+      needs: "Per discurs che capitan propi",
+      needsLead: "Mintga situaziun è in discurs entir, sco ch’ins al maina qua: ti al audas, al chapeschas e dattas resposta.",
+      industries: "Per tia lavur",
+    },
     together: {
       title: "Emprender ensemen",
       lead: "In dialect discurr’ins cun umans. Perquai n’è Heidi betg mo per ina persuna suletta.",
@@ -1316,7 +1327,7 @@ export const rm: Dictionary = {
       },
     ],
     closing:
-      "Concretamain: l'emprim las linguas da quest pajais. Ils curs da tudestg standard svizzer e da franzos da la Svizra romanda èn averts, scrits cun la medema maschina; il talian svizzer ed il rumantsch èn scrits e vegnan averts sco proxims. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
+      "Concretamain: l'emprim las linguas da quest pajais, tuttas scrittas cun la medema maschina, e l'englais, che blers teams qua han en cumin. Averts oz: {openCourses}. En lavur: {nextCourses}. La mesadad discurrida viagia cun nus: mintgina da questas linguas vegn udida bler pli savens che scritta, e per mintgina datti medias che nagin n'ha tschernì tranter dialect e lingua standard. Quai che nus emprendain sin la via, quai scrivain nus.",
   },
 
   meaning: {
@@ -2477,12 +2488,7 @@ export const rm: Dictionary = {
       question: "Nua lavuras ti?",
       help: "Heidi dat lura dapli paisa a frasas da questa lavur en tias rundas.",
       options: {
-        care: "Tgira ed assistenza",
-        hospitality: "Gastronomia ed hotel",
-        office: "Biro",
-        construction: "Construcziun e mastergn",
-        health: "Sanadad ed ospital",
-        school: "Scola ed uffants",
+        ...industryNames("rm"),
         other: "Insatge auter",
       },
       other: "Tge fas ti? (facultativ)",
@@ -2836,12 +2842,7 @@ export const rm: Dictionary = {
           moving: "l’arrivada",
         },
         role: {
-          care: "tgira",
-          hospitality: "gastronomia",
-          office: "biro",
-          construction: "construcziun",
-          health: "sanadad",
-          school: "scola",
+          ...industryShorts("rm"),
           other: "tia lavur",
         },
         goal: {
@@ -5424,8 +5425,8 @@ export const rm: Dictionary = {
   languages: {
     title: "Las linguas da la Svizra e dal Liechtenstein",
     tagline: "Heidi. La lingua, en la quala ti vivas.",
-    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Oz datti trais da quellas: il tudestg da Turitg, il tudestg standard svizzer ed il franzos da la Svizra romanda, e latiers l’englais per la lavur ed ils viadis. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims; ils auters dialects èn planisads. Qua na stattan naginas datas.",
-    homeLead: "Oz emprendas ti qua il tudestg da Turitg, il tudestg standard svizzer, il franzos da la Svizra romanda e l’englais. Il talian ed il rumantsch èn scrits e vegnan averts sco proxims.",
+    lead: "Heidi duai daventar il lieu, nua ch’ins emprenda las linguas da la Svizra e dal Liechtenstein — per persunas che vivan qua. Averts oz: {openCourses}. En lavur: {nextCourses}. Ils auters dialects èn planisads. Qua na stattan naginas datas.",
+    homeLead: "Averts oz: {openCourses}. En lavur: {nextCourses}.",
     homeCta: "Guarda tut las linguas",
     builtBy: "Construì a Turitg, d’ina persuna ch’è sezza vegnida a viver qua.",
     status: {

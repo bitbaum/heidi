@@ -1,7 +1,7 @@
 import type { MomentPath } from "./moment.ts";
 
 /** The paths every course can offer, in the order they are listed after its own. */
-export const MOMENT_PATHS: readonly MomentPath[] = [
+export const SHARED_PATHS: readonly MomentPath[] = [
   {
     id: "get-the-job",
     title: { de: "Zur neuen Stelle: Büro und Informatik", en: "Get the job: office and tech", fr: "Décrocher un poste : bureau et informatique", it: "Trovare lavoro: ufficio e informatica", rm: "Ina nova plazza: biro ed informatica", ru: "Новая работа: офис и ИТ" },

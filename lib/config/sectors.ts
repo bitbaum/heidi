@@ -32,6 +32,8 @@ import { SITUATIONS } from "../situations/active.ts";
 import { ASSISTANT_NAME } from "./site.ts";
 import type { Locale } from "../i18n/locales.ts";
 import type { StatusFigure } from "../domain/situations/module.ts";
+import { INDUSTRY_NAMES, type IndustryId } from "../situations/industries/names.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 
 /** The care scenes, counted from the pack: the offer names the figure the product has. */
 const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
@@ -43,7 +45,9 @@ export type SectorId =
   | "schools"
   | "languageSchools"
   | "relocation"
-  | "employers";
+  | "employers"
+  // Every other industry is a record of its own (`industry-offers/`).
+  | IndustryId;
 
 /**
  * The languages the organisation pages are written in: every language of the
@@ -119,6 +123,13 @@ export type Sector = {
    */
   scenes: readonly string[];
   /**
+   * The industries of the content this sector is (`situations/industries`):
+   * their situations are added in EVERY open course that has them, so a
+   * course that opens is offered here without a line in this file
+   * (`domain/orgs/sector-courses.ts`, `sceneIdsOf`).
+   */
+  industries?: readonly IndustryId[];
+  /**
    * The same sector's situations in the OTHER open courses, by course id. A
    * course has its own scenes with their own ids, so they are named, not
    * guessed; `sector-courses.test.ts` holds every id to its course.
@@ -131,7 +142,7 @@ export type Sector = {
   pilot: Copy;
 };
 
-export const SECTORS: readonly Sector[] = [
+const FOUNDING: readonly Sector[] = [
   {
     id: "care",
     name: { de: "Alters- und Pflegeheime", en: "Care and nursing homes", fr: "Soins et établissements médico-sociaux", it: "Cure e case per anziani", rm: "Tgira e chasas d’attempads", ru: "Уход и дома престарелых" },
@@ -185,6 +196,7 @@ export const SECTORS: readonly Sector[] = [
       ru: "Мы не знаем, можно ли вашим сотрудникам держать в этот момент телефон. От этого зависит, как всё это могло бы работать.",
     },
     // Every care scene of the pack, as it grows: a new one appears here by itself.
+    industries: ["care"],
     scenes: CARE.map((scene) => scene.id),
     video: {
       src: "/videos/care-shift.mp4",
@@ -244,6 +256,7 @@ export const SECTORS: readonly Sector[] = [
       ru: "Допустимо ли это вообще в вашей обстановке, ещё до того, как окажется полезным. Это ваш вопрос, не наш.",
     },
     // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
+    industries: ["health"],
     scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
     courseScenes: { "de-ch": ["emergency", "admission", "discharge", "shift-colleagues", "pain", "handover", "relative-phone"], "fr-ch": ["emergency", "admission", "discharge", "shift-colleagues", "pain", "handover", "relative-phone"] },
     pilot: {
@@ -302,6 +315,7 @@ export const SECTORS: readonly Sector[] = [
       source: "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2011/11/311_unterrichtssprache.html",
     },
     // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
+    industries: ["school"],
     scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
     courseScenes: { "de-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "parent-teacher-talk", "appointment-email"], "fr-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment"] },
     pilot: {
@@ -462,6 +476,7 @@ export const SECTORS: readonly Sector[] = [
       ru: "Кто это покупает — отдел кадров или команда. Мы и этого ещё не спрашивали.",
     },
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
+    industries: ["office"],
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
     courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
     pilot: {
@@ -473,6 +488,18 @@ export const SECTORS: readonly Sector[] = [
       ru: "Одна команда, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, стали ли они лучше понимать неформальную часть, и вас — заметно ли это в команде.",
     },
   },
+];
+
+/** An industry's name in the languages of these pages, which read Standard German where the site reads the dialect. */
+const industryName = (id: IndustryId): Copy => {
+  const n = INDUSTRY_NAMES[id];
+  return { de: n.de.name, en: n.en.name, fr: n.fr.name, it: n.it.name, rm: n.rm.name, ru: n.ru.name };
+};
+
+/** The kinds of organisation this began with, then every industry with an offer of its own. */
+export const SECTORS: readonly Sector[] = [
+  ...FOUNDING,
+  ...INDUSTRY_OFFERS.map(({ id, moment, stake, offer, unknown, pilot }): Sector => ({ id, name: industryName(id), moment, stake, offer, unknown, pilot, scenes: [], industries: [id], courseScenes: {} })),
 ];
 
 /**
@@ -595,7 +622,8 @@ export const FORBIDDEN_CLAIMS: readonly string[] = [
   "vertrauen auf",
   "proven",
   "bewährt",
-  "clients",
+  // A bank has clients of its own, and its page may say so.
+  "our clients",
   "Referenzen",
 ];
 

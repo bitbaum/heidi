@@ -2,6 +2,7 @@ import type { CallGuide, CallOutcome, MailDraft } from "@bitbaum/adminkit/growth
 import { DEFAULT_COURSE } from "../course/registry.ts";
 import { sectorCourses } from "../domain/orgs/sector-courses.ts";
 import { SELF_SEATS } from "../domain/orgs/self-start.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 import { SECTORS } from "./sectors.ts";
 import { ASSISTANT_NAME } from "./site.ts";
 
@@ -93,6 +94,17 @@ const SPOKEN: Record<string, Spoken> = {
   },
 };
 
+/** An industry is spoken to with its own record, and with what is true of every one of them. */
+for (const { id, sell } of INDUSTRY_OFFERS)
+  SPOKEN[id] = {
+    who: sell.who,
+    topic: sell.topic,
+    question: sell.question,
+    listen: sell.listen,
+    pitch: `${B} ist genau dafür da: ${PHONE}, mit denen Ihre Leute diese Gespräche vorher üben, in der Sprache, die ihnen fehlt.`,
+    team: sell.team,
+  };
+
 /** A customer type added in the back office: nothing about their day is claimed. */
 const ANY: Spoken = {
   who: "neue Mitarbeitende aus dem Ausland",
@@ -154,7 +166,7 @@ export function heidiCallGuide(segment: string, who: { caller: string; person?: 
         answers: [
           { they: "Ja, das kennen wir", you: "Können Sie mir ein Beispiel aus letzter Zeit erzählen?" },
           { they: "Das ist kein Problem", you: "Das freut mich. Was machen Sie, dass es bei Ihnen gut geht?", then: "today" },
-          { they: "Wir haben Deutschkurse", you: "Gut. Dort lernt man Hochdeutsch. Kommt die Mundart darin auch vor?" },
+          { they: "Wir haben Sprachkurse", you: "Gut. Kommen darin auch die Gespräche aus Ihrem Arbeitstag vor?" },
         ],
       },
       {

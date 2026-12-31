@@ -12,6 +12,7 @@ import { check } from "../variety/check.ts";
 import { DE_CH_SITUATIONS } from "../situations/packs/de-ch.ts";
 import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { SOURCES } from "../research/sources.ts";
+import { OWN_LINES } from "../situations/pack.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { buildPracticeBank } from "../domain/practice/published.ts";
@@ -79,7 +80,7 @@ describe("its scenes, written for a learner from zero", () => {
     for (const l of LINES) {
       assert.ok(l.bridge.trim() && l.bridge !== l.target, `${l.scene}:${l.i}`);
       assert.ok(l.level && LEVELS.includes(l.level), `${l.scene}:${l.i} has level ${l.level}`);
-      assert.ok(l.source in SOURCES, `${l.scene}:${l.i} cites «${l.source}»`);
+      assert.ok(l.source === OWN_LINES || l.source in SOURCES, `${l.scene}:${l.i} cites «${l.source}»`);
       assert.equal(l.grammar, undefined, "the course has no grammar topics yet");
       if (l.skill) {
         assert.ok(isSkill(l.skill));

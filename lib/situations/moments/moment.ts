@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/locales.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
+import type { IndustryId } from "../industries/names.ts";
 import type { LessonFocus } from "../../domain/paths/path.ts";
 import type { DomainWords, Reason, SceneWords } from "../pack.ts";
 
@@ -45,6 +46,8 @@ export type MomentPath = {
   id: string;
   title: Explained;
   reasons: readonly Reason[];
+  /** The industry it is for: chosen for whoever says they work there. */
+  roles?: readonly IndustryId[];
   lessons: readonly string[];
   /** The task at the path's end. */
   checkpoint: Explained;

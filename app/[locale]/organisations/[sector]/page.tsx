@@ -26,24 +26,32 @@ import { DISPLAY } from "@/lib/variety/display";
 import { wordPath } from "@/lib/domain/practice/slug";
 import { CTA } from "../../_components/shared/cta";
 import { CourseRowLink } from "../../_components/course/course-row-link";
-import { sectorCourses } from "@/lib/domain/orgs/sector-courses";
+import { sceneIdsOf, sectorCourses } from "@/lib/domain/orgs/sector-courses";
 import { explainedIn } from "@/lib/course/explained";
 import { courseName } from "@/lib/course/choice";
 import { Meaning } from "../../_components/shared/meaning";
-import { courseById } from "@/lib/course/registry";
+import { ACTIVE_COURSE, courseById } from "@/lib/course/registry";
 
 /**
  * Where each sector's page opens: a place its people know, from the catalogue
  * (`lib/config/photos.ts`). A sector page was a title and a rule; the six
  * looked like one page with the words swapped.
  */
-const SECTOR_PHOTO: Record<SectorId, { light: PhotoId; position?: string }> = {
+const SECTOR_PHOTO: Partial<Record<SectorId, { light: PhotoId; position?: string }>> = {
   care: { light: "lakeDay" },
   hospitals: { light: "courtyardDay", position: "40% 50%" },
   schools: { light: "badiDay", position: "50% 60%" },
   languageSchools: { light: "townHallDay" },
   relocation: { light: "stationDay", position: "70% 50%" },
   employers: { light: "guildHousesDay", position: "72% 50%" },
+  finance: { light: "zurichDay" },
+  tech: { light: "limmatNight" },
+  pharma: { light: "luzernDay", position: "52% 50%" },
+  retail: { light: "bakeryDay" },
+  logistics: { light: "postDay" },
+  public: { light: "bernDay" },
+  hospitality: { light: "luganoLake" },
+  construction: { light: "lausanneOldTown", position: "35% 50%" },
 };
 
 export function generateStaticParams() {
@@ -89,7 +97,7 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
   const query = await searchParams;
   const fromMail = query.utm_medium === "email" && query.tried !== "1";
   const back = `${base}/${sector.id}?${new URLSearchParams([...Object.entries(query).filter((e): e is [string, string] => e[0].startsWith("utm_") && typeof e[1] === "string"), ["tried", "1"]])}`;
-  const scenes = sector.scenes.map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
+  const scenes = sceneIdsOf(sector, ACTIVE_COURSE.id).map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
   const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary, {}, DISPLAY.senses);
   // Each number once (`statusFigures`); a zero is said in words below.
   const status = statusFigures(mod.status).map((figure) => ({ label: FIGURE_LABEL[figure.key][lang], value: figure.value }));
@@ -107,7 +115,7 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
           eyebrow={dict.nav.organisations}
           title={sector.name[lang]}
           lead={sector.moment[lang]}
-          aside={<HeaderPhoto {...SECTOR_PHOTO[sector.id]} photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
+          aside={SECTOR_PHOTO[sector.id] && <HeaderPhoto {...SECTOR_PHOTO[sector.id]!} photos={dict.photos} creditHref={`${href(locale, "impressum")}#photos`} />}
         >
           {/* The call to action sits INSIDE the header, so on a phone it comes
               before the photo: one screen, one door to the form, and a second,

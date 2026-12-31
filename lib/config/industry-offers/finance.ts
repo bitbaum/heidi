@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const FINANCE_OFFER: IndustryOffer = {
+  id: "finance",
+  moment: {
+    de: "Die Kundin fragt, was die Anlage im schlechtesten Fall kostet. Der Berater weiss die Antwort genau, nur nicht in ihrer Sprache. Er sagt etwas Ungefähres, und sie sagt, sie überlege es sich.",
+    en: "The client asks what the investment costs in the worst case. The adviser knows the answer exactly, just not in her language. He says something vague, and she says she will think about it.",
+    fr: "La cliente demande ce que le placement lui coûterait dans le pire des cas. Le conseiller connaît la réponse exacte, mais pas dans sa langue. Il répond vaguement, et elle dit qu’elle va réfléchir.",
+    it: "La cliente chiede quanto le costerebbe l’investimento nel peggiore dei casi. Il consulente sa la risposta esatta, ma non nella sua lingua. Risponde in modo vago, e lei dice che ci penserà.",
+    rm: "La clienta dumonda quant che l’investiziun la custass en il mender cas. Il cussegliader sa la resposta exacta, ma betg en sia lingua. El di insatge vag, ed ella di ch’ella ponderia.",
+    ru: "Клиентка спрашивает, во что вложение обойдётся ей в худшем случае. Консультант точно знает ответ, но не на её языке. Он отвечает приблизительно, и она говорит, что подумает.",
+  },
+  stake: {
+    de: "In der Beratung und am Schalter ist ein ungenauer Satz nicht unhöflich, sondern falsch: Risiko, Kosten und Fristen müssen verstanden sein. Und wer das Gespräch nicht führen kann, gibt es weiter.",
+    en: "In advice and at the counter a vague sentence is not impolite, it is wrong: risk, cost and deadlines have to be understood. And whoever cannot hold the conversation hands it on.",
+    fr: "Dans le conseil et au guichet, une phrase imprécise n’est pas impolie, elle est fausse : le risque, les coûts et les délais doivent être compris. Et qui ne peut pas mener l’entretien le transmet à quelqu’un d’autre.",
+    it: "Nella consulenza e allo sportello una frase imprecisa non è scortese, è sbagliata: rischio, costi e scadenze devono essere capiti. E chi non riesce a condurre il colloquio lo passa a qualcun altro.",
+    rm: "En la cussegliaziun ed al spurtegl n’è ina frasa nunprecisa betg malcurtaschaivla, mabain fallada: ristga, custs e termins ston esser chapids. E tgi che na po betg manar il discurs, surdat el.",
+    ru: "В консультации и у окошка неточная фраза не невежлива, а неверна: риск, расходы и сроки должны быть поняты. А кто не может вести разговор, передаёт его другому.",
+  },
+  offer: {
+    de: "Ihre Leute üben die Gespräche, bevor sie sie führen: ein Beratungsgespräch, die Rückfrage zu einer ungewöhnlichen Zahlung, den Anruf nach einem Schaden, die Sitzung im Team. In der Sprache, die ihnen fehlt, und auf ihrem Niveau.",
+    en: "Your people practice the conversations before they have them: a client meeting, the question about an unusual payment, the call after a claim, the team meeting. In the language they are missing, at their level.",
+    fr: "Vos collaborateurs exercent les conversations avant de les mener : un entretien de conseil, la question sur un paiement inhabituel, l’appel après un sinistre, la séance d’équipe. Dans la langue qui leur manque, et à leur niveau.",
+    it: "Le vostre persone esercitano le conversazioni prima di affrontarle: un colloquio di consulenza, la domanda su un pagamento insolito, la telefonata dopo un sinistro, la riunione di squadra. Nella lingua che manca loro, e al loro livello.",
+    rm: "Vossa glieud exercitescha ils discurs avant che als manar: in discurs da cussegliaziun, la dumonda davart in pajament nunusità, il telefon suenter in donn, la sesida dal team. En la lingua che la manca, e sin ses nivel.",
+    ru: "Ваши сотрудники тренируют разговоры до того, как им придётся их вести: консультацию клиента, вопрос о необычном платеже, звонок после страхового случая, совещание команды. На языке, которого им не хватает, и на их уровне.",
+  },
+  unknown: {
+    de: "Was fehlt bei Ihnen am häufigsten: Englisch im Team, Französisch oder Italienisch mit der Kundschaft, oder die Mundart?",
+    en: "Which language do your people miss most often: English in the team, French or Italian with clients, or the dialect?",
+    fr: "Quelle langue manque le plus souvent chez vous : l’anglais dans l’équipe, l’allemand ou l’italien avec la clientèle, ou le dialecte ?",
+    it: "Quale lingua manca più spesso da voi: l’inglese in squadra, il tedesco o il francese con la clientela, oppure il dialetto?",
+    rm: "Tge lingua manca tar Vus il pli savens: l’englais en il team, il franzos u il talian cun la clientella, u il dialect?",
+    ru: "Какого языка у вас не хватает чаще всего: английского в команде, французского или итальянского с клиентами или диалекта?",
+  },
+  pilot: {
+    de: "Ein Team aus der Beratung oder dem Kundendienst, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, welche Gespräche sie jetzt selbst führen, und Sie, ob weniger weitergegeben wird.",
+    en: "One team from advice or client service, four weeks, free. Afterwards we ask your people which conversations they now hold themselves, and you whether fewer are handed on.",
+    fr: "Une équipe du conseil ou du service clientèle, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs quelles conversations ils mènent désormais eux-mêmes, et à vous si l’on en transmet moins.",
+    it: "Una squadra della consulenza o del servizio clienti, quattro settimane, gratis. Poi chiediamo alle vostre persone quali colloqui conducono ora da sole, e a voi se se ne passano di meno.",
+    rm: "In team da la cussegliaziun u dal servetsch a la clientella, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge discurs ch’ella maina ussa sezza, e Vus schebain che main vegn surdà.",
+    ru: "Одна команда из консультации или обслуживания клиентов, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, какие разговоры они теперь ведут сами, и вас — реже ли их передают другим.",
+  },
+  sell: {
+    audience: "Personalentwicklung, Ausbildung und Leitungen der Kundenberatung von Banken und Versicherungen in der Schweiz",
+    roles: ["Personalentwicklung", "Leitung Ausbildung", "Leitung Kundenberatung", "HR Business Partner"],
+    who: "die Sprachkurse oder die Weiterbildung in der Kundenberatung",
+    topic: "Mitarbeitende, die fachlich alles können und Kundengespräche trotzdem weitergeben, weil die Sprache fehlt",
+    question: "Was passiert bei Ihnen, wenn eine Kundin eine andere Sprache spricht als die Beraterin oder der Berater?",
+    listen: "Welche Sprache fehlt, in welchem Gespräch, und wer es heute übernimmt.",
+    team: "ein Team aus der Beratung oder dem Kundendienst",
+    avoid: ["Fachwissen, Zertifizierung oder Beratungspflichten (FIDLEG) abdecken: Heidi übt die Sprache, nicht das Fach"],
+  },
+};

@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { Dictionary } from "./de.ts";
 
 /**
@@ -24,9 +25,9 @@ const teaser = {
 export const fr: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — comprendre le suisse allemand",
+    title: "Heidi — de vraies conversations en allemand, en français et en anglais",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse, le français de Suisse romande et l'anglais sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
+      "Exerce l’entretien d’embauche, la séance, la visite chez le médecin et le message de la voisine avant qu’ils n’arrivent. Des conversations entières, comme on les mène en Suisse, à ton niveau. Ouverts aujourd’hui : {openCourses}.",
   },
 
   language: {
@@ -140,6 +141,16 @@ export const fr: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "À l’aise dans la vraie conversation.",
+      lead: "Pour l’entretien d’embauche, la séance, le médecin et la vie dans l’immeuble. À pratiquer ce soir, à dire demain.",
+      pick: "De quelle langue as-tu besoin ?",
+      free: "Commencer est gratuit, sans compte.",
+      needs: "Pour des conversations qui arrivent vraiment",
+      needsLead: "Chaque situation est une conversation entière, comme on la mène ici : tu l’entends, tu la comprends et tu réponds.",
+      industries: "Pour ton travail",
+    },
     together: {
       title: "Apprendre ensemble",
       lead: "Un dialecte se parle avec des gens. Heidi n’est donc pas faite pour une seule personne.",
@@ -1300,7 +1311,7 @@ export const fr: Dictionary = {
       },
     ],
     closing:
-      "Concrètement : d'abord les langues de ce pays. Les cours d'allemand standard suisse et de français de Suisse romande sont ouverts, écrits sur la même machine ; l'italien de Suisse et le romanche sont écrits et ouvrent ensuite. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
+      "Concrètement : d'abord les langues de ce pays, toutes écrites sur la même machine, et l'anglais, que beaucoup d'équipes ont en commun ici. Ouverts aujourd’hui : {openCourses}. En préparation : {nextCourses}. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
   },
 
   meaning: {
@@ -2461,12 +2472,7 @@ export const fr: Dictionary = {
       question: "Où travailles-tu ?",
       help: "Heidi met alors plus de poids sur les phrases de ce travail dans tes séries.",
       options: {
-        care: "Soins et accompagnement",
-        hospitality: "Restauration et hôtellerie",
-        office: "Bureau",
-        construction: "Construction et artisanat",
-        health: "Santé et hôpital",
-        school: "École et enfants",
+        ...industryNames("fr"),
         other: "Autre chose",
       },
       other: "Que fais-tu ? (facultatif)",
@@ -2820,12 +2826,7 @@ export const fr: Dictionary = {
           moving: "l’installation",
         },
         role: {
-          care: "les soins",
-          hospitality: "la restauration",
-          office: "le bureau",
-          construction: "le chantier",
-          health: "la santé",
-          school: "l’école",
+          ...industryShorts("fr"),
           other: "ton travail",
         },
         goal: {
@@ -5408,8 +5409,8 @@ export const fr: Dictionary = {
   languages: {
     title: "Les langues de la Suisse et du Liechtenstein",
     tagline: "Heidi. La langue dans laquelle tu vis.",
-    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande, avec en plus l’anglais pour le travail et les voyages. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
-    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse, le français de Suisse romande et l’anglais. L’italien et le romanche sont écrits et ouvrent ensuite.",
+    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Ouverts aujourd’hui : {openCourses}. En préparation : {nextCourses}. Les autres dialectes sont prévus. Il n’y a pas de date ici.",
+    homeLead: "Ouverts aujourd’hui : {openCourses}. En préparation : {nextCourses}.",
     homeCta: "Découvre toutes les langues",
     builtBy: "Construit à Zurich, par quelqu’un qui est aussi venu s’installer ici.",
     status: {

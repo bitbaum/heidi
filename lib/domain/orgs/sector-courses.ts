@@ -1,6 +1,7 @@
 import { courseData } from "../../course/data.ts";
 import { ACTIVE_COURSE, COURSES, courseById, offered, type Course, type CourseId, type EntryMode } from "../../course/registry.ts";
 import { SECTORS, type Sector } from "../../config/sectors.ts";
+import { industryScenes } from "../../situations/industries/index.ts";
 
 /**
  * WHAT A SECTOR CAN TRAIN IN, per open course, counted from the course itself.
@@ -12,8 +13,19 @@ import { SECTORS, type Sector } from "../../config/sectors.ts";
  */
 export type SectorCourse = { course: CourseId; entry: EntryMode; situations: number; lines: number; check: boolean; first: string };
 
-/** `Sector.scenes` names the scenes of the build's own course, which every page shows by default. */
-export const sceneIdsOf = (sector: Sector, course: CourseId): readonly string[] => (course === ACTIVE_COURSE.id ? sector.scenes : (sector.courseScenes[course] ?? []));
+/**
+ * The situations a sector has in a course: the ones named for it by hand
+ * (`Sector.scenes` for the build's own course), then every one of its
+ * industries' the course has lines for. The second half needs no list, so an
+ * industry with a new situation offers it to its employers in every language
+ * at once.
+ */
+export function sceneIdsOf(sector: Sector, course: CourseId): readonly string[] {
+  const named = course === ACTIVE_COURSE.id ? sector.scenes : (sector.courseScenes[course] ?? []);
+  if (!sector.industries?.length) return named;
+  const has = new Set(courseData(course).situations.flatMap((pack) => pack.situations).map((scene) => scene.id));
+  return [...new Set([...named, ...sector.industries.flatMap(industryScenes).filter((id) => has.has(id))])];
+}
 
 export function sectorCourses(sector: Sector): SectorCourse[] {
   return COURSES.filter(offered).flatMap((course) => {

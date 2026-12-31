@@ -1,7 +1,7 @@
 import type { MomentDomain } from "./moment.ts";
 
 /** The headings the shared moments stand under, after a course's own. */
-export const MOMENT_DOMAINS: readonly MomentDomain[] = [
+export const SHARED_DOMAINS: readonly MomentDomain[] = [
   {
     id: "interviews",
     words: {

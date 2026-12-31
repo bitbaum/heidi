@@ -1,6 +1,6 @@
 import type { DeclaredLevel, VarietyTag } from "../../variety/pack.ts";
 import type { LineRef, ReplyTemplate } from "../../domain/practice/templates/template.ts";
-import type { Phrase, Situation, SituationPack } from "../pack.ts";
+import { OWN_LINES, type Phrase, type Situation, type SituationPack } from "../pack.ts";
 import { MOMENT_DOMAINS, MOMENTS, momentById } from "../moments/index.ts";
 
 /**
@@ -35,11 +35,10 @@ export type CourseScripts = { variety: VarietyTag; scripts: readonly Script[] };
 
 type Extra = Pick<Phrase, "skill" | "register" | "acceptedAnswers" | "source" | "grammar" | "convention">;
 
-/** How a course writes its lines: its source once, then «who, level, line, meaning». */
-export function linesFrom(source: string) {
-  const line = (direction: Phrase["direction"]) => (level: DeclaredLevel, target: string, bridge: string, extra: Partial<Extra> = {}): Phrase => ({ target, bridge, direction, level, source, ...extra });
-  return { hear: line("hear"), say: line("say") };
-}
+const line = (direction: Phrase["direction"]) => (level: DeclaredLevel, target: string, bridge: string, extra: Partial<Extra> = {}): Phrase => ({ target, bridge, direction, level, source: OWN_LINES, ...extra });
+
+/** How a course writes its lines: «who, level, line, meaning». They are ours, and say so; a word looked up somewhere names the place in `extra.source`. */
+export const ourLines = { hear: line("hear"), say: line("say") };
 
 export function script(id: string, lines: readonly Phrase[], replies: readonly ScriptReply[] = []): Script {
   if (!momentById(id)) throw new Error(`a script for «${id}», which is no moment (lib/situations/moments)`);

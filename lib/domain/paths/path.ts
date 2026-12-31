@@ -4,7 +4,7 @@ import type { CourseId } from "../../course/registry.ts";
 import type { Hears } from "../profile/profile.ts";
 import type { Reason } from "../profile/reasons.ts";
 import { placementReplies, type ImmediateGoal, type Placement } from "./placement.ts";
-import type { GoalKind } from "../profile/goal.ts";
+import type { GoalKind, Role } from "../profile/goal.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 
 export type LearningPath = {
@@ -27,6 +27,8 @@ export type LearningPath = {
    * gets rounds that lean toward this path's lessons (`practice/lean.ts`).
    */
   goals?: readonly GoalKind[];
+  /** The kinds of work it is for (`situations/industries`): first for whoever says they do it. */
+  roles?: readonly Role[];
 };
 
 export function recommendPath(
@@ -39,12 +41,16 @@ export function recommendPath(
   goal?: GoalKind | null,
   /** How far a path lies under where the learner starts; 0 is not at all. Decides between paths that serve the same reasons. */
   under: (path: LearningPath) => number = () => 0,
+  /** The work they said they do: after a dated goal, before the reasons. */
+  role?: Role | null,
 ): LearningPath | undefined {
   const available = paths.filter((path) => path.course === course);
   const now = immediate ? available.find((path) => path.immediate?.includes(immediate)) : undefined;
   if (now) return now;
   const dated = goal ? available.find((path) => path.goals?.includes(goal)) : undefined;
   if (dated) return dated;
+  const work = role ? available.find((path) => path.roles?.includes(role)) : undefined;
+  if (work) return work;
   const goals = (path: LearningPath) => path.reasons.filter((reason) => reasons.includes(reason)).length;
   const topics = (path: LearningPath) => path.interests?.filter((interest) => interests.includes(interest)).length ?? 0;
   return available.reduce<LearningPath | undefined>(

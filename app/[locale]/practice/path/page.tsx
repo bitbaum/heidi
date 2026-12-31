@@ -19,8 +19,8 @@ export default async function PathPage({ params }: { params: Promise<{ locale: s
   const dict = await pageDictionary(locale);
   return (
     <Shell>
-      <h1 className="sr-only">{dict.learning.path.title}</h1>
-      <div className="pt-6"><LevelAsk t={dict.profile.hears} /></div>
+      <h1 className="headline pt-8 text-title">{dict.learning.path.title}</h1>
+      <div className="mt-6"><LevelAsk t={dict.profile.hears} /></div>
       <GuidedPathSection locale={locale} titles={dict.situations.scenes} />
     </Shell>
   );

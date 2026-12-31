@@ -12,7 +12,7 @@ export function withMoments(own: Guided, course: CourseId, scenes: ReadonlySet<s
   if (moments.length === 0) return own;
   const paths = MOMENT_PATHS.flatMap((path): LearningPath[] => {
     const lessons = path.lessons.filter((id) => scenes.has(id));
-    return lessons.length >= ENOUGH ? [{ id: path.id, course, title: path.title, reasons: path.reasons, lessons }] : [];
+    return lessons.length >= ENOUGH ? [{ id: path.id, course, title: path.title, reasons: path.reasons, ...(path.roles ? { roles: path.roles } : {}), lessons }] : [];
   });
   const checkpoints = Object.fromEntries(MOMENT_PATHS.filter((p) => paths.some((made) => made.id === p.id)).map((p) => [p.id, p.checkpoint]));
   const rolePlays = Object.fromEntries(moments.map((m) => [m.id, m.rolePlay]));

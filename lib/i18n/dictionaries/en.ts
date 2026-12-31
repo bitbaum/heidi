@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { Dictionary } from "./de.ts";
 
 /**
@@ -24,9 +25,9 @@ const teaser = {
 export const en: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — understand Swiss German",
+    title: "Heidi — real conversations in German, French and English",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German, Swiss French and English are open now; Italian and Romansh are written and open next.",
+      "Practice the job interview, the meeting, the doctor's visit and the neighbor's message before they happen. Whole conversations the way people have them in Switzerland, at your level. Open now: {openCourses}.",
   },
 
   language: {
@@ -140,6 +141,16 @@ export const en: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "Ready for the real conversation.",
+      lead: "For the job interview, the meeting, the doctor and life in your building. Practice it tonight, say it tomorrow.",
+      pick: "Which language do you need?",
+      free: "Free to start, no account.",
+      needs: "For conversations that really happen",
+      needsLead: "Every situation is a whole conversation the way people have it here: you hear it, understand it and answer for yourself.",
+      industries: "For your work",
+    },
     together: {
       title: "Learn together",
       lead: "A dialect is something you speak with people. So Heidi is not only for one.",
@@ -1141,7 +1152,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
+    lead: "Heidi helps people in Switzerland understand the language around them, answer real messages and practice real conversations before they happen. Open now: {openCourses}.",
     sections: [
       {
         title: "Why it exists",
@@ -1309,7 +1320,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine, and so is English, which many teams here share; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: the languages of this country first, all written on the same machine, and English, which many teams here share. Open now: {openCourses}. Being written: {nextCourses}. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -2466,12 +2477,7 @@ export const en: Dictionary = {
       question: "Where do you work?",
       help: "Heidi then puts more weight on sentences from that work in your rounds.",
       options: {
-        care: "Care and support",
-        hospitality: "Hospitality",
-        office: "Office",
-        construction: "Construction and trades",
-        health: "Health and hospital",
-        school: "School and children",
+        ...industryNames("en"),
         other: "Something else",
       },
       other: "What do you do? (optional)",
@@ -2825,12 +2831,7 @@ export const en: Dictionary = {
           moving: "settling in",
         },
         role: {
-          care: "care",
-          hospitality: "hospitality",
-          office: "office work",
-          construction: "construction",
-          health: "health care",
-          school: "school",
+          ...industryShorts("en"),
           other: "your work",
         },
         goal: {
@@ -5416,8 +5417,8 @@ export const en: Dictionary = {
   languages: {
     title: "The languages of Switzerland and Liechtenstein",
     tagline: "Heidi. The language you live in.",
-    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French, with English for work and travel beside them. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
-    homeLead: "Today you learn Zurich German, Swiss Standard German, Swiss French and English here. Italian and Romansh are written and open next.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Open now: {openCourses}. Being written: {nextCourses}. The other dialects are planned. There are no dates here.",
+    homeLead: "Open now: {openCourses}. Being written: {nextCourses}.",
     homeCta: "See all languages",
     builtBy: "Built in Zurich, by someone who moved here too.",
     status: {

@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import { de, type Dictionary } from "./de.ts";
 
 /**
@@ -47,9 +48,9 @@ const teaser = {
 export const gsw: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — Schwiizerdütsch verstaa",
+    title: "Heidi — ächti Gspröch uf Tüütsch, Französisch und Änglisch",
     description:
-      "Verstaa, was um dich ume würklich gredt wird. Heidi übersetzt echti Nachrichte, erklärt d Wörter wo du na nöd kännsch, und prüeft jedi Antwort uf echti Dialektforme. Züridütsch, Schwiizer Hochdütsch und Wältsch sind offe; Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
+      "Üeb s Vorstelligsgspröch, d Sitzig, de Bsuech bim Tokter und d Nachricht vo de Nachberin, bevor si chömed. Ganzi Gspröch, wie mer s i de Schwiiz füert, uf dim Niveau. Offe sind {openCourses}.",
   },
 
   language: {
@@ -163,6 +164,16 @@ export const gsw: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "Parat für s ächte Gspröch.",
+      lead: "Für s Vorstelligsgspröch, d Sitzig, de Bsuech bim Tokter und s Läbe im Huus. Hüt zaabig üebe, moorn säge.",
+      pick: "Weli Spraach bruuchsch du?",
+      free: "Gratis aafange, ooni Konto.",
+      needs: "Für Gspröch, wo würkli chömed",
+      needsLead: "Jedi Situation isch es ganzes Gspröch, wie mer s da füert: Du ghöörsch s, verstaasch s und gisch sälber Antwort.",
+      industries: "Für dini Arbet",
+    },
     together: {
       title: "Zäme lerne",
       lead: "En Dialäkt redt me mit Mänsche. Drum isch d Heidi nöd nur für eini Person elei.",
@@ -1324,7 +1335,7 @@ export const gsw: Dictionary = {
       },
     ],
     closing:
-      "Konkret heisst das: zerscht d Sprache vo däm Land. D Kürs in Schwiizer Hochdütsch und Wältsch sind offe, gschribe uf de gliiche Maschine; Tessiner Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
+      "Konkret heisst das: zerscht d Sprache vo däm Land, ali uf de gliiche Maschine gschribe, und derzue Änglisch, wo vill Teams da teiled. Offe sind {openCourses}. In Arbet: {nextCourses}. D gredti Helfti reist mit: Jedi vo dene Sprache wird vill öfter ghört als gschribe, und für jedi gits Medie, wo niemert na Mundart und Hochsprach sortiert hät. Was mir debii lerned, schriibed mir uf.",
   },
 
   meaning: {
@@ -2481,12 +2492,7 @@ export const gsw: Dictionary = {
       question: "Wo schaffsch du?",
       help: "Dänn leit d Heidi i dine Runde meh Gwicht uf Sätz us dere Arbet.",
       options: {
-        care: "Pflege und Betreuig",
-        hospitality: "Gastro und Hotel",
-        office: "Büro",
-        construction: "Bau und Handwerch",
-        health: "Gsundheit und Spital",
-        school: "Schuel und Chind",
+        ...industryNames("gsw"),
         other: "Öppis anders",
       },
       other: "Was machsch? (freiwillig)",
@@ -2840,12 +2846,7 @@ export const gsw: Dictionary = {
           moving: "s Aacho",
         },
         role: {
-          care: "d Pflege",
-          hospitality: "d Gastro",
-          office: "s Büro",
-          construction: "de Bau",
-          health: "d Gsundheit",
-          school: "d Schuel",
+          ...industryShorts("gsw"),
           other: "dini Arbet",
         },
         goal: {
@@ -5428,8 +5429,8 @@ export const gsw: Dictionary = {
   languages: {
     title: "D Sprache vo de Schwiiz und vo Liechtenstein",
     tagline: "Heidi. D Sprach, i dere du läbsch.",
-    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Hüt git s drü devo: Züridütsch, Schwiizer Hochdütsch und Wältsch, und derzue Änglisch für d Arbet und underwägs. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf; di andere Mundarte sind planet. Datum staht da keis.",
-    homeLead: "Hüt lernsch du da Züridütsch, Schwiizer Hochdütsch, Wältsch und Änglisch. Italiänisch und Rätoromanisch sind gschribe und gönd als Nächschts uf.",
+    lead: "D Heidi söll de Ort wärde, wo me d Sprache vo de Schwiiz und vo Liechtenstein lernt — für Lüüt, wo da läbed. Offe sind {openCourses}. In Arbet: {nextCourses}. Di andere Mundarte sind planet. Datum staht da keis.",
+    homeLead: "Offe sind {openCourses}. In Arbet: {nextCourses}.",
     homeCta: "Lueg alli Sprache aa",
     builtBy: "Bout z Züri, vo öpperem, wo sälber da ane zoge isch.",
     status: {

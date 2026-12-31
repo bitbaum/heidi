@@ -27,9 +27,9 @@ import { PathChooser, type MakerCatalog } from "./path-chooser";
 import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
-// The next lesson's button: the strongest outline, not a second filled button
-// under the page's own (the round's start on /practice is that one).
-const NEXT = "inline-flex min-h-11 shrink-0 items-center rounded-control border-2 border-fg-primary px-4 text-sm font-semibold text-fg-primary hover:bg-surface-raised";
+// The next lesson's button is the one filled button of the pages a path is
+// shown on: on /practice the mixed round under it is outlined (`StartCard`).
+const NEXT = "mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-action px-5 text-base font-semibold text-on-action hover:opacity-90 sm:inline-flex sm:w-auto";
 const OUTLINED = "inline-flex min-h-11 shrink-0 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary hover:bg-surface-raised";
 const CHEVRON = "M2 4.5 6 8.5 10 4.5";
 
@@ -154,7 +154,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   }
 
   return (
-    <section aria-labelledby="guided-path" className="border-b border-border-subtle py-10" data-guided-path>
+    <section aria-labelledby="guided-path" className={short ? "pb-6 pt-8" : "py-8"} data-guided-path>
       <h2 id="guided-path" className="scroll-mt-anchor font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{lt.title}</h2>
       <p className="mb-0 mt-1 text-sm text-fg-secondary">
         <span lang={say(path.title).lang}>{say(path.title).text}</span> · {progress}
@@ -165,48 +165,59 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         </a>
       )}
 
-      <ol className="m-0 mt-5 max-w-2xl list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
+      <ol className="m-0 mt-4 max-w-2xl list-none divide-y divide-border-subtle p-0">
         {lessons.map(({ id, scene, evidence, skipped, passed, done }, index) => {
           const isNext = id === next?.id;
           const resuming = isNext && next?.reason === "resume";
-          const label = isNext ? (resuming ? lt.resume : lt.start) : done ? lt.again : lt.open;
+          const label = resuming ? lt.resume : lt.start;
           const status = isNext ? lt.next : passed ? lt.passed : done ? lt.done : fill(lt.lesson, { n: String(index + 1) });
-          const button = isNext ? NEXT : OUTLINED;
           return (
-            <li key={id} className={`py-4 ${short && !isNext ? "max-md:hidden" : ""}`} data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
-              <div className={`flex min-w-0 items-start gap-3 ${skipped ? "opacity-60" : ""}`}>
-                <span
-                  aria-hidden="true"
-                  className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums ${done ? "border-fg-primary bg-fg-primary text-surface-page" : isNext ? "border-fg-primary text-fg-primary" : "border-border-strong text-fg-muted"}`}
+            <li key={id} className={isNext ? "my-3 rounded-card border-2 border-fg-primary p-4" : short ? "max-md:hidden" : ""} data-lesson={id} data-lesson-next={isNext || undefined} data-lesson-skipped={skipped || undefined} data-lesson-passed={passed || undefined}>
+              {isNext ? (
+                <>
+                  <p className="m-0 text-sm font-medium text-fg-secondary">{status}</p>
+                  <h3 className="m-0 mt-1 font-heading text-lg font-semibold leading-snug text-fg-primary">{scene.title}</h3>
+                  <p className="mb-0 mt-1 text-base leading-normal text-fg-secondary" lang={say(scene.lesson).lang}>{say(scene.lesson).text}</p>
+                  {evidence.held > 0 && <p className="mb-0 mt-1 text-sm text-fg-muted">{fill(lt.held, { held: String(evidence.held), askable: String(evidence.askable) })}</p>}
+                  {resuming && !resumeRun ? (
+                    <SessionLink scope={{ kind: "scene", id }} locale={locale} className={NEXT}>{label}</SessionLink>
+                  ) : (
+                    <Link href={href(locale, "situations/" + id + (resumeRun ? "/run" : "/lesson"))} className={NEXT} data-lesson-open={id}>{label}</Link>
+                  )}
+                </>
+              ) : (
+                <Link
+                  href={href(locale, "situations/" + id + "/lesson")}
+                  className={`flex min-h-14 min-w-0 items-center gap-3 py-3 ${skipped ? "opacity-60" : ""}`}
+                  data-lesson-open={id}
                 >
-                  {done ? "✓" : index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="m-0 font-mono text-caption uppercase tracking-caps text-fg-muted">{status}</p>
-                  <h3 className="m-0 font-heading text-base font-semibold leading-snug text-fg-primary">{scene.title}</h3>
-                  <p className="mb-0 mt-0.5 text-sm leading-snug text-fg-secondary" lang={say(scene.lesson).lang}>{say(scene.lesson).text}</p>
-                  <p className="mb-0 mt-0.5 text-caption text-fg-muted">
-                    {evidence.askable > 0 ? fill(lt.held, { held: String(evidence.held), askable: String(evidence.askable) }) : lt.noExercises}
-                    {skipped && <> · {lt.skipped}</>}
-                  </p>
-                </div>
-                {resuming && !resumeRun ? (
-                  <SessionLink scope={{ kind: "scene", id }} locale={locale} className={button}>
-                    {label}
-                  </SessionLink>
-                ) : (
-                  <Link href={href(locale, "situations/" + id + (isNext && resumeRun ? "/run" : "/lesson"))} className={button} data-lesson-open={id}>
-                    {label}
-                  </Link>
-                )}
-              </div>
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums ${done ? "border-fg-primary bg-fg-primary text-surface-page" : "border-border-strong text-fg-muted"}`}
+                  >
+                    {done ? "✓" : index + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-heading text-base font-semibold leading-snug text-fg-primary">{scene.title}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-fg-secondary" lang={say(scene.lesson).lang}>{say(scene.lesson).text}</span>
+                    {(done || skipped || evidence.held > 0) && (
+                      <span className="mt-0.5 block text-sm text-fg-muted">
+                        {[done ? status : null, evidence.held > 0 ? fill(lt.held, { held: String(evidence.held), askable: String(evidence.askable) }) : null, skipped ? lt.skipped : null].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </span>
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-fg-muted">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </Link>
+              )}
               {skipped && (
                 <button type="button" onClick={() => skip(id, false)} className={`${QUIET} ms-10`} data-lesson-skip={id}>
                   {lt.undo}
                 </button>
               )}
               {isNext && (
-                <details className="group ms-10 mt-1 text-sm" data-lesson-more={id}>
+                <details className="group mt-1 text-sm" data-lesson-more={id}>
                   <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-fg-secondary hover:text-fg-primary [&::-webkit-details-marker]:hidden">
                     {lt.more}
                     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="transition-transform group-open:rotate-180">

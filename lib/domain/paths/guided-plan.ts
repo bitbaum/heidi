@@ -53,7 +53,7 @@ export function guidedPlan(input: {
     const levels = candidate.lessons.flatMap((id) => scenes[id]?.level ?? []);
     return levels.length > 0 ? levels.reduce((sum, level) => sum + Math.max(0, start - level), 0) / levels.length : 0;
   };
-  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate, goal, under);
+  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate, goal, under, profile?.role?.kind);
   const own = (profile?.ownPaths ?? []).flatMap((made) => asLearningPath(made, course, (id) => id in scenes) ?? []);
   const path = [...own, ...paths].find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
   if (!path) return null;

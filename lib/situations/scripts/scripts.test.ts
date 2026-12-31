@@ -4,6 +4,7 @@ import { COURSES } from "../../course/registry.ts";
 import { courseData } from "../../course/data.ts";
 import { LOCALES } from "../../i18n/locales.ts";
 import { glossLocales, loadGlosses } from "../../variety/packs/glosses/index.ts";
+import { OWN_LINES } from "../pack.ts";
 import { SOURCES } from "../../research/sources.ts";
 import { packOf } from "../../variety/active.ts";
 import { check } from "../../variety/check.ts";
@@ -72,7 +73,7 @@ for (const course of WRITTEN) {
       const wrong = scripts.flatMap((s) => s.phrases.flatMap((p) => [
         ...check(p.target, pack, "dispreferred").findings.map((f) => `${s.id}: «${p.target}» ${f.form} (${f.reason})`),
         ...purityProblems(p.target, pack).map((x) => `${s.id}: «${p.target}» ${x.kind} ${x.form}`),
-        ...(p.source in SOURCES ? [] : [`${s.id}: source ${p.source}`]),
+        ...(p.source === OWN_LINES || p.source in SOURCES ? [] : [`${s.id}: source ${p.source}`]),
         ...(/ß/.test(p.target + p.bridge) ? [`${s.id}: ß in «${p.target}»`] : []),
       ]));
       assert.deepEqual(wrong, []);

@@ -20,7 +20,8 @@ import { pageMetadata } from "@/lib/config/seo";
 import { auth, authEnabled } from "@/lib/auth";
 import { CountView } from "../_components/shared/count-view";
 import { CTA } from "../_components/shared/cta";
-import { organisationCourses } from "@/lib/domain/orgs/sector-courses";
+import { organisationCourses, sceneIdsOf } from "@/lib/domain/orgs/sector-courses";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { SELF_SEATS } from "@/lib/domain/orgs/self-start";
 import { courseName } from "@/lib/course/choice";
 
@@ -168,7 +169,7 @@ export default async function OrganisationsPage({
         >
           {SECTORS.map((sector) => {
             // The module at a glance (`domain/situations/module.ts`): what exists, never what is planned.
-            const scenes = sector.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
+            const scenes = sceneIdsOf(sector, ACTIVE_COURSE.id).map((id) => sceneById(id)).filter((scene) => scene !== undefined);
             const m = moduleOf(sector.id, scenes, []).status;
             return (
               <li key={sector.id} className="relative flex min-w-0 flex-col bg-surface-page p-4 sm:p-6">
