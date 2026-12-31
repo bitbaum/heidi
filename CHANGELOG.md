@@ -21,6 +21,12 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2026-12-31
+
+- **What you know already is not asked.** Every course asked how much of the language a learner follows and then never read the answer in practice: somebody who follows English was asked what «be» means, and fifty rounds in a row held no harder question. The answer now decides where practice, lessons, the path, the progress page and the next situation start, in every course by one rule (`startLevelOf`). It is asked with one tap above the path. Answers that clearly do not hold step the level down again.
+- **Every screen of a situation asks for something.** Between 39 and 84 in 100 heard lines, depending on the course, had a screen of their own that said there was no question about them. They are now the conversation above the next task, each with its meaning and its voice. The «which reply fits?» questions the courses already had are asked in situations too, and where a situation has little to ask, the learner builds more lines of their own.
+- What a question asks is its heading, not a small grey line, in practice, lessons, situations and games. A question about a word of the same meaning asked «What does this word mean?» in games; there is one rule for it now (`askOf`).
+
 ## 2026-12-29
 
 - The Swiss Italian and Rumantsch Grischun previews have their first grammar topics and practice questions. They remain available in course preview.

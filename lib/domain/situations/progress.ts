@@ -55,6 +55,8 @@ export type SituationProgress = {
   due: number;
   /** When the next question of this scene falls due, in ms; null when none is scheduled ahead. */
   dueAt: number | null;
+  /** How hard it is as a whole (`SceneOutline.level`). */
+  level?: 1 | 2 | 3;
 };
 
 /**
@@ -94,7 +96,7 @@ export function situationProgress(scene: SceneOutline, ledger: Ledger, now: Date
   const state: SituationState =
     total > 0 && followed === total ? (due > 0 ? "due" : "followed") : touched ? "started" : "new";
 
-  return { scene: scene.id, domain: scene.domain, reasons: scene.reasons, state, followed, total, met, revisit, open, due, dueAt };
+  return { scene: scene.id, domain: scene.domain, reasons: scene.reasons, state, followed, total, met, revisit, open, due, dueAt, ...(scene.level ? { level: scene.level } : {}) };
 }
 
 /** Every scene's progress, in the order given. */

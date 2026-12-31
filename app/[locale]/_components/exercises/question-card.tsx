@@ -5,6 +5,7 @@ import type { PracticeItem } from "@/lib/domain/practice/types";
 import type { AnswerMode } from "@/lib/domain/practice/stats";
 import { presentedIn } from "@/lib/domain/practice/present";
 import { VIEWS } from "./registry";
+import { askOf } from "./ask";
 import { ASK_TEXT } from "./chrome";
 import { useExerciseWords } from "./words";
 import { readModelView } from "../sync/sync-stores";
@@ -67,31 +68,11 @@ export function QuestionCard({
       (readModelView().words[item.source.word]?.asked ?? 0) === 0,
   );
 
-
-  const ask =
-    item.kind === "meaning" && item.relation
-      ? t.ask[item.relation]
-      : item.kind === "pair"
-      ? item.variety === "target"
-        ? t.ask.pairTarget
-        : t.ask.pairBridge
-      : // «Do you still know this one?» is a question about a word met before.
-        newWord
-        ? t.ask.cardNew
-        : // A cognate is asked from German: which Zurich word says this.
-          item.kind === "meaning" && item.german
-          ? t.ask.meaningFromGerman
-          : // A word shown without a sentence has no "here" to mean something in.
-            item.kind === "meaning" && item.said === item.focus
-            ? t.ask.meaningAlone
-            : t.ask[item.kind];
-
   return (
     <div data-question>
       {/* No box: during an exercise the question is the screen. What is asked
-          is one small line — a sentence in sentence case, which fits a phone
-          where the wide capitals of a label ran to two lines — and the words
-          asked about are the one large thing. */}
+          is the heading: it was one small grey line, and people met tiles and
+          words without seeing that anything was asked (owner, 2026-12-31). */}
       {/* NO LEVEL BADGE (owner, 2026-12-16: «what's that medium word and why
           is it there?»). It named the rung of the answer ladder (pick, tiles,
           type) as a difficulty, said «Medium: you build from tiles» over a
@@ -99,7 +80,7 @@ export function QuestionCard({
           difficulty at all. The ladder still decides how a question is asked
           (`ladder.ts`); the card no longer claims what nothing measured. */}
       <div data-question-head className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className={`${ASK_TEXT} min-w-0`}>{ask}</p>
+        <p className={`${ASK_TEXT} min-w-0`}>{askOf(item, t.ask, { newWord })}</p>
       </div>
 
       {/* Keyed by id so a view's state cannot outlive its question: without

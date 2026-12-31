@@ -18,14 +18,14 @@
  *
  * Not for «which one is the variety?»: there the Zurich line is the answer
  * among look-alikes, and playing it first would only add a clue the written
- * options do not have. It plays after the answer, like a line only read.
+ * options do not have. It plays after the answer.
  */
 
 /** One approved recording of one line, as `/api/review/voices` lists it. */
 export type HeardVoice = { id: string; line: number; origin?: string };
 
-/** What one step needs to decide: its line, whether it asks something, and how. */
-export type HeardStep = { line: number; question: unknown; which?: unknown };
+/** What one step needs to decide: its line, and whether it asks «which one». Every step asks something (`run.ts`). */
+export type HeardStep = { line: number; which?: unknown };
 
 export type Hearing =
   /** The voices are still being asked for: decide nothing yet, show nothing that would have to be taken back. */
@@ -52,7 +52,7 @@ export function voicesOfLine(voices: readonly HeardVoice[], line: number): Heard
 export function hearingOf(step: HeardStep, voices: readonly HeardVoice[] | null, machine = false): Hearing {
   if (voices === null) return { mode: "pending" };
   const mine = voicesOfLine(voices, step.line);
-  const listenFirst = step.question != null && !step.which;
+  const listenFirst = !step.which;
   if (mine.length > 0) return { mode: "audio", voices: mine, listenFirst };
   return machine ? { mode: "machine", listenFirst } : { mode: "text" };
 }

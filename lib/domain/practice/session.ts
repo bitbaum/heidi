@@ -3,7 +3,7 @@ import type { SavedWord } from "../saved/types.ts";
 import { due } from "../saved/review.ts";
 import { allItems } from "./generate.ts";
 import { EMPTY_MODEL, ladderOf, pressureOf, type LearnerModel } from "./model.ts";
-import { DEFAULT_DIFFICULTY, fadedOut, levelCost, targetLevel, type Difficulty } from "./difficulty.ts";
+import { DEFAULT_DIFFICULTY, fadedOut, levelCost, targetLevel, withoutBasics, type Difficulty } from "./difficulty.ts";
 import type { Level } from "../vocabulary/distance.ts";
 import { NO_MEMORY, dueOrder, newShareFor, urgency, type Memory } from "./memory.ts";
 import { SESSION_SIZE, type PracticeItem } from "./types.ts";
@@ -276,6 +276,12 @@ export type PlanOptions = {
   /** The learner's own setting for how hard the new questions are (`difficulty.ts`). */
   difficulty?: Difficulty;
   /**
+   * Where the learner said they start (`startLevelOf`): the level their
+   * answers move from, and what is under it is not asked as new
+   * (`withoutBasics`). Omitted: the beginning.
+   */
+  start?: Level;
+  /**
    * Questions from NEXT to the scope: a share of the new seats (`BEYOND_SHARE`),
    * and the first place a sitting looks when its own scope has nothing new.
    */
@@ -333,6 +339,9 @@ export { subjectOf };
 /** Questions answered before a typed one may be asked: two sittings. */
 export const WRITE_AFTER = 16;
 
+/** How many rounds of new questions must be left for the basics to be left out (`withoutBasics`). */
+export const ENOUGH_NEW = 4;
+
 export function planSession({
   items,
   saved,
@@ -344,6 +353,7 @@ export function planSession({
   cover = [],
   random,
   difficulty = DEFAULT_DIFFICULTY,
+  start = 1,
   beyond = [],
   rest = "skip",
   without = [],
@@ -375,9 +385,15 @@ export function planSession({
   // Experience is what was shown lately OR what has a card: either says "not new here".
   const early = Math.max(seen.length, Object.keys(memory).length) < WRITE_AFTER;
   const tappable = eligible.filter((item) => !typed(item));
-  const candidates = early && tappable.length > 0 ? tappable : eligible;
+  const open = early && tappable.length > 0 ? tappable : eligible;
+  // What the learner said they know is not asked as new; what they have met comes back as it did.
+  const met = open.filter((item) => memory[item.id] !== undefined || item.kind === "recall");
+  const unmet = open.filter((item) => memory[item.id] === undefined && item.kind !== "recall");
+  const past = new Set(unmet);
+  for (const item of withoutBasics(unmet, difficulty === "easier" ? 1 : start, size * ENOUGH_NEW)) past.delete(item);
+  const candidates = past.size > 0 ? [...met, ...unmet.filter((item) => !past.has(item))] : open;
   // Held back, not gone: still part of what the scope has left to show.
-  const heldBack = candidates === eligible ? [] : eligible.filter(typed);
+  const heldBack = open === eligible ? [] : eligible.filter(typed);
 
   const seenAt = new Map(seen.map((id, i) => [id, i]));
   const freshness = (item: PracticeItem) => (seenAt.has(item.id) ? seenAt.get(item.id)! : -1);
@@ -423,7 +439,7 @@ export function planSession({
   // Hardest first aims at the top band; «Harder» moves the band and, inside
   // it, prefers the harder question (`hardness`).
   const hard = order === "hard";
-  const target = hard ? 3 : targetLevel(model, difficulty);
+  const target = hard ? 3 : targetLevel(model, difficulty, start);
   const preferHard = hard || difficulty === "harder";
 
   // One draw per question and per kind, made once, so the sort stays a

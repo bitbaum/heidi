@@ -1,4 +1,5 @@
 import { GuidedPathSection } from "../_components/profile/guided-path-section";
+import { LevelAsk } from "../_components/profile/level-ask";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -149,6 +150,8 @@ export default async function PracticePage({
         <p className="mb-0 mt-3 max-w-measure text-lead leading-relaxed text-fg-secondary">{scope.kind !== "all" ? fill(t.scopedTo, { what: named }) : leadFirst}</p>
         {/* A course that is not written in the reader's language says which one its meanings come in, before the first question shows it. */}
         <CourseNote locale={locale} course={data.course.id} t={dict.settings.course} className="mt-4" />
+        {/* Before anything is taught: where this learner starts. */}
+        {showPath && <div className="mt-6"><LevelAsk t={dict.profile.hears} /></div>}
         <div className="mt-6">
           {/* The questions are on the session screen, not on this page — see
               `session/frame.tsx`. This is the button the chooser configures. */}

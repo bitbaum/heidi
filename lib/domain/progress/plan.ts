@@ -203,6 +203,7 @@ export function planOf({ course, outlines, ledger, profile, warmup, now }: PlanI
   const readings = readCourse(course, outlines, ledger, now);
   const byNode = new Map(readings.map((r) => [r.id, r]));
   const outlineOf = new Map(outlines.map((o) => [o.id, o]));
+  const levelOfNode = new Map(course.nodes.map((n) => [n.id, n.level]));
   const progress = progressAcross(
     course.nodes.flatMap((n) => (n.kind === "scene" && outlineOf.has(n.ref) ? [outlineOf.get(n.ref)!] : [])),
     ledger,
@@ -317,7 +318,11 @@ export function planOf({ course, outlines, ledger, profile, warmup, now }: PlanI
     const untried = row.items.filter((i) => i.status === "new");
     const own = [...untried.filter((i) => mine.has(i.ref)), ...untried.filter((i) => !mine.has(i.ref))];
     let k = 0;
-    row.items = row.items.map((i) => (i.status === "new" ? own[k++]! : i));
+    // What the learner said they are past comes after what is still ahead of them.
+    const start = profile?.start ?? 1;
+    const past = (i: Item) => (levelOfNode.get(i.id) ?? start) < start;
+    const ahead = [...own.filter((i) => !past(i)), ...own.filter(past)];
+    row.items = row.items.map((i) => (i.status === "new" ? ahead[k++]! : i));
     const at = row.items.findIndex((i) => i.id === first);
     if (at > 0) row.items.unshift(...row.items.splice(at, 1));
   }

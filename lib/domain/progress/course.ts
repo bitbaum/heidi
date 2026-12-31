@@ -1,5 +1,6 @@
 import { DOMAINS, type DisplayDomain } from "../../situations/display.ts";
 import { DISPLAY, type DisplayVariety } from "../../variety/display.ts";
+import { levelOfItems } from "../practice/levels.ts";
 import { schedules } from "../practice/memory.ts";
 import { PRACTISABLE } from "../practice/pool.ts";
 import { PACK_ITEMS } from "../practice/published.ts";
@@ -30,6 +31,8 @@ export type MapSource = {
 
 const DEFAULT_SOURCE: MapSource = { domains: DOMAINS, display: DISPLAY, practisable: PRACTISABLE };
 
+const levelIn = (level: CourseNode["level"]) => (level ? { level } : {});
+
 export function courseOf(
   outlines: readonly SceneOutline[],
   { ids = false }: { ids?: boolean } = {},
@@ -45,14 +48,14 @@ export function courseOf(
     if (scenes.length === 0) continue;
     areas.push({ id: domain.id, kind: "situations" });
     for (const scene of scenes)
-      nodes.push({ id: nodeId("scene", scene.id), kind: "scene", ref: scene.id, area: domain.id, size: outlineOf.get(scene.id)?.askable.length ?? 0 });
+      nodes.push({ id: nodeId("scene", scene.id), kind: "scene", ref: scene.id, area: domain.id, size: outlineOf.get(scene.id)?.askable.length ?? 0, ...levelIn(outlineOf.get(scene.id)?.level) });
   }
 
   const topics = DISPLAY.grammar.filter((topic) => PRACTISABLE.topic.includes(topic.id));
   if (topics.length > 0) areas.push({ id: "grammar", kind: "grammar" });
   for (const topic of topics) {
     const own = itemsInScope(items, { kind: "topic", id: topic.id }).filter(schedules);
-    nodes.push({ id: nodeId("topic", topic.id), kind: "topic", ref: topic.id, area: "grammar", size: own.length, ...(ids ? { ids: own.map((i) => i.id) } : {}) });
+    nodes.push({ id: nodeId("topic", topic.id), kind: "topic", ref: topic.id, area: "grammar", size: own.length, ...levelIn(levelOfItems(own)), ...(ids ? { ids: own.map((i) => i.id) } : {}) });
   }
 
   const groups = DISPLAY.vocabularyGroups
@@ -62,7 +65,7 @@ export function courseOf(
   for (const { group, own } of groups) {
     const words = [...new Set(own.flatMap((i) => (i.source.kind === "word" ? [i.source.word] : [])))];
     const scheduled = own.filter(schedules);
-    nodes.push({ id: nodeId("group", group), kind: "group", ref: group, area: "words", size: words.length, words, ...(ids ? { ids: scheduled.map((i) => i.id) } : {}) });
+    nodes.push({ id: nodeId("group", group), kind: "group", ref: group, area: "words", size: words.length, words, ...levelIn(levelOfItems(own)), ...(ids ? { ids: scheduled.map((i) => i.id) } : {}) });
   }
 
   return { areas, nodes };

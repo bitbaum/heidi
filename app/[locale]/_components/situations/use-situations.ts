@@ -1,5 +1,6 @@
 "use client";
 
+import { startLevelOf } from "@/lib/domain/profile/profile";
 import { useMemo, useState } from "react";
 import { focusStore } from "@/lib/browser/focus-store";
 import { runStore } from "@/lib/browser/practice-stores";
@@ -52,7 +53,7 @@ export function useSituations(kit: Pick<SituationKit, "outlines" | "warmupScenes
 
   return useMemo(() => {
     const progress = progressAcross(kit.outlines, { model, memory }, now);
-    const profile = { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [] };
+    const profile = { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [], start: startLevelOf(record) };
     const found = warmup ? portrait(warmup.answers, (id) => kit.warmupScenes[id], kit.warmupLadder) : null;
     const open =
       stored && !runOver(stored) && now.getTime() - Date.parse(stored.savedAt) <= RUN_RESUME_WITHIN_MS && stored.at > 0

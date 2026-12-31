@@ -163,6 +163,15 @@ export function declaredLevels(pack: VarietyPack, situations: readonly Situation
   };
 }
 
+/**
+ * How hard a situation, a topic or a group is as a whole: the middle one of
+ * its questions' levels. Undefined where most of them declare none.
+ */
+export function levelOfItems(items: readonly PracticeItem[]): Level | undefined {
+  const levels = items.flatMap((item) => (item.source.level ? [item.source.level] : [])).sort((a, b) => a - b);
+  return levels.length * 2 > items.length ? levels[Math.floor(levels.length / 2)] : undefined;
+}
+
 /** The target sentence and its sibling's, where the item carries both. */
 function sentencesOf(item: PracticeItem): [string, string] | null {
   switch (item.kind) {

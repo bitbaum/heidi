@@ -103,8 +103,11 @@ export function useListen(line: { target: string; bridge?: string }): Listen | n
  * `labelled`: in a list of lines, the first control says «machine voice» and
  * the others do not repeat it twenty times down a phone screen; each still
  * says what it is speaking with while it speaks.
+ *
+ * `compact`: a square beside a line of a conversation. Its name says what
+ * speaks, for a screen reader and on hover.
  */
-export function ListenButton({ listen, t, large = false, labelled = true }: { listen: Listen; t: ListenWords; large?: boolean; labelled?: boolean }) {
+export function ListenButton({ listen, t, large = false, labelled = true, compact = false }: { listen: Listen; t: ListenWords; large?: boolean; labelled?: boolean; compact?: boolean }) {
   const { speech, text, file, fileVoice, rate } = listen;
   const player = useRef<HTMLAudioElement | null>(null);
   const [filePlaying, setFilePlaying] = useState(false);
@@ -131,6 +134,21 @@ export function ListenButton({ listen, t, large = false, labelled = true }: { li
     setFilePlaying(false);
     speech.stop();
   }
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={() => (speaking ? stop() : play())}
+        aria-pressed={speaking}
+        aria-label={`${speaking ? t.stop : t.listen}. ${[machine, claim].filter(Boolean).join(" ")}`}
+        title={machine}
+        data-listen-play
+        className="grid size-11 shrink-0 place-items-center rounded-control border border-border-strong text-base text-fg-primary hover:bg-surface-raised"
+      >
+        <span aria-hidden>{speaking ? "■" : "▶"}</span>
+      </button>
+    );
+  }
   return (
     <div className="mt-2 flex min-w-0 flex-col items-start gap-1" data-listen-line>
       <button
@@ -153,7 +171,7 @@ export function ListenButton({ listen, t, large = false, labelled = true }: { li
 }
 
 /** «Listen» on one line: the hook and the control, for a list of lines. */
-export function ListenLine({ line, t, large = false, labelled = true }: { line: { target: string; bridge?: string }; t: ListenWords; large?: boolean; labelled?: boolean }) {
+export function ListenLine({ line, t, large = false, labelled = true, compact = false }: { line: { target: string; bridge?: string }; t: ListenWords; large?: boolean; labelled?: boolean; compact?: boolean }) {
   const listen = useListen(line);
-  return listen ? <ListenButton listen={listen} t={t} large={large} labelled={labelled} /> : null;
+  return listen ? <ListenButton listen={listen} t={t} large={large} labelled={labelled} compact={compact} /> : null;
 }

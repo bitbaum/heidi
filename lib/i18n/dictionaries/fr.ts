@@ -2447,7 +2447,7 @@ export const fr: Dictionary = {
     },
     hears: {
       question: "Combien de {variety} comprends-tu déjà ?",
-      help: "Personne ne note cela. Tes textes de lecture sont choisis en conséquence.",
+      help: "Personne ne note ça. C’est ce qui décide de ce que tu pratiques et lis d’abord.",
       options: {
         little: { title: "Presque rien", hint: "Cela sonne encore comme un seul long mot" },
         some: { title: "Des bribes", hint: "Je saisis le sujet, pas les détails" },
@@ -5203,7 +5203,6 @@ export const fr: Dictionary = {
     },
     heard: {
       play: "Écouter",
-      listenFirst: "Écoute et réponds à la question. Tu verras la phrase ensuite.",
       showText: "Afficher la phrase",
     },
     safety: "Personne parlant le {variety} de naissance n’a encore lu ces phrases. Ici chaque mot compte : en cas d’urgence réelle, appelle et parle dans la langue que tu maîtrises le mieux.",
@@ -5233,8 +5232,8 @@ export const fr: Dictionary = {
       claim: "Affirmation",
       yes: "C’est juste",
       no: "Ce n’est pas ça",
-      readOnly: "Pas de question sur cette phrase. Lis-la simplement.",
-      knownToday: "Tu as déjà bien répondu à cette phrase aujourd'hui. Relis-la et continue.",
+      /** Over the lines said on the way to the next task (`LeadLines`). */
+      before: "La conversation jusqu’ici",
       meaning: "Cela veut dire",
       german: "En allemand",
       english: "En anglais",
