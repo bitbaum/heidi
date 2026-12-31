@@ -283,6 +283,8 @@ test("route segments are the same in every language", () => {
       // actually be said to me", which is the question somebody arrives with,
       // where grammar and the word list answer "what is this language like".
       "situations",
+      // `exams`: what a permit, the passport or a job asks for, and how to practise it.
+      "exams",
       // `culture`: what a line means beyond its words. English like every
       // other segment, not `/gepflogenheiten`.
       "culture",

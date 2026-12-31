@@ -1,0 +1,85 @@
+import { word } from "../moments/moment.ts";
+import type { Industry } from "./industry.ts";
+
+export const SCHOOL: Industry = {
+  id: "school",
+  lead: {
+    de: "Ein Kind, das früher abgeholt wird, Kritik im Team und ein Gespräch mit Eltern, die sich Sorgen machen.",
+    gsw: "Es Chind, wo früener abgholt wird, Kritik im Team und es Gspröch mit Eltere, wo sich Sorge mached.",
+    en: "A child who is picked up early, feedback in the team and a talk with parents who are worried.",
+    fr: "Un enfant qu’on vient chercher plus tôt, une critique dans l’équipe et un entretien avec des parents inquiets.",
+    it: "Un bambino che qualcuno viene a prendere prima, una critica nel team e un colloquio con genitori preoccupati.",
+    rm: "In uffant ch’insatgi vegn a prender pli baud, critica en il team ed in discurs cun geniturs preoccupads.",
+    ru: "Ребёнок, которого забирают раньше, критика в команде и разговор со встревоженными родителями.",
+  },
+  moments: [
+    {
+      id: "child-pickup",
+      focus: "respond",
+      words: {
+        de: word("Jemand anders holt das Kind ab", "Ein Kind ist krank oder die Grossmutter kommt: wer, wann, und ob das mit den Eltern abgemacht ist."),
+        gsw: word("Öpper anders holt s Chind ab", "Es Chind isch chrank oder s Grosi chunt: wer, wänn, und öb das mit de Eltere abgmacht isch."),
+        en: word("Somebody else picks up the child", "A child is sick or the grandmother comes: who, when, and whether the parents have agreed to it."),
+        fr: word("Une autre personne vient chercher l’enfant", "Un enfant est malade ou la grand-mère vient : qui, quand, et si c’est convenu avec les parents."),
+        it: word("Viene qualcun altro a prendere il bambino", "Un bambino è malato o viene la nonna: chi, quando, e se i genitori sono d’accordo."),
+        rm: word("Insatgi auter vegn per l’uffant", "In uffant è malsaun u la tatta vegn: tgi, cura, e sche quai è fixà cun ils geniturs."),
+        ru: word("Ребёнка забирает кто-то другой", "Ребёнок заболел или пришла бабушка: кто, когда и согласны ли родители."),
+      },
+      goal: {
+        de: "Frag freundlich nach, wer das Kind abholt und ob die Eltern es erlaubt haben, und lass es erst gehen, wenn das klar ist.",
+        en: "Ask in a friendly way who is picking up the child and whether the parents have allowed it, and let the child go only when that is clear.",
+        fr: "Demande aimablement qui vient chercher l’enfant et si les parents sont d’accord, et ne le laisse partir que quand c’est clair.",
+        it: "Chiedi con gentilezza chi viene a prendere il bambino e se i genitori sono d’accordo, e lascialo andare soltanto quando è chiaro.",
+        rm: "Dumonda amiaivlamain tgi che vegn per l’uffant e sch’ils geniturs han lubì quai, e lascha ir el pir cura che quai è cler.",
+        ru: "Вежливо узнай, кто забирает ребёнка и разрешили ли это родители, и отпускай его, только когда всё ясно.",
+      },
+      rolePlay: {
+        de: "Kurz vor Mittag hat ein Mädchen Fieber. Die Mutter ist in einer Sitzung und schickt einen Nachbarn, den du nicht kennst. Ruf sie an, sag, wie es dem Kind geht, und kläre, ob er es mitnehmen darf. Dann steht er vor der Tür: Frag nach seinem Ausweis.",
+        en: "Just before noon a girl has a fever. Her mother is in a meeting and is sending a neighbor you do not know. Call her, say how the child is doing and find out whether he may take her home. Then he is at the door: ask for his ID.",
+        fr: "Peu avant midi, une fillette a de la fièvre. Sa mère est en séance et envoie un voisin que tu ne connais pas. Appelle-la, dis comment va l’enfant et demande s’il peut l’emmener. Puis il est à la porte : demande-lui une pièce d’identité.",
+        it: "Poco prima di mezzogiorno una bambina ha la febbre. La madre è in riunione e manda un vicino che non conosci. Chiamala, di’ come sta la bambina e chiarisci se lui può portarla a casa. Poi lui è alla porta: chiedigli un documento d’identità.",
+        rm: "Curt avant mezdi ha ina mattetta fevra. La mamma è en ina sesida e trametta in vischin che ti n’enconuschas betg. Telefonescha ad ella, di co ch’i va cun l’uffant e sclerescha sch’el dastga prender el cun sai. Lura è el davant la porta: dumonda ses document d’identitad.",
+        ru: "Незадолго до полудня у девочки поднялась температура. Мама на совещании и присылает соседа, которого ты не знаешь. Позвони ей, скажи, как чувствует себя ребёнок, и выясни, можно ли отпустить девочку с ним. И вот он у двери: попроси показать документ.",
+      },
+    },
+    {
+      id: "parents-talk",
+      focus: "transfer",
+      after: "child-pickup",
+      words: {
+        de: word("Ein Gespräch mit den Eltern", "Ihr Kind ist im Rückstand: was gut läuft, was noch schwerfällt, was zu Hause hilft und was ihr abmacht."),
+        gsw: word("Es Gspröch mit de Eltere", "Ires Chind isch im Rückstand: was guet lauft, was no schwärfallt, was dihei hilft und was iir abmached."),
+        en: word("A talk with the parents", "Their child has fallen behind: what goes well, what is still hard, what helps at home and what you agree on."),
+        fr: word("Un entretien avec les parents", "Leur enfant a pris du retard : ce qui va bien, ce qui reste difficile, ce qui aide à la maison et ce que vous décidez."),
+        it: word("Un colloquio con i genitori", "Il loro bambino è rimasto indietro: che cosa va bene, che cosa è ancora difficile, che cosa aiuta a casa e che cosa decidete."),
+        rm: word("In discurs cun ils geniturs", "Lur uffant è enavos: tge che va bain, tge ch’è anc grev, tge che gida a chasa e tge che vus fixais."),
+        ru: word("Разговор с родителями", "Их ребёнок отстаёт: что получается, что пока трудно, что помогает дома и о чём вы договоритесь."),
+      },
+      goal: {
+        de: "Fang mit dem an, was gelingt, beschreib das Problem mit einem Beispiel und macht zwei Dinge ab, die alle tun können.",
+        en: "Start with what works, describe the problem with an example and agree on two things everybody can do.",
+        fr: "Commence par ce qui réussit, décris le problème avec un exemple et mettez-vous d’accord sur deux choses que chacun peut faire.",
+        it: "Comincia da quello che riesce, descrivi il problema con un esempio e accordatevi su due cose che tutti possono fare.",
+        rm: "Cumenza cun quai che reussescha, descriva il problem cun in exempel e fixai duas chaussas che tuts pon far.",
+        ru: "Начни с того, что получается, опиши трудность на примере и договоритесь о двух вещах, которые по силам всем.",
+      },
+      rolePlay: {
+        de: "Die Eltern eines achtjährigen Buben kommen zum Gespräch. Er rechnet gern, liest aber viel langsamer als die anderen. Der Vater ist überrascht, die Mutter hat es geahnt. Sag, was du siehst, frag, wie es zu Hause ist, und macht etwas für die nächsten sechs Wochen ab.",
+        en: "The parents of an eight-year-old boy come in to talk. He likes math but reads much more slowly than the others. His father is surprised, his mother had a feeling. Say what you see, ask how it is at home and agree on something for the next six weeks.",
+        fr: "Les parents d’un garçon de huit ans viennent à l’entretien. Il aime calculer, mais il lit bien plus lentement que les autres. Le père est surpris, la mère s’en doutait. Dis ce que tu vois, demande comment ça se passe à la maison et convenez de quelque chose pour les six prochaines semaines.",
+        it: "I genitori di un bambino di otto anni vengono al colloquio. Fa volentieri i calcoli, ma legge molto più lentamente degli altri. Il padre è sorpreso, la madre lo sospettava. Di’ che cosa vedi, chiedi come va a casa e accordatevi su qualcosa per le prossime sei settimane.",
+        rm: "Ils geniturs d’in mat dad otg onns vegnan al discurs. El fa gugent quints, legia però bler pli plaun ch’ils auters. Il bab è surprais, la mamma ha gia supponì quai. Di tge che ti vesas, dumonda co ch’i va a chasa e fixai insatge per las proximas sis emnas.",
+        ru: "На разговор приходят родители восьмилетнего мальчика. Он любит считать, но читает намного медленнее остальных. Отец удивлён, а мать так и думала. Скажи, что ты видишь, спроси, как дела дома, и договоритесь о чём-нибудь на ближайшие шесть недель.",
+      },
+    },
+  ],
+  lessons: ["interview-phone", "child-pickup", "difficult-feedback", "parents-talk"],
+  checkpoint: {
+    de: "Am Nachmittag klingelt das Telefon: Ein Vater ist verärgert, weil sein Sohn nach einem Streit weinend nach Hause gekommen ist. Hör zu, sag, was du gesehen hast und was nicht, und lade ihn zu einem Gespräch ein. Sag auch, was du bis dann tust.",
+    en: "In the afternoon the phone rings: a father is upset because his son came home crying after a fight. Listen, say what you saw and what you did not, and invite him in for a talk. Also say what you will do until then.",
+    fr: "L’après-midi, le téléphone sonne : un père est fâché parce que son fils est rentré en pleurs après une dispute. Écoute, dis ce que tu as vu et ce que tu n’as pas vu, et invite-le à un entretien. Dis aussi ce que tu feras d’ici là.",
+    it: "Nel pomeriggio squilla il telefono: un padre è arrabbiato perché suo figlio è tornato a casa piangendo dopo una lite. Ascolta, di’ che cosa hai visto e che cosa no, e invitalo a un colloquio. Di’ anche che cosa farai fino ad allora.",
+    rm: "Il suentermezdi tutga il telefon: in bab è vilà, perquai che ses figl è vegnì a chasa bragind suenter ina dispita. Taidla, di tge che ti has vis e tge betg, ed envida el ad in discurs. Di er tge che ti fas fin lura.",
+    ru: "Днём звонит телефон: отец рассержен, потому что сын после ссоры пришёл домой в слезах. Выслушай, скажи, что тебе известно, а что нет, и пригласи его на беседу. Скажи и о том, что ты сделаешь до этого.",
+  },
+};

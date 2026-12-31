@@ -208,7 +208,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Beyond Zurich",
     headline: "The language is data, not code.",
     body: [
-      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German and Swiss French are open; Swiss Italian and Romansh open next. English, the first course explained in German, is open too.",
+      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German, Swiss French and Swiss Italian are open; Romansh opens next. English, the first course explained in German, is open too.",
       "Next come the other Swiss dialects, then every place where the language people speak is not the one schools teach.",
     ],
     links: [
@@ -245,7 +245,7 @@ export const SECTIONS: readonly Section[] = [
       { title: "Users", text: "Not yet put in front of people at scale, so there are no usage or retention figures worth printing. The page that will show them is built." },
       { title: "Native speakers", text: `${REVIEWED} of ${LINES} lines have been read by somebody who grew up with the dialect. The checking page is live, and the site says so openly.` },
       { title: "Sales", text: "Prices are set and the checkout is built. Selling is not switched on." },
-      { title: "Next", text: "A launch to people reached personally, a first pilot with a care home, Italian and Romansh opened, and sales switched on." },
+      { title: "Next", text: "A launch to people reached personally, a first pilot with an employer, Romansh opened, and sales switched on." },
     ],
     links: [{ label: "Roadmap", href: "/en/roadmap" }],
   },
@@ -265,7 +265,7 @@ export const OFFERS: Record<"invest" | "buy", { title: string; text: string; poi
     points: [
       "The first organisations: pilots, and situations written for their workplace",
       "Speakers reading and recording the lines, starting with the care scenes",
-      "Italian and Romansh opened, then the next dialects",
+      "Romansh opened, then the next dialects",
     ],
   },
   buy: {

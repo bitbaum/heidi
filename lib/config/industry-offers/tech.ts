@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const TECH_OFFER: IndustryOffer = {
+  id: "tech",
+  moment: {
+    de: "Seit dem Update am Morgen fehlen bei einem Kunden in Winterthur Bestellungen. Die Entwicklerin hat die Ursache schon gefunden, nur erklären kann sie sie auf Deutsch nicht. Sie sagt, man arbeite daran, und er verlangt jemand anderen.",
+    en: "Since this morning’s update, orders have been missing at a customer in Winterthur. The developer has already found the cause, she just cannot explain it in German. She says they are working on it, and he asks for somebody else.",
+    fr: "Depuis la mise à jour du matin, il manque des commandes chez un client à Winterthour. La développeuse a déjà trouvé la cause, mais elle ne sait pas l’expliquer en allemand. Elle dit qu’on y travaille, et il demande à parler à quelqu’un d’autre.",
+    it: "Dopo l’aggiornamento del mattino, a un cliente di Winterthur mancano degli ordini. La sviluppatrice ha già trovato la causa, ma non sa spiegarla in tedesco. Dice che ci stanno lavorando, e lui chiede di parlare con qualcun altro.",
+    rm: "Dapi l’actualisaziun da la damaun mancan empustaziuns tar in client a Winterthur. La sviluppadra ha gia chattà il motiv, ma na sa betg declerar el per tudestg. Ella di ch’ins lavuria vidlonder, ed el vul discurrer cun insatgi auter.",
+    ru: "После утреннего обновления у клиента в Винтертуре пропали заказы. Разработчица уже нашла причину, но не может объяснить её по-немецки. Она говорит, что над этим работают, и он просит позвать кого-нибудь другого.",
+  },
+  stake: {
+    de: "Wer die Ursache kennt und sie nicht erklären kann, braucht jemanden dazwischen. Das bindet zwei Leute für ein Gespräch, und unterwegs geht verloren, was der Kunde wissen muss: was fehlt, bis wann es wieder läuft und was er bis dahin tun kann.",
+    en: "Whoever knows the cause and cannot explain it needs somebody in between. That ties up two people for one conversation, and what the customer has to know gets lost on the way: what is missing, when it will work again and what he can do until then.",
+    fr: "Qui connaît la cause et ne peut pas l’expliquer a besoin d’un intermédiaire. Cela occupe deux personnes pour une seule conversation, et ce que le client doit savoir se perd en route : ce qui manque, quand cela marchera de nouveau et ce qu’il peut faire d’ici là.",
+    it: "Chi conosce la causa e non sa spiegarla ha bisogno di qualcuno in mezzo. Così una sola conversazione occupa due persone, e per strada si perde ciò che il cliente deve sapere: che cosa manca, quando funzionerà di nuovo e che cosa può fare nel frattempo.",
+    rm: "Tgi che enconuscha il motiv e na sa betg declerar el, dovra insatgi tranteren. Quai dovra duas persunas per in discurs, e sin via va a perder quai ch’il client sto savair: tge che manca, cura ch’i funcziuna puspè e tge ch’el po far fin lura.",
+    ru: "Кто знает причину, но не может её объяснить, тому нужен посредник. Один разговор занимает двух человек, а по дороге теряется то, что клиент должен знать: чего не хватает, когда всё снова заработает и что ему делать до тех пор.",
+  },
+  offer: {
+    de: "Ihre Leute üben die Gespräche neben dem Code: bei einem Ausfall sagen, was los ist, herausfinden, was jemand wirklich braucht, eine Verspätung melden, Kritik so geben, dass sie ankommt. In der Sprache, die das Gespräch verlangt, und auf ihrem Niveau.",
+    en: "Your people practice the conversations around the code: saying what is going on during an outage, finding out what somebody really needs, reporting a delay, giving criticism that gets through. In the language the conversation calls for, at their level.",
+    fr: "Vos collaborateurs exercent les conversations autour du code : dire ce qui se passe pendant une panne, trouver ce dont quelqu’un a vraiment besoin, annoncer un retard, formuler une critique qui soit entendue. Dans la langue que la conversation demande, et à leur niveau.",
+    it: "Le vostre persone esercitano le conversazioni intorno al codice: dire che cosa succede durante un guasto, capire di che cosa ha davvero bisogno qualcuno, segnalare un ritardo, fare una critica che venga ascoltata. Nella lingua che la conversazione richiede, e al loro livello.",
+    rm: "Vossa glieud exercitescha ils discurs sper il code: dir tge ch’è capità sch’insatge na funcziuna betg pli, chattar ora tge ch’insatgi dovra propi, annunziar in retard, crititgar uschia che l’auter taidla. En la lingua ch’il discurs dovra, e sin ses nivel.",
+    ru: "Ваши сотрудники тренируют разговоры вокруг кода: сказать, что происходит во время сбоя, выяснить, что человеку на самом деле нужно, сообщить о задержке, высказать критику так, чтобы её услышали. На том языке, которого требует разговор, и на их уровне.",
+  },
+  unknown: {
+    de: "In welcher Sprache reden Ihre Entwicklerinnen und Entwickler mit der Kundschaft, und wer springt ein, wenn es nicht geht?",
+    en: "Which language do your developers speak with customers, and who steps in when it does not work?",
+    fr: "Dans quelle langue vos développeuses et développeurs parlent-ils avec la clientèle, et qui prend le relais quand cela ne va pas ?",
+    it: "In quale lingua parlano con la clientela le vostre sviluppatrici e i vostri sviluppatori, e chi interviene quando non funziona?",
+    rm: "En tge lingua discurran Vossas sviluppadras e Voss sviluppaders cun la clientella, e tgi gida sch’i na va betg?",
+    ru: "На каком языке ваши разработчики говорят с клиентами и кто приходит на помощь, когда не получается?",
+  },
+  pilot: {
+    de: "Ein Team aus Entwicklung oder Support, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, welche Kundengespräche sie jetzt selbst führen, und Sie, ob seltener jemand übersetzen muss.",
+    en: "One team from development or support, four weeks, free. Afterwards we ask your people which customer conversations they now hold themselves, and you whether somebody has to translate less often.",
+    fr: "Une équipe du développement ou du support, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs quelles conversations avec des clients ils mènent désormais eux-mêmes, et à vous si quelqu’un doit traduire moins souvent.",
+    it: "Una squadra dello sviluppo o dell’assistenza, quattro settimane, gratis. Poi chiediamo alle vostre persone quali conversazioni con i clienti conducono ora da sole, e a voi se qualcuno deve tradurre meno spesso.",
+    rm: "In team dal svilup u dal support, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge discurs cun la clientella ch’ella maina ussa sezza, e Vus schebain ch’insatgi sto translatar main savens.",
+    ru: "Одна команда из разработки или поддержки, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, какие разговоры с клиентами они теперь ведут сами, и вас — реже ли кому-то приходится переводить.",
+  },
+  sell: {
+    audience: "Personalabteilungen und Leitungen von Entwicklung und Support in Informatikfirmen in der Schweiz",
+    roles: ["Leitung HR", "People & Culture", "Leitung Entwicklung", "Leitung Support"],
+    who: "die Weiterbildung oder die Sprachkurse der Entwicklungsteams",
+    topic: "Entwicklerinnen und Entwickler, die das Problem lösen, es der Kundschaft aber nicht erklären können, weil die Sprache fehlt",
+    question: "Was passiert bei Ihnen, wenn ein Kunde anruft und die Person, die den Fehler kennt, seine Sprache nicht spricht?",
+    listen: "In welcher Sprache das Team arbeitet, in welcher die Kundschaft anruft, und wer heute dazwischen steht.",
+    team: "ein Team aus Entwicklung oder Support",
+    avoid: ["Programmieren oder technisches Fachwissen vermitteln: geübt wird die Sprache, nicht das Fach"],
+  },
+};

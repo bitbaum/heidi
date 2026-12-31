@@ -1,0 +1,85 @@
+import { word } from "../moments/moment.ts";
+import type { Industry } from "./industry.ts";
+
+export const HOSPITALITY: Industry = {
+  id: "hospitality",
+  lead: {
+    de: "Das Gespräch fürs Hotel oder Restaurant, eine Schicht übernehmen und ein Gast, der nicht zufrieden ist.",
+    gsw: "S Gspröch fürs Hotel oder Restaurant, e Schicht übernää und en Gascht, wo nöd zfride isch.",
+    en: "The interview at a hotel or restaurant, taking over a shift and a guest who is not happy.",
+    fr: "L’entretien à l’hôtel ou au restaurant, la reprise d’un service et un client qui n’est pas content.",
+    it: "Il colloquio in albergo o al ristorante, il cambio di turno e un ospite che non è contento.",
+    rm: "Il discurs en l’hotel u en il restaurant, surpigliar in turnus ed in giast che n’è betg cuntent.",
+    ru: "Собеседование в гостинице или ресторане, приём смены и гость, который недоволен.",
+  },
+  moments: [
+    {
+      id: "kitchen-shift",
+      focus: "understand",
+      words: {
+        de: word("Die Schicht in der Küche übernehmen", "Was vorbereitet ist, was fehlt, welcher Tisch eine Allergie gemeldet hat und was zuerst raus muss."),
+        gsw: word("D Schicht i de Chuchi übernää", "Was parat isch, was fäält, wele Tisch en Allergie gmäldet hät und was zerscht use mues."),
+        en: word("Taking over a shift in the kitchen", "What is prepared, what is missing, which table has reported an allergy and what has to go out first."),
+        fr: word("Reprendre le service en cuisine", "Ce qui est prêt, ce qui manque, quelle table a signalé une allergie et ce qui doit sortir en premier."),
+        it: word("Prendere il turno in cucina", "Che cosa è pronto, che cosa manca, quale tavolo ha segnalato un’allergia e che cosa deve uscire per primo."),
+        rm: word("Surpigliar il turnus en cuschina", "Tge ch’è preparà, tge che manca, tge maisa che ha annunzià in’allergia e tge che sto ir ora l’emprim."),
+        ru: word("Принять смену на кухне", "Что приготовлено, чего не хватает, за каким столом сообщили об аллергии и что подавать первым."),
+      },
+      goal: {
+        de: "Frag bei der Übergabe nach, bis nichts mehr offen ist, vor allem bei Allergien, und wiederhole, was du übernimmst.",
+        en: "At the handover, ask until nothing is open, above all about allergies, and repeat what you are taking over.",
+        fr: "Au moment du relais, pose des questions jusqu’à ce que tout soit clair, surtout pour les allergies, et répète ce que tu reprends.",
+        it: "Al passaggio di consegne chiedi finché è tutto chiaro, soprattutto sulle allergie, e ripeti di che cosa ti occupi tu.",
+        rm: "Dumonda tar la surdada fin che tut è cler, surtut tar allergias, e repeta tge che ti surpiglias.",
+        ru: "При передаче смены спрашивай, пока всё не станет ясно, особенно про аллергии, и повтори, что ты берёшь на себя.",
+      },
+      rolePlay: {
+        de: "Um vier Uhr übernimmst du die Küche. Der Koch will gehen und zählt schnell auf, was bereit ist. Für sieben Uhr sind zwanzig Leute angemeldet, jemand davon verträgt keine Nüsse, und der Rahm reicht nicht. Frag nach und klärt, wer Rahm holt.",
+        en: "At four o’clock you take over the kitchen. The cook wants to leave and quickly lists what is ready. Twenty people are booked for seven, one of them cannot eat nuts, and there is not enough cream. Ask questions and settle who gets more cream.",
+        fr: "À seize heures, tu reprends la cuisine. Le cuisinier veut partir et énumère vite ce qui est prêt. Vingt personnes sont annoncées pour dix-neuf heures, l’une d’elles ne supporte pas les noix, et il n’y a pas assez de crème. Pose des questions et décidez qui va chercher de la crème.",
+        it: "Alle quattro prendi in mano la cucina. Il cuoco vuole andare via ed elenca in fretta che cosa è pronto. Per le sette sono annunciate venti persone, una di loro non può mangiare noci, e la panna non basta. Fai domande e decidete chi va a prendere la panna.",
+        rm: "Las quatter surpiglias ti la cuschina. Il cuschinier vul ir ed enumerescha spert tge ch’è pront. Per las set èn annunziadas ventg persunas, ina da quellas na supporta betg nuschs, e la groma na basta betg. Dumonda suenter e fixai tgi che va per groma.",
+        ru: "В четыре часа ты принимаешь кухню. Повар хочет уйти и быстро перечисляет, что готово. На семь записаны двадцать человек, одному из них нельзя орехи, а сливок не хватает. Задай вопросы и решите, кто сходит за сливками.",
+      },
+    },
+    {
+      id: "guest-complaint",
+      focus: "respond",
+      after: "interview-hospitality",
+      words: {
+        de: word("Ein Gast beschwert sich", "Das Zimmer ist laut oder das Essen kalt: zuhören, dich entschuldigen, etwas anbieten und später nachfragen."),
+        gsw: word("En Gascht reklamiert", "S Zimmer isch luut oder s Ässe chalt: zuelose, di entschuldige, öppis aabüüte und spööter naafrööge."),
+        en: word("A guest complains", "The room is noisy or the food is cold: listen, apologize, offer something and check back later."),
+        fr: word("Un client se plaint", "La chambre est bruyante ou le plat est froid : écouter, t’excuser, proposer quelque chose et demander plus tard si tout va bien."),
+        it: word("Un ospite si lamenta", "La camera è rumorosa o il piatto è freddo: ascoltare, scusarti, offrire qualcosa e chiedere più tardi se va meglio."),
+        rm: word("In giast recloma", "La chombra è canerusa u la tschavera fraida: tadlar, ta perstgisar, offrir insatge e dumandar pli tard sch’i va meglier."),
+        ru: word("Гость жалуется", "В номере шумно или еда остыла: выслушать, извиниться, что-то предложить и позже узнать, всё ли в порядке."),
+      },
+      goal: {
+        de: "Entschuldige dich in einem Satz, ohne nach Schuldigen zu suchen, biete zwei Lösungen an und lass den Gast wählen.",
+        en: "Apologize in one sentence without looking for somebody to blame, offer two solutions and let the guest choose.",
+        fr: "Excuse-toi en une phrase sans chercher de coupable, propose deux solutions et laisse le client choisir.",
+        it: "Scusati in una frase senza cercare colpevoli, offri due soluzioni e lascia scegliere all’ospite.",
+        rm: "Ta perstgisescha en ina frasa senza tschertgar culpabels, offra duas schliaziuns e lascha tscherner il giast.",
+        ru: "Извинись одной фразой, не ища виноватых, предложи два решения и дай гостю выбрать.",
+      },
+      rolePlay: {
+        de: "Es ist elf Uhr abends. Eine Frau kommt an die Réception: Über ihr wird gefeiert, und sie muss um fünf Uhr aufstehen. Ein Zimmer ist noch frei, aber kleiner. Entschuldige dich, sag, was du sofort tun kannst, und einigt euch.",
+        en: "It is eleven at night. A woman comes to the front desk: people are partying above her, and she has to get up at five. One room is still free, but it is smaller. Apologize, say what you can do right away and agree on something.",
+        fr: "Il est vingt-trois heures. Une femme vient à la réception : on fait la fête au-dessus de sa chambre, et elle doit se lever à cinq heures. Il reste une chambre libre, mais plus petite. Excuse-toi, dis ce que tu peux faire tout de suite et mettez-vous d’accord.",
+        it: "Sono le undici di sera. Una donna viene alla reception: sopra la sua camera fanno festa, e lei deve alzarsi alle cinque. C’è ancora una camera libera, ma più piccola. Scusati, di’ che cosa puoi fare subito e accordatevi.",
+        rm: "Igl è las indesch la saira. Ina dunna vegn a la recepziun: sur sia chombra vegni festivà, ed ella sto star si las tschintg. Ina chombra è anc libra, ma pli pitschna. Ta perstgisescha, di tge che ti pos far immediat ed as cunvegnai.",
+        ru: "Одиннадцать вечера. К стойке регистрации подходит женщина: над её номером шумная вечеринка, а вставать ей в пять утра. Свободен ещё один номер, но он меньше. Извинись, скажи, что можешь сделать сразу, и договоритесь.",
+      },
+    },
+  ],
+  lessons: ["interview-phone", "interview-hospitality", "kitchen-shift", "guest-complaint"],
+  checkpoint: {
+    de: "Ein voller Samstagabend. Ein Tisch wartet seit vierzig Minuten, und ein Gast sagt erst jetzt, dass er keine Milch verträgt. Rede mit dem Tisch, kläre in der Küche, was möglich ist, und bring den Abend zu einem guten Ende.",
+    en: "A full Saturday night. One table has been waiting for forty minutes, and a guest only now says that they cannot have milk. Talk to the table, find out in the kitchen what is possible and bring the evening to a good end.",
+    fr: "Un samedi soir complet. Une table attend depuis quarante minutes, et un client dit seulement maintenant qu’il ne supporte pas le lait. Parle avec la table, vois en cuisine ce qui est possible et fais en sorte que la soirée finisse bien.",
+    it: "Un sabato sera al completo. Un tavolo aspetta da quaranta minuti, e un ospite dice soltanto adesso che non tollera il latte. Parla con il tavolo, chiarisci in cucina che cosa si può fare e porta la serata a buon fine.",
+    rm: "Ina sonda saira cumplaina. Ina maisa spetga dapi quaranta minutas, ed in giast di pir ussa ch’el na supporta betg latg. Discurra cun la maisa, sclerescha en cuschina tge ch’è pussaivel e procura che la saira finescha bain.",
+    ru: "Суббота, вечер, все места заняты. Один стол ждёт уже сорок минут, и один гость лишь сейчас говорит, что ему нельзя молоко. Поговори с гостями, узнай на кухне, что возможно, и сделай так, чтобы вечер закончился хорошо.",
+  },
+};

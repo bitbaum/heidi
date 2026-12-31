@@ -52,6 +52,7 @@ const GETS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "gsw-zh": { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "en", ru: "ru" },
   "de-ch": { de: "en*", gsw: "en*", fr: "fr", it: "it", rm: "en*", en: "en", ru: "ru" },
   "fr-ch": { de: "de", gsw: "de", fr: "en*", it: "en*", rm: "en*", en: "en", ru: "ru" },
+  "it-ch": { de: "de", gsw: "de", fr: "fr", it: "en*", rm: "en*", en: "en", ru: "ru" },
   en: { de: "de", gsw: "de", fr: "fr", it: "it", rm: "de*", en: "de*", ru: "ru" },
 };
 

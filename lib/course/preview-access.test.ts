@@ -19,7 +19,7 @@ import { COURSE_HEADER, courseOfRequest } from "../domain/progress/sync.ts";
  */
 const SECRET = "a-session-secret-of-forty-characters-xx";
 const ENV = { BETTER_AUTH_SECRET: SECRET };
-const FRENCH = courseById("it-ch")!; // the closed course these tests use; it was French until that opened (2026-12-24)
+const CLOSED = courseById("rm")!; // the closed course these tests use
 const BUILDING = COURSES.filter((c) => !offered(c));
 const now = Date.now();
 const valid = passFor(SECRET, "admin-1", now)!;
@@ -35,12 +35,12 @@ const asking = (cookie?: string) => ({ headers: new Headers(cookie ? { cookie } 
 
 describe("who may choose which course", () => {
   test("there is something to preview: building courses are registered", () => {
-    assert.ok(BUILDING.length >= 2, BUILDING.map((c) => c.id).join());
-    assert.equal(offered(FRENCH), false);
+    assert.ok(BUILDING.length >= 1, BUILDING.map((c) => c.id).join());
+    assert.equal(offered(CLOSED), false);
   });
 
   test("without a pass, access is exactly the switches' (off, on, on with a preview list)", () => {
-    for (const env of [{}, { HEIDI_MULTI_COURSE: "0" }, { HEIDI_MULTI_COURSE: "1" }, { HEIDI_MULTI_COURSE: "1", HEIDI_COURSES_PREVIEW: "it-ch" }, { HEIDI_COURSES_PREVIEW: "rm" }] as Record<string, string>[]) {
+    for (const env of [{}, { HEIDI_MULTI_COURSE: "0" }, { HEIDI_MULTI_COURSE: "1" }, { HEIDI_MULTI_COURSE: "1", HEIDI_COURSES_PREVIEW: "rm" }, { HEIDI_COURSES_PREVIEW: "rm" }] as Record<string, string>[]) {
       const access = courseAccess(false, env);
       const multi = multiCourse(env);
       assert.deepEqual(access, { multi, courses: selectableCourses(multi, COURSES, new Set((env.HEIDI_COURSES_PREVIEW ?? "").split(",").filter(Boolean))), pass: false }, JSON.stringify(env));
@@ -105,7 +105,7 @@ describe("API routes: the course cookie alone reaches no building course", () =>
   });
 
   test("progress sync takes a building course's records only from a pass holder", () => {
-    const syncing = (cookie?: string) => new Request("https://x/api/progress", { headers: { [COURSE_HEADER]: FRENCH.id, ...(cookie ? { cookie } : {}) } });
+    const syncing = (cookie?: string) => new Request("https://x/api/progress", { headers: { [COURSE_HEADER]: CLOSED.id, ...(cookie ? { cookie } : {}) } });
     // What app/api/progress does (`syncedCourse`): only a course this request may choose.
     const accepted = (request: Request) => {
       const access = routeAccess(request);
@@ -113,9 +113,9 @@ describe("API routes: the course cookie alone reaches no building course", () =>
     };
     assert.match(readFileSync(new URL("../../app/api/progress/route.ts", import.meta.url), "utf8"), /courseOfRequest\(request, access\.multi, access\.courses\)/);
     assert.equal(accepted(syncing()), null);
-    assert.equal(accepted(syncing("heidi-course=it-ch")), null);
+    assert.equal(accepted(syncing("heidi-course=rm")), null);
     assert.equal(accepted(syncing(`${PREVIEW_COOKIE}=${NOT_PASSES.forged}`)), null);
-    assert.equal(accepted(syncing(`${PREVIEW_COOKIE}=${valid}`)), FRENCH);
+    assert.equal(accepted(syncing(`${PREVIEW_COOKIE}=${valid}`)), CLOSED);
   });
 
   test("a real route (/api/check) answers a closed course's cookie in Zurich German, and in that course only with a pass", async () => {
@@ -131,13 +131,13 @@ describe("API routes: the course cookie alone reaches no building course", () =>
     const standard = "Ich habe heute keine Zeit";
     const zurich = await check(standard);
     assert.equal(zurich.ok, false, "the default course refuses Standard German");
-    for (const cookie of ["heidi-course=it-ch", "heidi-course=rm", ...Object.values(NOT_PASSES).map((t) => `${PREVIEW_COOKIE}=${t}; heidi-course=it-ch`)]) {
+    for (const cookie of ["heidi-course=rm", ...Object.values(NOT_PASSES).map((t) => `${PREVIEW_COOKIE}=${t}; heidi-course=rm`)]) {
       assert.deepEqual(await check(standard, cookie), zurich, cookie.slice(0, 60));
     }
     // An offered course answers to the cookie alone; a closed one only with a pass.
     const french = await check("Bonjour, je n'ai pas le temps", "heidi-course=fr-ch");
     assert.ok(french.reading.known.some((k: { form: string }) => k.form === "Bonjour"), JSON.stringify(french));
-    assert.notDeepEqual(await check(standard, `${PREVIEW_COOKIE}=${valid}; heidi-course=it-ch`), zurich);
+    assert.notDeepEqual(await check(standard, `${PREVIEW_COOKIE}=${valid}; heidi-course=rm`), zurich);
   });
 });
 
@@ -178,7 +178,7 @@ describe("the switch in settings: POST /api/course/preview", () => {
     assert.equal(passHolder(SECRET, tokenOf(response), Date.now()), "admin-id");
     assert.equal(response.headers.get("cache-control"), "no-store");
     // And that pass opens a closed course on the API.
-    assert.equal(routeCourse(asking(`${PREVIEW_COOKIE}=${tokenOf(response)}; heidi-course=it-ch`)), FRENCH);
+    assert.equal(routeCourse(asking(`${PREVIEW_COOKIE}=${tokenOf(response)}; heidi-course=rm`)), CLOSED);
   });
 
   test("staff, a learner signed out, or a failing role check: 404 and no cookie", async () => {

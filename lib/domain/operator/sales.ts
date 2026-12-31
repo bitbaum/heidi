@@ -1,5 +1,5 @@
 import type { Run } from "../../db/run.ts";
-import { afterCallMail, MAIL_AFTER } from "../../config/call-guide.ts";
+import { afterCallMail, MAIL_AFTER, topicOf } from "../../config/call-guide.ts";
 import { crmFocus, positioningOf, prospectIdOf, unitFact } from "../../config/growth.ts";
 import { segmentDefaults } from "../../config/segments.ts";
 import { VOICE_DE } from "../../config/sales-voice.ts";
@@ -113,7 +113,7 @@ export function promisedMail(org: Organisation, name: string | null): (MailDraft
   // The person of the call, saved with it, before anybody known from the website.
   const spoken = org.people.findLast((p) => p.provenance.some((x) => x.source === FROM_CALL));
   const person = spoken?.email ? spoken : bestContact(org.people, org.profile?.roles);
-  const draft = afterCallMail(outcome, { ...(person?.name ? { name: person.name } : {}), link: linkOf(org, "call"), from: signatureOf(name) });
+  const draft = afterCallMail(outcome, { ...(person?.name ? { name: person.name } : {}), link: linkOf(org, "call"), from: signatureOf(name), topic: topicOf(org.segment) });
   return { ...draft, to: person?.email ?? org.unit.group?.email ?? org.unit.sites.find((x) => x.email)?.email ?? "", outcome };
 }
 

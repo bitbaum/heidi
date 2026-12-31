@@ -1,0 +1,86 @@
+import { word } from "../moments/moment.ts";
+import type { Industry } from "./industry.ts";
+
+export const CARE: Industry = {
+  id: "care",
+  lead: {
+    de: "Das Gespräch im Pflegeheim, die Übergabe und eine Tochter, die sich am Telefon Sorgen macht.",
+    gsw: "S Gspröch im Pfleegheim, d Übergab und e Tochter, wo sich am Telefon Sorge macht.",
+    en: "The interview at a care home, the handover and a daughter who is worried on the phone.",
+    fr: "L’entretien à l’EMS, la transmission et une fille inquiète au téléphone.",
+    it: "Il colloquio in una casa per anziani, il passaggio di consegne e una figlia preoccupata al telefono.",
+    rm: "Il discurs en ina chasa da tgira, la surdada ed ina figlia preoccupada al telefon.",
+    ru: "Собеседование в доме престарелых, передача смены и звонок встревоженной дочери.",
+  },
+  moments: [
+    {
+      id: "shift-handover",
+      focus: "transfer",
+      after: "interview-care",
+      words: {
+        de: word("Die Schicht übergeben", "Was in der Schicht passiert ist, was du beobachtet hast, was noch offen ist und worauf die anderen achten sollen."),
+        gsw: word("D Schicht übergää", "Was i de Schicht passiert isch, was du beobachtet häsch, was no offe isch und uf was di andere sölled achte."),
+        en: word("Handing over the shift", "What happened during the shift, what you noticed, what is still open and what the others should watch."),
+        fr: word("Passer le relais à l’équipe suivante", "Ce qui s’est passé pendant ton service, ce que tu as observé, ce qui reste à faire et ce qu’il faut surveiller."),
+        it: word("Passare le consegne", "Che cosa è successo nel turno, che cosa hai osservato, che cosa resta da fare e a che cosa devono fare attenzione gli altri."),
+        rm: word("Surdar il turnus", "Tge ch’è capità durant il turnus, tge che ti has observà, tge ch’è anc avert e sin tge ch’ils auters duain far attenziun."),
+        ru: word("Сдать смену", "Что произошло за смену, что бросилось в глаза, что ещё не сделано и на что обратить внимание остальным."),
+      },
+      goal: {
+        de: "Sag in einer Minute das Wichtigste zuerst, bleib bei dem, was du gesehen hast, und beantworte Rückfragen.",
+        en: "Say the most important things first, in one minute, stick to what you have seen and answer questions.",
+        fr: "Dis l’essentiel en une minute, tiens-t’en à ce que tu as vu et réponds aux questions.",
+        it: "Di’ l’essenziale in un minuto, attieniti a quello che hai visto e rispondi alle domande.",
+        rm: "Di l’emprim il pli impurtant, en ina minuta, resta tar quai che ti has vis e respunda a las dumondas.",
+        ru: "Скажи за минуту самое важное, придерживайся того, что известно точно, и ответь на вопросы.",
+      },
+      rolePlay: {
+        de: "Viertel vor drei, deine Schicht geht zu Ende. Ein Mann im Zimmer vier hat wenig getrunken und war beim Aufstehen unsicher. Eine Frau im Zimmer sechs wartet auf den Anruf ihres Sohnes. Übergib an eine Kollegin, die gestern frei hatte, und beantworte ihre Fragen.",
+        en: "A quarter to three, your shift is ending. A man in room four has drunk little and was unsteady when getting up. A woman in room six is waiting for her son to call. Hand over to a colleague who was off yesterday, and answer her questions.",
+        fr: "Trois heures moins le quart, ton service se termine. Un homme, chambre quatre, a peu bu et tenait mal sur ses jambes en se levant. Une femme, chambre six, attend l’appel de son fils. Passe le relais à une collègue qui avait congé hier et réponds à ses questions.",
+        it: "Le tre meno un quarto, il tuo turno finisce. Un uomo nella camera quattro ha bevuto poco ed era malfermo quando si è alzato. Una donna nella camera sei aspetta la telefonata del figlio. Passa le consegne a una collega che ieri era libera e rispondi alle sue domande.",
+        rm: "In quart avant las trais, tes turnus va a fin. In um en la chombra quatter ha bavì pauc ed era malsegir cun star si. Ina dunna en la chombra sis spetga il telefon da ses figl. Surdà ad ina collega che aveva liber ier, e respunda a sias dumondas.",
+        ru: "Без четверти три, твоя смена заканчивается. Мужчина из четвёртой комнаты мало пил и неуверенно держался на ногах, когда вставал. Женщина из шестой ждёт звонка от сына. Сдай смену коллеге, у которой вчера был выходной, и ответь на её вопросы.",
+      },
+    },
+    {
+      id: "relatives-call",
+      focus: "transfer",
+      after: "shift-handover",
+      words: {
+        de: word("Die Tochter ruft besorgt an", "Wie es der Mutter heute geht, was du sagen darfst, was die Pflegefachfrau erklärt und wann sie zurückruft."),
+        gsw: word("D Tochter lüütet aa und macht sich Sorge", "Wie s de Mueter hüt gaat, was du dörfsch säge, was d Pfleegfachfrau erchläärt und wänn si zrugglüütet."),
+        en: word("A worried daughter calls", "How her mother is doing today, what you may say, what the nurse explains and when the nurse will call back."),
+        fr: word("Une fille inquiète au téléphone", "Comment va sa mère aujourd’hui, ce que tu as le droit de dire, ce que l’infirmière explique et quand elle rappellera."),
+        it: word("Una figlia preoccupata al telefono", "Come sta oggi la madre, che cosa puoi dire tu, che cosa spiega l’infermiera e quando richiama."),
+        rm: word("Ina figlia preoccupada al telefon", "Co ch’i va oz cun la mamma, tge che ti dastgas dir, tge che la tgirunza explitgescha e cura ch’ella telefonescha enavos."),
+        ru: word("Звонит встревоженная дочь", "Как мама чувствует себя сегодня, что можно сказать тебе, что объяснит медсестра и когда она перезвонит."),
+      },
+      goal: {
+        de: "Beruhige, ohne etwas zu versprechen, sag, was du gesehen hast, und leite medizinische Fragen weiter.",
+        en: "Reassure without promising anything, say what you have seen and pass medical questions on.",
+        fr: "Rassure sans rien promettre, dis ce que tu as vu et transmets les questions médicales.",
+        it: "Tranquillizza senza promettere nulla, di’ che cosa hai visto e inoltra le domande mediche.",
+        rm: "Quietescha senza empermetter insatge, di tge che ti has vis e dà vinavant dumondas medicinalas.",
+        ru: "Успокой, ничего не обещая, скажи, что тебе известно, и передай медицинские вопросы дальше.",
+      },
+      rolePlay: {
+        de: "Die Tochter einer Bewohnerin hat gehört, dass ihre Mutter gestern ausgerutscht ist. Sie ist aufgeregt und fragt nach den Medikamenten. Darüber darfst du nichts sagen. Hör zu, erzähl, wie die Mutter den Morgen verbracht hat, und macht ab, wann die Pflegefachfrau zurückruft.",
+        en: "A resident’s daughter has heard that her mother slipped yesterday. She is upset and asks about the medication. You are not allowed to say anything about that. Listen, tell her how her mother spent the morning and agree on when the nurse will call back.",
+        fr: "La fille d’une résidente a appris que sa mère avait glissé hier. Elle est agitée et pose des questions sur les médicaments. Tu n’as pas le droit d’en parler. Écoute, raconte comment sa mère a passé la matinée et convenez du moment où l’infirmière rappellera.",
+        it: "La figlia di una residente ha saputo che ieri la madre è scivolata. È agitata e chiede dei medicamenti. Di questo tu non puoi parlare. Ascolta, racconta come la madre ha passato la mattina e accordatevi su quando l’infermiera richiamerà.",
+        rm: "La figlia d’ina abitanta ha udì che sia mamma è glischnada ier. Ella è agitada e dumonda davart ils medicaments. Da quai na dastgas ti betg discurrer. Taidla, raquinta co che la mamma ha passentà la damaun e fixai cura che la tgirunza telefonescha enavos.",
+        ru: "Дочь одной из жилиц узнала, что мать вчера поскользнулась. Она взволнована и спрашивает о лекарствах. Об этом тебе говорить нельзя. Выслушай, расскажи, как мама провела утро, и договоритесь, когда перезвонит медсестра.",
+      },
+    },
+  ],
+  lessons: ["interview-phone", "interview-care", "shift-handover", "difficult-feedback", "relatives-call"],
+  checkpoint: {
+    de: "Sonntag, ihr seid nur zu zweit. Ein Bewohner will nicht aufstehen, sein Sohn steht schon mit Blumen im Gang, und eine Kollegin hat vergessen, etwas aufzuschreiben. Rede mit allen dreien und erzähl am Abend der Nachtschicht, was war.",
+    en: "Sunday, and there are only two of you. A resident does not want to get up, his son is already in the hallway with flowers, and a colleague has forgotten to write something down. Talk to all three, and in the evening tell the night shift how it went.",
+    fr: "Dimanche, vous n’êtes que deux. Un résident ne veut pas se lever, son fils attend déjà dans le couloir avec des fleurs, et une collègue a oublié de noter quelque chose. Parle avec les trois et raconte le soir à l’équipe de nuit ce qui s’est passé.",
+    it: "Domenica, siete soltanto in due. Un residente non vuole alzarsi, suo figlio è già in corridoio con i fiori, e una collega ha dimenticato di annotare qualcosa. Parla con tutti e tre e la sera racconta al turno di notte com’è andata.",
+    rm: "Dumengia, vus essas mo en dus. In abitant na vul betg star si, ses figl spetga gia cun flurs en il corridor, ed ina collega ha emblidà da notar insatge. Discurra cun tuts trais e raquinta la saira al turnus da notg co ch’igl è ì.",
+    ru: "Воскресенье, вас на смене только двое. Один жилец не хочет вставать, его сын уже стоит с цветами в коридоре, а коллега забыла кое-что записать. Поговори со всеми тремя, а вечером расскажи ночной смене, как прошёл день.",
+  },
+};

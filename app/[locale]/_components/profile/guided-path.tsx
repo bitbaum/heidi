@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import type { LearningPath, StartingFocus } from "@/lib/domain/paths/path";
@@ -117,6 +117,15 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
       onDeleted={(id) => profileStore.write(withoutOwnPath(profileStore.read(), id))}
     />
   );
+  // A link to one path (`?path=exam-b1`, from an exam's page) makes it the learner's; the address then says only where they are.
+  const linked = Boolean(catalog) && ready;
+  useEffect(() => {
+    if (!linked) return;
+    const id = new URLSearchParams(window.location.search).get("path");
+    if (!id) return;
+    if (paths.some((entry) => entry.course === course && entry.id === id)) profileStore.write({ ...profileStore.read(), guidedPath: id, at: new Date().toISOString() });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [linked, paths, course]);
   if (!ready) return null;
   // A course without paths of its own still lets a learner make one.
   if (!plan) return catalog ? <section className="py-10" data-guided-path>{chooser("", "understand")}</section> : null;

@@ -46,11 +46,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
     eyebrow: "Fahrplan",
     title: "Was als Nächstes kommt",
-    lede: "Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen. Wir bauen Sprechen, Hören und Grammatik in allen vieren aus und öffnen dann die nächsten Sprachen auf demselben System.",
+    lede: "Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Englisch sind offen. Wir bauen Sprechen, Hören und Situationen in allen fünf aus und öffnen dann Rätoromanisch auf demselben System.",
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Die vier offenen Kurse ausbauen und die nächsten zwei öffnen.",
+        summary: "Die fünf offenen Kurse ausbauen und Rätoromanisch öffnen.",
         items: [
           {
             id: "zurich-lexicon",
@@ -69,8 +69,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "french",
-            title: "Italienisch und Rätoromanisch: geschrieben, gehen als Nächstes auf",
-            line: "Die Kurse in Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf."
+            title: "Rätoromanisch: geschrieben, geht als Nächstes auf",
+            line: "Schweizer Italienisch ist offen. Der Kurs in Rätoromanisch hat noch wenige Situationen; er geht auf, wenn er so viele hat wie die anderen."
           },
           {
             id: "fair-grading",
@@ -141,11 +141,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   en: {
     eyebrow: "Roadmap",
     title: "What comes next",
-    lede: "Zürich German, Swiss Standard German, Swiss French and English are open. We build out speaking, listening and grammar in all four, then open the next languages on the same system.",
+    lede: "Zürich German, Swiss Standard German, Swiss French, Swiss Italian and English are open. We build out speaking, listening and situations in all five, then open Romansh on the same system.",
     buckets: [
       {
         title: "In progress",
-        summary: "Build out the four open courses and open the next two.",
+        summary: "Build out the five open courses and open Romansh.",
         items: [
           {
             id: "zurich-lexicon",
@@ -164,8 +164,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "french",
-            title: "Italian and Romansh: written, open next",
-            line: "The Swiss Italian and Romansh courses are written and open next."
+            title: "Romansh: written, opens next",
+            line: "Swiss Italian is open. The Romansh course still has few situations; it opens once it has as many as the others."
           },
           {
             id: "fair-grading",

@@ -28,4 +28,22 @@ export const IT_CH_TOPICS: CourseTopics = {
     agreement: { title: "Adjektive anpassen", rule: "Bei Adjektiven wie aperto steht in der Einzahl -o oder -a, in der Mehrzahl -i oder -e.", watch: "Vergleiche «la farmacia è aperta» und «le porte sono aperte»." },
     "passato-prossimo": { title: "Die Vergangenheit mit avere oder essere", rule: "Auf avere oder essere in der Gegenwart folgt das Partizip: «Ho pagato», «Sono arrivata».", watch: "Mit essere passt du das Partizip an das Subjekt an: «Maria è arrivata»." },
   },
+  fr: {
+    "essere-avere": { title: "Essere et avere", rule: "Utilise essere pour l’identité et l’origine. Utilise avere pour ce que tu possèdes, ton âge et certaines sensations.", watch: "La faim se dit avec avere, comme en français : «Ho fame», «J’ai faim»." },
+    articles: { title: "Les articles devant les noms", rule: "Les articles définis au singulier sont il, lo, la et l’ ; au pluriel, i, gli et le. Devant z ou s suivi d’une consonne, un nom masculin prend lo ou uno.", watch: "Compare il treno, lo sportello, la fattura et l’appuntamento." },
+    "present-tense": { title: "Les terminaisons du présent", rule: "Avec les verbes réguliers en -are, io prend -o, tu -i, lui ou lei -a et noi -iamo.", watch: "Quand le sujet est clair, l’italien laisse souvent tomber io ou tu : «Abito a Lugano»." },
+    negation: { title: "La négation avec non", rule: "Mets non devant le verbe : «Non capisco». Un seul mot suffit, là où le français écrit ne … pas.", watch: "Une indication de temps peut venir en premier : «Oggi non lavoro»." },
+    questions: { title: "Où, quand et combien", rule: "Utilise dove pour un lieu, quando pour un moment et quanto pour demander combien.", watch: "Devant è, dove devient souvent dov’ : «Dov’è la stazione?»." },
+    agreement: { title: "L’accord des adjectifs", rule: "Les adjectifs comme aperto se terminent par -o ou -a au singulier et par -i ou -e au pluriel.", watch: "Compare «la farmacia è aperta» et «le porte sono aperte»." },
+    "passato-prossimo": { title: "Le passé avec avere ou essere", rule: "Utilise le présent de avere ou essere, suivi du participe passé : «Ho pagato», «Sono arrivata».", watch: "Avec essere, le participe s’accorde avec le sujet : «Maria è arrivata»." },
+  },
+  ru: {
+    "essere-avere": { title: "Essere и avere: быть и иметь", rule: "Глагол essere нужен, чтобы сказать, кто ты и откуда. Глагол avere — чтобы сказать, что у тебя есть, сколько тебе лет и что ты чувствуешь, например голод или холод.", watch: "«Я хочу есть» по-итальянски — «Ho fame», буквально «имею голод»." },
+    articles: { title: "Артикли перед существительными", rule: "Определённые артикли в единственном числе: il, lo, la и l’, во множественном: i, gli и le. Перед z или s с согласной существительное мужского рода получает lo или uno.", watch: "Сравни: il treno, lo sportello, la fattura и l’appuntamento." },
+    "present-tense": { title: "Окончания настоящего времени", rule: "У правильных глаголов на -are окончания такие: io -o, tu -i, lui или lei -a, noi -iamo.", watch: "Когда ясно, о ком речь, io и tu обычно опускают: «Abito a Lugano»." },
+    negation: { title: "Отрицание с non", rule: "Поставь non перед глаголом: «Non capisco».", watch: "Указание времени может стоять в начале: «Oggi non lavoro»." },
+    questions: { title: "Где, когда и сколько", rule: "О месте спрашивай со словом dove, о времени — с quando, о количестве или цене — с quanto.", watch: "Перед è слово dove часто сокращается до dov’: «Dov’è la stazione?»." },
+    agreement: { title: "Согласование прилагательных", rule: "Прилагательные типа aperto оканчиваются на -o или -a в единственном числе и на -i или -e во множественном.", watch: "Сравни: «la farmacia è aperta» и «le porte sono aperte»." },
+    "passato-prossimo": { title: "Прошедшее время с avere или essere", rule: "Поставь avere или essere в настоящем времени и добавь причастие: «Ho pagato», «Sono arrivata».", watch: "С essere причастие согласуется с подлежащим: «Maria è arrivata»." },
+  },
 };

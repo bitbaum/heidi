@@ -24,6 +24,11 @@ const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{
     de: () => withScripts(import("./fr-ch.de.ts"), import("../../../situations/scripts/fr-ch/meanings/de.ts")),
     ru: () => withScripts(import("./fr-ch.ru.ts"), import("../../../situations/scripts/fr-ch/meanings/ru.ts")),
   },
+  "it-ch": {
+    de: () => withScripts(import("./it-ch.de.ts"), import("../../../situations/scripts/it-ch/meanings/de.ts")),
+    fr: () => withScripts(import("./it-ch.fr.ts"), import("../../../situations/scripts/it-ch/meanings/fr.ts")),
+    ru: () => withScripts(import("./it-ch.ru.ts"), import("../../../situations/scripts/it-ch/meanings/ru.ts")),
+  },
   "de-ch": {
     fr: () => withScripts(import("./de-ch.fr.ts"), import("../../../situations/scripts/de-ch/meanings/fr.ts")),
     it: () => withScripts(import("./de-ch.it.ts"), import("../../../situations/scripts/de-ch/meanings/it.ts")),

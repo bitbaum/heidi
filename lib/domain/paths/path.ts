@@ -47,7 +47,8 @@ export function recommendPath(
   const available = paths.filter((path) => path.course === course);
   const now = immediate ? available.find((path) => path.immediate?.includes(immediate)) : undefined;
   if (now) return now;
-  const dated = goal ? available.find((path) => path.goals?.includes(goal)) : undefined;
+  // Of several exam paths, the one at the learner's level: somebody who follows most of a language is not prepared for A2.
+  const dated = goal ? available.filter((path) => path.goals?.includes(goal)).reduce<LearningPath | undefined>((best, path) => (!best || under(path) < under(best) ? path : best), undefined) : undefined;
   if (dated) return dated;
   const work = role ? available.find((path) => path.roles?.includes(role)) : undefined;
   if (work) return work;

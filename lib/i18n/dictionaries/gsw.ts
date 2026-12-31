@@ -48,7 +48,7 @@ const teaser = {
 export const gsw: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — ächti Gspröch uf Tüütsch, Französisch und Änglisch",
+    title: "Heidi — ächti Gspröch uf Tüütsch, Französisch, Italiänisch und Änglisch",
     description:
       "Üeb s Vorstelligsgspröch, d Sitzig, de Bsuech bim Tokter und d Nachricht vo de Nachberin, bevor si chömed. Ganzi Gspröch, wie mer s i de Schwiiz füert, uf dim Niveau. Offe sind {openCourses}.",
   },
@@ -79,6 +79,7 @@ export const gsw: Dictionary = {
     roadmap: "Fahrplan",
     changelog: "Änderige",
     vocabulary: "Wortschatz",
+    exams: "Prüefige",
     situations: "Situatione",
     reading: "Läse",
     method: "Methode",
@@ -128,6 +129,7 @@ export const gsw: Dictionary = {
       welcome: "D Siite, wo Gescht gsehnd",
       home: "D Startsiite",
       chat: "Nachricht iifüege, erchläre lah, antworte",
+      exams: "fide, Goethe, DELF, Iibürgerig",
       situations: "Echti Sätz us em Alltag",
       reading: "Churzi Täxt, mit Frage",
       grammar: "D Regle, wo mer ghört, aber nöd kännt",

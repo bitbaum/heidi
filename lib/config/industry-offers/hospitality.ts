@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const HOSPITALITY_OFFER: IndustryOffer = {
+  id: "hospitality",
+  moment: {
+    de: "In einem Hotel in Lugano sagt ein Gast auf Italienisch, er vertrage keine Nüsse. Die Kellnerin gibt es weiter, und der Koch fragt, ob das eine Allergie sei oder ob er sie nur nicht möge. Sie weiss es nicht, denn die zweite Hälfte des Satzes hat sie nicht verstanden.",
+    en: "In a hotel in Lugano, a guest says in Italian that he cannot have nuts. The server passes it on, and the cook asks whether that is an allergy or whether he just does not like them. She does not know, because she did not understand the second half of the sentence.",
+    fr: "Dans un hôtel à Lugano, un client dit en italien qu’il ne supporte pas les noix. La serveuse le transmet, et le cuisinier demande si c’est une allergie ou s’il ne les aime simplement pas. Elle ne sait pas, car elle n’a pas compris la deuxième moitié de la phrase.",
+    it: "In un hotel di Lugano un ospite dice in italiano che non tollera le noci. La cameriera lo riferisce, e il cuoco chiede se è un’allergia o se semplicemente non gli piacciono. Lei non lo sa, perché la seconda metà della frase non l’ha capita.",
+    rm: "En in hotel a Lugano di in giast per talian ch’el na supportia betg nuschs. La camariera di quai vinavant, ed il cuschinier dumonda sche quai saja in’allergia u sch’el n’haja simplamain betg gugent nuschs. Ella na sa betg, perquai ch’ella n’ha betg chapì la segunda mesadad da la frasa.",
+    ru: "В отеле в Лугано гость говорит по-итальянски, что ему нельзя орехи. Официантка передаёт это на кухню, и повар спрашивает: это аллергия или он их просто не любит? Она не знает, потому что вторую половину фразы не поняла.",
+  },
+  stake: {
+    de: "Bei einer Allergie darf niemand raten. An anderen Tagen ist es kleiner: noch einmal an den Tisch, ein falscher Teller, eine Beschwerde, die immer dieselbe Person übernehmen muss.",
+    en: "With an allergy, nobody may guess. On other days it is smaller: back to the table once more, a wrong plate, a complaint that always falls to the same person.",
+    fr: "Avec une allergie, personne n’a le droit de deviner. Les autres jours, c’est plus modeste : retourner à la table, une assiette qui n’est pas la bonne, une réclamation que la même personne doit toujours reprendre.",
+    it: "Con un’allergia nessuno può tirare a indovinare. Negli altri giorni si tratta di cose più piccole: tornare al tavolo, un piatto sbagliato, un reclamo di cui deve occuparsi sempre la stessa persona.",
+    rm: "Tar in’allergia na dastga nagin engiavinar. Auters dis èsi pli pitschen: anc ina giada a maisa, in plat fallà, ina reclamaziun che adina la medema persuna sto surpigliar.",
+    ru: "Когда речь об аллергии, гадать нельзя. В другие дни это мелочи: ещё раз подойти к столу, не та тарелка, жалоба, которую всегда приходится брать на себя одному и тому же человеку.",
+  },
+  offer: {
+    de: "Ihre Leute üben die Gespräche mit Gästen und im Team: eine Beschwerde, die Übergabe in der Küche mit dem Tisch, der eine Allergie gemeldet hat, und das Gespräch vor dem Probetag. In der Sprache der Gäste oder in der des Teams, und auf ihrem Niveau.",
+    en: "Your people practice the conversations with guests and on the team: a complaint, the handover in the kitchen with the table that has reported an allergy, and the interview before the trial shift. In the guests’ language or the team’s, at their level.",
+    fr: "Vos collaborateurs exercent les conversations avec les clients et dans l’équipe : une réclamation, la relève en cuisine avec la table qui a signalé une allergie, et l’entretien avant la journée d’essai. Dans la langue des clients ou dans celle de l’équipe, et à leur niveau.",
+    it: "Le vostre persone esercitano le conversazioni con gli ospiti e in squadra: un reclamo, il passaggio di consegne in cucina con il tavolo che ha segnalato un’allergia, e il colloquio prima della giornata di prova. Nella lingua degli ospiti o in quella della squadra, e al loro livello.",
+    rm: "Vossa glieud exercitescha ils discurs cun giasts ed en il team: ina reclamaziun, la surdada en cuschina cun la maisa che ha annunzià in’allergia, ed il discurs avant il di d’emprova. En la lingua dals giasts u en quella dal team, e sin ses nivel.",
+    ru: "Ваши сотрудники тренируют разговоры с гостями и в команде: жалобу, передачу смены на кухне, где за одним столом предупредили об аллергии, и собеседование перед пробной сменой. На языке гостей или на языке команды и на их уровне.",
+  },
+  unknown: {
+    de: "Was fehlt bei Ihnen häufiger: die Sprache der Gäste oder die Sprache, in der Küche und Service miteinander reden?",
+    en: "What is missing more often in your house: the guests’ language, or the language the kitchen and the floor speak with each other?",
+    fr: "Qu’est-ce qui manque le plus souvent chez vous : la langue des clients, ou celle que la cuisine et le service parlent entre eux ?",
+    it: "Che cosa manca più spesso da voi: la lingua degli ospiti o quella in cui cucina e sala si parlano?",
+    rm: "Tge manca tar Vus pli savens: la lingua dals giasts u la lingua che la cuschina ed il servetsch discurran in cun l’auter?",
+    ru: "Чего у вас не хватает чаще: языка гостей или языка, на котором говорят между собой кухня и зал?",
+  },
+  pilot: {
+    de: "Ein Team aus Service, Küche oder Réception, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, was sie jetzt selbst mit den Gästen klären, und Sie, ob weniger Missverständnisse in der Küche ankommen.",
+    en: "One team from the floor, the kitchen or the front desk, four weeks, free. Afterwards we ask your people what they now sort out with guests themselves, and you whether fewer misunderstandings reach the kitchen.",
+    fr: "Une équipe du service, de la cuisine ou de la réception, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs ce qu’ils règlent désormais eux-mêmes avec les clients, et à vous si moins de malentendus arrivent en cuisine.",
+    it: "Una squadra della sala, della cucina o della ricezione, quattro settimane, gratis. Poi chiediamo alle vostre persone che cosa chiariscono ora da sole con gli ospiti, e a voi se in cucina arrivano meno malintesi.",
+    rm: "In team dal servetsch, da la cuschina u da la recepziun, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge ch’ella sclerescha ussa sezza cun ils giasts, e Vus schebain che main malchapientschas arrivan en cuschina.",
+    ru: "Одна команда из зала, кухни или со стойки регистрации, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, что они теперь сами выясняют с гостями, и вас — меньше ли недоразумений доходит до кухни.",
+  },
+  sell: {
+    audience: "Direktionen, Personalabteilungen und Betriebsleitungen von Hotels und Restaurants in der Schweiz",
+    roles: ["Direktion", "Leitung HR", "Betriebsleitung", "Leitung Service"],
+    who: "die Einarbeitung oder die Sprachkurse des Personals",
+    topic: "Mitarbeitende in Service, Küche und Réception, die ihre Arbeit können und bei Gästen trotzdem jemanden holen müssen, weil die Sprache fehlt",
+    question: "Was passiert bei Ihnen, wenn ein Gast etwas Wichtiges sagt und die Person am Tisch es nur halb versteht?",
+    listen: "Ob die Sprache der Gäste fehlt oder die im Team, wer dann einspringt, und wann im Jahr neue Leute anfangen.",
+    team: "ein Team aus Service, Küche oder Réception",
+    avoid: ["Schulung zu Allergenen oder Hygiene ersetzen: geübt wird die Sprache, nicht das Fach"],
+  },
+};

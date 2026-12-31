@@ -228,9 +228,9 @@ lib/variety/
   gloss.ts       meanings in the reader's language, per course and language
   packs/gsw-zh.ts  Zurich German   (Heidi; the one course visitors learn)
   packs/de-ch.ts   Swiss Standard German  ┐
-  packs/fr-ch.ts   Swiss French           │ written, `building`, hidden
-  packs/it-ch.ts   Swiss Italian          │ (admin preview pass only)
-  packs/rm.ts      Romansh                ┘
+  packs/fr-ch.ts   Swiss French           │ offered
+  packs/it-ch.ts   Swiss Italian          ┘
+  packs/rm.ts      Romansh         (written, `building`: admin preview pass only)
   packs/uk.ts      Ukrainian       (the contract's second instance, no course)
   packs/glosses/   one gloss file per course and interface language
   packs/authored/  one folder of hand-written questions per pack
@@ -257,8 +257,8 @@ the prompt builder were found and moved.
 *Decided by the owner:* Heidi becomes the place to learn the languages of
 Switzerland. So the engine holds several **courses**, where a course is a
 taught variety explained in the learner's language. Six are registered
-(2026-12-24): Zurich German, the one a visitor starts with, Swiss Standard
-German, Swiss French and English, all four offered; and Swiss Italian and
+(2026-12-31): Zurich German, the one a visitor starts with, Swiss Standard
+German, Swiss French, Swiss Italian and English, all five offered; and
 Romansh, `building`: hidden from visitors and open on the live site only to
 an admin's preview pass. How a request gets its
 course, and how to add one: `docs/engineering/multi-course.md`.

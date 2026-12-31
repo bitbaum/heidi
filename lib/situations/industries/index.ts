@@ -1,15 +1,26 @@
 import type { Moment, MomentDomain, MomentPath } from "../moments/moment.ts";
 import type { Reason } from "../pack.ts";
 import { LOCALES } from "../../i18n/locales.ts";
+import { CARE } from "./care.ts";
+import { CONSTRUCTION } from "./construction.ts";
 import { FINANCE } from "./finance.ts";
+import { HEALTH } from "./health.ts";
+import { HOSPITALITY } from "./hospitality.ts";
 import type { Industry } from "./industry.ts";
+import { LOGISTICS } from "./logistics.ts";
 import { INDUSTRY_NAMES, type IndustryId } from "./names.ts";
+import { OFFICE } from "./office.ts";
+import { PHARMA } from "./pharma.ts";
+import { PUBLIC } from "./public.ts";
+import { RETAIL } from "./retail.ts";
+import { SCHOOL } from "./school.ts";
+import { TECH } from "./tech.ts";
 
 export { INDUSTRY_IDS, INDUSTRY_NAMES, type IndustryId } from "./names.ts";
 export type { Industry } from "./industry.ts";
 
 /** Every industry that has a record, in the order it is offered. */
-export const INDUSTRIES: readonly Industry[] = [FINANCE];
+export const INDUSTRIES: readonly Industry[] = [OFFICE, FINANCE, TECH, PHARMA, RETAIL, LOGISTICS, PUBLIC, HOSPITALITY, CONSTRUCTION, CARE, HEALTH, SCHOOL];
 
 /** Caring for people is a reason of its own to learn, beside work. */
 const REASONS: Partial<Record<IndustryId, readonly Reason[]>> = { care: ["work", "care"], health: ["work", "care"] };

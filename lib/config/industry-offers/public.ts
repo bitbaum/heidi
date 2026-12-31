@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const PUBLIC_OFFER: IndustryOffer = {
+  id: "public",
+  moment: {
+    de: "Eine Frau ist neu in der Gemeinde und will sich anmelden. Sie spricht Englisch. Der Mitarbeiter am Schalter will sagen, dass die Geburtsurkunde fehlt, findet das Wort nicht und sagt «the paper from home». Am nächsten Tag bringt sie den Mietvertrag.",
+    en: "A woman is new in town and wants to register with the municipality. She speaks English. The clerk at the counter wants to say that her birth certificate is missing, cannot find the word and says “the paper from home.” The next day she brings her lease.",
+    fr: "Une femme vient d’arriver dans la commune et veut s’annoncer. Elle parle anglais. L’employé au guichet veut dire qu’il manque l’acte de naissance, ne trouve pas le mot et dit « the paper from home ». Le lendemain, elle apporte son bail.",
+    it: "Una donna è nuova nel comune e vuole annunciarsi. Parla inglese. L’impiegato allo sportello vuole dire che manca l’atto di nascita, non trova la parola e dice «the paper from home». Il giorno dopo lei porta il contratto d’affitto.",
+    rm: "Ina dunna è nova en la vischnanca e vul s’annunziar. Ella discurra englais. Il collavuratur al fanestrigl vul dir ch’i manca l’attest da naschientscha, na chatta betg il pled e di «the paper from home». L’auter di porta ella il contract da locaziun.",
+    ru: "Женщина недавно переехала в общину и хочет зарегистрироваться. Она говорит по-английски. Сотрудник у окошка хочет сказать, что не хватает свидетельства о рождении, не находит слова и говорит «the paper from home». На следующий день она приносит договор аренды.",
+  },
+  stake: {
+    de: "Am Schalter geht es um Fristen, Papiere und Rechte. Wer nur die Hälfte versteht, kommt ein zweites Mal, mit dem falschen Papier oder zu spät. Das kostet beide Seiten Zeit, und dahinter warten die Nächsten.",
+    en: "The counter is about deadlines, papers and rights. Whoever understands only half comes a second time, with the wrong paper or too late. That costs both sides time, and the next people are waiting behind them.",
+    fr: "Au guichet, il est question de délais, de papiers et de droits. Qui ne comprend que la moitié revient une deuxième fois, avec le mauvais papier ou trop tard. Cela coûte du temps des deux côtés, et derrière, d’autres attendent.",
+    it: "Allo sportello si tratta di scadenze, documenti e diritti. Chi capisce solo la metà torna una seconda volta, con il documento sbagliato o troppo tardi. Costa tempo a entrambe le parti, e dietro aspettano gli altri.",
+    rm: "Al fanestrigl sa tracti da termins, documents e dretgs. Tgi che chapescha mo la mesadad, vegn ina segunda giada, cun il document fallà u memia tard. Quai custa temp a domaduas varts, e davos spetgan ils proxims.",
+    ru: "У окошка речь идёт о сроках, документах и правах. Кто понимает только половину, приходит второй раз, не с той бумагой или слишком поздно. Это стоит времени обеим сторонам, а сзади ждут следующие.",
+  },
+  offer: {
+    de: "Ihre Leute üben die Gespräche am Schalter: herausfinden, welche Bestätigung jemand braucht und wofür, sagen, welche Papiere fehlen, und einen Antrag ablehnen und trotzdem einen Weg zeigen. In der Sprache, die ihnen fehlt, und in einfachen Sätzen.",
+    en: "Your people practice the conversations at the counter: finding out which certificate somebody needs and what for, saying which papers are missing, and turning down a request while still showing a way forward. In the language they are missing, and in simple sentences.",
+    fr: "Vos collaborateurs exercent les conversations au guichet : trouver de quelle attestation quelqu’un a besoin et pour quoi, dire quels papiers manquent, refuser une demande et montrer quand même une voie possible. Dans la langue qui leur manque, et avec des phrases simples.",
+    it: "Le vostre persone esercitano le conversazioni allo sportello: capire di quale attestato ha bisogno qualcuno e per che cosa, dire quali documenti mancano, respingere una richiesta e indicare comunque una strada. Nella lingua che manca loro, e con frasi semplici.",
+    rm: "Vossa glieud exercitescha ils discurs al fanestrigl: chattar ora tge conferma ch’insatgi dovra e per tge, dir tge documents che mancan, refusar ina dumonda e mussar tuttina ina via. En la lingua che la manca, e cun frasas simplas.",
+    ru: "Ваши сотрудники тренируют разговоры у окошка: выяснить, какая справка нужна человеку и для чего, сказать, каких документов не хватает, отказать в заявлении и всё же показать, что можно сделать. На языке, которого им не хватает, и простыми фразами.",
+  },
+  unknown: {
+    de: "Welche Sprachen hören Sie am Schalter, und was tun Ihre Leute heute, wenn sie eine davon nicht können?",
+    en: "Which languages do you hear at the counter, and what do your people do today when they do not speak one of them?",
+    fr: "Quelles langues entendez-vous au guichet, et que font vos collaborateurs aujourd’hui quand ils n’en parlent pas une ?",
+    it: "Quali lingue sentite allo sportello, e che cosa fanno oggi le vostre persone quando non ne sanno una?",
+    rm: "Tge linguas udis Vus al fanestrigl, e tge fa Vossa glieud oz, sch’ella na sa betg ina da quellas?",
+    ru: "Какие языки вы слышите у окошка и что ваши сотрудники делают сегодня, если одного из них не знают?",
+  },
+  pilot: {
+    de: "Ein Team aus den Einwohnerdiensten oder einem anderen Amt mit Schalter, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, welche Gespräche sie jetzt selbst führen, und Sie, ob weniger Leute ein zweites Mal kommen müssen.",
+    en: "One team from the residents’ office or another office with a counter, four weeks, free. Afterwards we ask your people which conversations they now hold themselves, and you whether fewer people have to come a second time.",
+    fr: "Une équipe du contrôle des habitants ou d’un autre service avec guichet, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs quelles conversations ils mènent désormais eux-mêmes, et à vous si moins de gens doivent revenir une deuxième fois.",
+    it: "Una squadra del controllo abitanti o di un altro ufficio con sportello, quattro settimane, gratis. Poi chiediamo alle vostre persone quali colloqui conducono ora da sole, e a voi se meno persone devono tornare una seconda volta.",
+    rm: "In team da la controlla d’abitants u d’in auter uffizi cun fanestrigl, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge discurs ch’ella maina ussa sezza, e Vus schebain che main persunas ston vegnir ina segunda giada.",
+    ru: "Одна команда из службы регистрации жителей или другого ведомства с приёмом граждан, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, какие разговоры они теперь ведут сами, и вас — реже ли людям приходится приходить второй раз.",
+  },
+  sell: {
+    audience: "Personaldienste, Gemeindeschreiberinnen und Gemeindeschreiber und Leitungen der Einwohnerdienste von Gemeinden, Städten und Kantonen in der Schweiz",
+    roles: ["Leitung Personaldienst", "Gemeindeschreiberin oder Gemeindeschreiber", "Leitung Einwohnerdienste", "Leitung Weiterbildung"],
+    who: "die Weiterbildung der Leute am Schalter",
+    topic: "Mitarbeitende am Schalter und am Telefon, die Auskunft geben müssen und ihr Gegenüber sprachlich nicht erreichen",
+    question: "Was machen Ihre Leute am Schalter, wenn jemand weder Deutsch noch eine andere Sprache des Teams spricht?",
+    listen: "Welche Sprachen vorkommen, wer heute aushilft, und bei welchen Anliegen Leute ein zweites Mal kommen.",
+    team: "ein Team aus den Einwohnerdiensten oder einem anderen Amt mit Schalter",
+    avoid: ["Rechtsauskünfte, amtliche Übersetzungen oder Dolmetschdienste ersetzen: geübt wird das Gespräch, nicht das Verfahren"],
+  },
+};

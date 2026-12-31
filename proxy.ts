@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALES, isLocale, negotiate } from "./lib/i18n/locales";
 import { mainAddressFor } from "./lib/config/site";
+import { COURSE_COOKIE, LEARN_PARAM, linkedCourse } from "./lib/course/link";
 
 /**
  * Every page lives under a locale segment, so a bare path has to pick one.
@@ -57,6 +58,18 @@ export function proxy(request: NextRequest) {
 
   const first = pathname.split("/")[1] ?? "";
   if (isLocale(first)) {
+    // A link that opens one course (`lib/course/link.ts`): keep the course, and
+    // show the same page at its own address. A redirect, so the page is rendered
+    // with the cookie and a reload does not choose again.
+    if (request.nextUrl.searchParams.has(LEARN_PARAM)) {
+      const url = request.nextUrl.clone();
+      url.searchParams.delete(LEARN_PARAM);
+      const response = NextResponse.redirect(url, 307);
+      const course = linkedCourse(request.nextUrl.searchParams);
+      if (course) response.cookies.set(COURSE_COOKIE, course, { maxAge: ONE_YEAR, sameSite: "lax", path: "/" });
+      response.cookies.set(COOKIE, first, { maxAge: ONE_YEAR, sameSite: "lax", path: "/" });
+      return response;
+    }
     // Already localised. Remember it, so a later bare path lands here again.
     const response = NextResponse.next();
     if (request.cookies.get(COOKIE)?.value !== first) {

@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const RETAIL_OFFER: IndustryOffer = {
+  id: "retail",
+  moment: {
+    de: "Ein Kunde bringt einen Pullover ohne Quittung zurück und erzählt schnell und auf Züritüütsch, wie es dazu kam. Die Verkäuferin hat Hochdeutsch gelernt, versteht die Hälfte und sagt, ohne Quittung gehe das nicht. Er wollte nur eine andere Grösse.",
+    en: "A customer brings back a sweater without a receipt and explains, quickly and in Zurich German, how it came about. The sales assistant has learned Standard German, understands half of it and says it cannot be done without a receipt. All he wanted was another size.",
+    fr: "Un client rapporte un pull sans ticket et raconte, vite et en dialecte zurichois, ce qui s’est passé. La vendeuse a appris l’allemand standard, comprend la moitié et répond que sans ticket, ce n’est pas possible. Il voulait seulement une autre taille.",
+    it: "Un cliente riporta un maglione senza scontrino e racconta, in fretta e in dialetto zurighese, com’è andata. La venditrice ha imparato il tedesco standard, capisce la metà e dice che senza scontrino non si può. Lui voleva solo un’altra taglia.",
+    rm: "In client porta enavos in pulover senza quittanza e raquinta svelt en dialect turitgais co ch’i è ì. La vendidra ha emprendì tudestg da standard, chapescha la mesadad e di che quai na giaja betg senza quittanza. El vuleva mo in’autra grondezza.",
+    ru: "Покупатель возвращает свитер без чека и быстро, на цюрихском диалекте, рассказывает, как так вышло. Продавщица учила литературный немецкий, понимает половину и отвечает, что без чека нельзя. А он хотел только другой размер.",
+  },
+  stake: {
+    de: "Der Kunde geht ohne das, was er wollte, und niemand im Geschäft erfährt, warum. Und wenn für jede Rückfrage eine Kollegin geholt wird, stehen zwei Personen bei einem Kunden und niemand an der Kasse.",
+    en: "The customer leaves without what he wanted, and nobody in the store finds out why. And if a coworker is fetched for every question, two people are standing with one customer and nobody is at the register.",
+    fr: "Le client repart sans ce qu’il voulait, et personne au magasin ne sait pourquoi. Et si l’on va chercher une collègue à chaque question, deux personnes s’occupent d’un client et il n’y a plus personne à la caisse.",
+    it: "Il cliente se ne va senza quello che voleva, e nessuno in negozio viene a sapere perché. E se per ogni domanda si chiama una collega, due persone stanno con un cliente e nessuno sta alla cassa.",
+    rm: "Il client va senza quai ch’el vuleva, e nagin en butia na vegn a savair pertge. E sch’ins sto clamar ina collega per mintga dumonda, èn duas persunas tar in client e nagin a la cassa.",
+    ru: "Покупатель уходит без того, что хотел, и никто в магазине не узнаёт почему. А если на каждый вопрос звать коллегу, то с одним покупателем стоят двое, а на кассе никого.",
+  },
+  offer: {
+    de: "Ihre Leute üben die Gespräche im Laden: einen Umtausch ohne Quittung, beraten, ohne zu drängen, und nachfragen, wenn es zu schnell ging. Neue üben auch das Vorstellungsgespräch. In der Mundart, auf Deutsch, Französisch oder Italienisch, und auf ihrem Niveau.",
+    en: "Your people practice the conversations in the store: a return without a receipt, giving advice without pushing, asking again when it went too fast. New people also practice the job interview. In dialect, German, French or Italian, at their level.",
+    fr: "Vos collaborateurs exercent les conversations du magasin : un échange sans ticket, conseiller sans insister, faire répéter quand c’était trop rapide. Les nouveaux exercent aussi l’entretien d’embauche. En dialecte, en allemand, en français ou en italien, et à leur niveau.",
+    it: "Le vostre persone esercitano le conversazioni in negozio: un cambio senza scontrino, consigliare senza insistere, chiedere di ripetere quando è andata troppo in fretta. Chi è nuovo esercita anche il colloquio di lavoro. In dialetto, in tedesco, in francese o in italiano, e al loro livello.",
+    rm: "Vossa glieud exercitescha ils discurs en butia: ina barattada senza quittanza, cussegliar senza far squitsch, dumandar suenter sch’igl è ì memia svelt. Tgi ch’è nov, exercitescha era il discurs da preschentaziun. En dialect, per tudestg, franzos u talian, e sin ses nivel.",
+    ru: "Ваши сотрудники тренируют разговоры в магазине: обмен без чека, совет без давления, просьбу повторить, если было слишком быстро. Новички тренируют и собеседование. На диалекте, немецком, французском или итальянском и на их уровне.",
+  },
+  unknown: {
+    de: "Was fällt Ihren Leuten im Laden am schwersten: die Mundart, eine Reklamation oder eine Kundschaft, die eine andere Landessprache spricht?",
+    en: "What do your people in the store find hardest: the dialect, a complaint, or customers who speak another national language?",
+    fr: "Qu’est-ce qui est le plus difficile pour vos collaborateurs au magasin : le dialecte, une réclamation ou une clientèle qui parle une autre langue nationale ?",
+    it: "Che cosa è più difficile per le vostre persone in negozio: il dialetto, un reclamo o una clientela che parla un’altra lingua nazionale?",
+    rm: "Tge è il pli grev per Vossa glieud en butia: il dialect, ina reclamaziun u ina clientella che discurra in’autra lingua naziunala?",
+    ru: "Что вашим сотрудникам в магазине труднее всего: диалект, жалоба или покупатели, которые говорят на другом государственном языке?",
+  },
+  pilot: {
+    de: "Das Team einer Filiale, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, welche Gespräche im Laden ihnen jetzt leichter fallen, und Sie, ob seltener jemand zu Hilfe geholt wird.",
+    en: "The team of one store, four weeks, free. Afterwards we ask your people which conversations in the store now come more easily, and you whether somebody is called over to help less often.",
+    fr: "L’équipe d’une succursale, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs quelles conversations au magasin leur sont devenues plus faciles, et à vous si l’on appelle moins souvent quelqu’un à l’aide.",
+    it: "La squadra di una filiale, quattro settimane, gratis. Poi chiediamo alle vostre persone quali conversazioni in negozio riescono loro ora più facili, e a voi se si chiama meno spesso qualcuno in aiuto.",
+    rm: "Il team d’ina filiala, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge discurs en butia che la van ussa pli tgunsch, e Vus schebain ch’ins sto clamar main savens insatgi per agid.",
+    ru: "Команда одного магазина, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, какие разговоры в магазине им теперь даются легче, и вас — реже ли приходится звать кого-то на помощь.",
+  },
+  sell: {
+    audience: "Personalabteilungen, Ausbildung und Filialleitungen von Detailhandelsfirmen in der Schweiz",
+    roles: ["Leitung HR", "Leitung Ausbildung", "Verkaufsleitung", "Filialleitung"],
+    who: "die Ausbildung oder die Sprachkurse der Verkaufsteams",
+    topic: "Verkaufspersonal, das seine Arbeit gut macht und bei Kundengesprächen trotzdem jemanden holen muss, weil die Sprache fehlt",
+    question: "Was machen Ihre Leute im Laden, wenn sie eine Kundin oder einen Kunden nicht verstehen?",
+    listen: "Ob es die Mundart ist oder eine andere Sprache, bei welchen Gesprächen, und wer dann geholt wird.",
+    team: "das Team einer Filiale",
+    avoid: ["Mehr Umsatz oder weniger Reklamationen versprechen: geübt wird die Sprache, nicht das Verkaufen"],
+  },
+};

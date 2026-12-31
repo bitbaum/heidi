@@ -41,7 +41,7 @@ const teaser = {
 export const rm: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — discurs vairs en tudestg, franzos ed englais",
+    title: "Heidi — discurs vairs en tudestg, franzos, talian ed englais",
     description:
       "Exercitescha il discurs da preschentaziun, la sesida, la visita tar il medi ed il messadi da la vischina avant ch’els vegnan. Discurs entirs, sco ch’ins als maina en Svizra, sin tes nivel. Averts oz: {openCourses}.",
   },
@@ -72,6 +72,7 @@ export const rm: Dictionary = {
     roadmap: "Plan da viadi",
     changelog: "Register da midadas",
     vocabulary: "Vocabulari",
+    exams: "Examens",
     situations: "Situaziuns",
     reading: "Leger",
     method: "Metoda",
@@ -121,6 +122,7 @@ export const rm: Dictionary = {
       welcome: "La pagina che vesan visitaders",
       home: "La pagina da partenza",
       chat: "Tschentar en in messadi, laschar explitgar, respunder",
+      exams: "fide, Goethe, DELF, natiralisaziun",
       situations: "Frasas veras da mintgadi",
       reading: "Texts curts, cun dumondas",
       grammar: "Las reglas ch’ins auda, ma na enconuscha betg",

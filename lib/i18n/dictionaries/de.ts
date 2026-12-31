@@ -44,7 +44,7 @@ const teaser = {
 export const de = {
   teaser,
   meta: {
-    title: "Heidi — echte Gespräche auf Deutsch, Französisch und Englisch",
+    title: "Heidi — echte Gespräche auf Deutsch, Französisch, Italienisch und Englisch",
     description:
       "Übe das Vorstellungsgespräch, die Sitzung, den Arztbesuch und die Nachricht der Nachbarin, bevor sie kommen. Ganze Gespräche, wie man sie in der Schweiz führt, auf deinem Niveau. Offen sind {openCourses}.",
   },
@@ -81,6 +81,7 @@ export const de = {
     roadmap: "Fahrplan",
     changelog: "Änderungen",
     vocabulary: "Wortschatz",
+    exams: "Prüfungen",
     situations: "Situationen",
     reading: "Lesen",
     method: "Methode",
@@ -130,6 +131,7 @@ export const de = {
       welcome: "Die Seite, die Gäste sehen",
       home: "Die Startseite",
       chat: "Nachricht einfügen, erklären lassen, antworten",
+      exams: "fide, Goethe, DELF, Einbürgerung",
       situations: "Echte Sätze aus dem Alltag",
       reading: "Kurze Texte, mit Fragen",
       grammar: "Die Regeln, die man hört, aber nicht kennt",

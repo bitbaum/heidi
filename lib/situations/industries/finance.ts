@@ -99,7 +99,7 @@ export const FINANCE: Industry = {
         fr: "Un client a reçu 90 000 francs de l’étranger et s’impatiente parce que le paiement est vérifié. Explique pourquoi tu dois poser la question, demande d’où vient l’argent et dis quels documents manquent.",
         it: "Un cliente ha ricevuto 90 000 franchi dall’estero e si spazientisce perché il pagamento è sotto verifica. Spiega perché devi chiedere, fatti dire da dove viene il denaro e di’ quali documenti mancano.",
         rm: "In client ha retschavì 90 000 francs da l’exteriur e daventa nunpazient, perquai che il pajament vegn controllà. Explitgescha pertge che ti stos dumandar, chatta or danunder ch’ils daners vegnan e numna ils documents che mancan.",
-        ru: "Клиент получил 90 000 франков из-за границы и теряет терпение, потому что платёж проверяют. Объясни, почему ты обязан спросить, узнай, откуда деньги, и назови недостающие документы.",
+        ru: "Клиент получил 90 000 франков из-за границы и теряет терпение, потому что платёж проверяют. Объясни, почему нужно об этом спросить, узнай, откуда деньги, и назови недостающие документы.",
       },
     },
     {
@@ -138,7 +138,7 @@ export const FINANCE: Industry = {
     en: "Your first month at the counter. A client of many years wants to send a large sum abroad at once and answer no questions. Stay friendly, explain what you need to know and find a solution together.",
     fr: "Ton premier mois au guichet. Un client de longue date veut envoyer tout de suite une grosse somme à l’étranger sans répondre à aucune question. Reste aimable, explique ce que tu dois savoir et trouvez une solution.",
     it: "Il tuo primo mese allo sportello. Un cliente di lunga data vuole mandare subito una grossa somma all’estero senza rispondere a domande. Resta gentile, spiega che cosa devi sapere e trovate una soluzione.",
-    rm: "Tes emprim mais al fanestrigl. In client da blers onns vul trametter immediat ina gronda summa a l’exteriur e na respunder naginas dumondas. Resta amiaivel, explitgescha tge che ti stos savair e chattai ina soluziun.",
+    rm: "Tes emprim mais al fanestrigl. In client da blers onns vul trametter immediat ina gronda summa a l’exteriur e na respunder naginas dumondas. Resta en in bun tun, explitgescha tge che ti stos savair e chattai ina soluziun.",
     ru: "Твой первый месяц за стойкой банка. Давний клиент хочет срочно перевести за границу крупную сумму и не отвечать на вопросы. Сохраняй вежливость, объясни, что тебе нужно знать, и найдите решение.",
   },
 };

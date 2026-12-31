@@ -1,6 +1,7 @@
 import type { Locale } from "../../i18n/locales.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import type { IndustryId } from "../industries/names.ts";
+import type { GoalKind } from "../../domain/profile/goal.ts";
 import type { LessonFocus } from "../../domain/paths/path.ts";
 import type { DomainWords, Reason, SceneWords } from "../pack.ts";
 
@@ -48,6 +49,10 @@ export type MomentPath = {
   reasons: readonly Reason[];
   /** The industry it is for: chosen for whoever says they work there. */
   roles?: readonly IndustryId[];
+  /** The dated goal it prepares for: an exam path says `exam`. */
+  goals?: readonly GoalKind[];
+  /** The moment it is about: a course without lines for it has no such path, however many of the others it has. */
+  needs?: string;
   lessons: readonly string[];
   /** The task at the path's end. */
   checkpoint: Explained;

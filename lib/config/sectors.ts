@@ -460,12 +460,12 @@ const FOUNDING: readonly Sector[] = [
       ru: "Кто не может следить за этой частью, присутствует, но не участвует. Это вопрос повышения и удержания сотрудников, а не самочувствия.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch und Englisch.",
-      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French and English too.",
-      fr: "Comprendre sans que la salle doive passer à l’allemand standard — la politesse qui, sinon, sort vos collaborateurs de la conversation. Les mêmes situations de bureau existent aussi en allemand standard, en français et en anglais.",
-      it: "Capire senza che la stanza debba passare al tedesco standard — la cortesia che altrimenti toglie le vostre persone dalla conversazione. Le stesse situazioni d’ufficio ci sono anche in tedesco standard, francese e inglese.",
-      rm: "Chapir senza che la stanza stoppia passar al tudestg da standard — la curtaschia che prenda uschiglio Vossa glieud or da la conversaziun. Las medemas situaziuns da biro datti era en tudestg da standard, franzos ed englais.",
-      ru: "Понимать, не заставляя всех переходить на литературный немецкий, — вежливость, из-за которой ваши люди иначе выпадают из разговора. Те же офисные ситуации есть и на литературном немецком, французском и английском.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch, Italienisch und Englisch.",
+      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French, Italian and English too.",
+      fr: "Comprendre sans que la salle doive passer à l’allemand standard — la politesse qui, sinon, sort vos collaborateurs de la conversation. Les mêmes situations de bureau existent aussi en allemand standard, en français, en italien et en anglais.",
+      it: "Capire senza che la stanza debba passare al tedesco standard — la cortesia che altrimenti toglie le vostre persone dalla conversazione. Le stesse situazioni d’ufficio ci sono anche in tedesco standard, francese, italiano e inglese.",
+      rm: "Chapir senza che la stanza stoppia passar al tudestg da standard — la curtaschia che prenda uschiglio Vossa glieud or da la conversaziun. Las medemas situaziuns da biro datti era en tudestg da standard, franzos, talian ed englais.",
+      ru: "Понимать, не заставляя всех переходить на литературный немецкий, — вежливость, из-за которой ваши люди иначе выпадают из разговора. Те же офисные ситуации есть и на литературном немецком, французском, итальянском и английском.",
     },
     unknown: {
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",

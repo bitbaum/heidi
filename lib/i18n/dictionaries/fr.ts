@@ -25,7 +25,7 @@ const teaser = {
 export const fr: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — de vraies conversations en allemand, en français et en anglais",
+    title: "Heidi — de vraies conversations en allemand, français, italien et anglais",
     description:
       "Exerce l’entretien d’embauche, la séance, la visite chez le médecin et le message de la voisine avant qu’ils n’arrivent. Des conversations entières, comme on les mène en Suisse, à ton niveau. Ouverts aujourd’hui : {openCourses}.",
   },
@@ -56,6 +56,7 @@ export const fr: Dictionary = {
     roadmap: "Feuille de route",
     changelog: "Journal des changements",
     vocabulary: "Vocabulaire",
+    exams: "Examens",
     situations: "Situations",
     reading: "Lire",
     method: "Méthode",
@@ -105,6 +106,7 @@ export const fr: Dictionary = {
       welcome: "La page que voit un visiteur",
       home: "La page d’accueil",
       chat: "Coller un message, le faire expliquer, répondre",
+      exams: "fide, Goethe, DELF, naturalisation",
       situations: "De vraies phrases du quotidien",
       reading: "De courts textes, avec des questions",
       grammar: "Les règles qu’on entend sans les connaître",
