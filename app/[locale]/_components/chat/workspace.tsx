@@ -11,7 +11,7 @@ import { href } from "@/lib/i18n/routes";
 import { explainedInLabel, type ExplanationsInLabels } from "@/lib/i18n/explained-in";
 import { useDisplay } from "../course/use-display";
 import { useByok } from "../byok/use-byok";
-import { useChatPrefs } from "./chat-prefs";
+import { noteServed, useChatPrefs, useLastServed } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
 import { ModelChip } from "../byok/model-chip";
 import { PathOffer } from "../made/path-offer";
@@ -78,6 +78,12 @@ function modeAt(messages: readonly { role: string }[], index: number): Intent | 
   return next?.role === "assistant" ? (decodeAnswer(next.answer)?.sentIn ?? null) : null;
 }
 
+/** Names the model of the last answer in a reopened thread, so the header chip can (`noteServed`). Draws nothing. */
+function ReportServed({ model }: { model: string }) {
+  useEffect(() => noteServed(model), [model]);
+  return null;
+}
+
 /** Tells the workspace which language the last answer was explained in, from inside the thread. Draws nothing. */
 function ReportLanguage({ code, onChange }: { code: string | null; onChange: (code: string | null) => void }) {
   useEffect(() => onChange(code), [code, onChange]);
@@ -138,6 +144,8 @@ export function ChatWorkspace({
   const [explainedIn, setExplainedIn] = useState<string | null>(null);
   // Translate or talk, and the picked model (`chat-prefs.ts`).
   const prefs = useChatPrefs();
+  /** The model that wrote the last answer, "" before any. */
+  const served = useLastServed();
   const [draft, setDraft] = useState(initialDraft);
   const chatRef = useRef<ChatAppHandle>(null);
   const appRef = useRef<HTMLDivElement>(null);
@@ -298,12 +306,14 @@ export function ChatWorkspace({
             const was = last >= 0 ? modeAt(messages, last) : null;
             let lastAnswer = messages.length - 1;
             while (lastAnswer >= 0 && messages[lastAnswer]?.role !== "assistant") lastAnswer--;
-            const language = lastAnswer >= 0 ? (decodeAnswer((messages[lastAnswer] as HeidiMessage).answer)?.explainedIn ?? null) : null;
+            const decoded = lastAnswer >= 0 ? decodeAnswer((messages[lastAnswer] as HeidiMessage).answer) : null;
+            const language = decoded?.explainedIn ?? null;
             return (
               <>
                 <ReportLanguage code={language} onChange={setExplainedIn} />
                 {/* Sent already: the offer stands under the answer instead of above the box. */}
                 {!draft.trim() && last >= 0 && <PathOffer text={messages[last]?.content ?? ""} t={dict.learningPath.made} locale={locale} />}
+                <ReportServed model={decoded?.model ?? ""} />
                 {was && was !== prefs.intent ? <ThreadDivider label={t.modeFrom.replace("{mode}", modeName(prefs.intent))} /> : null}
               </>
             );
@@ -321,6 +331,20 @@ export function ChatWorkspace({
             // red failure line and its actions are hidden beside it (globals.css).
             const cap = m.failed ? capOf(m.failure?.kind) : null;
             if (cap) return <ChatCap kind={cap} t={t} locale={locale} scene={scene?.scene} said={m.failure?.message} />;
+            // Any other failure: chatkit's line says what happened and offers Retry;
+            // this is the other way on in an AI tool — a different model.
+            if (m.failed) {
+              return (
+                <button
+                  type="button"
+                  data-chat-try-model
+                  onClick={() => setSheetOpen(true)}
+                  className="mt-1 inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
+                >
+                  {dict.model.tryAnother}
+                </button>
+              );
+            }
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
             return (
@@ -359,7 +383,12 @@ export function ChatWorkspace({
           // The same for a signed-in newcomer who never chose a model: the
           // chip read a model's product code on their first screen (content audit,
           // 2026-12-17).
-          byok.ready && (byok.config || prefs.model) ? (
+          //
+          // But once Heidi HAS answered, the chip names the model that did, and
+          // that means something: George, 2026-12-31 — "it's an AI tool; why
+          // don't I see what model is used, or get to change it?". Hidden only
+          // on the empty first screen, where it named nothing.
+          byok.ready && (byok.config || prefs.model || served) ? (
             <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" />
           ) : null
         }

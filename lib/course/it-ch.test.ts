@@ -128,7 +128,7 @@ test("four guided paths, every lesson a scene the course has, with a goal, a rol
 
 test("Swiss Italian preview has localized grammar topics with practice questions", () => {
   const topics = SWISS_ITALIAN.grammar ?? [];
-  assert.equal(topics.length, 7);
+  assert.equal(topics.length, 8);
   for (const locale of ["en", "it", "de", "fr", "ru"] as const) {
     const words: Partial<Record<string, { rule: string }>> = getDictionary(locale, COURSE).grammar.topics;
     for (const topic of topics) {

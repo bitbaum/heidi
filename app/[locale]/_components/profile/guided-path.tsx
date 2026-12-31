@@ -107,6 +107,8 @@ export function GuidedPath({ locale, course, paths, scenes: ofCourse, checkpoint
   const write = (change: Record<string, string>) => profileStore.write({ ...profileStore.read(), ...change, at: new Date().toISOString() });
   const chooser = (current: string, first: StartingFocus) => pathT && catalog && micT && (
     <PathChooser
+      key={String(ready)}
+      ready={ready}
       locale={locale}
       course={course as CourseId}
       paths={paths.filter((entry) => entry.course === course)}

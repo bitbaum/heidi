@@ -206,7 +206,7 @@ export const MEANINGS: ScriptMeanings = {
     "Das ist zu viel für jemanden allein. Weiss das die Chefin?": "È troppo per una persona sola. La capa lo sa?",
     "Nein. Ich möchte nicht, dass sie meint, ich schaffe es nicht.": "No. Non voglio che pensi che non ce la faccio.",
     "Gehen wir zusammen zu ihr. Und was kannst du mir bis Freitag sicher schicken?": "Andiamo da lei insieme. E che cosa puoi mandarmi di sicuro entro venerdì?",
-    "Die Tabelle sicher, den Text erst am Montag. Reicht dir das?": "La tabella di sicuro, il testo solo lunedì. Ti basta?",
+    "Die Tabelle sicher, den Bericht erst am Montag. Reicht dir das?": "La tabella di sicuro, il rapporto solo lunedì. Ti basta?",
     "Ja, mit der Tabelle kann ich arbeiten. Und wenn es klemmt, schreibst du mir am Donnerstag.": "Sì, con la tabella posso lavorare. E se c’è un intoppo, mi scrivi giovedì.",
     "Abgemacht. Gut, dass du es gesagt hast.": "D’accordo. Hai fatto bene a dirlo.",
     // disagree-meeting

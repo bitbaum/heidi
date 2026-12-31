@@ -31,7 +31,9 @@ const ROW = "flex min-h-14 w-full min-w-0 items-center gap-3 py-3 text-left";
  * the foot of the list, where nobody found that there was a choice at all
  * (owner, 2026-12-31: «paths should be much, much more customizeable»).
  */
-export function PathChooser({ locale, course, paths, own, current, focus, t, madeT, micT, made, prepareLink, profileLink, catalog, onChoose, onFocus, onSaved, onDeleted }: {
+export function PathChooser({ ready, locale, course, paths, own, current, focus, t, madeT, micT, made, prepareLink, profileLink, catalog, onChoose, onFocus, onSaved, onDeleted }: {
+  /** Whether this device's own records can be read yet; its parent keys on it. */
+  ready: boolean;
   locale: Locale;
   course: CourseId;
   paths: readonly LearningPath[];
@@ -51,8 +53,8 @@ export function PathChooser({ locale, course, paths, own, current, focus, t, mad
   onSaved: (path: Omit<OwnPath, "at">, made: readonly MadeScene[]) => void;
   onDeleted: (id: string) => void;
 }) {
-  // Text pasted in the chat for a path (`handed-over.ts`) opens the maker with it.
-  const [handed] = useState(takeHandedOver);
+  // Read once the page is the reader's own (`ready`; the server draws it without). Text pasted in the chat for a path (`handed-over.ts`) opens the maker with it.
+  const [handed] = useState(() => (ready ? takeHandedOver() : null));
   const [making, setMaking] = useState<OwnPath | "new" | null>(handed ? "new" : null);
   const known = new Set([...catalog.scenes, ...made].map((s) => s.id));
   const ownPaths = own.flatMap((path) => asLearningPath(path, course, (id) => known.has(id)) ?? []);

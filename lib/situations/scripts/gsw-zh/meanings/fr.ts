@@ -206,7 +206,7 @@ export const MEANINGS: ScriptMeanings = {
     "Das ist zu viel für jemanden allein. Weiss das die Chefin?": "C’est trop pour une seule personne. La cheffe est au courant ?",
     "Nein. Ich möchte nicht, dass sie meint, ich schaffe es nicht.": "Non. Je ne veux pas qu’elle croie que je n’y arrive pas.",
     "Gehen wir zusammen zu ihr. Und was kannst du mir bis Freitag sicher schicken?": "Allons la voir ensemble. Et qu’est-ce que tu peux m’envoyer à coup sûr d’ici vendredi ?",
-    "Die Tabelle sicher, den Text erst am Montag. Reicht dir das?": "Le tableau, c’est sûr, le texte seulement lundi. Ça te suffit ?",
+    "Die Tabelle sicher, den Bericht erst am Montag. Reicht dir das?": "Le tableau, c’est sûr, le rapport seulement lundi. Ça te suffit ?",
     "Ja, mit der Tabelle kann ich arbeiten. Und wenn es klemmt, schreibst du mir am Donnerstag.": "Oui, avec le tableau, je peux travailler. Et si ça coince, tu m’écris jeudi.",
     "Abgemacht. Gut, dass du es gesagt hast.": "D’accord. C’est bien que tu en aies parlé.",
     // disagree-meeting
