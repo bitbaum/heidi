@@ -36,7 +36,7 @@ export type FollowUp =
   /** The previous text again, said differently. */
   | { kind: "axis"; axis: string };
 
-const AXIS_KEYS = new Set(["shorter", "warmer", "firmer", "formal", "casual", "simpler"]);
+const AXIS_KEYS = new Set(["shorter", "longer", "personal", "warmer", "firmer", "formal", "casual", "simpler"]);
 
 /** More words than this is a text, whatever they are. */
 export const MAX_INSTRUCTION_WORDS = 8;
@@ -139,6 +139,8 @@ export function intoName(into: Into, names: { variety: string; bridge: string })
 /** How an axis is said to the model. */
 export const AXIS_WORDS: Record<string, string> = {
   shorter: "shorter",
+  longer: "longer and fuller — the same meaning, more of it said, never padding",
+  personal: "more personal and heartfelt, in the reader's own voice — use what they have told you about themselves and the other person",
   warmer: "warmer",
   firmer: "firmer, as somebody who has already asked twice",
   formal: "more formal, for an official message",

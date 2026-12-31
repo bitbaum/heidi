@@ -1,6 +1,10 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import type { Dictionary } from "@/lib/i18n";
+import { type Occasion, occasionToday } from "@/lib/domain/chat/occasions";
+
+const never = () => () => undefined;
 
 /**
  * Something to press when there is nothing to read yet.
@@ -42,8 +46,32 @@ export function Examples({
     ...t.examples,
   ].sort((a, b) => Number(a.kind === "compose") - Number(b.kind === "compose"));
 
+  /**
+   * Near a holiday, the first thing offered is to write to someone
+   * (`occasions.ts`). Read from the reader's own clock after mount, so the
+   * server's render and the client's cannot disagree at midnight. (The id is
+   * a string, so the snapshot is stable between renders.)
+   */
+  const occasion = useSyncExternalStore<Occasion | null>(never, occasionToday, () => null);
+  const name = occasion ? t.occasion.names[occasion] : "";
+
   return (
     <div className="mt-4" data-fc-avoid>
+      {occasion ? (
+        <button
+          type="button"
+          onClick={() => onPick(t.occasion.prompt.replace("{name}", name))}
+          className="group mb-4 flex w-full flex-col gap-1 rounded-control border border-accent bg-surface-raised p-3 text-left transition-colors hover:bg-surface-page"
+        >
+          <span className="font-heading text-base font-semibold leading-snug tracking-display text-fg-primary">
+            {t.occasion.title.replace("{name}", name)}
+          </span>
+          <span className="flex items-center gap-1.5 font-mono text-caption uppercase tracking-caps text-fg-muted group-hover:text-accent">
+            {t.exampleCompose}
+            <span aria-hidden="true">&rarr;</span>
+          </span>
+        </button>
+      ) : null}
       <h2 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.suggestionsTitle}</h2>
       <ul className={`mt-2 grid gap-2 ${compact ? "" : "sm:grid-cols-2"}`}>
         {entries.map((ex) => (

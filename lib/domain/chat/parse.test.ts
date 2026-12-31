@@ -22,6 +22,13 @@ test("reads JSON the model wrapped in a sentence", () => {
   assert.equal((extractJson('Sure! {"a":1} Hope that helps.') as { a: number }).a, 1);
 });
 
+test("a complete answer followed by more braces is still read", () => {
+  // Observed live 2026-12-31: "Unexpected non-whitespace character after JSON".
+  const raw = '{"text":"Merci!","mode":"produce"}\n{"text":"a second try"} and a stray }';
+  const data = extractJson(raw) as { text: string };
+  assert.equal(data.text, "Merci!");
+});
+
 test("refuses text with no JSON rather than guessing", () => {
   assert.throws(() => extractJson("I cannot help with that."), /no JSON/);
 });
@@ -259,6 +266,24 @@ test("ordinary prose that repeats a key term is not mistaken for a loop", () => 
   const fine =
     "Zurich German uses nöd where Standard German uses nicht. The word nöd is simply the local form, and you will hear nöd constantly.";
   assert.equal(looksDegenerate(fine), false, "four mentions of a key term is normal writing");
+});
+
+test("a long, personal letter is not mistaken for a loop", () => {
+  // Asked live for a longer New Year's reply (2026-12-31) and refused as "looped":
+  // «isch», «dass» and the friend's name each come five times in honest writing.
+  const letter =
+    "Liebi Prisquita, merci vill mal für dini wunderschöne Wort. 2026 isch für mich keis eifachs Jahr gsi. " +
+    "Es hät Momänt gäh, wo schwer gsi sind, aber ich bin hüt optimistischer, und ich ha s Vertroue, dass es besser wird. " +
+    "I de schwierige Momänt han ich immer gwüsst, dass mini Prisquita irgendwo isch, mängisch ganz nöch, mängisch wiiter weg. " +
+    "Das hät gmacht, dass sich dä Planet wie dihei aagfühlt hät. Danke, dass du da bisch, Prisquita, so wie du bisch. " +
+    "Ich wünsch dir es 2027 voller Liechtigkeit, und ich freu mich, dass mir no vill zäme erläbed. Prisquita, das isch dis Jahr. " +
+    "Für dich, Prisquita, nur s Bescht, und ich weiss, dass es schön wird, will du so isch wie du isch.";
+  assert.equal(looksDegenerate(letter), false);
+});
+
+test("a sentence on repeat is refused even when no single word dominates", () => {
+  const loop = "Ich wünsche dir alles Gute zum neuen Jahr. ".repeat(4);
+  assert.equal(looksDegenerate(loop), true);
 });
 
 test("a short answer is never judged degenerate", () => {

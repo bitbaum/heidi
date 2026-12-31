@@ -48,6 +48,15 @@ export const MOVE_IDS = ["reply", "rephrase", "grammar"] as const;
  */
 export const TONE_AXES = [
   "shorter",
+  /**
+   * The other direction, missing until 2026-12-31: asked to answer a long,
+   * heartfelt New Year's message, Heidi offered «Chürzer» and nothing else, and
+   * the learner had to type the request they most needed. A message to a friend
+   * is more often too thin than too long; `personal` is the same gap — warmth
+   * that is THEIRS, not a warmer template.
+   */
+  "longer",
+  "personal",
   "warmer",
   "firmer",
   "formal",
@@ -198,11 +207,13 @@ export function moveKey(move: NextMove): string {
 }
 
 /** The tone dials a suggestion can be labelled with — the first six axes. */
-const LABEL_AXES = ["shorter", "warmer", "firmer", "formal", "casual", "simpler"] as const satisfies readonly RephraseAxis[];
+const LABEL_AXES = ["shorter", "longer", "personal", "warmer", "firmer", "formal", "casual", "simpler"] as const satisfies readonly RephraseAxis[];
 
 /** Spellings the model uses for the same dial, and rows written before the list was closed. */
 const LABEL_ALIASES: Record<string, (typeof LABEL_AXES)[number]> = {
   short: "shorter",
+  long: "longer",
+  "more personal": "personal",
   "more formal": "formal",
   "more casual": "casual",
   firm: "firmer",

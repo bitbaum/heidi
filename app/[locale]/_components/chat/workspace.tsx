@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ChatApp, ThreadDivider, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
+import { type Occasion, occasionToday } from "@/lib/domain/chat/occasions";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
@@ -81,6 +82,9 @@ function ReportLanguage({ code, onChange }: { code: string | null; onChange: (co
   useEffect(() => onChange(code), [code, onChange]);
   return null;
 }
+
+/** The occasion is read from the clock, which never notifies. */
+const noSubscribe = () => () => undefined;
 
 export function ChatWorkspace({
   locale,
@@ -179,7 +183,13 @@ export function ChatWorkspace({
   /** The word pick asks, in one tap, like a move chip. */
   const ask = useCallback((say: string) => void chatRef.current?.send(say), []);
 
-  const defaultStarters = useMemo(() => chatStarters(t.examples, display.showcase?.line, display.tag), [t.examples, display]);
+  // The reader's own clock, after hydration (`occasions.ts`); null on the server.
+  const occasion = useSyncExternalStore<Occasion | null>(noSubscribe, occasionToday, () => null);
+  const defaultStarters = useMemo(() => {
+    const name = occasion ? t.occasion.names[occasion] : "";
+    const offer = occasion ? { title: t.occasion.title.replace("{name}", name), prompt: t.occasion.prompt.replace("{name}", name) } : undefined;
+    return chatStarters(t.examples, display.showcase?.line, display.tag, offer);
+  }, [t.examples, t.occasion, display, occasion]);
   // «Talk with Heidi»: openers for a conversation, in the reader's language; Heidi answers in Züridütsch.
   const starters = useMemo(
     () => (scene ? [] : converse ? [...t.talk.starters] : defaultStarters),
