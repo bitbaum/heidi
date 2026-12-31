@@ -984,6 +984,7 @@ export const rm: Dictionary = {
     flows: {
       playTogether: "S'exercitar ensemen: tes num en il gieu, endretg u fallà per dumonda, puncts e temp",
       stammtisch: "Stammtisch: quai che ti scrivas ad ina maisa, tes num là, tes puncts",
+      citizenship: "Tge dumondas davart la Svizra che ti has respundì endretg, e quantas giadas",
       playDevice: "Tes num en il gieu e la clav da las rundas live che ti manas u nua che ti giogas cun sco era ils nums che ti has zuppentà en las glistas, e las sfidas che ti has fatg cun il dumber da persunas che las avevan giugadas",
       languageInterest: "«Fa a savair a mai»: tia adressa e la lingua che ti spetgas",
       passInterest: "«Prest»: tia adressa, per savair cura che ils pass vegnan vendids",

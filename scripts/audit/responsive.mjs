@@ -133,6 +133,9 @@ const PATHS = [
   // (place names nobody here chose the length of, each word a button) and an
   // exchange from a care scene, whose lines are the longest the course has.
   "/reading", "/reading/pfaeffikersee", "/reading/handover",
+  // Exams: the list, one with the longest table of parts, and the questions
+  // about the country, whose answers are whole sentences on buttons.
+  "/exams", "/exams/goethe", "/exams/citizenship", "/practice/path", "/organisations/finance",
 ];
 
 /**

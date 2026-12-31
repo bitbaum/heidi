@@ -1115,6 +1115,7 @@ export const gsw: Dictionary = {
     flows: {
       playTogether: "Zäme üebe: din Name im Spiel, richtig oder falsch pro Frag, Pünkt und Ziit",
       stammtisch: "Stammtisch: was du an eme Tisch schriibsch, din Name det, dini Pünkt",
+      citizenship: "Weli Froge zur Schwiiz du richtig beantwortet häsch und wie oft",
       playDevice: "Din Name im Spiel und de Schlüssel zu de Live-Runde, wo du leitisch oder mitspielsch und d Näme, wo du i de Ranglischte uusbländet häsch, und d Herusforderige, wo du gmacht häsch, mit de Zahl, wie vill si gspielt gha händ",
       languageInterest: "«Säg mer Bscheid»: dini Adrässe und d Sprach, uf die du wartisch",
       passInterest: "«Bald da»: dini Adrässe, zum erfahre, wänn Päss verchauft wärded",

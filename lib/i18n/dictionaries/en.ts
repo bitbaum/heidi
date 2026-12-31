@@ -967,6 +967,7 @@ export const en: Dictionary = {
     flows: {
       playTogether: "Practicing together: your name in the game, right or wrong per question, points and time",
       stammtisch: "Stammtisch: what you write at a table, your name there, your points",
+      citizenship: "Which questions about Switzerland you got right, and how often",
       playDevice: "Your name in the game and the key to the live rounds you host or play in, and the names you hid from your boards, and the challenges you made with how many had played them",
       languageInterest: "“Let me know”: your address and the language you are waiting for",
       passInterest: "“Coming soon”: your address, to be told when passes are on sale",

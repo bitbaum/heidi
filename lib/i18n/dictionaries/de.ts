@@ -1031,6 +1031,7 @@ export const de = {
     flows: {
       playTogether: "Zusammen üben: dein Name im Spiel, richtig oder falsch pro Frage, Punkte und Zeit",
       stammtisch: "Stammtisch: was du an einem Tisch schreibst, dein Name dort, deine Punkte",
+      citizenship: "Welche Fragen zur Schweiz du richtig beantwortet hast und wie oft",
       playDevice: "Dein Name im Spiel und der Schlüssel zu den Live-Runden, die du leitest oder in denen du mitspielst, sowie die Namen, die du in Ranglisten ausgeblendet hast, und die Herausforderungen, die du gemacht hast, mit der Zahl, wie viele sie gespielt hatten",
       languageInterest: "«Sag mir Bescheid»: deine Adresse und die Sprache, auf die du wartest",
       passInterest: "«Bald verfügbar»: deine Adresse, damit du erfährst, wann Pässe verkauft werden",
