@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { SITE_URL } from "@/lib/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
@@ -16,7 +16,7 @@ import { BUTTON, Frame, PRIMARY } from "../frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const FIELD = "min-h-11 w-full rounded-control border border-border-strong bg-surface-base px-3 text-base text-fg-primary";

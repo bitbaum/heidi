@@ -1,11 +1,13 @@
 import type { CallOutcome } from "@bitbaum/adminkit/growth";
+import type { AdminLang } from "../admin-lang.ts";
+import { salesRu } from "./sales.ru.ts";
 
 /**
  * The sales workbench's words (`/manage/growth/market`, `?segment=`,
  * `/manage/growth/org/[key]`): the market by customer type, one type in
  * numbers, and one organisation with its people, its call and its mail.
- * German and English, like the rest of the back office; `{n}` and the like
- * are filled in by the screen. Every button that asks a model says what it
+ * German and English here, Russian in `sales.ru.ts`, like the rest of the
+ * back office; `{n}` and the like are filled in by the screen. Every button that asks a model says what it
  * costs (nothing: free models only) and what is checked.
  */
 export type SalesWords = {
@@ -548,6 +550,6 @@ const en: SalesWords = {
   },
 };
 
-export const SALES_WORDS = { de, en } as const;
+export const SALES_WORDS: Record<AdminLang, SalesWords> = { de, en, ru: salesRu };
 
-export const salesWords = (lang: "de" | "en") => SALES_WORDS[lang];
+export const salesWords = (lang: AdminLang): SalesWords => SALES_WORDS[lang];

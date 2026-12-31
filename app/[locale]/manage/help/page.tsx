@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { BUTTON, Frame } from "../frame";
 import { CopyText } from "../copy-text";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 type Job = { id: string; title: string; why: string; done: number; /** Absent where a total means nothing (every sentence in seven languages). */ of?: number; readers?: number; url: string; subject: string; message: string };

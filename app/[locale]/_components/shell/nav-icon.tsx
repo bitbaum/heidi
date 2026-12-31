@@ -7,6 +7,7 @@
  */
 const PATHS: Record<string, string> = {
   home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
+  promote: "M4 10v4h4l8 5V5l-8 5zM19 9.5a4 4 0 0 1 0 5",
   chat: "M4 5h16v11H9l-5 4z",
   situations: "M5 6h14v12H5zM5 10h14M9 6V4m6 2V4",
   culture: "M4 5h10v7H8l-4 3zM10 14v2h6l4 3V9h-4",

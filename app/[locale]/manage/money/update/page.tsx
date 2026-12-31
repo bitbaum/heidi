@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { getDictionary } from "@/lib/i18n";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
@@ -12,7 +12,7 @@ import { admin } from "../../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const COMPANY = "Heidi";

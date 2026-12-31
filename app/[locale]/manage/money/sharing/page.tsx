@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { BUTTON, Frame } from "../../frame";
 import { ShareForm } from "./share-form";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**

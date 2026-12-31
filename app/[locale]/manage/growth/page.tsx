@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatDate } from "@/lib/i18n/dates";
@@ -11,11 +11,11 @@ import { crmWords } from "@/lib/i18n/dictionaries/crm";
 import { QuickAdd } from "./market/quick-add";
 import { ReplyIn } from "./reply-in";
 import type { CallOutcome } from "@bitbaum/adminkit/growth";
-import { admin } from "../admin-only";
+import { manager } from "../admin-only";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /** What a button on this screen may write to the log; anything else is refused. */
@@ -52,7 +52,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
 
   async function mark(form: FormData) {
     "use server";
-    const who = await admin();
+    const who = await manager();
     if (!who) return;
     const subject = String(form.get("subject") ?? "");
     const kind = String(form.get("kind") ?? "");
@@ -70,7 +70,7 @@ export default async function Growth({ params, searchParams }: { params: Promise
 
   async function send(form: FormData) {
     "use server";
-    const who = await admin();
+    const who = await manager();
     if (!who) return;
     const id = String(form.get("id") ?? "");
     const step = Number(form.get("step") ?? 0);

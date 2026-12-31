@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { adminLang, kitLang } from "@/lib/i18n/admin-lang";
+import { aiMoneyWords } from "@/lib/i18n/dictionaries/adminkit.ru";
 import Link from "next/link";
 import "@bitbaum/adminkit/styles.css";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { Frame } from "../../frame";
@@ -9,7 +11,7 @@ import { savePolicy } from "./policy-action";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**
@@ -22,12 +24,12 @@ export default async function Policy({ params, searchParams }: { params: Promise
   const { locale: raw } = await params;
   const search = await searchParams;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const lang = adminLang(locale);
   return (
     <Frame locale={locale} sub current="money" lead="">
       {async () => {
         const { AiMoney } = await import("@bitbaum/adminkit/react");
         const { typedPolicy } = await import("@bitbaum/adminkit/spend");
-        const { backOfficeLang } = await import("@bitbaum/adminkit");
         const { brand } = await import("@/lib/config/brand");
         const { moneyPolicy, planCeilingMicro } = await import("@/lib/domain/spend/policy");
         const { payEnv } = await import("@/lib/pay/settings");
@@ -56,7 +58,8 @@ export default async function Policy({ params, searchParams }: { params: Promise
             <h2 className="m-0 font-heading text-2xl font-semibold text-fg-primary">{safetyWords(locale).policy}</h2>
             <AiMoney
               product={brand.name}
-              lang={backOfficeLang(locale)}
+              lang={kitLang(lang)}
+              words={aiMoneyWords(lang)}
               policy={policy}
               money={(micro) => francs(micro, LOCALE_TAGS[locale])}
               currency="CHF"

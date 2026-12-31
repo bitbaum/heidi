@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import type { SpendVerdict } from "@/lib/domain/admin/spend-safety";
@@ -8,7 +8,7 @@ import { Frame } from "../../frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const LINK = "inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4";

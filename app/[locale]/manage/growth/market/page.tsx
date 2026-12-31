@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import type { AdminLang } from "@/lib/i18n/admin-lang";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { crmWords, type CrmWords } from "@/lib/i18n/dictionaries/crm";
 import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
@@ -18,7 +19,7 @@ import { TypeForm } from "./type-form";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const SHOWN = 40;
@@ -85,9 +86,9 @@ export default async function Market({ params, searchParams }: { params: Promise
   );
 }
 
-type Ctx = { locale: string; lang: "de" | "en"; s: SalesWords; crm: CrmWords; base: string };
+type Ctx = { locale: string; lang: AdminLang; s: SalesWords; crm: CrmWords; base: string };
 
-const fmt = (lang: "de" | "en", v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { maximumFractionDigits: 1 }).format(v);
+const fmt = (lang: AdminLang, v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { maximumFractionDigits: 1 }).format(v);
 const areaOf = (ctx: Ctx, area: string) => ctx.s.market.areas[area] ?? area;
 const unitWord = (ctx: Ctx, unit: string) => ctx.crm.units[unit] ?? unit;
 const orgHref = (ctx: Ctx, key: string) => `${ctx.base}/org/${encodeURIComponent(key)}`;

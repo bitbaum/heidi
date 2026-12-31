@@ -6,17 +6,18 @@
  * Here and not in the dictionaries because these three are read by one person
  * a handful of times, and that person must be able to follow them from a phone
  * without knowing how the product is run: plain words, the benefit first, the
- * mechanics second. Two sets; every other interface language reads the English
- * one, and the wrapper's `lang` says which it is.
+ * mechanics second. German and English here, Russian in `words.ru.ts`; every
+ * other interface language reads what `adminLang` gives it, and the wrapper's
+ * `lang` says which it is. The pages behind the door: `tool-words.ts`.
  *
  * `{masked}`, `{email}` and `{label}` are filled by `fill`.
  */
-import { mailLanguage } from "@/lib/auth/mail-copy";
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { adminLang, type AdminLang } from "../../../lib/i18n/admin-lang.ts";
+import { ownerRu } from "./words.ru.ts";
 
 type Words = {
   /** BCP 47 language of this set: the `lang` of the pages and of the mail. */
-  lang: "de" | "en";
+  lang: AdminLang;
   title: string;
   lead: string;
   signedOut: { headline: string; body: string; button: string };
@@ -178,16 +179,10 @@ const en: Words = {
 
 export type OwnerWords = Words;
 
-export const OWNER_WORDS = { de, en } as const;
+export const OWNER_WORDS: Record<AdminLang, OwnerWords> = { de, en, ru: ownerRu };
 
-/**
- * The first set for every locale whose mail and account screens are written in
- * the default language (`mailLanguage` knows which, from the dictionaries, so
- * there is no second list here); English for every other.
- */
-export function ownerWords(locale: string): OwnerWords {
-  return isLocale(locale) && mailLanguage(locale) === DEFAULT_LOCALE ? OWNER_WORDS.de : OWNER_WORDS.en;
-}
+/** The set for a site language (`admin-lang.ts` knows which back office language it reads). */
+export const ownerWords = (locale: string): OwnerWords => OWNER_WORDS[adminLang(locale)];
 
 /** `{name}` → its value; a placeholder with no value stays as written, so a typo is visible. */
 export function fill(text: string, values: Record<string, string>): string {

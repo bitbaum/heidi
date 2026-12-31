@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { priceNames, SUBSCRIPTION_PRICE_DEFAULTS, SUBSCRIPTION_TIERS } from "@/lib/config/payments";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { Frame } from "../../frame";
@@ -8,7 +8,7 @@ import { PaymentsForm, type PriceGroup } from "./payments-form";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**

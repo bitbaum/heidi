@@ -1,10 +1,11 @@
-import { mailLanguage } from "../../auth/mail-copy.ts";
-import { DEFAULT_LOCALE, type Locale } from "../locales.ts";
+import { ASSISTANT_NAME } from "../../config/site.ts";
+import { adminLang, type AdminLang } from "../admin-lang.ts";
+import { ru } from "./operator.ru.ts";
+import { plural } from "../plural-ru.ts";
 
 /**
- * The back office's words, German and English. German for a reader of the
- * German or the dialect site, English for everybody else until the other
- * catalogues exist. Plain words: nothing a person who runs a product but does
+ * The back office's words, German and English here, Russian in
+ * `operator.ru.ts`; who reads which is `admin-lang.ts`. Plain words: nothing a person who runs a product but does
  * not build it would have to look up.
  */
 const de = {
@@ -153,12 +154,13 @@ const de = {
       none: "Noch kein Eintrag.",
     },
   },
-  screens: { more: "Mehr", "": "Übersicht", inbox: "Anfragen", orgs: "Organisationen", people: "Team", help: "Braucht Menschen", health: "Zustand", money: "Geld", investors: "Investoren", quality: "Qualität", content: "Inhalt", growth: "Wachstum", stammtisch: "Stammtisch" },
+  screens: { more: "Mehr", "": "Übersicht", promote: "Weitersagen", inbox: "Anfragen", orgs: "Organisationen", people: "Team", help: "Braucht Menschen", health: "Zustand", money: "Geld", investors: "Investoren", quality: "Qualität", content: "Inhalt", growth: "Wachstum", stammtisch: "Stammtisch" },
   leads: {
     "": "Was heute auf dich wartet, schon vorbereitet. Darunter, wie es läuft.",
     inbox: "Was Organisationen geschrieben haben. Die Antwort ist vorbereitet: lesen, anpassen, senden.",
     health: "Ob alles funktioniert.",
     investors: "Schick jemandem die Präsentation, der investieren oder kaufen könnte.",
+    promote: "Ein Schritt nach dem anderen. Die Worte stehen bereit, du musst nichts vom Verkaufen verstehen.",
     growth: "Wem du heute schreibst, was du heute postest, und was daraus wurde. Nichts geht ohne dich hinaus.",
     stammtisch: "Wie die Tische laufen, und die Regeln, nach denen sie laufen.",
   },
@@ -182,6 +184,7 @@ const de = {
       investors: "Die Präsentation senden und sehen, wer sie geöffnet hat.",
       quality: "Ob die Antworten und die Sätze stimmen.",
       content: "Texte und Aufnahmen, die auf dein Ja warten.",
+      promote: "Dein nächster Schritt, damit mehr Leute davon erfahren, mit fertigen Worten.",
       growth: "Wem du schreiben und was du posten könntest.",
       stammtisch: "Die Tische, an denen Lernende miteinander schreiben, und ihre Regeln.",
     },
@@ -448,7 +451,7 @@ const de = {
     you: "(du)",
     orangecat: "Mit OrangeCat angemeldet",
     roleName: { admin: "Admin", staff: "Mitarbeit" },
-    roles: { admin: "Admin: alles, auch Team und Geld", staff: "Mitarbeit: Anfragen, Qualität und Zustand" },
+    roles: { admin: "Admin: alles, auch Team und Geld", staff: "Mitarbeit: weitersagen, Organisationen ansprechen, Anfragen, Qualität und Zustand" },
     remove: "Entfernen",
     removeWho: (name: string) => `${name} entfernen`,
     invite: "Jemanden einladen",
@@ -721,7 +724,7 @@ const de = {
     title: "Du bist eingeladen, Heidi mitzuverwalten",
     lead: {
       admin: "Jemand aus dem Team lädt dich als Admin ein: du darfst alles, auch Team und Geld.",
-      staff: "Jemand aus dem Team lädt dich zur Mitarbeit ein: du siehst Anfragen, Qualität und Zustand.",
+      staff: "Jemand aus dem Team lädt dich ein, mitzuhelfen. Du bekommst einen Schritt nach dem anderen, mit fertigen Worten, und siehst Anfragen, Qualität und Zustand.",
     },
     signedInAs: "Du bist angemeldet als",
     orangecat: "Du bist mit OrangeCat angemeldet.",
@@ -880,12 +883,13 @@ const en: Words = {
       none: "No entry yet.",
     },
   },
-  screens: { more: "More", "": "Overview", inbox: "Requests", orgs: "Organisations", people: "Team", help: "Needs people", health: "Health", money: "Money", investors: "Investors", quality: "Quality", content: "Content", growth: "Growth", stammtisch: "Stammtisch" },
+  screens: { more: "More", "": "Overview", promote: "Spread the word", inbox: "Requests", orgs: "Organisations", people: "Team", help: "Needs people", health: "Health", money: "Money", investors: "Investors", quality: "Quality", content: "Content", growth: "Growth", stammtisch: "Stammtisch" },
   leads: {
     "": "What is waiting for you today, already prepared. Below it, how things are going.",
     inbox: "What organizations wrote. The reply is prepared: read it, adjust it, send it.",
     health: "Whether everything works.",
     investors: "Send the presentation to somebody who might invest or buy.",
+    promote: "One step at a time. The words are ready, and you need no experience in selling.",
     growth: "Who to write to today, what to post today, and what came of it. Nothing goes out without you.",
     stammtisch: "How the tables are going, and the rules they go by.",
   },
@@ -909,6 +913,7 @@ const en: Words = {
       investors: "Send the presentation and see who opened it.",
       quality: "Whether the answers and the sentences are right.",
       content: "Texts and recordings waiting for your yes.",
+      promote: "Your next step so that more people hear about it, with the words ready.",
       growth: "Whom you could write to, and what you could post.",
       stammtisch: "The tables where learners write to each other, and their rules.",
     },
@@ -1175,7 +1180,7 @@ const en: Words = {
     you: "(you)",
     orangecat: "Signed in with OrangeCat",
     roleName: { admin: "Admin", staff: "Staff" },
-    roles: { admin: "Admin: everything, including team and money", staff: "Staff: requests, quality and health" },
+    roles: { admin: "Admin: everything, including team and money", staff: "Staff: spreading the word, reaching organizations, requests, quality and health" },
     remove: "Remove",
     removeWho: (name: string) => `Remove ${name}`,
     invite: "Invite somebody",
@@ -1448,7 +1453,7 @@ const en: Words = {
     title: "You are invited to help manage Heidi",
     lead: {
       admin: "Somebody on the team invites you as an admin: you may do everything, including team and money.",
-      staff: "Somebody on the team invites you as staff: you see requests, quality and health.",
+      staff: "Somebody on the team invites you to help. You get one step at a time, with the words ready, and you see requests, quality and health.",
     },
     signedInAs: "You are signed in as",
     orangecat: "You are signed in with OrangeCat.",
@@ -1459,7 +1464,7 @@ const en: Words = {
   },
 };
 
-/** The reply to a pilot request (`operator/drafts.ts`), in the two languages requests come in. */
+/** The reply to a pilot request (`operator/drafts.ts`), in the language the request came in (`admin-lang.ts`). */
 export const REPLY_DRAFT = {
   de: {
     team: (n: string) => ` (${n} Personen)`,
@@ -1493,7 +1498,23 @@ export const REPLY_DRAFT = {
       from,
     ],
   },
-} as const;
+  ru: {
+    team: (n: string) => ` (человек: ${n})`,
+    subject: (org: string) => `Ваш пилот с ${ASSISTANT_NAME}: ${org}`,
+    lines: (name: string, org: string, team: string, from: string) => [
+      `Здравствуйте, ${name}!`,
+      "",
+      `Спасибо за запрос для ${org}. Мы с радостью подготовим пилот для Вашей команды${team}.`,
+      "",
+      "Вот как он проходит: Вы получаете страницу для своей команды и ссылку, которую сотрудники открывают на своих телефонах, ничего не устанавливая. В начале и через несколько недель все проходят одну и ту же короткую проверку, а Вы видите средний результат. Пилот ничего не стоит.",
+      "",
+      "Когда на этой или следующей неделе Вам удобно поговорить двадцать минут? Просто ответьте на это письмо.",
+      "",
+      "С уважением,",
+      from,
+    ],
+  },
+} as const satisfies Record<AdminLang, unknown>;
 
 /** What the owner sends with the admin link, in the language the request came in. Formal, like the reply. */
 export const LEAD_LETTER = {
@@ -1523,9 +1544,23 @@ export const LEAD_LETTER = {
       "",
       "Kind regards",
     ].join("\n"),
-} as const;
+  ru: (name: string, org: string, link: string, days: number) =>
+    [
+      name ? `Здравствуйте, ${name}!` : "Здравствуйте!",
+      "",
+      `Пилот для ${org} готов. По этой ссылке открывается Ваша страница:`,
+      link,
+      "",
+      "Ссылка работает один раз и предназначена для человека, который ведёт пилот у Вас. Вы создаёте аккаунт, после этого Ваша страница показывает следующий шаг и готовое сообщение для команды.",
+      "",
+      `У каждого человека есть доступ на ${days} ${plural(days, "день", "дня", "дней")} с того дня, когда он присоединился. Это ничего не стоит и само не продлевается.`,
+      "",
+      "С уважением",
+    ].join("\n"),
+} as const satisfies Record<AdminLang, unknown>;
 
 export type OperatorWords = Words;
 /** The language the words are in, for `lang`. */
-export const wordsLocale = (locale: string): "de" | "en" => (mailLanguage(locale as Locale) === DEFAULT_LOCALE ? "de" : "en");
-export const operatorWords = (locale: string): Words => (wordsLocale(locale) === "de" ? de : en);
+export const wordsLocale = (locale: string): AdminLang => adminLang(locale);
+export const OPERATOR_WORDS: Readonly<Record<AdminLang, Words>> = { de, en, ru };
+export const operatorWords = (locale: string): Words => OPERATOR_WORDS[wordsLocale(locale)];

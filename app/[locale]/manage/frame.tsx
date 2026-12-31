@@ -17,6 +17,7 @@ import { MANAGE_TABS } from "@/lib/phone/frame";
  */
 export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] = [
   { id: "", title: "Overview" },
+  { id: "promote", title: "Promote" },
   { id: "inbox", title: "Inbox" },
   { id: "orgs", title: "Organizations", admin: true },
   { id: "people", title: "People", admin: true },
@@ -27,13 +28,13 @@ export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] 
   { id: "investors", title: "Investors", admin: true },
   { id: "quality", title: "Quality" },
   { id: "content", title: "Content" },
-  { id: "growth", title: "Growth", admin: true },
+  { id: "growth", title: "Growth" },
   { id: "stammtisch", title: "Stammtisch", admin: true },
 ];
 
 /** The phone's fifth button: the screens that are not one of the first four. */
 const MORE = { id: "more", title: "More", admin: false };
-const ICONS: Readonly<Record<string, string>> = { "": "home", inbox: "chat", people: "about", money: "plans", more: "settings" };
+const ICONS: Readonly<Record<string, string>> = { "": "home", inbox: "chat", promote: "promote", money: "plans", more: "settings" };
 
 export async function Frame({
   locale,

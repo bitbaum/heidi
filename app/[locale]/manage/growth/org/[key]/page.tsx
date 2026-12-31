@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { kitLang } from "@/lib/i18n/admin-lang";
+import { growthKitWords } from "@/lib/i18n/dictionaries/adminkit.ru";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { formatDate } from "@/lib/i18n/dates";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
 import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
@@ -19,7 +21,7 @@ import { CallFields, MailWriter, PeopleFinder, PromisedMail, WebsiteFinder, type
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const FIELD = "mt-1 block min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
@@ -152,8 +154,8 @@ export default async function Organisation({ params, searchParams }: { params: P
                     saved={saved === "call"}
                     hidden={{ key: unit.key, locale, lang }}
                     fields={<CallFields words={w} fill={fillWords(locale)} />}
-                    lang={lang}
-                    words={{ after: w.outcome, outcomes: w.outcomes, until: w.until }}
+                    lang={kitLang(lang)}
+                    words={{ ...growthKitWords(lang), after: w.outcome, outcomes: w.outcomes, until: w.until }}
                   />
                 </Card>
               ) : null}

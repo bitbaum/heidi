@@ -36,7 +36,7 @@ const ROOMS: Readonly<Record<string, Tab>> = {
 const NO_INDEX_PAGE = ["lessons", "check", "groups", "auth", "org"];
 
 /** The back office's own five buttons (`manage/frame.tsx`); its other screens are one tap behind «More». */
-export const MANAGE_TABS = ["", "inbox", "people", "money", "more"] as const;
+export const MANAGE_TABS = ["", "promote", "inbox", "money", "more"] as const;
 
 export type Place =
   | { frame: "site" }

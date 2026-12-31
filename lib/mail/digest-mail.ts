@@ -16,7 +16,7 @@ import { fill } from "../i18n/fill.ts";
  * behind the sign-in and is not mailed.
  */
 export type DigestInput = {
-  /** The reader's language; anything but the default is written in English, like the back office. */
+  /** The reader's language; which words that gives is the back office's (`lib/i18n/admin-lang.ts`). */
   locale: string;
   /** Every prepared action, in the Overview's order; the first few are shown. */
   actions: readonly Pick<PreparedAction, "title">[];

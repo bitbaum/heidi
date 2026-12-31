@@ -1,11 +1,14 @@
 import { BOARD_ENGLISH, type BoardWords } from "@bitbaum/adminkit/metrics";
 import { PACK_ENGLISH, type PackWords } from "@bitbaum/adminkit/metrics";
+import type { AdminLang } from "../admin-lang.ts";
+import { boardRu, packRu, sharingRu } from "./metrics-board.ru.ts";
 
 /**
  * The board's German (`Board` in `@bitbaum/adminkit/metrics/react`): lens, domain and stream
  * names, and every figure's label and reason. Swiss spelling (ss, no ß).
  * Formulas stay in English, as the kit computes them with their months; the
- * owner and investors read them the same way.
+ * owner and investors read them the same way. English is the kit's own;
+ * Russian is `metrics-board.ru.ts`.
  */
 
 const DE: BoardWords = {
@@ -190,13 +193,12 @@ const PACK_DE: PackWords = {
 };
 
 /** The pack's words. The computed details (formulas, departures, inputs) stay in English: they are the kit's, and lenders read them in English. */
-export function packWords(lang: "de" | "en"): PackWords {
-  return lang === "de" ? PACK_DE : PACK_ENGLISH;
-}
+export const PACK_WORDS: Record<AdminLang, PackWords> = { de: PACK_DE, en: PACK_ENGLISH, ru: packRu };
+export const packWords = (lang: AdminLang): PackWords => PACK_WORDS[lang];
 
-export function boardWords(lang: "de" | "en"): BoardWords {
-  return lang === "de" ? DE : BOARD_ENGLISH;
-}
+/** The kit names lenses, domains, streams and figures in English itself, so those are empty in `en`. */
+export const BOARD_WORDS: Record<AdminLang, BoardWords> = { de: DE, en: BOARD_ENGLISH, ru: boardRu };
+export const boardWords = (lang: AdminLang): BoardWords => BOARD_WORDS[lang];
 
 /** `/manage/money/sharing`: read-only keys to the metrics feed. */
 export type SharingWords = {
@@ -296,6 +298,5 @@ const SHARING_DE: SharingWords = {
   ],
 };
 
-export function sharingWords(lang: "de" | "en"): SharingWords {
-  return lang === "de" ? SHARING_DE : SHARING_EN;
-}
+export const SHARING_WORDS: Record<AdminLang, SharingWords> = { de: SHARING_DE, en: SHARING_EN, ru: sharingRu };
+export const sharingWords = (lang: AdminLang): SharingWords => SHARING_WORDS[lang];

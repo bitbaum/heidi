@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { CopyText } from "../copy-text";
 import { BUTTON, Frame, PRIMARY } from "../frame";
@@ -8,7 +8,7 @@ import { closeLink, makeLink, saveTexts } from "./investor-actions";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const FIELD = "mt-1 block min-h-11 w-full rounded-control border border-border-strong bg-surface-page px-3 py-2 text-base text-fg-primary";

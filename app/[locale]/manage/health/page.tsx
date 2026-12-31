@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import Link from "next/link";
 import { formatDate } from "@/lib/i18n/dates";
 import { Frame } from "../frame";
@@ -31,12 +31,12 @@ const learnerActivityLabel: Record<string, string> = {
   fr: "Activité des apprenants connectés (7 / 30 jours)",
   it: "Attività degli utenti connessi (7 / 30 giorni)",
   rm: "Activitad da persunas annunziadas (7 / 30 dis)",
-  ru: "Активность авторизованных учащихся (7 / 30 дней)",
+  ru: "Сколько людей занималось с аккаунтом (7 / 30 дней)",
 };
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**

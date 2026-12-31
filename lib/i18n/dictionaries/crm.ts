@@ -1,11 +1,13 @@
 import type { FieldId } from "../../kits/crm/columns.ts";
+import type { AdminLang } from "../admin-lang.ts";
+import { crmRu } from "./crm.ru.ts";
 
 /**
  * Growth's own words beyond `operator.ts`: the market screen
  * (`/manage/growth/market`: import a list, work down the organisations, add
- * the people), the quick add box and the replies box on `/manage/growth`. German and English, like
- * the rest of the back office (`operator.ts`); `{n}` and the like are filled
- * in by the screen.
+ * the people), the quick add box and the replies box on `/manage/growth`. German and English here,
+ * Russian in `crm.ru.ts`, like the rest of the back office (`operator.ts`);
+ * `{n}` and the like are filled in by the screen.
  */
 export type CrmWords = {
   link: string;
@@ -407,6 +409,6 @@ const en: CrmWords = {
   },
 };
 
-export const CRM_WORDS = { de, en } as const;
-/** `lang` is the back office's language (`operator.ts` `wordsLocale`). */
-export const crmWords = (lang: "de" | "en") => CRM_WORDS[lang];
+export const CRM_WORDS: Record<AdminLang, CrmWords> = { de, en, ru: crmRu };
+/** `lang` is the back office's language (`admin-lang.ts`). */
+export const crmWords = (lang: AdminLang): CrmWords => CRM_WORDS[lang];

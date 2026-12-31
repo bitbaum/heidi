@@ -4,6 +4,8 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useClipboard } from "@bitbaum/chatkit/react";
 import { SITE_URL } from "@/lib/config/site";
+import type { AdminLang } from "@/lib/i18n/admin-lang";
+import { toolWords } from "../tool-words";
 
 /** Where a code is redeemed. The bare path picks the reader's language. */
 const REDEEM_AT = `${SITE_URL}/plans?code=1`;
@@ -22,7 +24,10 @@ type Issued = { label: string; days: number; codes: string[] };
  * once, as selectable text with one button that copies all of them, because
  * what the owner does next is paste them into a message to whoever paid.
  */
-export function IssueCodes({ limits }: { limits: { count: number; days: number; label: number } }) {
+export function IssueCodes({ lang, limits }: { lang: AdminLang; limits: { count: number; days: number; label: number } }) {
+  // Looked up here: some of these words are functions, which a server page cannot hand to the browser.
+  const w = toolWords(lang).codes;
+  const [onceBefore, onceAfter] = w.once.split("{url}");
   const router = useRouter();
   const id = useId();
   const [label, setLabel] = useState("");
@@ -49,12 +54,12 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
         setIssued({ label: body.label ?? label, days: body.days ?? Number(days), codes: body.codes });
         router.refresh();
       } else if (response.status === 400) {
-        setError(`Check the three fields: a name, 1 to ${limits.count} codes, 1 to ${limits.days} days.`);
+        setError(w.errorFields(limits.count, limits.days));
       } else {
-        setError("The codes could not be issued. Nothing was created.");
+        setError(w.errorFailed);
       }
     } catch {
-      setError("The codes could not be issued. Check the connection and try again.");
+      setError(w.errorConnection);
     }
     setBusy(false);
   }
@@ -64,7 +69,7 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
       <form onSubmit={issue} className="flex flex-col gap-5">
         <div>
           <label htmlFor={`${id}-label`} className={LABEL}>
-            Who they are for
+            {w.who}
           </label>
           <input
             id={`${id}-label`}
@@ -79,7 +84,7 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
         <div className="grid grid-cols-2 gap-4">
           <div className="min-w-0">
             <label htmlFor={`${id}-count`} className={LABEL}>
-              Codes
+              {w.count}
             </label>
             <input
               id={`${id}-count`}
@@ -95,7 +100,7 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
           </div>
           <div className="min-w-0">
             <label htmlFor={`${id}-days`} className={LABEL}>
-              Days each
+              {w.days}
             </label>
             <input
               id={`${id}-days`}
@@ -116,7 +121,7 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
           aria-busy={busy}
           className="inline-flex min-h-12 items-center justify-center rounded-control bg-action px-5 font-medium text-on-action hover:opacity-90 disabled:opacity-60"
         >
-          Issue codes
+          {w.issue}
         </button>
         {error && (
           <p role="alert" className="mb-0 text-sm leading-relaxed text-danger">
@@ -127,12 +132,11 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
 
       {issued && (
         <div role="status" data-codes="issued" className="mt-8 rounded-control border border-border-strong p-5">
-          <p className="font-medium text-fg-primary">
-            {issued.codes.length} {issued.codes.length === 1 ? "code" : "codes"} for {issued.label}, {issued.days} days each
-          </p>
+          <p className="wrap-anywhere font-medium text-fg-primary">{w.made(issued.codes.length, issued.label, issued.days)}</p>
           <p className="mt-1 text-sm leading-relaxed text-fg-secondary">
-            Copy them now. They are not stored and will not be shown again. Each is redeemed at{" "}
-            <span className="wrap-anywhere font-mono">{REDEEM_AT}</span>, signed in.
+            {onceBefore}
+            <span className="wrap-anywhere font-mono">{REDEEM_AT}</span>
+            {onceAfter}
           </p>
           <ul className="mt-4 select-all font-mono text-base leading-loose text-fg-primary">
             {issued.codes.map((code) => (
@@ -144,7 +148,7 @@ export function IssueCodes({ limits }: { limits: { count: number; days: number; 
             onClick={() => void copy([REDEEM_AT, ...issued.codes].join("\n"))}
             className="mt-4 inline-flex min-h-11 w-full items-center justify-center border border-border-strong px-5 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
           >
-            {copied ? "Copied" : "Copy the link and all codes"}
+            {copied ? w.copied : w.copy}
           </button>
         </div>
       )}

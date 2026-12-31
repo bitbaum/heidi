@@ -497,7 +497,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en français" },
   {
     en: {
-      home: { headline: "Speak English when it counts.", eyebrow: "English · explained in German", sub: "For people in Switzerland who need English at work, on the way and among people." },
+      home: { headline: "Speak English when it counts.", eyebrow: "English · explained in German", sub: "For people who need English at work, on the way and among people." },
       grammar: { bands: { marks: { lead: "People understand you without them. With them it sounds like English and not like translated German." } } },
       practice: { ask: { convention: "Which is written the English way?" }, lessons: { "convention-rule": "In English one writes «{right}». {source}: «{quote}»" }, fresh: { spellingOnly: "Only spelled differently, and that counts: British spelling is right too." } },
       situationRun: { registers: { formal: "formal", informal: "informal" } },
@@ -508,7 +508,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     de: {
-      home: { headline: "Englisch reden, wenn es zählt.", eyebrow: "Englisch · auf Deutsch erklärt", sub: "Für alle in der Schweiz, die Englisch bei der Arbeit, unterwegs und unter Leuten brauchen." },
+      home: { headline: "Englisch reden, wenn es zählt.", eyebrow: "Englisch · auf Deutsch erklärt", sub: "Für alle, die Englisch bei der Arbeit, unterwegs und unter Leuten brauchen." },
       grammar: { bands: { marks: { lead: "Man versteht dich auch ohne sie. Mit ihnen klingt es nach Englisch und nicht nach übersetztem Deutsch." } } },
       practice: { ask: { convention: "Wie schreibt man es auf Englisch?" }, lessons: { "convention-rule": "Auf Englisch schreibt man «{right}». {source}: «{quote}»" }, fresh: { spellingOnly: "Nur anders geschrieben, und das zählt: Die britische Schreibweise ist auch richtig." } },
       situationRun: { registers: { formal: "förmlich", informal: "informell" } },
@@ -530,7 +530,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     fr: {
-      home: { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en français", sub: "Pour celles et ceux qui, en Suisse, ont besoin de l'anglais au travail, en route et avec les gens." },
+      home: { headline: "Parler anglais quand ça compte.", eyebrow: "Anglais · expliqué en français", sub: "Pour celles et ceux qui ont besoin de l'anglais au travail, en route et avec les gens." },
       grammar: { bands: { marks: { lead: "On te comprend sans elles. Avec elles, ça sonne anglais et pas comme une traduction." } } },
       practice: { ask: { convention: "Laquelle s’écrit à la manière anglaise ?" }, lessons: { "convention-rule": "En anglais, on écrit «{right}». {source} : «{quote}»" }, fresh: { spellingOnly: "Seulement écrit autrement, et ça compte : l’orthographe britannique est juste aussi." } },
       situationRun: { registers: { formal: "formel", informal: "familier" } },
@@ -541,7 +541,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     it: {
-      home: { headline: "Parlare inglese quando conta.", eyebrow: "Inglese · spiegato in italiano", sub: "Per chi in Svizzera ha bisogno dell'inglese al lavoro, in viaggio e tra la gente." },
+      home: { headline: "Parlare inglese quando conta.", eyebrow: "Inglese · spiegato in italiano", sub: "Per chi ha bisogno dell'inglese al lavoro, in viaggio e tra la gente." },
       grammar: { bands: { marks: { lead: "Ti capiscono anche senza. Con queste suona inglese e non una traduzione." } } },
       practice: { ask: { convention: "Quale si scrive alla maniera inglese?" }, lessons: { "convention-rule": "In inglese si scrive «{right}». {source}: «{quote}»" }, fresh: { spellingOnly: "Solo scritto in un altro modo, e vale: anche l'ortografia britannica è giusta." } },
       situationRun: { registers: { formal: "formale", informal: "informale" } },
@@ -552,7 +552,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     rm: {
-      home: { headline: "Discurrer englais cura ch'i quinta.", eyebrow: "Englais · explitgà en tudestg", sub: "Per tuts en Svizra che dovran l'englais a la lavur, sin viadi e tranter la glieud." },
+      home: { headline: "Discurrer englais cura ch'i quinta.", eyebrow: "Englais · explitgà en tudestg", sub: "Per tuts che dovran l'englais a la lavur, sin viadi e tranter la glieud." },
       grammar: { bands: { marks: { lead: "Ins ta chapescha er senza els. Cun els tuna quai englais e betg sco ina translaziun." } } },
       practice: { ask: { convention: "Tgenina vegn scritta sin moda englaisa?" }, lessons: { "convention-rule": "Per englais scriva ins «{right}». {source}: «{quote}»" }, fresh: { spellingOnly: "Mo scrit auter, e quai quinta: er l'ortografia britannica è gista." } },
       situationRun: { registers: { formal: "formal", informal: "informal" } },
@@ -563,7 +563,7 @@ export const EN_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
       chat: { examples: [{ text: EN_VISITOR }, {}, { text: EN_COLLEAGUE }] },
     },
     ru: {
-      home: { headline: "Говорить по-английски, когда это важно.", eyebrow: "Английский · с объяснениями на русском", sub: "Для тех, кому в Швейцарии нужен английский на работе, в дороге и среди людей." },
+      home: { headline: "Говорить по-английски, когда это важно.", eyebrow: "Английский · с объяснениями на русском", sub: "Для тех, кому нужен английский на работе, в дороге и среди людей." },
       grammar: { bands: { marks: { lead: "Вас поймут и без них. С ними это звучит по-английски, а не как перевод." } } },
       practice: { ask: { convention: "Как это пишут по-английски?" }, lessons: { "convention-rule": "По-английски пишут «{right}». {source}: «{quote}»" }, fresh: { spellingOnly: "Только написано иначе, и это засчитывается: британское правописание тоже верно." } },
       situationRun: { registers: { formal: "официально", informal: "неофициально" } },

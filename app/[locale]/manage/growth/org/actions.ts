@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isAdminLang, type AdminLang } from "@/lib/i18n/admin-lang";
 import type { CallState, MailState, PeopleState, WebsiteState } from "../states";
 
 /**
@@ -9,22 +10,22 @@ import type { CallState, MailState, PeopleState, WebsiteState } from "../states"
  * asks a FREE model only when pressed (`domain/growth/ai.ts`, `writer.ts`)
  * and keeps only what passed its checks: a website whose page shows the
  * list's number or address, people named word for word on their own pages,
- * drafts whose every number stands in the facts. Admins only; the
+ * drafts whose every number stands in the facts. For the team, admin or helper; the
  * organisation must be in the market.
  */
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function admin() {
+async function manager() {
   const { caller } = await import("@/lib/domain/admin/access");
   const who = await caller();
-  return who && who.role === "admin" ? who : null;
+  return who;
 }
 
 async function load(form: FormData) {
   const { run } = await import("@/lib/db/run");
   const { organisation } = await import("@/lib/domain/operator/sales");
-  const lang = form.get("lang") === "en" ? "en" : "de";
+  const lang = isAdminLang(form.get("lang")) ? (form.get("lang") as AdminLang) : "de";
   const org = await organisation(run, String(form.get("key") ?? ""), lang);
   return { run, org, locale: String(form.get("locale") ?? "de").slice(0, 5) };
 }
@@ -39,7 +40,7 @@ function refresh(locale: string, key: string) {
 
 /** Search proposes, the page decides; a confirmed website is saved with the words that confirmed it. */
 export async function findWebsiteAction(_prev: WebsiteState, form: FormData): Promise<WebsiteState> {
-  if (!(await admin())) return { status: "error", why: "denied" };
+  if (!(await manager())) return { status: "error", why: "denied" };
   try {
     const { run, org, locale } = await load(form);
     if (!org) return { status: "error", why: "failed" };
@@ -61,7 +62,7 @@ export async function findWebsiteAction(_prev: WebsiteState, form: FormData): Pr
 
 /** A website typed by the owner. */
 export async function saveWebsiteAction(form: FormData): Promise<void> {
-  if (!(await admin())) return;
+  if (!(await manager())) return;
   const { websiteOf } = await import("@/lib/kits/crm/model");
   const url = websiteOf(String(form.get("website") ?? ""));
   if (!url) return;
@@ -75,7 +76,7 @@ export async function saveWebsiteAction(form: FormData): Promise<void> {
 
 /** People named on the organisation's own pages, proposed; nothing is saved here. */
 export async function findPeopleAction(_prev: PeopleState, form: FormData): Promise<PeopleState> {
-  if (!(await admin())) return { status: "error", why: "denied" };
+  if (!(await manager())) return { status: "error", why: "denied" };
   try {
     const { org } = await load(form);
     if (!org) return { status: "error", why: "failed" };
@@ -96,7 +97,7 @@ export async function findPeopleAction(_prev: PeopleState, form: FormData): Prom
  * read. A proposal carries its page and the words it was read in.
  */
 export async function addPersonAction(form: FormData): Promise<void> {
-  if (!(await admin())) return;
+  if (!(await manager())) return;
   const { run, org, locale } = await load(form);
   if (!org) return;
   const { addContact } = await import("@/lib/domain/growth/accounts");
@@ -125,7 +126,7 @@ export async function addPersonAction(form: FormData): Promise<void> {
 
 /** Something read about them, with the link it was read on: what a mail may say. No link, no fact. */
 export async function addFactAction(form: FormData): Promise<void> {
-  if (!(await admin())) return;
+  if (!(await manager())) return;
   const { websiteOf } = await import("@/lib/kits/crm/model");
   const text = String(form.get("fact") ?? "").replace(/\s+/g, " ").trim().slice(0, 400);
   const url = websiteOf(String(form.get("source") ?? ""));
@@ -140,7 +141,7 @@ export async function addFactAction(form: FormData): Promise<void> {
 }
 
 export async function statusAction(form: FormData): Promise<void> {
-  if (!(await admin())) return;
+  if (!(await manager())) return;
   const next = String(form.get("status") ?? "");
   if (next !== "listed" && next !== "working" && next !== "parked") return;
   const { run, org, locale } = await load(form);
@@ -157,7 +158,7 @@ export async function statusAction(form: FormData): Promise<void> {
  * the organisation is put to work first, so the log knows it.
  */
 export async function mailAction(prev: MailState, form: FormData): Promise<MailState> {
-  const who = await admin();
+  const who = await manager();
   if (!who) return { status: "error", why: "denied" };
   try {
     const { run, org, locale } = await load(form);
@@ -193,7 +194,7 @@ export async function mailAction(prev: MailState, form: FormData): Promise<MailS
  * put to work, so it follows on `/manage/growth`.
  */
 async function logCall(form: FormData): Promise<CallState> {
-  const who = await admin();
+  const who = await manager();
   if (!who) return { status: "error", why: "denied" };
   const { isCallOutcome, callProposal } = await import("@bitbaum/adminkit/growth");
   const outcome = form.get("outcome");
@@ -265,7 +266,7 @@ export async function guideCallAction(form: FormData): Promise<void> {
  * is on the call list again some days later: the mail says so.
  */
 export async function promisedMailAction(_prev: MailState, form: FormData): Promise<MailState> {
-  const who = await admin();
+  const who = await manager();
   if (!who) return { status: "error", why: "denied" };
   try {
     const { run, org, locale } = await load(form);

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { kitLang } from "@/lib/i18n/admin-lang";
+import { growthKitWords } from "@/lib/i18n/dictionaries/adminkit.ru";
 import Link from "next/link";
 import "@bitbaum/adminkit/styles.css";
 import { CallGuide, CustomerPath } from "@bitbaum/adminkit/growth/react";
 import { GUIDE_TYPES, heidiCallGuide } from "@/lib/config/call-guide";
 import { customerPath } from "@/lib/config/customer-path";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { callerOf, signatureOf } from "@/lib/domain/operator/sales";
 import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { salesWords } from "@/lib/i18n/dictionaries/sales";
@@ -16,7 +18,7 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ locale: string }>; searchParams: Promise<{ type?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**
@@ -52,12 +54,12 @@ export default async function SellPage({ params, searchParams }: Params) {
           <section aria-labelledby="sell-phone" className="mt-10">
             <h3 id="sell-phone" className="m-0 font-heading text-xl font-semibold leading-snug text-fg-primary">{w.phone}</h3>
             <p className="mb-5 mt-1 text-sm text-fg-secondary">{w.practise}</p>
-            <CallGuide key={chosen} guide={heidiCallGuide(chosen, { caller: callerOf(me.name) })} lang={lang} words={{ outcomes: s.org.outcomes }} />
+            <CallGuide key={chosen} guide={heidiCallGuide(chosen, { caller: callerOf(me.name) })} lang={kitLang(lang)} words={{ ...growthKitWords(lang), outcomes: s.org.outcomes }} />
           </section>
           <section aria-labelledby="sell-see" className="mt-14">
             <h3 id="sell-see" className="m-0 font-heading text-xl font-semibold leading-snug text-fg-primary">{w.see}</h3>
             <p className="mb-5 mt-1 text-sm text-fg-secondary">{w.seeLead}</p>
-            <CustomerPath steps={customerPath(chosen, lang, { from: signatureOf(me.name) })} lang={lang} />
+            <CustomerPath steps={customerPath(chosen, lang, { from: signatureOf(me.name) })} lang={kitLang(lang)} words={growthKitWords(lang)} />
           </section>
         </div>
       )}
