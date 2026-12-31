@@ -57,6 +57,7 @@
  * without a grammar gets no class solver and no filler rule.
  */
 import type { BridgeGrammar } from "../../variety/pack.ts";
+import { remembered } from "../../text/memo.ts";
 import { lookAlike, resembles } from "../../text/look-alike.ts";
 import { parseRule } from "../saved/patterns.ts";
 
@@ -98,8 +99,15 @@ export const READ_OFF = 0.55;
 /** How alike a Zurich word and some German word of the course must be to be read off that one. */
 export const LOOKS_GERMAN = 0.8;
 
-/** Every spelling a German word takes once the pack's sound rules are applied to it, itself included. */
+/** Every spelling a German word takes once the pack's sound rules are applied to it, itself included. Kept per set of rules. */
+const SPELLED = new WeakMap<NonNullable<Lens["rules"]>, (german: string) => string[]>();
 function spellings(german: string, rules: Lens["rules"]): string[] {
+  if (!rules) return [german];
+  let of = SPELLED.get(rules);
+  if (!of) SPELLED.set(rules, (of = remembered((word) => spelled(word, rules))));
+  return of(german);
+}
+function spelled(german: string, rules: Lens["rules"]): string[] {
   let out = [german];
   for (const sub of (rules ?? []).map((r) => parseRule(r.rule)).filter((s) => s !== null)) {
     out = out.flatMap((s) => (s.includes(sub.from) ? [s, s.replaceAll(sub.from, sub.to)] : [s]));

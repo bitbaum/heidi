@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/media/ensure.mjs && next build",
-    "start": "next start",
+    "start": "next start --keepAliveTimeout 75000",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "check:file-inputs": "chatkit-check-file-inputs app lib",

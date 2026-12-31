@@ -1,4 +1,4 @@
-import { holdsLetters } from "../text/words.ts";
+import { indexByWord, mayStandIn } from "../text/words.ts";
 import { check } from "./check.ts";
 import { bridgeGrammar, standardPairs, type VarietyPack, type VarietyRule } from "./pack.ts";
 import { resembles } from "../text/look-alike.ts";
@@ -92,7 +92,7 @@ function perPack<V>(make: (pack: VarietyPack) => V): (pack: VarietyPack) => V {
 }
 
 const wordInPattern = remembered((word) => new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, "iu"));
-const wordIn = (word: string, line: string) => (holdsLetters(line.toLowerCase(), word) ? wordInPattern(word).exec(line) : null);
+const wordIn = (word: string, line: string) => (mayStandIn(line, word) ? wordInPattern(word).exec(line) : null);
 
 /** The words of some texts, lower case: what the course writes in the variety. */
 export function writtenWords(texts: Iterable<string>): Set<string> {
@@ -183,6 +183,17 @@ const COGNATE = 0.4;
  */
 const NEVER: Readonly<Record<string, string>> = { d: "s", de: "s" };
 
+/** The pack's one-word rules, each found by the word it suggests: read backwards, that is the word of the line. */
+const backwards = perPack((pack: VarietyPack) => {
+  const of = (rule: VarietyRule, kind: "standard" | "dialect") => (typeof rule.match === "string" && rule.suggest && ONE_WORD.test(rule.suggest) && ONE_WORD.test(rule.match) ? [{ rule, kind, match: rule.match, suggest: rule.suggest }] : []);
+  const rules = [
+    ...(pack.leaks ?? []).flatMap((rule) => of(rule, "standard")),
+    ...pack.rules.filter((rule) => rule.severity !== "dispreferred" && rule.severity !== "variant").flatMap((rule) => of(rule, "dialect")),
+  ];
+  return indexByWord(rules, (rule) => rule.suggest);
+});
+const pairsIn = perPack((pack: VarietyPack) => indexByWord(usablePairs(pack), ([target]) => target));
+
 /** Every look-alike of a line the course can make, each certainly wrong. */
 export function lookalikes(line: string, pack: VarietyPack, context: LookalikeContext = {}): Lookalike[] {
   // Only a line the gate itself accepts has look-alikes: the right answer must be right.
@@ -198,16 +209,11 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
   };
 
   // 1. The pack's rules, read backwards, each refused by the gate.
-  const rules: (readonly [VarietyRule, "standard" | "dialect"])[] = [
-    ...(pack.leaks ?? []).map((rule) => [rule, "standard"] as const),
-    ...pack.rules.filter((rule) => rule.severity !== "dispreferred" && rule.severity !== "variant").map((rule) => [rule, "dialect"] as const),
-  ];
-  for (const [rule, kind] of rules) {
-    if (typeof rule.match !== "string" || !rule.suggest || !ONE_WORD.test(rule.suggest) || !ONE_WORD.test(rule.match)) continue;
-    if (twoWords.has(rule.suggest.toLowerCase())) continue;
-    const at = wordIn(rule.suggest, line);
+  for (const { rule, kind, match, suggest } of backwards(pack)(line)) {
+    if (twoWords.has(suggest.toLowerCase())) continue;
+    const at = wordIn(suggest, line);
     if (!at) continue;
-    const to = withCaseOf(at[0], rule.match);
+    const to = withCaseOf(at[0], match);
     const made = line.slice(0, at.index) + to + line.slice(at.index + at[0].length);
     // The gate must refuse it, or it is not a look-alike.
     if (check(made, pack, "dispreferred").findings.length === 0) continue;
@@ -221,7 +227,7 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
   //    English word for the learner to find (77 such questions, 2026-12-16).
   const written = standardPairs(pack) ? context.written : undefined;
   if (written) {
-    for (const [target, bridge] of usablePairs(pack)) {
+    for (const [target, bridge] of pairsIn(pack)(line)) {
       if (written.has(bridge.toLowerCase())) continue;
       const at = wordIn(target, line);
       if (!at) continue;
@@ -233,7 +239,7 @@ export function lookalikes(line: string, pack: VarietyPack, context: LookalikeCo
   //    article the course declares.
   for (const entry of pack.vocabulary ?? []) {
     const wrong = entry.article ? NEVER[entry.article] : undefined;
-    if (!wrong || !ONE_WORD.test(entry.target)) continue;
+    if (!wrong || !ONE_WORD.test(entry.target) || !mayStandIn(line, entry.target)) continue;
     const at = new RegExp(`(?<![\\p{L}])${entry.article} (?=${entry.target}(?![\\p{L}]))`, "iu").exec(line);
     if (!at) continue;
     push(at, `${withCaseOf(at[0], wrong)} `, "article", undefined, entry.target);
