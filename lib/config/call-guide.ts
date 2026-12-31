@@ -234,7 +234,7 @@ export function afterCallMail(outcome: CallOutcome, p: { name?: string; link: st
       body: ["Danke für das Gespräch. Wir sehen uns am [Tag und Uhrzeit], zwanzig Minuten genügen.", `Bis dahin können Sie schon eine Situation ausprobieren, auf dem Handy und ohne Konto: ${p.link}`, "Falls etwas dazwischenkommt, antworten Sie einfach auf diese E-Mail."],
     },
     referral: {
-      subject: "Sprache im Alltag Ihres Teams: ein Versuch",
+      subject: "Sprache im Alltag Ihres Teams",
       body: [`Ich habe mit Ihrem Team telefoniert und Ihren Namen bekommen. Es geht um ${p.topic ?? "die Gespräche, die neue Mitarbeitende bei Ihnen führen"}.`, `So sieht eine Übung aus, auf dem Handy und ohne Konto: ${p.link}`, "Ist das bei Ihnen ein Thema? Eine Zeile genügt."],
     },
   };

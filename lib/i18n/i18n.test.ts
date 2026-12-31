@@ -453,10 +453,11 @@ test("the home page shows one sentence as the title and a button under it", () =
   const page = readFileSync(new URL("../../app/[locale]/home-view.tsx", import.meta.url), "utf8");
   // The split is `leadParts` (`shared/scene.tsx`), the one every scene uses.
   assert.match(page, /\[headline, subheadline\] = leadParts\(t\.headline\)/);
-  assert.match(page, /title=\{headline\}/);
+  // Somebody who has not chosen a course reads the front page for all of them (`FrontDoor`); the course's own sentence is for the others.
+  assert.match(page, /title=\{front \? t\.front\.title : headline\}/);
   // Under the title: who it is for (`home.sub`). The headline's second
   // sentence, the promise, opens the section with the chat (2026-11-28).
-  assert.match(page, /lead=\{t\.sub\}/);
+  assert.match(page, /lead=\{front \? t\.front\.lead : t\.sub\}/);
   assert.match(page, /\{subheadline\}/);
   // ONE button for a new visitor, and since 2026-12-17 it is the warm-up
   // (eight lines, two minutes, no account), with what it costs under it.

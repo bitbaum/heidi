@@ -43,6 +43,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-31",
       tag: "feature",
+      title: "Prüfungen und Einbürgerung, elf Branchen, und Italienisch ist offen",
+      summary: "Wofür brauchst du die Sprache? Für den Beruf, eine Prüfung oder den Pass gibt es jetzt je einen Weg.",
+      items: [
+        "Prüfungen: Goethe, telc, ÖSD, fide, DELF, CELI, Cambridge, IELTS und andere. Was darin vorkommt, was es zum Bestehen braucht und ob das Zertifikat für eine Bewilligung oder den Pass zählt.",
+        "Einbürgerung: 60 Fragen zur Schweiz mit Quelle unter jeder Antwort, was acht Kantone verlangen, und das Gespräch bei der Gemeinde zum Üben.",
+        "Gespräche und ein eigener Lernweg für Bank und Versicherung, Informatik, Pharma, Detailhandel, Logistik, Verwaltung, Gastgewerbe, Bau, Pflege, Spital und Schule.",
+        "Der Kurs in Schweizer Italienisch ist offen, von Anfang an, erklärt auf Englisch, Deutsch, Französisch und Russisch.",
+        "Englisch ist jetzt amerikanisch, in Stimme, Schreibweise und Wortwahl. Britische Antworten zählen weiterhin als richtig.",
+        "Die Startseite zeigt allen, die noch keinen Kurs gewählt haben, was man hier lernen kann, in jeder Sprache.",
+        "Wortvorschläge beginnen auf deinem Niveau.",
+      ],
+    },
+    {
+      date: "2026-12-31",
+      tag: "feature",
       title: "Dein eigener Lernweg, und Situationen, die du wirklich brauchst",
       summary: "Sag, was du können willst, zum Beispiel «ein Vorstellungsgespräch im Spital im März». Du bekommst einen Weg vorgeschlagen und änderst ihn, wie du willst.",
       items: [
@@ -1576,6 +1591,21 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-31",
+      tag: "feature",
+      title: "Exams and citizenship, eleven industries, and Italian is open",
+      summary: "What do you need the language for? There is now a way for your job, for an exam and for the passport.",
+      items: [
+        "Exams: Goethe, telc, ÖSD, fide, DELF, CELI, Cambridge, IELTS and others. What happens in them, what it takes to pass, and whether the certificate counts for a permit or the passport.",
+        "Citizenship: 60 questions about Switzerland with the source under every answer, what eight cantons ask, and the interview at the municipality to practice.",
+        "Conversations and a path of their own for banking and insurance, IT, pharma, retail, logistics, public offices, hospitality, construction, care, hospitals and schools.",
+        "The Swiss Italian course is open, from the very beginning, explained in English, German, French and Russian.",
+        "English is American now, in voice, spelling and words. British answers still count as right.",
+        "The front page shows everybody who has not chosen a course what can be learned here, in every language.",
+        "Suggested words start at your level.",
+      ],
+    },
     {
       date: "2026-12-31",
       tag: "feature",

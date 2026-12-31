@@ -19,6 +19,11 @@ The older scenes (`lib/situations/packs/`) keep their form; new ones are scripts
 - **interface language**: the type `Moment` asks for its text in every moment; the meanings are one file per course.
 - **country**: its own moments. A moment says nothing only true in one language; names, sums and offices belong to the lines.
 
+- **industry**: a file in `lib/situations/industries/` and its name in `names.ts`: the moments only it has, the shared ones it uses, its lessons in order. Its heading, its path (`industry-<id>`) and what the learner's profile offers follow. A course with too few of its scripts does not show the path.
+- **kind of employer**: a file in `lib/config/industry-offers/`: the moment its people know, what it costs, what is offered, what we do not know, the pilot, and how it is sold. Its page, its customer type with official figures (`figures.ts`), its phone guide, its mails and its posts follow.
+- **exam**: a row in `lib/exams/exams.ts`: provider, courses, levels, parts, result, source. `recognition.ts` says what counts for a permit or the passport and since when. The tasks of its speaking part name the moments that practise them (`TASK_MOMENTS` in `lib/exams/moments.ts`). A figure the provider does not publish is left out and the page says so.
+- **question about the country**: `lib/exams/citizenship/`, in every interface language, with the official page it comes from. Another country is another set.
+
 ## Lines
 
 - 12 to 16 lines, a real conversation in the order it happens: somebody wants something, something gets in the way, it is settled. Heard and said take turns.

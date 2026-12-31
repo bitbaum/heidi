@@ -17,6 +17,7 @@ import { useSaved } from "./use-saved";
 import { knownAbout, useKnownLanguages } from "./known-line";
 import { useBrowserStore } from "@/lib/browser/store";
 import { profileStore } from "../profile/profile-store";
+import { startLevelOf } from "@/lib/domain/profile/profile";
 import { StatusMark, WordRow } from "./word-list";
 import { Meaning } from "../shared/meaning";
 import { articleBefore } from "@/lib/variety/elision";
@@ -45,6 +46,8 @@ export interface VocabRow {
   known?: boolean;
   /** Whether the practice pool has a question about it. */
   practisable: boolean;
+  /** Where the word lies in the course's three levels. */
+  level?: 1 | 2 | 3;
 }
 
 /** Rows shown before "show more". A phone screen is about twelve. */
@@ -372,6 +375,7 @@ function NextWords({
     rows.map((row) => ({ word: row, practisable: row.practisable })),
     status ?? (() => "new"),
     NEXT_BATCH,
+    startLevelOf(useBrowserStore(profileStore)),
   );
   const byTarget = new Map(rows.map((row) => [row.target, row]));
   const counts = { known: 0, learning: 0 };

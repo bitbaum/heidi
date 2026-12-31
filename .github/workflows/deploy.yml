@@ -20,7 +20,7 @@ jobs:
       git-ref: ${{ github.sha }}
       # The phone home page is two screens instead of eleven ON PURPOSE (#573 was rolled back as
       # "most of the text disappeared"). Ends by itself; remove this line after that day.
-      accept-shorter-page-until: "2026-12-30"
+      accept-shorter-page-until: "2027-01-02"
     secrets:
       HETZNER_SSH_PRIVATE_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
 

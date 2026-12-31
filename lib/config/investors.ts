@@ -29,6 +29,10 @@ import { SITUATIONS } from "../situations/active.ts";
 import { SCENES as DISPLAY_SCENES } from "../situations/display.ts";
 import { explainedIn } from "../course/explained.ts";
 import { COURSES } from "../course/registry.ts";
+import { EXAMS } from "../exams/exams.ts";
+import { QUESTIONS } from "../exams/citizenship/questions.ts";
+import { INDUSTRY_IDS } from "../situations/industries/names.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 import { INVENTORY } from "../domain/inventory/current.ts";
 import { SUBSCRIPTION_PRICE_DEFAULTS as PRICES } from "./payments.ts";
 import { SITE_HOST, SOURCE_URL } from "./site.ts";
@@ -145,10 +149,12 @@ export const SECTIONS: readonly Section[] = [
     points: [
       { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in the language you are learning." },
       { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
-      { title: "Four courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French and English from the very beginning, with their own situations, grammar and listening questions." },
+      { title: "Five courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French, Swiss Italian and English from the very beginning, with their own situations, grammar and listening questions." },
+      { title: "For one's own work", text: `${INDUSTRY_IDS.length} industries, from banking to the building site, each with its interviews and its everyday conversations, in every open course. A new industry is one record; the learner's path, the employer's page and the sales guide follow from it.` },
+      { title: "Exams and the Swiss passport", text: `${EXAMS.length} language certificates with what each asks and whether it counts for a permit, conversations for the speaking part, and ${QUESTIONS.length} questions for the citizenship test, each with its official source.` },
       { title: "In the learner's own language", text: `${OPEN.map((course) => `${course.names.en.name} is explained in ${explainedIn(course.id, "en").replace(/ or /, " and ")}`).join(". ")}.` },
       { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
-      { title: "For teams", text: "Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. For care homes it exists in Zurich German, Swiss Standard German and Swiss French; in the last two also for hospitals, schools, relocation and employers, and in English for employers." },
+      { title: "For teams", text: `Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. There are pages and situations for care homes, hospitals, schools and relocation, and for ${INDUSTRY_OFFERS.length} industries from banks to building firms.` },
     ],
     links: [
       { label: "Try the chat", href: "/en/chat" },
@@ -173,13 +179,14 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "market",
     title: "Who needs this",
-    headline: "Work runs in Swiss German. Courses teach the language that is written.",
+    headline: "Work runs in several languages at once. Courses teach one at a time.",
     body: [
       "Switzerland has over nine million permanent residents, a little more than a quarter of them foreign nationals. Over 40% of residents aged 15 and over have a migration background.",
     ],
     figures: [
       { value: "61%", label: "of employed people usually speak Swiss German at work (2024)" },
       { value: "36%", label: "usually speak Standard German at work" },
+      { value: "24%", label: "usually speak English at work (2024)" },
       { value: "32%", label: "of people learning a language for work learn German" },
       { value: "6%", label: "learn Swiss German" },
     ],
@@ -199,7 +206,7 @@ export const SECTIONS: readonly Section[] = [
     points: [
       { title: "Plus", text: `${priceLine(PRICES.plus)}.` },
       { title: "Max", text: `${priceLine(PRICES.max)}: about three times the allowance of Plus.` },
-      { title: "Organisations", text: "Care homes, hospitals, relocation firms and employers of international staff: places for their people, and situations written for their own workplace. The price is agreed with the first ones." },
+      { title: "Organisations", text: "Banks, pharma, retail, logistics, public offices, hospitality, construction, care and every employer of international staff: places for their people, and situations written for their own workplace. The price is agreed with the first ones." },
     ],
     links: [{ label: "The plans, side by side", href: "/en/plans" }],
   },
@@ -208,7 +215,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Beyond Zurich",
     headline: "The language is data, not code.",
     body: [
-      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German, Swiss French and Swiss Italian are open; Romansh opens next. English, the first course explained in German, is open too.",
+      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. A situation is described once for every language, and each course adds only its lines, so an industry written for one language is open work, not new engineering, in the next. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German, Swiss French and Swiss Italian are open; Romansh opens next. English, the first course explained in German, is open too.",
       "Next come the other Swiss dialects, then every place where the language people speak is not the one schools teach.",
     ],
     links: [

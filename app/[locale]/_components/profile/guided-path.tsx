@@ -164,9 +164,10 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
 
   return (
     <section aria-labelledby="guided-path" className={short ? "pb-6 pt-8" : "py-8"} data-guided-path>
-      <h2 id="guided-path" className="scroll-mt-anchor font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{lt.title}</h2>
+      <h2 id="guided-path" className="scroll-mt-anchor font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary" {...(short ? {} : { lang: say(path.title).lang })}>{short ? lt.title : say(path.title).text}</h2>
+      {/* On the path's own page the page title already says what this is, so the heading is the path. */}
       <p className="mb-0 mt-1 text-sm text-fg-secondary">
-        <span lang={say(path.title).lang}>{say(path.title).text}</span> · {progress}
+        {short && <><span lang={say(path.title).lang}>{say(path.title).text}</span> · </>}{progress}
       </p>
       {catalog && (
         <a href="#choose" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4" data-path-change>

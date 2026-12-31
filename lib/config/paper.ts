@@ -5,6 +5,10 @@ import { COURSES } from "../course/registry.ts";
 import { courseData } from "../course/data.ts";
 import { explainedIn } from "../course/explained.ts";
 import { CHECK_SIZE } from "../domain/check/forms.ts";
+import { EXAMS } from "../exams/exams.ts";
+import { QUESTIONS } from "../exams/citizenship/questions.ts";
+import { INDUSTRY_IDS } from "../situations/industries/names.ts";
+import { MOMENTS } from "../situations/moments/index.ts";
 
 /**
  * Counted from the packs, not typed: this page said "nineteen scenes" and
@@ -100,7 +104,7 @@ const EN: Paper = {
   title: "How Heidi is built, and how to check it",
   standfirst:
     "A working document about the engineering. It lives on the site rather than as a PDF, because a snapshot drifts from the product the day it is posted — and every section here ends in something you can open.",
-  lead: "Heidi teaches the languages people live and work in here: Zurich German for those who already speak German and still cannot follow the lunch table, and Swiss Standard German, Swiss French and English from the very beginning. This is how it works, and how to verify any of it.",
+  lead: "Heidi teaches the languages people live and work in here: Zurich German for those who already speak German and still cannot follow the lunch table, and Swiss Standard German, Swiss French, Swiss Italian and English from the very beginning. This is how it works, and how to verify any of it.",
   sections: [
     {
       id: "what",
@@ -139,9 +143,24 @@ const EN: Paper = {
       body: [
         "The course registry gives each course a permanent name and a language pack: its words, its grammar, its spelling and what speech technology can do for it. The exercises are built from situations written for that course, and the builder refuses a situation written for another language.",
         "That is what makes the product reviewable by the people qualified to review it. A native speaker can read the whole of what Heidi asserts about Zurich German in an afternoon and mark what is wrong, without reading a line of code. A linguist can check a rule against an atlas. Neither has to take our word for anything.",
-        `${COURSE_COUNT} courses run on this engine, from Zurich German to Romansh, and ${OPEN_COURSES} of them can be learnt here today. The others are written and open next. Progress is kept per course, on the device and on the server, and a learner chooses between the open courses. The meanings are files of their own beside a course, so a course can be explained in more languages without being written again: ${explained("en")}. A Ukrainian test pack exercises the same question builder from a language outside Switzerland.`,
+        `${COURSE_COUNT} courses run on this engine, from Zurich German to Romansh, and ${OPEN_COURSES} of them can be learnt here today. What is not open yet is written and opens next. Progress is kept per course, on the device and on the server, and a learner chooses between the open courses. The meanings are files of their own beside a course, so a course can be explained in more languages without being written again: ${explained("en")}. A Ukrainian test pack exercises the same question builder from a language outside Switzerland.`,
       ],
       check: [{ label: `The ${TOPIC_COUNT} grammar topics`, segment: "grammar" }],
+    },
+    {
+      id: "content",
+      short: "Situations and exams",
+      title: "One situation, described once, spoken in every course",
+      body: [
+        `A job interview is the same event in every language: who sits there, what you want from it, what can go wrong. That is written once. A course adds only what is said, and a meaning file says it in the reader's language. ${MOMENTS.length} such situations exist today, and a course that has not written one yet simply does not show it, so nobody meets a page half in another language.`,
+        `Work is sorted the same way. ${INDUSTRY_IDS.length} industries, from banking to the building site, are a record each: their situations, a learning path, and the page an employer reads. The next industry, language or country is content to write and not a program to change.`,
+        `The exams follow the same rule. ${EXAMS.length} certificates are listed with their parts, what is needed to pass, and whether the State Secretariat for Migration accepts them for a permit or the passport; each figure was read on the provider's or the authority's own page, and where a provider publishes none, the page says so. The ${QUESTIONS.length} questions about Switzerland name their official source under every answer. They are our own and not a canton's test, and the page says that too.`,
+      ],
+      check: [
+        { label: "Which certificate counts for what", segment: "exams" },
+        { label: "Questions for the citizenship test", segment: "exams/citizenship" },
+        { label: "The industries, as an employer sees them", segment: "organisations" },
+      ],
     },
     {
       id: "gate",
@@ -164,7 +183,7 @@ const EN: Paper = {
       body: [
         "A learner who is good at tests can often pick the right answer without understanding a word: it is the longest, or the odd one out, or the one that repeats a word from the question. So every question is tried against such tricks by code before anybody sees it. One that a trick can solve is not asked. We found one such trick ourselves in December 2026: where a course is explained in several languages, the right answer sometimes stood in another language than the wrong ones. Every answer now has to be in the reader's language, and a test holds every open course to it.",
         `For an organisation there is a check before and after. It has two forms of ${CHECK_SIZE} questions, and the questions are never asked in practice, so a better result cannot come from having seen them. A manager sees the average, and only from three people; never what one person got wrong.`,
-        "What this does not show is whether somebody manages better at work. It measures understanding on a phone: of written lines, and in a second part of lines that are heard. In Standard German, French and English a machine voice reads those, and the screen says so. Zurich German is never read by a machine, so its listening part waits until people have recorded the lines. That is why a pilot ends with asking the people themselves.",
+        "What this does not show is whether somebody manages better at work. It measures understanding on a phone: of written lines, and in a second part of lines that are heard. In Standard German, French, Italian and English a machine voice reads those, and the screen says so. Zurich German is never read by a machine, so its listening part waits until people have recorded the lines. That is why a pilot ends with asking the people themselves.",
       ],
       check: [{ label: "The check, for care homes", segment: "organisations/care" }],
     },
@@ -215,7 +234,7 @@ const DE: Paper = {
   title: "Wie Heidi gebaut ist, und wie man das prüft",
   standfirst:
     "Ein Arbeitsdokument über die Technik. Es steht auf der Website und nicht als PDF, weil eine Momentaufnahme ab dem Tag der Veröffentlichung vom Produkt abdriftet — und jeder Abschnitt hier endet in etwas, das du öffnen kannst.",
-  lead: "Heidi bringt Menschen die Sprachen bei, in denen man hier lebt und arbeitet: Zürichdeutsch für alle, die schon Deutsch können und am Mittagstisch trotzdem nichts verstehen, und Schweizer Hochdeutsch, Französisch der Romandie und Englisch von Anfang an. Hier steht, wie das funktioniert und wie du jede einzelne Aussage nachprüfst.",
+  lead: "Heidi bringt Menschen die Sprachen bei, in denen man hier lebt und arbeitet: Zürichdeutsch für alle, die schon Deutsch können und am Mittagstisch trotzdem nichts verstehen, und Schweizer Hochdeutsch, Französisch der Romandie, Schweizer Italienisch und Englisch von Anfang an. Hier steht, wie das funktioniert und wie du jede einzelne Aussage nachprüfst.",
   sections: [
     {
       id: "what",
@@ -254,9 +273,24 @@ const DE: Paper = {
       body: [
         "Die Kursregistrierung verbindet eine feste Kurskennung mit einem Sprachpaket. Das Paket enthält Wortschatz, Grammatik, Schreibweisen und Angaben zur Sprachtechnik. Aus den passenden Situationspaketen erzeugt Heidi die Übungen. Beim Aufbau der Aufgabenbank prüft Heidi die Zuordnung von Kurs und Mundart.",
         "Genau das macht das Produkt für die Leute prüfbar, die es prüfen können. Eine Muttersprachlerin liest an einem Nachmittag alles, was Heidi über Zürichdeutsch behauptet, und streicht an, was nicht stimmt — ohne eine Zeile Code zu lesen. Eine Linguistin hält eine Regel gegen einen Atlas. Keine von beiden muss uns etwas glauben.",
-        `Auf dieser Maschine laufen ${COURSE_COUNT} Kurse, von Zürichdeutsch bis Rätoromanisch; ${OPEN_COURSES} davon kann man hier heute lernen. Die anderen sind geschrieben und gehen als Nächstes auf. Der Fortschritt wird pro Kurs gespeichert, auf dem Gerät und auf dem Server, und Lernende wählen zwischen den offenen Kursen. Die Bedeutungen liegen als eigene Dateien neben dem Kurs. So kann ein Kurs in weiteren Sprachen erklärt werden, ohne dass man ihn neu schreibt: ${explained("de")}. Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator mit einer Sprache von ausserhalb der Schweiz.`,
+        `Auf dieser Maschine laufen ${COURSE_COUNT} Kurse, von Zürichdeutsch bis Rätoromanisch; ${OPEN_COURSES} davon kann man hier heute lernen. Was noch nicht offen ist, ist geschrieben und geht als Nächstes auf. Der Fortschritt wird pro Kurs gespeichert, auf dem Gerät und auf dem Server, und Lernende wählen zwischen den offenen Kursen. Die Bedeutungen liegen als eigene Dateien neben dem Kurs. So kann ein Kurs in weiteren Sprachen erklärt werden, ohne dass man ihn neu schreibt: ${explained("de")}. Ein ukrainisches Testpaket nutzt denselben Aufgabengenerator mit einer Sprache von ausserhalb der Schweiz.`,
       ],
       check: [{ label: `Die ${TOPIC_COUNT} Grammatikthemen`, segment: "grammar" }],
+    },
+    {
+      id: "content",
+      short: "Situationen und Prüfungen",
+      title: "Eine Situation, einmal beschrieben, in jedem Kurs gesprochen",
+      body: [
+        `Ein Vorstellungsgespräch ist in jeder Sprache dasselbe Ereignis: wer da sitzt, was du erreichen willst, was schiefgehen kann. Das wird einmal geschrieben. Ein Kurs ergänzt nur, was gesagt wird, und eine Bedeutungsdatei sagt es in der Sprache der Lesenden. ${MOMENTS.length} solche Situationen gibt es heute. Hat ein Kurs eine noch nicht geschrieben, zeigt er sie nicht; so steht niemand auf einer Seite, die halb in einer anderen Sprache ist.`,
+        `Die Arbeit ist gleich geordnet. ${INDUSTRY_IDS.length} Branchen, von der Bank bis zur Baustelle, sind je ein Datensatz: ihre Situationen, ein Lernweg und die Seite, die ein Arbeitgeber liest. Die nächste Branche, Sprache oder das nächste Land ist Inhalt, den man schreibt, und kein Programm, das man umbaut.`,
+        `Für die Prüfungen gilt dieselbe Regel. ${EXAMS.length} Zertifikate stehen da mit ihren Teilen, der Bestehensgrenze und der Auskunft, ob das Staatssekretariat für Migration sie für eine Bewilligung oder den Pass anerkennt. Jede Zahl wurde auf der Seite des Anbieters oder der Behörde gelesen, und wo ein Anbieter keine nennt, steht das da. Die ${QUESTIONS.length} Fragen zur Schweiz nennen unter jeder Antwort ihre amtliche Quelle. Es sind unsere eigenen und nicht der Test eines Kantons, und auch das steht auf der Seite.`,
+      ],
+      check: [
+        { label: "Welches Zertifikat wofür zählt", segment: "exams" },
+        { label: "Fragen für den Einbürgerungstest", segment: "exams/citizenship" },
+        { label: "Die Branchen, wie ein Arbeitgeber sie sieht", segment: "organisations" },
+      ],
     },
     {
       id: "gate",
@@ -279,7 +313,7 @@ const DE: Paper = {
       body: [
         "Wer gut in Tests ist, findet die richtige Antwort oft, ohne ein Wort zu verstehen: Sie ist die längste, sie fällt auf, oder sie wiederholt ein Wort aus der Frage. Darum probiert Code solche Tricks an jeder Frage aus, bevor sie jemand sieht. Eine Frage, die ein Trick löst, wird nicht gestellt. Einen solchen Trick haben wir im Dezember 2026 selbst gefunden: Wo ein Kurs in mehreren Sprachen erklärt wird, stand die richtige Antwort manchmal in einer anderen Sprache als die falschen. Heute muss jede Antwort in der Sprache der Lernenden stehen, und ein Test hält jeden offenen Kurs daran.",
         `Für Organisationen gibt es einen Test vorher und nachher. Er hat zwei Fassungen mit je ${CHECK_SIZE} Fragen, und diese Fragen kommen beim Üben nie vor; ein besseres Ergebnis kann also nicht daher kommen, dass jemand sie schon kannte. Die Leitung sieht den Durchschnitt, und den erst ab drei Personen; nie, was jemand falsch gemacht hat.`,
-        "Was das nicht zeigt: ob jemand bei der Arbeit besser zurechtkommt. Gemessen wird das Verstehen auf dem Handy: bei geschriebenen Sätzen und in einem zweiten Teil bei gehörten. Auf Hochdeutsch, Französisch und Englisch liest sie eine Maschinenstimme vor, und das steht auf dem Bildschirm. Zürichdeutsch liest nie eine Maschine, darum wartet dieser Hörteil, bis Menschen die Sätze aufgenommen haben. Darum fragen wir am Ende eines Piloten die Leute selbst.",
+        "Was das nicht zeigt: ob jemand bei der Arbeit besser zurechtkommt. Gemessen wird das Verstehen auf dem Handy: bei geschriebenen Sätzen und in einem zweiten Teil bei gehörten. Auf Hochdeutsch, Französisch, Italienisch und Englisch liest sie eine Maschinenstimme vor, und das steht auf dem Bildschirm. Zürichdeutsch liest nie eine Maschine, darum wartet dieser Hörteil, bis Menschen die Sätze aufgenommen haben. Darum fragen wir am Ende eines Piloten die Leute selbst.",
       ],
       check: [{ label: "Der Test, für Pflegeheime", segment: "organisations/care" }],
     },
