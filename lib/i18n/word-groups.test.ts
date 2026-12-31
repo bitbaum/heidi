@@ -9,7 +9,7 @@ import { LOCALES } from "./locales.ts";
 test("every group a course's words are in has a name in every interface language", () => {
   const missing: string[] = [];
   for (const course of COURSES)
-    for (const group of new Set(packOf(course).vocabulary.map((word) => word.group)))
+    for (const group of new Set((packOf(course).vocabulary ?? []).map((word) => word.group)))
       for (const locale of LOCALES)
         if (!(getDictionary(locale).vocabulary.groups as Record<string, string | undefined>)[group]?.trim()) missing.push(`${course.id}: ${group} in ${locale}`);
   assert.deepEqual(missing, []);
