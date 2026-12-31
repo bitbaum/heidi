@@ -31,6 +31,19 @@ export type LearningPath = {
   roles?: readonly Role[];
 };
 
+/**
+ * What a path is for, in the order a chooser shows it: read from what the path already says about
+ * itself, so a new path lands in its group without anybody listing it.
+ */
+export const PATH_GROUPS = ["everyday", "work", "industry", "exam"] as const;
+export type PathGroup = (typeof PATH_GROUPS)[number];
+
+export function groupOf(path: Pick<LearningPath, "goals" | "roles" | "reasons">): PathGroup {
+  if (path.goals?.includes("exam")) return "exam";
+  if (path.roles?.length) return "industry";
+  return path.reasons[0] === "work" || path.reasons[0] === "care" ? "work" : "everyday";
+}
+
 export function recommendPath(
   paths: readonly LearningPath[],
   course: CourseId,

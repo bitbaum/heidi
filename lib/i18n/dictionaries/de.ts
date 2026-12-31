@@ -2458,6 +2458,7 @@ export const de = {
       lessons: "{n} Lektionen",
       yours: "Dein eigener Weg",
       make: "Eigenen Weg machen",
+      groups: { everyday: "Alltag", work: "Arbeit und Bewerbung", industry: "Deine Branche", exam: "Prüfungen und Einbürgerung" },
       edit: "Ändern",
       ask: "Wofür brauchst du die Sprache?",
       what: "Deine Stelle, ein Link oder ein paar Worte",

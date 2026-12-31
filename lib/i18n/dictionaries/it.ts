@@ -2329,6 +2329,7 @@ export const it: Dictionary = {
       lessons: "{n} lezioni",
       yours: "Il tuo percorso",
       make: "Creare il mio percorso",
+      groups: { everyday: "Vita quotidiana", work: "Lavoro e candidatura", industry: "Il tuo settore", exam: "Esami e naturalizzazione" },
       edit: "Modificare",
       ask: "Per che cosa ti serve la lingua?",
       what: "Il tuo lavoro, un link o qualche parola",

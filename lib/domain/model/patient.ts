@@ -33,6 +33,7 @@ export function patientAsk(patienceMs: number, doors: Doors = REAL): (options: A
   let left = patienceMs;
   return async (options) => {
     const { chain, signal } = options;
+    if (!chain) return doors.ask(options);
     const best = chain.some((link) => link.provider.paid) ? [] : chain.filter(strong);
     if (best.length === 0 || best.length === chain.length) return doors.ask(options);
     for (const last of [false, true]) {

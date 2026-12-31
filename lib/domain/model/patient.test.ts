@@ -16,7 +16,10 @@ function world(free: number) {
   const log: string[] = [];
   const doors = {
     now: () => clock,
-    wait: async (ms: number) => void ((clock += ms), log.push(`wait ${ms}`)),
+    wait: async (ms: number) => {
+      clock += ms;
+      log.push(`wait ${ms}`);
+    },
     benchedUntil: () => known,
     ask: async ({ chain }: AskModelOptions) => {
       log.push(chain.map((l) => l.model.split("/")[1]).join("+"));
