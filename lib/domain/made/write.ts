@@ -99,7 +99,7 @@ type LineDoubt = { index: number; doubt: Doubt };
 /** The terms that are really spoken: a list of words nobody says teaches nothing. */
 function spokenWords(written: NonNullable<MadeScene["written"]>) {
   const said = written.lines.map((line) => line.target.toLowerCase()).join("\n");
-  return written.words.filter(({ word }) => said.includes(word.toLowerCase()));
+  return written.words.filter(({ word }) => said.includes(word.toLowerCase()) || wordsOf(word.toLowerCase()).some((part) => part.length >= 5 && said.includes(part)));
 }
 
 /** A line the course cannot stand behind: in a dialect also one full of words it has never written; in a written language what its rules object to, and words of another language. */

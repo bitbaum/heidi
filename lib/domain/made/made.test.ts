@@ -9,12 +9,13 @@ import { EMPTY_MODEL } from "../practice/model.ts";
 import { guidedPlan } from "../paths/guided-plan.ts";
 import { withOwnPath, withoutOwnPath } from "../paths/own-path.ts";
 import type { DraftScene } from "../paths/draft.ts";
+import { draftScenesFor } from "../prepare/scenes.ts";
 import { decodeProfile } from "../profile/profile.ts";
-import { bridgeLanguage, meaningLanguage } from "./languages.ts";
+import { bridgeLanguage, meaningLanguage, titleLanguage } from "./languages.ts";
 import { decodeMadeScene, decodeWritten, MADE_MAX, withMade, type MadeScene } from "./made.ts";
 import { offersPath } from "./offer.ts";
 import { lessonPage, withMadeLessons } from "./path.ts";
-import { planPrompt, readPlan } from "./plan.ts";
+import { inTheirLanguage, planPrompt, readPlan, translated, translatePrompt } from "./plan.ts";
 import { madeRun } from "./run.ts";
 import { cleanSource, gather, linksIn, readable } from "./source.ts";
 import { siblingOf } from "../../variety/pack.ts";
@@ -103,6 +104,41 @@ describe("a planned path", () => {
     const next = withMade(record, [planned], NOW);
     assert.equal(next.made!.length, MADE_MAX);
     assert.ok(next.made!.some((s) => s.id === "made-x23") && !next.made!.some((s) => s.id === "made-x22"));
+  });
+});
+
+describe("a plan in the reader's language", () => {
+  test("its own descriptions pass and those of every other language do not, in every course and on every page", () => {
+    for (const { id } of COURSES) {
+      const data = courseData(id);
+      const written = LOCALES.filter((locale) => titleLanguage(locale).tag === locale); // What descriptions are written in.
+      const of = Object.fromEntries(written.map((locale) => [locale, draftScenesFor(locale, data).filter((s) => s.about)]));
+      for (const locale of written) {
+        if (of[locale]!.length < 20) continue;
+        // Judged on descriptions it has not seen: from every second one, about the ones between.
+        const every = (which: number) => (l: string) => of[l]!.filter((_, i) => i % 2 === which);
+        const theirs = inTheirLanguage(every(0)(locale), written.filter((l) => l !== locale).map(every(0)));
+        for (const other of written) {
+          const said = every(1)(other).map((s) => s.about);
+          const share = said.filter(theirs).length / Math.max(1, said.length);
+          if (other === locale) assert.ok(share > 0.97, `${id}: ${locale} is known in only ${share}: ${said.filter((a) => !theirs(a)).slice(0, 3).join(" / ")}`);
+          else assert.ok(share < 0.05, `${id}: ${other} passes for ${locale} ${share}: ${said.filter(theirs).slice(0, 3).join(" / ")}`);
+        }
+      }
+    }
+  });
+
+  test("the sentences seen live in the wrong language are caught, and put right in one small answer", () => {
+    const scenes = draftScenesFor("de", courseData("fr-ch"));
+    const theirs = inTheirLanguage(scenes, [draftScenesFor("en", courseData("fr-ch")), draftScenesFor("fr", courseData("fr-ch"))]);
+    assert.ok(!theirs("You explain to the patient how you will clean and dress the wound, and ask about pain or allergies."));
+    assert.ok(theirs("Du erklärst dem Patienten zu Hause die Schritte der Wundversorgung und nutzt Verbände und Antiseptika."));
+    const plan = readPlan({ name: "Care", brief: "Care at home.", lessons: [{ title: "Wounds", about: "You explain the dressing." }, { title: "Report", about: "You report to the team." }] }, scenes, "de", NOW)!;
+    assert.ok(translatePrompt(plan, "German").includes("Wounds"));
+    const right = translated(plan, { name: "Pflege", lessons: [{ title: "Wunden", about: "Du erklärst den Verband." }, { title: "Rapport", about: "Du berichtest dem Team." }] })!;
+    assert.deepEqual(right.made.map((s) => s.title), ["Wunden", "Rapport"]);
+    assert.deepEqual(right.lessons, plan.lessons);
+    assert.equal(translated(plan, { lessons: [{ title: "Wunden", about: "Nur eine." }] }), null);
   });
 });
 
