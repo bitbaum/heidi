@@ -62,15 +62,16 @@ export function writePrompt({ scene, start, pack }: Omit<WriteAsk, "published">)
 
 export type Written = { ok: true; written: NonNullable<MadeScene["written"]>; tries: 1 | 2 } | { ok: false; reason: "gate" | "unreadable" };
 
-const wordsOf = (text: string): string[] => text.match(/\p{L}+/gu) ?? [];
+/** A compound with a hyphen is one word: German «Compliance-Team» is not the English "compliance team". */
+const wordsOf = (text: string): string[] => text.match(/\p{L}+(?:[-\u2010\u2011]\p{L}+)*/gu) ?? [];
 
 /**
  * Words of a line carried over from another language instead of translated: two or more in a row that
  * stand the same way in its translation, the title or a term's meaning. Live 2026-12-31 a French nurse
  * said «on va faire la Wundversorgung zu Hause». Single words are shared by honest languages (team,
- * rapport), and two capitalised ones are usually a name.
+ * rapport), two capitalised ones are usually a name, and a phrase of words the course writes itself (`own`) is its own.
  */
-export function carriedOver(target: string, others: readonly string[]): string[] {
+export function carriedOver(target: string, others: readonly string[], own: (phrase: string) => boolean = () => false): string[] {
   const words = wordsOf(target);
   const texts = others.map((text) => ` ${wordsOf(text).join(" ").toLowerCase()} `);
   const found: string[] = [];
@@ -79,7 +80,7 @@ export function carriedOver(target: string, others: readonly string[]): string[]
     while (to - from >= 2 && !texts.some((text) => text.includes(` ${words.slice(from, to).join(" ").toLowerCase()} `))) to--;
     const run = words.slice(from, to);
     const telling = run.length >= 3 ? run.join("").length >= 12 : run.length === 2 && run.some((word) => word.length >= 5 && word === word.toLowerCase());
-    if (telling) found.push(run.join(" "));
+    if (telling && !own(run.join(" "))) found.push(run.join(" "));
     from = Math.max(to, from + 1);
   }
   return found;
@@ -108,7 +109,7 @@ function doubtsOf(written: NonNullable<MadeScene["written"]>, { scene, pack, pub
   return written.lines.flatMap((line, index) => {
     const doubt = doubtOf(line.target, pack, known);
     if (siblingOf(pack)) return doubt.doubtful ? [{ index, doubt }] : [];
-    const carried = carriedOver(line.target, others(line));
+    const carried = carriedOver(line.target, others(line), (phrase) => doubtOf(phrase, pack, published).unseen.length === 0);
     return doubt.problems.length > 0 || carried.length > 0 ? [{ index, doubt: { problems: doubt.problems, unseen: carried, doubtful: true } }] : [];
   });
 }

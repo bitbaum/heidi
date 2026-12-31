@@ -139,6 +139,8 @@ describe("a written conversation", () => {
     assert.deepEqual(carriedOver("Bonjour, on va faire la Wundversorgung zu Hause maintenant.", others), ["Wundversorgung zu Hause"]);
     assert.deepEqual(carriedOver("Je vais Angehörige beraten pour expliquer les consignes.", others), ["Angehörige beraten"]);
     assert.deepEqual(carriedOver("Je fais le rapport à l’équipe avec Anna Keller.", [...others, "Ich mache den Rapport mit Anna Keller."]), []);
+    assert.deepEqual(carriedOver("The compliance team is waiting.", ["Das Compliance-Team wartet."]), [], "a German compound is not the English phrase");
+    assert.deepEqual(carriedOver("Private banking clients ask.", ["Kunden im Private banking fragen."], (phrase) => phrase === "Private banking"), []);
     const leaky = { ...ANSWER, lines: LINES.map((l, i) => (i === 1 || i === 3 ? { ...l, target: `OK, ${l.bridge}` } : l)) };
     const fixed = { lines: [1, 3, 5].map((index) => ({ index, ...LINES[index]!, target: `Right. ${LINES[index]!.target}` })) };
     const model = says(leaky, fixed);
