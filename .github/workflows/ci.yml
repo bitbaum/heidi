@@ -286,7 +286,7 @@ jobs:
       # A learning page is another page in every course, and no browser had
       # looked at any but the default one: «work» stood between «Verben» and
       # «Alltag» on the English course's German word page until 2026-12-31.
-      - name: Learning pages of every open course, in one language each
+      - name: Learning pages of every open course
         env:
           BASE: http://127.0.0.1:3000
           COURSES: all
