@@ -199,7 +199,7 @@ export default async function LocaleLayout({
             locale={locale}
             back={dict.phone.back}
             // What the learner is learning, on the five main screens of a phone, which have no header to say it.
-            course={options.length > 1 ? <CourseChip current={course.course.id} courses={options} locale={locale} languageLabel={dict.settings.languageTitle} t={dict.settings.course} /> : undefined}
+            course={options.length > 1 ? <CourseChip current={course.course.id} courses={options} locale={locale} languageLabel={dict.settings.languageTitle} asked={!signedIn && !(await deviceNamesCourse())} t={dict.settings.course} /> : undefined}
             names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.phone.practise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
           />
 

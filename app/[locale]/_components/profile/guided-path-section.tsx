@@ -30,7 +30,7 @@ export async function GuidedPathSection({ locale, titles, compact, short }: {
   const byLesson = Object.fromEntries(lessons.map((id) => [id, activitiesAt(guided.activities ?? [], id)]).filter(([, found]) => found.length > 0));
   const dictionary = await pageDictionary(locale);
   const pair = { t: dictionary.stammtisch.exchange.activity, byLesson, exchange: exchangeEnabled() };
-  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data, locale)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} short={short} warmupScenes={warmupScenes(data)} warmupLadder={warmupLadder(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} catalog={compact || short ? undefined : makerCatalog(locale, data, dictionary)} />;
+  return <GuidedPath locale={locale} course={data.course.id} paths={paths} scenes={pathScenes(guided, titles, data, locale)} checkpoints={guided.checkpoints} lt={dictionary.learning.path} pair={pair} compact={compact} short={short} warmupScenes={warmupScenes(data)} warmupLadder={warmupLadder(data)} skills={pathSkills(guided, titles, data)} pathT={dictionary.learningPath} micT={dictionary.chat} catalog={compact || short ? undefined : makerCatalog(locale, data, dictionary)} />;
 }
 
 /**

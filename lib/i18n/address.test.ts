@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { MOMENTS } from "../situations/moments/index.ts";
 import { getDictionary } from "./index.ts";
 import { systemPrompt } from "../variety/prompt.ts";
 import { ZURICH_GERMAN } from "../variety/packs/gsw-zh.ts";
@@ -43,6 +44,10 @@ const NOT_THE_READER = new Set([
  */
 const ORGANISATIONS = "organisations.";
 
+/** What a shared situation is about: «Où avez-vous mal ?», «Sie will ihr Erspartes anlegen». Somebody in it is speaking or spoken of, never the reader (`situations/moments`). */
+const MOMENT_IDS = new Set(MOMENTS.map((moment) => moment.id));
+const inMoment = (path: string) => path.startsWith("situations.scenes.") && MOMENT_IDS.has(path.split(".")[2]!);
+
 const FORMAL = /\b(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)\b/;
 
 function strings(value: unknown, path: string, out: [string, string][]) {
@@ -57,7 +62,7 @@ test("the German dictionary never says «Sie» to the reader", () => {
   const formal = strings(getDictionary("de"), "", [])
     // A quoted line is the language being taught, not the page speaking.
     .map(([path, text]) => [path, text.replace(/«[^»]*»/g, "")] as const)
-    .filter(([path, text]) => FORMAL.test(text) && !NOT_THE_READER.has(path) && !path.startsWith(ORGANISATIONS))
+    .filter(([path, text]) => FORMAL.test(text) && !NOT_THE_READER.has(path) && !path.startsWith(ORGANISATIONS) && !inMoment(path))
     .map(([path, text]) => `${path}: ${text.slice(0, 90)}`);
   assert.deepEqual(formal, []);
 });

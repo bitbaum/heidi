@@ -1,15 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useBrowserStore } from "@/lib/browser/store";
 import { cleanPathTitle, moved, newOwnPathId, OWN_LESSONS_MAX, OWN_TITLE_MAX, type OwnPath } from "@/lib/domain/paths/own-path";
-import { cleanNeed, draftByRules, NEED_MAX } from "@/lib/domain/paths/draft";
+import { cleanNeed, draftByRules } from "@/lib/domain/paths/draft";
+import { decodeMade, isMadeId, type MadeScene } from "@/lib/domain/made/made";
+import { cleanSource, hostOf, linksIn, SOURCE_MAX } from "@/lib/domain/made/source";
 import { wordsOf } from "@/lib/domain/prepare/prepare";
 import { startLevelOf } from "@/lib/domain/profile/profile";
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import type { Locale } from "@/lib/i18n/locales";
 import { useByok } from "../byok/use-byok";
+import { shortModel } from "../chat/chat-prefs";
+import { TextField } from "../shared/text-field";
 import { profileStore } from "./profile-store";
 import type { MakerCatalog } from "./path-chooser";
 
@@ -19,37 +23,52 @@ const QUIET = "inline-flex min-h-11 items-center text-sm font-medium text-fg-pri
 const ICON = "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-fg-secondary hover:bg-surface-raised hover:text-fg-primary disabled:opacity-30";
 
 /**
- * MAKING A PATH, IN TWO SCREENS. First one question in the learner's own
- * words; a free model (or, without one, the words themselves) picks from the
- * situations the course has. Then the list, which is theirs to change: up,
- * down, out, and anything else in. Nothing is kept before «save».
+ * MAKING A PATH, IN TWO SCREENS. First one box for whatever somebody has: a
+ * sentence, a job advertisement, a link to where they work. A model plans the
+ * path (`made/plan.ts`): situations the course has, and ones only this
+ * learner needs, written when they are opened. Without a model the words
+ * themselves pick from the course. Then the list, which is theirs to change:
+ * up, down, out, and anything else in. Nothing is kept before «save».
  */
-export function PathMaker({ locale, t, catalog, path, onSave, onCancel, onDelete }: {
+export function PathMaker({ locale, t, madeT, micT, made: kept, handed, catalog, path, onSave, onCancel, onDelete }: {
   locale: Locale;
   t: Dictionary["learningPath"]["own"];
+  madeT: Dictionary["learningPath"]["made"];
+  micT: Dictionary["chat"];
+  /** The conversations already written for this learner. */
+  made: readonly MadeScene[];
+  /** Text pasted elsewhere (the chat), to make the path from at once. */
+  handed?: string;
   catalog: MakerCatalog;
   /** The path to change; absent for a new one. */
   path?: OwnPath;
-  onSave: (path: Omit<OwnPath, "at">) => void;
+  onSave: (path: Omit<OwnPath, "at">, made: readonly MadeScene[]) => void;
   onCancel: () => void;
   onDelete: (id: string) => void;
 }) {
   const fieldId = useId();
   const start = startLevelOf(useBrowserStore(profileStore));
   const byok = useByok();
-  const [need, setNeed] = useState("");
+  const [need, setNeed] = useState(handed ?? "");
+  const [made, setMade] = useState<readonly MadeScene[]>(kept);
   const [title, setTitle] = useState(path?.title ?? "");
-  const [lessons, setLessons] = useState<string[] | null>(path ? path.lessons.filter((id) => catalog.scenes.some((s) => s.id === id)) : null);
+  const [lessons, setLessons] = useState<string[] | null>(path ? path.lessons.filter((id) => [...catalog.scenes, ...kept].some((s) => s.id === id)) : null);
   const [by, setBy] = useState<"ai" | "rules" | "none" | null>(null);
+  const [model, setModel] = useState("");
+  /** The site whose page could not be read. */
+  const [unread, setUnread] = useState("");
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
-  const scenes = new Map(catalog.scenes.map((s) => [s.id, s]));
+  const scenes = new Map<string, { title: string; about: string; level?: 1 | 2 | 3 }>([...catalog.scenes, ...made].map((s) => [s.id, s]));
 
   const suggest = async () => {
-    const wanted = cleanNeed(need);
+    const wanted = cleanSource(need);
     if (!wanted || busy) return;
     setBusy(true);
-    let found: { lessons: string[]; by: "ai" | "rules" } = { lessons: draftByRules(wanted, catalog.scenes, start), by: "rules" };
+    setUnread("");
+    const words = cleanNeed(wanted) ?? "";
+    let found: { lessons: string[]; by: "ai" | "rules" } = { lessons: draftByRules(words, catalog.scenes, start), by: "rules" };
+    let name = cleanPathTitle(linksIn(wanted).map(hostOf)[0] ?? words);
     try {
       const res = await fetch("/api/paths/draft", {
         method: "POST",
@@ -57,18 +76,38 @@ export function PathMaker({ locale, t, catalog, path, onSave, onCancel, onDelete
         body: JSON.stringify({ need: wanted, locale, start, byok: byok.config }),
       });
       if (res.ok) {
-        const reply = (await res.json()) as { lessons?: unknown; by?: unknown };
-        const known = Array.isArray(reply.lessons) ? reply.lessons.filter((id): id is string => typeof id === "string" && scenes.has(id)) : [];
+        const reply = (await res.json()) as { lessons?: unknown; made?: unknown; name?: unknown; model?: unknown; by?: unknown; unread?: unknown };
+        const missed = Array.isArray(reply.unread) ? String(reply.unread[0] ?? "") : "";
+        setUnread(missed);
+        // A link alone that could not be read: the box stays, and says to paste the text.
+        if (reply.by === "unread") {
+          setBusy(false);
+          return;
+        }
+        const fresh = decodeMade(reply.made) ?? [];
+        const known = Array.isArray(reply.lessons) ? reply.lessons.filter((id): id is string => typeof id === "string" && (scenes.has(id) || fresh.some((s) => s.id === id))) : [];
         if (known.length > 0) found = { lessons: known, by: reply.by === "ai" ? "ai" : "rules" };
+        if (fresh.length > 0) setMade([...fresh, ...kept]);
+        if (typeof reply.model === "string") setModel(reply.model);
+        name = cleanPathTitle(reply.name) ?? name;
       }
     } catch {
       // Offline: the same list, matched here.
     }
     setLessons(found.lessons);
     setBy(found.lessons.length === 0 ? "none" : found.by);
-    setTitle((now) => now || (cleanPathTitle(wanted) ?? ""));
+    setTitle((now) => now || (name ?? ""));
     setBusy(false);
   };
+  // Handed over with one press already: the plan starts by itself.
+  const begun = useRef(false);
+  useEffect(() => {
+    if (!handed || begun.current) return;
+    begun.current = true;
+    void suggest();
+    // Once, for the text it was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (lessons === null) {
     return (
@@ -78,10 +117,12 @@ export function PathMaker({ locale, t, catalog, path, onSave, onCancel, onDelete
         data-path-maker="ask"
         onSubmit={(event) => { event.preventDefault(); void suggest(); }}
       >
-        <label htmlFor={fieldId} className="block font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{t.ask}</label>
-        <textarea id={fieldId} rows={3} maxLength={NEED_MAX} value={need} onChange={(event) => setNeed(event.target.value)} placeholder={t.example} className={`${FIELD} mt-4 py-3 leading-relaxed`} />
-        <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{t.hint}</p>
-        <button type="submit" disabled={busy || cleanNeed(need) === null} className={`${PRIMARY} mt-4 w-full sm:w-auto`} data-path-suggest>
+        <h2 className="m-0 font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary">{t.ask}</h2>
+        <p className="mb-0 mt-2 max-w-measure text-base leading-relaxed text-fg-secondary">{t.hint}</p>
+        <TextField micT={micT} locale={locale} label={t.what} placeholder={t.example} multiline rows={5} maxLength={SOURCE_MAX} value={need} onValueChange={setNeed} className="mt-4" />
+        {unread && <p role="alert" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary" data-path-unread>{fill(madeT.unread, { site: unread })}</p>}
+        {busy && <p role="status" className="mb-0 mt-3 text-sm leading-relaxed text-fg-secondary">{t.workingLong}</p>}
+        <button type="submit" disabled={busy || cleanSource(need) === null} className={`${PRIMARY} mt-4 w-full sm:w-auto`} data-path-suggest>
           {busy ? t.working : t.suggest}
         </button>
         <p className="mb-0 mt-2 flex flex-wrap gap-x-5">
@@ -103,9 +144,10 @@ export function PathMaker({ locale, t, catalog, path, onSave, onCancel, onDelete
       <input id={fieldId} value={title} maxLength={OWN_TITLE_MAX} onChange={(event) => setTitle(event.target.value)} placeholder={t.example} className={`${FIELD} mt-1 min-h-12 font-heading font-semibold`} />
       {by && (
         <p role="status" className="mb-0 mt-3 text-sm leading-relaxed text-fg-secondary" data-path-drafted={by}>
-          {by === "none" ? t.nothing : by === "ai" ? t.byAi : t.byRules}
+          {by === "none" ? t.nothing : by === "ai" ? fill(t.byAi, { model: shortModel(model) }) : t.byRules}
         </p>
       )}
+      {unread && <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary" data-path-unread>{fill(madeT.unread, { site: unread })}</p>}
 
       {lessons.length > 0 && (
         <>
@@ -119,6 +161,11 @@ export function PathMaker({ locale, t, catalog, path, onSave, onCancel, onDelete
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-medium leading-snug text-fg-primary">{scene.title}</span>
                     {scene.level && <span className="block text-sm text-fg-muted">{catalog.levels[scene.level]}</span>}
+                    {isMadeId(id) && (
+                      <span className="block text-sm leading-snug text-fg-secondary" data-path-made>
+                        <span className="font-medium text-fg-primary">{madeT.kicker}</span> · {scene.about}
+                      </span>
+                    )}
                   </span>
                   <button type="button" disabled={index === 0} aria-label={fill(t.up, { title: scene.title })} onClick={() => setLessons(moved(lessons, id, -1))} className={ICON}><Glyph d="m6 14 6-6 6 6" /></button>
                   <button type="button" disabled={index === lessons.length - 1} aria-label={fill(t.down, { title: scene.title })} onClick={() => setLessons(moved(lessons, id, 1))} className={ICON}><Glyph d="m6 10 6 6 6-6" /></button>
@@ -163,7 +210,7 @@ export function PathMaker({ locale, t, catalog, path, onSave, onCancel, onDelete
         </div>
       </details>
 
-      <button type="button" disabled={!name || lessons.length === 0} onClick={() => onSave({ id: path?.id ?? newOwnPathId(), title: name!, lessons })} className={`${PRIMARY} mt-6 w-full sm:w-auto`} data-path-save>
+      <button type="button" disabled={!name || lessons.length === 0} onClick={() => onSave({ id: path?.id ?? newOwnPathId(), title: name!, lessons }, made.filter((s) => lessons.includes(s.id)))} className={`${PRIMARY} mt-6 w-full sm:w-auto`} data-path-save>
         {t.save}
       </button>
       <p className="mb-0 mt-2 flex flex-wrap gap-x-5">

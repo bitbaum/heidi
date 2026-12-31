@@ -55,7 +55,7 @@ export default async function CitizenshipPage({ params }: { params: Promise<{ lo
 
   return (
     <Shell>
-      <div className="pt-6">
+      <div className="pt-6" data-page-back>
         <Link href={href(locale, "exams")} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
           ← {t.title}
         </Link>

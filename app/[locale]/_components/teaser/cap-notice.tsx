@@ -19,7 +19,7 @@ import type { CapKind } from "@/lib/domain/spend/cap-kind";
  *   paused  the free side rests until tomorrow; nothing to buy is pushed,
  *           because the person did nothing wrong
  */
-export function CapNotice({ kind, t, locale }: { kind: CapKind; t: Dictionary["teaser"]; locale: Locale }) {
+export function CapNotice({ kind, t, locale, body }: { kind: CapKind; t: Dictionary["teaser"]; locale: Locale; /** What is used up, where it is not a day's share. */ body?: string }) {
   const here = usePathname() || href(locale, "home");
   const back = encodeURIComponent(afterSignIn(here));
   const main = "inline-flex min-h-11 items-center rounded-control bg-action px-4 text-sm font-medium text-on-action no-underline";
@@ -28,7 +28,7 @@ export function CapNotice({ kind, t, locale }: { kind: CapKind; t: Dictionary["t
     <div data-cap-notice={kind} role="status" className="mt-4 rounded-control border border-border-strong bg-surface-raised p-4">
       {kind === "guest" && <p className="m-0 text-base font-medium text-fg-primary">{t.guestTitle}</p>}
       <p className={`m-0 max-w-measure text-sm leading-relaxed text-fg-secondary${kind === "guest" ? " mt-1" : ""}`}>
-        {kind === "guest" ? t.guestBody : kind === "daily" ? t.daily : t.paused}
+        {body ?? (kind === "guest" ? t.guestBody : kind === "daily" ? t.daily : t.paused)}
       </p>
       {kind !== "paused" && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">

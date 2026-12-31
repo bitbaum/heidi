@@ -1,6 +1,7 @@
 import type { LearningPath } from "./path.ts";
 import type { CourseId } from "../../course/registry.ts";
 import type { ProfileRecord } from "../profile/profile.ts";
+import { withoutUnused } from "../made/made.ts";
 
 /**
  * A LEARNER'S OWN PATH: a name in their words and situations of the course in
@@ -67,7 +68,8 @@ export function withoutOwnPath(record: ProfileRecord | null, id: string, now: Da
   if (left.length > 0) next.ownPaths = left;
   else delete next.ownPaths;
   if (next.guidedPath === id) delete next.guidedPath;
-  return next;
+  // The conversations written for it go with it.
+  return withoutUnused(next);
 }
 
 /** An own path as the planner takes one, with the situations this course still has; null when none is left. */

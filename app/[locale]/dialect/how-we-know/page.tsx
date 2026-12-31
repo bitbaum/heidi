@@ -35,7 +35,7 @@ export default async function HowWeKnowPage({ params }: { params: Promise<{ loca
   ];
   return (
     <Shell>
-      <p className="mt-8 text-sm">
+      <p className="mt-8 text-sm" data-page-back>
         <Link href={href(locale, "dialect")} className="text-link underline underline-offset-4 hover:text-accent">← {dict.dialect.backToAll}</Link>
       </p>
       <PageHeader title={t.title} lead={t.lead} />

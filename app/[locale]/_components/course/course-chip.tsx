@@ -32,29 +32,34 @@ export function CourseChip({
   courses,
   locale,
   languageLabel,
+  asked = false,
   t,
 }: {
   current: CourseId;
   courses: readonly CourseOption[];
   locale: Locale;
   languageLabel: string;
+  /** The front page is asking which language to learn (`FrontDoor`): it names no course above the question, only the page's own language. */
+  asked?: boolean;
   t: { menuLabel: string; choose: string; preview: string; close: string; rule: string; explainedIn: string; fromStart: string; askBody: string };
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const here = courses.find((c) => c.id === current);
   if (!here) return null;
+  // The front page is the locale alone: `/en`.
+  const asking = asked && pathname.split("/").filter(Boolean).length <= 1;
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={fill(t.menuLabel, { course: here.name })}
+        aria-label={asking ? languageLabel : fill(t.menuLabel, { course: here.name })}
         className="inline-flex h-11 max-w-full items-center gap-1 px-4 text-sm font-medium text-fg-primary lg:px-0"
         data-course-chip
       >
-        <span className="min-w-0 wrap-anywhere">{fill(t.menuLabel, { course: here.short })}</span>
+        <span className="min-w-0 wrap-anywhere">{asking ? languageLabel : fill(t.menuLabel, { course: here.short })}</span>
         <Chevron open={false} />
       </button>
       {open && (

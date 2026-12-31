@@ -12,6 +12,7 @@ import { listeningCandidates, listeningForms, listeningLineKeys, type ListeningF
 import { holdListeningLines } from "../check/held.ts";
 import { DOMAINS, domainsOf } from "../../situations/display.ts";
 import { inPack } from "../../variety/scope.ts";
+import { preparedCourse } from "../../course/prepared.ts";
 
 /**
  * Shared conversations a sector's check may also ask about, where the course's own scenes of that sector are too few to
@@ -131,7 +132,23 @@ export function courseBank(course: Course, variety: VarietyPack, situations: rea
   });
 }
 
-const DEFAULT_BANK = courseBank(COURSE, VARIETY, SITUATIONS);
+/**
+ * The same bank for a page: worked out when the release was built where there
+ * is such a file (`course/prepared.ts`), here otherwise. What building it
+ * leaves in the pack's scope (the claims chosen, the listening check's lines)
+ * is put back with it, for whatever asks the scope afterwards.
+ */
+export function publishedBank(course: Course, variety: VarietyPack, situations: readonly SituationPack[]): CourseBank {
+  const ready = preparedCourse(course.id);
+  if (!ready) return courseBank(course, variety, situations);
+  inPack(variety, () => {
+    standardInScope().takeUp(ready.claims);
+    holdListeningLines(listeningLineKeys(ready.bank.listening.values()));
+  });
+  return ready.bank;
+}
+
+const DEFAULT_BANK = publishedBank(COURSE, VARIETY, SITUATIONS);
 
 export const PACK_ITEMS = DEFAULT_BANK.items;
 export const CHECKS: ReadonlyMap<string, CheckForms> = DEFAULT_BANK.checks;

@@ -125,9 +125,11 @@ builds and deploys. The forge does not deploy heidi.
    ```
 
 `account / lifecycle` (accounts in a browser) is the `account` job of the `CI`
-run since 23 December 2026. It is not required and fails on some runs
-(ECONNRESET right after the recovery scenario): the CI run then reads red while
-`verify` is green, and the merge goes ahead. By hand:
+run since 23 December 2026, and `verify` asks for it on a pull request since
+#669. ECONNRESET right after the recovery scenario means the server was
+building courses and answered nobody for longer than a waiting connection is
+kept: measure how long `courseData` takes (`lib/course/data.ts`) before looking
+for a fault in the sign-in. By hand:
 `gh workflow run browser-smoke.yml --ref <branch>`.
 
 To redeploy without a new commit (after a box env change), run the Deploy

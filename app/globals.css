@@ -1673,6 +1673,12 @@ body:has([data-focus="open"]) #loki-feedback-host {
   overflow-wrap: anywhere;
 }
 
+/* A list of rows that ends a ruled section ends in the section's rule: two
+   lines with a gap between them read as an empty row (`RowList`, `Section`). */
+section[data-ruled] > div > :is(ul, ol).border-y:last-child {
+  border-bottom-width: 0;
+}
+
 /**
  * THE PHONE'S FRAME (`shell/phone-frame.tsx`, `lib/phone/frame.ts`).
  *
@@ -1699,6 +1705,10 @@ body:has([data-focus="open"]) #loki-feedback-host {
   }
   body:has([data-app-frame]) > header,
   body:has([data-app-frame]) > footer {
+    display: none;
+  }
+  /* The frame's own bar is the way back: a page does not say it twice. */
+  body:has([data-app-frame="page"]) [data-page-back] {
     display: none;
   }
   body:has([data-app-frame="root"]) > main {

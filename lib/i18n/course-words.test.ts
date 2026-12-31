@@ -9,7 +9,8 @@ import { gsw } from "./dictionaries/gsw.ts";
 import { it } from "./dictionaries/it.ts";
 import { rm } from "./dictionaries/rm.ts";
 import { ru } from "./dictionaries/ru.ts";
-import { COURSE_TOKEN, courseListWords, courseWords } from "./course-words.ts";
+import { COURSE_TOKEN, courseListWords, courseWords, withCourse } from "./course-words.ts";
+import { MOMENTS } from "../situations/moments/index.ts";
 
 const RAW = { de, en, fr, gsw, it, rm, ru } as const;
 
@@ -143,4 +144,20 @@ test("filled for every course, a Russian sentence never doubles the language's n
     const doubled = strings(getDictionary("ru", course)).filter(([, v]) => /(немецк|французск|итальянск|романшск)[а-яё]*\s+немецк/u.test(v));
     assert.deepEqual(doubled.map(([k, v]) => `${course.id} ${k}: ${v.slice(0, 80)}`), []);
   }
+});
+
+test("French joins the small word before a course whose name starts with a vowel", () => {
+  const english = COURSES.find((c) => c.id === "en")!;
+  const french = COURSES.find((c) => c.id === "fr-ch")!;
+  const words = courseWords(english, "fr");
+  assert.equal(withCourse("Combien de {variety} comprends-tu ?", words), "Combien d’anglais comprends-tu ?");
+  assert.equal(withCourse("Le {variety}, au {variety}, du {variety}", words), "L’anglais, à l’anglais, de l’anglais");
+  assert.equal(withCourse("Entraîne-toi {varietyIn}", words), "Entraîne-toi en anglais");
+  assert.equal(withCourse("Combien de {variety} ?", courseWords(french, "fr")), "Combien de français de Suisse romande ?");
+  const left = strings(getDictionary("fr", english)).filter(([, v]) => /(?<!\p{L})(le|de|du|au|que) anglais/iu.test(v));
+  assert.deepEqual(left, []);
+});
+
+test("a shared situation has its title in every dictionary, whatever the course", () => {
+  for (const locale of LOCALES) for (const moment of MOMENTS) assert.ok((getDictionary(locale).situations.scenes as Record<string, { title: string } | undefined>)[moment.id]?.title, `${locale} ${moment.id}`);
 });

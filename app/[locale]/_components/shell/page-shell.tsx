@@ -244,6 +244,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={headingId}
+      data-ruled={border === "bottom" ? "" : undefined}
       className={`scroll-mt-anchor py-9 md:py-20 ${
         border === "top" ? "border-t border-border-subtle" : "border-b border-border-subtle"
       }`}

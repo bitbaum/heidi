@@ -24,6 +24,19 @@ The older scenes (`lib/situations/packs/`) keep their form; new ones are scripts
 - **exam**: a row in `lib/exams/exams.ts`: provider, courses, levels, parts, result, source. `recognition.ts` says what counts for a permit or the passport and since when. The tasks of its speaking part name the moments that practise them (`TASK_MOMENTS` in `lib/exams/moments.ts`). A figure the provider does not publish is left out and the page says so.
 - **question about the country**: `lib/exams/citizenship/`, in every interface language, with the official page it comes from. Another country is another set.
 
+## Written for one learner
+
+A learner can hand in their own work (a sentence, a job description, a link) and gets a path from it (`lib/domain/made/`):
+
+| Step | File | What it does |
+|---|---|---|
+| Read | `source.ts` | their words, and the text of up to two linked pages, read by our server |
+| Plan | `plan.ts`, `app/api/paths/draft` | chooses from the course's situations and names the ones only this work has |
+| Write | `write.ts`, `app/api/made/scene` | the lines of one conversation, when it is opened, through the course's language gate |
+| Run | `run.ts`, `app/api/made/run` | the script as a situation: the same questions, voices and progress as any other |
+
+It names no language and no industry: a new course has it from its first day. The conversations are kept in the learner's profile record (`made`), so they travel with the account and go with it. How many a tier gets is `FREE_SCENES` and `GUEST_DEFAULTS` in `lib/config/ai-allowances.ts`; without a model the path is matched from the course's situations (`lib/domain/paths/draft.ts`).
+
 ## Lines
 
 - 12 to 16 lines, a real conversation in the order it happens: somebody wants something, something gets in the way, it is settled. Heard and said take turns.

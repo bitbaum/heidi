@@ -35,6 +35,7 @@ import { plural } from "@/lib/i18n/plural";
 import { textIn, type Texts } from "@/lib/i18n/hand-written";
 import { useLean } from "../practice/use-lean";
 import type { LeanTable } from "@/lib/domain/practice/lean";
+import { lessonPage, withMadeLessons } from "@/lib/domain/made/path";
 
 type Scenes = Readonly<Record<string, { title: string; lines: readonly number[]; lesson: GuidedLesson & Texts }>>;
 
@@ -50,7 +51,7 @@ export function NextActionCard({
   kit,
   situations,
   paths,
-  scenes,
+  scenes: ofCourse,
   t,
   whyT,
   lean: leanTable,
@@ -81,6 +82,7 @@ export function NextActionCard({
   const memory = useMemoryView();
   const stats = useStatsView();
   const [now] = useState(() => Date.now());
+  const scenes = useMemo(() => withMadeLessons(ofCourse, profile?.made), [ofCourse, profile?.made]) as Scenes;
   const placement = usePlacement(profile, situations.warmupScenes, situations.warmupLadder, now);
   const lean = useLean(leanTable);
 
@@ -182,7 +184,7 @@ export function NextActionCard({
       questions = linesOf(action.scene);
       button = (
         // The path's next lesson opens as a lesson: warm-up, reading, practice, test (`lessons/lesson.ts`).
-        <Link href={`${href(locale, "situations")}/${action.scene}/lesson`} prefetch={false} className={SCENE_ACTION} data-next-lesson>
+        <Link href={href(locale, lessonPage(action.scene))} prefetch={false} className={SCENE_ACTION} data-next-lesson>
           {t.go.start} <span aria-hidden="true">→</span>
         </Link>
       );

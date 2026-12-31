@@ -27,7 +27,7 @@ import { LADDER_PACKS } from "../lexicon/active.ts";
 import type { Entry, Ladder } from "../lexicon/ladder.ts";
 import { SITUATIONS } from "../situations/active.ts";
 import { getDictionary } from "../i18n/index.ts";
-import { shortCitation, type SourceId } from "../research/sources.ts";
+import { shortCitation, SOURCES, type SourceId } from "../research/sources.ts";
 
 /**
  * POSITIONING, one record per segment, that every draft reads. The research
@@ -503,7 +503,8 @@ function scenePosts(): Post[] {
   for (const segment of ["care", "hospitals"] as const) {
     const pack = SITUATIONS.find((p) => p.id === segment);
     for (const scene of pack?.situations ?? []) {
-      const heard = scene.phrases.filter((ph) => ph.direction === "hear").slice(0, 4);
+      // Only lines with a source: these posts name it. A shared situation's own lines have their posts in `posts.ts`.
+      const heard = scene.phrases.filter((ph) => ph.direction === "hear" && (ph.source as string) in SOURCES).slice(0, 4);
       const title = de[scene.id]?.title;
       if (heard.length < 3 || !title) continue;
       const link = tracked(positioningOf(segment).proof, { source: "linkedin", medium: "social", campaign: `${segment}-scenes`, content: scene.id });

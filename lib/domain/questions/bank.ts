@@ -241,7 +241,11 @@ export function createQuestionStandard(variety: VarietyPack, situations: readonl
       .slice(0, most);
   }
 
-  return { lens, lineOf, scoredSpot, meetsAlone, standardBank, meetingStandard, askedAlone, claimFair, fairMisses };
+  /** The true claims chosen, to be kept with the bank they were chosen for, and taken up again with it (`course/prepared.ts`). */
+  const claims = (): readonly string[] => [...(trueClaims ?? [])];
+  const takeUp = (chosen: readonly string[]): void => { trueClaims = new Set(chosen); };
+
+  return { lens, lineOf, scoredSpot, meetsAlone, standardBank, meetingStandard, askedAlone, claimFair, fairMisses, claims, takeUp };
 }
 
 export type QuestionStandard = ReturnType<typeof createQuestionStandard>;

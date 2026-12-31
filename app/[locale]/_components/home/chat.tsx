@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { PathOffer } from "../made/path-offer";
 import { count } from "@/lib/browser/count";
 import { HEIDI_ID, LEARNER_ID } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
@@ -173,6 +174,7 @@ export function Chat({
 
           <Composer
             intents
+            above={<PathOffer text={chat.input} t={dict.learningPath.made} locale={locale} />}
             value={chat.input}
             onChange={chat.setInput}
             onSend={chat.send}

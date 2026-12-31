@@ -138,6 +138,8 @@ const nextConfig = {
   poweredByHeader: false,
   // The box's launch.sh looks for a server.js — see sync-infra.sh.
   output: "standalone",
+  // The courses worked out before the build (`lib/course/prepared.ts`): read by path, so the trace cannot find them itself.
+  outputFileTracingIncludes: { "/**": ["./prepared/*.bin"] },
   reactStrictMode: true,
   // A URL that matches no route at all (a typo, a removed page, `/xx/…`) used
   // to get Next's bare English «404 This page could not be found.» with no

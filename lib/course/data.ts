@@ -5,7 +5,7 @@ import { displayFor, type DisplayVariety } from "../variety/display.ts";
 import { situationsFor } from "../situations/active.ts";
 import type { SituationPack } from "../situations/pack.ts";
 import { domainsFor, scenesFor, type DisplayDomain, type DisplayScene } from "../situations/display.ts";
-import { ASKED_ITEMS, CHECKS, LISTENING, PACK_ITEMS, SAY_ITEMS, courseBank, type CourseBank } from "../domain/practice/published.ts";
+import { ASKED_ITEMS, CHECKS, LISTENING, PACK_ITEMS, SAY_ITEMS, publishedBank, type CourseBank } from "../domain/practice/published.ts";
 import { OUTLINES, RUN_SCENES, runScenesOf } from "../domain/situations/scenes.ts";
 import { outlineOf, type RunScene, type SceneOutline } from "../domain/situations/scene.ts";
 import { guidedFor, type Guided } from "../variety/guided.ts";
@@ -16,6 +16,7 @@ import { standardInScope } from "../domain/questions/bank.ts";
 import { DEFAULT_MASTERY, masteryOf, type Mastery } from "../domain/mastery/subjects.ts";
 import { DEFAULT_SHELF, shelfOf, type Shelf } from "../domain/reading/shelf.ts";
 import { multiCourse, selectableCourses } from "./choice.ts";
+import { preparedCourse } from "./prepared.ts";
 
 /**
  * ONE COURSE'S DATA, BUILT WHEN FIRST ASKED FOR (A06, scale audit step 4).
@@ -101,11 +102,11 @@ export function courseData(id: CourseId): CourseData {
   const own = pack === VARIETY;
   const base = { course, pack, situations: situationsFor(pack), display: displayFor(course) };
   const bank = (): CourseBank =>
-    own ? { items: PACK_ITEMS, checks: CHECKS, listening: LISTENING, asked: ASKED_ITEMS, say: SAY_ITEMS } : courseBank(course, pack, base.situations);
+    own ? { items: PACK_ITEMS, checks: CHECKS, listening: LISTENING, asked: ASKED_ITEMS, say: SAY_ITEMS } : publishedBank(course, pack, base.situations);
   lazy(base, "bank", bank);
   lazy(base, "domains", () => domainsFor(course));
   lazy(base, "scenes", () => scenesFor(course));
-  lazy(base, "runScenes", () => (own ? RUN_SCENES : runScenesOf(pack, base.scenes, base.bank.asked)));
+  lazy(base, "runScenes", () => (own ? RUN_SCENES : (base.bank, preparedCourse(id)?.runScenes) ?? runScenesOf(pack, base.scenes, base.bank.asked)));
   lazy(base, "outlines", () => (own ? OUTLINES : base.runScenes.map(outlineOf)));
   lazy(base, "guided", () => guidedFor(pack));
   lazy(base, "pool", () =>

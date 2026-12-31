@@ -91,8 +91,22 @@ function citizenshipPosts(locale: PostLocale): Post[] {
   ).filter(fits);
 }
 
+/** A path from somebody's own work: one post per course they may need it in. */
+async function workPosts(locale: PostLocale): Promise<Post[]> {
+  const t = POST_WORDS[locale];
+  // Only courses explained in this language: the post would offer Italian to somebody reading Italian otherwise.
+  const explained = await Promise.all(COURSES.filter(offered).map(async (course) => (course.bridge === locale || (await loadGlosses(course.id, locale)) ? [course] : [])));
+  return explained.flat().flatMap((course) =>
+    (["linkedin", "x"] as const).map((channel) => {
+      const to = link(courseUrl(url(locale, "practice/path"), course.id), channel, "own-work", `${course.id}-${locale}`);
+      return { id: `work:${course.id}:${locale}:${channel}`, channel, language: locale, audience: "learners", body: `${fill(t.work, { language: courseName(course, locale) })}: ${to}`, link: to, source: OWN_LINES };
+    }),
+  ).filter(fits);
+}
+
 /** The posts of one kind in one language. */
 export async function postsOf(kind: PostKind, locale: PostLocale): Promise<Post[]> {
+  if (kind === "work") return workPosts(locale);
   if (kind === "employers") return employerPosts(locale);
   if (kind === "exams") return examPosts(locale);
   if (kind === "citizenship") return citizenshipPosts(locale);
@@ -102,7 +116,7 @@ export async function postsOf(kind: PostKind, locale: PostLocale): Promise<Post[
 /** One post by its id, for the log (`posted`); null for an id nothing here makes. */
 export async function postById(id: string): Promise<Post | null> {
   const [prefix, ...rest] = id.split(":");
-  const kind = ({ industry: "employers", talk: "conversations", exam: "exams", citizen: "citizenship" } as const)[prefix as "industry"];
+  const kind = ({ work: "work", industry: "employers", talk: "conversations", exam: "exams", citizen: "citizenship" } as const)[prefix as "industry"];
   const locale = rest.at(-2);
   if (!kind || !locale || !(locale in POST_WORDS)) return null;
   return (await postsOf(kind, locale as PostLocale)).find((post) => post.id === id) ?? null;

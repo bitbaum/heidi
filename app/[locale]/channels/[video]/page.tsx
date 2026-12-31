@@ -91,7 +91,7 @@ export default async function VideoPage({ params }: { params: Promise<{ locale: 
           {fill(t.lesson.from, { channel: video.channelName })} · {formatDate(video.publishedAt, locale, "long")}
         </p>
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <Link href={href(locale, "channels")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
+          <Link data-page-back href={href(locale, "channels")} className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">
             ← {t.lesson.back}
           </Link>
           <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-accent">

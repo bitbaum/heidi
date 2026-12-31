@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { sessionPath } from "@/lib/domain/practice/sitting";
+import { isMadeId } from "@/lib/domain/made/made";
 import { AppGroup, AppRow } from "../shell/app-rows";
 import type { SituationKit } from "./situation-kit";
 
@@ -35,7 +36,8 @@ export function startHref(kit: SituationKit, scene: string): string {
 /** The other ways into the situation just finished, as rows. */
 export function SceneFlow({ kit, scene, done }: { kit: SituationKit; scene: string; /** What the learner just did: not offered again. */ done: SceneForm }) {
   const { locale, t, forms } = kit;
-  if (!(scene in kit.titles)) return null;
+  // A conversation written for one learner has no other forms: only its own page knows it.
+  if (!(scene in kit.titles) || isMadeId(scene)) return null;
   const rows = [
     { form: "run" as const, icon: "situations", title: forms.run },
     { form: "practise" as const, icon: "practice", title: forms.practise },

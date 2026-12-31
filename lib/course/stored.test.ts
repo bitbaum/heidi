@@ -181,6 +181,7 @@ describe("every stored record type names its course", () => {
     "heidi.chat.draft.v1": "an unsent message",
     "heidi.citizenship.v1": "which questions about Switzerland were right: about the country, not a language",
     "heidi.warmup.v1": "whether the first-visit warm-up was done",
+    "heidi.path-source.v1": "a text on its way from the front page to the path page, read once and gone: about the learner's work",
     "heidi.prepare.v1": "events a person is preparing for, in their own words: about their week, not a course",
     "heidi.progress.streak.v1": "days practised, whichever course it was",
     "heidi.sync.v1": "this device's sync switch and id",

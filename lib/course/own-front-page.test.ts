@@ -55,6 +55,15 @@ test("there are courses from zero to hold, and a dialect course they are held ap
   assert.ok(COURSES.some((course) => offered(course) && course.entry === "sibling"));
 });
 
+test("the line the front page shows is explained by its own meaning", () => {
+  // The Italian page said «C'è un'azione sul caffè.» means "Are you coming over tonight?": the dialect line's meaning (seen live, 2026-12-31).
+  const own = COURSES.find((course) => course.entry === "sibling")!;
+  for (const course of FROM_ZERO) {
+    if (!courseData(course.id).display.showcase) continue;
+    for (const locale of LOCALES) assert.notEqual(getDictionary(locale, course).home.demo.meaning, getDictionary(locale, own).home.demo.meaning, `${course.id} ${locale}`);
+  }
+});
+
 test("the front page of a course from zero names no dialect and no Zurich, in any site language", () => {
   const found: string[] = [];
   for (const course of FROM_ZERO) {

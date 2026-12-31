@@ -9,6 +9,7 @@ import { href } from "@/lib/i18n/routes";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
 import { useDisplay } from "../course/use-display";
 import { ModelChip } from "../byok/model-chip";
+import { PathOffer } from "../made/path-offer";
 import { ModelSheet } from "../byok/model-sheet";
 import { CowMark } from "../shell/cow-mark";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
@@ -230,6 +231,7 @@ export function DockPanel({
       <div className="border-t border-border-subtle px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <Composer
           intents
+          above={<PathOffer text={chat.input} t={dict.learningPath.made} locale={locale} />}
           inputRef={inputRef}
           value={chat.input}
           onChange={chat.setInput}

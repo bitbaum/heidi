@@ -131,6 +131,17 @@ export const coachReview = limit({ limit: 2, windowMs: DAY_MS });
 export const pathDraft = limit({ limit: 10, windowMs: DAY_MS });
 
 /**
+ * Conversations written for one learner (`app/api/made/scene/route.ts`), per
+ * person and day, whatever they pay: nobody goes through twenty new
+ * conversations in a day, and a script that asks for more is what this
+ * stops. How many a free account gets is `FREE_SCENES` (`config/ai-allowances.ts`).
+ */
+export const sceneWrite = limit({ limit: 20, windowMs: DAY_MS });
+
+/** Building the exercises of a conversation somebody already has (`app/api/made/run/route.ts`): no model, some work for our server. */
+export const sceneRun = limit({ limit: 60, windowMs: 5 * 60_000 });
+
+/**
  * Public phrase pages made (`/api/share`, SH07): per person, or per address
  * without an account. A learner shares a phrase now and then; a script
  * filling our address with pages is what this stops.

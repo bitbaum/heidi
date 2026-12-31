@@ -26,3 +26,7 @@ auth-journey-artifacts/
 # The owner's speech evaluation clips (scripts/speech-eval.ts): voices are
 # personal data, given for an evaluation, never for the repository.
 /speech-eval/
+
+# The courses' questions, worked out by scripts/prepare-courses.mjs before each
+# build and shipped with it.
+/prepared/

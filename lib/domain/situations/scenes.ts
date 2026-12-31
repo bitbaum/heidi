@@ -1,6 +1,8 @@
 import { SCENES, type DisplayScene } from "../../situations/display.ts";
 import { ASKED_ITEMS } from "../practice/published.ts";
 import type { PracticeItem } from "../practice/types.ts";
+import { preparedCourse } from "../../course/prepared.ts";
+import { COURSE } from "../../variety/active.ts";
 import type { VarietyPack } from "../../variety/pack.ts";
 import { inPack } from "../../variety/scope.ts";
 import { outlineOf, runSceneOf, standardRuns, type RunScene, type SceneOutline } from "./scene.ts";
@@ -23,7 +25,7 @@ export function runScenesOf(variety: VarietyPack, scenes: readonly DisplayScene[
   return inPack(variety, () => standardRuns(scenes.map((scene) => runSceneOf(scene, asked))));
 }
 
-export const RUN_SCENES: readonly RunScene[] = standardRuns(SCENES.map((scene) => runSceneOf(scene, ASKED_ITEMS)));
+export const RUN_SCENES: readonly RunScene[] = preparedCourse(COURSE.id)?.runScenes ?? standardRuns(SCENES.map((scene) => runSceneOf(scene, ASKED_ITEMS)));
 
 /** What progress is counted against, for every scene, in the order the index page shows them. */
 export const OUTLINES: readonly SceneOutline[] = RUN_SCENES.map(outlineOf);

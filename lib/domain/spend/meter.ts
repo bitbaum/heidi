@@ -22,7 +22,7 @@ import { spendLedger } from "../../db/schema.ts";
  * Takes a database like `passCodesOn`, so a test hands it an in-process
  * Postgres built from the migration files.
  */
-export type SpendKind = "chat" | "writing" | "tone" | "speaking" | "reading" | "table" | "voice" | "dictation";
+export type SpendKind = "chat" | "writing" | "tone" | "speaking" | "reading" | "table" | "voice" | "dictation" | "path" | "scene";
 
 export type Reservation =
   | { ok: true; id: string; spent: number }

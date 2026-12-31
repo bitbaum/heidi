@@ -62,6 +62,7 @@ export function Composer({
   inputRef,
   autoFocus,
   intents = false,
+  above,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -90,6 +91,8 @@ export function Composer({
    * goes to Heidi alone: in a group the switch would mean nothing.
    */
   intents?: boolean;
+  /** A line above the box: what can be made of the words in it (`made/path-offer.tsx`). */
+  above?: React.ReactNode;
 }) {
   const prefs = useChatPrefs();
   return (
@@ -109,6 +112,7 @@ export function Composer({
         {...composerOptions({ t, modelT, locale, images, dictation, intent: intents ? prefs.intent : undefined })}
         // The commonest first move there is: paste the line you were sent.
         tools={<PasteButton label={t.paste} value={value} onPaste={onChange} />}
+        above={above}
         footer={footer}
         inputRef={inputRef}
         autoFocus={autoFocus}
