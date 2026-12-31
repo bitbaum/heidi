@@ -51,7 +51,7 @@ export default async function DialectWordsPage({ params }: { params: Promise<{ l
 
   return (
     <Shell>
-      <p className="mt-8 text-sm">
+      <p className="mt-8 text-sm" data-page-back>
         <Link href={vocab} className="text-link underline underline-offset-4 hover:text-accent">← {t.back}</Link>
       </p>
       <PageHeader title={fill(t.title, { area: area.endonym })} lead={covered ? fill(t.lead, { n: String(rows.length), area: area.endonym }) : undefined} />

@@ -1775,7 +1775,7 @@ export const de = {
     freeTagline: "Alles, was du zum Start brauchst",
     freeQuestions: "{n} Antworten von Heidi pro Tag",
     freeNoLimit: "Keine Tagesgrenze für Fragen",
-    freeLessons: "Alle Situationen, Üben und die Dialektprüfung",
+    freeLessons: "Alle Situationen, Übungen und Prüfungsvorbereitung",
     freeVoice: "Kurssätze liest dir eine synthetische Stimme vor, sonst dein Browser; eine Server-Stimme auf Hochdeutsch gibt es mit Plus und Max",
     /** The same line while no plan has a server voice: it names none. */
     freeVoiceOnly: "Kurssätze liest dir eine synthetische Stimme vor, sonst dein Browser",

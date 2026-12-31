@@ -191,7 +191,7 @@ export default async function OrganisationsPage({
                     {m.own > 0 || sector.industries ? SECTOR_PAGE.glanceOwn[lang] : SECTOR_PAGE.glanceShared[lang]}
                   </span>{" "}
                   <span className="text-fg-secondary">
-                    {situations} {SECTOR_PAGE.statusSituations[lang]}{courses.length > 1 && ` · ${fill(SECTOR_PAGE.glanceLanguages[lang], { n: String(courses.length) })}`}
+                    {fill(SECTOR_PAGE.glanceSituations[lang], { n: String(situations) })}{courses.length > 1 && ` · ${fill(SECTOR_PAGE.glanceLanguages[lang], { n: String(courses.length) })}`}
                   </span>
                 </p>
                 <Link

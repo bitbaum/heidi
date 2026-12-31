@@ -456,7 +456,18 @@ export const FR_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(
   ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют во Франции. Источник: {source}.",
 });
 
-export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(IT_CH_BASE, {
+/** What the front page's line means («C'è un'azione sul caffè.», the pack's `showcase`). */
+const IT_CH_SHOWN: Readonly<Record<Locale, string>> = {
+  de: "Kaffee ist in Aktion.",
+  gsw: "De Kafi isch in Aktion.",
+  en: "Coffee is on special offer.",
+  fr: "Le café est en action.",
+  it: "Il caffè è in offerta.",
+  rm: "Il café è en acziun.",
+  ru: "На кофе сейчас скидка.",
+};
+
+const IT_CH_COUNTRY = withOtherCountry(IT_CH_BASE, {
   en: "In Switzerland one writes «{right}»; «{other}» is the word used in Italy. Source: {source}.",
   de: "In der Schweiz schreibt man «{right}»; «{other}» ist das Wort, das man in Italien braucht. Quelle: {source}.",
   gsw: "I de Schwiiz schriibt mer «{right}»; «{other}» isch s Wort, wo mer in Italie bruucht. Quelle: {source}.",
@@ -465,6 +476,10 @@ export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = withOtherCountry(
   rm: "En Svizra scriva ins «{right}»; «{other}» è il pled ch’ins dovra en l’Italia. Funtauna: {source}.",
   ru: "В Швейцарии пишут «{right}»; «{other}» — слово, которое используют в Италии. Источник: {source}.",
 });
+
+export const IT_CH_TEXT: Partial<Record<Locale, CourseText>> = Object.fromEntries(
+  LOCALES.map((locale) => [locale, merged<CourseText>(IT_CH_COUNTRY[locale] ?? {}, { home: { demo: { meaning: IT_CH_SHOWN[locale] } } })]),
+);
 
 /**
  * The English course's own interface words. It is not a language of a place

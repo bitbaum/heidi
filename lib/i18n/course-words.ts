@@ -1,4 +1,5 @@
 import type { Course } from "../course/registry.ts";
+import { JOINED } from "./dictionaries/joined.ts";
 
 /**
  * The course's name inside the interface's sentences.
@@ -20,6 +21,12 @@ export function courseWords(course: Pick<Course, "names">, locale: string): Cour
   const base: Record<string, string> = { variety: names.name, varietyIn: names.in, ...(names.forms ?? {}) };
   const out: Record<string, string> = { ...base };
   for (const [k, v] of Object.entries(base)) out[capital(k, "en")] = capital(v, locale);
+  // «Combien de anglais»: before a vowel French joins the small word to the name.
+  if (/^[aeiouhéè]/i.test(names.name))
+    for (const [small, joined] of Object.entries(JOINED[locale] ?? {})) {
+      out[`${small} variety`] = joined + names.name;
+      out[`${capital(small, locale)} variety`] = capital(joined, locale) + names.name;
+    }
   return out;
 }
 
@@ -47,6 +54,9 @@ export function courseListWords(courses: readonly Pick<Course, "names" | "status
 /** Every token a dictionary string can hold. */
 export const COURSE_TOKEN = /\{([vV]ariety\w*|[tT]heVariety\w*|[oO]fTheVariety\w*|openCourses|nextCourses)\}/g;
 
+/** A token with the small word in front of it, which some names swallow (`JOINED`). */
+const TOKEN_AFTER_WORD = new RegExp(`(?:(?<!\\p{L})(\\p{L}{2,3}) )?${COURSE_TOKEN.source}`, "gu");
+
 /**
  * Every string of a dictionary with the course tokens filled; everything else
  * untouched. A part with no token comes back as the SAME object, so parts two
@@ -54,7 +64,7 @@ export const COURSE_TOKEN = /\{([vV]ariety\w*|[tT]heVariety\w*|[oO]fTheVariety\w
  */
 export function withCourse<T>(value: T, words: CourseWords): T {
   if (typeof value === "string")
-    return (value.includes("{") ? value.replace(COURSE_TOKEN, (whole, k: string) => words[k] ?? whole) : value) as T;
+    return (value.includes("{") ? value.replace(TOKEN_AFTER_WORD, (whole, small: string | undefined, k: string) => (small && words[`${small} ${k}`]) || `${small ? `${small} ` : ""}${words[k] ?? `{${k}}`}`) : value) as T;
   if (Array.isArray(value)) {
     const out = value.map((v) => withCourse(v, words));
     return (out.every((v, i) => v === value[i]) ? value : out) as T;

@@ -50,6 +50,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Jedes geschriebene Gespräch hat seine Fragen, seine Sprechaufgaben und die Wörter deiner Arbeit. Dabei steht, welche KI es geschrieben hat und dass es niemand geprüft hat.",
         "Ohne Konto: dein ganzer Weg und ein Gespräch. Mit Gratis-Konto: drei Gespräche in 30 Tagen. Mit Plus und Max: alle, von einer stärkeren KI.",
         "Ändern kannst du weiterhin alles: die Reihenfolge, was bleibt und was geht.",
+        "Nach jeder neuen Version stand die Seite minutenlang immer wieder still. Jetzt ist alles bereit, bevor sie online geht.",
+        "Auf den Seiten für Betriebe heissen alle Situationen auch auf Französisch, Italienisch und Russisch so, wie sie heissen.",
       ],
     },
     {
@@ -1613,6 +1615,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Every written conversation has its questions, its speaking tasks and the words of your work. It says which AI wrote it, and that nobody has checked it.",
         "Without an account: your whole path and one conversation. With a free account: three conversations every 30 days. With Plus and Max: all of them, by a stronger AI.",
         "You still change everything: the order, what stays and what goes.",
+        "After every new version the site kept standing still for minutes. Now everything is ready before it goes online.",
+        "On the pages for employers every situation now has its proper name in French, Italian and Russian too.",
       ],
     },
     {

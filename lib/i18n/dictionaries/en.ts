@@ -1687,7 +1687,7 @@ export const en: Dictionary = {
     freeTagline: "Everything you need to start",
     freeQuestions: "{n} answers from Heidi a day",
     freeNoLimit: "No daily question limit",
-    freeLessons: "All situations, practice and the dialect check",
+    freeLessons: "All situations, practice and exam preparation",
     freeVoice: "Course lines read aloud by a synthetic voice, or else by your browser’s; a server voice in Standard German comes with Plus and Max",
     /** The same line while no plan has a server voice: it names none. */
     freeVoiceOnly: "Course lines read aloud by a synthetic voice, or else by your browser’s",

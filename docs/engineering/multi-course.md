@@ -83,6 +83,12 @@ which), and builds nothing for a course nobody asks for. The pack, its
 situations and its page-safe projection (`display`) are made when the course
 is first asked for; the heavy parts are made the first time they are read:
 
+Its questions and situation runs are worked out once per release:
+`pnpm run build` and `pnpm run test` run `scripts/prepare-courses.mjs` first,
+and production reads its files (`lib/course/prepared.ts`). In development they
+are worked out from the source on first use. A new course needs nothing for
+this: the script goes through the registry.
+
 | Field | What | Lazy |
 | --- | --- | --- |
 | `display` | the page-safe projection (`displayFor`, `lib/variety/display.ts`) | no (milliseconds) |

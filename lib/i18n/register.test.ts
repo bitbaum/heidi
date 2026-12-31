@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { MOMENTS } from "../situations/moments/index.ts";
 import { getDictionary } from "./index.ts";
 
 /**
@@ -54,7 +55,8 @@ const PLURAL_PERSONS = ["practice.persons.mir", "practice.persons.ihr", "practic
 const REGISTERS: Record<string, Register> = {
   gsw: {
     formal: /\b(Ihne|Ihnen|Ihri|Ihre|Ihrem|Ihrer|Ihrere|Ihrne|Ihres)\b/,
-    informal: /\b(du|dini?|dis|dir|dich)\b/i,
+    // The edges are spelled out: «diräkt» is not «dir».
+    informal: /(?<!\p{L})(du|dini?|dis|dir|dich)(?!\p{L})/iu,
     sample: "Was Si naagschlage händ, isch i Ihrere Lischte.",
     notTheReader: ["practice.lessons.person", "grammar.topics.imperative.rule", "grammar.topics.imperative.title"],
   },
@@ -89,15 +91,28 @@ const REGISTERS: Record<string, Register> = {
   },
 };
 
+/** What a shared situation is about: «Où avez-vous mal ?», «Sie will ihr Erspartes anlegen». Somebody in it is speaking or spoken of, never the reader (`situations/moments`). */
+const MOMENT_IDS = new Set(MOMENTS.map((moment) => moment.id));
+const inMoment = (path: string) => path.startsWith("situations.scenes.") && MOMENT_IDS.has(path.split(".")[2]!);
+
+/** The employers' pages speak to somebody who decides for a team, formally, in every language (`address.test.ts` says why). */
+const ORGANISATIONS = "organisations.";
+
 for (const [locale, register] of Object.entries(REGISTERS)) {
   const all = strings(getDictionary(locale as Parameters<typeof getDictionary>[0]), "", []);
   const skip = new Set(register.notTheReader);
 
   test(`${locale}: no string addresses the reader formally, so the file cannot be mixed`, () => {
     const formal = all
-      .filter(([path, text]) => !skip.has(path) && register.formal.test(own(text)))
+      .filter(([path, text]) => !skip.has(path) && !path.startsWith(ORGANISATIONS) && !inMoment(path) && register.formal.test(own(text)))
       .map(([path, text]) => `${path}: ${text.slice(0, 90)}`);
     assert.deepEqual(formal, []);
+  });
+
+  test(`${locale}: the employers' pages address their reader formally, and only so`, () => {
+    const block = all.filter(([path]) => path.startsWith(ORGANISATIONS));
+    assert.ok(block.some(([, text]) => register.formal.test(own(text))));
+    assert.deepEqual(block.filter(([, text]) => register.informal.test(own(text))).map(([path, text]) => `${path}: ${text.slice(0, 90)}`), []);
   });
 
   test(`${locale}: the reader is addressed informally, throughout`, () => {

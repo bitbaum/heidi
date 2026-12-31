@@ -271,6 +271,7 @@ export default async function SceneLinesPage({ params }: { params: Promise<{ loc
           </SessionLink>
         )}
         <Link
+          data-page-back
           href={`${href(locale, "situations")}/${scene.id}`}
           className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
         >

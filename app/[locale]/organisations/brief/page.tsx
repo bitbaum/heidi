@@ -50,7 +50,7 @@ export default async function BriefPage({ params }: { params: Promise<{ locale: 
       <CountView step="org:brief" />
       <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 print:hidden">
         <PrintButton label={b.print[lang]} />
-        <Link href={href(locale, "organisations")} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
+        <Link data-page-back href={href(locale, "organisations")} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
           ← {b.back[lang]}
         </Link>
       </div>

@@ -23,13 +23,11 @@ import { PilotForm } from "../../_components/organisations/pilot-form";
 import { CountView } from "../../_components/shared/count-view";
 import { moduleOf, statusFigures } from "@/lib/domain/situations/module";
 import { DISPLAY } from "@/lib/variety/display";
-import { wordPath } from "@/lib/domain/practice/slug";
 import { CTA } from "../../_components/shared/cta";
 import { CourseRowLink } from "../../_components/course/course-row-link";
 import { sceneIdsOf, sectorCourses, sectorSamples } from "@/lib/domain/orgs/sector-courses";
 import { explainedIn } from "@/lib/course/explained";
 import { courseName } from "@/lib/course/choice";
-import { Meaning } from "../../_components/shared/meaning";
 import { ACTIVE_COURSE, courseById } from "@/lib/course/registry";
 
 /**
@@ -98,7 +96,7 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
   const fromMail = query.utm_medium === "email" && query.tried !== "1";
   const back = `${base}/${sector.id}?${new URLSearchParams([...Object.entries(query).filter((e): e is [string, string] => e[0].startsWith("utm_") && typeof e[1] === "string"), ["tried", "1"]])}`;
   const scenes = sceneIdsOf(sector, ACTIVE_COURSE.id).map((sceneId) => sceneById(sceneId)).filter((scene) => scene !== undefined);
-  const mod = moduleOf(sector.id, scenes, DISPLAY.vocabulary, {}, DISPLAY.senses);
+  const mod = moduleOf(sector.id, scenes, []);
   const samples = await sectorSamples(sector, lang);
   // Each number once (`statusFigures`); a zero is said in words below.
   const status = statusFigures(mod.status).map((figure) => ({ label: FIGURE_LABEL[figure.key][lang], value: figure.value }));
@@ -106,7 +104,7 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
   return (
     <Shell>
       <CountView step={`org:${sector.id}`} />
-      <div className="pt-6">
+      <div className="pt-6" data-page-back>
         <Link href={base} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent">
           ← {p.back[lang]}
         </Link>
@@ -273,21 +271,6 @@ export default async function SectorPage({ params, searchParams }: { params: Pro
               </li>
             ))}
           </ul>
-          {mod.words.length > 0 && (
-            <>
-              <h3 className="kicker mt-10">{p.wordsTitle[lang]}</h3>
-              <ul className="m-0 mt-3 grid grid-cols-safe list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-2 lg:grid-cols-3" data-module-words>
-                {mod.words.map((word) => (
-                  <li key={word.target} className="min-w-0">
-                    <Link href={`${href(locale, "vocabulary")}/${wordPath(word.target)}`} prefetch={false} className="inline-flex min-h-11 items-baseline gap-2 text-base">
-                      <span lang={DISPLAY.tag} dir={DISPLAY.dir} className="font-semibold text-fg-primary underline underline-offset-4">{word.target}</span>
-                      <span className="text-fg-secondary"><Meaning text={word.bridge} /></span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </Section>
 
         {/* What it is, then how a pilot runs, then the questions, then the form: until

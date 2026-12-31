@@ -42,7 +42,7 @@ export function AreaHeader({
     <header className="border-b border-border-subtle pb-10 pt-6 sm:pb-12 sm:pt-8">
       <div className="grid grid-cols-safe items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="min-w-0">
-          <Link href={back.href} className="inline-flex min-h-11 items-center font-mono text-caption uppercase tracking-caps text-link hover:text-accent">
+          <Link data-page-back href={back.href} className="inline-flex min-h-11 items-center font-mono text-caption uppercase tracking-caps text-link hover:text-accent">
             ← {back.label}
           </Link>
           <p className="kicker mb-0 mt-4">{kicker}</p>
