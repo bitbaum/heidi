@@ -83,8 +83,11 @@ test("the note reaches every model path: Talk, Translate, streamed, plain, every
   assert.equal((respond.match(/\{ role: "system" as const, content: system \}/g) ?? []).length, 3);
   assert.match(respond, /extract: async \(system, excerpts\) =>/);
   assert.match(respond, /const \{ system, user \} = meaningPrompt\(/);
-  assert.match(respond, /complete\(\{ \.\.\.call, chain: \[link\]/);
-  assert.match(respond, /completeStream\(\{ \.\.\.call, chain: \[link\]/);
+  // Both go through `raced(stop)` since the hedge (ai-kit 1.49): it spreads the same `call`, so the
+  // same `system`, and only adds the race's stop signal.
+  assert.match(respond, /const raced = \(stop: AbortSignal\) => \(\{\s*\.\.\.call,/);
+  assert.match(respond, /complete\(\{ \.\.\.raced\(race\.stop\), chain: \[link\]/);
+  assert.match(respond, /completeStream\(\{ \.\.\.raced\(race\.stop\), chain: \[link\]/);
   const models = readdirSync(new URL("../domain/model/", import.meta.url)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
   for (const file of models) {
     const source = readFileSync(new URL(`../domain/model/${file}`, import.meta.url), "utf8");
