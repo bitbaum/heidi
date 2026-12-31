@@ -156,20 +156,21 @@ export function PathMaker({ locale, t, madeT, micT, made: kept, handed, catalog,
             {lessons.map((id, index) => {
               const scene = scenes.get(id)!;
               return (
-                <li key={id} className="flex min-w-0 items-center gap-1 py-2" data-path-lesson={id}>
+                <li key={id} className="flex min-w-0 flex-wrap items-center gap-1 py-2" data-path-lesson={id}>
                   <span aria-hidden="true" className="w-6 shrink-0 text-sm tabular-nums text-fg-muted">{index + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-medium leading-snug text-fg-primary">{scene.title}</span>
                     {scene.level && <span className="block text-sm text-fg-muted">{catalog.levels[scene.level]}</span>}
-                    {isMadeId(id) && (
-                      <span className="block text-sm leading-snug text-fg-secondary" data-path-made>
-                        <span className="font-medium text-fg-primary">{madeT.kicker}</span> · {scene.about}
-                      </span>
-                    )}
                   </span>
                   <button type="button" disabled={index === 0} aria-label={fill(t.up, { title: scene.title })} onClick={() => setLessons(moved(lessons, id, -1))} className={ICON}><Glyph d="m6 14 6-6 6 6" /></button>
                   <button type="button" disabled={index === lessons.length - 1} aria-label={fill(t.down, { title: scene.title })} onClick={() => setLessons(moved(lessons, id, 1))} className={ICON}><Glyph d="m6 10 6 6 6-6" /></button>
                   <button type="button" aria-label={fill(t.remove, { title: scene.title })} onClick={() => setLessons(lessons.filter((l) => l !== id))} className={ICON}><Glyph d="M7 7l10 10M17 7 7 17" /></button>
+                  {/* Under the row, not beside the buttons: they left it half a phone's width. */}
+                  {isMadeId(id) && (
+                    <p className="m-0 w-full pb-1 ps-7 text-sm leading-snug text-fg-secondary" data-path-made>
+                      <span className="font-medium text-fg-primary">{madeT.kicker}</span> · {scene.about}
+                    </p>
+                  )}
                 </li>
               );
             })}

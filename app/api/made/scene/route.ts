@@ -8,7 +8,7 @@ import { decodeMadeScene, type MadeScene } from "../../../../lib/domain/made/mad
 import { writeScene, type Ask } from "../../../../lib/domain/made/write.ts";
 import { askModel } from "../../../../lib/domain/model/ask.ts";
 import { redact } from "../../../../lib/domain/model/byok.ts";
-import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
+import { llmHealth, modelChain, writingChain } from "../../../../lib/domain/model/chain.ts";
 import type { Level } from "../../../../lib/domain/paths/draft.ts";
 import { metered } from "../../../../lib/domain/spend/gate.ts";
 import { teaserGate } from "../../../../lib/domain/spend/teaser.ts";
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       const { result } = await metered({ actorId, tier, ownKey: own, byok: body?.byok, guestId: teaser.guestId }, "scene", (served, key) => {
         const now = modelChain(key, process.env, served);
         const model: Ask = async (messages) => {
-          const { text, link } = await askModel({ feature: "scene", priority: "waiting", chain: now.chain, env: now.env, health: llmHealth, temperature: 0.6, maxTokens: 4500, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
+          const { text, link } = await askModel({ feature: "scene", priority: "waiting", chain: writingChain(now.chain, data.pack), env: now.env, health: llmHealth, temperature: 0.6, maxTokens: 4500, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
           return { text, model: link.model };
         };
         return writeScene({ scene, start, pack: data.pack, published: data.reading.published, model });
