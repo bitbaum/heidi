@@ -13,7 +13,7 @@ export default translated(source, {
     "Na, segir betg! I basta da metter pli da bass la musica e da serrar la porta dal balcun.",
     "Mia sora vul anc sautar in pau. Va quai fin mesanotg?",
     "Per mai è quai tard. Schain fin las indesch, e lura mo pli baterlar?",
-    "En urden, a las indesch stizz jau ella. Jau As dun mes numer: sch'ella è anc adina memia dad aut, ma scrivai.",
+    "En urden, a las indesch stiz jau ella. Jau As dun mes numer: sch'ella è anc adina memia dad aut, ma scrivai.",
     "Grazia, uschia na stoss jau betg ir si da stgala en pigiama.",
     "La proxima giada avis jau ordavant, cun in cedel a l'entrada.",
     "Fitg buna idea. Lura bella festa, e fin damaun per la turta!",

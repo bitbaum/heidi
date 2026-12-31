@@ -10,7 +10,7 @@ export default translated(source, {
     "Sche Vus restais tar nus, As regal jau ils proxims trais mais. N'è quai betg ina bella offerta?",
     "Quai è amiaivel, ma jau hai gia decidì. Suenter ils trais mais pajass jau puspè sco ussa.",
     "Ed in abunament pli pitschen, per 39 francs?",
-    "Na, grazia. I ma interessescha mo la desditga. Tge è il termin?",
+    "Na, grazia. I ma interessescha mo la disditga. Tge è il termin?",
     "Dus mais, per la fin dal mais. Pia finescha l'abunament ils 31 da matg.",
     "En mes contract stat in mais, betg dus. Pudais Vus controllar, per plaschair?",
     "In mument… Vus avais raschun, Vus avais anc las veglias cundiziuns. Lura ils 30 d'avrigl. Vulais Vus tegnair Voss numer?",

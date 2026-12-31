@@ -14,7 +14,7 @@ export default translated(source, {
     "Cun las chommas plegadas, in pau. Sche jau tuss dentant, èsi terribel.",
     "Avais Vus era nauscha? E questa damaun, avais Vus mangià insatge?",
     "Mo in té, e lura vuleva jau quasi vomitar. Ma dais Vus insatge cunter las dolurs?",
-    "Quai decida la doctura, jau la clom immediat. Fin ch'ella arriva, per plaschair na mangiai e na bavai nagut.",
+    "Quai decida la media, jau la clom immediat. Fin ch'ella arriva, per plaschair na mangiai e na bavai nagut.",
     "Uschia ma faschais Vus tema. È quai grev?",
     "Jau na sai betg, e perquai vi jau ch'ella As vesia prest. Jau turn en tschintg minutas. Sche las dolurs creschan, tutgai qua il scalin.",
     "Il scalin na dovr jau mai. Ma questa giada tutg jau, empermess.",

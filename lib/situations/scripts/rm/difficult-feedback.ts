@@ -14,7 +14,7 @@ export default translated(source, {
     "I ma displascha, quai è memia bler per ina suletta persuna. Tge ta prenda il pli bler temp en il rapport?",
     "Las uras dals collavuraturs externs: mintgin ma tramett'ellas en in auter format. Co faschessas ti?",
     "Jau prepar ina tabella tuttina per tuts, uschia arrivan las uras gia en urden. E ti ma tramettas il rapport fin las trais.",
-    "A las trais na reuscha jau betg. Pudain nus dir a las quatter?",
+    "A las trais na reussesch jau betg. Pudain nus dir a las quatter?",
     "Gea, va bain. Ma sche ti vesas che quai na va betg, ma scriva a mezdi.",
     "Empermess. E da Dario discur jau cun la scheffa: uschia na poi betg ir vinavant. Vegns ti cun mai?",
     "Segir, jau vegn era. Ed en duas emnas discurrin nus anc ina giada, cun in café.",

@@ -13,7 +13,7 @@ export default translated(source, {
     "Grazia, ussa èsi cler. Avais Vus il contract da vendita?",
     "Gea, ma el è per croat, ed i èn ventg paginas.",
     "Per cumenzar va quai bain uschia. Jau dovr las paginas cun ils nums, il pretsch e las suttascripziuns, ed ina brev dal notar cun Vossa part.",
-    "La brev n'hai jau betg. E venderdi stoss jau pajar l'acconto per l'abitaziun!",
+    "La brev n'hai jau betg. E venderdi stoss jau pajar l'aconto per l'abitaziun!",
     "Lura telefonai anc oz al notar, in e-mail cun la summa basta. Uschespert che jau l'hai, dun jau tut vinavant a la controlla sco urgent.",
     "Pia è tut en urden fin venderdi?",
     "Quai na As poss jau betg empermetter, jau na decid betg. Gievgia a mezdi As telefonesch jau en mintga cas e di nua che nus essan.",

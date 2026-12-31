@@ -3,7 +3,7 @@ import { translated } from "../translated.ts";
 
 export default translated(source, {
   lines: [
-    "Questa pignatta d'aua perda! Questa damaun aveva jau aua dapertut.",
+    "Questa chaldera perda! Questa damaun aveva jau aua dapertut.",
     "Tge dischagreabel! Ma laschai vesair. Cura l'avais Vus cumprada?",
     "Avant duas emnas. Il quint hai jau bittà davent. Tgi tegna gia ils quints?",
     "Quai capita a blers. Senza quint na pudain nus dentant betg dar enavos ils daners.",
@@ -12,7 +12,7 @@ export default translated(source, {
     "Cun la carta. Ma pertge ma dumandais Vus quai?",
     "Perquai che jau chat lura la cumpra en la cassa. Ma schais Vus il di, pli u main?",
     "Sonda ils dudesch, enturn las indesch.",
-    "Qua è ella, 49 francs! Lura pudais Vus survegnir ussa ina nova pignatta, u in bun. Tge As è pli char?",
+    "Qua è ella, 49 francs! Lura pudais Vus survegnir ussa ina nova chaldera, u in bun. Tge As è pli char?",
     "La nova. Ma sche era quella perda?",
     "Nus l'empruvain qua, ussa, cun aua. E questa giada tatg jau il quint vi da la stgatla.",
     "Ella na perda betg, bun. Perstgisai che jau hai auzà la vusch.",

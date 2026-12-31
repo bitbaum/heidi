@@ -85,6 +85,7 @@ if (isLocale(course.id)) {
   const shown = collect(strings(getDictionary(course.id)));
   const odd = unknown(shown);
   console.log(`\nThe interface: ${shown.size} different words, ${odd.length} unknown (for reading, fails nothing).`);
-  for (const word of odd) console.log(`  ${word}\t«${shown.get(word)!.replace(/\s+/g, " ").slice(0, 90)}»`);
+  const better = instead(odd);
+  for (const word of odd) console.log(`  ${word}\t(${better.get(word) ?? "no suggestion"})\t«${shown.get(word)!.replace(/\s+/g, " ").slice(0, 90)}»`);
 }
 process.exit(wrong.length || stale.length ? 1 : 0);

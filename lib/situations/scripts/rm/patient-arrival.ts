@@ -11,7 +11,7 @@ export default translated(source, {
     "Jau hai fevra, 38 e mez, e fitg fraid.",
     "Dapi quants dis?",
     "Dapi dumengia. Na, dapi sonda: là era il gieu.",
-    "Pia dapi sonda. Prendais Vus medicaments? Jau dumond, perquai che la doctura sto savair tge ch'ella po dar supplementarmain.",
+    "Pia dapi sonda. Prendais Vus medicaments? Jau dumond, perquai che la media sto savair tge ch'ella po dar supplementarmain.",
     "Ina tabletta alva la damaun ed ina rosa la saira. Il num na sai jau betg.",
     "Quai na fa nagut, nus al chattain ensemen. È insatgi a chasa che po leger las stgatlas?",
     "Mia dunna! Guardai, jau telefonesch gist ad ella. Schai Vus ad ella tge ch'ella duai leger.",

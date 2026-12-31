@@ -8,7 +8,7 @@ export default translated(source, {
     "Ils transports ans han custà ventg pertschient dapli che l'onn passà. Vus vesais quai qua, en la colonna oranscha.",
     "Era quai mo in nausch trimester, u cuntinuescha quai uschia?",
     "Ina part resta. Ma dus terzs da l'augment vegnan da las furniziuns urgentas dal november, e quellas na sa repetan betg.",
-    "E quant avain nus pers cun las retuns?",
+    "E quant avain nus pers cun ils returns?",
     "Questa cifra n'hai jau betg oz. Jau dumond la contabilitad ed As la tramet fin damaun a mezdi.",
     "Jau aveva spetgà da l'avair oz.",
     "Jau chapesch. Jau As dun pli gugent in dumber exact damaun che in fallà ussa.",
@@ -20,5 +20,5 @@ export default translated(source, {
     "Da furnir mo dus dis l'emna. Tenor mes quints spargnain nus var 40 000 francs l'onn.",
     "Nus discutain quai l'avrigl. Jau met quai sco emprima tractanda.",
   ],
-  listen: ["Co sa declera", "cuntinuescha", "retuns", "filiala", "cussegliais"],
+  listen: ["Co sa declera", "cuntinuescha", "returns", "filiala", "cussegliais"],
 });

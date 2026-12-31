@@ -1,0 +1,41 @@
+# People and places in the conversations.
+Adriano
+Amman
+Goran
+Haddad
+Luan
+Milo
+Noor
+Pellegrini
+Ricci
+Samira
+Teresa
+Zagreb
+Zoran
+# Numbers are written as one word; the dictionary lists only their parts.
+Duatschientquaranta
+Otgmilli
+Quarantin
+Trentadus
+Tschientventg
+Ventgmilli
+novantamilli
+otgmilli
+quarantamilli
+quarantaquatter
+quarantavel
+sessantamilli
+trentaset
+trentatschintg
+trentin
+tredeschavla
+tschintgmilli
+ventgadus
+ventgin
+ventgmilli
+# Others.
+Hm # a sound
+Uai # a cry
+de # the letter d, spelled aloud
+milligrams # plural of milligram, which it knows
+montaders # plural of montader, which it knows

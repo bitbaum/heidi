@@ -14,7 +14,7 @@ export default translated(source, {
     "Gist il mardi arriva blera rauba. Co schliain nus quai?",
     "Il mardi fatsch jau adina l'emprim turnus. Persuenter lavur jau gugent duas sondas il mais.",
     "Quai pon ins far. I mancan tschintg minutas fin la fin dal turnus, ed i arriva in camiun. Tge faschais Vus?",
-    "Jau rest e stgarg almain la rauba frestga, quella na po betg spetgar. En la veglia plazza eran nus en trais: ventg minutas, e lura tuts a chasa.",
+    "Jau rest e stgargel almain la rauba frestga, quella na po betg spetgar. En la veglia plazza eran nus en trais: ventg minutas, e lura tuts a chasa.",
     "Quai ma plascha. Cura pudais Vus cumenzar?",
     "Glindesdi proxim. Ed il plan da turnus, cura cumpara el?",
     "Mintga gievgia, per duas emnas. Pia fin glindesdi, ed As vestgì chaud!",

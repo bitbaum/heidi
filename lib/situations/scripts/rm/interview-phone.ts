@@ -6,7 +6,7 @@ export default translated(source, {
     "Bun di, qua è Nadia Keller da la partiziun da persunal. Jau telefonesch pervia da Vossa candidatura. Disturb jau?",
     "Bun di! Jau sun en il tren, ma jau As aud bain. Discurri mo.",
     "Da cura davent pudessas Vus cumenzar?",
-    "Jau hai in termin da desditga da dus mais, pia a partir da l'emprim d'avrigl.",
+    "Jau hai in termin da disditga da dus mais, pia a partir da l'emprim d'avrigl.",
     "E tge permissiun avais Vus, B u C?",
     "Jau hai la permissiun B, valaivla fin l'october da l'onn proxim.",
     "La plazza è da sessanta pertschient, betg a temp cumplain. Va quai tuttina per Vus?",

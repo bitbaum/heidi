@@ -11,7 +11,7 @@ export default translated(source, {
     "Ti has raschun, jau avess stuì ta scriver ier. L'emprim vuleva jau avair ina data segira.",
     "Ed has ti ussa questa data?",
     "Gea, las curunas arrivan mardi damaun. Per las montar dovri dus dis, pia è tut pront la gievgia.",
-    "Ma l'avertura è gia questa sonda, ils invids èn gia tramess!",
+    "Ma l'avertura è gia questa sonda, ils invits èn gia tramess!",
     "Jau propon dad avrir sonda mo il plaunterren, quel è gia en urden. L'emprim plaun avrin nus l'emna suenter.",
     "Quai po funcziunar. Quant ans custa quai dapli?",
     "Var otgtschient francs per ils montaders. Jau hai dumandà il furnitur da pajar la mesadad.",

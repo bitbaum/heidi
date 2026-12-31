@@ -17,7 +17,7 @@ export default translated(source, {
     "Quai na poss jau betg empermetter senza avair vis ils quints. Jau As poss empermetter ina resposta onesta fin il zercladur.",
     "Quai m'è pli char. E Vus, avais Vus ina cundiziun?",
     "Ina suletta: jau vuless emprender d'enconuscher il team avant che suttascriver, era mo per in café.",
-    "Quai ma para just. Vegni gievgia a las nov e mesa, lura faschain nus tuts ensemen la pausa.",
+    "Quai ma para gist. Vegni gievgia a las nov e mesa, lura faschain nus tuts ensemen la pausa.",
   ],
   listen: ["Nua", "capità", "ils emprims trais mais", "Reussis Vus quai", "cundiziun"],
 });

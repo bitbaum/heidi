@@ -13,7 +13,7 @@ export default translated(source, {
     "Sche jau al mid per Vus, al stoss jau midar era per tgi che ha survegnì questa damaun in na. Quai na fiss betg correct.",
     "E lura? Hai jau pers tut per in di?",
     "Ina pussaivladad resta. Vus pudais dumandar per brev d'acceptar tuttina la dumonda. La cumissiun decida, betg jau.",
-    "E tge scriv jau là? Che vus m'avais enganà?",
+    "E tge scriv jau là? Che vus m'avais engianà?",
     "Scrivai ils fatgs: cura che Vus avais telefonà, tge ch'ins As ha respundì e pertge che la dumonda arriva pir oz.",
     "E din els lura gea?",
     "Quai na As poss jau betg empermetter. Ma pli baud ch'ella arriva e meglier ch'i è. Sche Vus la scrivais ussa, la met jau il bul anc oz.",

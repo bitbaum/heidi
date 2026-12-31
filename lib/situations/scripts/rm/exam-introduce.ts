@@ -16,7 +16,7 @@ export default translated(source, {
     "Cler. Avais Vus uffants, frars, soras?",
     "Ah, gea! Jau hai ina figlia da sis onns e dus frars. Mes frars vivan anc ad Amman.",
     "Ma raquintai da Voss di normal.",
-    "Jau lev a las sis e prepar l'ensolver. A las otg port jau mia figlia a scola, lura vom jau a la lavur cun il velo. La saira tschainain nus e guardain in film.",
+    "Jau lev a las sis e prepar l'ensolver. A las otg port jau mia figlia a scola, lura vom jau a la lavur cun il velo. La saira tschanain nus e guardain in film.",
     "Fitg bain, grazia. Ussa faschain nus la segunda part.",
   ],
   listen: ["Co avais Vus num", "tge lavur", "uffants", "di normal"],
