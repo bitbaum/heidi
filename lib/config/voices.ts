@@ -17,7 +17,7 @@
  * missing.
  *
  * WHAT MAY BE LISTED. A voice whose model AND training data allow commercial
- * use: CC0, CC BY or MIT, read on the voice's own model card and its
+ * use: public domain, CC0, CC BY or MIT, read on the voice's own model card and its
  * dataset's page. Never a non-commercial licence (Meta's MMS-TTS is
  * CC BY-NC 4.0; Piper's `pavoque` voice is trained on CC BY-NC-SA data), and
  * never a voice trained on cloned or synthetic speech of unclear origin.
@@ -31,7 +31,7 @@
  * from the pack, so a course whose line no voice can say (Zurich German) only
  * ever has its Standard German meaning rendered, never the dialect line.
  */
-export type VoiceLicence = "CC0 1.0" | "CC BY 4.0" | "MIT";
+export type VoiceLicence = "Public domain" | "CC0 1.0" | "CC BY 4.0" | "MIT";
 
 /** One dataset a voice learned from: its own, or the base model's it was finetuned from. */
 export type VoiceData = { name: string; url: string; licence: VoiceLicence; licenceUrl: string; by?: string };
@@ -56,8 +56,8 @@ const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 
 /**
  * Hi-Fi TTS (OpenSLR 109, CC BY 4.0): LibriVox reader 92's English (Cori
- * Samuel). The English voice is that reader's, and the medium French and
- * Italian voices were finetuned from it (their model cards).
+ * Samuel). The medium French and Italian voices were finetuned from it
+ * (their model cards).
  */
 const HIFI_TTS: VoiceData = { name: "Hi-Fi TTS (reader 92)", url: "https://www.openslr.org/109/", licence: "CC BY 4.0", licenceUrl: CC_BY };
 
@@ -97,13 +97,25 @@ export const VOICES = {
     modelLicence: "MIT",
     data: [{ name: "OHF-Voice voice-datasets", by: "Open Home Foundation", url: "https://github.com/OHF-Voice/voice-datasets", licence: "CC0 1.0", licenceUrl: CC0 }, HIFI_TTS],
   },
-  cori: {
-    id: "en_GB-cori-medium",
-    name: "Cori",
-    lang: "en-GB",
-    model: `${PIPER}/en/en_GB/cori/medium`,
+  /**
+   * The English course is American (`variety/packs/en.ts`), so its voice is.
+   * Read on 2026-12-31: the dataset's page, opened («This dataset is in the
+   * public domain in the US (and most likely other countries as well)»), and
+   * the voice's MODEL_CARD, as a web search showed it, not opened: licence
+   * «public domain», «Trained from scratch for 1000 epochs on medium quality
+   * settings using the LJ Speech dataset». From scratch matters: most
+   * American Piper voices were finetuned from `lessac`, whose recordings are
+   * for research only.
+   */
+  ljspeech: {
+    id: "en_US-ljspeech-high",
+    name: "LJ Speech",
+    lang: "en-US",
+    model: `${PIPER}/en/en_US/ljspeech/high`,
     modelLicence: "MIT",
-    data: [HIFI_TTS],
+    data: [
+      { name: "The LJ Speech Dataset", by: "Keith Ito, Linda Johnson (LibriVox)", url: "https://keithito.com/LJ-Speech-Dataset/", licence: "Public domain", licenceUrl: "https://keithito.com/LJ-Speech-Dataset/" },
+    ],
   },
 } as const satisfies Record<string, FileVoice>;
 
@@ -122,7 +134,7 @@ export const COURSE_VOICES: Readonly<Record<string, VoiceId>> = {
   "de-ch": "thorsten",
   "fr-ch": "siwis",
   "it-ch": "paola",
-  en: "cori",
+  en: "ljspeech",
 };
 
 /** The voice a course's audio files are rendered with, or null. */

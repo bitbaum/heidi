@@ -55,7 +55,7 @@ export const SWISS_LANGUAGES = [
   { id: "it", tag: "it-CH", endonym: "Italiano", status: "written", course: "it-ch" },
   { id: "rm", tag: "rm", endonym: "Rumantsch", status: "written", course: "rm" },
   // Not a language of the country, but the one many teams here share: last, and open.
-  { id: "en", tag: "en-GB", endonym: "English", status: "available", start: "situations", course: "en" },
+  { id: "en", tag: "en-US", endonym: "English", status: "available", start: "situations", course: "en" },
 ] as const satisfies readonly SwissLanguage[];
 
 

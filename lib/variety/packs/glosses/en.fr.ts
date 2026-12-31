@@ -302,7 +302,7 @@ export const GLOSSES: GlossSet = {
     "Ja. Es gibt es unten ab halb sieben.": "Oui. Il est servi en bas à partir de six heures et demie.",
     "Wäre es möglich, ein ruhiges Zimmer zu haben?": "Serait-il possible d'avoir une chambre calme ?",
     "Dann gebe ich Ihnen eines nach hinten hinaus. Es geht auf den Garten.": "Alors je vous en donne une à l'arrière. Elle donne sur le jardin.",
-    "Sie sind im dritten Stock. Der Lift ist gleich um die Ecke.": "Vous êtes au troisième étage. L'ascenseur est juste au coin.",
+    "Sie sind im obersten Stock. Der Lift ist gleich um die Ecke.": "Vous êtes au dernier étage. L'ascenseur est juste au coin.",
     "Danke. Bis wann muss ich auschecken?": "Merci. Jusqu'à quelle heure dois-je libérer la chambre ?",
     "Bis elf, aber Sie können das Gepäck bei uns lassen.": "Jusqu'à onze heures, mais vous pouvez nous laisser vos bagages.",
     "Entschuldigung, die Heizung in meinem Zimmer geht nicht.": "Excusez-moi, le chauffage de ma chambre ne marche pas.",

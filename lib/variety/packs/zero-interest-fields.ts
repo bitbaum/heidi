@@ -61,6 +61,6 @@ export const EN_FIELDS: Fields = {
     words: ["meeting", "colleague", "manager", "boss", "customer", "deadline", "invoice", "offer", "training", "salary", "agenda", "minutes", "suggest", "agree", "postpone"],
     scenes: ["at-work", "coffee-break", "team-meeting", "video-call", "office-phone", "review-talk", "job-interview"],
   },
-  everyday: { words: ["luggage", "suitcase", "ticket", "platform", "flight", "delay", "station", "corner", "receipt", "mobile", "key"], scenes: ["airport", "hotel", "asking-the-way", "small-talk", "doctor"] },
-  food: { words: ["breakfast", "lunch", "dinner", "starter", "menu", "dish", "bill"], scenes: ["restaurant"] },
+  everyday: { words: ["luggage", "suitcase", "ticket", "platform", "flight", "delay", "station", "corner", "receipt", "cellphone", "key"], scenes: ["airport", "hotel", "asking-the-way", "small-talk", "doctor"] },
+  food: { words: ["breakfast", "lunch", "dinner", "appetizer", "menu", "dish", "check"], scenes: ["restaurant"] },
 };

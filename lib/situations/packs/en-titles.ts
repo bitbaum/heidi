@@ -46,7 +46,7 @@ export const EN_SCENE_WORDS: Readonly<Record<string, Readonly<Record<string, Sce
     ru: { title: "Кофейный перерыв", scene: "Выходные, поход над Туном, простуженные дети и коллега, который уходит." },
   },
   "team-meeting": {
-    en: { title: "The team meeting", scene: "Where things stand, chasing a client, a launch that slips by a week, and your own suggestion." },
+    en: { title: "The team meeting", scene: "Where things stand, following up with a client, a launch that slips by a week, and your own suggestion." },
     de: { title: "Die Teamsitzung", scene: "Der Stand der Dinge, ein Kunde, der nicht antwortet, ein Start, der sich um eine Woche verschiebt, und dein eigener Vorschlag." },
     gsw: { title: "D Teamsitzig", scene: "Wie s staat, en Chund, wo nöd antwortet, en Start, wo sich um e Wuche verschiebt, und din eigete Vorschlag." },
     fr: { title: "La séance d’équipe", scene: "Où en sont les choses, un client à relancer, un lancement repoussé d’une semaine, et ta propre proposition." },
@@ -100,7 +100,7 @@ export const EN_SCENE_WORDS: Readonly<Record<string, Readonly<Record<string, Sce
     ru: { title: "На празднике", scene: "Кого ты здесь знаешь, чем занимаешься, давно ли ты тут, и как вежливо закончить разговор." },
   },
   "asking-the-way": {
-    en: { title: "Visitors ask you the way", scene: "The castle, the bridge, a lift for the pushchair, and somewhere to eat: this time you know the answer." },
+    en: { title: "Visitors ask you the way", scene: "The castle, the bridge, an elevator for the stroller, and somewhere to eat: this time you know the answer." },
     de: { title: "Gäste fragen dich nach dem Weg", scene: "Das Schloss, die Brücke, ein Lift für den Kinderwagen und etwas zu essen: Diesmal weisst du die Antwort." },
     gsw: { title: "Gescht fröged dich nach em Wäg", scene: "S Schloss, d Brugg, en Lift für de Chinderwage und öppis z ässe: Das Mal weisch du d Antwort." },
     fr: { title: "On te demande le chemin", scene: "Le château, le pont, un ascenseur pour la poussette et un endroit où manger : cette fois, c’est toi qui sais." },
@@ -118,7 +118,7 @@ export const EN_SCENE_WORDS: Readonly<Record<string, Readonly<Record<string, Sce
     ru: { title: "В аэропорту", scene: "Слишком тяжёлый чемодан, место у окна, ещё не объявленный выход и задержка рейса." },
   },
   hotel: {
-    en: { title: "At the hotel", scene: "The booking, breakfast, a quiet room, and a heater that does not work." },
+    en: { title: "At the hotel", scene: "The reservation, breakfast, a quiet room, and heat that does not work." },
     de: { title: "Im Hotel", scene: "Die Buchung, das Frühstück, ein ruhiges Zimmer und eine Heizung, die nicht geht." },
     gsw: { title: "Im Hotel", scene: "D Buechig, s Zmorge, es ruhigs Zimmer und e Heizig, wo nöd gaat." },
     fr: { title: "À l’hôtel", scene: "La réservation, le petit déjeuner, une chambre calme et un chauffage en panne." },
@@ -127,7 +127,7 @@ export const EN_SCENE_WORDS: Readonly<Record<string, Readonly<Record<string, Sce
     ru: { title: "В гостинице", scene: "Бронь, завтрак, тихий номер и отопление, которое не работает." },
   },
   restaurant: {
-    en: { title: "At the restaurant", scene: "A table for two, the fish pie, nuts you cannot eat, and the bill." },
+    en: { title: "At the restaurant", scene: "A table for two, the fish pie, nuts you cannot eat, and the check." },
     de: { title: "Im Restaurant", scene: "Ein Tisch für zwei, die Fischpastete, Nüsse, die du nicht verträgst, und die Rechnung." },
     gsw: { title: "Im Restaurant", scene: "En Tisch für zwei, d Fischpaschtete, Nüss, wo du nöd verträisch, und d Rächnig." },
     fr: { title: "Au restaurant", scene: "Une table pour deux, la tourte au poisson, des noix que tu ne supportes pas et l’addition." },

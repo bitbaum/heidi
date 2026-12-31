@@ -302,7 +302,7 @@ export const GLOSSES: GlossSet = {
     "Ja. Es gibt es unten ab halb sieben.": "Да. Его подают внизу с половины седьмого.",
     "Wäre es möglich, ein ruhiges Zimmer zu haben?": "Можно ли получить тихий номер?",
     "Dann gebe ich Ihnen eines nach hinten hinaus. Es geht auf den Garten.": "Тогда поселю вас с обратной стороны. Окна выходят в сад.",
-    "Sie sind im dritten Stock. Der Lift ist gleich um die Ecke.": "Вы на третьем этаже. Лифт сразу за углом.",
+    "Sie sind im obersten Stock. Der Lift ist gleich um die Ecke.": "Вы на верхнем этаже. Лифт сразу за углом.",
     "Danke. Bis wann muss ich auschecken?": "Спасибо. До какого часа нужно освободить номер?",
     "Bis elf, aber Sie können das Gepäck bei uns lassen.": "До одиннадцати, но багаж можно оставить у нас.",
     "Entschuldigung, die Heizung in meinem Zimmer geht nicht.": "Извините, у меня в номере не работает отопление.",

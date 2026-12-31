@@ -10,6 +10,10 @@ import type { VocabularyEntry } from "../pack.ts";
  * «eventually» are also in the Federal Chancellery's own list
  * (`en-conventions.ts`, ch. 1). The examples are written for this product.
  *
+ * AMERICAN WORDS, one each («elevator», «check», «appetizer»), as the course
+ * is; the British word for the thing is right too, and never an option marked
+ * wrong. «cellphone» in one word is a variant in Merriam-Webster's entry «cell phone».
+ *
  * LEVELS are declared, as in every course entered from zero.
  */
 export const EN_VOCABULARY: readonly VocabularyEntry[] = [
@@ -110,9 +114,9 @@ export const EN_VOCABULARY: readonly VocabularyEntry[] = [
   { target: "feedback", bridge: "die Rückmeldung", group: "work", wordClass: "noun", level: "A2" },
   { target: "reason", bridge: "der Grund", group: "work", wordClass: "noun", level: "A2" },
   { target: "agenda", bridge: "die Traktandenliste", group: "work", wordClass: "noun", level: "B1", mistakenFor: "die Agenda (der Kalender)" },
-  { target: "diary", bridge: "die Agenda, der Kalender", group: "work", wordClass: "noun", level: "B1" },
+  { target: "calendar", bridge: "die Agenda, der Kalender", group: "work", wordClass: "noun", level: "B1" },
   { target: "minutes", bridge: "das Protokoll (einer Sitzung)", group: "work", wordClass: "noun", level: "B1", mistakenFor: "die Minuten", example: { target: "Who is taking the minutes?", bridge: "Wer schreibt das Protokoll?" } },
-  { target: "mobile", bridge: "das Handy", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "cellphone", bridge: "das Handy", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "key", bridge: "der Schlüssel", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "wallet", bridge: "das Portemonnaie", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "luggage", bridge: "das Gepäck", group: "everyday", wordClass: "noun", level: "A2" },
@@ -125,20 +129,20 @@ export const EN_VOCABULARY: readonly VocabularyEntry[] = [
   { target: "receipt", bridge: "die Quittung", group: "everyday", wordClass: "noun", level: "A2", mistakenFor: "das Rezept", example: { target: "Could I have a receipt, please?", bridge: "Könnte ich bitte eine Quittung haben?" } },
   { target: "prescription", bridge: "das Rezept (vom Arzt)", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "recipe", bridge: "das Rezept (zum Kochen)", group: "everyday", wordClass: "noun", level: "A2" },
-  { target: "bill", bridge: "die Rechnung (im Restaurant)", group: "everyday", wordClass: "noun", level: "A1" },
+  { target: "check", bridge: "die Rechnung (im Restaurant)", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "gift", bridge: "das Geschenk", group: "everyday", wordClass: "noun", level: "A2", mistakenFor: "das Gift", example: { target: "Is it a gift?", bridge: "Ist es ein Geschenk?" } },
   { target: "poison", bridge: "das Gift", group: "everyday", wordClass: "noun", level: "B1" },
   { target: "breakfast", bridge: "das Frühstück", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "lunch", bridge: "das Mittagessen", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "dinner", bridge: "das Abendessen", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "starter", bridge: "die Vorspeise", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "appetizer", bridge: "die Vorspeise", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "menu", bridge: "die Speisekarte", group: "everyday", wordClass: "noun", level: "A1", mistakenFor: "das Menü" },
   { target: "dish", bridge: "das Gericht", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "corner", bridge: "die Ecke", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "bridge", bridge: "die Brücke", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "station", bridge: "der Bahnhof", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "lake", bridge: "der See", group: "everyday", wordClass: "noun", level: "A1" },
-  { target: "lift", bridge: "der Aufzug", group: "everyday", wordClass: "noun", level: "A2" },
+  { target: "elevator", bridge: "der Aufzug", group: "everyday", wordClass: "noun", level: "A2" },
   { target: "floor", bridge: "der Stock, der Boden", group: "everyday", wordClass: "noun", level: "A2", mistakenFor: "der Flur" },
   { target: "weather", bridge: "das Wetter", group: "everyday", wordClass: "noun", level: "A1" },
   { target: "weekend", bridge: "das Wochenende", group: "everyday", wordClass: "noun", level: "A1" },

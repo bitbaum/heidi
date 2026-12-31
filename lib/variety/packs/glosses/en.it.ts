@@ -302,7 +302,7 @@ export const GLOSSES: GlossSet = {
     "Ja. Es gibt es unten ab halb sieben.": "Sì. Viene servita di sotto dalle sei e mezza.",
     "Wäre es möglich, ein ruhiges Zimmer zu haben?": "Sarebbe possibile avere una camera tranquilla?",
     "Dann gebe ich Ihnen eines nach hinten hinaus. Es geht auf den Garten.": "Allora gliene do una sul retro. Dà sul giardino.",
-    "Sie sind im dritten Stock. Der Lift ist gleich um die Ecke.": "È al terzo piano. L'ascensore è appena girato l'angolo.",
+    "Sie sind im obersten Stock. Der Lift ist gleich um die Ecke.": "È all'ultimo piano. L'ascensore è appena girato l'angolo.",
     "Danke. Bis wann muss ich auschecken?": "Grazie. Entro che ora devo lasciare la camera?",
     "Bis elf, aber Sie können das Gepäck bei uns lassen.": "Entro le undici, ma può lasciare i bagagli da noi.",
     "Entschuldigung, die Heizung in meinem Zimmer geht nicht.": "Mi scusi, il riscaldamento della mia camera non funziona.",

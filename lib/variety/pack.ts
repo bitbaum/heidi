@@ -720,6 +720,16 @@ export type Orthography = {
    */
   respellings?: readonly (readonly [from: string, to: string])[];
   /**
+   * ANOTHER WRITTEN STANDARD of the same language, turned into this course's:
+   * British «organise» for American «organize». Both are right, so a typed
+   * answer in the other one counts (`practice/compare.ts`). Not `respellings`:
+   * those say that no spelling is wrong; here one outside both still is.
+   *
+   * Each pair is a pattern for one lower-case word and its replacement. Text
+   * and not a RegExp, because the display it travels in is sent to the browser.
+   */
+  otherStandard?: readonly (readonly [pattern: string, ours: string])[];
+  /**
    * How the purity gate folds a spelling without a standard
    * (`variety/purity.ts`): `lengthMark` removes a length mark (group 1 is
    * what stays: «stah» → «sta»), `long` tells a vowel marked long, and
@@ -1639,11 +1649,12 @@ export type Spelling = {
   standardised: boolean;
   locale: string;
   respellings: readonly (readonly [from: string, to: string])[];
+  otherStandard?: Orthography["otherStandard"];
 };
 
 export function spellingOf(pack: Pick<VarietyPack, "orthography">): Spelling {
-  const { standardised, locale, respellings } = pack.orthography;
-  return { standardised, locale, respellings: standardised ? [] : (respellings ?? []) };
+  const { standardised, locale, respellings, otherStandard } = pack.orthography;
+  return { standardised, locale, respellings: standardised ? [] : (respellings ?? []), ...(otherStandard ? { otherStandard } : {}) };
 }
 
 /** Writing direction of the taught variety's script (`"ltr"` unless declared `"rtl"`). */
