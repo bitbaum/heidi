@@ -581,6 +581,10 @@ export const ru: Dictionary = {
   },
 
   model: {
+    /** The model sheet (`byok/model-sheet.tsx`): what it is for, in a word and a line; and the heading over the own-key part. */
+    sheetTitle: "Модель",
+    sheetLead: "Модель выбирается за тебя. Выбери другую ниже или подключи свой ключ.",
+    ownTitle: "Свой ключ (для опытных)",
     /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
     tryAnother: "Выбрать другую модель",
     chip: "Модель",
