@@ -71,6 +71,11 @@ test("the refusal says which limit it is, so the chat can offer a pass instead o
   assert.equal(daily.status, 429);
   assert.equal(daily.headers.get("x-heidi-limit"), "daily");
   assert.equal((await daily.json()).limit, "daily");
+  // Somebody who pays is told it is their plan's day, so no screen offers them a pass.
+  const paid = dailyLimitReached({ ...spent, tier: "plus" });
+  assert.equal(paid.headers.get("x-heidi-limit"), "daily-plan");
+  assert.equal(dailyLimitReached({ ...spent, tier: "max" }).headers.get("x-heidi-limit"), "daily-plan");
+  assert.equal(dailyLimitReached({ ...spent, tier: "free" }).headers.get("x-heidi-limit"), "daily");
   // The five-minute refusal does not carry it.
   assert.equal(tooMany(spent).headers.get("x-heidi-limit"), null);
 });

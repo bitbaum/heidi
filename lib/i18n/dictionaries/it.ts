@@ -14,6 +14,7 @@ const teaser = {
   daily: "Questa era la parte gratuita di oggi. Domani torna, e con Plus ne hai di più.",
   plus: "Scopri Plus",
   paused: "Le risposte gratuite di Heidi fanno una pausa fino a domani. Esercizi, lezioni e giochi funzionano come sempre.",
+  plan: "Hai usato tutte le domande di oggi. Domani tornano.",
   crowded: "Al momento le risposte gratuite sono tutte occupate. Riprova più tardi. Esercizi, lezioni e giochi funzionano come sempre.",
   crowdedSeconds: "Al momento le risposte gratuite sono tutte occupate. Riprova tra {seconds} secondi. Esercizi, lezioni e giochi funzionano come sempre.",
   crowdedMinutes: "Al momento le risposte gratuite sono tutte occupate. Riprova tra circa {minutes} minuti. Esercizi, lezioni e giochi funzionano come sempre.",
@@ -464,7 +465,7 @@ export const it: Dictionary = {
     /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
     unanswered: "Non c'è ancora una risposta. Chiedi di nuovo e Heidi risponderà.",
     failed: "Qualcosa è andato storto da parte di Heidi, non tua. Premi «Riprova»: il secondo tentativo di solito funziona. Se fallisce ancora, invia un messaggio più breve.",
-    dailyLimit: "Hai usato le domande gratuite di oggi. Domani tornano. Con un pass ne hai tre volte tante.",
+    dailyLimit: "Hai usato le domande gratuite di oggi. Domani tornano. Con un pass ne hai di più.",
     getPass: "Prendi un pass",
     untranslated: "La traduzione è tornata nella lingua sbagliata. Premi «Riprova», oppure passa a «Auto» e chiedilo con parole tue.",
     translatedLead: "Ecco come si dice {varietyIn}.",

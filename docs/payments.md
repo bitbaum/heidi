@@ -385,8 +385,10 @@ whichever rail has a price.
 
 - **The franc meter** (`lib/domain/spend/`, table `spend_ledger`, migration
   `0043`): what a paying person's model calls may cost in any 30 days, on the
-  price before VAT: CHF 1.80 on Plus and on a pass, CHF 2.95 on Max
-  (`lib/config/spend.ts`). The most a call can cost is held first and settled
+  price before VAT: 12% of what the person pays, under a ceiling of CHF 1.80
+  on Plus and on a pass and CHF 2.95 on Max (`lib/config/spend.ts`). At the
+  default prices that is CHF 1.08 for Plus at CHF 9 a month and CHF 1.80 for
+  Max at CHF 15 a month; the ceilings are not reached. The most a call can cost is held first and settled
   to what it did cost. With no room left the work runs on the free models and
   the answer says so. Rates: `HEIDI_METER_USD_PER_M` (`model=in/out` per
   million tokens), else the model kit's price list, else the dearest known

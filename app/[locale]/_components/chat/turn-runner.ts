@@ -47,6 +47,8 @@ export type Words = {
   guestLimit?: string;
   /** The free side resting until tomorrow (`spend/teaser.ts`). */
   paused?: string;
+  /** A paid plan's own day used up (`dailyLimitReached`). Absent: the daily sentence. */
+  planLimit?: string;
   /** Every free model taken for now (`respond.ts`, `crowded`). */
   crowded?: string;
   /** The same with the time the models are back, when the server knew it (`crowdedSentence`). */
@@ -109,6 +111,8 @@ export function createTurnRunner({
       ? w.dailyLimit
       : result.kind === "paused"
       ? (w.paused ?? w.dailyLimit)
+      : result.kind === "plan"
+      ? (w.planLimit ?? w.dailyLimit)
       : result.kind === "crowded"
       ? (w.crowdedAt?.(result.retryAt) ?? w.crowded ?? w.failed)
       : result.kind === "unconfigured"

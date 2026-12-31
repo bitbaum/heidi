@@ -98,7 +98,7 @@ export function useWorkspaceTransport({
           ? { kind, action: { label: t.getPass, href: href(locale, "plans") }, retry: false }
           : kind === "guest"
             ? { kind, action: { label: t.guest.signUp, href: signUpToKeep(locale) }, retry: false }
-            : kind === "paused"
+            : kind === "paused" || kind === "plan"
               ? { kind, retry: false }
               : { kind },
       );

@@ -9,7 +9,14 @@ import type { Tier } from "../pay/tier.ts";
  *                            everything that is not Max is Plus, `tierOfPlan`)
  *   Heidi Max    CHF 2.95
  *
- * These are CEILINGS. Since 2026-12-14 a person's cap is the smaller of the
+ * These are CEILINGS, and at the launch prices nobody reaches them: a person's
+ * cap is 12% of what they pay, so (corrected 2026-12-31, pinned in
+ * `pay/revenue.test.ts`)
+ *
+ *   Plus at CHF 9 a month     CHF 1.08     Plus at CHF 79 a year    about CHF 0.78
+ *   Max at CHF 15 a month     CHF 1.80     Max at CHF 129 a year    about CHF 1.27
+ *
+ * Since 2026-12-14 a person's cap is the smaller of the
  * ceiling and `MODEL_SHARE` of what they actually pay (`domain/spend/cap.ts`,
  * `pay/revenue.ts`): invite days and an owner's code keep every Plus feature
  * that costs Heidi nothing, but no billed model, because nobody paid for one.
@@ -32,8 +39,9 @@ const CAP_MICRO = { plus: 1_800_000, max: 2_950_000 } as const;
 /**
  * THE SHARE OF WHAT A PERSON PAYS that their model calls may cost Heidi
  * (owner, 2026-12-14: "we don't subsidise usage"). 12% is the CFO's Plus cap
- * against the Plus price (1.80 of 15), so a full-price Plus month gives the
- * same cap as before; an intro month, a year paid at once (spread over its
+ * against a CHF 15 month (1.80 of 15). Plus has cost CHF 9 since the launch
+ * prices, which makes its real cap CHF 1.08, and CHF 15 is Max's price: the
+ * 1.80 ceiling is reached by nobody on Plus. An intro month, a year paid at once (spread over its
  * days) or a gift gives 12% of what it actually brought in; days nobody
  * paid for give nothing. The tier's cap above stays the ceiling either way.
  * The remaining 88% pays the card fees, VAT once registered, and the margin:

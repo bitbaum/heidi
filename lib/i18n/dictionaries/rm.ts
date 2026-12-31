@@ -30,6 +30,7 @@ const teaser = {
   daily: "Quai era la part gratuita dad oz. Damaun è ella puspè qua, e cun Plus has ti dapli.",
   plus: "Guardar Plus",
   paused: "Las respostas gratuitas da Heidi fan ina pausa fin damaun. Exercizis, lecziuns e gieus funcziunan sco adina.",
+  plan: "Ti has duvrà tut las dumondas dad oz. Damaun èn ellas puspè qua.",
   crowded: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova pli tard anc ina giada. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowdedSeconds: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova anc ina giada en {seconds} secundas. Exercizis, lecziuns e gieus funcziunan sco adina.",
   crowdedMinutes: "Las respostas gratuitas èn actualmain tuttas occupadas. Emprova anc ina giada en circa {minutes} minutas. Exercizis, lecziuns e gieus funcziunan sco adina.",
@@ -480,7 +481,7 @@ export const rm: Dictionary = {
     /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
     unanswered: "Anc nagina resposta. Dumonda anc ina giada, e Heidi respunda.",
     failed: "Tar Heidi è insatge ì mal, betg tar tai. Smatga «Emprova danovamain»: il segund emprov funcziuna per il solit. Sch'i na va puspè betg, tramett in messadi pli curt.",
-    dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua. Cun in pass has ti trais giadas dapli.",
+    dailyLimit: "Ti has duvrà las dumondas gratuitas d'oz. Damaun èn ellas puspè qua. Cun in pass has ti dapli.",
     getPass: "Prenda in pass",
     untranslated: "La translaziun è returnada en il fauss linguatg. Smatga «Emprova danovamain», u mida a «Auto» e dumonda cun tes agens pleds.",
     translatedLead: "Uschia di ins quai {varietyIn}.",

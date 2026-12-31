@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "../db/schema.ts";
+import { SUBSCRIPTION_PRICE_DEFAULTS } from "../config/payments.ts";
 import { MODEL_SHARE, spendCapMicro } from "../config/spend.ts";
 import { capFromPaid } from "../domain/spend/cap.ts";
 import { paidPer30Micro, per30Micro, recordInvoice } from "./revenue.ts";
@@ -41,6 +42,17 @@ test("a payment counts per thirty days, never more than it is", () => {
   assert.equal(per30Micro({ amountRappen: 1500, from, until: new Date(30 * DAY) }), 15 * FRANC);
   assert.equal(per30Micro({ amountRappen: 12900, from, until: new Date(365 * DAY) }), Math.floor((12900 * 10_000 * 30) / 365));
   assert.equal(per30Micro({ amountRappen: 800, from, until: new Date(7 * DAY) }), 8 * FRANC, "a short period is not multiplied up");
+});
+
+test("the caps the default prices really give, as `config/spend.ts` and `docs/payments.md` state them", () => {
+  // The comments said «1.80 of 15» for Plus while Plus cost CHF 9 (found 2026-12-31). A price change must change them too.
+  const month = (tier: "plus" | "max") => capFromPaid(tier, Number(SUBSCRIPTION_PRICE_DEFAULTS[tier].month) * FRANC);
+  const year = (tier: "plus" | "max") => capFromPaid(tier, per30Micro({ amountRappen: Number(SUBSCRIPTION_PRICE_DEFAULTS[tier].year) * 100, from: new Date("2027-01-01T00:00:00Z"), until: new Date("2028-01-01T00:00:00Z") }));
+  assert.equal(month("plus"), 1_080_000);
+  assert.equal(month("max"), 1_800_000);
+  assert.ok(month("plus") < spendCapMicro("plus") && month("max") < spendCapMicro("max"), "the ceilings are not reached");
+  assert.ok(Math.abs(year("plus") - 780_000) < 10_000, String(year("plus")));
+  assert.ok(Math.abs(year("max") - 1_270_000) < 10_000, String(year("max")));
 });
 
 test("the cap is the share of what the person pays, under the tier's ceiling; nothing paid, nothing billed", () => {

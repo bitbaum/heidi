@@ -103,11 +103,11 @@ export function fromRows(rows: unknown): HeidiMessage[] {
 }
 
 /** Why a turn brought no answer, as the four sentences the reader can act on. */
-export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "guest" | "paused" | "untranslated" | "crowded";
+export type FailureKind = "unconfigured" | "failed" | "unreachable" | "blind" | "limit" | "plan" | "guest" | "paused" | "untranslated" | "crowded";
 
 export function failureSentence(
   kind: FailureKind,
-  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string; crowded?: string; crowdedSeconds?: string; crowdedMinutes?: string } },
+  t: { notConfigured: string; unreachable: string; cannotSeePicture: string; failed: string; dailyLimit: string; untranslated?: string; guest?: { limit: string }; caps?: { paused: string; plan?: string; crowded?: string; crowdedSeconds?: string; crowdedMinutes?: string } },
   /** For `crowded`: when the free models are back, if the server knew. */
   retryAt?: number,
 ): string {
@@ -119,6 +119,8 @@ export function failureSentence(
   if (kind === "guest") return t.guest?.limit ?? t.dailyLimit;
   // The day's free questions are used up. The thread's footer links the pass.
   if (kind === "limit") return t.dailyLimit;
+  // The same on a paid plan: tomorrow, and nothing to buy.
+  if (kind === "plan") return t.caps?.plan ?? t.dailyLimit;
   // `blind` has its own sentence: `failed` says "try again in a moment",
   // which cannot work when nothing in reach has eyes.
   if (kind === "unconfigured") return t.notConfigured;
