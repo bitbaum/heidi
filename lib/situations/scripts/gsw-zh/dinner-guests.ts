@@ -12,7 +12,7 @@ export default script(
     say("A2", "Schön, bisch da! Chumm ine. Was wotsch trinke?", "Schön, dass du da bist! Komm herein. Was willst du trinken?"),
     hear("A2", "Es Glas Wiisse, wänn d eine häsch. Das schmöckt ja guet bis is Stägehuus!", "Ein Glas Weissen, wenn du einen hast. Das riecht ja gut bis ins Treppenhaus!"),
     say("A2", "Es git Linse mit vill Zibele, wie bi mim Grosi.", "Es gibt Linsen mit viel Zwiebeln, wie bei meiner Grossmutter."),
-    hear("B1", "Mmh! Isch si vo da, dis Grosi? Wie bisch du ufgwachse?", "Mmh! Ist sie von hier, deine Grossmutter? Wie bist du aufgewachsen?"),
+    hear("B1", "Mmh! Isch si vo da, dis Grosi? Wie bisch du gross worde?", "Mmh! Ist sie von hier, deine Grossmutter? Wie bist du aufgewachsen?"),
     say("B1", "Nei, vo wiit. Mir sind sächs Chind gsi, und wer z spaat cho isch, hät nüt meh übercho.", "Nein, von weit her. Wir waren sechs Kinder, und wer zu spät kam, bekam nichts mehr."),
     hear("B1", "Bi eus hät ame de Hund de Räscht übercho. Dörf ich no öppis neh?", "Bei uns bekam jeweils der Hund den Rest. Darf ich noch etwas nehmen?"),
     say("A1", "Sicher, es hät no gnueg.", "Sicher, es hat noch genug."),
@@ -23,7 +23,7 @@ export default script(
   ],
   [
     { id: "what-time", heard: 1, right: 2, wrong: [6, 10, 4], lesson: "question-word", listen: { word: "Wänn", means: "Wann" } },
-    { id: "growing-up", heard: 7, right: 8, wrong: [10, 12, 2], lesson: "question-word", listen: { word: "ufgwachse", means: "aufgewachsen" } },
+    { id: "growing-up", heard: 7, right: 8, wrong: [10, 12, 2], lesson: "question-word", listen: { word: "gross worde", means: "aufgewachsen" } },
     { id: "some-more", heard: 9, right: 10, wrong: [2, 8, 14], lesson: "yes-no", listen: { word: "no öppis neh", means: "noch etwas nehmen" } },
   ],
 );
