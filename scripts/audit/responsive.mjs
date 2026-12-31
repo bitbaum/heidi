@@ -72,9 +72,25 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
  */
 const PROBE = ["", "/portal"];
 
+/** A conversation written for one learner (`lib/domain/made/`): long words of a trade, as the screen meets them. */
+const MADE = {
+  id: "made-audit1",
+  title: "Die Proben im Tiefkühlschrank nach dem Alarm",
+  about: "In der Nacht ging der Alarm los. Du prüfst mit einer Kollegin, welche Proben noch brauchbar sind.",
+  brief: "Ein Labor für Blutanalysen.",
+  locale: "de",
+  at: "2026-12-31T08:00:00.000Z",
+  written: {
+    model: "a-provider/a-long-model-name-instruct:free",
+    lines: ["De Alarm vom Tüüfchüeler isch hüt z Nacht losggange.", "Weles Gstell söll ich zeerscht aaluege?", "Die obe, di taued zeerscht uuf.", "Guet, ich fange mit dene aa.", "Lueg uf d Etikette.", "Zwei sind verloffe. Wo schriib ich das uuf?", "Is Laborbuech, mit de Ziit und dim Name.", "Guet, das mach ich grad."].map((target, at) => ({ by: at % 2 ? "say" : "hear", level: "A2", target, bridge: `Satz ${at}: ${target}`, meaning: `Satz ${at}: ${target}` })),
+    replies: [{ heard: 0, right: 1, wrong: [3, 5, 7] }],
+    words: [{ word: "de Tüüfchüeler", means: "der Tiefkühlschrank" }, { word: "d Probenentnahmebschiinigung", means: "die Probenentnahmebescheinigung" }],
+  },
+};
+
 /** Every page below a locale. A route missing here is a route nobody measures. */
 const PATHS = [
-  "", "/chat", "/portal", "/me", "/me/words", "/me/habits", "/together", "/practice/path", "/about", "/contribute", "/dialect", "/dialect/zueriduetsch",
+  "", "/chat", "/portal", "/me", "/me/words", "/me/habits", "/together", "/practice/path", "/practice/made/made-audit1", "/about", "/contribute", "/dialect", "/dialect/zueriduetsch",
   // Basel is the one area on the far side of the first isogloss, and the one
   // whose branch panel shows two identical forms; Bündnerdütsch is the one
   // that belongs to no branch. Both render a path the taught area does not.
@@ -448,7 +464,7 @@ for (const theme of THEMES) {
     // Before the first paint, so the page renders WITH the data rather than
     // filling in afterwards and being measured empty.
     await context.addInitScript(
-      ([saved, draft, answered]) => {
+      ([saved, draft, answered, made]) => {
         try {
           localStorage.setItem("heidi.saved.v1", JSON.stringify(saved));
           localStorage.setItem("heidi.chat.draft.v1", JSON.stringify({ ...draft, updatedAt: new Date().toISOString() }));
@@ -462,13 +478,13 @@ for (const theme of THEMES) {
           // question, the one with nine tiles.
           localStorage.setItem(
             "heidi.profile.v2",
-            JSON.stringify({ v: 2, courses: { "gsw-zh": { interests: ["politics", "sport", "science"], step: "interests", at: new Date().toISOString() } } }),
+            JSON.stringify({ v: 2, courses: { "gsw-zh": { interests: ["politics", "sport", "science"], step: "interests", made: [made], at: new Date().toISOString() } } }),
           );
         } catch {
           // A browser with storage denied still has to render; so does this.
         }
       },
-      [SAVED, DRAFT, ANSWERED],
+      [SAVED, DRAFT, ANSWERED, MADE],
     );
 
     const page = await context.newPage();
