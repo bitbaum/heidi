@@ -1,3 +1,4 @@
+import { decodeMade, type MadeScene } from "../made/made.ts";
 import { decodeOwnPaths, type OwnPath } from "../paths/own-path.ts";
 import type { CourseId } from "../../course/registry.ts";
 import type { BridgeLevel } from "../meaning/meaning.ts";
@@ -75,6 +76,8 @@ export type ProfileRecord = {
   guidedPath?: string;
   /** The paths they made themselves (`paths/own-path.ts`), newest first; `guidedPath` names the chosen one like any other. */
   ownPaths?: OwnPath[];
+  /** The conversations written for this learner, planned or written (`made/made.ts`): the lessons only their own paths have. */
+  made?: MadeScene[];
   /** Guided lessons marked «Skip, I know this» (L03): done for the path, undone with one tap. */
   guidedSkipped?: string[];
   /** When each guided lesson's test was passed (`lessons/lesson.ts`): a date, never a score. */
@@ -210,6 +213,7 @@ export function decodeProfile(raw: string): ProfileRecord | null {
     ...(guidedFocus === "understand" || guidedFocus === "respond" ? { guidedFocus } : {}),
     ...(typeof guidedPath === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(guidedPath) ? { guidedPath } : {}),
     ...(decodeOwnPaths((value as Record<string, unknown>).ownPaths) ? { ownPaths: decodeOwnPaths((value as Record<string, unknown>).ownPaths)! } : {}),
+    ...(decodeMade((value as Record<string, unknown>).made) ? { made: decodeMade((value as Record<string, unknown>).made)! } : {}),
     ...(guidedFeedback === "practice" || guidedFeedback === "test" ? { guidedFeedback } : {}),
     ...(decodeReasons(reasons, reason) ? { reasons: decodeReasons(reasons, reason) } : {}),
     ...(decodeInterests(interests) ? { interests: decodeInterests(interests) } : {}),

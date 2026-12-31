@@ -1,5 +1,6 @@
 import { textIn } from "@/lib/i18n/hand-written";
 import { HomePath } from "./_components/lessons/home-path";
+import { WorkDoor } from "./_components/home/work-door";
 import Link from "next/link";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { href, WELCOME } from "@/lib/i18n/routes";
@@ -237,6 +238,11 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
       </Scene>
 
       <Shell>
+        {/* THE BOX THAT MAKES IT THEIRS: their job in, their path out (`made/`). Not on the everyday phone screen of somebody who has begun: their path has the same box. */}
+        <section className={`border-b border-border-subtle py-12 sm:py-20 ${front || tour ? "" : "max-md:hidden"}`} aria-labelledby="work" data-home-work>
+          <SectionHeading id="work" title={dict.learningPath.made.doorTitle} lead={dict.learningPath.made.doorLead} />
+          <WorkDoor locale={locale} next={href(locale, "practice/path")} courses={front ? courseOptions(locale, true, access.courses) : undefined} t={dict.learningPath} micT={dict.chat} pick={t.front.pick} words={dict.settings.course} />
+        </section>
         {/* What the languages are learned FOR, in the headings the situations really stand under. */}
         {front && (
           <section className="border-b border-border-subtle py-12 sm:py-20" aria-labelledby="needs" data-home-needs>

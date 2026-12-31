@@ -204,6 +204,14 @@ export default async function OrganisationsPage({
             );
           })}
         </ul>
+        {/* No list holds every job: theirs, tried at once with its own description (`lib/domain/made/`). */}
+        <div lang={lang} className="mt-8 max-w-measure" data-org-own-job>
+          <h3 className="m-0 font-heading text-lg font-semibold leading-snug tracking-display text-fg-primary">{SECTOR_PAGE.missingTitle[lang]}</h3>
+          <p className="mb-0 mt-2 text-base leading-relaxed text-fg-secondary">{SECTOR_PAGE.missingBody[lang]}</p>
+          <Link href={`${href(locale, "practice/path")}#choose`} className="mt-2 inline-flex min-h-11 items-center text-base font-medium text-link underline underline-offset-4 hover:text-accent">
+            {SECTOR_PAGE.missingLink[lang]} →
+          </Link>
+        </div>
       </Section>
 
       {/*

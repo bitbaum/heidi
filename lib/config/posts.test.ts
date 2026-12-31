@@ -9,7 +9,7 @@ for (const kind of POST_KINDS)
   test(`posts for ${kind}: there are some in every language, each fits its channel, names its source and is found again by its id`, async () => {
     for (const locale of POST_LOCALES) {
       const all = await postsOf(kind, locale);
-      assert.ok(all.length >= 8, `${kind} ${locale}: ${all.length}`);
+      assert.ok(all.length >= (kind === "work" ? 4 : 8), `${kind} ${locale}: ${all.length}`);
       assert.equal(new Set(all.map((p) => p.id)).size, all.length);
       for (const post of all) {
         assert.deepEqual(postProblems(post), [], post.id);

@@ -547,6 +547,15 @@ export const FLOWS: readonly Flow[] = [
     recipients: [],
   },
   {
+    // Text pasted on the front page or in the chat, for the next page to make a path from
+    // (`lib/browser/handed-over.ts`). Read once and removed.
+    id: "pathSource",
+    place: "device",
+    where: "sessionStorage · heidi.path-source.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // Which study surfaces this signed-in tab has already noted today (`lib/browser/session-monitor.ts`),
     // so a reload does not send a duplicate ping. Gone when the tab closes.
     id: "activitySent",
@@ -1069,14 +1078,28 @@ export const FLOWS: readonly Flow[] = [
   },
   {
     /**
-     * A learning path drafted from what somebody needs
-     * (`lib/domain/paths/draft.ts`): the sentence they typed and how much
-     * they understand, sent when they press the button. Not stored here; the
-     * path they keep is in their own record.
+     * A learning path planned from what somebody hands in
+     * (`lib/domain/made/plan.ts`): what they typed or pasted, the text of a
+     * page they linked (read by our server, so the page sees us and not
+     * them), and how much they understand, sent when they press the button.
+     * Not stored here; the path they keep is in their own record.
      */
     id: "pathDraft",
     place: "vendor",
     where: "/api/paths/draft",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
+    /**
+     * One conversation of such a path, written on request
+     * (`lib/domain/made/write.ts`): the plan's short description of the
+     * place, the conversation's title and how much they understand. Kept
+     * only in their own record.
+     */
+    id: "madeScene",
+    place: "vendor",
+    where: "/api/made/scene",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
   },

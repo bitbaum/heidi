@@ -51,6 +51,8 @@ type Props = {
   backLabel?: string;
   /** «Started fresh because …» (`learning.resume`, L05). */
   freshT?: Dictionary["learning"]["resume"];
+  /** The last part was gone through: a conversation somebody had written is a lesson done (`made/made-conversation.tsx`). */
+  onEnded?: () => void;
 };
 
 /**
@@ -79,7 +81,7 @@ export function SituationRun(props: Props) {
   );
 }
 
-function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, lesson, backLabel, freshT }: Props) {
+function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play, lesson, backLabel, freshT, onEnded }: Props) {
   const display = useDisplay();
   const { t } = kit;
   const [{ plan, run, fresh }, setState] = useState<{ plan: RunPlan; run: StoredRun; fresh?: "stale" | "changed" | null }>(() => {
@@ -110,6 +112,12 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
     if (over) runStore.clear();
     else runStore.write(run);
   }, [run, over]);
+  const ended = over && plan.part + 1 >= plan.brief.parts;
+  useEffect(() => {
+    if (ended) onEnded?.();
+    // Once per run gone through, whatever the caller hands in on a later render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended]);
 
   const step = plan.steps[run.at];
 

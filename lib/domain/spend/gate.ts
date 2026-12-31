@@ -69,6 +69,10 @@ export const BUDGETS: Record<SpendKind, Budget> = {
   table: { tokens: { input: 8_000, output: 1_000 }, calls: 2 },
   writing: { tokens: { input: 4_000, output: 400 }, calls: 2 },
   tone: { tokens: { input: 4_000, output: 400 }, calls: 2 },
+  // A plan reads up to 7,000 characters of somebody's own text beside the course's list of conversations (`made/plan.ts`).
+  path: { tokens: { input: 20_000, output: 3_000 }, calls: 1 },
+  // Fourteen lines in two or three languages, and once more when the gate asks for it (`made/write.ts`).
+  scene: { tokens: { input: 10_000, output: 5_000 }, calls: 2 },
   voice: { tokens: { input: 0, output: 0 }, calls: 0 },
   dictation: { tokens: { input: 0, output: 0 }, calls: 0 },
 };

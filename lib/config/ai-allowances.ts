@@ -36,7 +36,7 @@ import { MICRO_PER_FRANC, spendCapMicro } from "./spend.ts";
 type Env = Record<string, string | undefined>;
 
 /** The features that spend: the franc meter's kinds (`spend/meter.ts`) and the ones outside it. */
-export const AI_FEATURES = ["chat", "speaking", "reading", "dictation", "coach", "voice", "writing", "tone", "table", "video", "retell", "path"] as const;
+export const AI_FEATURES = ["chat", "speaking", "reading", "dictation", "coach", "voice", "writing", "tone", "table", "video", "retell", "path", "scene"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type Audience = "guest" | "free" | "plus" | "max";
@@ -54,12 +54,22 @@ export type Audience = "guest" | "free" | "plus" | "max";
  *                 speech on the device costs nothing and is never counted
  *   coach      1  one weekly review
  *   path       2  two learning paths drafted from what they need
+ *   scene      1  one conversation written for their own work: the glimpse
+ *                 of what the rest of such a path is
  *
  * Everything else asks for an account already (voice is a paid feature,
  * writing, tone and the Stammtisch table live behind an account, video questions need a
  * followed channel), so a guest's number for them is 0.
  */
-export const GUEST_DEFAULTS: Record<AiFeature, number> = { chat: 2, speaking: 2, reading: 1, dictation: 3, coach: 1, voice: 0, writing: 0, tone: 0, table: 0, video: 0, retell: 0, path: 2 };
+export const GUEST_DEFAULTS: Record<AiFeature, number> = { chat: 2, speaking: 2, reading: 1, dictation: 3, coach: 1, voice: 0, writing: 0, tone: 0, table: 0, video: 0, retell: 0, path: 2, scene: 1 };
+
+/**
+ * Conversations written for one learner (`lib/domain/made/`) that a FREE
+ * account gets in any thirty days. Enough to have a path made from their own
+ * job and go through the start of it; the rest is what a plan is for. A plan
+ * has no number of its own here: its franc meter and `limits.ts` hold it.
+ */
+export const FREE_SCENES = { uses: 3, days: 30 } as const;
 
 function whole(raw: string | undefined): number | null {
   const value = raw?.trim();

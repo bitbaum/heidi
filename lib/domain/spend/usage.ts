@@ -69,8 +69,8 @@ export function priceCall(event: Pick<UsageEvent, "provider" | "model" | "paid" 
 
 export type UsageStore = {
   add(day: string, actor: Actor, feature: AiFeature, cost: UsageCost): Promise<void>;
-  /** This actor's uses of a feature, every day and tier together. */
-  usesOf(actor: Pick<Actor, "kind" | "id">, feature: AiFeature): Promise<number>;
+  /** This actor's uses of a feature, every tier together: ever, or from the day `since` on. */
+  usesOf(actor: Pick<Actor, "kind" | "id">, feature: AiFeature, since?: string): Promise<number>;
   /** What the teasers (guest and free) cost on this day, on this basis. */
   teaserSpent(day: string, basis: CeilingBasis): Promise<number>;
 };
@@ -89,8 +89,8 @@ export function postgresUsageStore(run: Run): UsageStore {
     async add(day, actor, feature, c) {
       await run(ADD, [day, actor.kind, actor.id, feature, actor.tier, c.uses, c.calls, c.input, c.output, c.units, c.billed, c.list]);
     },
-    async usesOf(actor, feature) {
-      const [row] = await run(`select coalesce(sum(uses), 0) as uses from ai_usage where actor_kind = $1 and actor_id = $2 and feature = $3`, [actor.kind, actor.id, feature]);
+    async usesOf(actor, feature, since = "2000-01-01") {
+      const [row] = await run(`select coalesce(sum(uses), 0) as uses from ai_usage where actor_kind = $1 and actor_id = $2 and feature = $3 and day >= $4::date`, [actor.kind, actor.id, feature, since]);
       return Number(row?.uses ?? 0);
     },
     async teaserSpent(day, basis) {
@@ -112,9 +112,9 @@ export function memoryUsageStore(): UsageStore & { rows: Map<string, { day: stri
       const row = rows.get(key) ?? { day, actor, feature, ...ZERO };
       rows.set(key, { ...row, uses: row.uses + c.uses, calls: row.calls + c.calls, input: row.input + c.input, output: row.output + c.output, units: row.units + c.units, billed: row.billed + c.billed, list: row.list + c.list });
     },
-    async usesOf(actor, feature) {
+    async usesOf(actor, feature, since = "") {
       let uses = 0;
-      for (const row of rows.values()) if (row.actor.kind === actor.kind && row.actor.id === actor.id && row.feature === feature) uses += row.uses;
+      for (const row of rows.values()) if (row.day >= since && row.actor.kind === actor.kind && row.actor.id === actor.id && row.feature === feature) uses += row.uses;
       return uses;
     },
     async teaserSpent(day, basis) {

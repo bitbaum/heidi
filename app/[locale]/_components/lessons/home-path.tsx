@@ -4,6 +4,7 @@ import { fill } from "@/lib/i18n/fill";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import { profileStore } from "../profile/profile-store";
 import { ownPathOf } from "@/lib/domain/paths/own-path";
+import { withMadeTitles } from "@/lib/domain/made/path";
 import { PathSteps } from "./path-steps";
 
 export type HomePathData = { id: string; title: string; lang?: string; lessons: readonly { id: string; title: string }[] };
@@ -18,7 +19,7 @@ export type HomePathData = { id: string; title: string; lang?: string; lessons: 
 export function HomePath({ paths, titles = {}, words }: { paths: readonly HomePathData[]; /** Every situation of the course by name, for a path the learner made. */ titles?: Readonly<Record<string, string>>; words: { title: string; progress: string } }) {
   const ready = useStorageReady();
   const profile = useBrowserStore(profileStore);
-  const path: HomePathData | undefined = ownPathOf(profile, titles) ?? paths.find((p) => p.id === profile?.guidedPath) ?? paths[0];
+  const path: HomePathData | undefined = ownPathOf(profile, withMadeTitles(titles, profile?.made)) ?? paths.find((p) => p.id === profile?.guidedPath) ?? paths[0];
   if (!ready || !path) return null;
   const steps = path.lessons.map((l) => ({ ...l, done: Boolean(profile?.lessonsPassed?.[l.id]) }));
   const progress = fill(words.progress, { done: String(steps.filter((s) => s.done).length), total: String(steps.length) });

@@ -1,6 +1,8 @@
 "use client";
 
 import { ownPathOf } from "@/lib/domain/paths/own-path";
+import { isMadeId } from "@/lib/domain/made/made";
+import { lessonPage, withMadeTitles } from "@/lib/domain/made/path";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
@@ -107,7 +109,7 @@ export function LessonFlow({
   const ready = useStorageReady();
   const profile = useBrowserStore(profileStore);
   // On a path the learner made, its lessons come before and after this one (`paths/own-path.ts`).
-  const made = titles ? ownPathOf(profile, titles) : undefined;
+  const made = titles ? ownPathOf(profile, withMadeTitles(titles, profile?.made)) : undefined;
   const own: LessonPath | undefined = made?.lessons.some((l) => l.id === lesson) ? { ...made, before: NOTHING_BEFORE } : undefined;
   const path = own ?? paths.find((p) => p.id === profile?.guidedPath) ?? paths[0]!;
   const [seed] = useState(() => Date.now());
@@ -122,7 +124,7 @@ export function LessonFlow({
   const passed = Boolean(profile?.lessonsPassed?.[lesson]);
   const index = path.lessons.findIndex((l) => l.id === lesson);
   const next = index >= 0 ? path.lessons[index + 1] : undefined;
-  const nextHref = next ? lessonHref.replace("{id}", next.id) : undefined;
+  const nextHref = next ? (isMadeId(next.id) ? href(words.locale as Locale, lessonPage(next.id)) : lessonHref.replace("{id}", next.id)) : undefined;
 
   const markPassed = () => {
     const record = profileStore.read();

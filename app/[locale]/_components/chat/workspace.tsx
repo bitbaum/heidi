@@ -14,6 +14,7 @@ import { useByok } from "../byok/use-byok";
 import { useChatPrefs } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
 import { ModelChip } from "../byok/model-chip";
+import { PathOffer } from "../made/path-offer";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { composerOptions } from "./composer";
@@ -277,6 +278,7 @@ export function ChatWorkspace({
           value: draft,
           onValueChange: setDraft,
           // The commonest first move there is: paste the line you were sent.
+          above: <PathOffer text={draft} t={dict.learningPath.made} locale={locale} />,
           tools: <PasteButton label={t.paste} value={draft} onPaste={setDraft} />,
         }}
         thread={{
@@ -300,6 +302,8 @@ export function ChatWorkspace({
             return (
               <>
                 <ReportLanguage code={language} onChange={setExplainedIn} />
+                {/* Sent already: the offer stands under the answer instead of above the box. */}
+                {!draft.trim() && last >= 0 && <PathOffer text={messages[last]?.content ?? ""} t={dict.learningPath.made} locale={locale} />}
                 {was && was !== prefs.intent ? <ThreadDivider label={t.modeFrom.replace("{mode}", modeName(prefs.intent))} /> : null}
               </>
             );

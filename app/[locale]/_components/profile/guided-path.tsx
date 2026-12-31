@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
 import type { LearningPath, StartingFocus } from "@/lib/domain/paths/path";
@@ -23,6 +23,8 @@ import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
 import { PathSteps } from "../lessons/path-steps";
 import { isOwnPath, withOwnPath, withoutOwnPath } from "@/lib/domain/paths/own-path";
+import { isMadeId, withMade } from "@/lib/domain/made/made";
+import { lessonPage, withMadeLessons } from "@/lib/domain/made/path";
 import { PathChooser, type MakerCatalog } from "./path-chooser";
 import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
@@ -58,7 +60,9 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * The lesson texts are the course's, in the reader's language where it wrote
  * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
  */
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, short = false, warmupScenes, warmupLadder, skills, pathT, catalog }: {
+export function GuidedPath({ locale, course, paths, scenes: ofCourse, checkpoints, lt, pair, compact = false, short = false, warmupScenes, warmupLadder, skills, pathT, catalog, micT }: {
+  /** The microphone's words, for the box a new path is described in. */
+  micT?: Dictionary["chat"];
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
   skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
   pathT?: Dictionary["learningPath"];
@@ -81,6 +85,8 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   scenes: Record<string, { title: string; lines: number[]; playable: boolean; canTest: boolean; rolePlay?: Texts; lesson: GuidedLesson & Texts }>;
 }) {
   const profile = useBrowserStore(profileStore);
+  // The course's lessons and the ones written for this learner (`made/path.ts`), read alike from here on.
+  const scenes = useMemo(() => withMadeLessons(ofCourse, profile?.made), [ofCourse, profile?.made]) as typeof ofCourse;
   const saved = useBrowserStore(sessionStore);
   const run = useBrowserStore(runStore);
   const [now] = useState(Date.now);
@@ -99,7 +105,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
     placement,
   });
   const write = (change: Record<string, string>) => profileStore.write({ ...profileStore.read(), ...change, at: new Date().toISOString() });
-  const chooser = (current: string, first: StartingFocus) => pathT && catalog && (
+  const chooser = (current: string, first: StartingFocus) => pathT && catalog && micT && (
     <PathChooser
       locale={locale}
       course={course as CourseId}
@@ -108,12 +114,15 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
       current={current}
       focus={first}
       t={pathT.own}
+      madeT={pathT.made}
+      micT={micT}
+      made={profile?.made ?? []}
       prepareLink={pathT.prepareLink}
       profileLink={lt.editProfile}
       catalog={catalog}
       onChoose={(id) => write({ guidedPath: id })}
       onFocus={(value) => write({ guidedFocus: value })}
-      onSaved={(made) => { profileStore.write(withOwnPath(profileStore.read(), made)); document.getElementById("guided-path")?.scrollIntoView(); }}
+      onSaved={(path, made) => { profileStore.write(withMade(withOwnPath(profileStore.read(), path), made)); document.getElementById("guided-path")?.scrollIntoView(); }}
       onDeleted={(id) => profileStore.write(withoutOwnPath(profileStore.read(), id))}
     />
   );
@@ -192,12 +201,12 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
                   {resuming && !resumeRun ? (
                     <SessionLink scope={{ kind: "scene", id }} locale={locale} className={NEXT}>{label}</SessionLink>
                   ) : (
-                    <Link href={href(locale, "situations/" + id + (resumeRun ? "/run" : "/lesson"))} className={NEXT} data-lesson-open={id}>{label}</Link>
+                    <Link href={href(locale, resumeRun && !isMadeId(id) ? "situations/" + id + "/run" : lessonPage(id))} className={NEXT} data-lesson-open={id}>{label}</Link>
                   )}
                 </>
               ) : (
                 <Link
-                  href={href(locale, "situations/" + id + "/lesson")}
+                  href={href(locale, lessonPage(id))}
                   className={`flex min-h-14 min-w-0 items-center gap-3 py-3 ${skipped ? "opacity-60" : ""}`}
                   data-lesson-open={id}
                 >
@@ -246,7 +255,7 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
                       </p>
                     ))}
                     <ul className="m-0 flex list-none flex-col p-0">
-                      <li><Link href={href(locale, "situations/" + id)} className={QUIET}>{lt.examples}</Link></li>
+                      {!isMadeId(id) && <li><Link href={href(locale, "situations/" + id)} className={QUIET}>{lt.examples}</Link></li>}
                       {scene.rolePlay && <li><Link className={QUIET} href={href(locale, "chat") + "?lesson=" + encodeURIComponent(id)}>{lt.rolePlay}</Link></li>}
                       {scene.playable && <li><Link className={QUIET} href={href(locale, "play/new") + "?subject=" + encodeURIComponent("scene:" + id)}>{lt.together}</Link></li>}
                       {!resuming && (

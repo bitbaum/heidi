@@ -89,6 +89,19 @@ export const HELP: readonly HelpEntry[] = [
     link: { segment: "plans", words: { de: "Zu den Plänen", en: "To the plans", fr: "Voir les offres", it: "Vedi i piani", rm: "Vesair ils abunaments", ru: "К тарифам" } },
   },
   {
+    id: "own-work",
+    q: { de: "Kann ich einen Lernweg für meine eigene Arbeit machen?", en: "Can I get a learning path for my own job?", fr: "Puis-je avoir un parcours pour mon propre travail ?", it: "Posso avere un percorso per il mio lavoro?", rm: "Poss jau avair ina via per mia atgna lavur?", ru: "Можно ли получить учебный путь для моей работы?" },
+    a: {
+      de: "Ja. Füg eine Stellenbeschreibung ein, die Adresse einer Website oder ein paar Sätze. Eine KI plant daraus deinen Weg und schreibt Gespräche nur für dich. Dabei steht, welche KI es war. Niemand hat sie geprüft: Sagt es bei der Arbeit jemand anders, dann glaub dieser Person.",
+      en: "Yes. Paste a job description, the address of a website or a few sentences. An AI plans your path from it and writes conversations only for you. It says which AI that was. Nobody has checked them: if a colleague says it differently, trust them.",
+      fr: "Oui. Colle une description de poste, l’adresse d’un site ou quelques phrases. Une IA en fait ton parcours et écrit des conversations rien que pour toi. Il est indiqué de quelle IA il s’agit. Personne ne les a vérifiées : si quelqu’un au travail le dit autrement, fais-lui confiance.",
+      it: "Sì. Incolla una descrizione del posto, l’indirizzo di un sito o qualche frase. Un’IA ne fa il tuo percorso e scrive conversazioni solo per te. È indicato quale IA è stata. Nessuno le ha controllate: se al lavoro qualcuno lo dice in un altro modo, fidati di quella persona.",
+      rm: "Gea. Encolla ina descripziun da la plazza, l’adressa d’ina pagina d’internet u in pèr frasas. Ina IA planisescha ordlonder tia via e scriva discurs mo per tai. I stat tge IA che quai è stà. Nagin n’ha controllà els: sch’insatgi a la lavur di quai autramain, craja a questa persuna.",
+      ru: "Да. Вставь описание вакансии, адрес сайта или пару предложений. ИИ составит из этого твой путь и напишет разговоры только для тебя. Указано, какой это был ИИ. Никто их не проверял: если на работе говорят иначе, верь им.",
+    },
+    link: { segment: "practice/path", words: { de: "Zu deinem Weg", en: "To your path", fr: "Vers ton parcours", it: "Al tuo percorso", rm: "Tar tia via", ru: "К твоему пути" } },
+  },
+  {
     id: "right",
     q: { de: "Stimmt immer, was {brand} antwortet?", en: "Is {brand} always right?", fr: "Les réponses de {brand} sont-elles toujours justes ?", it: "Le risposte di {brand} sono sempre corrette?", rm: "Èn las respostas da {brand} adina correctas?", ru: "Всегда ли {brand} отвечает правильно?" },
     a: {

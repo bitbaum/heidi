@@ -1,3 +1,4 @@
+import { FREE_SCENES } from "../config/ai-allowances.ts";
 import { capsFor } from "../config/caps.ts";
 import { REVIEW_EVERY_DAYS_BY_TIER } from "../domain/coach/review.ts";
 import type { Tier } from "./tier.ts";
@@ -56,6 +57,7 @@ export const COMPARE_ROWS = [
   "course",
   "reading",
   "speaking",
+  "made",
   "stammtisch",
   "questions",
   "dictation",
@@ -104,6 +106,8 @@ export function compareRows(env: Env, on: Deployment): CompareRow[] {
     { id: "course", cells: all(YES) },
     { id: "reading", cells: all(YES) },
     { id: "speaking", cells: all(YES) },
+    // Written for one learner from their own work (`lib/domain/made/`): a taste for free, all of it with a plan.
+    { id: "made", cells: { free: { kind: "perBlock", n: FREE_SCENES.uses }, plus: YES, max: YES } },
     { id: "stammtisch", cells: { free: { kind: "dailyAllowance" }, plus: paidTalk, max: paidTalk } },
     { id: "questions", cells: { free: daily(free.daily), plus: daily(plus.daily), max: daily(max.daily) } },
     {
