@@ -101,7 +101,7 @@ const EMAIL = /(?<!\p{L})(e-?mail|mail|brief|letter|courriel|lettre|письм\p
 const EXPLAIN = /^(?:what (?:does|is|do)|was (?:heisst|bedeutet)|erklär|explain|pourquoi|que veut dire|cosa significa|что значит)/i;
 const REPLY = /(?<!\p{L})(reply|respond|answer|antwort\p{L}*|répon[ds]\p{L}*|rispond\p{L}*|rispost\p{L}*|ответ\p{L}*|respund\p{L}*|respost\p{L}*)(?!\p{L})/iu;
 const WRITE = /(?<!\p{L})(write|draft|compose|schreib\p{L}*|schriib\p{L}*|verfass\p{L}*|rédig\p{L}*|scriv\p{L}*|screiv\p{L}*|напиш\p{L}*|напис\p{L}*)(?!\p{L})/iu;
-const REVISE = /\b(longer|shorter|warmer|include|mention|combine|add|länger|kürzer|wärmer|ergänz\w*|mehr sagen|more (?:detail|say)|più lungo|plus long)\b/i;
+const REVISE = /\b(longer|shorter|warmer|personal|more personal|persönlicher|persönlich|include|mention|combine|add|länger|kürzer|wärmer|ergänz\w*|mehr sagen|more (?:detail|say)|più lungo|plus long)\b/i;
 const NEW_TOPIC = /^(?:what|why|how|was|warum|wie|comment|pourquoi|что|как)\b/i;
 
 /** An email has a greeting OR real headers, not merely the word "email". */

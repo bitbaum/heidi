@@ -229,3 +229,14 @@ test("the variety axis is the pack's: a bridge declares it, and a pack that decl
   assert.deepEqual(bridgeAxes({ bridges: [{ tag: "x", name: "X", relation: "sibling", rephraseAs: "written" }, { tag: "y", name: "Y", relation: "roof", rephraseAs: "written" }] }), ["written"]);
   for (const axis of bridgeAxes(VARIETY)) assert.ok(!(TONE_AXES as readonly string[]).includes(axis), `${axis} is already a tone`);
 });
+
+test("longer and personal are offered, not only shorter", () => {
+  // Live 2026-12-31: a heartfelt New Year's reply got «Chürzer» and no way to ask for more.
+  const moves = decodeMoves([{ id: "rephrase", axis: "longer" }, { id: "rephrase", axis: "personal" }]);
+  assert.deepEqual(moves.map(moveKey), ["longer", "personal"]);
+  for (const locale of LOCALES) {
+    const t = getDictionary(locale).chat.moves as Record<string, { label: string; say: string } | string>;
+    assert.ok(typeof t.longer === "object" && t.longer.label, `${locale} labels longer`);
+    assert.ok(typeof t.personal === "object" && t.personal.label, `${locale} labels personal`);
+  }
+});
