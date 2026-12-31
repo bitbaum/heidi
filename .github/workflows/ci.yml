@@ -283,6 +283,18 @@ jobs:
           LANGKIT_RENDERED_SOURCE: ${{ github.workspace }}/.ci-langkit/packages/langkit/src/rendered.ts
         run: pnpm -s run audit:language
 
+      # A learning page is another page in every course, and no browser had
+      # looked at any but the default one: «work» stood between «Verben» and
+      # «Alltag» on the English course's German word page until 2026-12-31.
+      - name: Learning pages of every open course, in one language each
+        env:
+          BASE: http://127.0.0.1:3000
+          COURSES: all
+          LOCALE: de,fr,ru
+          ROUTES: practice,practice/path,situations,vocabulary,reading,speaking,exams,exams/citizenship,grammar
+          LANGKIT_RENDERED_SOURCE: ${{ github.workspace }}/.ci-langkit/packages/langkit/src/rendered.ts
+        run: pnpm -s run audit:language
+
       # The engines that are not Chromium. Every check above, and the fleet's
       # post-deploy phone check, runs Chromium; a learner on an iPhone is on
       # WebKit whatever icon they tap. The main pages at a phone's width:

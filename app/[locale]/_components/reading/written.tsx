@@ -107,7 +107,7 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
             {fill(t.words, { n: String(FIELDS[topic].words.length) })}
             {isThin(topic) && <> {t.thin}</>}
           </p>
-          <p className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{FIELDS[topic].words.slice(0, 12).join(" · ")}</p>
+          <p lang={display.tag} dir={display.dir} className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{FIELDS[topic].words.slice(0, 12).join(" · ")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <SessionLink locale={locale} scope={wordsScope(practiceWords(topic))} className={QUIET}>
               {t.practise}

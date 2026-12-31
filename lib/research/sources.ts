@@ -1215,17 +1215,28 @@ export const SOURCES = {
 
 export type SourceId = keyof typeof SOURCES;
 
-/** The reference as a reader expects to see it: authors, year, venue. */
-export function citation(id: SourceId, locale?: string): string {
-  const s: Source = SOURCES[id];
-  const venue = (locale && s.venueIn?.[locale]) || s.venue;
-  return `${s.authors} ${s.year}. ${s.title}. ${venue}.`;
+/**
+ * What follows the title, for this reader. An article's journal and pages are
+ * the same in every language. What a reference work has there is a sentence
+ * ABOUT it, written in English: it is shown in the reader's language or not
+ * at all, never as an English sentence on a German page.
+ */
+function venueFor(s: Source, locale?: string): string | null {
+  if (!locale || locale === "en" || s.kind !== "reference") return (locale && s.venueIn?.[locale]) || s.venue;
+  return s.venueIn?.[locale] ?? null;
 }
 
-/** Is this reference printed in the reader's own language rather than in English. */
-export function citedIn(id: SourceId, locale?: string): boolean {
+/** The reference as a reader expects to see it: authors, year, title, venue. */
+export function citation(id: SourceId, locale?: string): string {
   const s: Source = SOURCES[id];
-  return Boolean(locale && s.venueIn?.[locale]);
+  const venue = venueFor(s, locale);
+  return `${s.authors} ${s.year}. ${s.title}.${venue ? ` ${venue}.` : ""}`;
+}
+
+/** Is this reference printed in English, so the page has to say so (`lang`)? An article always is; a work's note is where the reader reads English. */
+export function citedInEnglish(id: SourceId, locale?: string): boolean {
+  const s: Source = SOURCES[id];
+  return venueFor(s, locale) === s.venue;
 }
 
 /** Short form for a dense list — "Clopper & Pisoni 2004". */
