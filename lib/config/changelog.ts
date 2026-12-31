@@ -43,6 +43,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-31",
       tag: "feature",
+      title: "Rätoromanisch ist offen",
+      summary: "Damit kannst du hier alle vier Landessprachen lernen, dazu Zürichdeutsch und Englisch.",
+      items: [
+        "Rumantsch Grischun von Anfang an: 59 Situationen für Alltag, Arbeit, Vorstellungsgespräch, Prüfung und Einbürgerung, dazu acht Grammatikthemen.",
+        "Erklärt auf Deutsch, Französisch, Italienisch, Russisch und Englisch.",
+        "Was noch fehlt: Niemand, der Rätoromanisch spricht, hat die Gespräche gegengelesen, und die Sätze haben noch keine Stimme. Dass sie niemand gegengelesen hat, steht auch im Kurs.",
+        "Knöpfe, die auf dem Handy nebeneinander oder untereinander stehen, passen zusammen. Das wird jetzt auf jeder Seite nachgemessen.",
+      ],
+    },
+    {
+      date: "2026-12-31",
+      tag: "feature",
       title: "Ein Lernweg aus deiner eigenen Arbeit",
       summary: "Füg eine Stellenbeschreibung ein, die Adresse einer Website oder ein paar Sätze. Du bekommst Gespräche, wie sie bei deiner Arbeit vorkommen, auf deinem Niveau.",
       items: [
@@ -1605,6 +1617,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-31",
+      tag: "feature",
+      title: "Romansh is open",
+      summary: "You can now learn all four national languages here, plus Zurich German and English.",
+      items: [
+        "Rumantsch Grischun from the very beginning: 59 situations for everyday life, work, job interviews, the exam and citizenship, and eight grammar topics.",
+        "Explained in German, French, Italian, Russian and English.",
+        "What is still missing: no Romansh speaker has read the conversations yet, and the lines have no voice yet. The course itself says that nobody has checked them.",
+        "Buttons that stand together on a phone now match. Every page is measured for it from now on.",
+      ],
+    },
     {
       date: "2026-12-31",
       tag: "feature",

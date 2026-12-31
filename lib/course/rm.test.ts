@@ -6,31 +6,34 @@ import { packOf } from "../variety/active.ts";
 import { ROMANSH } from "../variety/packs/rm.ts";
 import { guidedFor } from "../variety/guided.ts";
 import { RM_SITUATIONS } from "../situations/packs/rm-first-steps.ts";
+import { RM_SCRIPTS } from "../situations/scripts/rm/index.ts";
+import { IT_CH_SCRIPTS } from "../situations/scripts/it-ch/index.ts";
+import { situationsFor } from "../situations/active.ts";
 import { phrasesOf } from "../situations/pack.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 
 /**
- * Romansh (Rumantsch Grischun): a scaffold, buildable with
- * NEXT_PUBLIC_HEIDI_COURSE=rm and not offered. What these hold is the house
- * rule for a language nobody here speaks: every word names the dictionary
- * entry it was read in, every line names where each of its words was
- * checked, and nothing claims a review it has not had.
+ * Romansh (Rumantsch Grischun), offered since 2026-12-31. What these hold is
+ * the house rule for a language nobody here speaks: every word of the first
+ * steps names the dictionary entry it was read in, every line of them names
+ * where each of its words was checked, and nothing claims a review it has not
+ * had, the shared conversations included.
  */
 const COURSE = courseById("rm")!;
 const ENTRY = /entry [0-9a-f]{24}/;
 const VOWEL = /^[aeiouàèéìòù]/i;
 
 describe("the Romansh course", () => {
-  test("is registered, building, never the default and never offered", () => {
+  test("is registered and offered, and never the default", () => {
     assert.ok(COURSE);
-    assert.equal(COURSE.status, "building");
-    assert.equal(offered(COURSE), false);
+    assert.equal(COURSE.status, undefined);
+    assert.equal(offered(COURSE), true);
     assert.notEqual(DEFAULT_COURSE, COURSE);
     assert.equal(COURSES[0], DEFAULT_COURSE);
     assert.equal(courseFromEnv("rm"), COURSE, "an rm deployment can be built");
     assert.equal(packOf(COURSE), ROMANSH);
-    assert.equal(statusOf(catalogueCourse("rm")!), "building");
+    assert.notEqual(statusOf(catalogueCourse("rm")!), "building");
     for (const locale of LOCALES) assert.ok(COURSE.names[locale]?.name, `no name in ${locale}`);
   });
 
@@ -113,8 +116,9 @@ describe("its lines", () => {
 describe("the guided path «Bainvegni»", () => {
   const guided = guidedFor(ROMANSH);
 
-  test("is the course's one path, through every first-steps scene, each with a goal", () => {
-    assert.deepEqual(guided.paths.map((p) => [p.id, p.course]), [["bainvegni", "rm"]]);
+  test("is the course's first path, through every first-steps scene, each with a goal", () => {
+    assert.equal(guided.paths[0]!.id, "bainvegni");
+    assert.ok(guided.paths.every((p) => p.course === "rm"));
     const scenes = RM_SITUATIONS.flatMap((p) => p.situations.map((s) => s.id));
     assert.deepEqual([...guided.paths[0]!.lessons].sort(), [...scenes].sort());
     for (const id of guided.paths[0]!.lessons) {
@@ -124,22 +128,24 @@ describe("the guided path «Bainvegni»", () => {
   });
 });
 
-describe("its runs", () => {
-  test("keep their word questions: a course this small is below the balancer's floor (`BALANCE_FLOOR`)", async () => {
-    const { courseData } = await import("./data.ts");
-    const { runAsks } = await import("../domain/situations/scene.ts");
-    const asks = courseData("rm").runScenes.flatMap((scene) => runAsks(scene));
-    // Measured 2026-12-17: five word questions and four «which line» questions before the balance, none and three after it.
-    assert.ok(asks.filter((a) => a.kind === "word").length >= 5, "the word questions stay");
-    assert.ok(asks.filter((a) => a.kind === "pick").length >= 4, "the line questions stay");
+describe("its shared conversations", () => {
+  test("it has every moment the Swiss Italian course has, and says that no speaker has read them", () => {
+    assert.deepEqual(RM_SCRIPTS.scripts.map((s) => s.id).sort(), IT_CH_SCRIPTS.scripts.map((s) => s.id).sort());
+    const written = situationsFor(ROMANSH).filter((pack) => !RM_SITUATIONS.includes(pack));
+    assert.ok(written.length > 0);
+    for (const pack of written) assert.equal(pack.provenance.nativeReviewed, false, pack.id);
+  });
+
+  test("no line is left in Italian", () => {
+    const italian = new Set(IT_CH_SCRIPTS.scripts.flatMap((s) => s.lines.map((l) => l.target)));
+    assert.deepEqual(RM_SCRIPTS.scripts.flatMap((s) => s.lines.map((l) => l.target)).filter((line) => italian.has(line)), []);
   });
 });
 
-
-test("Romansh preview has first-steps grammar in Romansh, German and English", () => {
+test("its grammar is explained in every language the course is", () => {
   const topics = ROMANSH.grammar ?? [];
-  assert.equal(topics.length, 3);
-  for (const locale of ["en", "rm", "de"] as const) {
+  assert.equal(topics.length, 8);
+  for (const locale of ["en", "rm", "de", "fr", "it", "ru"] as const) {
     const words: Partial<Record<string, { rule: string }>> = getDictionary(locale, courseById("rm")!).grammar.topics;
     for (const topic of topics) {
       assert.ok(words[topic.id]?.rule, `${locale}: ${topic.id}`);

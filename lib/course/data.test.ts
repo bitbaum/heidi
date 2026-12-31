@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ACTIVE_COURSE } from "./registry.ts";
+import { closedCourse } from "./closed-course.fixture.ts";
 import { courseData, coursesBuilt } from "./data.ts";
 import { DISPLAY, displayFor } from "../variety/display.ts";
 import { domainsFor, scenesFor } from "../situations/display.ts";
@@ -103,6 +104,7 @@ test("an API request's course comes from its cookie, and not with the switch off
   assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, { HEIDI_MULTI_COURSE: "0" })), ACTIVE_COURSE);
   assert.equal(routeCourse(asking("heidi-course=de-ch"), courseAccess(false, {})).id, "de-ch", "on by default, and the course is offered");
   assert.equal(routeCourse(asking(), courseAccess(false, on)), ACTIVE_COURSE);
+  closedCourse("rm");
   assert.equal(routeCourse(asking("heidi-course=rm"), courseAccess(false, on)), ACTIVE_COURSE, "a building course needs the preview list");
   assert.equal(routeCourse(asking("a=1; heidi-course=rm"), courseAccess(false, { ...on, HEIDI_COURSES_PREVIEW: "rm" })).id, "rm");
 });

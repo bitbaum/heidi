@@ -186,13 +186,12 @@ export const COURSES: readonly Course[] = [
     },
   },
   {
-    // Romansh (Rumantsch Grischun) from zero. Building, not offered; see `lib/variety/packs/rm.ts`
+    // Romansh (Rumantsch Grischun) from zero. Offered since 2026-12-31; see `lib/variety/packs/rm.ts`
     // for why RG and not an idiom. `rm.in` is the Pledari Grond's «auf Romanisch» → «per rumantsch».
     id: "rm",
     pack: "rm",
     entry: "zero",
     bridge: "en",
-    status: "building",
     names: {
       en: { name: "Romansh", in: "in Romansh" },
       de: { name: "Rätoromanisch", in: "auf Rätoromanisch" },

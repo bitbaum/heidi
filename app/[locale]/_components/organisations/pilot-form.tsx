@@ -124,7 +124,7 @@ export function PilotForm({
         <TextField id="pilot-message" maxLength={MAX_MESSAGE} value={fields.message} onValueChange={set("message")} micT={micT} locale={locale} className="mt-1" />
       </details>
       <div>
-        <button type="submit" disabled={state === "sending"} className={`${CTA} disabled:opacity-60`}>
+        <button type="submit" disabled={state === "sending"} className={`${CTA} w-full sm:w-auto disabled:opacity-60`}>
           {state === "sending" ? t.sending[lang] : t.send[lang]}
         </button>
         {state === "failed" && (

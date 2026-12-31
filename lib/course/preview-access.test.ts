@@ -2,7 +2,8 @@ import { test, describe, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { ACTIVE_COURSE, COURSES, courseById, offered } from "./registry.ts";
+import { ACTIVE_COURSE, COURSES, offered } from "./registry.ts";
+import { closedCourse } from "./closed-course.fixture.ts";
 import { accessCourse, courseAccess, courseOptions, multiCourse, selectableCourses } from "./choice.ts";
 import { namedCourse, previewAccess, routeAccess, routeCourse } from "./route.ts";
 import { PASS_MS, PREVIEW_COOKIE, passFor, passHolder } from "./preview-pass.ts";
@@ -19,7 +20,7 @@ import { COURSE_HEADER, courseOfRequest } from "../domain/progress/sync.ts";
  */
 const SECRET = "a-session-secret-of-forty-characters-xx";
 const ENV = { BETTER_AUTH_SECRET: SECRET };
-const CLOSED = courseById("rm")!; // the closed course these tests use
+const CLOSED = closedCourse("rm"); // every registered course may be open: these tests close one
 const BUILDING = COURSES.filter((c) => !offered(c));
 const now = Date.now();
 const valid = passFor(SECRET, "admin-1", now)!;

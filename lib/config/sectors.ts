@@ -244,7 +244,7 @@ const FOUNDING: readonly Sector[] = [
       en: "Understanding first: what was said, immediately and re-readable. Not a substitute for professional interpreting: the moment before it.",
       fr: "Comprendre d’abord : ce qui a été dit, tout de suite et relisible. Cela ne remplace pas l’interprétariat professionnel : c’est pour le moment d’avant.",
       it: "Prima capire: che cosa è stato detto, subito e rileggibile. Non sostituisce l’interpretariato professionale: serve per il momento prima.",
-      rm: "L’emprim chapir: tge ch’è vegnì ditg, immediat e da relegier. Quai na substituescha betg in interpret professiunal: quai è per il mument avant.",
+      rm: "L’emprim chapir: tge ch’è vegnì ditg, immediat e da releger. Quai na substituescha betg in interpret professiunal: quai è per il mument avant.",
       ru: "Сначала понять: что было сказано — сразу и так, чтобы можно было перечитать. Это не замена профессиональному переводу: это для момента до него.",
     },
     unknown: {
@@ -363,7 +363,7 @@ const FOUNDING: readonly Sector[] = [
       ru: "Хотите ли вы это перепродавать или рекомендовать. От этого меняется вся модель.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
-    courseScenes: { "it-ch": ["neighbours", "shopping", "tram", "bakery", "at-work", "doctor"], "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
+    courseScenes: { rm: ["rm-greetings", "rm-shop", "rm-way", "rm-doctor", "rm-commune"], "it-ch": ["neighbours", "shopping", "tram", "bakery", "at-work", "doctor"], "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
@@ -430,7 +430,7 @@ const FOUNDING: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-moving.ts`), then what it shares with everyday life.
     scenes: ["apartment-viewing", "apartment-handover", "health-insurance", "new-doctor", "municipality", "neighbours", "laundry-room", "bank", "tram"],
-    courseScenes: { "it-ch": ["apartment-viewing", "municipality", "health-insurance", "neighbours", "post-office", "doctor"], "de-ch": ["registration-office", "flat-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "neighbours", "laundry-room"] },
+    courseScenes: { rm: ["rm-commune", "rm-doctor", "rm-way", "rm-shop", "noise-neighbour", "join-club"], "it-ch": ["apartment-viewing", "municipality", "health-insurance", "neighbours", "post-office", "doctor"], "de-ch": ["registration-office", "flat-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "neighbours", "laundry-room"] },
     pilot: {
       de: "Die nächsten fünf Fachkräfte, die Sie begleiten, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
       en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",
@@ -460,12 +460,12 @@ const FOUNDING: readonly Sector[] = [
       ru: "Кто не может следить за этой частью, присутствует, но не участвует. Это вопрос повышения и удержания сотрудников, а не самочувствия.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch, Italienisch und Englisch.",
-      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French, Italian and English too.",
-      fr: "Comprendre sans que la salle doive passer à l’allemand standard — la politesse qui, sinon, sort vos collaborateurs de la conversation. Les mêmes situations de bureau existent aussi en allemand standard, en français, en italien et en anglais.",
-      it: "Capire senza che la stanza debba passare al tedesco standard — la cortesia che altrimenti toglie le vostre persone dalla conversazione. Le stesse situazioni d’ufficio ci sono anche in tedesco standard, francese, italiano e inglese.",
-      rm: "Chapir senza che la stanza stoppia passar al tudestg da standard — la curtaschia che prenda uschiglio Vossa glieud or da la conversaziun. Las medemas situaziuns da biro datti era en tudestg da standard, franzos, talian ed englais.",
-      ru: "Понимать, не заставляя всех переходить на литературный немецкий, — вежливость, из-за которой ваши люди иначе выпадают из разговора. Те же офисные ситуации есть и на литературном немецком, французском, итальянском и английском.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch, Italienisch, Rätoromanisch und Englisch.",
+      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French, Italian, Romansh and English too.",
+      fr: "Comprendre sans que la salle doive passer à l’allemand standard — la politesse qui, sinon, sort vos collaborateurs de la conversation. Les mêmes situations de bureau existent aussi en allemand standard, en français, en italien, en romanche et en anglais.",
+      it: "Capire senza che la stanza debba passare al tedesco standard — la cortesia che altrimenti toglie le vostre persone dalla conversazione. Le stesse situazioni d’ufficio ci sono anche in tedesco standard, francese, italiano, romancio e inglese.",
+      rm: "Chapir senza che la stanza stoppia passar al tudestg da standard — la curtaschia che prenda uschiglio Vossa glieud or da la conversaziun. Las medemas situaziuns da biro datti era en tudestg da standard, franzos, talian, rumantsch ed englais.",
+      ru: "Понимать, не заставляя всех переходить на литературный немецкий, — вежливость, из-за которой ваши люди иначе выпадают из разговора. Те же офисные ситуации есть и на литературном немецком, французском, итальянском, романшском и английском.",
     },
     unknown: {
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",

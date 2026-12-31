@@ -4,11 +4,11 @@ import { readInterest } from "./interest.ts";
 import { PLANNED_LANGUAGES, REGION_MAX, SWISS_LANGUAGES } from "../../config/languages.ts";
 import { DISPLAY } from "../../variety/display.ts";
 
-const good = { email: " Anna@Example.ch ", language: "rm", consent: true, locale: "ru" };
+const good = { email: " Anna@Example.ch ", language: "gsw", consent: true, locale: "ru" };
 
 test("an address, a planned language and consent are kept, tidied", () => {
   const r = readInterest({ ...good, region: "  Kanton   Waadt " });
-  assert.deepEqual(r, { ok: true, value: { email: "anna@example.ch", language: "rm", region: "Kanton Waadt", locale: "ru" } });
+  assert.deepEqual(r, { ok: true, value: { email: "anna@example.ch", language: "gsw", region: "Kanton Waadt", locale: "ru" } });
 });
 
 test("no consent, no row", () => {

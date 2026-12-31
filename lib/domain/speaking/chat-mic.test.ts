@@ -21,8 +21,8 @@ import { ru } from "../../i18n/dictionaries/ru.ts";
  */
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-/** What each offered course is heard in when it is spoken. A new course adds its row here. */
-const HEARD: Partial<Record<CourseId, string>> = { "gsw-zh": "de", "de-ch": "de", "fr-ch": "fr", "it-ch": "it", en: "en" };
+/** What each offered course is heard in when it is spoken; null where no recogniser hears it and the page's language stays. A new course adds its row here. */
+const HEARD: Partial<Record<CourseId, string | null>> = { "gsw-zh": "de", "de-ch": "de", "fr-ch": "fr", "it-ch": "it", en: "en", rm: null };
 
 const spoken = COURSES.filter(offered).map((course) => {
   const display = displayFor(course);
@@ -31,10 +31,11 @@ const spoken = COURSES.filter(offered).map((course) => {
 
 test("a conversation in the language being learned is heard in it, whatever the site is read in", () => {
   for (const course of spoken) {
-    assert.ok(HEARD[course.id], `${course.id} has no row in HEARD`);
+    const heard = HEARD[course.id];
+    assert.ok(heard !== undefined, `${course.id} has no row in HEARD`);
     for (const page of LOCALES) {
-      assert.equal(chatMicTag(page, true, course.target, course.bridgeTag), HEARD[course.id], `${course.id} on the ${page} site`);
-      assert.equal(practiceTag(true, course.target, course.bridgeTag), HEARD[course.id]);
+      assert.equal(chatMicTag(page, true, course.target, course.bridgeTag), heard ?? LOCALE_TAGS[page], `${course.id} on the ${page} site`);
+      assert.equal(practiceTag(true, course.target, course.bridgeTag), heard);
     }
   }
 });
@@ -58,7 +59,8 @@ test("a course no recogniser hears keeps the reader's language: a recogniser gue
 test("the server leg takes what the chat sends: the tag's first part is a site language", () => {
   // chatkit posts the first part of `lang` as `locale`, and the route reads a site language from it.
   for (const heard of Object.values(HEARD)) {
-    assert.ok(heard, "every row of HEARD names a language");
+    if (heard === null) continue;
+    assert.ok(heard, "every other row of HEARD names a language");
     assert.ok(isLocale(heard.split("-")[0]!.toLowerCase()), `${heard} is not a site language: /api/transcribe would hear German`);
   }
   const route = source("../../../app/api/transcribe/route.ts");

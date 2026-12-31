@@ -149,7 +149,7 @@ export const SECTIONS: readonly Section[] = [
     points: [
       { title: "Ask Heidi", text: "Paste a message in dialect, or a screenshot of it, and Heidi explains it. Say what you want to answer and Heidi writes it in the language you are learning." },
       { title: "Situations", text: `${SCENES.length} real situations with ${LINES} lines, from the tram and the Gemeinde to ${CARE.length} scenes of a care-home shift: follow the conversation, take your turn, say it aloud.` },
-      { title: "Five courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French, Swiss Italian and English from the very beginning, with their own situations, grammar and listening questions." },
+      { title: "Six courses", text: "Zurich German for people who already have German. Swiss Standard German, Swiss French, Swiss Italian, Romansh and English from the very beginning, with their own situations, grammar and listening questions." },
       { title: "For one's own work", text: `${INDUSTRY_IDS.length} industries, from banking to the building site, each with its interviews and its everyday conversations, in every open course. A new industry is one record; the learner's path, the employer's page and the sales guide follow from it.` },
       { title: "From a job description to a course", text: "Paste a job description or the address of a workplace, and a path of spoken conversations is made for it: the ones that exist, and new ones with that work's own tasks and words, at the learner's level. The engine is the same for every course, so it works in all five." },
       { title: "Exams and the Swiss passport", text: `${EXAMS.length} language certificates with what each asks and whether it counts for a permit, conversations for the speaking part, and ${QUESTIONS.length} questions for the citizenship test, each with its official source.` },
@@ -216,7 +216,7 @@ export const SECTIONS: readonly Section[] = [
     title: "Beyond Zurich",
     headline: "The language is data, not code.",
     body: [
-      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. A situation is described once for every language, and each course adds only its lines, so an industry written for one language is open work, not new engineering, in the next. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. Swiss Standard German, Swiss French and Swiss Italian are open; Romansh opens next. English, the first course explained in German, is open too.",
+      "A course is a pack: its forms, vocabulary, situations and the rules the checker enforces. The engine names no language. A situation is described once for every language, and each course adds only its lines, so an industry written for one language is open work, not new engineering, in the next. That is how four more Swiss courses were written on it: Swiss Standard German, Swiss French, Swiss Italian and Romansh. All four are open, and so is English, the first course explained in German.",
       "Next come the other Swiss dialects, then every place where the language people speak is not the one schools teach.",
     ],
     links: [
@@ -253,7 +253,7 @@ export const SECTIONS: readonly Section[] = [
       { title: "Users", text: "Not yet put in front of people at scale, so there are no usage or retention figures worth printing. The page that will show them is built." },
       { title: "Native speakers", text: `${REVIEWED} of ${LINES} lines have been read by somebody who grew up with the dialect. The checking page is live, and the site says so openly.` },
       { title: "Sales", text: "Prices are set and the checkout is built. Selling is not switched on." },
-      { title: "Next", text: "A launch to people reached personally, a first pilot with an employer, Romansh opened, and sales switched on." },
+      { title: "Next", text: "A launch to people reached personally, a first pilot with an employer, and sales switched on." },
     ],
     links: [{ label: "Roadmap", href: "/en/roadmap" }],
   },
@@ -273,7 +273,7 @@ export const OFFERS: Record<"invest" | "buy", { title: string; text: string; poi
     points: [
       "The first organizations: pilots, and situations written for their workplace",
       "Speakers reading and recording the lines, starting with the care scenes",
-      "Romansh opened, then the next dialects",
+      "Recordings by speakers of Zurich German and Romansh, then the next dialects",
     ],
   },
   buy: {

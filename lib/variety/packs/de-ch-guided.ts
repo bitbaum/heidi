@@ -207,9 +207,9 @@ export const SWISS_STANDARD_LESSONS: Readonly<Record<string, Lesson>> = {
     ru: "Напиши начальнице, что ты болеешь, и попроси отпуск.",
     fr: "Écris à ta cheffe que tu es malade, et demande des vacances.",
     it: "Scrivi alla tua responsabile che non stai bene e chiedi le vacanze.",
-    rm: "Scriva a tia schefa che ti na stas betg bain, e dumonda vacanzas.",
+    rm: "Scriva a tia scheffa che ti na stas betg bain, e dumonda vacanzas.",
     after: "first-workday",
-    why: { de: "Am ersten Tag lernst du das Team kennen; dann schreibst du deiner Chefin selbst.", en: "On the first day you get to know the team; then you write to your manager yourself.", ru: "В первый день ты знакомишься с командой; потом пишешь начальнице без чужой помощи.", fr: "Le premier jour, tu fais connaissance avec l’équipe ; ensuite, tu écris toi-même à ta cheffe.", it: "Il primo giorno conosci il team; poi scrivi tu alla tua responsabile.", rm: "L’emprim di emprendas ti d’enconuscher il team; lura scrivas ti a tia schefa." },
+    why: { de: "Am ersten Tag lernst du das Team kennen; dann schreibst du deiner Chefin selbst.", en: "On the first day you get to know the team; then you write to your manager yourself.", ru: "В первый день ты знакомишься с командой; потом пишешь начальнице без чужой помощи.", fr: "Le premier jour, tu fais connaissance avec l’équipe ; ensuite, tu écris toi-même à ta cheffe.", it: "Il primo giorno conosci il team; poi scrivi tu alla tua responsabile.", rm: "L’emprim di emprendas ti d’enconuscher il team; lura scrivas ti a tia scheffa." },
   },
   "job-interview": { focus: "respond", de: "Antworte im Vorstellungsgespräch auf Fragen zu dir, deiner Arbeit und deinen Sprachen.", en: "Answer questions about yourself, your work and your languages in a job interview.", ru: "Ответь на собеседовании на вопросы о себе, своей работе и своих языках.", fr: "Réponds, lors d’un entretien d’embauche, aux questions sur toi, ton travail et tes langues.", it: "Al colloquio di lavoro rispondi alle domande su di te, sul tuo lavoro e sulle tue lingue.", rm: "Respunda en il discurs per ina plazza a dumondas davart tai, tia lavur e tias linguas." },
   "parent-teacher-talk": {
@@ -256,7 +256,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     en: "Ask in the shop where to find milk and bread. At the till your partner asks about a loyalty card and a bag and says the price. Then swap roles.",
     fr: "Demande au magasin où trouver le lait et le pain. À la caisse, l’autre personne demande si tu as une carte de fidélité et si tu veux un sac, et dit le prix. Puis échangez les rôles.",
     it: "Chiedi nel negozio dove trovare il latte e il pane. Alla cassa l’altra persona chiede della carta fedeltà e di un sacchetto e dice il prezzo. Poi scambiatevi i ruoli.",
-    rm: "Dumonda en la butia nua che ti chattas latg e paun. A la cassa dumonda l’autra persuna davart la carta da cliant ed in satg e di il pretsch. Lura barattai las rollas.",
+    rm: "Dumonda en la butia nua che ti chattas latg e paun. A la cassa dumonda l’autra persuna davart la carta da client ed in satg e di il pretsch. Lura barattai las rollas.",
     ru: "Спроси в магазине, где молоко и хлеб. На кассе собеседник спрашивает про карту клиента и пакет и называет цену. Потом поменяйтесь ролями.",
   },
   "new-neighbours": {
@@ -344,7 +344,7 @@ export const SWISS_STANDARD_ROLE_PLAYS: Readonly<Record<string, Texts>> = {
     en: "Write your manager a short e-mail: you are ill, you are going to the doctor, and a piece of work is finished. Your partner replies as the manager. Then swap roles.",
     fr: "Écris un court e-mail à ta cheffe : tu es malade, tu vas chez le médecin, et un travail est terminé. L’autre personne répond en tant que cheffe. Puis échangez les rôles.",
     it: "Scrivi una breve e-mail alla tua responsabile: non stai bene, vai dal medico e un lavoro è finito. L’altra persona risponde come responsabile. Poi scambiatevi i ruoli.",
-    rm: "Scriva in curt e-mail a tia schefa: ti na stas betg bain, ti vas tar il medi ed ina lavur è finida. L’autra persuna respunda sco schefa. Lura barattai las rollas.",
+    rm: "Scriva in curt e-mail a tia scheffa: ti na stas betg bain, ti vas tar il medi ed ina lavur è finida. L’autra persuna respunda sco scheffa. Lura barattai las rollas.",
     ru: "Напиши начальнице короткое письмо: ты болеешь, идёшь к врачу, и одна работа уже готова. Собеседник отвечает за начальницу. Потом поменяйтесь ролями.",
   },
   "job-interview": {
@@ -393,7 +393,7 @@ export const SWISS_STANDARD_CHECKPOINTS: Readonly<Record<string, Texts>> = {
     en: "Just before the end of the day your team leader changes your schedule for tomorrow. Ask when you start and what comes first, and sum it up.",
     fr: "Juste avant la fin de la journée, ta cheffe d’équipe modifie ton planning de demain. Demande quand tu commences et ce qui vient en premier, et résume.",
     it: "Poco prima della fine della giornata la tua caposquadra cambia il tuo piano di lavoro per domani. Chiedi quando cominci e che cosa viene prima, e riassumi.",
-    rm: "Curt avant la fin dal di mida tia schefa da team tes plan da lavur per damaun. Dumonda cura che ti cumenzas e tge che vegn l’emprim, e di tut anc ina giada curt.",
+    rm: "Curt avant la fin dal di mida tia scheffa da team tes plan da lavur per damaun. Dumonda cura che ti cumenzas e tge che vegn l’emprim, e di tut anc ina giada curt.",
     ru: "Незадолго до конца рабочего дня руководительница меняет твой график на завтра. Спроси, когда ты начинаешь и что делать сначала, и подведи итог.",
   },
   gesundheit: {

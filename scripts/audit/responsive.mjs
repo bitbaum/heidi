@@ -31,6 +31,10 @@
  *         lists. `lib/phone/fields.test.ts` reads the same rule from the
  *         source; this measures what is drawn, a package's fields included.
  *
+ *   PAIR  controls standing together that do not belong together: different
+ *         heights on one line, different ends one below the other, round
+ *         beside square (`controls.mjs`).
+ *
  * AND IT OPENS THINGS, because measuring a page at rest missed a real one. The
  * account dropdown hangs `absolute right-0` off its button; the day the avatar
  * stopped being the last control in the bar, the panel's left third went off
@@ -54,6 +58,7 @@
  */
 import { BROKEN_WORDS_SOURCE } from "@bitbaum/chatkit/audit";
 import { chromium } from "playwright";
+import { findUnmatched } from "./controls.mjs";
 import { answeredCourse } from "./visitor.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
@@ -451,6 +456,7 @@ let overflowing = 0;
 let unreachable = 0;
 let brokenWords = 0;
 let zooming = 0;
+let unmatched = 0;
 
 for (const theme of THEMES) {
   for (const width of WIDTHS) {
@@ -542,6 +548,7 @@ for (const theme of THEMES) {
             page.evaluate(`({ found: (${findOverflow})(${width}), masthead: (${mastheadState})() })`),
           )),
           broken: await page.evaluate(`(${BROKEN_WORDS_SOURCE})(document.body)`),
+          pairs: await page.evaluate(findUnmatched),
         });
         const states = [{ name: "", ...(await measure()) }];
 
@@ -700,6 +707,13 @@ for (const theme of THEMES) {
           );
         }
 
+        for (const { name, pairs } of states) {
+          if (pairs.length === 0) continue;
+          unmatched += 1;
+          console.log(`\nPAIR ${locale}${path} @${width} ${theme}${name}: ${pairs.length} controls that do not match the one beside them`);
+          for (const o of pairs.slice(0, 6)) console.log(`   ${o.kind} ${o.text}\n        ${o.cls}`);
+        }
+
         for (const { name, found } of states) {
           if (found.zoom.length === 0) continue;
           zooming += 1;
@@ -780,6 +794,7 @@ await browser.close();
 console.log(
   `\n${renders} page renders measured — ${overflowing} with overflow` +
     (brokenWords > 0 ? `, ${brokenWords} with a word cut across two lines` : "") +
+    (unmatched > 0 ? `, ${unmatched} with controls that do not match` : "") +
     (zooming > 0 ? `, ${zooming} with a field a phone zooms into` : "") +
     (headerDrift > 0 ? `, ${headerDrift} where the header is not its token height` : "") +
     (navBreaches > 0 ? `, ${navBreaches} navigation-contract breaches at 834/1440` : "") +
@@ -789,5 +804,5 @@ if (unreachable > 0) {
   console.log("A page that does not load is not a layout finding. Check the server before reading the rest.");
 }
 process.exit(
-  overflowing === 0 && unreachable === 0 && headerDrift === 0 && navBreaches === 0 && brokenWords === 0 && zooming === 0 ? 0 : 1,
+  overflowing === 0 && unreachable === 0 && headerDrift === 0 && navBreaches === 0 && brokenWords === 0 && zooming === 0 && unmatched === 0 ? 0 : 1,
 );

@@ -116,7 +116,7 @@ export const BUSINESS_MOMENTS: readonly Moment[] = [
       en: "Make a counter-offer, tie every concession to a condition and confirm the result.",
       fr: "Fais une contre-offre, lie chaque concession à une condition et confirme le résultat.",
       it: "Fai una controfferta, lega ogni concessione a una condizione e conferma il risultato.",
-      rm: "Fa ina cuntrofferta, collia mintga concessiun cun ina cundiziun e conferma il resultat.",
+      rm: "Fa ina cunterofferta, collia mintga concessiun cun ina cundiziun e conferma il resultat.",
       ru: "Сделай встречное предложение, каждую уступку свяжи с условием и зафиксируй результат.",
     },
     rolePlay: {

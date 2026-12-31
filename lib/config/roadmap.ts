@@ -46,11 +46,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   de: {
     eyebrow: "Fahrplan",
     title: "Was als Nächstes kommt",
-    lede: "Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch und Englisch sind offen. Wir bauen Sprechen, Hören und Situationen in allen fünf aus und öffnen dann Rätoromanisch auf demselben System.",
+    lede: "Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch, Schweizer Italienisch, Rätoromanisch und Englisch sind offen: alle vier Landessprachen, dazu die Mundart und Englisch. Wir bauen Sprechen, Hören und Situationen in allen sechs aus.",
     buckets: [
       {
         title: "Jetzt in Arbeit",
-        summary: "Die fünf offenen Kurse ausbauen und Rätoromanisch öffnen.",
+        summary: "Die sechs offenen Kurse ausbauen.",
         items: [
           {
             id: "zurich-lexicon",
@@ -69,8 +69,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "french",
-            title: "Rätoromanisch: geschrieben, geht als Nächstes auf",
-            line: "Schweizer Italienisch ist offen. Der Kurs in Rätoromanisch hat noch wenige Situationen; er geht auf, wenn er so viele hat wie die anderen."
+            title: "Rätoromanisch: offen, wird ausgebaut",
+            line: "Der Kurs in Rumantsch Grischun ist offen, mit Gesprächen für Arbeit, Alltag, Prüfung und Einbürgerung. Als Nächstes lesen Romaninnen und Romanen die Sätze gegen und sprechen sie auf: Eine Stimme, die wir verwenden dürfen, gibt es noch nicht."
           },
           {
             id: "fair-grading",
@@ -86,7 +86,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "english",
             title: "Erklärungen in deiner Sprache",
-            line: "Französisch wird auf Deutsch oder Englisch erklärt, Zürichdeutsch in fünf Sprachen, Hochdeutsch auf Englisch, Französisch, Italienisch und Russisch, Englisch auf Deutsch, Französisch und Italienisch. Als Nächstes kommen Bedeutungen in weiteren Sprachen."
+            line: "Jeder Kurs wird in mindestens drei Sprachen erklärt, Zürichdeutsch und Rätoromanisch in fünf: Deutsch, Englisch, Französisch, Italienisch und Russisch. Als Nächstes kommen Bedeutungen in weiteren Sprachen."
           },
           {
             id: "listening-lab",
@@ -141,11 +141,11 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
   en: {
     eyebrow: "Roadmap",
     title: "What comes next",
-    lede: "Zürich German, Swiss Standard German, Swiss French, Swiss Italian and English are open. We build out speaking, listening and situations in all five, then open Romansh on the same system.",
+    lede: "Zürich German, Swiss Standard German, Swiss French, Swiss Italian, Romansh and English are open: all four national languages, the dialect and English. We build out speaking, listening and situations in all six.",
     buckets: [
       {
         title: "In progress",
-        summary: "Build out the five open courses and open Romansh.",
+        summary: "Build out the six open courses.",
         items: [
           {
             id: "zurich-lexicon",
@@ -164,8 +164,8 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "french",
-            title: "Romansh: written, opens next",
-            line: "Swiss Italian is open. The Romansh course still has few situations; it opens once it has as many as the others."
+            title: "Romansh: open, being built out",
+            line: "The course in Rumantsch Grischun is open, with conversations for work, everyday life, the exam and citizenship. Next, Romansh speakers read the lines and record them: there is no voice yet that we may use."
           },
           {
             id: "fair-grading",
@@ -181,7 +181,7 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           {
             id: "english",
             title: "Explanations in your own language",
-            line: "French is explained in German or English, Zurich German in five languages, Standard German in English, French, Italian and Russian, English in German, French and Italian. Meanings in more languages come next."
+            line: "Every course is explained in at least three languages, Zurich German and Romansh in five: German, English, French, Italian and Russian. Meanings in more languages come next."
           },
           {
             id: "listening-lab",

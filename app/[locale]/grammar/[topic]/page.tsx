@@ -154,7 +154,7 @@ export default async function GrammarTopicPage({
           <SessionLink
             locale={locale}
             scope={{ kind: "topic", id: topic.id }}
-            className="inline-flex min-h-11 items-center rounded-control bg-action px-5 text-sm font-semibold text-on-action transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 grow items-center justify-center rounded-control bg-action px-5 text-sm sm:grow-0 font-semibold text-on-action transition-opacity hover:opacity-90"
           >
             {t.practiseTopic}
           </SessionLink>

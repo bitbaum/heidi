@@ -124,9 +124,8 @@ What exists for it:
 
 The course of a request (A06), the paired path (A13), the admin preview pass
 and the steps for adding a course are in `docs/engineering/multi-course.md`.
-Swiss Standard German, Swiss French, Swiss Italian and Romansh are in
-`COURSES` with `status: "building"`: written, hidden from visitors, and no
-line native-reviewed.
+Since 2026-12-31 Swiss Standard German, Swiss French, Swiss Italian and
+Romansh are all offered from the one deployment; no line is native-reviewed.
 
 ## Guided learning and editorial rollout
 

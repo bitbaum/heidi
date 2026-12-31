@@ -1,6 +1,6 @@
 # Roadmap
 
-Zürich German, Swiss Standard German, Swiss French, Swiss Italian and English are open. We build out speaking, listening and situations in all five, then open Romansh on the same system.
+Zürich German, Swiss Standard German, Swiss French, Swiss Italian, Romansh and English are open: all four national languages, the dialect and English. We build out speaking, listening and situations in all six.
 
 The site renders the bilingual roadmap in `lib/config/roadmap.ts`. This English export is checked against it for fleet ingestion.
 
@@ -15,8 +15,8 @@ Deepen the guided paths and test whether learners can understand a real message,
 ### Swiss Standard German and Swiss French: open, being built out {#swiss-standard}
 Both courses are open, with learning paths, grammar, listening questions and a check before and after for care, hospitals, schools, relocation and employers. More speaking and more situations come next.
 
-### Romansh: written, opens next {#french}
-Swiss Italian is open. The Romansh course still has few situations; it opens once it has as many as the others.
+### Romansh: open, being built out {#french}
+The course in Rumantsch Grischun is open, with conversations for work, everyday life, the exam and citizenship. Next, Romansh speakers read the lines and record them: there is no voice yet that we may use.
 
 ### Improve exercise grading across courses {#fair-grading}
 Article drills accept a correct article with or without its noun, regardless of case. Typed translations can list equivalent answers for the specific prompt. Practice and test results can send disputed answers for review. All six course varieties have introductory synonym and antonym exercises about speed. Expand the verified alternatives and cover more vocabulary.
@@ -24,7 +24,7 @@ Article drills accept a correct article with or without its noun, regardless of 
 ## Next
 
 ### Explanations in your own language {#english}
-French is explained in German or English, Zurich German in five languages, Standard German in English, French, Italian and Russian, English in German, French and Italian. Meanings in more languages come next.
+Every course is explained in at least three languages, Zurich German and Romansh in five: German, English, French, Italian and Russian. Meanings in more languages come next.
 
 ### More voices and better speaking feedback {#listening-lab}
 Build listening lessons from sourced recordings. Show what Heidi heard and give one specific next step when the recording supports it.

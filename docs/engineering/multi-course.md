@@ -1,10 +1,10 @@
 # Many courses in one deployment
 
-Last verified: 2026-12-24
+Last verified: 2026-12-31
 
 Heidi serves several courses from one build: Zurich German (`gsw-zh`, the
-deployment's own), Swiss Standard German, Swiss French, Swiss Italian and
-English, all offered, and Romansh, `building` (`lib/course/registry.ts`). This page says how a request gets its
+deployment's own), Swiss Standard German, Swiss French, Swiss Italian,
+Romansh and English, all offered (`lib/course/registry.ts`). This page says how a request gets its
 course, how to add a course, and what each test guards. Product rules for
 courses are in HEIDI.md §4; the stored-progress contract is in
 [plumbing-architecture.md](../plumbing-architecture.md).
@@ -137,7 +137,11 @@ locales, and every other course reads the shared sentence with its own name.
 
 1. **The pack.** `lib/variety/packs/<id>.ts`, listed in `SHIPPED_PACKS`
    (`lib/variety/active.ts`). Its sources, as every pack's.
-2. **Its situations.** `lib/situations/packs/<id>*.ts`, listed in
+2. **Its situations.** Its lines for the shared moments
+   (`lib/situations/scripts/<id>/`, `situations.md`): written new, or as the
+   translation of another course's scripts (`lib/situations/scripts/translated.ts`, Romansh
+   from Swiss Italian), which brings that course's meanings along. Its own
+   scenes in `lib/situations/packs/<id>*.ts`, listed in
    `ALL_SITUATION_PACKS` (`lib/situations/active.ts`). A scene whose shared
    title does not fit carries its own `words`.
 3. **Its content beyond the pack.** `lib/variety/packs/<id>-content.ts`,
@@ -210,10 +214,10 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   warm-up (home page, practice, profile), and `/warmup` says so and offers
   practice.
 - Grammar topics are the pack's (`VarietyPack.grammar`): Zurich German,
-  Swiss Standard German, Swiss French, Swiss Italian and English have them.
-  Romansh has none, so it has no grammar entry in the
-  menu or footer, and `/grammar` says so and offers the article and verb-form
-  drills their bank has (`lib/course/offers.ts` decides every such door).
+  Swiss Standard German, Swiss French, Swiss Italian, Romansh and English have
+  them. A course without any has no grammar entry in the menu or footer, and
+  `/grammar` says so and offers the article and verb-form drills its bank has
+  (`lib/course/offers.ts` decides every such door).
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media. A
   row serves a course when every language heard in it (`HEARD`) is the one
   the course teaches or its sibling (`lib/listening/course.ts`): the default
@@ -227,7 +231,7 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 - Meanings in a reader's own language are one file per course and language
   (`lib/variety/packs/glosses/<course>.<locale>.ts`), registered in
   `glosses/index.ts`; `glosses.test.ts` names every text still missing, for
-  every course. As of 2026-12-31 Swiss Italian en, de, fr, ru, and as of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
+  every course. As of 2026-12-31 Swiss Italian en, de, fr, ru and Romansh en, de, fr, it, ru, and as of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
   de; Swiss Standard German fr, it, ru (its bridge is English); English fr, it
   (its bridge is German). A Swiss German page reads the German set (`READ_IN`). Wrong meanings
   that are MADE by turning a sentence are made in the reader's language, with
@@ -247,8 +251,8 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 - A course entered from zero levels its texts by the CEFR band its writer
   declared on each line (`declaredLevel`, `reading/text.ts`); a course entered
   from a sibling, by distance, as its exercises are. Swiss Italian and
-  Romansh lines declare no band yet, so their texts all stay at the last
-  level and are ordered by length.
+  Romansh everyday scenes declare no band yet, so their texts all stay at the
+  last level and are ordered by length.
 - A sector check needs ten pairs of «pick», «spot» and «reply» questions on
   distinct lines (`check/forms.ts`). As of 2026-12-24 Zurich German has
   everyday life and care; Swiss Standard German and Swiss French have

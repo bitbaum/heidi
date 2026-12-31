@@ -1,0 +1,45 @@
+name: Spelling
+
+# Every word of the Romansh course against the official spelling dictionary of
+# Rumantsch Grischun (scripts/audit/spelling.ts). The dictionary (MIT) is
+# fetched for the run and kept nowhere. A new version has another address:
+# https://extensions.libreoffice.org/en/extensions/show/41993
+
+on:
+  pull_request:
+    paths:
+      - "lib/situations/scripts/rm/**"
+      - "lib/situations/packs/rm-*"
+      - "lib/variety/packs/rm*"
+      - "scripts/audit/spelling*/**"
+      - "scripts/audit/spelling.ts"
+      - ".github/workflows/spelling.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  romansh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DICTIONARY: https://extensions.libreoffice.org/assets/downloads/3636/1790154196/libreoffice_rm-rumgr_2.2.2-260918.032228.oxt
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y hunspell unzip
+      - name: Fetch the dictionary
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/rm.oxt" "$DICTIONARY"
+          sha256sum "$RUNNER_TEMP/rm.oxt"
+          mkdir "$RUNNER_TEMP/rm" && unzip -q "$RUNNER_TEMP/rm.oxt" -d "$RUNNER_TEMP/rm"
+          find "$RUNNER_TEMP/rm" -name '*.aff' -o -name '*.dic' -o -iname '*licen*'
+      - run: node --no-warnings --experimental-strip-types scripts/audit/spelling.ts rm "$RUNNER_TEMP/rm"

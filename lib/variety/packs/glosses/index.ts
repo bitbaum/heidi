@@ -10,8 +10,8 @@ import { withScripts } from "../../../situations/scripts/meanings.ts";
  * downloads the English one only once they have said their German is not
  * good (`use-meaning.ts`).
  *
- * No Romansh set: nobody here can vouch for one, and a wrong meaning shown to
- * somebody who cannot check it is worse than the German one.
+ * No set is written IN Romansh: nobody here can vouch for one, and a wrong
+ * meaning shown to somebody who cannot check it is worse than the German one.
  */
 const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{ GLOSSES: GlossSet }>>>>> = {
   "gsw-zh": {
@@ -28,6 +28,12 @@ const LOADERS: Readonly<Record<CourseId, Readonly<Record<string, () => Promise<{
     de: () => withScripts(import("./it-ch.de.ts"), import("../../../situations/scripts/it-ch/meanings/de.ts")),
     fr: () => withScripts(import("./it-ch.fr.ts"), import("../../../situations/scripts/it-ch/meanings/fr.ts")),
     ru: () => withScripts(import("./it-ch.ru.ts"), import("../../../situations/scripts/it-ch/meanings/ru.ts")),
+  },
+  rm: {
+    de: () => withScripts(import("./rm.de.ts"), import("../../../situations/scripts/rm/meanings/de.ts")),
+    fr: () => withScripts(import("./rm.fr.ts"), import("../../../situations/scripts/rm/meanings/fr.ts")),
+    it: () => withScripts(import("./rm.it.ts"), import("../../../situations/scripts/rm/meanings/it.ts")),
+    ru: () => withScripts(import("./rm.ru.ts"), import("../../../situations/scripts/rm/meanings/ru.ts")),
   },
   "de-ch": {
     fr: () => withScripts(import("./de-ch.fr.ts"), import("../../../situations/scripts/de-ch/meanings/fr.ts")),

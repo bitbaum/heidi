@@ -376,8 +376,10 @@ const IT_CH_BASE: Partial<Record<Locale, CourseText>> = fromZero(
 /**
  * The Romansh course's own interface words (`course-text.ts`).
  *
- * `verified` says what is true of the lines: every word was looked up in the
- * Pledari Grond and each line names its entry (`rm-first-steps.ts`). No voice
+ * `verified` says what is true of the lines: every word of the first steps was
+ * looked up in the Pledari Grond (`rm-first-steps.ts`), and the shared
+ * conversations (`scripts/rm/`) were written for this course and read by no
+ * speaker yet. No voice
  * and no writing lessons: the course has neither (`capabilities.tts: false`,
  * no written conventions), so their words are not replaced. The chat's two
  * example messages are lines of the greeting scene (`rm-greetings`, lines 10
@@ -393,37 +395,37 @@ export const RM_TEXT: Partial<Record<Locale, CourseText>> = fromZero(
   {
     en: {
       footer: { place: "Graubünden, Switzerland" },
-      situations: { verified: "Every word of every line was looked up in the Pledari Grond, the dictionary of Rumantsch Grischun, and each line names its entry." },
+      situations: { verified: "Every word of the first steps was looked up in the Pledari Grond, the dictionary of Rumantsch Grischun. The other conversations were written for this course; no Romansh speaker has read them yet." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
     de: {
       footer: { place: "Graubünden, Schweiz" },
-      situations: { verified: "Jedes Wort jedes Satzes wurde im Pledari Grond nachgeschlagen, dem Wörterbuch des Rumantsch Grischun, und jeder Satz nennt seinen Eintrag." },
+      situations: { verified: "Jedes Wort der ersten Schritte wurde im Pledari Grond nachgeschlagen, dem Wörterbuch des Rumantsch Grischun. Die übrigen Gespräche sind für diesen Kurs geschrieben; gegengelesen hat sie noch niemand, der Rätoromanisch spricht." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
     gsw: {
       footer: { place: "Graubünde, Schwiiz" },
-      situations: { verified: "Jedes Wort vo jedem Satz isch im Pledari Grond naagluegt worde, im Wörterbuech vom Rumantsch Grischun, und jede Satz seit, wo s staht." },
+      situations: { verified: "Jedes Wort vo de erschte Schritt isch im Pledari Grond naagluegt worde, im Wörterbuech vom Rumantsch Grischun. Di andere Gspröch sind für dä Kurs gschribe; gläse hät si no niemer, wo Rätoromanisch redt." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
     fr: {
       footer: { place: "Grisons, Suisse" },
-      situations: { verified: "Chaque mot de chaque phrase a été vérifié dans le Pledari Grond, le dictionnaire du rumantsch grischun, et chaque phrase cite son entrée." },
+      situations: { verified: "Chaque mot des premiers pas a été vérifié dans le Pledari Grond, le dictionnaire du rumantsch grischun. Les autres conversations ont été écrites pour ce cours ; personne qui parle romanche ne les a encore relues." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
     it: {
       footer: { place: "Grigioni, Svizzera" },
-      situations: { verified: "Ogni parola di ogni frase è stata cercata nel Pledari Grond, il dizionario del rumantsch grischun, e ogni frase ne cita la voce." },
+      situations: { verified: "Ogni parola dei primi passi è stata cercata nel Pledari Grond, il dizionario del rumantsch grischun. Le altre conversazioni sono scritte per questo corso; nessuno che parla romancio le ha ancora rilette." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
     rm: {
       footer: { place: "Grischun, Svizra" },
-      situations: { verified: "Mintga pled da mintga frasa è vegnì tschertgà en il Pledari Grond, il dicziunari dal rumantsch grischun, e mintga frasa numna sia endataziun." },
+      situations: { verified: "Mintga pled dals emprims pass è vegnì tschertgà en il Pledari Grond, il dicziunari dal rumantsch grischun. Ils auters discurs èn scrits per quest curs; anc nagin che discurra rumantsch n’als ha legì." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
     ru: {
       footer: { place: "Граубюнден, Швейцария" },
-      situations: { verified: "Каждое слово каждой фразы проверено по Pledari Grond, словарю rumantsch grischun, и у каждой фразы указана словарная статья." },
+      situations: { verified: "Каждое слово первых шагов проверено по Pledari Grond, словарю rumantsch grischun. Остальные разговоры написаны для этого курса; никто из говорящих по-романшски их пока не читал." },
       chat: { examples: [{ text: RM_WELCOME }, {}, { text: RM_ASKED }] },
     },
   },

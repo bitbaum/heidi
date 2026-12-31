@@ -17,7 +17,7 @@ test("French, Italian and Romansh are on the map, and each is taught or takes a 
   assert.deepEqual(drawn, [...MAPPED_LANGUAGES].sort());
   for (const id of MAPPED_LANGUAGES) {
     const taught = SWISS_LANGUAGES.some((l) => l.id === id && l.status === "available");
-    assert.ok(taught || PLANNED_LANGUAGES.some((l) => l.id === id), `${id} is neither taught nor open to a sign-up`);
+    assert.ok(taught || PLANNED_LANGUAGES.some((l) => (l.id as string) === id), `${id} is neither taught nor open to a sign-up`);
   }
 });
 

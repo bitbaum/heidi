@@ -1,7 +1,7 @@
 import { build, choose } from "../drill-kit.ts";
 import type { GrammarDrill, GrammarTopic } from "../pack.ts";
 
-/** First Rumantsch Grischun patterns from the sourced first-steps situations. */
+/** The Rumantsch Grischun course's grammar: first patterns, with original examples. */
 export const RM_GRAMMAR: readonly GrammarTopic[] = [
   {
     id: "esser", band: "blocks", level: "A1",
@@ -25,6 +25,51 @@ export const RM_GRAMMAR: readonly GrammarTopic[] = [
     examples: [
       { target: "Jau na chapesch betg.", bridge: "I don’t understand." },
       { target: "Jau sun da Berna.", bridge: "I’m from Bern." },
+    ],
+  },
+  {
+    id: "avair", band: "blocks", level: "A1",
+    note: "forms of avair (Pledari Grond 52f6155ae4b0972e809323ec), also for hunger, thirst and age",
+    examples: [
+      { target: "Jau hai in termin.", bridge: "I have an appointment." },
+      { target: "Avais Vus in formular?", bridge: "Do you have a form?" },
+      { target: "Nus avain fom.", bridge: "We are hungry." },
+    ],
+  },
+  {
+    id: "questions", band: "blocks", level: "A1",
+    note: "nua, cura, quant, tge or co first, then the verb, then the subject",
+    examples: [
+      { target: "Cura parta il bus?", bridge: "When does the bus leave?" },
+      { target: "Quant custa il paun?", bridge: "How much is the bread?" },
+      { target: "Nua abitais Vus?", bridge: "Where do you live?" },
+    ],
+  },
+  {
+    id: "plurals", band: "marks", level: "A1",
+    note: "-s on the noun, ils and las as articles, the adjective agreeing",
+    examples: [
+      { target: "Las butias èn avertas.", bridge: "The shops are open." },
+      { target: "Ils mails èn frestgs.", bridge: "The apples are fresh." },
+      { target: "Jau hai dus uffants.", bridge: "I have two children." },
+    ],
+  },
+  {
+    id: "modal-verbs", band: "blocks", level: "A2",
+    note: "pudair, stuair, vulair (and polite vuless) followed by an infinitive",
+    examples: [
+      { target: "Jau stoss lavurar damaun.", bridge: "I have to work tomorrow." },
+      { target: "Poss jau pajar cun la carta?", bridge: "Can I pay by card?" },
+      { target: "Jau vuless discurrer cun il medi.", bridge: "I would like to speak to the doctor." },
+    ],
+  },
+  {
+    id: "perfect", band: "blocks", level: "A2",
+    note: "the past formed by avair or esser followed by a past participle",
+    examples: [
+      { target: "Jau hai pajà il quint.", bridge: "I paid the bill." },
+      { target: "Jau hai chapì la dumonda.", bridge: "I understood the question." },
+      { target: "Il tren è arrivà.", bridge: "The train has arrived." },
     ],
   },
 ];
@@ -65,5 +110,65 @@ export const RM_DRILLS: Readonly<Record<string, readonly GrammarDrill[]>> = {
     build("na-pudain", "Nus na pudain betg vegnir.", "We cannot come.", "bain"),
     build("na-e-lunsch", "La staziun n’è betg lunsch.", "The station is not far away.", "bain"),
     build("na-sai", "Jau na sai betg quai.", "I do not know that.", "bain"),
+  ],
+  avair: [
+    choose("hai-termin", "Jau hai in termin.", "I have an appointment.", "hai", ["ha", "has", "han"]),
+    choose("avais-formular", "Avais Vus in formular?", "Do you have a form?", "Avais", ["Avain", "Han", "Has"]),
+    build("avain-fom", "Nus avain gronda fom.", "We are very hungry.", "avais"),
+    build("ha-uffant", "Ella ha in uffant pitschen.", "She has a small child.", "hai"),
+    build("han-temp", "Els han oz bler temp.", "They have a lot of time today.", "ha"),
+    build("has-bigliet", "Has ti in bigliet?", "Do you have a ticket?", "ha"),
+    build("hai-said", "Jau hai gronda said.", "I am very thirsty.", "sun"),
+    build("ha-onns", "Mes figl ha sis onns.", "My son is six years old.", "è"),
+    build("avain-chasa", "Nus avain ina chasa a Cuira.", "We have a house in Chur.", "essan"),
+    build("avais-raschun", "Vus avais oz raschun.", "You are right today.", "essas"),
+  ],
+  questions: [
+    choose("cura-bus", "Cura parta il bus?", "When does the bus leave?", "Cura", ["Nua", "Quant", "Tgi"]),
+    choose("quant-paun", "Quant custa il paun?", "How much is the bread?", "Quant", ["Cura", "Nua", "Tgi"]),
+    choose("nua-abitais", "Nua abitais Vus?", "Where do you live?", "Nua", ["Cura", "Quant", "Tge"]),
+    build("tge-faschais", "Tge faschais Vus damaun?", "What are you doing tomorrow?", "tgi"),
+    build("co-va", "Co va ins a la staziun?", "How do you get to the station?", "tge"),
+    build("tgi-vegn", "Tgi vegn oz a tschaina?", "Who is coming to dinner today?", "tge"),
+    build("nua-butia", "Nua è la butia?", "Where is the shop?", "èn"),
+    build("cura-avra", "Cura avra la posta?", "When does the post office open?", "nua"),
+    build("quant-abitaziun", "Quant custa questa abitaziun?", "How much is this apartment?", "cura"),
+    build("danunder-vegnis", "Danunder vegnis Vus ussa?", "Where are you coming from now?", "vegn"),
+  ],
+  plurals: [
+    choose("butias-avertas", "Las butias èn avertas.", "The shops are open.", "avertas", ["averta", "avert", "averts"]),
+    choose("mails-frestgs", "Ils mails èn frestgs.", "The apples are fresh.", "Ils", ["Las", "Il", "La"]),
+    build("dus-uffants", "Jau hai dus uffants.", "I have two children.", "uffant"),
+    build("duas-soras", "Ella ha duas soras.", "She has two sisters.", "sora"),
+    build("trais-bigliets", "Jau vuless trais bigliets.", "I would like three tickets.", "bigliet"),
+    build("ils-uffants", "Ils uffants van a scola.", "The children go to school.", "las"),
+    build("las-chombras", "Las chombras èn pitschnas.", "The rooms are small.", "pitschna"),
+    build("ils-magiels", "Ils magiels èn sin maisa.", "The glasses are on the table.", "è"),
+    build("quatter-francs", "Il café custa quatter francs.", "The coffee is four francs.", "franc"),
+    build("las-fanestras", "Las fanestras èn novas.", "The windows are new.", "nova"),
+  ],
+  "modal-verbs": [
+    choose("stoss-lavurar", "Jau stoss lavurar damaun.", "I have to work tomorrow.", "lavurar", ["lavur", "lavura", "lavurà"]),
+    choose("poss-pajar", "Poss jau pajar cun la carta?", "Can I pay by card?", "Poss", ["Po", "Pon", "Pudain"]),
+    build("vuless-medi", "Jau vuless discurrer cun il medi.", "I would like to speak to the doctor.", "discur"),
+    build("pudais-repeter", "Pudais Vus repeter la dumonda?", "Can you repeat the question?", "repetis"),
+    build("sto-spetgar", "Ella sto spetgar in mument.", "She has to wait a moment.", "spetga"),
+    build("vulain-ir", "Nus vulain ir a chasa.", "We want to go home.", "giain"),
+    build("pon-vegnir", "Els na pon betg vegnir oz.", "They cannot come today.", "vegnan"),
+    build("stuais-suttascriver", "Vus stuais suttascriver il contract.", "You have to sign the contract.", "suttascrivais"),
+    build("po-gidar", "Po insatgi gidar oz?", "Can somebody help today?", "gida"),
+    build("vuless-cafe", "Jau vuless baiver in café.", "I would like to drink a coffee.", "baiv"),
+  ],
+  perfect: [
+    choose("paja-quint", "Jau hai pajà il quint.", "I paid the bill.", "pajà", ["pajar", "paj", "paja"]),
+    choose("avain-mangia", "Nus avain mangià a mezdi.", "We ate at noon.", "avain", ["essan", "avais", "han"]),
+    build("tren-arriva", "Il tren è arrivà.", "The train has arrived.", "ha"),
+    build("hai-cumpra", "Jau hai cumprà paun e latg.", "I bought bread and milk.", "cumprar"),
+    build("ha-telefona", "El ha telefonà ier.", "He phoned yesterday.", "è"),
+    build("avais-chapi", "Avais Vus chapì la dumonda?", "Did you understand the question?", "chapir"),
+    build("han-lavura", "Els han lavurà fin las set.", "They worked until seven.", "èn"),
+    build("e-partida", "Maria è partida ier.", "Maria left yesterday.", "partì"),
+    build("hai-emblida", "Jau hai emblidà il bigliet.", "I forgot the ticket.", "emblidar"),
+    build("n-ha-ditg", "Ella n’ha ditg nagut.", "She did not say anything.", "è"),
   ],
 };

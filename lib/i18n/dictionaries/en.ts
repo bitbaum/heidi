@@ -26,7 +26,7 @@ const teaser = {
 export const en: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — real conversations in German, French, Italian and English",
+    title: "Heidi — real conversations in German, French, Italian, Romansh and English",
     description:
       "Practice the job interview, the meeting, the doctor's visit and the neighbor's message before they happen. Whole conversations the way people have them in Switzerland, at your level. Open now: {openCourses}.",
   },

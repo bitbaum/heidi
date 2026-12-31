@@ -108,7 +108,7 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
             {isThin(topic) && <> {t.thin}</>}
           </p>
           <p lang={display.tag} dir={display.dir} className="mb-0 mt-2 text-sm leading-relaxed text-fg-secondary">{FIELDS[topic].words.slice(0, 12).join(" · ")}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <SessionLink locale={locale} scope={wordsScope(practiceWords(topic))} className={QUIET}>
               {t.practise}
             </SessionLink>
@@ -118,7 +118,7 @@ export function Written({ t, options, locale }: { t: Dictionary["reading"]["writ
           </div>
         </div>
       )}
-      <div className="mt-3">
+      <div className="mt-3 flex flex-col sm:flex-row">
         <button type="button" disabled={busy} onClick={() => void ask("news")} className={QUIET}>
           {t.news}
         </button>

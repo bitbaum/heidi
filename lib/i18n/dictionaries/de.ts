@@ -45,7 +45,7 @@ const teaser = {
 export const de = {
   teaser,
   meta: {
-    title: "Heidi — echte Gespräche auf Deutsch, Französisch, Italienisch und Englisch",
+    title: "Heidi — echte Gespräche auf Deutsch, Französisch, Italienisch, Rätoromanisch und Englisch",
     description:
       "Übe das Vorstellungsgespräch, die Sitzung, den Arztbesuch und die Nachricht der Nachbarin, bevor sie kommen. Ganze Gespräche, wie man sie in der Schweiz führt, auf deinem Niveau. Offen sind {openCourses}.",
   },
