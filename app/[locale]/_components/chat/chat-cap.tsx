@@ -43,6 +43,10 @@ export function ChatCap({ kind, t, locale, scene = null, said }: { kind: ChatCap
               <Link href={scene ? href(locale, `situations/${scene}/run`) : href(locale, "practice")} data-chat-crowded-way={scene ? "run" : "practice"} className={main}>
                 {scene ? t.caps.crowdedRun : t.caps.crowdedPractice}
               </Link>
+              {/* The pass puts its own models first (`chainFor`): the one way past a crowded free side that is not waiting. */}
+              <Link href={href(locale, "plans")} data-chat-upgrade className={quiet}>
+                {t.getPass}
+              </Link>
               <Link href={`${href(locale, "settings")}#model`} className={quiet}>
                 {t.caps.crowdedKey}
               </Link>
