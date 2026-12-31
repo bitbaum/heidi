@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/locales";
-import { SOURCES, citation, citedInEnglish, type SourceId } from "@/lib/research/sources";
+import { SOURCES, citation, citedIn, type SourceId } from "@/lib/research/sources";
 
 /**
  * The references at the foot of a page that makes claims.
@@ -19,7 +19,8 @@ import { SOURCES, citation, citedInEnglish, type SourceId } from "@/lib/research
  * `lang="en"` IS NOT OPTIONAL on an article: translating its title would make
  * it unfindable, and a screen reader on the German page needs to be told to
  * switch. A reference work's note is prose, so it is shown in the reader's
- * language or left out (`citation`). `audit:language` reads both.
+ * language or left out (`citation`); its bare title says its own language
+ * (`citedIn`). `audit:language` reads both.
  *
  * The HEADING is the caller's, because the three dictionaries spell it in
  * three namespaces (`essays`, `dialect`, `paper`) and unifying twenty-one
@@ -46,10 +47,12 @@ export function SourceList({
         {title}
       </h2>
       <ul className="mt-3 flex flex-col gap-2">
-        {ids.map((id) => (
+        {ids.map((id) => {
+          const lang = citedIn(id, locale);
+          return (
           <li key={id} className="max-w-measure text-sm leading-relaxed text-fg-secondary">
             <a
-              {...(citedInEnglish(id, locale) ? { lang: "en", "data-langkit-exception": "citation" } : {})}
+              {...(lang ? { lang, "data-langkit-exception": `citation-${lang}` } : {})}
               href={SOURCES[id].url}
               rel="noreferrer"
               className="wrap-anywhere text-link underline underline-offset-4 hover:text-accent"
@@ -57,7 +60,8 @@ export function SourceList({
               {citation(id, locale)}
             </a>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

@@ -36,6 +36,8 @@ export function LanguageLink({
   const pathname = usePathname();
   return (
     <Link
+      // A language named in that language (`audit:language`).
+      data-langkit-exception={`language-name-${language}`}
       {...props}
       href={keepPage ? inLanguage(pathname, language) : props.href}
       onClick={(event) => {

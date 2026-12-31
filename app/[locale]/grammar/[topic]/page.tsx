@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { inTaughtLanguage } from "@/lib/i18n/dictionaries/course-topics";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "@/lib/i18n/locales";
@@ -105,7 +106,7 @@ export default async function GrammarTopicPage({
 
       <section className="mt-8">
         <p className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.ruleLabel}</p>
-        <p className="mt-2 max-w-measure text-lead leading-relaxed text-fg-primary">{words.rule}</p>
+        <p className="mt-2 max-w-measure text-lead leading-relaxed text-fg-primary" lang={inTaughtLanguage(course.course.id, topic.id, "rule") ? course.display.tag : undefined}>{words.rule}</p>
       </section>
 
       {/* The forms, target beside bridge — the part a learner actually looks

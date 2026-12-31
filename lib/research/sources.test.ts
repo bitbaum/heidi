@@ -1,7 +1,7 @@
 import { LEXICON } from "../lexicon/all.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SOURCES, citation, shortCitation, type Source, type SourceId } from "./sources.ts";
+import { SOURCES, citation, citedIn, shortCitation, type Source, type SourceId } from "./sources.ts";
 import { techSources } from "./language-tech.ts";
 import { paperSources } from "../config/paper.ts";
 import { ESSAYS } from "../essays/registry.ts";
@@ -238,4 +238,11 @@ test("every origin a rule names is an area with a page — no region the site ca
   const areaOrigins = new Set(areasOf(VARIETY).flatMap((a) => (a.ruleOrigin ? [a.ruleOrigin] : [])));
   const orphans = [...new Set(VARIETY.rules.flatMap((r) => (r.origin ? [r.origin] : [])))].filter((o) => !areaOrigins.has(o));
   assert.deepEqual(orphans, []);
+});
+
+test("a reference work says which language its title is in, and a page prints it so", () => {
+  for (const [id, s] of Object.entries(SOURCES) as [SourceId, Source][]) assert.equal(s.kind === "reference", s.lang !== undefined, `${id}: a reference work names the language of its title, an article does not`);
+  assert.equal(citedIn("treccani-vocabolario", "ru"), "it");
+  assert.equal(citedIn("tlfi-cnrtl", "de"), "fr");
+  assert.equal(citedIn("idiotikon", "ru"), undefined, "its note is in the reader's language");
 });

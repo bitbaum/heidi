@@ -49,3 +49,12 @@ export function topicWords(course: string, locale: Locale): Readonly<Record<stri
   const order = [locale, ...(FALLBACK[locale] ?? []), unwrittenIn(course, locale)];
   return Object.fromEntries(Object.entries(own.en).map(([id, english]) => [id, order.map((l) => own[l]?.[id]).find(Boolean) ?? english]));
 }
+
+/**
+ * Is this title or rule nothing but the taught language («ich bin, du bist …»)? Then it reads the
+ * same in every language the topic is written in, and the page has to say which language it is.
+ */
+export function inTaughtLanguage(course: string, id: string, part: keyof TopicWords): boolean {
+  const written = Object.values(COURSE_TOPICS[course] ?? {}).flatMap((topics) => topics[id]?.[part] ?? []);
+  return written.length > 1 && new Set(written).size === 1;
+}
