@@ -38,14 +38,20 @@ export function cleanSource(value: unknown): string | null {
   return text.length >= 3 ? text : null;
 }
 
-const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", eacute: "é", egrave: "è", agrave: "à", ccedil: "ç", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
+const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»", rsquo: "’" };
+/** A letter with its mark by name, as pages write them («auml», «eacute»). */
+const MARKS: Readonly<Record<string, string>> = { uml: "\u0308", acute: "\u0301", grave: "\u0300", circ: "\u0302", cedil: "\u0327", tilde: "\u0303" };
+const marked = (name: string) => {
+  const [, letter, mark] = /^([a-z])(uml|acute|grave|circ|cedil|tilde)$/i.exec(name) ?? [];
+  return letter && mark ? `${letter}${MARKS[mark]}`.normalize("NFC") : undefined;
+};
 
 function decoded(text: string): string {
   const point = (n: number) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
   return text
     .replace(/&#(\d+);/g, (_, n: string) => point(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => point(Number.parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (all, name: string) => ENTITIES[name] ?? all);
+    .replace(/&([a-z]+);/gi, (all, name: string) => (ENTITIES[name] ?? marked(name)) ?? all);
 }
 
 /**
