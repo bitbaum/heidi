@@ -6,9 +6,9 @@ import { reportServerError } from "../../../../lib/domain/errors/report.ts";
 import { allow, sceneWrite, tooMany } from "../../../../lib/domain/limits.ts";
 import { decodeMadeScene, type MadeScene } from "../../../../lib/domain/made/made.ts";
 import { writeScene, type Ask } from "../../../../lib/domain/made/write.ts";
-import { askModel } from "../../../../lib/domain/model/ask.ts";
+import { patientAsk } from "../../../../lib/domain/model/patient.ts";
 import { redact } from "../../../../lib/domain/model/byok.ts";
-import { llmHealth, modelChain, writingChain } from "../../../../lib/domain/model/chain.ts";
+import { llmHealth, modelChain } from "../../../../lib/domain/model/chain.ts";
 import type { Level } from "../../../../lib/domain/paths/draft.ts";
 import { metered } from "../../../../lib/domain/spend/gate.ts";
 import { teaserGate } from "../../../../lib/domain/spend/teaser.ts";
@@ -20,6 +20,8 @@ export const maxDuration = 120;
 
 /** Fourteen lines in two or three languages take ten to twenty seconds; a model that needs longer is passed over for the next. */
 const TIMEOUT_MS = 30_000;
+/** How long, in all, the strong model's own limit is waited for (`model/patient.ts`): planning the path has just used its minute. */
+const PATIENCE_MS = 40_000;
 const DAY_MS = 24 * 60 * 60_000;
 
 /** The conversations a free account had written in the last thirty days are used up. A count that cannot be read lets it through, as the teaser gate does. */
@@ -63,8 +65,9 @@ export async function POST(request: Request) {
     const out = await recordingUsage(teaser.actor, "scene", async () => {
       const { result } = await metered({ actorId, tier, ownKey: own, byok: body?.byok, guestId: teaser.guestId }, "scene", (served, key) => {
         const now = modelChain(key, process.env, served);
+        const ask = patientAsk(PATIENCE_MS);
         const model: Ask = async (messages) => {
-          const { text, link } = await askModel({ feature: "scene", priority: "waiting", chain: writingChain(now.chain, data.pack), env: now.env, health: llmHealth, temperature: 0.6, maxTokens: 4500, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
+          const { text, link } = await ask({ feature: "scene", priority: "waiting", chain: now.chain, env: now.env, health: llmHealth, temperature: 0.6, maxTokens: 4500, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
           return { text, model: link.model };
         };
         return writeScene({ scene, start, pack: data.pack, published: data.reading.published, model });
