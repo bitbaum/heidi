@@ -606,7 +606,7 @@ export const it: Dictionary = {
       none: "Ancora nulla di misurato.",
       use: "Usa",
       inUse: "Scelto",
-      order: "Senza scelta, interpellati in quest'ordine (in una conversazione, prima i più veloci)",
+      order: "Se non ne scegli nessuno, vengono interpellati in quest'ordine, in una conversazione prima i più veloci.",
       cleanHow: "«Dialetto pulito»: il controllo non ha trovato forme di un altro dialetto al primo tentativo. «Corrette»: Heidi ha dovuto chiedere una seconda volta.",
       own: "Con la tua chiave puoi scegliere qualsiasi modello del tuo fornitore.",
       ownLink: "Collega la tua chiave",

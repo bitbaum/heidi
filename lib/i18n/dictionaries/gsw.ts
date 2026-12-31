@@ -629,7 +629,7 @@ export const gsw: Dictionary = {
       none: "No nüt gmässe.",
       use: "Bruuche",
       inUse: "Gwählt",
-      order: "Ohni Wahl i dere Reihefolg gfröget (im Gschpröch die schnälle zerscht)",
+      order: "Wänn du keis uswählsch, werded si i dere Reihefolg gfröget, im Gschpröch die schnälle zerscht.",
       cleanHow: "«Dialekt suuber» heisst: D Prüefig hät bim erschte Versuech kei frömdi Dialektforme gfunde. «Naabesseret»: D Heidi hät nomal müesse fröge.",
       own: "Mit eigetem Schlüssel wählsch jedes Modell vo dim Aabieter.",
       ownLink: "Eigete Schlüssel verbinde",
