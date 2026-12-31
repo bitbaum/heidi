@@ -581,6 +581,8 @@ export const ru: Dictionary = {
   },
 
   model: {
+    /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
+    tryAnother: "Выбрать другую модель",
     chip: "Модель",
     auto: "Автоматически",
     autoHint: "Лучшая доступная бесплатная модель; если одна не отвечает, отвечает следующая.",

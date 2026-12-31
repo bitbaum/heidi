@@ -596,6 +596,8 @@ export const gsw: Dictionary = {
   },
 
   model: {
+    /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
+    tryAnother: "Anders Modell wähle",
     chip: "Modell",
     auto: "Automatisch",
     autoHint: "S bescht erreichbar Gratis-Modell; fallt eis us, antwortet s nächscht.",

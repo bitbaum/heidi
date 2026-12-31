@@ -618,6 +618,8 @@ export const de = {
   },
 
   model: {
+    /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
+    tryAnother: "Anderes Modell wählen",
     chip: "Modell",
     auto: "Automatisch",
     autoHint: "Das beste erreichbare Gratis-Modell; fällt eines aus, antwortet das nächste.",

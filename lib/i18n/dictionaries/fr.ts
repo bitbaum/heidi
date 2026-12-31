@@ -573,6 +573,8 @@ export const fr: Dictionary = {
   },
 
   model: {
+    /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
+    tryAnother: "Essayer un autre modèle",
     chip: "Modèle",
     auto: "Automatique",
     autoHint: "Le meilleur modèle gratuit disponible ; si l'un échoue, le suivant répond.",

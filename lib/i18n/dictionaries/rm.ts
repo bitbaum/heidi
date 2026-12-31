@@ -589,6 +589,8 @@ export const rm: Dictionary = {
   },
 
   model: {
+    /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
+    tryAnother: "Emprova in auter model",
     chip: "Model",
     auto: "Automatic",
     autoHint: "Il meglier model gratuit cuntanschibel; sch'in na funcziuna betg, respunda il proxim.",
