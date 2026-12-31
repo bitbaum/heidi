@@ -3,12 +3,15 @@ import assert from "node:assert/strict";
 import { COURSES } from "../course/registry.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
-import { PLANNED_LANGUAGES, STATUS_LABEL_MAX, SWISS_LANGUAGES, type LanguageStatus } from "./languages.ts";
+import { PLANNED_LANGUAGES, STATUS_LABEL_MAX, SWISS_LANGUAGES, type LanguageStatus, type SwissLanguage } from "./languages.ts";
+
+/** Read as the type says it, not as today's rows: with every course open, no row is «written», and the rule must still be there for the next one. */
+const ROWS: readonly SwissLanguage[] = SWISS_LANGUAGES;
 
 test("a language marked written names a course that exists and is still closed", () => {
-  for (const language of SWISS_LANGUAGES.filter((l) => l.status === "written")) {
-    const course = COURSES.find((c) => "course" in language && c.id === language.course);
-    assert.ok(course, `${language.id}: no course ${"course" in language ? language.course : "(none)"}`);
+  for (const language of ROWS.filter((l) => l.status === "written")) {
+    const course = COURSES.find((c) => c.id === language.course);
+    assert.ok(course, `${language.id}: no course ${language.course ?? "(none)"}`);
     assert.equal(course.status, "building", `${language.id}: its course is open; mark it available`);
   }
 });

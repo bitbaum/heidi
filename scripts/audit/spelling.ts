@@ -48,6 +48,11 @@ const unknown = (where: ReadonlyMap<string, string>): string[] => {
   if (run.status !== 0) throw new Error(run.stderr || String(run.error));
   return [...new Set(run.stdout.split("\n").filter(Boolean))];
 };
+/** What the dictionary would write instead, for a person to choose from. */
+const instead = (words: readonly string[]): ReadonlyMap<string, string> => {
+  const run = spawnSync("hunspell", ["-i", "UTF-8", "-d", dictionary, "-a"], { input: words.map((w) => `^${w}`).join("\n"), encoding: "utf8", maxBuffer: 1 << 26 });
+  return new Map([...run.stdout.matchAll(/^& (\S+) [^:]*: (.+)$/gm)].map((m) => [m[1]!, m[2]!]));
+};
 const strings = function* (value: unknown): Generator<string> {
   if (typeof value === "string") yield value;
   else if (value && typeof value === "object") for (const v of Object.values(value)) yield* strings(v);
@@ -65,8 +70,16 @@ const wrong = unknown(taught).filter((word) => !allowed.has(word));
 const stale = [...allowed].filter((word) => !taught.has(word));
 
 console.log(`${course.id}: ${taught.size} different words taught, ${wrong.length} the dictionary does not know.`);
-for (const word of wrong) console.log(`  ${word}\t«${taught.get(word)}»`);
+const offers = instead(wrong);
+for (const word of wrong) console.log(`  ${word}\t(${offers.get(word) ?? "no suggestion"})\t«${taught.get(word)}»`);
 if (stale.length) console.log(`No longer taught, take out of spelling/${course.id}.txt: ${stale.join(", ")}`);
+
+// TRY=«word word …»: which of these does the dictionary know? For choosing between forms.
+const tried = (process.env.TRY ?? "").split(/\s+/).filter(Boolean);
+if (tried.length) {
+  const no = new Set(unknown(new Map(tried.map((word) => [word, word]))));
+  console.log(`\nKnown: ${tried.filter((word) => !no.has(word)).join(" ")}\nUnknown: ${[...no].join(" ")}`);
+}
 
 if (isLocale(course.id)) {
   const shown = collect(strings(getDictionary(course.id)));
