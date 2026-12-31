@@ -9,6 +9,8 @@ export type PromoteWords = {
   next: string;
   minutes: string;
   open: string;
+  /** On the front page, before a place is chosen. */
+  choose: string;
   rest: string;
   restUntil: string;
   restNever: string;
@@ -48,6 +50,10 @@ export type PromoteWords = {
   inviteIn: string;
   inviteMessage: string;
   readIn: string;
+  /** The button in the phone's tab bar: one short word, never cut off. */
+  tab: string;
+  /** The walkthrough (`lib/config/manage-guide`). `length` may carry {n}, the number of steps. */
+  tour: { name: string; start: string; length: string; try: string; doneTitle: string; doneLead: string; first: string; again: string };
 };
 
 export const PROMOTE_WORDS: Readonly<Record<AdminLang, PromoteWords>> = {
@@ -58,6 +64,7 @@ export const PROMOTE_WORDS: Readonly<Record<AdminLang, PromoteWords>> = {
     next: "Your next step",
     minutes: "about {n} minutes",
     open: "Open the step",
+    choose: "Choose a place",
     rest: "Nothing to do right now",
     restUntil: "The next step is due on {date}. If you feel like doing more, choose one below.",
     restNever: "If you feel like doing more, choose one below.",
@@ -97,6 +104,8 @@ export const PROMOTE_WORDS: Readonly<Record<AdminLang, PromoteWords>> = {
     inviteIn: "Language of the invitation",
     inviteMessage: `Hi! I would like you to help me with ${B}. Open this link, sign in or create an account, and press “Accept the invitation”. It works for one week and for one person: {link}`,
     readIn: "Read this in",
+    tab: "Share",
+    tour: { name: "First steps", start: "Show me around", length: "{n} short steps, about two minutes. Touch the page at any time to use it yourself.", try: "Try it:", doneTitle: "That was all of it.", doneLead: "Your first step is waiting. It takes about ten minutes.", first: "To my first step", again: "Watch again" },
   },
   de: {
     where: "Wo möchtest du davon erzählen?",
@@ -105,6 +114,7 @@ export const PROMOTE_WORDS: Readonly<Record<AdminLang, PromoteWords>> = {
     next: "Dein nächster Schritt",
     minutes: "etwa {n} Minuten",
     open: "Schritt öffnen",
+    choose: "Ort wählen",
     rest: "Im Moment ist nichts zu tun",
     restUntil: "Der nächste Schritt ist am {date} dran. Wenn du mehr machen magst, wähl unten einen aus.",
     restNever: "Wenn du mehr machen magst, wähl unten einen aus.",
@@ -144,14 +154,17 @@ export const PROMOTE_WORDS: Readonly<Record<AdminLang, PromoteWords>> = {
     inviteIn: "Sprache der Einladung",
     inviteMessage: `Hallo! Ich möchte, dass du mir bei ${B} hilfst. Öffne diesen Link, melde dich an oder leg ein Konto an, und drück auf «Einladung annehmen». Er gilt eine Woche und für eine Person: {link}`,
     readIn: "Diese Seite lesen auf",
+    tab: "Weitersagen",
+    tour: { name: "Erste Schritte", start: "Zeig mir alles", length: "{n} kurze Schritte, etwa zwei Minuten. Tipp jederzeit auf die Seite, um sie selbst zu benutzen.", try: "Probier es aus:", doneTitle: "Das war schon alles.", doneLead: "Dein erster Schritt wartet. Er dauert etwa zehn Minuten.", first: "Zu meinem ersten Schritt", again: "Noch einmal ansehen" },
   },
   ru: {
     where: "Где ты хочешь об этом рассказывать?",
     whereLead: "Шаги будут подходить к этому месту. Поменять можно в любой момент.",
     change: "Поменять место",
     next: "Твой следующий шаг",
-    minutes: "минут: примерно {n}",
+    minutes: "около {n} минут",
     open: "Открыть шаг",
+    choose: "Выбрать место",
     rest: "Сейчас делать ничего не нужно",
     restUntil: "Следующий шаг будет {date}. Если хочется сделать больше, выбери любой внизу.",
     restNever: "Если хочется сделать больше, выбери любой шаг внизу.",
@@ -191,6 +204,8 @@ export const PROMOTE_WORDS: Readonly<Record<AdminLang, PromoteWords>> = {
     inviteIn: "Язык приглашения",
     inviteMessage: `Привет! Мне нужна твоя помощь с ${B}. Открой эту ссылку, войди или создай аккаунт и нажми «Принять приглашение». Ссылка работает одну неделю и для одного человека: {link}`,
     readIn: "Читать на языке",
+    tab: "Рассказать",
+    tour: { name: "Первые шаги", start: "Показать, как всё устроено", length: "{n} коротких шагов, примерно две минуты. Коснись страницы в любой момент, чтобы пользоваться ею.", try: "Попробуй:", doneTitle: "Вот и всё.", doneLead: "Твой первый шаг уже ждёт. Он займёт около десяти минут.", first: "К моему первому шагу", again: "Посмотреть ещё раз" },
   },
 };
 export const promoteWords = (lang: AdminLang): PromoteWords => PROMOTE_WORDS[lang];

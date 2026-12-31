@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { manageMetadata } from "@/lib/config/seo-manage";
 import Link from "next/link";
 import { BUTTON, Frame, PRIMARY, SCREENS } from "./frame";
+import { Tour } from "./tour";
+import { ShowAround } from "./walkthrough";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -31,7 +33,7 @@ export default async function Overview({ params, searchParams }: { params: Promi
         const w = operatorWords(locale);
         const first = DISPLAY.reviewInvitations[0];
         const invitation = first ? fill(first.text, { url: `${SITE_URL}/de/situations/review?via=${first.via}`, min: "2" }) : null;
-        const [actions, trends] = await Promise.all([
+        const [all, trends] = await Promise.all([
           prepared(heidiProviders({ run, words: w, from: who.name || "Heidi", invitation, mailWorks: isMailConfigured(), admin: who.role === "admin", locale })),
           weekTrends(run, new Date()).catch(() => []),
         ]);
@@ -42,23 +44,28 @@ export default async function Overview({ params, searchParams }: { params: Promi
         const lang = adminLang(locale);
         const p = promoteWords(lang);
         const promote = await waiting(run, who.actorId, new Date()).catch(() => null);
+        // Letters to organisations are for whoever works where some are written: a helper elsewhere only sees the step above.
+        const actions = who.role === "admin" || !promote || promote.place?.letters ? all : all.filter((a) => a.area !== "growth");
         const shown = query.all === "1" ? actions : actions.slice(0, SHOWN);
+        const step = promote !== null && (promote.step !== null || promote.place === null);
         // What is overdue or due within two weeks (`lib/kits/deadlines`): the portal's front page shows it first.
         const due = who.role === "admin" ? await dueNext(run, locale).catch(() => null) : null;
         const base = `/${locale}/manage`;
         return (
           <>
             {query.welcome === "1" && <p className="mb-6 max-w-measure font-medium text-fg-primary" data-manage-welcome>{w.welcome}</p>}
-            {promote && (promote.step || !promote.place) && (
-              <section className="mb-10 max-w-measure rounded-control bg-surface-card p-5 shadow-lift" aria-labelledby="manage-promote" data-manage-promote={promote.step?.id ?? "where"}>
+            {promote && step && (
+              <section className="mb-4 max-w-measure rounded-control bg-surface-card p-5 shadow-lift" aria-labelledby="manage-promote" data-guide="next" data-manage-promote={promote.step?.id ?? "where"}>
                 <p className="kicker m-0">{promote.step ? `${p.next} · ${fill(p.minutes, { n: String(promote.step.minutes) })}` : (w.screens as Record<string, string>).promote}</p>
                 <h2 id="manage-promote" className="mb-0 mt-2 font-heading text-xl font-semibold leading-snug text-fg-primary">{promote.step ? promote.step.title[lang] : p.where}</h2>
                 <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{promote.step ? promote.step.why[lang] : p.whereLead}</p>
-                <Link href={`${base}/promote`} prefetch={false} className={`${PRIMARY} mt-4`}>{p.open}</Link>
+                <Link href={`${base}/promote`} prefetch={false} className={`${PRIMARY} mt-4`} data-guide="next-open">{promote.step ? p.open : p.choose}</Link>
               </section>
             )}
-            <h2 className="kicker">{w.prepared}</h2>
-            {actions.length === 0 ? (
+            <ShowAround label={p.tour.start} className={`${BUTTON} mb-10`} />
+            <Tour locale={locale} offer={promote !== null && promote.place === null} />
+            {(actions.length > 0 || !step) && <h2 className="kicker">{w.prepared}</h2>}
+            {actions.length === 0 && step ? null : actions.length === 0 ? (
               <div className="mt-2 max-w-measure" data-manage-todo="none">
                 <p className="mb-0 text-fg-secondary">{w.nothing}</p>
                 <Link href={`${base}/quality`} prefetch={false} className={`${BUTTON} mt-3`}>{w.nothingAct}</Link>

@@ -8,6 +8,8 @@ import { AppTabs } from "../_components/shell/phone-frame";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { MANAGE_TABS } from "@/lib/phone/frame";
+import { adminLang } from "@/lib/i18n/admin-lang";
+import { promoteWords } from "@/lib/i18n/dictionaries/promote";
 
 /**
  * The back office's frame (fleet AGENTS.md, "The back office"): the gate, the
@@ -94,7 +96,7 @@ export async function Frame({
         <div className="py-6 md:py-8">{await children(who)}</div>
         <AppTabs
           label={w.eyebrow}
-          items={MANAGE_TABS.filter(allowed).map((id) => ({ href: `/${locale}/manage${id ? `/${id}` : ""}`, label: id === "" ? today : titleOf(id), icon: ICONS[id]!, current: id === tab }))}
+          items={MANAGE_TABS.filter(allowed).map((id) => ({ href: `/${locale}/manage${id ? `/${id}` : ""}`, label: id === "" ? today : id === "promote" ? promoteWords(adminLang(locale)).tab : titleOf(id), icon: ICONS[id]!, current: id === tab }))}
         />
       </div>
     </Shell>

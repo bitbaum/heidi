@@ -23,13 +23,13 @@ export function SendText({ text, link, lang, means, readerLang, words, spoken = 
     <div className="mt-2 min-w-0">
       <p lang={lang} className={`m-0 whitespace-pre-wrap wrap-anywhere rounded-control bg-surface-raised p-4 text-fg-primary ${spoken ? "font-heading text-lg leading-relaxed" : "text-base leading-relaxed"}`}>{text}</p>
       {means && (
-        <details className="mt-1">
+        <details className="mt-1" data-guide="words-means">
           <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-link underline underline-offset-4">{words.means}</summary>
           <p lang={readerLang} className="mb-2 mt-0 whitespace-pre-wrap wrap-anywhere text-base leading-relaxed text-fg-secondary">{means}</p>
         </details>
       )}
       {!spoken && (
-        <>
+        <div data-guide="words-send">
           <div className="mt-3 flex gap-2">
             {canShare && (
               <button type="button" onClick={() => void navigator.share({ text }).catch(() => undefined)} className={`${BUTTON} bg-action text-on-action hover:opacity-90`}>
@@ -48,7 +48,7 @@ export function SendText({ text, link, lang, means, readerLang, words, spoken = 
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </div>
   );

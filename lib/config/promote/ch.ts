@@ -12,6 +12,7 @@ const groups = (query: string) => `https://www.facebook.com/search/groups/?q=${e
  */
 export const CH: Place<AdminLang> = {
   id: "ch",
+  letters: true,
   name: { en: "Switzerland, Zurich area", de: "Schweiz, Raum Zürich", ru: "Швейцария, район Цюриха" },
   who: {
     en: "People who live in Switzerland and do not yet follow what is said at work, at the doctor’s or in the stairwell.",
