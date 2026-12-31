@@ -59,7 +59,7 @@ export default async function Policy({ params, searchParams }: { params: Promise
             <AiMoney
               product={brand.name}
               lang={kitLang(lang)}
-              words={aiMoneyWords(lang)}
+              labels={aiMoneyWords(lang)}
               policy={policy}
               money={(micro) => francs(micro, LOCALE_TAGS[locale])}
               currency="CHF"
