@@ -2,6 +2,7 @@ import type { PackContent } from "../content.ts";
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { ROMANSH } from "./rm.ts";
+import { ROMANSH_AUTHORED } from "./authored/rm/index.ts";
 import { RM_FIELDS } from "./zero-interest-fields.ts";
 import { RM_SITUATIONS } from "../../situations/packs/rm-first-steps.ts";
 
@@ -148,5 +149,7 @@ export const ROMANSH_PATHS: readonly LearningPath[] = [
 export const ROMANSH_CONTENT: PackContent = {
   tag: ROMANSH.tag,
   fields: RM_FIELDS,
+  // «What is meant?» on the care conversations, for the check before and after (`authored/rm/`).
+  authored: ROMANSH_AUTHORED,
   guided: { paths: ROMANSH_PATHS, rolePlays: ROLE_PLAYS, lessons: LESSONS, checkpoints: CHECKPOINTS, conversationPrompt },
 };

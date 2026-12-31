@@ -13,9 +13,9 @@ import type { GistTemplate } from "../../../../domain/practice/templates/templat
  * the form). Never a joke, never another topic, and all four of one length
  * and shape, or the question is answered without the language.
  */
-type Reading = { scene: string; line: number; id: string; word: string; means: string; right: string; wrong: readonly [string, string, string] };
+export type CareReading = { scene: string; line: number; id: string; word: string; means: string; right: string; wrong: readonly [string, string, string] };
 
-const READINGS: readonly Reading[] = [
+export const CARE_READINGS: readonly CareReading[] = [
   { scene: "shift-handover", line: 1, id: "how-he-is", word: "come sta", means: "how is", right: "She wants to know how he is", wrong: ["She wants to know who he is", "She wants to know where he is", "She wants to know what he ate"] },
   { scene: "shift-handover", line: 3, id: "did-he-fall", word: "caduto", means: "fallen", right: "She asks if he fell down", wrong: ["She asks if he got up alone", "She asks if he ate his lunch", "She asks if he slept well"] },
   { scene: "shift-handover", line: 5, id: "in-the-meantime", word: "intanto", means: "in the meantime", right: "She asks what to do until then", wrong: ["She asks what to do after that", "She asks what the nurse will do", "She asks what you did today"] },
@@ -55,11 +55,15 @@ const READINGS: readonly Reading[] = [
   { scene: "patient-pain", line: 14, id: "will-ring-this-time", word: "stavolta", means: "this time", right: "She will ring if she needs you", wrong: ["She will not ring in any case", "She will ring every five minutes", "She will call out if she needs you"] },
 ];
 
-export const CARE_GIST: readonly GistTemplate[] = READINGS.map(({ scene, line, id, word, means, right, wrong }) => ({
-  id: `care-${id}`,
-  heard: { scene, line },
-  right,
-  wrong,
-  lesson: "word",
-  listen: { word, means },
-}));
+/** The rows as the questions practice and the check ask. */
+export const gistsOf = (rows: readonly CareReading[]): readonly GistTemplate[] =>
+  rows.map(({ scene, line, id, word, means, right, wrong }) => ({
+    id: `care-${id}`,
+    heard: { scene, line },
+    right,
+    wrong,
+    lesson: "word",
+    listen: { word, means },
+  }));
+
+export const CARE_GIST = gistsOf(CARE_READINGS);

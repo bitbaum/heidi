@@ -363,7 +363,7 @@ const FOUNDING: readonly Sector[] = [
       ru: "Хотите ли вы это перепродавать или рекомендовать. От этого меняется вся модель.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
-    courseScenes: { "it-ch": ["neighbours", "shopping", "tram", "bakery", "at-work", "doctor"], "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
+    courseScenes: { rm: ["rm-greetings", "rm-shop", "rm-way", "rm-doctor", "rm-commune"], "it-ch": ["neighbours", "shopping", "tram", "bakery", "at-work", "doctor"], "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",

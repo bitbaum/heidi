@@ -128,6 +128,8 @@ function scenesOf(subject: Subject, data: GameCourse): ReadonlySet<string> | nul
 
 /** What a listening challenge on a subject draws from: the subject's questions, and the heard lines of its scenes. */
 function listeningPool(subject: Subject, data: GameCourse): PlayItem[] {
+  // No voice reads this course, not even a line's meaning, and nobody has recorded it: a question about a line is there to read.
+  if (courseVoice(data.pack).reads === "none") return [];
   const scenes = scenesOf(subject, data);
   const heard = heardItemsOf(data).filter((item) => item.source.kind === "situation" && (!scenes || scenes.has(item.source.scene)));
   return [...playablePool(subject, data), ...heard];

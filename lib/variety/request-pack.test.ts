@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inRequestCourse } from "./request-pack.ts";
 import { packInScope } from "./scope.ts";
+import { closedCourse } from "../course/closed-course.fixture.ts";
 import { VARIETY } from "./active.ts";
 import { SWISS_FRENCH } from "./packs/fr-ch.ts";
 
@@ -14,6 +15,7 @@ const withCourse = (course: string) => new Request("http://localhost/api/chat", 
  */
 test("a route's work reads its request's course, after an await too, and a course this deployment does not offer is never reached", async () => {
   const saved = { multi: process.env.HEIDI_MULTI_COURSE, preview: process.env.HEIDI_COURSES_PREVIEW };
+  closedCourse("rm");
   process.env.HEIDI_MULTI_COURSE = "1";
   process.env.HEIDI_COURSES_PREVIEW = "fr-ch";
   try {
