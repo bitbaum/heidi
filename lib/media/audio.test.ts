@@ -36,6 +36,12 @@ test("every audio folder is a course with a voice, and its index is well formed"
   }
 });
 
+test("the recording job on GitHub knows every course that has a voice", () => {
+  const job = readFileSync(new URL("../../.github/workflows/audio.yml", import.meta.url), "utf8");
+  const listed = /course: \[([^\]]+)\]/.exec(job)?.[1]?.split(",").map((id) => id.trim());
+  assert.deepEqual(listed?.sort(), Object.keys(COURSE_VOICES).sort());
+});
+
 test("every line a voice may say has its recording, so hearing it needs no voice on the device", () => {
   for (const course of COURSES) {
     if (courseVoice(packOf(course)).reads === "none") continue;
