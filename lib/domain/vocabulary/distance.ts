@@ -122,7 +122,7 @@ const WORD = /[\p{L}\p{M}'’-]+/gu;
 const NEARNESS: readonly Closeness[] = ["same", "close", "rule", "far"];
 /** How close two single words are, kept per pack's rules: a course's lines repeat the same few thousand words. */
 const CLOSE = new WeakMap<Rules, (pair: string) => Closeness>();
-function wordCloseness(word: string, german: string, by: Yardstick): Closeness {
+function wordCloseness(word: string, gloss: string, by: Yardstick): Closeness {
   let of = CLOSE.get(by.rules);
   if (!of) {
     CLOSE.set(by.rules, (of = remembered((pair) => {
@@ -130,7 +130,7 @@ function wordCloseness(word: string, german: string, by: Yardstick): Closeness {
       return closenessOf({ target, bridge }, by);
     }, { most: 200_000 })));
   }
-  return of(`${word}\n${german}`);
+  return of(`${word}\n${gloss}`);
 }
 
 export function sentenceLevel(target: string, bridge: string, by: Yardstick): Level {
