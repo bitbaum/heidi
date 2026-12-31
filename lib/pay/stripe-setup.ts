@@ -69,8 +69,11 @@ export function stripeCall(config: { secretKey: string; baseUrl?: string; fetch?
   };
 }
 
-/** The events the endpoint is made for: paykit's subscription events, and the one-time pass's. */
-export const WEBHOOK_EVENTS: readonly string[] = [...new Set([...STRIPE_SUBSCRIPTION_EVENTS, STRIPE_COMPLETED_EVENT, STRIPE_ASYNC_PAID_EVENT])];
+/** A charge given back: read by `stripe-refund.ts`, which paykit's event list does not know. */
+export const STRIPE_REFUND_EVENT = "charge.refunded";
+
+/** The events the endpoint is made for: paykit's subscription events, the one-time pass's, and a refund (`stripe-refund.ts`). */
+export const WEBHOOK_EVENTS: readonly string[] = [...new Set([...STRIPE_SUBSCRIPTION_EVENTS, STRIPE_COMPLETED_EVENT, STRIPE_ASYNC_PAID_EVENT, STRIPE_REFUND_EVENT])];
 
 export const webhookUrl = (site: string = SITE_URL) => `${site.replace(/\/+$/, "")}/api/pay/webhook/stripe`;
 

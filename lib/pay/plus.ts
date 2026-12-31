@@ -32,6 +32,7 @@ import { coveredCourses, withCourses } from "./courses.ts";
 import { countPlans } from "./plans-count.ts";
 import { payEnv, STRIPE_PORTAL_SETTING, STRIPE_PRICE_SETTING } from "./settings.ts";
 import { planOfPrice, readPriceSetting, stripeCall } from "./stripe-setup.ts";
+import { periodRefunded } from "./stripe-refund.ts";
 import { entitlementOf, ownCheckout, saveCheckout, type CheckoutRow } from "./store.ts";
 import { tierOfPlan } from "./tier.ts";
 
@@ -219,6 +220,8 @@ async function store(database: typeof db, actorId: string, record: SubscriptionR
 
     const until = subscriptionAccessUntil(record);
     if (!until) return;
+    // A period whose invoice was given back grants nothing, whatever later events of it say (`stripe-refund.ts`).
+    if (await periodRefunded(record.subscriptionId, new Date(until), tx)) return;
     const planId: SubscriptionPlanId = record.planId && isSubscriptionPlan(record.planId) ? record.planId : "plus-month";
     const [current] = await tx.select().from(entitlements).where(eq(entitlements.actorId, actorId)).for("update");
     const later = !current || current.expiresAt.getTime() < new Date(until).getTime();
