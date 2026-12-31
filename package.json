@@ -50,7 +50,7 @@
     "@bitbaum/mail-kit": "^0.4.1",
     "@bitbaum/paykit": "^0.7.0",
     "@bitbaum/searchkit": "^0.2.5",
-    "@bitbaum/sitekit": "^0.20.4",
+    "@bitbaum/sitekit": "^0.21.0",
     "@bitbaum/speechkit": "^1.0.2",
     "@bitbaum/threadkit": "^0.1.3",
     "@bitbaum/whenkit": "^0.3.4",
