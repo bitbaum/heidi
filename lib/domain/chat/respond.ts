@@ -6,6 +6,7 @@ import {
   completeStream,
   type HealthTracker,
   type Link,
+  HEDGE_MS,
   LAST_MS,
   LINK_MS,
   THINKING_MS,
@@ -124,6 +125,12 @@ export const TURN_BUDGET_MS = 40_000;
 const SECOND_LOOK_BUDGET_MS = 20_000;
 /** One short wait before one more pass when every link said "busy" with no wait given. */
 const BUSY_RETRY_MS = 3_000;
+/**
+ * The hedge for an answer read whole (no first word to hear): the next link is
+ * asked as well only after this long, since most whole answers take 5–8 s and
+ * doubling each of them would spend the shared free allowance twice.
+ */
+const WHOLE_HEDGE_MS = 9_000;
 /**
  * The reply a translation reserves. The longest input is 2,000 characters;
  * its translation, two glosses and the envelope fit well inside this, with
@@ -852,23 +859,45 @@ export async function respondInThread(args: {
         // Nothing is worth asking: every link is at its limit, and a refusal would cost one of the day's requests.
         if (links.length === 0) linkKinds.push("busy");
         const budgetMs = second ? SECOND_LOOK_BUDGET_MS : Math.max(8_000, turnEnds - Date.now());
-        const walk = <T>(attemptOne: (link: Link, timeoutMs: number, maxTokensHere: number | undefined) => Promise<T>, fatalToo: () => boolean = () => false) =>
+        /**
+         * `stop` aborts a link that lost the race (`hedgeMs`, ai-kit 1.49): a
+         * free link silent for `hedgeMs` is joined by the next, and the first
+         * to speak answers. Live 2026-12-31 two silent links cost 20 s each
+         * and the turn failed. A stopped link is not a failed one: it is not
+         * benched, logged as skipped, or allowed to write.
+         */
+        const walk = <T>(
+          attemptOne: (link: Link, timeoutMs: number, maxTokensHere: number | undefined, race: { alive: () => void; stop: AbortSignal }) => Promise<T>,
+          fatalToo: () => boolean = () => false,
+          hedgeMs: number = HEDGE_MS,
+        ) =>
           walkWithBudget({
             links,
             budgetMs,
+            // A reader's own key is theirs to spend: never two requests for one answer.
+            ...(own ? {} : { hedgeMs }),
             memory: turnMemory,
             linkMs: own ? TIMEOUT_MS : (link) => (thinksFirst(link) ? THINKING_MS : LINK_MS),
             lastMs: own ? TIMEOUT_MS : LAST_MS,
             fatal: (error) => error instanceof NoVisionLinkError || !!args.signal?.aborted || fatalToo(),
-            attempt: (link, timeoutMs) =>
+            attempt: (link, timeoutMs, alive, stop) =>
               // The day may have been found spent earlier in this same walk.
               !own && turnMemory.freeDaySpent(link)
                 ? Promise.reject(new Error(`${linkId(link)}: today's free requests are gone, not asked`))
-                : attemptOne(link, timeoutMs, capFor(link, maxTokens)),
+                : attemptOne(link, timeoutMs, capFor(link, maxTokens), { alive, stop }),
           }).then((done) => done.value);
+        /** The call for one link in the race: stopped with the reader's signal or the race's, and silent once stopped. */
+        const raced = (stop: AbortSignal) => ({
+          ...call,
+          signal: args.signal ? AbortSignal.any([args.signal, stop]) : stop,
+          onLinkFailure: (link: { model: string }, error: Error) => {
+            if (!stop.aborted) call.onLinkFailure(link, error);
+          },
+        });
 
         if (!onText) {
-          const { text: raw, id } = await walk((link, timeoutMs, maxTokensHere) => complete({ ...call, chain: [link], maxTokens: maxTokensHere, timeoutMs }));
+          // Read whole, so there is no first word to hear: the hedge waits longer before it doubles a request.
+          const { text: raw, id } = await walk((link, timeoutMs, maxTokensHere, race) => complete({ ...raced(race.stop), chain: [link], maxTokens: maxTokensHere, timeoutMs }), undefined, WHOLE_HEDGE_MS);
           served = id;
           return raw;
         }
@@ -889,9 +918,12 @@ export async function respondInThread(args: {
          * dialect under it is not an answer.
          */
         return walk(
-          async (link, timeoutMs, maxTokensHere) => {
+          async (link, timeoutMs, maxTokensHere, race) => {
             let acc = "";
-            for await (const delta of completeStream({ ...call, chain: [link], maxTokens: maxTokensHere, timeoutMs, firstTokenMs: Math.min(timeoutMs, 8_000) })) {
+            for await (const delta of completeStream({ ...raced(race.stop), chain: [link], maxTokens: maxTokensHere, timeoutMs, firstTokenMs: Math.min(timeoutMs, 8_000) })) {
+              // Another link spoke first: this one writes nothing more.
+              if (race.stop.aborted) throw new Error(`${linkId(link)}: stopped, another link answered first`);
+              race.alive();
               if (delta.type === "text") {
                 acc += delta.text;
                 // Nothing that reads as code is shown while it arrives either:
