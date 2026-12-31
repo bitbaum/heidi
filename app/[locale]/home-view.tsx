@@ -24,6 +24,8 @@ import { TrustSection } from "./_components/home/trust-section";
 import { TogetherSection } from "./_components/home/together-section";
 import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
+import { homePhotos } from "@/lib/config/photos";
+import { DEFAULT_COURSE } from "@/lib/course/registry";
 import { SECTORS, orgLocale } from "@/lib/config/sectors";
 import { courseOptions } from "@/lib/course/choice";
 import { deviceNamesCourse, pageCourseData, pageDictionary, requestAccess } from "@/lib/course/request";
@@ -137,6 +139,8 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
   // von hier", which moved down to where writing is offered.
   const [headline, subheadline] = leadParts(t.headline);
 
+  const place = homePhotos(front ? DEFAULT_COURSE.id : course.course.id);
+
   return (
     <div data-home>
       <CountView step="home:view" />
@@ -153,8 +157,10 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
           step in the button's place (`WelcomeBack` hides the first-visit one,
           see `data-first-visit` in globals.css). */}
       <Scene
-        light="zurichDay"
-        dark="zurichNight"
+        // The place the course is spoken in, once one is chosen: the Romansh
+        // front page stood on the Limmat until 2026-12-31.
+        light={place.light}
+        dark={place.dark}
         photos={dict.photos}
         creditHref={`${href(locale, "impressum")}#photos`}
         // The course alone, by name («Zurich German»): the whole eyebrow ran
@@ -163,7 +169,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         kicker={front ? undefined : t.eyebrow.split(" · ")[0]}
         title={front ? t.front.title : headline}
         lead={front ? t.front.lead : t.sub}
-        position="35% 50%"
+        position={place.position}
       >
         <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale, course)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
         {/* «Talk with Heidi» for somebody who has been here before: their next
