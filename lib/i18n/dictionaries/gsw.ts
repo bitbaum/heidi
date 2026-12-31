@@ -37,7 +37,7 @@ const teaser = {
   daily: "Das isch de Gratis-Teil für hüt gsi. Morn isch er wider da, und mit Plus häsch meh.",
   plus: "Plus aaluege",
   paused: "Heidis Gratis-Antworte mached bis morn Pause. Üebe, Lektione und Spiel gönd wie immer.",
-  plan: "Du häsch ali Frage für hüt bruucht. Morn sind s wider da.",
+  plan: "Du häsch alli Frage für hüt bruucht. Morn sind s wider da.",
   crowded: "D Gratis-Antworte sind grad vergä. Probier s spööter namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedSeconds: "D Gratis-Antworte sind grad vergä. Probier s i {seconds} Sekunde namal. Üebe, Lektione und Spiel gönd wie immer.",
   crowdedMinutes: "D Gratis-Antworte sind grad vergä. Probier s i öppe {minutes} Minute namal. Üebe, Lektione und Spiel gönd wie immer.",
