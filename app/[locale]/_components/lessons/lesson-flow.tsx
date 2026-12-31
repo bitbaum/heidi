@@ -1,5 +1,7 @@
 "use client";
 
+import type { Locale } from "@/lib/i18n/locales";
+import { href } from "@/lib/i18n/routes";
 import { ownPathOf } from "@/lib/domain/paths/own-path";
 import { isMadeId } from "@/lib/domain/made/made";
 import { lessonPage, withMadeTitles } from "@/lib/domain/made/path";
