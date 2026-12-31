@@ -24,7 +24,7 @@ export type Told = { text: string; model: string };
 export type Ask = (messages: { role: "system" | "user" | "assistant"; content: string }[], maxTokens: number) => Promise<Told>;
 
 /** Room for fourteen lines in three languages, and for a few of them: what a request may use counts against the minute whether it does or not. */
-const WHOLE_TOKENS = 3400;
+const WHOLE_TOKENS = 4400;
 const REPAIR_TOKENS = 1400;
 
 const LEVELS: Record<Level, string> = {
@@ -122,6 +122,12 @@ function read(told: Told): NonNullable<MadeScene["written"]> | null {
   }
 }
 
+/**
+ * Cut off by its token limit: `extractJson` closes what was left open, so the lines read well and
+ * what comes after them is not there (live 2026-12-31: nine lines, ending on a question).
+ */
+const cutOff = (written: NonNullable<MadeScene["written"]>) => written.words.length === 0 && written.replies.length === 0;
+
 /** The second request: the faulty lines alone, with the conversation around them. */
 export function repairPrompt(written: NonNullable<MadeScene["written"]>, doubts: readonly LineDoubt[], { scene, pack }: Pick<WriteAsk, "scene" | "pack">): string {
   const bridge = bridgeLanguage(pack);
@@ -169,9 +175,9 @@ export async function writeScene(ask: WriteAsk & { model: Ask }): Promise<Writte
   const pure = (written: NonNullable<MadeScene["written"]>) => ({ ...written, lines: written.lines.map((line) => ({ ...line, target: purified(line.target, pack, published) })) });
   let tries: 1 | 2 = 1;
   let draft = await whole();
-  if (!draft) {
+  if (!draft || cutOff(draft)) {
     tries = 2;
-    draft = await whole(`\nThe JSON must hold at least ${MADE_LINES.min} lines, spoken by both people.`);
+    draft = (await whole(`\nThe JSON must hold at least ${MADE_LINES.min} lines, spoken by both people, and be finished.`)) ?? draft;
   }
   if (!draft) return { ok: false, reason: "unreadable" };
   let written = pure(draft);
