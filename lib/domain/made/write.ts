@@ -2,7 +2,7 @@ import { doubtCorrection, doubtOf, purified, type Doubt } from "../chat/doubt.ts
 import { extractJson } from "../chat/parse.ts";
 import type { Level } from "../paths/draft.ts";
 import { siblingOf, type VarietyPack } from "../../variety/pack.ts";
-import { bridgeLanguage, meaningLanguage, type Spoken } from "./languages.ts";
+import { bridgeLanguage, meaningLanguage, titleLanguage, type Spoken } from "./languages.ts";
 import { decodeWritten, MADE_LINES, swissSpelled, type MadeScene } from "./made.ts";
 
 /**
@@ -44,6 +44,7 @@ export function writePrompt({ scene, start, pack }: Omit<WriteAsk, "published">)
     `- ${LEVELS[start]} Give each line its CEFR "level".`,
     "- Something must happen: a question that needs an answer, something unclear that the learner asks about, a small problem that is solved. No speeches, no praise of the company.",
     "- Each line is what somebody would really say aloud there, with the exact terms of that work where they belong.",
+    `- Every word of "target" is ${pack.name}, the terms of the work too: the title and the description are in other languages, so translate what you take from them. Only names of people, firms and places stay.`,
     `- Correct, complete, natural ${pack.name}. Every line answers the one before it and makes sense in that moment: read each back as somebody who grew up with the language and works there would, and change what they would not say. Nobody says what only the other person could know or ask.`,
     "- Invent first names if you need any. State no fact about the place that is not in the description.",
     `- "target" is the line in ${pack.name}${siblingOf(pack) ? `, as it is spoken and written in chat messages: one spelling per word, no ${bridge.name} words where ${pack.name} has its own` : ""}. "bridge" is its exact meaning in ${bridge.name}.${own ? ` "meaning" is its exact meaning in ${own.name}.` : ""}`,
@@ -56,10 +57,47 @@ export function writePrompt({ scene, start, pack }: Omit<WriteAsk, "published">)
 
 export type Written = { ok: true; written: NonNullable<MadeScene["written"]>; tries: 1 | 2 } | { ok: false; reason: "gate" | "unreadable" };
 
-/** A line the course cannot stand behind: in a dialect also one full of words it has never written; in a written language only what its rules object to. */
-function doubtsOf(written: NonNullable<MadeScene["written"]>, pack: VarietyPack, published: readonly string[]): Doubt[] {
+const wordsOf = (text: string): string[] => text.match(/\p{L}+/gu) ?? [];
+
+/**
+ * Words of a line carried over from another language instead of translated: two or more in a row that
+ * stand the same way in its translation, the title or a term's meaning. Live 2026-12-31 a French nurse
+ * said «on va faire la Wundversorgung zu Hause». Single words are shared by honest languages (team,
+ * rapport), and two capitalised ones are usually a name.
+ */
+export function carriedOver(target: string, others: readonly string[]): string[] {
+  const words = wordsOf(target);
+  const texts = others.map((text) => ` ${wordsOf(text).join(" ").toLowerCase()} `);
+  const found: string[] = [];
+  for (let from = 0; from < words.length - 1; ) {
+    let to = words.length;
+    while (to - from >= 2 && !texts.some((text) => text.includes(` ${words.slice(from, to).join(" ").toLowerCase()} `))) to--;
+    const run = words.slice(from, to);
+    const telling = run.length >= 3 ? run.join("").length >= 12 : run.length === 2 && run.some((word) => word.length >= 5 && word === word.toLowerCase());
+    if (telling) found.push(run.join(" "));
+    from = Math.max(to, from + 1);
+  }
+  return found;
+}
+
+/** What a line must not repeat word for word: its texts in every language that is not the taught one. A dialect shares whole phrases with its written language and has a gate of its own. */
+function otherTexts(scene: WriteAsk["scene"], pack: VarietyPack, written: NonNullable<MadeScene["written"]>) {
+  const taught = pack.tag.split("-")[0];
+  const meaning = meaningLanguage(scene.locale, pack)?.tag !== taught;
+  const around = [...(titleLanguage(scene.locale).tag === taught ? [] : [scene.title, scene.about]), ...(meaning ? written.words.map((w) => w.means) : [])];
+  return (line: NonNullable<MadeScene["written"]>["lines"][number]) => (siblingOf(pack) ? [] : [...around, line.bridge, ...(meaning && line.meaning ? [line.meaning] : [])]);
+}
+
+/** A line the course cannot stand behind: in a dialect also one full of words it has never written; in a written language what its rules object to, and words of another language. */
+function doubtsOf(written: NonNullable<MadeScene["written"]>, { scene, pack, published }: Pick<WriteAsk, "scene" | "pack" | "published">): Doubt[] {
   const known = [...published, ...written.words.map((w) => w.word)];
-  return written.lines.map((line) => doubtOf(line.target, pack, known)).filter((d) => (siblingOf(pack) ? d.doubtful : d.problems.length > 0));
+  const others = otherTexts(scene, pack, written);
+  return written.lines.flatMap((line) => {
+    const doubt = doubtOf(line.target, pack, known);
+    if (siblingOf(pack)) return doubt.doubtful ? [doubt] : [];
+    const carried = carriedOver(line.target, others(line));
+    return doubt.problems.length > 0 || carried.length > 0 ? [{ problems: doubt.problems, unseen: carried, doubtful: true }] : [];
+  });
 }
 
 function read(told: Told): NonNullable<MadeScene["written"]> | null {
@@ -82,7 +120,7 @@ export async function writeScene(ask: WriteAsk & { model: Ask }): Promise<Writte
       continue;
     }
     const written = { ...draft, lines: draft.lines.map((line) => ({ ...line, target: purified(line.target, pack, published) })) };
-    const doubts = doubtsOf(written, pack, published);
+    const doubts = doubtsOf(written, ask);
     // After the second try one line with rare words may stay; a line the rules object to may not.
     const passes = doubts.length === 0 || (tries === 2 && doubts.length === 1 && doubts[0]!.problems.length === 0);
     if (passes) return { ok: true, written, tries };
