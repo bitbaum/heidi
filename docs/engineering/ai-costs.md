@@ -111,6 +111,7 @@ Divide micro amounts by 1,000,000 for francs. Do not show franc amounts to learn
 | `/api/speaking/take` («Check it», meaning check) | same chain | guest 2, daily count, ceiling, franc meter | yes |
 | `/api/reading/write` | same chain | guest 1, daily count, ceiling, franc meter | yes |
 | `/api/coach` | free chain or own key | guest 1, a review per 7/30 days, ceiling | yes |
+| `/api/paths/draft` (a path from what a learner needs) | free chain or own key | guest 2, 10 a day per caller, ceiling; past any of them the rules draft it without a model | yes |
 | `/api/transcribe`, `/api/speaking/transcribe`, exchange voice notes | Groq Whisper | guest 3, free 10/day, plan per block, franc meter at the clip price, ceiling | yes (`dictation-cap.ts`) |
 | `/api/videos/[id]/questions`, podcast openings | free chain, Groq Whisper | signed in, per-person rate, ceiling | yes |
 | `/api/speak` (server voice, only for a line with no course audio file) | Google's paid voice | the two paid switches above, plans only, seconds per block, franc meter at the minute price | yes (`voice-cap.ts`) |

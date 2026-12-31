@@ -15,7 +15,7 @@ The older scenes (`lib/situations/packs/`) keep their form; new ones are scripts
 ## A new …
 
 - **situation**: a moment, then a script in each course. A course without a script simply does not have it.
-- **course**: `scripts/<course>/index.ts`, and one entry in `scripts/index.ts`.
+- **course**: `scripts/<course>/index.ts`, and one entry in `lib/situations/scripts/index.ts`.
 - **interface language**: the type `Moment` asks for its text in every moment; the meanings are one file per course.
 - **country**: its own moments. A moment says nothing only true in one language; names, sums and offices belong to the lines.
 

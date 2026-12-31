@@ -127,6 +127,9 @@ export const modelCheck = limit({ limit: 6, windowMs: 5 * 60_000 });
  */
 export const coachReview = limit({ limit: 2, windowMs: DAY_MS });
 
+/** A learning path drafted from what a learner needs (`app/api/paths/draft/route.ts`): one short model call per press; past it the rules draft. */
+export const pathDraft = limit({ limit: 10, windowMs: DAY_MS });
+
 /**
  * Public phrase pages made (`/api/share`, SH07): per person, or per address
  * without an account. A learner shares a phrase now and then; a script

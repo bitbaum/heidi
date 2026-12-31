@@ -60,7 +60,7 @@ export default async function LessonPage({
   const run = courseRunScene(data, id);
   const titles = dict.situations.scenes as Record<string, { title: string; scene?: string } | undefined>;
   const paths = data.guided.paths.filter((p) => p.course === course.id && p.lessons.includes(id));
-  if (!scene || !run || paths.length === 0) notFound();
+  if (!scene || !run) notFound();
 
   const language = learnerLanguage(locale, glossLocales(course.id));
   const glosses = language ? await loadGlosses(course.id, language).catch(() => null) : null;
@@ -78,6 +78,8 @@ export default async function LessonPage({
     };
   });
   const title = titles[id]?.title ?? id;
+  // A situation on no path of the course is still a lesson: of a path somebody made, or by itself.
+  if (lessonPaths.length === 0) lessonPaths.push({ id: "alone", title, lessons: [{ id, title }], before: [] });
   const pool = poolOf(id);
   const points = readingOf(run, data.bank.asked, data.pack.vocabulary ?? []);
 
@@ -87,6 +89,7 @@ export default async function LessonPage({
       lesson={id}
       header={{ eyebrow: dict.lesson.kicker, title, lead: titles[id]?.scene }}
       paths={lessonPaths}
+      titles={Object.fromEntries(data.scenes.map((s) => [s.id, titles[s.id]?.title ?? s.id]))}
       pool={pool}
       reading={<SceneReading points={points} tag={data.display.tag} bridgeTag={data.display.bridgeTag} voiceT={dict.voice} />}
       note={<CourseNote locale={locale} course={course.id} t={dict.settings.course} className="mb-6" />}

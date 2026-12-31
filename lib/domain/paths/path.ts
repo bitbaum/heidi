@@ -37,6 +37,8 @@ export function recommendPath(
   immediate?: ImmediateGoal | null,
   /** A dated goal still ahead (`profile/goal.ts`): after this week's need, before the reasons. */
   goal?: GoalKind | null,
+  /** How far a path lies under where the learner starts; 0 is not at all. Decides between paths that serve the same reasons. */
+  under: (path: LearningPath) => number = () => 0,
 ): LearningPath | undefined {
   const available = paths.filter((path) => path.course === course);
   const now = immediate ? available.find((path) => path.immediate?.includes(immediate)) : undefined;
@@ -49,7 +51,7 @@ export function recommendPath(
     (best, path) => {
       if (!best) return path;
       const goalDifference = goals(path) - goals(best);
-      return (goalDifference || topics(path) - topics(best)) > 0 ? path : best;
+      return (goalDifference || under(best) - under(path) || topics(path) - topics(best)) > 0 ? path : best;
     },
     undefined,
   );

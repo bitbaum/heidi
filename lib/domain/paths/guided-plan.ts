@@ -6,6 +6,7 @@ import type { CourseId } from "../../course/registry.ts";
 import type { Placement } from "./placement.ts";
 import { goalAhead } from "../profile/goal.ts";
 import { nextLesson, orderLessons, recommendPath, startingFocus, withPrerequisites, type LearningPath, type LessonFocus, type StartingFocus } from "./path.ts";
+import { asLearningPath, isOwnPath } from "./own-path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 
 export type GuidedLesson = { focus: LessonFocus; after?: string; why?: Texts };
@@ -46,10 +47,17 @@ export function guidedPlan(input: {
 }): GuidedPlan | null {
   const { paths, course, profile, model, scenes, placement } = input;
   const goal = profile?.goal && goalAhead(profile.goal, input.now ?? new Date()) ? profile.goal.kind : null;
-  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate, goal);
-  const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
-  if (!path) return null;
   const start = startLevelOf(profile);
+  // How far under where they start a path's situations lie: somebody who follows most of a language is not sent to the first day at work.
+  const under = (candidate: LearningPath) => {
+    const levels = candidate.lessons.flatMap((id) => scenes[id]?.level ?? []);
+    return levels.length > 0 ? levels.reduce((sum, level) => sum + Math.max(0, start - level), 0) / levels.length : 0;
+  };
+  const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate, goal, under);
+  const own = (profile?.ownPaths ?? []).flatMap((made) => asLearningPath(made, course, (id) => id in scenes) ?? []);
+  const path = [...own, ...paths].find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
+  if (!path) return null;
+  const mine = isOwnPath(path.id);
   const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills, placement);
   const skipped = new Set(profile?.guidedSkipped ?? []);
   // A lesson whose test was passed is done, like one the record already holds (`lessons/lesson.ts`).
@@ -59,7 +67,8 @@ export function guidedPlan(input: {
     if (!scene) return [];
     return [{ id, lesson: scene.lesson, evidence: strengthOf(id, model as LearnerModel, new Set(scene.lines)) }];
   });
-  const lessons = withPrerequisites(
+  // A path somebody made keeps the order they gave it.
+  const lessons = mine ? available : withPrerequisites(
     orderLessons(available, focus, ({ lesson }) => lesson.focus),
     ({ id }) => id,
     ({ lesson }) => lesson.after,
@@ -71,8 +80,9 @@ export function guidedPlan(input: {
   const next = nextLesson(
     lessons.map(({ id, lesson, evidence }) => ({
       id,
-      focus: lesson.focus,
-      after: lesson.after,
+      // In a path they made, the next lesson is the next in their order.
+      focus: mine ? focus : lesson.focus,
+      after: mine ? undefined : lesson.after,
       skipped: skipped.has(id),
       playable: evidence.askable > 0 || id === runLesson,
       steady: evidence.standing === "steady" || evidence.standing === "sure" || Boolean(passed[id]),
@@ -80,7 +90,7 @@ export function guidedPlan(input: {
     focus,
     resumeId,
     // Lessons under where they said they start wait at the back, like the ones the warm-up found easy.
-    { ...placement?.warmup, followed: [...(placement?.warmup?.followed ?? []), ...lessons.filter(({ id }) => (scenes[id]!.level ?? start) < start).map(({ id }) => id)] },
+    mine ? undefined : { ...placement?.warmup, followed: [...(placement?.warmup?.followed ?? []), ...lessons.filter(({ id }) => (scenes[id]!.level ?? start) < start).map(({ id }) => id)] },
   );
   return {
     path,

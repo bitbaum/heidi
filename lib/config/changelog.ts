@@ -43,6 +43,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-31",
       tag: "feature",
+      title: "Dein eigener Lernweg, und Situationen, die du wirklich brauchst",
+      summary: "Sag, was du können willst, zum Beispiel «ein Vorstellungsgespräch im Spital im März». Du bekommst einen Weg vorgeschlagen und änderst ihn, wie du willst.",
+      items: [
+        "Eigene Wege: Reihenfolge ändern, Situationen entfernen oder hinzufügen, jederzeit.",
+        "Neue Situationen: Vorstellungsgespräche in Büro, Pflege, Hotel, Informatik und Bau, Lohn, Verhandlungen, Zahlen zeigen, schwierige Rückmeldungen.",
+        "Und neben der Arbeit: im Verein anfangen, Gäste zum Essen, Lärm im Haus, einen Vertrag kündigen.",
+        "«Einen Moment vorbereiten» zeigt nur noch Situationen aus dem Kurs, den du lernst.",
+      ],
+    },
+    {
+      date: "2026-12-31",
+      tag: "feature",
       title: "Übungen auf deinem Niveau, und kein Bildschirm ohne Aufgabe",
       summary: "Sag mit einem Tipp, wie viel du schon verstehst. Danach richten sich Runden, Lektionen, Lernweg und Vorschläge, in jedem Kurs.",
       items: [
@@ -1564,6 +1576,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-31",
+      tag: "feature",
+      title: "Your own learning path, and situations you really need",
+      summary: "Say what you want to be able to do, for example “an interview at a hospital in March”. You get a path suggested and change it as you like.",
+      items: [
+        "Your own paths: change the order, take situations out or put others in, at any time.",
+        "New situations: interviews in an office, in care, in a hotel, in tech and in the trades, pay, negotiations, presenting figures, difficult feedback.",
+        "And beside work: joining a club, guests for dinner, noise in the house, cancelling a contract.",
+        "“Prepare a moment” shows only situations from the course you are learning.",
+      ],
+    },
     {
       date: "2026-12-31",
       tag: "feature",

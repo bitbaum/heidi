@@ -34,6 +34,7 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "check/[domain]": "session",
   "check": "open",
   "coach": "session",
+  "paths/draft": "session",
   "conversations/[id]/messages": "session",
   "conversations/[id]": "session",
   "conversations/import": "session",

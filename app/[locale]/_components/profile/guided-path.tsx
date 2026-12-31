@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { runStore, sessionStore } from "@/lib/browser/practice-stores";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
-import type { LearningPath } from "@/lib/domain/paths/path";
+import type { LearningPath, StartingFocus } from "@/lib/domain/paths/path";
 import { guidedPlan, withSkipped, type GuidedLesson } from "@/lib/domain/paths/guided-plan";
 import { resumableRun, resumableSitting } from "@/lib/domain/paths/resumable";
 import { unwrittenIn } from "@/lib/course/read-in";
@@ -22,6 +22,8 @@ import { shareLink } from "@/lib/config/sharing";
 import { profileStore } from "./profile-store";
 import { usePlacement } from "./use-placement";
 import { PathSteps } from "../lessons/path-steps";
+import { isOwnPath, withOwnPath, withoutOwnPath } from "@/lib/domain/paths/own-path";
+import { PathChooser, type MakerCatalog } from "./path-chooser";
 import { NO_LADDER, type WarmupLadder } from "@/lib/domain/warmup/ladder";
 
 const QUIET = "inline-flex min-h-11 items-center text-sm text-fg-secondary underline underline-offset-4 hover:text-fg-primary";
@@ -47,8 +49,8 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * practising with someone, skip). It is not filled: on /practice the one
  * filled button is the round's start above the list, and the list is where
  * the next lesson is (L01), not a card repeating it.
- * Choosing another path or a focus is one closed row at the foot: changed
- * once, not read on every visit.
+ * Choosing another path, or making one, stands under the list on the path's
+ * own page (`path-chooser.tsx`); elsewhere a link leads there.
  *
  * Compact (the personal start page) is three lines: the path, how far, and a
  * link to the list.
@@ -56,10 +58,12 @@ const CHEVRON = "M2 4.5 6 8.5 10 4.5";
  * The lesson texts are the course's, in the reader's language where it wrote
  * one (`textIn`); the words around them are the dictionaries' (`learning.path`).
  */
-export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, short = false, warmupScenes, warmupLadder, skills, pathT }: {
+export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pair, compact = false, short = false, warmupScenes, warmupLadder, skills, pathT, catalog }: {
   /** Per lesson, the other scenes that practise the same skill, by title (L06). */
   skills?: Readonly<Record<string, readonly { skill: string; titles: readonly string[] }[]>>;
   pathT?: Dictionary["learningPath"];
+  /** What a path can be made of; given where paths are chosen and made (`/practice/path`), absent where the path is only shown. */
+  catalog?: MakerCatalog;
   /** Which scene each warm-up line comes from, so the warm-up's portrait can place the learner (L02). */
   warmupScenes?: Readonly<Record<string, string>>;
   /** The course's warm-up ladder, read with `warmupScenes` (`PackContent.warmup`). */
@@ -94,10 +98,32 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
     run: resumableRun(run, now),
     placement,
   });
-  if (!ready || !plan) return null;
+  const write = (change: Record<string, string>) => profileStore.write({ ...profileStore.read(), ...change, at: new Date().toISOString() });
+  const chooser = (current: string, first: StartingFocus) => pathT && catalog && (
+    <PathChooser
+      locale={locale}
+      course={course as CourseId}
+      paths={paths.filter((entry) => entry.course === course)}
+      own={profile?.ownPaths ?? []}
+      current={current}
+      focus={first}
+      t={pathT.own}
+      prepareLink={pathT.prepareLink}
+      profileLink={lt.editProfile}
+      catalog={catalog}
+      onChoose={(id) => write({ guidedPath: id })}
+      onFocus={(value) => write({ guidedFocus: value })}
+      onSaved={(made) => { profileStore.write(withOwnPath(profileStore.read(), made)); document.getElementById("guided-path")?.scrollIntoView(); }}
+      onDeleted={(id) => profileStore.write(withoutOwnPath(profileStore.read(), id))}
+    />
+  );
+  if (!ready) return null;
+  // A course without paths of its own still lets a learner make one.
+  if (!plan) return catalog ? <section className="py-10" data-guided-path>{chooser("", "understand")}</section> : null;
   const { path, focus, next } = plan;
   const resumeRun = plan.resumeRun;
-  const say = (texts: Texts) => textIn(texts, locale, unwrittenIn(course, locale));
+  // A path somebody made is named in their words, whatever language those are in.
+  const say = (texts: Texts): { text: string; lang?: string } => (texts === path.title && isOwnPath(path.id) ? { text: texts.en } : textIn(texts, locale, unwrittenIn(course, locale)));
   const lessons = plan.lessons.map((row) => ({
     ...row,
     scene: scenes[row.id]!,
@@ -110,8 +136,6 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
   const checkpointHref = href(locale, "chat") + "?checkpoint=" + encodeURIComponent(path.id);
   const title = (id: string) => scenes[id]?.title ?? id;
   const skip = (id: string, on: boolean) => profileStore.write(withSkipped(profileStore.read(), id, on));
-  const write = (change: Record<string, string>) => profileStore.write({ ...profileStore.read(), ...change, at: new Date().toISOString() });
-  const choosable = paths.filter((entry) => entry.course === course);
 
   if (compact) {
     return (
@@ -135,6 +159,11 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
       <p className="mb-0 mt-1 text-sm text-fg-secondary">
         <span lang={say(path.title).lang}>{say(path.title).text}</span> · {progress}
       </p>
+      {catalog && (
+        <a href="#choose" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4" data-path-change>
+          {lt.adjust}
+        </a>
+      )}
 
       <ol className="m-0 mt-5 max-w-2xl list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
         {lessons.map(({ id, scene, evidence, skipped, passed, done }, index) => {
@@ -243,37 +272,15 @@ export function GuidedPath({ locale, course, paths, scenes, checkpoints, lt, pai
         </div>
       )}
 
-      <details className="group mt-5 max-w-2xl border-t border-border-subtle" data-path-adjust>
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 text-sm font-medium text-fg-primary [&::-webkit-details-marker]:hidden">
-          {lt.adjust}
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-fg-muted transition-transform group-open:rotate-180">
-            <path d={CHEVRON} strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </summary>
-        <div className="grid grid-cols-safe gap-4 pb-4 sm:grid-cols-2">
-          {choosable.length > 1 && (
-            <label className="flex min-w-0 flex-col gap-1 text-sm text-fg-secondary">
-              {lt.choosePath}
-              <select value={path.id} onChange={(event) => write({ guidedPath: event.target.value })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary">
-                {choosable.map((entry) => (
-                  <option key={entry.id} value={entry.id}>{say(entry.title).text}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label className="flex min-w-0 flex-col gap-1 text-sm text-fg-secondary">
-            {lt.focus}
-            <select value={focus} onChange={(event) => write({ guidedFocus: event.target.value === "respond" ? "respond" : "understand" })} className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary">
-              <option value="understand">{lt.focusUnderstand}</option>
-              <option value="respond">{lt.focusRespond}</option>
-            </select>
-          </label>
+      {pathT && (catalog ? (
+        <div className="mt-10">
+          {chooser(path.id, focus)}
         </div>
-        <p className="mb-0 flex flex-wrap gap-x-5 pb-4">
-          <Link className={QUIET} href={href(locale, "profile")}>{lt.editProfile}</Link>
-          {pathT && <Link className={QUIET} href={href(locale, "prepare")}>{pathT.prepareLink}</Link>}
-        </p>
-      </details>
+      ) : (
+        <Link href={href(locale, "practice/path") + "#choose"} prefetch={false} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-fg-primary underline underline-offset-4" data-path-change>
+          {lt.adjust}
+        </Link>
+      ))}
     </section>
   );
 }

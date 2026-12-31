@@ -164,7 +164,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         </p>
         {/* The path, for somebody who has been here before: where they are on it, as ticks (`PathSteps`). */}
         <div className="mt-6 hidden [[data-home]:has([data-welcome-back])_&]:block" data-hero-path>
-          <HomePath paths={homePaths} words={{ title: dict.learning.path.title, progress: dict.learning.path.progress }} />
+          <HomePath paths={homePaths} titles={Object.fromEntries(course.scenes.map((s) => [s.id, sceneTitles[s.id]?.title ?? s.id]))} words={{ title: dict.learning.path.title, progress: dict.learning.path.progress }} />
         </div>
         <div data-first-visit>
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a

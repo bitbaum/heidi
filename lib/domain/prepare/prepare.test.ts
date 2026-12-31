@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { decodePrepare, goalsFrom, matchScenes, prepareEvent, reflectionDue, withNote, withReflection, withoutNote, NOTES_MAX } from "./prepare.ts";
+import { courseData } from "../../course/data.ts";
 import { sceneWordsFor } from "./scenes.ts";
 import { ZURICH_PATHS, ZURICH_ROLE_PLAYS } from "../../variety/packs/gsw-zh-guided.ts";
 
-const scenes = sceneWordsFor("en");
+const COURSE = courseData("gsw-zh");
+const scenes = sceneWordsFor("en", COURSE);
 const index = { scenes, paths: ZURICH_PATHS, rolePlays: new Set(Object.keys(ZURICH_ROLE_PLAYS)) };
 const NOW = new Date("2026-12-15T10:00:00");
 
@@ -18,7 +20,7 @@ test("L09: a meeting at work becomes an activity from existing scenes, with a ro
 });
 
 test("L09: a description in German finds the scenes too", () => {
-  const found = matchScenes("Ich muss beim Kinderarzt anrufen und einen Termin verschieben", sceneWordsFor("fr"));
+  const found = matchScenes("Ich muss beim Kinderarzt anrufen und einen Termin verschieben", sceneWordsFor("fr", COURSE));
   assert.ok(found.length > 0, "something matches");
 });
 
@@ -65,4 +67,11 @@ test("L09: the stored notes are bounded and junk is dropped", () => {
     notes: [{ id: "ok", text: "t", at: NOW.toISOString(), scenes: ["pain"] }],
   });
   assert.equal(decodePrepare("not json"), null);
+});
+
+test("the scenes offered are the course's own, in its own words", () => {
+  const english = sceneWordsFor("en", courseData("en"));
+  const ids = new Set(courseData("en").scenes.map((s) => s.id));
+  assert.deepEqual(english.filter((s) => !ids.has(s.id)), []);
+  assert.ok(english.every((s) => s.words.trim()));
 });

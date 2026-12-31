@@ -1061,6 +1061,19 @@ export const FLOWS: readonly Flow[] = [
   },
   {
     /**
+     * A learning path drafted from what somebody needs
+     * (`lib/domain/paths/draft.ts`): the sentence they typed and how much
+     * they understand, sent when they press the button. Not stored here; the
+     * path they keep is in their own record.
+     */
+    id: "pathDraft",
+    place: "vendor",
+    where: "/api/paths/draft",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
+    /**
      * A few lines of the profile with a chat message
      * (`lib/domain/chat/learner.ts`): the reasons for learning, the chosen
      * situations and the German level, as ids. Sent only by a learner who

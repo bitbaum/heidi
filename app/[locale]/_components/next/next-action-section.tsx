@@ -29,7 +29,7 @@ export async function NextActionSection({ locale }: { locale: Locale }) {
       kit={knowledgeKit(locale, data)}
       situations={{ outlines, warmupScenes, warmupLadder }}
       paths={paths}
-      scenes={pathScenes(guided, dict.situations.scenes, data)}
+      scenes={pathScenes(guided, dict.situations.scenes, data, locale)}
       t={dict.learning.next}
       whyT={dict.practice.roundWhy}
       lean={startLean(courseLean(data))}
