@@ -15,7 +15,7 @@ export async function replyAction(_prev: ReplyState, form: FormData): Promise<Re
   if (form.get("do") === "reset") return { status: "idle" };
   const { caller } = await import("@/lib/domain/admin/access");
   const who = await caller();
-  if (!who || who.role !== "admin") return { status: "error", why: "denied" };
+  if (!who) return { status: "error", why: "denied" };
   const { run } = await import("@/lib/db/run");
   const { heidiGrowthToday } = await import("@/lib/domain/operator/growth");
   const now = new Date();

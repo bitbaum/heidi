@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { PILOT_WORDS } from "@/lib/config/pilot-words";
 import { isUuid } from "@/lib/http/ids";
 import { getDictionary } from "@/lib/i18n";
@@ -15,7 +15,7 @@ import { ReplyBox } from "../../inbox/reply-box";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**

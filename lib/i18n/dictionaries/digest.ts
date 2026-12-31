@@ -1,8 +1,10 @@
+import type { AdminLang } from "../admin-lang.ts";
+import { ru } from "./digest.ru.ts";
 import { operatorWords, wordsLocale } from "./operator.ts";
 
 /**
  * The weekly mail to admins (`lib/mail/digest-mail.ts`) and the page that
- * turns it off, German and English like the back office it reports on. Only
+ * turns it off, in the back office's languages (Russian: `digest.ru.ts`). Only
  * what the back office's own words (`operator.ts`) do not already say: the
  * section titles, the labels of the four numbers and «davor {n}» are read
  * from there, so the mail and the Overview cannot drift apart.
@@ -44,6 +46,7 @@ const en: Words = {
 };
 
 export type DigestWords = Words;
-export const digestWords = (locale: string): Words => (wordsLocale(locale) === "de" ? de : en);
+export const DIGEST_WORDS: Readonly<Record<AdminLang, Words>> = { de, en, ru };
+export const digestWords = (locale: string): Words => DIGEST_WORDS[wordsLocale(locale)];
 /** Both catalogues a digest is written from, for one reader. */
 export const digestCopy = (locale: string) => ({ lang: wordsLocale(locale), words: digestWords(locale), operator: operatorWords(locale) });

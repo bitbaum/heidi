@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import type { AdminLang } from "@/lib/i18n/admin-lang";
 import { sharingWords } from "@/lib/i18n/dictionaries/metrics-board";
 import { shareAction, type ShareState } from "./share-action";
 
@@ -9,7 +10,7 @@ const FIELD = "mt-1 block min-h-11 w-full rounded-control border border-border-s
 const CHOICE = "flex min-h-11 cursor-pointer items-start gap-3 rounded-control border border-border-subtle px-3 py-2 has-[:checked]:border-fg-primary";
 
 /** The form, and the key it made, shown once with the request that uses it. */
-export function ShareForm({ locale, lang, lenses, endpoint }: { locale: string; lang: "de" | "en"; lenses: { id: string; title: string; reader: string }[]; endpoint: string }) {
+export function ShareForm({ locale, lang, lenses, endpoint }: { locale: string; lang: AdminLang; lenses: { id: string; title: string; reader: string }[]; endpoint: string }) {
   // Looked up here: some of these words are functions, which a server page cannot hand to the browser.
   const words = sharingWords(lang);
   const [state, action, pending] = useActionState<ShareState, FormData>(shareAction, { key: null, error: false });

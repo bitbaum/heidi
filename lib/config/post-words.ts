@@ -1,9 +1,11 @@
+import type { AdminLang } from "../i18n/admin-lang.ts";
+
 /** Who a post is for (`posts.ts`). */
 export const POST_KINDS = ["work", "employers", "conversations", "exams", "citizenship"] as const;
 export type PostKind = (typeof POST_KINDS)[number];
 
-/** The languages a post is written in: those people in Switzerland read on LinkedIn and X. */
-export const POST_LOCALES = ["de", "fr", "it", "en"] as const;
+/** The languages a post is written in: those people in Switzerland read on LinkedIn and X, and Russian, which the English course is explained in for people in the United States. */
+export const POST_LOCALES = ["de", "fr", "it", "en", "ru"] as const;
 export type PostLocale = (typeof POST_LOCALES)[number];
 export const isPostLocale = (value: unknown): value is PostLocale => typeof value === "string" && (POST_LOCALES as readonly string[]).includes(value);
 
@@ -42,12 +44,20 @@ export const POST_WORDS: Readonly<Record<PostLocale, Words>> = {
     citizenship: "The answer and {n} more citizenship questions",
     work: "Paste your job description and get conversations from exactly that job.\n\n{language}, at your level: what the others say, what you answer, and the words of your work. Your whole path and the first conversation without an account",
   },
+  ru: {
+    employers: "{industry}: ситуации и бесплатный пилот",
+    hear: "Что там скажут ({language}) и что это значит:",
+    practise: "Потренировать весь разговор до настоящего",
+    exam: "Что бывает на экзамене, и разговоры для подготовки",
+    citizenship: "Ответ и ещё вопросы о гражданстве (всего ещё {n})",
+    work: "Вставь описание своей работы и получи разговоры именно из неё.\n\nЯзык: {language}, на твоём уровне. Что говорят другие, что ты отвечаешь и слова твоей работы. Весь путь и первый разговор без аккаунта",
+  },
 };
 
 type Page = { open: string; title: string; lead: string; kind: string; language: string; kinds: Record<PostKind, string>; none: string; more: string; count: string };
 
-/** The posts page of the back office: German and English, like the rest of it. */
-const PAGE: Readonly<Record<"de" | "en", Page>> = {
+/** The posts page of the back office. */
+const PAGE: Readonly<Record<AdminLang, Page>> = {
   de: {
     open: "Alle Beiträge: nach Publikum und Sprache",
     title: "Beiträge",
@@ -70,5 +80,16 @@ const PAGE: Readonly<Record<"de" | "en", Page>> = {
     more: "Ten more",
     count: "{n} open, {m} posted",
   },
+  ru: {
+    open: "Все посты: для кого и на каком языке",
+    title: "Посты",
+    lead: "Готовые тексты из наших уроков, на языке читателя. Скопируй, опубликуй, отметь. Ссылка сразу открывает нужный курс.",
+    kind: "Для кого",
+    language: "Язык",
+    kinds: { work: "Своя работа", employers: "Работодатели", conversations: "Для учащихся: разговоры", exams: "Экзамены", citizenship: "Гражданство" },
+    none: "Здесь всё уже опубликовано.",
+    more: "Ещё десять",
+    count: "Осталось: {n}, опубликовано: {m}",
+  },
 };
-export const postPageWords = (lang: "de" | "en"): Page => PAGE[lang];
+export const postPageWords = (lang: AdminLang): Page => PAGE[lang];

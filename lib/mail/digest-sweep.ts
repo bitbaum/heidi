@@ -84,7 +84,7 @@ export async function sweepDigest(now = new Date()): Promise<DigestReport> {
     let found = byLanguage.get(language);
     if (!found) {
       // Only titles are mailed, so the reply's signature and the invitation's text are not needed; mail works, or this would not run.
-      found = prepared(heidiProviders({ run, words: operatorWords(locale), from: "Heidi", invitation: null, mailWorks: true }));
+      found = prepared(heidiProviders({ run, words: operatorWords(locale), locale: language, from: "Heidi", invitation: null, mailWorks: true }));
       byLanguage.set(language, found);
     }
     return found;

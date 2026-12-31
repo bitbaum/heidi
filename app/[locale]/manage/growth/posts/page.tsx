@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { isPostLocale, POST_KINDS, POST_LOCALES, postPageWords } from "@/lib/config/post-words";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { fill } from "@/lib/i18n/fill";
 import { DEFAULT_LOCALE, isLocale, LOCALE_NAMES } from "@/lib/i18n/locales";
-import { admin } from "../../admin-only";
+import { manager } from "../../admin-only";
 import { CopyText } from "../../copy-text";
 import { Frame } from "../../frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /** How many posts one screen shows. */
@@ -29,14 +29,14 @@ export default async function PostsPage({ params, searchParams }: Params) {
   const t = postPageWords(lang);
   const w = operatorWords(locale);
   const kind = POST_KINDS.find((k) => k === query.kind) ?? POST_KINDS[0];
-  const language = isPostLocale(query.in) ? query.in : "de";
+  const language = isPostLocale(query.in) ? query.in : isPostLocale(locale) ? locale : "de";
   const shown = Math.min(Math.max(Number(query.n) || STEP, STEP), 500);
   const here = `/${locale}/manage/growth/posts`;
   const to = (k: string, l: string, n?: number) => `${here}?kind=${k}&in=${l}${n ? `&n=${n}` : ""}`;
 
   async function posted(form: FormData) {
     "use server";
-    const who = await admin();
+    const who = await manager();
     if (!who) return;
     const { postById } = await import("@/lib/config/posts");
     const post = await postById(String(form.get("post") ?? ""));

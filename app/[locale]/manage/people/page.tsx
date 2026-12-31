@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SITE_URL } from "@/lib/config/site";
+import { ADMIN_LANGS, adminLang, isAdminLang } from "@/lib/i18n/admin-lang";
+import { promoteWords } from "@/lib/i18n/dictionaries/promote";
+import { LOCALE_NAMES } from "@/lib/i18n/locales";
+import { fill } from "@/lib/i18n/fill";
 import { formatDate } from "@/lib/i18n/dates";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { CopyText } from "../copy-text";
@@ -10,13 +14,16 @@ import { BUTTON, Frame, PRIMARY } from "../frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /** Who can manage this product; invite and remove. Admins only. */
-export default async function People({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ invite?: string }> }) {
+export default async function People({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ invite?: string; in?: string }> }) {
   const { locale } = await params;
-  const fresh = (await searchParams).invite;
+  const { invite: fresh, in: asked } = await searchParams;
+  const p = promoteWords(adminLang(locale));
+  // The language the invited person reads the invitation in; not always the inviter's.
+  const inviteIn = isAdminLang(asked) ? asked : adminLang(locale);
   const here = `/${locale}/manage/people`;
   const words = operatorWords(locale);
   const w = words.people;
@@ -38,7 +45,7 @@ export default async function People({ params, searchParams }: { params: Promise
     });
     if (!token) return;
     // Shown once, on the next screen; only its hash is stored.
-    redirect(`${here}?invite=${encodeURIComponent(token)}`);
+    redirect(`${here}?invite=${encodeURIComponent(token)}${isAdminLang(form.get("in")) ? `&in=${form.get("in")}` : ""}`);
   }
 
   async function cancelInvite(form: FormData) {
@@ -76,7 +83,7 @@ export default async function People({ params, searchParams }: { params: Promise
               <div className="mb-8 rounded-control border border-border-strong p-4" data-people-invite>
                 <p className="mb-0 font-medium text-fg-primary">{w.linkReady}</p>
                 <p className="mb-0 mt-1 text-sm leading-relaxed text-fg-secondary">{w.linkOnce}</p>
-                <CopyText text={`${SITE_URL}/${locale}/manage/join?t=${encodeURIComponent(fresh)}`} words={words.copy} />
+                <CopyText text={fill(promoteWords(inviteIn).inviteMessage, { link: `${SITE_URL}/${inviteIn}/manage/join?t=${encodeURIComponent(fresh)}` })} words={words.copy} />
               </div>
             )}
             <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0" data-people>
@@ -111,6 +118,17 @@ export default async function People({ params, searchParams }: { params: Promise
                     <span className="min-w-0">{w.roles[role]}</span>
                   </label>
                 ))}
+              </fieldset>
+              <fieldset className="m-0 mt-4 flex flex-col gap-2 border-0 p-0" data-people-in>
+                <legend className="mb-1 p-0 text-sm text-fg-secondary">{p.inviteIn}</legend>
+                <div className="flex flex-wrap gap-x-6">
+                  {ADMIN_LANGS.map((l) => (
+                    <label key={l} className="flex min-h-11 items-center gap-3 text-fg-primary">
+                      <input type="radio" name="in" value={l} defaultChecked={l === inviteIn} className="shrink-0" />
+                      <span lang={l}>{LOCALE_NAMES[l]}</span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
               <button type="submit" className={`${PRIMARY} mt-3`}>{w.makeLink}</button>
             </form>

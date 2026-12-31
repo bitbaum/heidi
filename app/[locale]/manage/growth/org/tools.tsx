@@ -1,5 +1,6 @@
 "use client";
 
+import type { AdminLang } from "@/lib/i18n/admin-lang";
 import { useActionState } from "react";
 import type { FillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import type { SalesWords } from "@/lib/i18n/dictionaries/sales";
@@ -18,7 +19,7 @@ import { addPersonAction, findPeopleAction, findWebsiteAction, mailAction, promi
 
 type W = SalesWords["org"];
 /** Which organisation, and the screen's language: sent with every form. */
-export type Who = { id: string; locale: string; lang: "de" | "en" };
+export type Who = { id: string; locale: string; lang: AdminLang };
 type Styles = { primary: string; button: string };
 
 const FIELD = "mt-1 block min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";

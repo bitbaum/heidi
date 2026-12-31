@@ -1,10 +1,13 @@
 import { ENGLISH, type Words } from "@bitbaum/adminkit/metrics/react";
 import type { MetricId } from "@bitbaum/adminkit/metrics";
+import type { AdminLang } from "../admin-lang.ts";
+import { costsRu, explainRu, metricGroupsRu, metricLabelsRu, metricNotesRu, metricsRu } from "./metrics.ru.ts";
 
 /**
- * The metrics kit's words for Heidi's owner pages, which speak German and
- * English (`operatorWords`). English is the kit's own; German is here, so the
- * kit stays free of any app's languages.
+ * The metrics kit's words for Heidi's owner pages, which speak German,
+ * English and Russian (`admin-lang.ts`). English is the kit's own; German is
+ * here and Russian in `metrics.ru.ts`, so the kit stays free of any app's
+ * languages.
  */
 
 const DE: Words = {
@@ -85,10 +88,17 @@ const DE_NOTES = [
   "Kartengebühren und MWST sind vom Umsatz nicht abgezogen.",
 ];
 
-export function metricsWords(lang: "de" | "en", englishNotes: readonly string[]) {
-  return lang === "de"
-    ? { words: DE, labels: DE_LABELS, groupTitles: DE_GROUPS, notes: DE_NOTES }
-    : { words: ENGLISH, labels: {}, groupTitles: {}, notes: englishNotes };
+export type MetricsWords = { words: Words; labels: Partial<Record<MetricId, string>>; groupTitles: Record<string, string>; notes: readonly string[] };
+
+/** English labels and titles are the kit's own; its notes are the app's facts (`metrics-source.ts`), handed in. */
+const METRICS_WORDS: Record<AdminLang, MetricsWords> = {
+  de: { words: DE, labels: DE_LABELS, groupTitles: DE_GROUPS, notes: DE_NOTES },
+  en: { words: ENGLISH, labels: {}, groupTitles: {}, notes: [] },
+  ru: { words: metricsRu, labels: metricLabelsRu, groupTitles: metricGroupsRu, notes: metricNotesRu },
+};
+
+export function metricsWords(lang: AdminLang, englishNotes: readonly string[]): MetricsWords {
+  return lang === "en" ? { ...METRICS_WORDS.en, notes: englishNotes } : METRICS_WORDS[lang];
 }
 
 /** The cost page's words (`/manage/money/costs`). */
@@ -290,9 +300,10 @@ const COSTS_DE: CostWords = {
   },
 };
 
-export function costWords(lang: "de" | "en"): CostWords {
-  return lang === "de" ? COSTS_DE : COSTS_EN;
-}
+/** The kit names the presets in English itself (`COST_PRESETS`), so `en.presets` is empty. */
+export const COST_WORDS: Record<AdminLang, CostWords> = { de: COSTS_DE, en: COSTS_EN, ru: costsRu };
+
+export const costWords = (lang: AdminLang): CostWords => COST_WORDS[lang];
 
 /** "Explain this month" (`/manage/money/metrics`). */
 export type ExplainWords = {
@@ -335,6 +346,6 @@ const EXPLAIN_DE: ExplainWords = {
   error: "Die Erklärung liess sich gerade nicht erstellen. In einer Minute noch einmal versuchen.",
 };
 
-export function explainWords(lang: "de" | "en"): ExplainWords {
-  return lang === "de" ? EXPLAIN_DE : EXPLAIN_EN;
-}
+export const EXPLAIN_WORDS: Record<AdminLang, ExplainWords> = { de: EXPLAIN_DE, en: EXPLAIN_EN, ru: explainRu };
+
+export const explainWords = (lang: AdminLang): ExplainWords => EXPLAIN_WORDS[lang];

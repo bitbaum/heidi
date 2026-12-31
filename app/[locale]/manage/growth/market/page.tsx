@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import type { AdminLang } from "@/lib/i18n/admin-lang";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
-import { crmWords, type CrmWords } from "@/lib/i18n/dictionaries/crm";
+import { crmWords, unitAfter, type CrmWords } from "@/lib/i18n/dictionaries/crm";
 import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { salesWords, type SalesWords } from "@/lib/i18n/dictionaries/sales";
 import { percent, type Analysis } from "@/lib/kits/crm/analysis";
@@ -18,7 +19,7 @@ import { TypeForm } from "./type-form";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const SHOWN = 40;
@@ -85,11 +86,11 @@ export default async function Market({ params, searchParams }: { params: Promise
   );
 }
 
-type Ctx = { locale: string; lang: "de" | "en"; s: SalesWords; crm: CrmWords; base: string };
+type Ctx = { locale: string; lang: AdminLang; s: SalesWords; crm: CrmWords; base: string };
 
-const fmt = (lang: "de" | "en", v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { maximumFractionDigits: 1 }).format(v);
+const fmt = (lang: AdminLang, v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang], { maximumFractionDigits: 1 }).format(v);
 const areaOf = (ctx: Ctx, area: string) => ctx.s.market.areas[area] ?? area;
-const unitWord = (ctx: Ctx, unit: string) => ctx.crm.units[unit] ?? unit;
+const unitWord = (ctx: Ctx, n: number, unit: string) => unitAfter(n, ctx.crm.units[unit] ?? unit);
 const orgHref = (ctx: Ctx, key: string) => `${ctx.base}/org/${encodeURIComponent(key)}`;
 
 // ---------------------------------------------------------------- all customer types
@@ -114,7 +115,7 @@ function Overview({ ctx, rows }: { ctx: Ctx; rows: { profile: Profile; analysis:
           {rows.map(({ profile, analysis: a }) => {
             const f = headline(profile, HOME_AREA);
             const list = a
-              ? [`${s.market.inList}: ${fmt(lang, a.units)} ${ctx.crm.stats.units}`, a.status.working ? s.market.working.replace("{n}", fmt(lang, a.status.working)) : "", s.market.reach.replace("{p}", percent(a.reach.phone, a.units))].filter(Boolean).join(" · ")
+              ? [`${s.market.inList}: ${fmt(lang, a.units)} ${unitAfter(a.units, ctx.crm.stats.units)}`, a.status.working ? s.market.working.replace("{n}", fmt(lang, a.status.working)) : "", s.market.reach.replace("{p}", percent(a.reach.phone, a.units))].filter(Boolean).join(" · ")
               : s.market.noList;
             return (
               <li key={profile.id} className="min-w-0" data-type={profile.id}>
@@ -235,12 +236,12 @@ function TypeView({ ctx, profile, units, analysis: a, segments, all }: { ctx: Ct
               </div>
               <div className="min-w-0">
                 <dd className={STAT}>{n(a.sites)}</dd>
-                <dt className="mt-1 text-sm leading-snug text-fg-secondary">{t.sites}</dt>
+                <dt className="mt-1 text-sm leading-snug text-fg-secondary">{unitAfter(a.sites, t.sites)}</dt>
               </div>
               {a.sizes.map((z) => (
                 <div key={z.unit} className="min-w-0">
                   <dd className={STAT}>{n(z.value)}</dd>
-                  <dt className="mt-1 text-sm leading-snug text-fg-secondary">{unitWord(ctx, z.unit)}</dt>
+                  <dt className="mt-1 text-sm leading-snug text-fg-secondary">{unitWord(ctx, z.value, z.unit)}</dt>
                 </div>
               ))}
             </dl>
@@ -253,7 +254,7 @@ function TypeView({ ctx, profile, units, analysis: a, segments, all }: { ctx: Ct
             {main && main.top.length > 1 ? (
               <div>
                 <p className="m-0 font-heading text-lg font-semibold leading-snug text-fg-primary" data-concentration>
-                  {t.half.replace("{n}", n(main.half)).replace("{of}", n(a.units)).replace("{total}", n(main.total)).replace("{unit}", unitWord(ctx, main.unit))}
+                  {t.half.replace("{n}", n(main.half)).replace("{of}", n(a.units)).replace("{total}", n(main.total)).replace("{unit}", unitWord(ctx, main.total, main.unit))}
                 </p>
                 <p className="mb-4 mt-1 text-sm text-fg-secondary">{t.halfLead}</p>
                 <h3 className="m-0 mb-3 text-sm font-semibold text-fg-primary">{t.largest}</h3>
@@ -269,7 +270,7 @@ function TypeView({ ctx, profile, units, analysis: a, segments, all }: { ctx: Ct
                 <h3 className="m-0 mb-3 text-sm font-semibold text-fg-primary">{t.regions[a.regions.by]}</h3>
                 <Bars
                   label={t.regions[a.regions.by]}
-                  rows={a.regions.rows.slice(0, 10).map((r) => ({ key: r.name, label: r.name, value: main ? r.size : r.sites, shown: main && r.size ? `${n(r.size)} ${unitWord(ctx, main.unit)} · ${n(r.sites)} ${t.sites}` : `${n(r.sites)} ${t.sites}` }))}
+                  rows={a.regions.rows.slice(0, 10).map((r) => ({ key: r.name, label: r.name, value: main ? r.size : r.sites, shown: main && r.size ? `${n(r.size)} ${unitWord(ctx, r.size, main.unit)} · ${n(r.sites)} ${unitAfter(r.sites, t.sites)}` : `${n(r.sites)} ${unitAfter(r.sites, t.sites)}` }))}
                 />
               </div>
             ) : null}
@@ -277,9 +278,9 @@ function TypeView({ ctx, profile, units, analysis: a, segments, all }: { ctx: Ct
             <div>
               <h3 className="m-0 mb-3 text-sm font-semibold text-fg-primary">
                 {t.sizes}
-                {main ? <span className="font-normal text-fg-muted"> · {unitWord(ctx, main.unit)}</span> : null}
+                {main ? <span className="font-normal text-fg-muted"> · {unitWord(ctx, 0, main.unit)}</span> : null}
               </h3>
-              {a.bands ? <Bars label={t.sizes} rows={a.bands.map((b) => ({ key: b.label, label: b.label, value: b.sites, shown: `${n(b.sites)} ${t.sites}` }))} /> : <p className="m-0 text-sm text-fg-secondary">{t.noSize}</p>}
+              {a.bands ? <Bars label={t.sizes} rows={a.bands.map((b) => ({ key: b.label, label: b.label, value: b.sites, shown: `${n(b.sites)} ${unitAfter(b.sites, t.sites)}` }))} /> : <p className="m-0 text-sm text-fg-secondary">{t.noSize}</p>}
             </div>
           </div>
         )}
@@ -290,7 +291,7 @@ function TypeView({ ctx, profile, units, analysis: a, segments, all }: { ctx: Ct
           <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
             {shown.map((u) => {
               const where = u.sites.length === 1 ? u.sites[0]!.place.town : u.sites.length > 1 ? s.org.sites.replace("{n}", n(u.sites.length)) : "";
-              const meta = [where, u.size ? `${n(u.size.value)} ${unitWord(ctx, u.size.unit)}` : ""].filter(Boolean);
+              const meta = [where, u.size ? `${n(u.size.value)} ${unitWord(ctx, u.size.value, u.size.unit)}` : ""].filter(Boolean);
               return (
                 <li key={u.key} className="min-w-0" data-unit={u.key}>
                   <Link href={orgHref(ctx, u.key)} prefetch={false} className="group flex min-h-11 items-start gap-3 py-3">

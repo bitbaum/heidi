@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import Link from "next/link";
 import { BUTTON, Frame, PRIMARY, SCREENS } from "./frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**
@@ -35,6 +35,13 @@ export default async function Overview({ params, searchParams }: { params: Promi
           prepared(heidiProviders({ run, words: w, from: who.name || "Heidi", invitation, mailWorks: isMailConfigured(), admin: who.role === "admin", locale })),
           weekTrends(run, new Date()).catch(() => []),
         ]);
+        // The next step for telling people about it: everybody on the team has one, whatever else waits.
+        const { waiting } = await import("@/lib/domain/operator/promote");
+        const { promoteWords } = await import("@/lib/i18n/dictionaries/promote");
+        const { adminLang } = await import("@/lib/i18n/admin-lang");
+        const lang = adminLang(locale);
+        const p = promoteWords(lang);
+        const promote = await waiting(run, who.actorId, new Date()).catch(() => null);
         const shown = query.all === "1" ? actions : actions.slice(0, SHOWN);
         // What is overdue or due within two weeks (`lib/kits/deadlines`): the portal's front page shows it first.
         const due = who.role === "admin" ? await dueNext(run, locale).catch(() => null) : null;
@@ -42,6 +49,14 @@ export default async function Overview({ params, searchParams }: { params: Promi
         return (
           <>
             {query.welcome === "1" && <p className="mb-6 max-w-measure font-medium text-fg-primary" data-manage-welcome>{w.welcome}</p>}
+            {promote && (promote.step || !promote.place) && (
+              <section className="mb-10 max-w-measure rounded-control bg-surface-card p-5 shadow-lift" aria-labelledby="manage-promote" data-manage-promote={promote.step?.id ?? "where"}>
+                <p className="kicker m-0">{promote.step ? `${p.next} · ${fill(p.minutes, { n: String(promote.step.minutes) })}` : (w.screens as Record<string, string>).promote}</p>
+                <h2 id="manage-promote" className="mb-0 mt-2 font-heading text-xl font-semibold leading-snug text-fg-primary">{promote.step ? promote.step.title[lang] : p.where}</h2>
+                <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{promote.step ? promote.step.why[lang] : p.whereLead}</p>
+                <Link href={`${base}/promote`} prefetch={false} className={`${PRIMARY} mt-4`}>{p.open}</Link>
+              </section>
+            )}
             <h2 className="kicker">{w.prepared}</h2>
             {actions.length === 0 ? (
               <div className="mt-2 max-w-measure" data-manage-todo="none">

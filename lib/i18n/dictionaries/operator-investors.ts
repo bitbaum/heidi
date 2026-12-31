@@ -1,6 +1,7 @@
 import type { Interest } from "../../config/investors.ts";
 import { brand } from "../../config/brand.ts";
-import { wordsLocale } from "./operator.ts";
+import { adminLang, type AdminLang } from "../admin-lang.ts";
+import { ru } from "./operator-investors.ru.ts";
 
 /** `/manage/investors`: sending the presentation, and what goes with it. */
 type Words = {
@@ -47,7 +48,7 @@ type Words = {
   feed: { title: string; body: string };
 };
 
-/** The message is English in both: so is the presentation it leads to. */
+/** The message is English in every language: so is the presentation it leads to. */
 const message: Words["message"] = (name, url, from) =>
   `Hi ${name}, here is the presentation of ${brand.name}. It opens in the browser, no sign-in needed:\n${url}${from ? `\n\n${from}` : ""}`;
 const subject = `${brand.name}: the presentation`;
@@ -146,4 +147,6 @@ const en: Words = {
   feed: { title: "Figures for other people’s software", body: "Technical: a key with which a bank’s or a fund’s software reads the figures. You do not need it for a person." },
 };
 
-export const investorWords = (locale: string): Words => (wordsLocale(locale) === "de" ? de : en);
+export type InvestorWords = Words;
+export const INVESTOR_WORDS: Readonly<Record<AdminLang, Words>> = { de, en, ru: { ...ru, message, subject } };
+export const investorWords = (locale: string): Words => INVESTOR_WORDS[adminLang(locale)];

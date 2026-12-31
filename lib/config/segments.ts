@@ -13,6 +13,7 @@
  * terms allow; a list is imported by the owner, never fetched by a timer.
  */
 
+import type { AdminLang } from "../i18n/admin-lang.ts";
 import type { Figure, LeadSource, Profile } from "../kits/crm/segments.ts";
 import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 import { SECTORS, type SectorId } from "./sectors.ts";
@@ -182,10 +183,10 @@ const WORDS: Record<string, Words> = {
   },
 };
 
-const NAMES: Record<string, { de: string; en: string }> = {
+const NAMES: Record<string, Record<AdminLang, string>> = {
   ...Object.fromEntries(SECTORS.map((s) => [s.id, s.name])),
-  spitex: { de: "Spitex", en: "Home care (Spitex)" },
-  partners: { de: "Forschung und Partner", en: "Research and partners" },
+  spitex: { de: "Spitex", en: "Home care (Spitex)", ru: "Помощь и уход на дому (Spitex)" },
+  partners: { de: "Forschung und Partner", en: "Research and partners", ru: "Наука и партнёры" },
 };
 
 /** An industry's type is its offer's record (`industry-offers/`): what its public page says, and whom to write to. */
@@ -206,7 +207,7 @@ for (const o of INDUSTRY_OFFERS) {
 /** In the order the market shows them: where Heidi starts first, partners last. */
 const ORDER = ["care", "spitex", "hospitals", "schools", "languageSchools", "relocation", "employers", ...INDUSTRY_OFFERS.map((o) => o.id), "partners"];
 
-export function segmentDefaults(lang: "de" | "en"): Profile[] {
+export function segmentDefaults(lang: AdminLang): Profile[] {
   return ORDER.map((id) => ({
     id,
     name: NAMES[id]?.[lang] ?? id,

@@ -28,7 +28,7 @@ function rowsFrom(raw: string): string[][] | null {
 export async function marketImport(prev: ImportState, form: FormData): Promise<ImportState> {
   const { caller } = await import("@/lib/domain/admin/access");
   const who = await caller();
-  if (!who || who.role !== "admin") return { ...prev, error: "denied" };
+  if (!who) return { ...prev, error: "denied" };
   const { heidiProfiles } = await import("@/lib/domain/operator/sales");
   const { guessColumns, headerRow } = await import("@/lib/kits/crm/columns");
   const { planImport } = await import("@/lib/kits/crm/importing");

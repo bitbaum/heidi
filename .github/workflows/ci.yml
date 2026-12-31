@@ -322,8 +322,8 @@ jobs:
       account-path: /de/account
       hidden-providers: github
       migrate-command: for file in drizzle/[0-9]*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$file"; done
-      # Recovery as a person sees it: shown with mail, hidden without it.
-      integration-check-script: scripts/audit/account-recovery.mjs
+      # Recovery as a person sees it, and the back office with every role (scripts/audit/account.mjs).
+      integration-check-script: scripts/audit/account.mjs
 
   # The required check includes the account journey for every pull request.
   verify:

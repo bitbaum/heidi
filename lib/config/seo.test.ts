@@ -83,7 +83,7 @@ describe("every page names itself", () => {
     test(name, () => {
       const code = readFileSync(file, "utf8");
       if (name === HOME) return assert.match(code, /generateMetadata[\s\S]*portalTitle/);
-      assert.match(code, /pageMetadata\(/, "no metadata of its own: it inherits the home page's");
+      assert.match(code, /(pageMetadata|manageMetadata)\(/, "no metadata of its own: it inherits the home page's");
       assert.doesNotMatch(code, /pageMetadata\([^,()]+,[^,()]+\)/, "metadata without a title: the tab shows the home page's");
     });
   }

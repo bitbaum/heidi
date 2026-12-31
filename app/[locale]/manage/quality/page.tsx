@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import Link from "next/link";
 import { operatorWords } from "@/lib/i18n/dictionaries/operator";
 import { Frame } from "../frame";
@@ -11,7 +11,7 @@ import { ContentReviews } from "../content-reviews";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /** Heidi's own screen: is the course right, and does the chat understand. */

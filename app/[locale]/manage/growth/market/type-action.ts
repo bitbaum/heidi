@@ -8,7 +8,7 @@ import type { TypeState } from "../states";
  * `do=draft` asks a free model for a new type's words from a name and two
  * sentences (`writer.ts`, `draftProfile`: no figures, no claims) and saves
  * nothing; `do=save` stores what the owner checked. `saveTypeAction`
- * changes an existing type's words. Admins only.
+ * changes an existing type's words. For the team, admin or helper.
  */
 
 const lines = (v: FormDataEntryValue | null) =>
@@ -17,10 +17,10 @@ const lines = (v: FormDataEntryValue | null) =>
     .map((l) => l.replace(/^[-•*]\s*/, "").trim())
     .filter(Boolean);
 
-async function admin() {
+async function manager() {
   const { caller } = await import("@/lib/domain/admin/access");
   const who = await caller();
-  return who && who.role === "admin" ? who : null;
+  return who;
 }
 
 function wordsFrom(form: FormData) {
@@ -29,7 +29,7 @@ function wordsFrom(form: FormData) {
 }
 
 export async function typeAction(_prev: TypeState, form: FormData): Promise<TypeState> {
-  if (!(await admin())) return { status: "error", why: "denied" };
+  if (!(await manager())) return { status: "error", why: "denied" };
   const name = String(form.get("name") ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const about = String(form.get("about") ?? "").trim().slice(0, 800);
   if (!name) return { status: "error", why: "name", name, about };
@@ -60,7 +60,7 @@ export async function typeAction(_prev: TypeState, form: FormData): Promise<Type
 }
 
 export async function saveTypeAction(form: FormData): Promise<void> {
-  if (!(await admin())) return;
+  if (!(await manager())) return;
   const { run } = await import("@/lib/db/run");
   const { heidiProfiles } = await import("@/lib/domain/operator/sales");
   const { saveProfile } = await import("@/lib/domain/growth/segments");

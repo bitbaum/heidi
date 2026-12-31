@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { kitLang } from "@/lib/i18n/admin-lang";
+import { growthKitWords } from "@/lib/i18n/dictionaries/adminkit.ru";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { formatDate } from "@/lib/i18n/dates";
-import { crmWords } from "@/lib/i18n/dictionaries/crm";
+import { crmWords, unitAfter } from "@/lib/i18n/dictionaries/crm";
 import { wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { fillWords } from "@/lib/i18n/dictionaries/portal-fill";
 import { salesWords } from "@/lib/i18n/dictionaries/sales";
@@ -19,7 +21,7 @@ import { CallFields, MailWriter, PeopleFinder, PromisedMail, WebsiteFinder, type
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 const FIELD = "mt-1 block min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface-page px-3 text-base text-fg-primary";
@@ -78,7 +80,7 @@ export default async function Organisation({ params, searchParams }: { params: P
         const typeName = org.profile?.name ?? org.segment;
         const n = (v: number) => new Intl.NumberFormat(LOCALE_TAGS[lang]).format(v);
         const where = unit.sites.length === 1 ? [unit.sites[0]!.place.street, [unit.sites[0]!.place.postcode, unit.sites[0]!.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ") : unit.sites.length > 1 ? w.sites.replace("{n}", String(unit.sites.length)) : "";
-        const meta = [where, unit.size ? `${n(unit.size.value)} ${crm.units[unit.size.unit] ?? unit.size.unit}` : ""].filter(Boolean);
+        const meta = [where, unit.size ? `${n(unit.size.value)} ${unitAfter(unit.size.value, crm.units[unit.size.unit] ?? unit.size.unit)}` : ""].filter(Boolean);
         const known = people.flatMap((p) => [p.name, p.email].filter((v): v is string => !!v).map((v) => v.toLowerCase()));
         const facts = factsOf(unit);
         const history = events.filter((e) => e.kind !== "address").reverse();
@@ -152,8 +154,8 @@ export default async function Organisation({ params, searchParams }: { params: P
                     saved={saved === "call"}
                     hidden={{ key: unit.key, locale, lang }}
                     fields={<CallFields words={w} fill={fillWords(locale)} />}
-                    lang={lang}
-                    words={{ after: w.outcome, outcomes: w.outcomes, until: w.until }}
+                    lang={kitLang(lang)}
+                    words={{ ...growthKitWords(lang), after: w.outcome, outcomes: w.outcomes, until: w.until }}
                   />
                 </Card>
               ) : null}
@@ -315,7 +317,7 @@ export default async function Organisation({ params, searchParams }: { params: P
                     {unit.sites.map((site) => (
                       <li key={site.key} className="min-w-0 wrap-anywhere">
                         <span className="font-medium text-fg-primary">{site.name}</span>
-                        {site.size ? <span className="text-fg-secondary"> · {n(site.size.value)} {crm.units[site.size.unit] ?? site.size.unit}</span> : null}
+                        {site.size ? <span className="text-fg-secondary"> · {n(site.size.value)} {unitAfter(site.size.value, crm.units[site.size.unit] ?? site.size.unit)}</span> : null}
                         <span className="block text-fg-secondary">{[site.place.street, [site.place.postcode, site.place.town].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span>
                         {site.phone ? (
                           <a href={`tel:${site.phone}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4">

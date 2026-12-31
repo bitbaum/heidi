@@ -1,3 +1,4 @@
+import type { AdminLang } from "../../i18n/admin-lang.ts";
 import type { Run } from "../../db/run.ts";
 import { afterCallMail, MAIL_AFTER, topicOf } from "../../config/call-guide.ts";
 import { crmFocus, positioningOf, prospectIdOf, unitFact } from "../../config/growth.ts";
@@ -22,7 +23,7 @@ import type { Brief } from "../growth/writer.ts";
  */
 
 /** The workspace's customer types: Heidi's defaults with what the back office changed or added. */
-export function heidiProfiles(run: Run, lang: "de" | "en"): Promise<Profile[]> {
+export function heidiProfiles(run: Run, lang: AdminLang): Promise<Profile[]> {
   return profilesIn(run, segmentDefaults(lang));
 }
 
@@ -40,7 +41,7 @@ export type Organisation = {
 /** Every account key a unit answers to: the group, then its sites. */
 export const keysOf = (unit: MarketUnit) => [...new Set([unit.key, ...(unit.group ? [unit.group.key] : []), ...unit.sites.map((s) => s.key)])];
 
-export async function organisation(run: Run, key: string, lang: "de" | "en"): Promise<Organisation | null> {
+export async function organisation(run: Run, key: string, lang: AdminLang): Promise<Organisation | null> {
   const [accounts, people, profiles, events] = await Promise.all([accountsIn(run), contactsByAccount(run), heidiProfiles(run, lang), eventsBySubject(run).catch(() => new Map<string, GrowthEvent[]>())]);
   // A site's own key finds its group's unit too: quick add answers with the account it added.
   const units = market(accounts, crmFocus);
@@ -159,7 +160,7 @@ export function briefOf(org: Organisation, sender: string, person: Contact | nul
 export type CallRow = { key: string; name: string; type: string; size: MarketUnit["size"]; reason: CallReason; phone: string; since?: string };
 
 /** Heidi's call list for today (`growth/calls.ts`, `callList`), with each organisation's type name, and the last week of calling. */
-export async function heidiCallList(run: Run, now: Date, lang: "de" | "en", max = 12): Promise<{ rows: CallRow[]; week: CallWeek }> {
+export async function heidiCallList(run: Run, now: Date, lang: AdminLang, max = 12): Promise<{ rows: CallRow[]; week: CallWeek }> {
   const [accounts, profiles, events] = await Promise.all([accountsIn(run).catch(() => []), heidiProfiles(run, lang), eventsBySubject(run).catch(() => new Map<string, GrowthEvent[]>())]);
   const names = new Map(profiles.map((p) => [p.id, p.name]));
   const list = callList(market(accounts, crmFocus), (u) => stateOf(events.get(`prospect:${prospectIdOf(u.key)}`) ?? []), now, max);

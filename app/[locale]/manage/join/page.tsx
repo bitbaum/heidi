@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { pageMetadata } from "@/lib/config/seo";
+import { manageMetadata } from "@/lib/config/seo-manage";
 import { signInPath } from "@/lib/auth/paths";
+import { ADMIN_LANGS, adminLang } from "@/lib/i18n/admin-lang";
+import { promoteWords } from "@/lib/i18n/dictionaries/promote";
+import { LOCALE_NAMES } from "@/lib/i18n/locales";
 import { operatorWords, wordsLocale } from "@/lib/i18n/dictionaries/operator";
 import { PageHeader, Section, Shell } from "../../_components/shell/page-shell";
 import { PRIMARY } from "../frame";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  return pageMetadata((await params).locale, null, { title: "Manage", noindex: true });
+  return manageMetadata((await params).locale);
 }
 
 /**
@@ -54,12 +57,22 @@ export default async function Join({ params, searchParams }: { params: Promise<{
       </Shell>
     );
   }
+  const languages = (
+    <nav aria-label={promoteWords(adminLang(locale)).readIn} className="mb-6 flex flex-wrap gap-x-5" data-join-languages>
+      {ADMIN_LANGS.filter((l) => l !== adminLang(locale)).map((l) => (
+        <Link key={l} lang={l} hrefLang={l} prefetch={false} href={`/${l}/manage/join?t=${encodeURIComponent(token)}`} className="inline-flex min-h-11 items-center text-base text-link underline underline-offset-4">
+          {LOCALE_NAMES[l]}
+        </Link>
+      ))}
+    </nav>
+  );
   const account = user ? user.name || (user.email && !user.email.endsWith(".invalid") ? user.email : null) : null;
   return (
     <Shell>
       <div lang={lang} data-join={user ? "signed-in" : "signed-out"}>
         <PageHeader title={w.title} lead={w.lead[role]} />
         <Section>
+          {languages}
           {user ? (
             <form action={take} className="max-w-measure">
               <p className="text-fg-primary">
