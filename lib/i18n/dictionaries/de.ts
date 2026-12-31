@@ -605,6 +605,10 @@ export const de = {
   },
 
   model: {
+    /** The model sheet (`byok/model-sheet.tsx`): what it is for, in a word and a line; and the heading over the own-key part. */
+    sheetTitle: "Modell",
+    sheetLead: "Das Modell wird für dich gewählt. Wähl unten ein anderes, oder verbinde deinen eigenen Schlüssel.",
+    ownTitle: "Eigener Schlüssel (für Fortgeschrittene)",
     /** Under a failed turn: opens the model sheet (another free model, an own key, the pass). */
     tryAnother: "Anderes Modell wählen",
     chip: "Modell",

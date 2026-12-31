@@ -136,6 +136,11 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
       </Section>
       )}
       <Section>
+        {/* What «Automatic» decides across text, picture and speech (AI03): here, where models are compared, not in the sheet. */}
+        <h2 className="font-heading text-section font-semibold leading-tight tracking-display text-fg-primary">{dict.model.auto}</h2>
+        <p className="mt-3 max-w-measure text-sm leading-relaxed text-fg-secondary">{dict.model.served.auto}</p>
+      </Section>
+      <Section>
         <p className="mb-2 text-fg-secondary">{t.own}</p>
         <Link
           href={href(locale, "settings")}
