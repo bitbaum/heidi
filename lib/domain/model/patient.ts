@@ -1,4 +1,4 @@
-import type { AskResult, Link } from "@bitbaum/ai-kit";
+import { linkId, type AskResult, type Link } from "@bitbaum/ai-kit";
 import { VARIETY } from "../../variety/active.ts";
 import { askModel, type AskModelOptions } from "./ask.ts";
 import { mayCorrect } from "./chain.ts";
@@ -21,34 +21,43 @@ import { turnMemory } from "./turn-memory.ts";
  */
 const strong = (link: Link) => mayCorrect(link, VARIETY);
 
-type Doors = { ask: typeof askModel; benchedUntil: (link: Link) => number; now: () => number; wait: (ms: number) => Promise<void> };
-const REAL: Doors = {
-  ask: askModel,
-  benchedUntil: (link) => turnMemory.benchedUntil(link),
-  now: Date.now,
-  wait: (ms) => new Promise((done) => setTimeout(done, ms)),
-};
+/**
+ * When a link is back: a named limit stands in the memory's `cooldown`, a fault in `benchedUntil`.
+ * Reading only the second, this waited for nothing, and a test that made the value up did not see it.
+ */
+function backAt(link: Link): number {
+  const limit = turnMemory.cooldown.cooling().find((c) => c.link === linkId(link))?.until ?? 0;
+  return Math.max(limit, turnMemory.benchedUntil(link));
+}
 
-export function patientAsk(patienceMs: number, doors: Doors = REAL): (options: AskModelOptions) => Promise<AskResult> {
+/** A model shared with others may be taken again in the moment it is free: tried this often. */
+const TRIES = 3;
+/** The vendor's clock and ours differ a little. */
+const MARGIN_MS = 300;
+
+type Clock = { now: () => number; wait: (ms: number) => Promise<void> };
+const REAL: Clock = { now: Date.now, wait: (ms) => new Promise((done) => setTimeout(done, ms)) };
+
+export function patientAsk(patienceMs: number, clock: Clock = REAL): (options: AskModelOptions) => Promise<AskResult> {
   let left = patienceMs;
   return async (options) => {
     const { chain, signal } = options;
-    if (!chain) return doors.ask(options);
+    if (!chain) return askModel(options);
     const best = chain.some((link) => link.provider.paid) ? [] : chain.filter(strong);
-    if (best.length === 0 || best.length === chain.length) return doors.ask(options);
-    for (const last of [false, true]) {
-      const back = Math.min(...best.map(doors.benchedUntil)) - doors.now();
-      if (back > left) break;
+    if (best.length === 0 || best.length === chain.length) return askModel(options);
+    for (let tried = 0; tried < TRIES; tried++) {
+      const back = Math.min(...best.map(backAt)) - clock.now();
       if (back > 0) {
-        left -= back;
-        await doors.wait(back);
-      } else if (last) break; // It failed without naming a wait: asking again says the same.
+        if (back + MARGIN_MS > left) break;
+        left -= back + MARGIN_MS;
+        await clock.wait(back + MARGIN_MS);
+      } else if (tried > 0) break; // It failed without naming a wait: asking again says the same.
       try {
-        return await doors.ask({ ...options, chain: best });
+        return await askModel({ ...options, chain: best });
       } catch (error) {
         if (signal?.aborted) throw error;
       }
     }
-    return doors.ask({ ...options, chain: chain.filter((link) => !strong(link)) });
+    return askModel({ ...options, chain: chain.filter((link) => !strong(link)) });
   };
 }
