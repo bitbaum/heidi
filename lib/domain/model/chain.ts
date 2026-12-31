@@ -134,16 +134,6 @@ export function quickFirst<L extends Link>(chain: readonly L[]): L[] {
 }
 
 /**
- * A chain for a whole conversation somebody waits for (`made/write.ts`). The chain's order is one
- * course's rating (`measured.ts`), which says nothing about how a model writes another language: there
- * the quick links go first. In the course that measured its models the rating stands, because the
- * lines are what is learned. Live 2026-12-31: a French conversation took over a minute, most of it on slow links.
- */
-export function writingChain<L extends Link>(chain: readonly L[], pack: Pick<VarietyPack, "measuredModels">): L[] {
-  return pack.measuredModels ? [...chain] : quickFirst(chain);
-}
-
-/**
  * May this link CORRECT a learner of this course? Writing a line is one thing:
  * the dialect gate judges it. A correction is learned on purpose, and the gate
  * cannot tell a wrong one: a model below the floor turned «geschter» into

@@ -2334,6 +2334,7 @@ export const en: Dictionary = {
       lessons: "{n} lessons",
       yours: "Your own path",
       make: "Make my own path",
+      groups: { everyday: "Everyday life", work: "Work and applying", industry: "Your industry", exam: "Exams and citizenship" },
       edit: "Change",
       ask: "What do you need the language for?",
       what: "Your job, a link, or a few words",

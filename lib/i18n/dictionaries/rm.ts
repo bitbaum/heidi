@@ -2345,6 +2345,7 @@ export const rm: Dictionary = {
       lessons: "{n} lecziuns",
       yours: "Tia atgna via",
       make: "Far mia atgna via",
+      groups: { everyday: "Mintgadi", work: "Lavur e candidatura", industry: "Tes sectur", exam: "Examens e natiralisaziun" },
       edit: "Midar",
       ask: "Per tge dovras ti la lingua?",
       what: "Tia plazza, ina colliaziun u in pèr pleds",

@@ -44,6 +44,7 @@ export function writePrompt({ scene, start, pack }: Omit<WriteAsk, "published">)
     `- ${LEVELS[start]} Give each line its CEFR "level".`,
     "- Something must happen: a question that needs an answer, something unclear that the learner asks about, a small problem that is solved. No speeches, no praise of the company.",
     "- Each line is what somebody would really say aloud there, with the exact terms of that work where they belong.",
+    `- Correct, complete, natural ${pack.name}. Every line answers the one before it and makes sense in that moment: read each back as somebody who grew up with the language and works there would, and change what they would not say. Nobody says what only the other person could know or ask.`,
     "- Invent first names if you need any. State no fact about the place that is not in the description.",
     `- "target" is the line in ${pack.name}${siblingOf(pack) ? `, as it is spoken and written in chat messages: one spelling per word, no ${bridge.name} words where ${pack.name} has its own` : ""}. "bridge" is its exact meaning in ${bridge.name}.${own ? ` "meaning" is its exact meaning in ${own.name}.` : ""}`,
     `- "words": 6 to 10 terms of this work that occur in the lines, exactly as written there, each with "means" in ${(own ?? bridge).name}.`,

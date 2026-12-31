@@ -2349,6 +2349,7 @@ export const gsw: Dictionary = {
       lessons: "{n} Lektione",
       yours: "Din eigene Wäg",
       make: "En eigene Wäg mache",
+      groups: { everyday: "Alltag", work: "Arbet und Bewärbig", industry: "Dini Branche", exam: "Prüefige und Iibürgerig" },
       edit: "Ändere",
       ask: "Für was bruuchsch d Spraach?",
       what: "Dini Stell, en Link oder es paar Wort",
