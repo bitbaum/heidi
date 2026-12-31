@@ -44,8 +44,8 @@ export default async function Overview({ params, searchParams }: { params: Promi
         const lang = adminLang(locale);
         const p = promoteWords(lang);
         const promote = await waiting(run, who.actorId, new Date()).catch(() => null);
-        // Letters to organisations are for whoever works where some are written: a helper elsewhere only sees the step above.
-        const actions = who.role === "admin" || !promote || promote.place?.letters ? all : all.filter((a) => a.area !== "growth");
+        // Letters to organisations and tests of the dialect are for whoever works where they are done: a helper elsewhere sees the step above, and requests.
+        const actions = who.role === "admin" || !promote || promote.place?.letters ? all : all.filter((a) => a.area !== "growth" && a.area !== "quality");
         const shown = query.all === "1" ? actions : actions.slice(0, SHOWN);
         const step = promote !== null && (promote.step !== null || promote.place === null);
         // What is overdue or due within two weeks (`lib/kits/deadlines`): the portal's front page shows it first.

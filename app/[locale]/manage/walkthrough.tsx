@@ -40,7 +40,7 @@ export function Walkthrough({ base, guide, lang, offer, voice, words }: { base: 
       classes={{ card: "manage-film", primary: PRIMARY }}
       lang={lang}
       end={(id, close) => (
-        <div className="pb-2" data-walkthrough-end>
+        <div className="pb-2 pr-1" data-walkthrough-end>
           <p className="m-0 font-heading text-xl font-semibold leading-snug text-fg-primary">{words.doneTitle}</p>
           <p className="mb-0 mt-1 text-base leading-relaxed text-fg-secondary">{words.doneLead}</p>
           <Link href={`${base}/manage/promote`} prefetch={false} onClick={close} className={`${PRIMARY} mt-4`}>{words.first}</Link>

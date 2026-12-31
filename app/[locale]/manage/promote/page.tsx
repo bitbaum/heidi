@@ -110,6 +110,8 @@ export default async function Promote({ params, searchParams }: { params: Promis
         const words: SendWords = { send: t.send, copy: t.copy, copied: t.copied, or: t.or, means: t.means, sms: t.sms, mail: t.mail, subject: t.subject };
         const skip = Math.max(0, Math.min(Number(query.post) || 0, 500));
         const post = step?.posts ? await postFor(place.id, log.events, lang, skip) : null;
+        // One page and nothing to send: opening it IS the step, so it is the button.
+        const only = step && step.doors?.length === 1 && !step.texts && !step.posts && !step.sheet ? step.doors[0]! : null;
         const micT = getDictionary(locale).chat;
         const done = log.all(place.id).slice(0, 20);
         const titleOf = (id: string) => place.steps.find((s) => s.id === id)?.title[lang] ?? id;
@@ -143,7 +145,9 @@ export default async function Promote({ params, searchParams }: { params: Promis
                   </div>
                 )}
 
-                {step.doors && step.doors.length > 0 && (
+                {only && <a href={only.url ?? sitePath(locale, only.path ?? "")} target="_blank" rel="noreferrer" className={`${WIDE} mt-6 bg-action text-on-action hover:opacity-90`} data-promote-door>{only.label[lang]}</a>}
+
+                {step.doors && step.doors.length > 0 && !only && (
                   <section className="mt-8" aria-labelledby="promote-doors">
                     <h3 id="promote-doors" className={H3}>{t.doors}</h3>
                     <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">

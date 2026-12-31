@@ -105,14 +105,15 @@ export async function run({ page: signedIn, base, userId: me }) {
               const glass = document.querySelector(".sk-film-glass")?.getBoundingClientRect();
               if (!part || !light || !glass || light.style.opacity !== "1") return false;
               const at = light.getBoundingClientRect();
-              return at.height > 30 && at.bottom <= glass.top + 2 && at.top + 9 > part.top - 3 && at.top < part.bottom;
+              // Arrived, not on its way: around the part, or from its beginning down to the words when it is taller.
+              const whole = Math.abs(at.top + 8 - part.top) < 3 && (Math.abs(at.bottom - 8 - part.bottom) < 3 || part.bottom > glass.top - 24);
+              return at.height > 30 && at.bottom <= glass.top + 2 && whole;
             },
             spot,
             { timeout: 8000 },
           )
           .then(() => true, () => false);
         if (line > 0 && !lit) problems.push(`${what}: «${spot}» is not in the light`);
-        if (line > 0) await page.waitForTimeout(500);
         if (line > 0) await page.screenshot({ path: join(PICTURES, `film-${step + 1}-${line}.png`) });
         await card.getByRole("button", { name: step === spots.length - 1 && line === shots.length ? "Готово" : "Дальше" }).click();
       }
