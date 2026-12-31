@@ -20,7 +20,7 @@ import { allow, allowToday, conversationMessage, conversationMessageWithPass, da
 import { reportServerError } from "../../../../../lib/domain/errors/report.ts";
 import { UUID } from "../../../../../lib/http/ids.ts";
 import { tierOf } from "../../../../../lib/pay/tier.ts";
-import { metered } from "../../../../../lib/domain/spend/gate.ts";
+import { metered, ownKeyServes } from "../../../../../lib/domain/spend/gate.ts";
 import { inRequestCourse } from "../../../../../lib/variety/request-pack.ts";
 import { routeCourse } from "../../../../../lib/course/route.ts";
 import { noteActivity } from "../../../../../lib/domain/metrics/activity.ts";
@@ -94,10 +94,12 @@ async function post(request: Request, { params }: { params: Promise<{ id: string
   }
 
   // The day's allowance of free turns, counted with `/api/chat`'s (`allowToday`).
-  const spent = await allowToday(request, { tier, ownKey: readByok(byok).ok, actorId: who.actorId });
+  // Exempt only when the key will really be used (`ownKeyServes`).
+  const ownKey = await ownKeyServes(byok, "chat");
+  const spent = await allowToday(request, { tier, ownKey, actorId: who.actorId });
   if (spent) return dailyLimitReached(spent);
   // The day's teaser ceiling, for a free account (`spend/teaser.ts`).
-  const paused = await teaserPaused({ tier, ownKey: readByok(byok).ok, signedIn: true }, "chat");
+  const paused = await teaserPaused({ tier, ownKey, signedIn: true }, "chat");
   if (paused) return paused;
 
   const room = mayAppend(await countMessages(conversation.id));

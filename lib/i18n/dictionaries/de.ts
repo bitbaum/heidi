@@ -33,6 +33,7 @@ const teaser = {
   daily: "Das war der kostenlose Teil für heute. Morgen ist er wieder da, und mit Plus hast du mehr.",
   plus: "Plus ansehen",
   paused: "Heidis kostenlose Antworten machen bis morgen Pause. Üben, Lektionen und Spiele gehen wie immer.",
+  plan: "Du hast alle Fragen für heute aufgebraucht. Morgen sind sie wieder da.",
   crowded: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es später nochmals. Üben, Lektionen und Spiele gehen wie immer.",
   crowdedSeconds: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es in {seconds} Sekunden nochmals. Üben, Lektionen und Spiele gehen wie immer.",
   crowdedMinutes: "Die kostenlosen Antworten sind gerade alle vergeben. Versuch es in etwa {minutes} Minuten nochmals. Üben, Lektionen und Spiele gehen wie immer.",
@@ -505,7 +506,7 @@ export const de = {
     /** Under a question nothing answered: a turn the free allowance refused, a page closed mid-answer. */
     unanswered: "Darauf gibt es noch keine Antwort. Frag nochmals, dann antwortet Heidi.",
     failed: "Da ist bei Heidi etwas schiefgegangen, nicht bei dir. Drück «Nochmals versuchen»: der zweite Versuch klappt meistens. Klappt es wieder nicht, schick eine kürzere Nachricht.",
-    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da. Mit einem Pass hast du dreimal so viele.",
+    dailyLimit: "Du hast die kostenlosen Fragen für heute aufgebraucht. Morgen sind sie wieder da. Mit einem Pass hast du mehr.",
     getPass: "Hol dir einen Pass",
     untranslated: "Die Übersetzung kam in der falschen Sprache zurück. Drück «Nochmals versuchen», oder wechsle zu «Auto» und bitte mit eigenen Worten darum.",
     translatedLead: "So sagt man es {varietyIn}.",

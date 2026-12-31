@@ -1,9 +1,9 @@
-import { readByok, redact } from "@/lib/domain/model/byok";
+import { redact } from "@/lib/domain/model/byok";
 import { allow, allowToday, dailyLimitReached, signedIn, speakingTake, tooMany } from "@/lib/domain/limits";
 import { teaserGate, teaserRefused } from "../../../../lib/domain/spend/teaser.ts";
 import { recordingUsage } from "../../../../lib/domain/spend/usage.ts";
 import { callerPassHolder } from "../../../../lib/pay/service.ts";
-import { metered, type Who } from "../../../../lib/domain/spend/gate.ts";
+import { metered, ownKeyServes, type Who } from "../../../../lib/domain/spend/gate.ts";
 import { judgeTake, NO_JUDGEMENT, readTakeRequest } from "@/lib/domain/speaking/judge";
 import { mayRewrite, spokenVarieties } from "@/lib/domain/speaking/varieties";
 import { courseData } from "@/lib/course/data";
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   // A take that may not be rewritten and has no task asks no model anything (`judgeTake`), so it costs no place.
   const spoken = spokenVarieties(pack).find((v) => v.id === take.variety);
   const asksModel = (spoken !== undefined && mayRewrite(spoken)) || take.task !== null;
-  const ownKey = readByok(take.byok).ok;
+  const ownKey = await ownKeyServes(take.byok, "speaking");
   // A guest's few checks and the day's teaser ceiling (`spend/teaser.ts`); a take that asks no model costs nothing and is not counted.
   const accountId = holder?.actorId ?? (await signedIn(request).catch(() => null));
   const teaser = asksModel ? await teaserGate(request, { feature: "speaking", accountId, tier, ownKey }) : null;

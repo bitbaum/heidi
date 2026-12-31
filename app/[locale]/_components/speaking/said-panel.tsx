@@ -133,7 +133,7 @@ export function SaidPanel({ t, take, task }: { t: T; take: TakeState; task: Spea
       {askedOnce && !asking && asked === "limit" && (
         <p role="status" data-check="limit" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary">{t.checkLimit}</p>
       )}
-      {askedOnce && !asking && (asked === "guest" || asked === "daily" || asked === "paused") && <CapNotice kind={asked} t={t.caps} locale={locale} />}
+      {askedOnce && !asking && (asked === "guest" || asked === "daily" || asked === "plan" || asked === "paused") && <CapNotice kind={asked} t={t.caps} locale={locale} />}
       {askedOnce && !asking && asked === "failed" && (
         <p role="status" data-check="failed" className="mb-0 mt-3 text-sm leading-relaxed text-fg-primary">{t.checkFailed}</p>
       )}
