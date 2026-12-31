@@ -82,7 +82,7 @@ Tests sit next to the code (`*.test.ts`), plus the house tests below.
 | How often the first model answered, by feature, plan and model (a lower bound) | `/manage/money/ai` | `lib/domain/owner/product-metrics.ts`, `fallbackReport` (#556) |
 | Spending safety: can anything cost money today, what payers fund, and what is left before people can pay | `/manage/money/safety` | `lib/domain/admin/spend-safety.ts` (#550, #551) |
 | The Overview raises a path that can cost money, and model cost past what payers fund | `/manage` | `spendAlarm`, the `spending` provider in `lib/domain/operator/provide.ts` (#554) |
-| Ask a question: the figure, its chart and formula; words first, a free model only to pick among ids, never for the number | `/manage/money/metrics` | `lib/kits/metrics/ask.ts`, `lib/domain/owner/ask.ts` (#553) |
+| Ask a question: the figure, its chart and formula; words first, a free model only to pick among ids, never for the number | `/manage/money/metrics` | `askMetric` of `@bitbaum/adminkit/metrics`, `lib/domain/owner/ask.ts` (#553) |
 | The funnel from the first warm-up to paid, per course, beside the 30 days before (counts of events, not people) | `/manage/money/funnel` | `funnelReport` (#556) |
 | Sign-ups are accounts made; activity is a saved message or a day on `activity_days` | the metrics board | `lib/domain/owner/metrics-source.ts` (#552, #556) |
 | Sales workbench: market, segments, call list, replies | `/manage/growth` | `docs/product/sales-workbench-2026-12-17.md` |
