@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { type Occasion, occasionToday } from "@/lib/domain/chat/occasions";
+
+const never = () => () => undefined;
 
 /**
  * Something to press when there is nothing to read yet.
@@ -47,10 +49,10 @@ export function Examples({
   /**
    * Near a holiday, the first thing offered is to write to someone
    * (`occasions.ts`). Read from the reader's own clock after mount, so the
-   * server's render and the client's cannot disagree at midnight.
+   * server's render and the client's cannot disagree at midnight. (The id is
+   * a string, so the snapshot is stable between renders.)
    */
-  const [occasion, setOccasion] = useState<Occasion | null>(null);
-  useEffect(() => setOccasion(occasionToday()), []);
+  const occasion = useSyncExternalStore<Occasion | null>(never, occasionToday, () => null);
   const name = occasion ? t.occasion.names[occasion] : "";
 
   return (
