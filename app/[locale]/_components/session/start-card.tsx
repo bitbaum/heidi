@@ -22,6 +22,9 @@ import { startWhy } from "../practice/start-why";
 import { useLean } from "../practice/use-lean";
 import type { LeanTable } from "@/lib/domain/practice/lean";
 
+/** The same width and height as the filled one, so that both read as one set of buttons. */
+const QUIET_ACTION = "flex min-h-14 w-full items-center justify-between gap-4 rounded-control border border-border-strong px-6 text-base font-semibold text-fg-primary hover:bg-surface-raised";
+
 /** "Question 4 of 8" for a sitting left half way — the planned total, as the session screen counts it. */
 function resumeAt(ids: readonly string[], at: number): { n: string; total: string } {
   const stand = sittingProgress(ids, at);
@@ -53,6 +56,7 @@ export function StartCard({
   locale,
   ids,
   lean: leanTable,
+  quiet = false,
 }: {
   /** What the URL asks for. `all` means "whatever this learner practises". */
   scope: Scope;
@@ -65,6 +69,8 @@ export function StartCard({
   ids?: readonly string[];
   /** What a free round leans toward in this course (`course/lean.ts`), for the why-line. */
   lean?: LeanTable;
+  /** Outlined: under a next lesson whose button is the page's filled one. */
+  quiet?: boolean;
 }) {
   const ready = useStorageReady();
   const saved = useBrowserStore(sessionStore);
@@ -95,7 +101,7 @@ export function StartCard({
     <div className="max-w-measure">
       <Link
         href={sessionPath(locale, { scope: start.scope, mode, flow })}
-        className={SCENE_ACTION}
+        className={quiet ? QUIET_ACTION : SCENE_ACTION}
       >
         {label}
         <span aria-hidden="true">→</span>

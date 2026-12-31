@@ -1,0 +1,86 @@
+import { word } from "../moments/moment.ts";
+import type { Industry } from "./industry.ts";
+
+export const CONSTRUCTION: Industry = {
+  id: "construction",
+  lead: {
+    de: "Das Gespräch auf dem Bau, die Sicherheit am ersten Tag und ein Morgen, an dem das Material fehlt.",
+    gsw: "S Gspröch uf em Bau, d Sicherheit am erschte Tag und en Morge, wo s Material fäält.",
+    en: "The interview on a construction site, safety on the first day and a morning when the material is missing.",
+    fr: "L’entretien sur le chantier, la sécurité le premier jour et un matin où les matériaux manquent.",
+    it: "Il colloquio in cantiere, la sicurezza il primo giorno e una mattina in cui manca il materiale.",
+    rm: "Il discurs sin il plazzal, la segirezza l’emprim di ed ina damaun, nua ch’il material manca.",
+    ru: "Собеседование на стройке, безопасность в первый день и утро, когда нет материала.",
+  },
+  moments: [
+    {
+      id: "site-safety",
+      focus: "understand",
+      after: "interview-trade",
+      words: {
+        de: word("Sicherheit am ersten Tag", "Helm und Schuhe, wann du aufs Gerüst darfst, was gesperrt ist und wem du sofort etwas meldest."),
+        gsw: word("Sicherheit am erschte Tag", "Helm und Schue, wänn du ufs Grüscht dörfsch, was gsperrt isch und wem du sofort öppis mäldisch."),
+        en: word("Safety on the first day", "Helmet and boots, when you may go up the scaffolding, what is closed off and whom you tell at once."),
+        fr: word("La sécurité le premier jour", "Casque et chaussures, quand tu peux monter sur l’échafaudage, ce qui est interdit d’accès et qui avertir tout de suite."),
+        it: word("La sicurezza il primo giorno", "Casco e scarpe, quando puoi salire sul ponteggio, che cosa è chiuso e a chi segnalare subito un problema."),
+        rm: word("La segirezza l’emprim di", "Chapellina e chalzers, cura che ti dastgas ir sin la puntanada, tge ch’è serrà ed a tgi che ti annunzias immediat insatge."),
+        ru: word("Безопасность в первый день", "Каска и ботинки, когда можно на леса, куда нельзя заходить и кому сразу сообщать о проблеме."),
+      },
+      goal: {
+        de: "Verstehe die Regeln auf der Baustelle, frag nach, statt nur zu nicken, und sag es, wenn dir etwas nicht sicher vorkommt.",
+        en: "Understand the rules on site, ask instead of just nodding, and speak up when something does not look safe to you.",
+        fr: "Comprends les règles du chantier, demande au lieu de hocher la tête, et dis-le quand quelque chose ne te paraît pas sûr.",
+        it: "Capisci le regole del cantiere, chiedi invece di annuire, e dillo quando qualcosa non ti sembra sicuro.",
+        rm: "Chapescha las reglas sin il plazzal, dumonda suenter empè da mo dar dal chau, e di quai, sch’insatge na ta para betg segir.",
+        ru: "Пойми правила на стройке, переспрашивай, а не просто кивай, и говори, если что-то кажется тебе небезопасным.",
+      },
+      rolePlay: {
+        de: "Halb sieben, dein erster Tag auf der Baustelle. Die Polierin erklärt Helm, Gerüst und Sammelplatz. Ein Wort hast du nicht verstanden: Frag nach. Danach siehst du, dass am Gerüst ein Brett fehlt. Sag ihr, wo, und frag, was du bis dahin machen sollst.",
+        en: "Half past six, your first day on the construction site. The forewoman explains the rules on helmets, the scaffolding and the assembly point. There is a word you did not understand: ask. Then you see that a board is missing from the scaffolding. Tell her where, and ask what to do in the meantime.",
+        fr: "Six heures et demie, ton premier jour sur le chantier. La contremaîtresse explique le casque, l’échafaudage et le point de rassemblement. Il y a un mot que tu n’as pas compris : demande. Ensuite, tu vois qu’il manque une planche à l’échafaudage. Dis-lui où, et demande ce que tu dois faire en attendant.",
+        it: "Sei e mezza, il tuo primo giorno in cantiere. La capocantiere spiega casco, ponteggio e punto di raccolta. Una parola non l’hai capita: chiedi. Poi vedi che al ponteggio manca un’asse. Dille dove, e chiedi che cosa devi fare nel frattempo.",
+        rm: "Las sis e mesa, tes emprim di sin il plazzal. La capolavurera explitgescha la chapellina, la puntanada e la plazza da rimnada. In pled n’has ti betg chapì: dumonda suenter. Lura vesas ti ch’i manca in’aissa vi da la puntanada. Di ad ella nua, e dumonda tge che ti duais far fin lura.",
+        ru: "Половина седьмого, твой первый день на стройке. Начальница участка рассказывает про каску, леса и место сбора. Одно слово тебе непонятно: переспроси. Потом ты видишь, что на лесах не хватает доски. Скажи ей, где именно, и спроси, что делать до тех пор.",
+      },
+    },
+    {
+      id: "site-delay",
+      focus: "respond",
+      after: "site-safety",
+      words: {
+        de: word("Es geht nicht weiter", "Der Beton kommt nicht oder es regnet: was steht, wie lange, und was ihr in der Zwischenzeit machen könnt."),
+        gsw: word("Es gaat nöd wiiter", "De Beton chunt nöd oder s rägnet: was staat, wie lang, und was iir i de Zwüscheziit chönd mache."),
+        en: word("Work has come to a stop", "The concrete does not arrive or it rains: what is on hold, for how long, and what you can do in the meantime."),
+        fr: word("Le travail est bloqué", "Le béton n’arrive pas ou il pleut : ce qui est arrêté, pour combien de temps, et ce que vous pouvez faire en attendant."),
+        it: word("Il lavoro è fermo", "Il calcestruzzo non arriva o piove: che cosa è fermo, per quanto, e che cosa potete fare nel frattempo."),
+        rm: word("I na va betg vinavant", "Il betun n’arriva betg u i plova: tge ch’è bloccà, quant ditg, e tge che vus pudais far tranteren."),
+        ru: word("Работа встала", "Бетон не привезли или идёт дождь: что стоит, надолго ли и чем можно пока заняться."),
+      },
+      goal: {
+        de: "Melde früh, was nicht geht und wie lange, und bring gleich einen Vorschlag mit, was ihr stattdessen tun könnt.",
+        en: "Report early what cannot be done and for how long, and come with a suggestion for what you can do instead.",
+        fr: "Signale tôt ce qui n’est pas possible et pour combien de temps, et propose tout de suite ce que vous pouvez faire à la place.",
+        it: "Segnala presto che cosa non si può fare e per quanto, e proponi subito che cosa potete fare invece.",
+        rm: "Annunzia baud tge ch’i na va betg e quant ditg, e propona gist tge che vus pudais far empè da quai.",
+        ru: "Сообщи заранее, что не получается и надолго ли, и сразу предложи, чем заняться вместо этого.",
+      },
+      rolePlay: {
+        de: "Die Fenster sollten um acht Uhr da sein, jetzt ist es zehn, und am Nachmittag soll es regnen. Ruf den Bauleiter an. Er ist im Stress, weil am Freitag die Maler kommen. Sag, was fehlt, schlag eine andere Arbeit vor und klärt, wer den Malern Bescheid gibt.",
+        en: "The windows were due at eight, now it is ten, and rain is expected in the afternoon. Call the site manager. He is under stress because the painters are coming on Friday. Say what is missing, suggest other work and settle who tells the painters.",
+        fr: "Les fenêtres devaient arriver à huit heures, il est dix heures, et on annonce de la pluie pour l’après-midi. Appelle le chef de chantier. Il est stressé, car les peintres viennent vendredi. Dis ce qui manque, propose un autre travail et décidez qui avertit les peintres.",
+        it: "Le finestre dovevano arrivare alle otto, sono le dieci, e nel pomeriggio è prevista pioggia. Chiama il direttore dei lavori. È sotto pressione, perché venerdì arrivano i pittori. Di’ che cosa manca, proponi un altro lavoro e decidete chi avvisa i pittori.",
+        rm: "Las fanestras eran annunziadas per las otg, ussa èsi las diesch, ed il suentermezdi duai i plover. Telefonescha al manader da construcziun. El è en stress, perquai ch’ils picturs vegnan venderdi. Di tge che manca, propona in’autra lavur e fixai tgi che infurmescha ils picturs.",
+        ru: "Окна должны были привезти к восьми, сейчас десять, а после обеда обещают дождь. Позвони руководителю стройки. Он нервничает, потому что в пятницу приходят маляры. Скажи, чего не хватает, предложи другую работу и решите, кто предупредит маляров.",
+      },
+    },
+  ],
+  lessons: ["interview-phone", "interview-trade", "site-safety", "site-delay"],
+  checkpoint: {
+    de: "Du bist seit zwei Wochen auf der Baustelle. Ein neuer Kollege steigt ohne Helm aufs Gerüst, das Material kommt erst am Nachmittag, und der Bauleiter fragt, ob ihr heute fertig werdet. Rede zuerst mit dem Kollegen und dann mit dem Bauleiter.",
+    en: "You have been on the site for two weeks. A new coworker climbs the scaffolding without a helmet, the material will not come until the afternoon, and the site manager asks whether you will finish today. Talk to the coworker first and then to the site manager.",
+    fr: "Tu travailles sur le chantier depuis deux semaines. Un nouveau collègue monte sur l’échafaudage sans casque, les matériaux n’arrivent que l’après-midi, et le chef de chantier demande si vous finirez aujourd’hui. Parle d’abord avec le collègue, puis avec le chef.",
+    it: "Lavori in cantiere da due settimane. Un nuovo collega sale sul ponteggio senza casco, il materiale arriva soltanto nel pomeriggio, e il direttore dei lavori chiede se finite oggi. Parla prima con il collega e poi con il direttore.",
+    rm: "Ti lavuras dapi duas emnas sin il plazzal. In nov collega va senza chapellina sin la puntanada, il material arriva pir il suentermezdi, ed il manader da construcziun dumonda sche vus finis oz. Discurra l’emprim cun il collega e lura cun il manader.",
+    ru: "Ты на стройке уже две недели. Новый коллега лезет на леса без каски, материал привезут только после обеда, а руководитель стройки спрашивает, закончите ли вы сегодня. Поговори сначала с коллегой, а потом с руководителем.",
+  },
+};

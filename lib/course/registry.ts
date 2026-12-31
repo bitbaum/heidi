@@ -124,12 +124,11 @@ export const COURSES: readonly Course[] = [
     },
   },
   {
-    // Swiss Italian from zero: Standard Italian as used in Ticino, the Swiss words marked, no dialect. Building, not offered; see `lib/variety/packs/it-ch.ts`.
+    // Swiss Italian from zero: Standard Italian as used in Ticino, the Swiss words marked, no dialect (`lib/variety/packs/it-ch.ts`).
     id: "it-ch",
     pack: "it-CH",
     entry: "zero",
     bridge: "en",
-    status: "building",
     names: {
       en: { name: "Swiss Italian", in: "in Swiss Italian" },
       de: { name: "Schweizer Italienisch", in: "auf Schweizer Italienisch", short: "Italienisch" },

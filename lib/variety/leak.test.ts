@@ -35,6 +35,12 @@ const NAMES =
 const EXEMPT = [
   "variety/packs/",
   "situations/packs/",
+  // The same content since 2026-12-31: moments and industries (once, in every interface language), scripts (per course).
+  "situations/scripts/",
+  "situations/moments/",
+  "situations/industries/",
+  // What a country and its certificates ask: facts with their sources, in every interface language.
+  "exams/",
   // The register ladders: content packs too, one per variety (`lexicon/ladder.ts`).
   "lexicon/packs/",
   "listening/sources.ts",
@@ -128,6 +134,10 @@ export const APP_BASELINE: Record<string, number> = {
   "[locale]/dialect/page.tsx": 1,
   // Ids of photographs in the register (`zurichDay`, `zurichNight`).
   "[locale]/home-view.tsx": 2,
+  "[locale]/organisations/[sector]/page.tsx": 1,
+  // Which interface language a text without a Swiss German version is read in, and the course a page without one opens.
+  "[locale]/exams/[exam]/page.tsx": 1,
+  "[locale]/exams/citizenship/page.tsx": 2,
 };
 
 /**
@@ -160,7 +170,7 @@ export const FORMS_BASELINE: Record<string, number> = {
   // A sentence speech recognisers invent over silence. It is a fact about
   // the recognisers, listed with the same sentence in five other languages,
   // and matching it is how a hallucinated transcript is refused.
-  "domain/chat/transcription.ts": 1,
+  "domain/chat/transcription.ts": 2,
   // The navigation group `use`: an English identifier that happens to be
   // spelled like a word the pack teaches.
   "i18n/routes.ts": 4,
@@ -171,7 +181,7 @@ export const FORMS_BASELINE: Record<string, number> = {
   // match its vocabulary only because both are Italian. email.ts and
   // prepare.ts also hold interface French (counts for both languages).
   "domain/chat/email.ts": 1,
-  "domain/chat/live.ts": 1,
+  "domain/chat/live.ts": 2,
   "domain/prepare/prepare.ts": 6,
   // Since the Swiss French course ships (2026-12-16), French is a taught
   // language AND one of the site's seven interface languages. These rows are

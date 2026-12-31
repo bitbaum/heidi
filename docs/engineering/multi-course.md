@@ -3,8 +3,8 @@
 Last verified: 2026-12-24
 
 Heidi serves several courses from one build: Zurich German (`gsw-zh`, the
-deployment's own), Swiss Standard German, Swiss French and English, all
-offered, and Swiss Italian and Romansh, `building` (`lib/course/registry.ts`). This page says how a request gets its
+deployment's own), Swiss Standard German, Swiss French, Swiss Italian and
+English, all offered, and Romansh, `building` (`lib/course/registry.ts`). This page says how a request gets its
 course, how to add a course, and what each test guards. Product rules for
 courses are in HEIDI.md §4; the stored-progress contract is in
 [plumbing-architecture.md](../plumbing-architecture.md).
@@ -204,8 +204,8 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
   warm-up (home page, practice, profile), and `/warmup` says so and offers
   practice.
 - Grammar topics are the pack's (`VarietyPack.grammar`): Zurich German,
-  Swiss Standard German, Swiss French and English have them (2026-12-24).
-  Swiss Italian and Romansh have none, so they have no grammar entry in the
+  Swiss Standard German, Swiss French, Swiss Italian and English have them.
+  Romansh has none, so it has no grammar entry in the
   menu or footer, and `/grammar` says so and offers the article and verb-form
   drills their bank has (`lib/course/offers.ts` decides every such door).
 - Listening sources (`lib/listening/sources.ts`) are Swiss German media. A
@@ -221,7 +221,7 @@ Listed so nobody takes it for done. Each is a file on the allowlist in
 - Meanings in a reader's own language are one file per course and language
   (`lib/variety/packs/glosses/<course>.<locale>.ts`), registered in
   `glosses/index.ts`; `glosses.test.ts` names every text still missing, for
-  every course. As of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
+  every course. As of 2026-12-31 Swiss Italian en, de, fr, ru, and as of 2026-12-24: Zurich German en, fr, it, ru; Swiss French
   de; Swiss Standard German fr, it, ru (its bridge is English); English fr, it
   (its bridge is German). A Swiss German page reads the German set (`READ_IN`). Wrong meanings
   that are MADE by turning a sentence are made in the reader's language, with

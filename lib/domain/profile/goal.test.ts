@@ -88,12 +88,14 @@ test("an exam goal leans a free round toward the course's exam path", () => {
     let seats = 0;
     let hits = 0;
     for (let seed = 1; seed <= 400; seed += 1) {
-      const plan = planSession({ items, saved: [], now: NOW, random: seeded(seed), ...(on ? { lean: leanScore(lean) } : {}) });
+      const plan = planSession({ items, saved: [], now: NOW, random: seeded(seed), start: 2, ...(on ? { lean: leanScore(lean) } : {}) });
       seats += plan.items.length;
       hits += plan.items.filter(match).length;
     }
     return hits / seats;
   };
+  // Somebody past the first words (`start: 2`): an exam starts at A2, and a beginner is asked nothing above their level.
+  // Measured 2026-12-31: 1.6% before, 23.7% after in the Zurich German course (citizenship), 7.5% and 31.6% in Standard German.
   const before = share(false);
   const after = share(true);
   // Measured 2026-12-16 (de-ch, fide path): 15.0% before, 28.1% after. Measured 2026-12-17 after the

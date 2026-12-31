@@ -174,8 +174,8 @@
       "page": "home",
       "key": "home.problems.items.media.solution",
       "state": "works",
-      "say": "The listening page labels every programme as dialect or Standard German",
-      "claim": "The listening page labels every programme dialect or Standard German",
+      "say": "The listening page labels every program as dialect or Standard German",
+      "claim": "The listening page labels every program dialect or Standard German",
       "proof": {
         "path": "lib/listening/sources.ts",
         "test": "lib/listening/sources.test.ts"
@@ -215,8 +215,8 @@
       "page": "about",
       "key": "about.lead",
       "state": "works",
-      "say": "Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
-      "claim": "Zurich German, Swiss Standard German and Swiss French are open; Swiss Italian and Romansh are written and open next",
+      "say": "practice real conversations before they happen. Open now:",
+      "claim": "The open courses are named from the course register, so the sentence cannot say more than is open",
       "proof": {
         "path": [
           "lib/course/registry.ts",
@@ -323,7 +323,7 @@
       "page": "technology",
       "key": "technology.evalWhat",
       "state": "works",
-      "say": "A score against a native ideal is a judgement about a person",
+      "say": "A score against a native ideal is a judgment about a person",
       "claim": "Speaking reports only what can be measured; no pronunciation score",
       "proof": {
         "path": "lib/domain/speaking/feedback.ts",
@@ -482,8 +482,8 @@
       "page": "roadmap",
       "key": "roadmap#french",
       "state": "preview",
-      "say": "Italian and Romansh: written, open next",
-      "claim": "Swiss Italian and Romansh are written and not open yet",
+      "say": "Romansh: written, opens next",
+      "claim": "Swiss Italian is open; Romansh is written and not open yet",
       "roadmap": "french",
       "proof": {
         "path": [
@@ -498,7 +498,7 @@
       "page": "organisations",
       "key": "organisations.heroTitle",
       "state": "works",
-      "say": "Your staff practise the language they need at work",
+      "say": "Your staff practice the language they need at work",
       "claim": "Every sector can train in every open course; the page counts what each has",
       "proof": {
         "path": "lib/domain/orgs/sector-courses.ts",
@@ -672,6 +672,7 @@
     "Over 40% of residents aged 15 and over have a migration background": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
     "value: \"61%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
     "value: \"36%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
+    "value: \"24%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
     "value: \"32%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
     "value: \"6%\"": "A figure of the Federal Statistical Office, linked under the same section of the investor page; not measured by us.",
     "at most 12% of each payment, so 88% stays": "The owner's rule for what models may cost (MODEL_SHARE in lib/config/spend.ts), not a measurement.",

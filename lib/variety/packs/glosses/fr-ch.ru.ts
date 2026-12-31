@@ -126,7 +126,7 @@ export const GLOSSES: GlossSet = {
     "And don't forget to sign the form for the outing. It's in his plastic folder.": "И не забудь подписать форму для выезда. Она в его пластиковой папке.",
     "And for the cough, do you have something without a prescription?": "А для кашля у вас есть что-нибудь без рецепта?",
     "And from when is the flat available?": "И с каких пор квартира доступна?",
-    "And give the floor a quick mop if water has run onto it.": "И дайте полу быструю швабру, если на него побежала вода.",
+    "And give the floor a quick mop if water has run onto it.": "И быстро протрите пол, если на него натекла вода.",
     "And if I need something in the night?": "А если мне что-то понадобится ночью?",
     "And if my son needs longer?": "А если сыну нужно больше времени?",
     "And is there a cash machine near here?": "А поблизости есть банкомат?",

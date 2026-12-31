@@ -18,7 +18,7 @@ import { MANAGE_TABS } from "@/lib/phone/frame";
 export const SCREENS: readonly { id: string; title: string; admin?: boolean }[] = [
   { id: "", title: "Overview" },
   { id: "inbox", title: "Inbox" },
-  { id: "orgs", title: "Organisations", admin: true },
+  { id: "orgs", title: "Organizations", admin: true },
   { id: "people", title: "People", admin: true },
   { id: "help", title: "Needs people", admin: true },
   { id: "health", title: "Health" },

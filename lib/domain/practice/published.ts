@@ -14,6 +14,13 @@ import { DOMAINS, domainsOf } from "../../situations/display.ts";
 import { inPack } from "../../variety/scope.ts";
 
 /**
+ * Shared conversations a sector's check may also ask about, where the course's own scenes of that sector are too few to
+ * fill two forms: the talk is the sector's, though it stands under another heading (the interview for a care job).
+ * A check that its own scenes can fill never looks here, so a course that has one keeps it as it was.
+ */
+const CHECK_ALSO: Readonly<Record<string, readonly string[]>> = { care: ["interview-care", "patient-arrival", "patient-pain"] };
+
+/**
  * The questions the pack can ask, frozen at module load — and the ONLY thing
  * about the pack that a practice page is allowed to see.
  *
@@ -96,7 +103,9 @@ export function courseBank(course: Course, variety: VarietyPack, situations: rea
     const caps = capsFor(pool);
     const checks: ReadonlyMap<string, CheckForms> = new Map(
       situations.flatMap((domain) => {
-        const forms = checkForms(pool, new Set(domain.situations.map((s) => s.id)), { practised, caps });
+        const own = domain.situations.map((s) => s.id);
+        const forms = checkForms(pool, new Set(own), { practised, caps })
+          ?? checkForms(pool, new Set([...own, ...(CHECK_ALSO[domain.id] ?? [])]), { practised, caps });
         return forms ? [[domain.id, forms] as const] : [];
       }),
     );
@@ -109,7 +118,10 @@ export function courseBank(course: Course, variety: VarietyPack, situations: rea
      */
     const listening: ReadonlyMap<string, ListeningForms> = new Map(
       domains.flatMap((domain) => {
-        const forms = listeningForms(listeningCandidates(domain.scenes));
+        // The sector's own scenes, or with the related ones the reading check draws on too.
+        const also = new Set(CHECK_ALSO[domain.id] ?? []);
+        const forms = listeningForms(listeningCandidates(domain.scenes))
+          ?? listeningForms(listeningCandidates([...domain.scenes, ...domains.flatMap((d) => (d === domain ? [] : d.scenes.filter((s) => also.has(s.id))))]));
         return forms ? [[domain.id, forms] as const] : [];
       }),
     );

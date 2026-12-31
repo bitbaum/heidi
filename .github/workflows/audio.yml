@@ -10,6 +10,10 @@ name: Audio
 #   gh workflow run audio.yml --ref <branch>
 # A commit made here starts no other workflow, so open the pull request (or
 # push once more) after it.
+#
+# One job per course, side by side, each committing its own folder: seven
+# hundred new lines take a course some ten minutes, and all of them in one job
+# ran into its time limit with nothing kept (2026-12-31).
 
 on:
   push:
@@ -28,6 +32,11 @@ jobs:
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The courses of COURSE_VOICES (lib/config/voices.ts); audio.test.ts holds the two lists together.
+        course: [gsw-zh, de-ch, fr-ch, it-ch, en]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -41,14 +50,19 @@ jobs:
           python-version: "3.12"
       - run: pip install piper-tts==1.9.2
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: node --experimental-strip-types scripts/media/build-audio.ts
+      - run: node --experimental-strip-types scripts/media/build-audio.ts ${{ matrix.course }}
         env:
           PIPER_PYTHON: python
       - name: Commit the recordings
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/audio
+          git add "public/audio/${{ matrix.course }}"
           if git diff --cached --quiet; then echo "nothing to record"; exit 0; fi
-          git commit -q -m "chore(audio): record the lines that had no file" -m "PRD: heidi R3"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git commit -q -m "chore(audio): record the ${{ matrix.course }} lines that had no file" -m "PRD: heidi R3"
+          # The other courses push to the same branch at the same time: each has its own folder, so a rebase never conflicts.
+          for try in 1 2 3 4 5 6; do
+            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((try * 5))
+          done
+          exit 1

@@ -3,8 +3,11 @@ import type { Guided } from "../guided.ts";
 import type { LearningPath, LessonFocus } from "../../domain/paths/path.ts";
 import type { Texts } from "../../i18n/hand-written.ts";
 import { SWISS_ITALIAN } from "./it-ch.ts";
+import { SWISS_ITALIAN_AUTHORED } from "./authored/it-ch/index.ts";
 import { IT_CH_FIELDS } from "./zero-interest-fields.ts";
 import { IT_CH_DEBATES } from "./it-ch-debates.ts";
+import { IT_CH_GUIDED_FR } from "./it-ch-guided.fr.ts";
+import { IT_CH_GUIDED_RU } from "./it-ch-guided.ru.ts";
 import { IT_CH_SITUATIONS } from "../../situations/packs/it-ch.ts";
 
 /**
@@ -25,9 +28,10 @@ import { IT_CH_SITUATIONS } from "../../situations/packs/it-ch.ts";
  *
  * Every text is in German and English (the chat prompt's two explanation
  * languages) and in Italian, for a reader of the site in Italian
- * (2026-12-16: they read English between Italian buttons). Other interface
- * languages read the English (`i18n/hand-written.ts`). The Italian never
- * guesses the reader's or the child's gender.
+ * (2026-12-16: they read English between Italian buttons). French and Russian,
+ * which the course has meanings in, stand in `it-ch-guided.fr.ts` and
+ * `it-ch-guided.ru.ts`, keyed by the English; `course/read-in.test.ts` fails
+ * for a text missing there. No text guesses the reader's gender.
  *
  * Every lesson is a scene this course has lines for: a test holds it, and a
  * lesson whose scene is missing would be left out rather than pointed at
@@ -210,17 +214,32 @@ function conversationPrompt(lesson: unknown, checkpoint: unknown, language: "de"
 
 const SCENES = new Set(IT_CH_SITUATIONS.flatMap((pack) => pack.situations.map((s) => s.id)));
 
+/** The text with its French and Russian, where the course has written them. */
+function translated<T extends Texts>(words: T): T {
+  const fr = words.fr ?? IT_CH_GUIDED_FR[words.en];
+  const ru = words.ru ?? IT_CH_GUIDED_RU[words.en];
+  return { ...words, ...(fr ? { fr } : {}), ...(ru ? { ru } : {}) };
+}
+
+const translatedAll = (texts: Readonly<Record<string, Texts>>): Record<string, Texts> =>
+  Object.fromEntries(Object.entries(texts).map(([id, words]) => [id, translated(words)]));
+
 export const IT_CH_GUIDED: Guided = {
-  paths: IT_CH_PATHS.map((path) => ({ ...path, lessons: path.lessons.filter((id) => SCENES.has(id) && IT_CH_LESSONS[id]) })),
-  rolePlays: IT_CH_ROLE_PLAYS,
-  lessons: IT_CH_LESSONS,
-  checkpoints: IT_CH_CHECKPOINTS,
+  paths: IT_CH_PATHS.map((path) => ({ ...path, title: translated(path.title), lessons: path.lessons.filter((id) => SCENES.has(id) && IT_CH_LESSONS[id]) })),
+  rolePlays: translatedAll(IT_CH_ROLE_PLAYS),
+  lessons: Object.fromEntries(Object.entries(IT_CH_LESSONS).map(([id, lesson]) => [
+    id,
+    { ...translated(lesson), ...(lesson.why ? { why: translated(lesson.why) } : {}) },
+  ])),
+  checkpoints: translatedAll(IT_CH_CHECKPOINTS),
   conversationPrompt,
 };
 
 export const SWISS_ITALIAN_CONTENT: PackContent = {
   tag: SWISS_ITALIAN.tag,
   guided: IT_CH_GUIDED,
+  // «What is meant?» on the care scenes, for the check before and after (`authored/it-ch/`).
+  authored: SWISS_ITALIAN_AUTHORED,
   fields: IT_CH_FIELDS,
   debates: IT_CH_DEBATES,
 };

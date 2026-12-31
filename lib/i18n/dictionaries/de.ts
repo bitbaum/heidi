@@ -6,6 +6,7 @@
  * Swiss Standard German: no ß, ever. The deterministic gate rejects it in
  * dialect, and it would be incoherent for the site around it to use it.
  */
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { SourceId } from "../../research/sources.ts";
 
 /**
@@ -43,9 +44,9 @@ const teaser = {
 export const de = {
   teaser,
   meta: {
-    title: "Heidi — Schweizerdeutsch verstehen",
+    title: "Heidi — echte Gespräche auf Deutsch, Französisch, Italienisch und Englisch",
     description:
-      "Verstehen, was um dich herum wirklich gesprochen wird. Heidi übersetzt echte Nachrichten, erklärt die Wörter, die du noch nicht kennst, und prüft jede Antwort auf echte Dialektformen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+      "Übe das Vorstellungsgespräch, die Sitzung, den Arztbesuch und die Nachricht der Nachbarin, bevor sie kommen. Ganze Gespräche, wie man sie in der Schweiz führt, auf deinem Niveau. Offen sind {openCourses}.",
   },
 
   /**
@@ -80,6 +81,7 @@ export const de = {
     roadmap: "Fahrplan",
     changelog: "Änderungen",
     vocabulary: "Wortschatz",
+    exams: "Prüfungen",
     situations: "Situationen",
     reading: "Lesen",
     method: "Methode",
@@ -129,6 +131,7 @@ export const de = {
       welcome: "Die Seite, die Gäste sehen",
       home: "Die Startseite",
       chat: "Nachricht einfügen, erklären lassen, antworten",
+      exams: "fide, Goethe, DELF, Einbürgerung",
       situations: "Echte Sätze aus dem Alltag",
       reading: "Kurze Texte, mit Fragen",
       grammar: "Die Regeln, die man hört, aber nicht kennt",
@@ -145,7 +148,7 @@ export const de = {
       technology: "Modelle, Prüfung und Datenschutz",
       contribute: "Mitbauen und mitreden",
       about: "Wer hinter Heidi steht",
-      organisations: "Heidi für Teams, Heime und Spitäler",
+      organisations: "Heidi für Unternehmen und Institutionen",
     },
     closeMenu: "Menü schliessen",
     quickPractice: "Üben",
@@ -165,6 +168,16 @@ export const de = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "Bereit für das echte Gespräch.",
+      lead: "Für das Vorstellungsgespräch, die Sitzung, den Arztbesuch und das Leben im Haus. Heute Abend üben, morgen sagen.",
+      pick: "Welche Sprache brauchst du?",
+      free: "Kostenlos beginnen, ohne Konto.",
+      needs: "Für Gespräche, die wirklich kommen",
+      needsLead: "Jede Situation ist ein ganzes Gespräch, wie es hier geführt wird: Du hörst es, verstehst es und antwortest selbst.",
+      industries: "Für deine Arbeit",
+    },
     together: {
       title: "Zusammen lernen",
       lead: "Einen Dialekt spricht man mit Menschen. Darum ist Heidi nicht nur für eine Person allein.",
@@ -186,7 +199,7 @@ export const de = {
     ctaWarmup: "Finde heraus, wie viel du schon verstehst — 2 Minuten, gratis",
     trustLine: "Gratis starten. Der Check geht ohne Konto.",
     dialectLead: "Eine Mundart pro Kurs, nie gemischt — und Heidi erkennt schon heute, woher eine Nachricht kommt.",
-    orgTitle: "Für Pflegeheime, Spitäler und Arbeitgeber",
+    orgTitle: "Für Arbeitgeber, von der Bank bis zum Spital",
     orgCta: "Für Organisationen",
     then: "Heidi erklärt dir jede Nachricht und schreibt deine Antwort so, wie man sie hier schreibt. Danach übst du die Sätze, bis du sie ohne Hilfe verstehst.",
     demo: {
@@ -652,7 +665,7 @@ export const de = {
       none: "Noch nichts gemessen.",
       use: "Verwenden",
       inUse: "Gewählt",
-      order: "Ohne Wahl in dieser Reihenfolge gefragt (im Gespräch die schnellen zuerst)",
+      order: "Wenn du keines wählst, werden sie in dieser Reihenfolge gefragt, im Gespräch die schnellen zuerst.",
       cleanHow: "«Dialekt sauber» heisst: Die Prüfung fand beim ersten Versuch keine fremden Dialektformen. «Nachgebessert»: Heidi musste ein zweites Mal fragen.",
       own: "Mit eigenem Schlüssel wählst du jedes Modell deines Anbieters.",
       ownLink: "Eigenen Schlüssel verbinden",
@@ -1008,6 +1021,7 @@ export const de = {
       speakingSuggestion: "nur der Satz, den du bestätigt hast",
       writtenText: "das gewählte Thema und seine Kurswörter oder die Schlagzeile von SRF; der Text wird nicht gespeichert, nur gezählt, ob er die Prüfung bestand",
       pathReview: "nur Zahlen, und nur wenn du einen Rückblick verlangst, höchstens einmal pro Woche: wie oft welches Grammatikthema und welche Situation gefragt und verfehlt wurde, wie viel fällig ist und die Schwierigkeit; mit Konto bleibt bei uns nur gezählt, dass in dieser Woche ein Rückblick gemacht wurde",
+      pathDraft: "der Satz, den du schreibst, und wie viel du verstehst, gehen an das Sprachmodell, wenn du auf den Knopf drückst; wir speichern sie nicht, und der Weg, den du behältst, steht bei deinen eigenen Angaben",
       chatProfile: "nur wenn du es im Profil einschaltest: mit einer Chat-Nachricht gehen wofür du lernst, deine gewählten Situationen und wie gut dein Deutsch ist an das Sprachmodell; gespeichert wird davon bei uns nichts",
       account: "nur die Kennung, kein Name und keine Adresse",
       language: "nur die Sprache, sonst nichts",
@@ -1031,6 +1045,7 @@ export const de = {
     flows: {
       playTogether: "Zusammen üben: dein Name im Spiel, richtig oder falsch pro Frage, Punkte und Zeit",
       stammtisch: "Stammtisch: was du an einem Tisch schreibst, dein Name dort, deine Punkte",
+      citizenship: "Welche Fragen zur Schweiz du richtig beantwortet hast und wie oft",
       playDevice: "Dein Name im Spiel und der Schlüssel zu den Live-Runden, die du leitest oder in denen du mitspielst, sowie die Namen, die du in Ranglisten ausgeblendet hast, und die Herausforderungen, die du gemacht hast, mit der Zahl, wie viele sie gespielt hatten",
       languageInterest: "«Sag mir Bescheid»: deine Adresse und die Sprache, auf die du wartest",
       passInterest: "«Bald verfügbar»: deine Adresse, damit du erfährst, wann Pässe verkauft werden",
@@ -1088,6 +1103,7 @@ export const de = {
       speakingSuggestion: "Satz zum Prüfen",
       writtenText: "Text, den Heidi auf Wunsch schreibt",
       pathReview: "Heidis Rückblick",
+      pathDraft: "Ein Lernweg aus dem, was du brauchst",
       chatProfile: "Dein Profil im Chat",
       account: "Konto",
       groups: "Lerngruppen",
@@ -1218,7 +1234,7 @@ export const de = {
 
   about: {
     title: "Über Heidi",
-    lead: "Heidi hilft Menschen in der Deutschschweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und mit einem Lernweg weiterzukommen. Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch sind offen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi hilft Menschen in der Schweiz, die Sprache um sie herum zu verstehen, auf echte Nachrichten zu antworten und echte Gespräche zu üben, bevor sie kommen. Offen sind {openCourses}.",
     sections: [
       {
         title: "Warum es das gibt",
@@ -1392,7 +1408,7 @@ export const de = {
       },
     ],
     closing:
-      "Konkret heisst das: zuerst die Sprachen dieses Landes. Die Kurse in Schweizer Hochdeutsch und Westschweizer Französisch sind offen, geschrieben auf derselben Maschine, und dazu Englisch, das viele Teams hier teilen; Schweizer Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
+      "Konkret heisst das: zuerst die Sprachen dieses Landes, alle auf derselben Maschine geschrieben, und dazu Englisch, das viele Teams hier teilen. Offen sind {openCourses}. In Arbeit: {nextCourses}. Die gesprochene Hälfte reist mit: Jede dieser Sprachen wird weit öfter gehört als geschrieben, und für jede gibt es Medien, die niemand nach Mundart und Hochsprache sortiert hat. Was wir dabei lernen, schreiben wir auf.",
   },
 
   /**
@@ -1787,7 +1803,7 @@ export const de = {
     notifyFailed: "Das hat nicht geklappt. Prüfe die Adresse und versuche es noch einmal.",
     soonFine: "Wir speichern nur deine Adresse und nutzen sie einmal. Die Adresse wird mit deinem Konto gelöscht.",
     orgName: "Organisationen",
-    orgTagline: "Für Pflegeheime, Kliniken, Schulen und Arbeitgeber",
+    orgTagline: "Für Arbeitgeber, Heime, Kliniken und Schulen",
     orgPrice: "Sprich mit uns",
     orgPasses: "Pässe für dein ganzes Team",
     orgPilot: "Ein Pilot für deine Branche",
@@ -2428,6 +2444,38 @@ export const de = {
     },
     sameSkill: "{skill}: dasselbe übst du auch in {scenes}.",
     prepareLink: "Auf etwas vorbereiten, das ansteht",
+    /** Choosing a path, and making one (`profile/path-chooser.tsx`, `path-maker.tsx`). */
+    own: {
+      choose: "Wähl deinen Weg",
+      lead: "Nimm einen davon, oder sag, was du brauchst, und bekomm deinen eigenen.",
+      lessons: "{n} Lektionen",
+      yours: "Dein eigener Weg",
+      make: "Eigenen Weg machen",
+      edit: "Ändern",
+      ask: "Was willst du können?",
+      example: "Zum Beispiel: ein Vorstellungsgespräch im Spital im März",
+      hint: "Eine KI wählt aus den Situationen dieses Kurses. Was nicht passt, änderst du.",
+      suggest: "Weg vorschlagen",
+      working: "Situationen werden gewählt …",
+      myself: "Situationen selbst wählen",
+      nothing: "Dazu gibt es in diesem Kurs noch nichts. Sag es anders oder wähl unten Situationen aus.",
+      byAi: "Von einer KI für das gewählt, was du geschrieben hast. Schau, ob es passt.",
+      byRules: "Nach deinen Worten gewählt. Schau, ob es passt.",
+      name: "Name des Wegs",
+      order: "Deine Lektionen, in dieser Reihenfolge",
+      up: "«{title}» nach oben",
+      down: "«{title}» nach unten",
+      remove: "«{title}» entfernen",
+      add: "Situationen hinzufügen",
+      search: "Situationen suchen",
+      noMatch: "Keine Situation mit diesen Worten.",
+      save: "Speichern und starten",
+      cancel: "Abbrechen",
+      delete: "Diesen Weg löschen",
+      level: "Wie schwer",
+      understand: "Zuerst verstehen",
+      reply: "Zuerst antworten",
+    },
   },
 
   prepare: {
@@ -2577,12 +2625,7 @@ export const de = {
       question: "Wo arbeitest du?",
       help: "Heidi legt dann in deinen Runden mehr Gewicht auf Sätze aus dieser Arbeit.",
       options: {
-        care: "Pflege und Betreuung",
-        hospitality: "Gastro und Hotel",
-        office: "Büro",
-        construction: "Bau und Handwerk",
-        health: "Gesundheit und Spital",
-        school: "Schule und Kinder",
+        ...industryNames("de"),
         other: "Etwas anderes",
       },
       other: "Was machst du? (freiwillig)",
@@ -2936,12 +2979,7 @@ export const de = {
           moving: "das Ankommen",
         },
         role: {
-          care: "Pflege",
-          hospitality: "Gastro",
-          office: "Büro",
-          construction: "Bau",
-          health: "Gesundheit",
-          school: "Schule",
+          ...industryShorts("de"),
           other: "deine Arbeit",
         },
         goal: {
@@ -3034,8 +3072,8 @@ export const de = {
       transform: "Welcher Satz sagt genau das?",
       clock: "Welche Zahl ist das?",
       meaning: "Was heisst das Wort hier?",
-      synonym: "Welches Wort bedeutet beim Tempo dasselbe?",
-      antonym: "Welches Wort bedeutet beim Tempo das Gegenteil?",
+      synonym: "Welches Wort bedeutet dasselbe?",
+      antonym: "Welches Wort bedeutet das Gegenteil?",
       meaningAlone: "Was heisst dieses Wort?",
       meaningFromGerman: "Welches Wort sagt man dafür {varietyIn}?",
       spot: "Welches Wort ist nicht {variety}?",
@@ -4791,7 +4829,7 @@ export const de = {
     passesCta: "Fragen Sie Pässe an",
     talk: "Schreiben Sie uns",
     heroTitle: "Ihr Team übt die Sprache, die es bei der Arbeit braucht",
-    heroLead: "Auf dem eigenen Handy, jeweils etwa fünf Minuten, in den Situationen ihrer Arbeit: der Rapport, eine Bewohnerin mit Schmerzen, ein Angehöriger am Telefon. Sie sehen, wer mitmacht, nie, was jemand falsch gemacht hat.",
+    heroLead: "Auf dem eigenen Handy, jeweils etwa fünf Minuten, in den Situationen ihrer Arbeit: das Kundengespräch, die Sitzung, der Rapport, der Anruf am Morgen. Sie sehen, wer mitmacht, nie, was jemand falsch gemacht hat.",
     pilotTerms: "Ein Pilot: 4 Wochen · ein Team · kostenlos · eine Prüfung vorher und nachher",
     pilotLabel: "Was ein Pilot ist",
     pilotFacts: [
@@ -4803,7 +4841,7 @@ export const de = {
     pilotCta: "Pilot anfragen",
     briefLink: "Eine Seite für Ihre Leitung, zum Ausdrucken",
     plansTitle: "Heidi für ein Team",
-    plansFor: "Für Pflegeheime, Spitäler, Schulen, Sprachschulen, Relocation-Dienste und Arbeitgeber, deren Leute bei der Arbeit eine Landessprache oder die Mundart brauchen.",
+    plansFor: "Für Banken, Industrie, Detailhandel, Verwaltung, Heime, Spitäler, Schulen und alle Arbeitgeber, deren Leute bei der Arbeit eine Landessprache oder die Mundart brauchen.",
     plansPilot: "Am Anfang steht ein Pilot: vier Wochen mit einem Team, kostenlos. Die Leute treten über einen Link bei, auf dem eigenen Handy, und machen am Anfang und am Ende dieselbe kurze Prüfung. Die Organisation sieht den Durchschnitt, nie die Antworten einer einzelnen Person.",
     plansPasses: "Nach dem Piloten wird der Preis pro Platz direkt mit der Organisation vereinbart; einen Listenpreis gibt es erst, wenn ihn jemand bezahlt hat. Jede Person löst einen Code im eigenen Konto ein, und wer geht, gibt den Platz für jemand Neues frei.",
   },
@@ -5648,8 +5686,8 @@ export const de = {
   languages: {
     title: "Die Sprachen der Schweiz und Liechtensteins",
     tagline: "Heidi. Die Sprache, in der du lebst.",
-    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Heute gibt es drei davon: Zürichdeutsch, Schweizer Hochdeutsch und Westschweizer Französisch, dazu Englisch für die Arbeit und unterwegs. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf; die anderen Mundarten sind geplant. Daten stehen hier keine.",
-    homeLead: "Heute lernst du hier Zürichdeutsch, Schweizer Hochdeutsch, Westschweizer Französisch und Englisch. Italienisch und Rätoromanisch sind geschrieben und gehen als Nächstes auf.",
+    lead: "Heidi soll der Ort werden, an dem man die Sprachen der Schweiz und Liechtensteins lernt — für Menschen, die hier leben. Offen sind {openCourses}. In Arbeit: {nextCourses}. Die anderen Mundarten sind geplant. Daten stehen hier keine.",
+    homeLead: "Offen sind {openCourses}. In Arbeit: {nextCourses}.",
     homeCta: "Sieh dir alle Sprachen an",
     builtBy: "Gebaut in Zürich, von jemandem, der selbst hierhergezogen ist.",
     status: {

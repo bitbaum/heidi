@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { Dictionary } from "./de.ts";
 
 /**
@@ -16,7 +17,7 @@ const teaser = {
   crowded: "The free answers are all taken at the moment. Try again later. Practice, lessons and games work as usual.",
   crowdedSeconds: "The free answers are all taken at the moment. Try again in {seconds} seconds. Practice, lessons and games work as usual.",
   crowdedMinutes: "The free answers are all taken at the moment. Try again in about {minutes} minutes. Practice, lessons and games work as usual.",
-  crowdedPractice: "Keep practising",
+  crowdedPractice: "Keep practicing",
   crowdedRun: "Play this situation without the chat",
   crowdedKey: "Use your own AI key",
 };
@@ -24,9 +25,9 @@ const teaser = {
 export const en: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — understand Swiss German",
+    title: "Heidi — real conversations in German, French, Italian and English",
     description:
-      "Understand what is actually spoken around you. Heidi decodes real messages, explains the words you do not know yet, and checks every reply against real dialect forms. Zurich German, Swiss Standard German, Swiss French and English are open now; Italian and Romansh are written and open next.",
+      "Practice the job interview, the meeting, the doctor's visit and the neighbor's message before they happen. Whole conversations the way people have them in Switzerland, at your level. Open now: {openCourses}.",
   },
 
   language: {
@@ -38,7 +39,7 @@ export const en: Dictionary = {
   nav: {
     home: "Start",
     chat: "Chat",
-    organisations: "For organisations",
+    organisations: "For organizations",
     /** The header's door for organisations on a phone, where the full name broke onto two lines. */
     organisationsShort: "For teams",
     plans: "Plans",
@@ -55,6 +56,7 @@ export const en: Dictionary = {
     roadmap: "Roadmap",
     changelog: "Changelog",
     vocabulary: "Vocabulary",
+    exams: "Exams",
     situations: "Situations",
     reading: "Reading",
     method: "Method",
@@ -74,7 +76,7 @@ export const en: Dictionary = {
     languages: "Languages of Switzerland and Liechtenstein",
     groupUse: "Use it",
     groupLearn: "Learn",
-    groupPractise: "Practise",
+    groupPractise: "Practice",
     groupAbout: "About Heidi",
     groupTogether: "Together",
     groupAccount: "Account",
@@ -104,6 +106,7 @@ export const en: Dictionary = {
       welcome: "The page a visitor sees",
       home: "The start page",
       chat: "Paste a message, get it explained, reply",
+      exams: "fide, Goethe, DELF, citizenship",
       situations: "Real sentences from daily life",
       reading: "Short texts, with questions",
       grammar: "The rules you hear but don’t know",
@@ -111,7 +114,7 @@ export const en: Dictionary = {
       vocabulary: "The words to learn first, ten at a time",
       speaking: "Say it yourself, with feedback",
       practice: "Short exercises with explanations",
-      listen: "Programmes to hear, channels to follow",
+      listen: "Programs to hear, channels to follow",
       essays: "Background and stories",
       paper: "How Heidi is built, in detail",
       roadmap: "What comes next",
@@ -120,10 +123,10 @@ export const en: Dictionary = {
       technology: "Models, checks and privacy",
       contribute: "Build and have a say",
       about: "Who is behind Heidi",
-      organisations: "Heidi for teams, care homes and hospitals",
+      organisations: "Heidi for companies and institutions",
     },
     closeMenu: "Close menu",
-    quickPractice: "Practise",
+    quickPractice: "Practice",
     prepare: "Prepare",
   },
 
@@ -140,6 +143,16 @@ export const en: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "Ready for the real conversation.",
+      lead: "For the job interview, the meeting, the doctor and life in your building. Practice it tonight, say it tomorrow.",
+      pick: "Which language do you need?",
+      free: "Free to start, no account.",
+      needs: "For conversations that really happen",
+      needsLead: "Every situation is a whole conversation the way people have it here: you hear it, understand it and answer for yourself.",
+      industries: "For your work",
+    },
     together: {
       title: "Learn together",
       lead: "A dialect is something you speak with people. So Heidi is not only for one.",
@@ -161,9 +174,9 @@ export const en: Dictionary = {
     ctaWarmup: "See how much you already understand — 2 minutes, free",
     trustLine: "Free to start. The check needs no account.",
     dialectLead: "One dialect per course, never mixed — and Heidi can already tell where a message comes from.",
-    orgTitle: "For care homes, hospitals and employers",
-    orgCta: "For organisations",
-    then: "Heidi explains any message and writes your reply the way people here write it. Then you practise the lines until you understand them without help.",
+    orgTitle: "For employers, from the bank to the hospital",
+    orgCta: "For organizations",
+    then: "Heidi explains any message and writes your reply the way people here write it. Then you practice the lines until you understand them without help.",
     demo: {
       got: "You get",
       means: "Means:",
@@ -173,7 +186,7 @@ export const en: Dictionary = {
       scenes: "{scenes} care situations, {lines} lines",
       scenesBody: "Handover, the medication round, pain, the doctor's round, relatives on the phone, restlessness in the evening: what is really said there.",
       team: "A group for your team",
-      teamBody: "You choose the situations. Everyone practises on their own phone and gets a certificate per situation that anyone can check through a link.",
+      teamBody: "You choose the situations. Everyone practices on their own phone and gets a certificate per situation that anyone can check through a link.",
       review: "In a pilot, your people check the lines",
       reviewBody: "Whoever on your team speaks Zurich German checks the lines, one tap per line. What is wrong, we correct.",
     },
@@ -213,11 +226,11 @@ export const en: Dictionary = {
         },
         doctor: {
           problem: "“At the doctor’s I nod, and I’m not sure I understood the question.”",
-          solution: "The doctor’s scene runs from the front desk to the consulting room. Learn to recognise the questions there first, so you know what you are answering.",
+          solution: "The doctor’s scene runs from the front desk to the consulting room. Learn to recognize the questions there first, so you know what you are answering.",
         },
         gemeinde: {
           problem: "“I have to register at the Gemeinde, and the person behind the glass talks fast.”",
-          solution: "The Gemeinde scene holds the questions asked there every day, with the German beside them. Practise them in a few minutes on your phone, no account needed.",
+          solution: "The Gemeinde scene holds the questions asked there every day, with the German beside them. Practice them in a few minutes on your phone, no account needed.",
         },
         indirectNo: {
           problem: "“My colleague said «Das isch ächli schwirig», and I kept waiting for a yes.”",
@@ -229,15 +242,15 @@ export const en: Dictionary = {
         },
         care: {
           problem: "In care homes, residents with dementia often lose their second languages first, and many carers learned only Standard German.",
-          solution: "The care scenes cover the handover, the morning, pain, meals and restless evenings: the lines said there, with the German beside them, to practise in a few minutes between shifts.",
+          solution: "The care scenes cover the handover, the morning, pain, meals and restless evenings: the lines said there, with the German beside them, to practice in a few minutes between shifts.",
         },
         work: {
           problem: "Employers hire people who speak German, and then the corridor, the handover and the coffee machine run in dialect.",
-          solution: "A team picks the situations it needs and everyone practises on their own device. Each person decides whether to show their progress — never which lines or what they got wrong — and whoever is secure in a situation can get a certificate anyone can check by its link.",
+          solution: "A team picks the situations it needs and everyone practices on their own device. Each person decides whether to show their progress — never which lines or what they got wrong — and whoever is secure in a situation can get a certificate anyone can check by its link.",
         },
         media: {
           problem: "Half of Swiss media is in Standard German, and nobody tells a learner which half.",
-          solution: "The listening page labels every programme as dialect or Standard German, says what each label rests on, and suggests where to start today.",
+          solution: "The listening page labels every program as dialect or Standard German, says what each label rests on, and suggests where to start today.",
         },
         trust: {
           problem: "A learner cannot check what they are taught: an AI asked for Swiss German readily produces Bernese, and someone still learning cannot tell.",
@@ -259,7 +272,7 @@ export const en: Dictionary = {
       homeNote: "A conversation {varietyIn} at your level, with gentle corrections.",
       better: "Better:",
       filed: "In your review",
-      starters: ["Ask me how my day was", "Let's talk about the weekend", "Let's practise ordering a coffee"],
+      starters: ["Ask me how my day was", "Let's talk about the weekend", "Let's practice ordering a coffee"],
     },
     learn: {
       breakdownLabel: "Word by word",
@@ -273,8 +286,8 @@ export const en: Dictionary = {
       examplesLabel: "In other sentences",
       examples: "Give me three more sentences {varietyIn} using «{word}», each with a translation.",
       explainLabel: "Ask Heidi why",
-      explainMine: "I'm practising {variety}. Question: “{question}”. I answered “{mine}”, the answer is “{expected}”. Is mine right too? Briefly explain the difference.",
-      explainItem: "I'm practising {variety}. Question: “{question}”. The answer is “{expected}”. Briefly explain why.",
+      explainMine: "I'm practicing {variety}. Question: “{question}”. I answered “{mine}”, the answer is “{expected}”. Is mine right too? Briefly explain the difference.",
+      explainItem: "I'm practicing {variety}. Question: “{question}”. The answer is “{expected}”. Briefly explain why.",
       aiNote: "The language model writes these answers in the chat, checked for {variety} forms.",
     },
     /** What the harness offers for a task it recognised (`actions.ts`), and the words of those tasks: scheduling, choices, practice, role-play, review, live listings. */
@@ -285,7 +298,7 @@ export const en: Dictionary = {
       choose: "The message leaves you a choice: {options}. Which do you choose – or do you decline?",
       chooseOpen: "The message needs a decision from you. Do you accept, decline, or suggest something else?",
       draftIn: "Here is the draft in {language}.",
-      practise: { label: "Practise this", say: "Make me an exercise from this situation." },
+      practise: { label: "Practice this", say: "Make me an exercise from this situation." },
       practiseLead: "Exercise «{scene}»: someone says the line below to you. Ask back so you are sure what is meant.",
       practisePrivate: "Made from the skill only: nothing from your message is in it, and the exercise stays in your chat.",
       hint: { label: "Hint", say: "Give me a hint for my next line." },
@@ -308,7 +321,7 @@ export const en: Dictionary = {
       },
     },
     dock: {
-      practise: "Practise",
+      practise: "Practice",
       play: "Play",
       open: "Ask Heidi",
       close: "Close",
@@ -388,7 +401,7 @@ export const en: Dictionary = {
     intentTranslate: "Translate",
     intentTalk: "Auto",
     intentTranslateHint: "Heidi translates exactly what you write and does not answer it.",
-    intentTalkHint: "Heidi recognises when to translate, explain or help you reply. You can always say what you want.",
+    intentTalkHint: "Heidi recognizes when to translate, explain or help you reply. You can always say what you want.",
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "From here: {mode}",
     translateInstead: "Just translate",
@@ -548,7 +561,7 @@ export const en: Dictionary = {
       casual: { label: "More casual", say: "Say that more casually, between friends." },
       simpler: { label: "Simpler", say: "Say that with simpler words." },
       decline: { label: "Say no politely", say: "Write that as a polite refusal." },
-      apologise: { label: "Apologise", say: "Write that as an apology." },
+      apologise: { label: "Apologize", say: "Write that as an apology." },
       thank: { label: "Say thank you", say: "Write that as a thank-you." },
       ask: { label: "Ask back", say: "Turn that into a question back — I did not quite understand it." },
       swiss: { label: "In written German", say: "Write that in Swiss Standard German, not dialect." },
@@ -556,7 +569,7 @@ export const en: Dictionary = {
       french: { label: "In French", say: "How is it in French?" },
       italian: { label: "In Italian", say: "How is it in Italian?" },
     },
-    outOfScope: "That is not what I am here for. I help with {variety}: tell me what you want to say, show me a message to explain, or let us practise a situation.",
+    outOfScope: "That is not what I am here for. I help with {variety}: tell me what you want to say, show me a message to explain, or let us practice a situation.",
   },
 
   model: {
@@ -607,7 +620,7 @@ export const en: Dictionary = {
       none: "Nothing measured yet.",
       use: "Use",
       inUse: "Picked",
-      order: "Without a pick, asked in this order (in a conversation, the quick ones first)",
+      order: "If you don't pick one, they are asked in this order, in a conversation the quick ones first.",
       cleanHow: "“Dialect clean” means the check found no forms from another dialect on the first try. “Corrected”: Heidi had to ask a second time.",
       own: "With your own key you can pick any model your provider has.",
       ownLink: "Connect your own key",
@@ -666,7 +679,7 @@ export const en: Dictionary = {
   method: {
     contents: "On this page",
     title: "The method",
-    lead: "Start with examples, practise with support and try the skill in a fresh situation. Heidi adapts the next step to what you want to do and what you’ve already practised.",
+    lead: "Start with examples, practice with support and try the skill in a fresh situation. Heidi adapts the next step to what you want to do and what you’ve already practiced.",
     sections: [
       {
         title: "The trap Heidi gets you out of",
@@ -682,7 +695,7 @@ export const en: Dictionary = {
       },
       {
         title: "The test is always a new voice",
-        body: "Getting used to one speaker is easy and proves nothing. What counts is whether it carries over to a voice you have never heard. So that is what Heidi's listening practice is built towards: many speakers to practise with and an unfamiliar one to test with. Today most lines are still read by a synthetic voice; recordings by people from here are not there yet.",
+        body: "Getting used to one speaker is easy and proves nothing. What counts is whether it carries over to a voice you have never heard. So that is what Heidi's listening practice is built toward: many speakers to practice with and an unfamiliar one to test with. Today most lines are still read by a synthetic voice; recordings by people from here are not there yet.",
       },
       {
         title: "Speaking comes last, and that is not a gap",
@@ -698,7 +711,7 @@ export const en: Dictionary = {
       "Eventually you meet them out in the world, and Heidi is not there.",
     ],
     loopNote:
-      "The last one is the goal. Most programmes want you to come back. A learning product should want you to need it less.",
+      "The last one is the goal. Most programs want you to come back. A learning product should want you to need it less.",
   },
 
   research: {
@@ -720,7 +733,7 @@ export const en: Dictionary = {
       {
         claim: "Training with many voices is what carries over to unfamiliar ones.",
         detail:
-          "Practising with a single voice can score better on that voice and fails to transfer. Confirmed specifically for regional dialects.",
+          "Practicing with a single voice can score better on that voice and fails to transfer. Confirmed specifically for regional dialects.",
         source: ["lively-1993", "clopper-2004"],
       },
       {
@@ -778,7 +791,7 @@ export const en: Dictionary = {
     decisions: [
       "Listening before writing before speaking — justified by the language situation, not only by evidence.",
       "Counts of what you can do, framed as gain, never loss. Games keep score; your progress never punishes you.",
-      "The test voice should be one you have not heard. Listening practice is built towards that; it is not yet how every test runs.",
+      "The test voice should be one you have not heard. Listening practice is built toward that; it is not yet how every test runs.",
       "Our own Zurich recordings, because every available Zurich corpus is licensed for research only. None exist yet: recording with speakers is on the roadmap.",
       "The model never judges its own dialect.",
     ],
@@ -863,8 +876,8 @@ export const en: Dictionary = {
     hours: "hours",
     speakers: "speakers",
     regions: "regions",
-    licence: "licence",
-    licences: { research: "research only", unpublished: "no licence published", textOnly: "text; audio on request" },
+    licence: "license",
+    licences: { research: "research only", unpublished: "no license published", textOnly: "text; audio on request" },
     wer: "word error rate",
     zeroShot: "no training",
     fineTuned: "fine-tuned",
@@ -904,7 +917,7 @@ export const en: Dictionary = {
       grammar:
         "Agreement, cases, verb forms. Only ever from a transcript in the language you actually spoke — otherwise the correction is about words the machine invented.",
       pronunciation:
-        "Not produced. A score against a native ideal is a judgement about a person, and no improvement in recognition would make it honest.",
+        "Not produced. A score against a native ideal is a judgment about a person, and no improvement in recognition would make it honest.",
     },
     evalVerdicts: {
       target: "on the dialect",
@@ -927,7 +940,7 @@ export const en: Dictionary = {
       playTogether: "Seen by everyone in the same challenge or round, and by nobody else. No account, no address. A challenge is deleted after 30 days, a live round 2 hours after the last move. If whoever made a challenge was signed in, their account id is kept with it, so their own browsers can be told when somebody plays it: with your name and score only if you chose the board.",
       stammtisch: "Read by the people at your table and, on the way, by the model that filters and helps into Zurich German. A table is deleted with all its messages once it has gone quiet. Kept longer: that you confirmed being an adult, your counts (tables, lines, filtered messages, a suspension), who you blocked, and for a report the reported person's last lines, for up to 2 years. For statistics we count events without text for 90 days. Only if you switch on suggestions in your profile: your chosen name, your interests and your level, shown to others who switched them on too; switching off deletes them. Language-exchange and tutor profiles, bookings and AI writing help are in the section further down.",
       usageTotals: "Heidi counts how often a situation is started and finished and how often a question is answered right or wrong, so the exercises can get better. What is stored is a day, what was counted and a number. No account, no identifier, no address: two people cannot be told apart in it. Likewise how many visits get from one step to the next (home page opened, chat tried, answer received, pilot requested), as plain numbers.",
-      orgRequests: "Anyone who asks for a pilot on a page for organisations sends a name, the organisation, an email address and, if they wish, their role, a rough number of people and a message. It is stored on our server and mailed to us, and to nobody else. While a pilot runs, we also keep what the person who runs it writes to us on their team's page, and our replies. Whoever learns in a pilot can answer two questions: whether the course helps, and whether to go on. We store the answers; whoever runs the pilot sees only totals, from three answers up. The course shows the team on how many days everybody together practised this week: only the total, and only once at least three have practised. Whoever runs the pilot does not see it. When a team plays a team game, we store for each person which team they played for and how many answers were right. Only the team's average is shown, from three players up; other teams in the same game see the team's name and that average. The game is deleted after thirty days.",
+      orgRequests: "Anyone who asks for a pilot on a page for organizations sends a name, the organization, an email address and, if they wish, their role, a rough number of people and a message. It is stored on our server and mailed to us, and to nobody else. While a pilot runs, we also keep what the person who runs it writes to us on their team's page, and our replies. Whoever learns in a pilot can answer two questions: whether the course helps, and whether to go on. We store the answers; whoever runs the pilot sees only totals, from three answers up. The course shows the team on how many days everybody together practiced this week: only the total, and only once at least three have practiced. Whoever runs the pilot does not see it. When a team plays a team game, we store for each person which team they played for and how many answers were right. Only the team's average is shown, from three players up; other teams in the same game see the team's name and that average. The game is deleted after thirty days.",
       lineReviews: "Anyone who speaks Zurich German can check the lines of the situations. What is stored per line is the answer (right, not right, not sure), a wording of their own if they wrote one, where their dialect is from if they said, and a random id from the browser. No account, no name, no address. If somebody came through an invitation link, its short code is stored too, so we know which invitation an answer came from.",
       lineRecordings: "The recording somebody made of a line and sent: the voice, the line, where their dialect is from if they said, and the random id of their browser. No name, no account. Learners hear it only after a person at Heidi has listened to it and approved it. Whoever sent it takes it back on the same page; then it is deleted.",
       exchangeVoice: "A voice note you send in a language-exchange conversation is kept on our server: the recording, its length and who sent it. Only the other person in that conversation can hear it. It is deleted after 30 days, when the conversation is deleted, and when either of you deletes the exchange profile or the account.",
@@ -944,6 +957,7 @@ export const en: Dictionary = {
       speakingSuggestion: "only the sentence you confirmed",
       writtenText: "the chosen topic and its course words, or SRF's headline; the text is not stored, only whether it passed the check is counted",
       pathReview: "numbers only, and only when you ask for a review, once a week at most: how often each grammar topic and situation was asked and missed, how much is due and the difficulty; with an account we keep only a count that a review was made this week",
+      pathDraft: "the sentence you type and how much you understand go to the language model when you press the button; we do not store them, and the path you keep is in your own record",
       chatProfile: "only if you switch it on in your profile: with a chat message, what you are learning for, the situations you chose and how good your German is go to the language model; we store none of it",
       account: "only the identifier — no name and no address",
       language: "only the language, nothing else",
@@ -965,8 +979,9 @@ export const en: Dictionary = {
     col: { what: "What", where: "Where", who: "Who else sees it" },
     nobody: "nobody else",
     flows: {
-      playTogether: "Practising together: your name in the game, right or wrong per question, points and time",
+      playTogether: "Practicing together: your name in the game, right or wrong per question, points and time",
       stammtisch: "Stammtisch: what you write at a table, your name there, your points",
+      citizenship: "Which questions about Switzerland you got right, and how often",
       playDevice: "Your name in the game and the key to the live rounds you host or play in, and the names you hid from your boards, and the challenges you made with how many had played them",
       languageInterest: "“Let me know”: your address and the language you are waiting for",
       passInterest: "“Coming soon”: your address, to be told when passes are on sale",
@@ -977,14 +992,14 @@ export const en: Dictionary = {
       practiceModel: "What you are still working on",
       practiceMemory: "When each question comes back",
       practiceStats: "Per word and line: how often asked, how often right, how often typed, how long, and the last wrong answer",
-      streak: "Your streak, your weekly goal and on how many days you practised in each of the last four weeks (one number per week)",
+      streak: "Your streak, your weekly goal and on how many days you practiced in each of the last four weeks (one number per week)",
       roadmapFeedback: "Earlier votes, comments and suggestions on the roadmap",
       syncSetting: "Whether your progress is saved with your account",
       syncOthers: "Your progress from other devices",
       progressSync: "Your progress and profile with your account (the default with an account; one tap keeps everything on the device only)",
       certificates: "Your certificates",
       passPayments: "Your pass or your Heidi Plus subscription and its invoices (with an account only, and only if you take one or redeem a code). For Plus, Stripe receives your account’s email address. If you pay on OrangeCat, all OrangeCat receives from us is an order number. If you give a pass as a gift, you can add the recipient’s email address so that Heidi sends them the code; it is used for that one message and removed when the gift is redeemed or your account is deleted. If you invite a friend, Heidi keeps which account invited which, to add the days for both.",
-      focus: "My situations: the ones you chose to practise",
+      focus: "My situations: the ones you chose to practice",
       mailPreferences: "Your reminder setting (on or off) and your time zone",
       mailDelivery: "Sending account mail and reminders: your address and the message",
       serverVoice: "Read aloud without a German voice on the device: the line",
@@ -998,7 +1013,7 @@ export const en: Dictionary = {
       germanBridge: "Whether you want Standard German shown beside your own language (your choice)",
       difficulty: "How hard you want practice to be (your choice)",
       habit: "Whether you prefer to choose, tap or type (your choice)",
-      evidence: "Which days you practised each situation, topic and word group, with your answers and the hardest level you got right",
+      evidence: "Which days you practiced each situation, topic and word group, with your answers and the hardest level you got right",
       moveOn: "Whether the next question comes by itself after a right answer (your choice)",
       profile: "Your profile: what you are learning for, what interests you, which other languages you know, which language you read meanings in and which one you pick up along the way and whether it is set up",
       dictationVerdict: "Whether dictation works in this browser",
@@ -1006,7 +1021,7 @@ export const en: Dictionary = {
       openChat: "Which conversation was open last",
       chatPrefs: "Whether you want to translate or talk, and which model you picked",
       usageTotals: "Anonymous totals",
-      orgRequests: "Pilot requests from organisations",
+      orgRequests: "Pilot requests from organizations",
       lineReviews: "Checked lines",
       lineRecordings: "Recorded lines",
       exchangeVoice: "Voice notes in the language exchange",
@@ -1024,6 +1039,7 @@ export const en: Dictionary = {
       speakingSuggestion: "Sentence sent to be checked",
       writtenText: "Text Heidi writes on request",
       pathReview: "Heidi's review",
+      pathDraft: "A learning path from what you need",
       chatProfile: "Your profile in the chat",
       account: "Account",
       groups: "Study groups",
@@ -1046,7 +1062,7 @@ export const en: Dictionary = {
       readingLog: "Which texts you have read and how many of their questions were right",
       readingMine: "The last texts Heidi wrote for you on request, to read again",
       voiceSettings: "Your settings for reading aloud and correcting (on or off, speed, how strict)",
-      courseChoice: "Which course you practise and whether a second one is switched on",
+      courseChoice: "Which course you practice and whether a second one is switched on",
       prepare: "Things you prepared for, if you kept them: your description and how it went",
       pilotChecks: "Your check results before and after (with an account)",
     },
@@ -1094,7 +1110,7 @@ export const en: Dictionary = {
       alpsNight: "A wooden lounger by the Blüemlisalp hut, with a glacier and peaks behind it under a sky full of stars.",
       matterhornDusk: "The Matterhorn at sunset, reflected in the Stellisee.",
       matterhornNight: "The Matterhorn at night: the Milky Way above the summit, both reflected in the Stellisee.",
-      stationDay: "The main hall of Zurich’s central station at eye level: the pale stone floor, travellers, and the tall arched windows at the far end.",
+      stationDay: "The main hall of Zurich’s central station at eye level: the pale stone floor, travelers, and the tall arched windows at the far end.",
       townHallDay: "The hall of Zurich's Stadthaus: columns and round arches, a round table in front.",
       badiDay: "The Utoquai lake bath on Lake Zurich in evening light: its wooden bathing houses above the water.",
       bakeryDay: "Freshly baked braided loaves, glossy and golden, in rows on a wooden board.",
@@ -1105,7 +1121,7 @@ export const en: Dictionary = {
       lausanneMetro: "Lausanne: a blue and white car of the m2 metro on its track between concrete walls and tall pampas grass, a footbridge above it, blocks of flats behind.",
       lausanneOldTown: "Lausanne: the cathedral tower above the houses of the old town, in front the wooden roof of the covered Escaliers du Marché, trees on the right.",
       lausanneLake: "Lake Geneva at Ouchy, Lausanne: boats on the calm water, trees along the shore, the mountains beyond in the haze.",
-      lausanneStationNight: "Lausanne station at dusk: the lit platforms under the iron and glass roof, a train and travellers, the sky deep blue.",
+      lausanneStationNight: "Lausanne station at dusk: the lit platforms under the iron and glass roof, a train and travelers, the sky deep blue.",
       luganoStation: "Lugano station: the platforms under their long roofs in the sun, a kiosk on the platform, the wooded Monte San Salvatore behind the tracks.",
       luganoStationNight: "Lugano station at night: the lit platform roof and the red station building, a board showing the 20.05 train to Chiasso.",
       luganoLake: "Lugano: the lakeside promenade with its buildings and arcades, pedal boats at a pier, behind them Monte Brè with houses on its slopes, Lake Lugano on the right.",
@@ -1127,7 +1143,7 @@ export const en: Dictionary = {
     sourceLabel: "Source code",
     statusLabel: "Legal form",
     statusNote: "Heidi is a project of bitbaum, not a registered company. The source is open.",
-    addressNote: "For every enquiry, legal and privacy ones included, write to the contact address above.",
+    addressNote: "For every inquiry, legal and privacy ones included, write to the contact address above.",
   },
 
   contribute: {
@@ -1135,7 +1151,7 @@ export const en: Dictionary = {
     lead: "The Zurich voices in the listening lab come from real people from Zurich, not from a computer voice reading dialect.",
     whyTitle: "Why not just synthetic voices",
     whyBody:
-      "The honest reason is not that Swiss German speech synthesis does not exist — by now it does. The reason is licensing. Every Zurich speech corpus we found is released for research and not for a product. Anyone who needs real, cleanly licensed, consented Zurich German has to record it themselves. On top of that there is what synthetic voices are bad at anyway: pace, mumbling, hesitation, the difference between two people from the same neighbourhood.",
+      "The honest reason is not that Swiss German speech synthesis does not exist — by now it does. The reason is licensing. Every Zurich speech corpus we found is released for research and not for a product. Anyone who needs real, cleanly licensed, consented Zurich German has to record it themselves. On top of that there is what synthetic voices are bad at anyway: pace, mumbling, hesitation, the difference between two people from the same neighborhood.",
     rolesTitle: "Four ways to take part",
     rolesLead:
       "Ordered by commitment, smallest first — and the smallest is worth the most to us. Each one says what already exists in the product for it today.",
@@ -1153,7 +1169,7 @@ export const en: Dictionary = {
 
   about: {
     title: "About Heidi",
-    lead: "Heidi helps people in German-speaking Switzerland understand the language around them, deal with real messages and learn through guided practice. Zurich German, Swiss Standard German, Swiss French and English are open now; Swiss Italian and Romansh are written and open next.",
+    lead: "Heidi helps people in Switzerland understand the language around them, answer real messages and practice real conversations before they happen. Open now: {openCourses}.",
     sections: [
       {
         title: "Why it exists",
@@ -1192,11 +1208,11 @@ export const en: Dictionary = {
     ownCapSave: "Save limit",
     ownCapSaved: "Saved.",
     accountTitle: "Account",
-    accountBody: "For progress on every device, certificates, saved conversations and study groups. Practising, the two-minute check and the dialect check need no account.",
+    accountBody: "For progress on every device, certificates, saved conversations and study groups. Practicing, the two-minute check and the dialect check need no account.",
     /** The course and the optional paired one (`lib/course/choice.ts`); shown with HEIDI_MULTI_COURSE on or an admin's preview pass. */
     course: {
       title: "Courses",
-      body: "Which course you practise, and whether you learn a second one alongside it. Each keeps its own progress.",
+      body: "Which course you practice, and whether you learn a second one alongside it. Each keeps its own progress.",
       choose: "Your course",
       building: "being built",
       paired: "Learn another language alongside this one",
@@ -1267,14 +1283,14 @@ export const en: Dictionary = {
     plan: {
       caption: "Your plan",
       ownKey: "Free · own key",
-      org: "Organisation",
+      org: "Organization",
       until: "until {date}",
       upgrade: "Upgrade",
     },
     manage: "Manage",
     manageHint: "Numbers, requests and who helps run it",
     notSignedInBody:
-      "Sign in to save conversations, take your progress to every device and get certificates. Practising, the two-minute check and the dialect check work without an account.",
+      "Sign in to save conversations, take your progress to every device and get certificates. Practicing, the two-minute check and the dialect check work without an account.",
     whyTitle: "Your account",
     whyBody:
       "Create a Heidi account with your email and a password. You can add a passkey afterwards. No real name or other product is needed.",
@@ -1313,7 +1329,7 @@ export const en: Dictionary = {
       },
       {
         title: "This is precisely where the big providers fail",
-        body: "Language courses follow the market, and the market follows speaker numbers. What is left behind is a few dictionaries, a few research corpora you are not allowed to use commercially, and no recordings to practise with. Heidi is built for that gap.",
+        body: "Language courses follow the market, and the market follows speaker numbers. What is left behind is a few dictionaries, a few research corpora you are not allowed to use commercially, and no recordings to practice with. Heidi is built for that gap.",
       },
       {
         title: "The method transfers",
@@ -1321,7 +1337,7 @@ export const en: Dictionary = {
       },
     ],
     closing:
-      "Concretely: the languages of this country first. Courses in Swiss Standard German and Swiss French are open, written on the same machine, and so is English, which many teams here share; Swiss Italian and Romansh are written and open next. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
+      "Concretely: the languages of this country first, all written on the same machine, and English, which many teams here share. Open now: {openCourses}. Being written: {nextCourses}. The spoken half travels with it: every one of these languages is heard far more often than it is written, and for every one of them there is media nobody has sorted into dialect and standard. What we learn on the way, we write down.",
   },
 
   meaning: {
@@ -1380,16 +1396,16 @@ export const en: Dictionary = {
   listening: {
     title: "Where to hear it",
     lead: "Where you can hear {variety} today, most of it free. Every entry says first what is spoken in it.",
-    none: "There is no list of programmes {varietyIn} here yet. Until there is, follow podcasts and channels you choose yourself.",
+    none: "There is no list of programs {varietyIn} here yet. Until there is, follow podcasts and channels you choose yourself.",
     todayTitle: "If you have twenty minutes",
     todayShort: "Three for today",
     todayBody:
-      "Three to start with, different tomorrow. One of each kind, gentlest first, and all of them play outside Switzerland — a catalogue tells you what exists, which is not the same as telling you what to do now.",
+      "Three to start with, different tomorrow. One of each kind, gentlest first, and all of them play outside Switzerland — a catalog tells you what exists, which is not the same as telling you what to do now.",
     diglossiaTitle: "Half of Swiss media is not in dialect",
     diglossiaBody:
-      "The evening bulletin is read in Standard German; the magazine straight after it is in dialect. An hour practised on the Tagesschau is an hour of the German you already have.",
+      "The evening bulletin is read in Standard German; the magazine straight after it is in dialect. An hour practiced on the Tagesschau is an hour of the German you already have.",
     basisNote:
-      "The labels come from the format of each programme. Nobody here has listened to all of them and written down what they heard, so these are careful inferences rather than measurements — and they will say so until somebody does that work.",
+      "The labels come from the format of each program. Nobody here has listened to all of them and written down what they heard, so these are careful inferences rather than measurements — and they will say so until somebody does that work.",
     spoken: { dialect: "Dialect", standard: "Swiss Standard German", mixed: "Both" },
     voices: { one: "One voice", few: "A few voices", many: "Many at once" },
     subtitles: { standard: "Standard German subtitles", auto: "Machine subtitles", none: "No subtitles" },
@@ -1402,7 +1418,7 @@ export const en: Dictionary = {
       lead: "Chosen to match your interests. The full list is below.",
       because: "For you, because you chose “{interest}”",
       inviteTitle: "What are you interested in?",
-      inviteBody: "Tell Heidi, and the programmes you would enjoy anyway come first here.",
+      inviteBody: "Tell Heidi, and the programs you would enjoy anyway come first here.",
       choose: "Choose interests",
       change: "Change interests",
       done: "Done",
@@ -1494,7 +1510,7 @@ export const en: Dictionary = {
     suggestedBody: "What is listed under «Listen» and has a feed: podcasts and YouTube channels. Each one says what is spoken.",
     notifications: {
       title: "Notifications",
-      body: "Heidi tells this device when a new video appears on one of your channels. Only for that — never to nag you to practise.",
+      body: "Heidi tells this device when a new video appears on one of your channels. Only for that — never to nag you to practice.",
       turnOn: "Turn on for this device",
       turnOff: "Turn off for this device",
       on: "On for this device.",
@@ -1628,7 +1644,7 @@ export const en: Dictionary = {
     signUp: "Create your free account",
     busy: "One moment …",
     failed: "That did not work. Please try again.",
-    start: "Start practising",
+    start: "Start practicing",
     outcomes: {
       accepted: "Accepted. Finish your first practice session and you both get {days} days of Heidi Plus.",
       granted: "Done: you and your friend each got {days} days of Heidi Plus.",
@@ -1636,7 +1652,7 @@ export const en: Dictionary = {
       self: "This is your own link. Send it to a friend.",
       samePerson: "This looks like a second account of the person who sent the link, so nothing is added.",
       alreadyInvited: "You accepted another invitation earlier. The first one counts.",
-      alreadyQualified: "You have practised with Heidi before, so an invitation adds nothing. Welcome back.",
+      alreadyQualified: "You have practiced with Heidi before, so an invitation adds nothing. Welcome back.",
       unknown: "This invitation link is not one of ours.",
       paused: "Invitations are paused at the moment. You can still use Heidi for free.",
     },
@@ -1654,7 +1670,7 @@ export const en: Dictionary = {
   },
   plans: {
     title: "Plans",
-    metaDescription: "Heidi is free to use every day. Heidi Plus gives you more, for a month or a year. With your own AI key there is no daily limit. Organisations: talk to us.",
+    metaDescription: "Heidi is free to use every day. Heidi Plus gives you more, for a month or a year. With your own AI key there is no daily limit. Organizations: talk to us.",
     headline: "Choose your plan",
     lead: "Start free. Get Heidi Plus when you want more.",
     periodLabel: "Pass length",
@@ -1698,8 +1714,8 @@ export const en: Dictionary = {
     notifyDone: "Thank you. We will write once, when passes are on sale.",
     notifyFailed: "That did not work. Check the address and try again.",
     soonFine: "We keep only your address and use it once. It is deleted with your account.",
-    orgName: "Organisations",
-    orgTagline: "For care homes, clinics, schools and employers",
+    orgName: "Organizations",
+    orgTagline: "For employers, care homes, clinics and schools",
     orgPrice: "Talk to us",
     orgPasses: "Passes for your whole team",
     orgPilot: "A pilot for your sector",
@@ -1729,7 +1745,7 @@ export const en: Dictionary = {
       "Course lines read aloud by a synthetic voice, or else by your browser’s voice",
     ],
     otherTitle: "Other ways to use Heidi",
-    otherLead: "These are not plans: a key of your own, or Heidi for a whole organisation.",
+    otherLead: "These are not plans: a key of your own, or Heidi for a whole organization.",
     alwaysFree: "Always free",
     passLine: "Rather pay once? Heidi Pass: {month} for 30 days or {year} for a year. It gives what Plus gives and never renews.",
     passLink: "Pay once instead",
@@ -2025,7 +2041,7 @@ export const en: Dictionary = {
     askLabel: "Show it in a sentence",
     wordPage: "This word's own page",
     wordTitle: "What does «{word}» mean? Meaning and example",
-    wordRelations: "Practise synonyms and antonyms",
+    wordRelations: "Practice synonyms and antonyms",
     wordDescription: "«{word}» means «{meaning}». With an example sentence, its forms and the situations it is said in.",
     allWords: "All {count} words",
     askSay: "Show me «{word}» in two short everyday sentences.",
@@ -2056,17 +2072,17 @@ export const en: Dictionary = {
     filterPlaceholder: "Type a word or its meaning …",
     noMatches: "No word matches that.",
     clearFilter: "Clear",
-    practiseGroup: "Practise this group",
+    practiseGroup: "Practice this group",
     classLabel: "Word class",
     classes: {noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", pronoun: "Pronouns", preposition: "Prepositions", conjunction: "Conjunctions", particle: "Particles", number: "Numbers", phrase: "Phrases"},
     sceneLabel: "Situation",
     sceneAll: "All situations",
-    practiseShown: {"one": "Practise this word", "few": "Practise these {n} words", "many": "Practise these {n} words", "other": "Practise these {n} words"},
+    practiseShown: {"one": "Practice this word", "few": "Practice these {n} words", "many": "Practice these {n} words", "other": "Practice these {n} words"},
     practiseShownHint: "One tap starts it: the filtered words you don't know firmly yet, at most 30.",
     nextTitle: "Next up",
     progress: "{known} of {total} words stick, {learning} you are learning.",
-    progressNone: "No words practised yet. These ten help most:",
-    allKnown: "Every word that can be practised sticks. Review now and then to keep it that way.",
+    progressNone: "No words practiced yet. These ten help most:",
+    allKnown: "Every word that can be practiced sticks. Review now and then to keep it that way.",
     learnNext: {"one": "Learn this word", "few": "Learn these {n} words", "many": "Learn these {n} words", "other": "Learn these {n} words"},
     learnNextHint: "A short sitting with only these words. What you know for sure is marked «sticks» here, and the next ones move up.",
     reviewKept: "Review kept words ({count})",
@@ -2089,7 +2105,7 @@ export const en: Dictionary = {
     heardIn: {"one": "In 1 sentence of the situations:", "few": "In {n} sentences of the situations:", "many": "In {n} sentences of the situations:", "other": "In {n} sentences of the situations:"},
     heardNowhere: "Not said in any situation yet.",
     moreScenes: "and {count} more",
-    practiseWord: "Practise just this word",
+    practiseWord: "Practice just this word",
     wordsScope: "Words: {words}",
   },
 
@@ -2138,10 +2154,10 @@ export const en: Dictionary = {
     home: "Back to the start",
   },
   org: {
-    eyebrow: "Organisation",
+    eyebrow: "Organization",
     joinTitle: "{org} invites you to Heidi",
-    joinLead: "You practise the language you hear at work. Your access lasts {days} days and costs you nothing.",
-    joinSees: "{org} sees your name, when you joined and whether you have done the check. Results only as an average, from three people up. Never your answers or what you practise.",
+    joinLead: "You practice the language you hear at work. Your access lasts {days} days and costs you nothing.",
+    joinSees: "{org} sees your name, when you joined and whether you have done the check. Results only as an average, from three people up. Never your answers or what you practice.",
     seatsLeft: "{n} seats left",
     joinDo: "Join",
     signIn: "Sign in so the seat is yours.",
@@ -2151,8 +2167,8 @@ export const en: Dictionary = {
     full: "All seats are taken. Ask the person who looks after Heidi where you work.",
     unknown: "This link no longer works. Ask for a new one.",
     startCheck: "Start with the check",
-    claimTitle: "Become an organisation's admin",
-    claimLead: "This link makes you the admin of an organisation on Heidi: you see its seats, its people and its teams, and you can invite people. It works once.",
+    claimTitle: "Become an organization's admin",
+    claimLead: "This link makes you the admin of an organization on Heidi: you see its seats, its people and its teams, and you can invite people. It works once.",
     claimDo: "Become admin",
     claimFailed: "This link has been used already or does not work.",
     seats: "{taken} of {seats} seats taken",
@@ -2167,7 +2183,7 @@ export const en: Dictionary = {
     checkNone: "no check yet",
     remove: "Remove",
     teams: "Teams",
-    teamsLead: "A team is up to twelve people who practise the same situations and see each other in a chat. They show you their standing only if they want to.",
+    teamsLead: "A team is up to twelve people who practice the same situations and see each other in a chat. They show you their standing only if they want to.",
     teamName: "Team name",
     createTeam: "Create the team",
     teamMembers: "{n} people",
@@ -2181,7 +2197,7 @@ export const en: Dictionary = {
     noTeams: "No team yet.",
     usage: {
       title: "Model use",
-      lead: "Heidi's AI answers cost money. You can set the most your people's answers may cost in any thirty days, all of them together. Once it is reached, everyone here keeps practising with the free answers until there is room again.",
+      lead: "Heidi's AI answers cost money. You can set the most your people's answers may cost in any thirty days, all of them together. Once it is reached, everyone here keeps practicing with the free answers until there is room again.",
       used: "Last thirty days: {spent} of {cap}",
       usedNoCap: "Last thirty days: {spent}, no cap set",
       tooFew: "Shown from three people up, so nobody's use can be read off it.",
@@ -2224,11 +2240,11 @@ export const en: Dictionary = {
   streak: {
     today: "Today",
     start: "Start today — a few questions is enough.",
-    doneToday: "Practised today.",
+    doneToday: "Practiced today.",
     weekReached: "Weekly goal reached.",
     freezes: "A missed day is bridged automatically ({n} left).",
-    practise: "Practise",
-    nothingDue: "Nothing is due today. Practise whatever you like — or ask Heidi.",
+    practise: "Practice",
+    nothingDue: "Nothing is due today. Practice whatever you like — or ask Heidi.",
     dueWords: {"one": "1 word is due for review.", "few": "{n} words are due for review.", "many": "{n} words are due for review.", "other": "{n} words are due for review."},
     days: {"one": "{n} day in a row", "few": "{n} days in a row", "many": "{n} days in a row", "other": "{n} days in a row"},
     best: {"one": "Best: {n} day", "few": "Best: {n} days", "many": "Best: {n} days", "other": "Best: {n} days"},
@@ -2249,10 +2265,10 @@ export const en: Dictionary = {
     betweenTheLines: "And you even hear what is meant between the lines.",
     startTitle: "Start here",
     startScene: "See the situation",
-    startPractice: "Practise it now",
+    startPractice: "Practice it now",
     noMissTitle: "Not a single line caught you out.",
     noMissBody: "On to practice, then — the lines you haven\u2019t met yet are waiting there.",
-    practiceAll: "Practise",
+    practiceAll: "Practice",
     again: "Again, with different lines",
     dialectTitle: "You already understand a lot.",
     dialectBody: "Would you like to read the site in Swiss German? You can switch back any time.",
@@ -2304,6 +2320,38 @@ export const en: Dictionary = {
     },
     sameSkill: "{skill}: the same skill as in {scenes}.",
     prepareLink: "Prepare for something coming up",
+    /** Choosing a path, and making one (`profile/path-chooser.tsx`, `path-maker.tsx`). */
+    own: {
+      choose: "Choose your path",
+      lead: "Pick one, or say what you need and get your own.",
+      lessons: "{n} lessons",
+      yours: "Your own path",
+      make: "Make my own path",
+      edit: "Change",
+      ask: "What do you want to be able to do?",
+      example: "For example: an interview at a hospital in March",
+      hint: "An AI picks from the situations in this course. You change what does not fit.",
+      suggest: "Suggest a path",
+      working: "Choosing situations …",
+      myself: "Choose the situations myself",
+      nothing: "Nothing in this course fits that yet. Say it differently, or choose situations below.",
+      byAi: "An AI chose these for what you wrote. Check that they fit.",
+      byRules: "Chosen by the words you used. Check that they fit.",
+      name: "Name of the path",
+      order: "Your lessons, in this order",
+      up: "Move «{title}» up",
+      down: "Move «{title}» down",
+      remove: "Remove «{title}»",
+      add: "Add situations",
+      search: "Search situations",
+      noMatch: "No situation with these words.",
+      save: "Save and start",
+      cancel: "Cancel",
+      delete: "Delete this path",
+      level: "How hard",
+      understand: "Understand first",
+      reply: "Reply first",
+    },
   },
 
   prepare: {
@@ -2320,7 +2368,7 @@ export const en: Dictionary = {
     kept: "Kept on this device.",
     notKept: "Not kept: this help is gone when you leave the page.",
     study: "Read the examples",
-    practise: "Practise",
+    practise: "Practice",
     rolePlay: "Rehearse it with Heidi",
     run: "Go through it step by step",
     none: "No situation here fits that yet.",
@@ -2336,14 +2384,14 @@ export const en: Dictionary = {
     needed: "What did you need, or miss?",
     saveReflection: "Save",
     reflected: "You noted how it went.",
-    makeGoals: "Practise what I needed",
+    makeGoals: "Practice what I needed",
     makeGoalsHelp: "Only if you want: the situations that fit what you needed are added to your situations.",
     goalsAdded: "Added to your situations: {scenes}",
     goalsNone: "No situation fits that yet.",
   },
 
   focus: {
-    minimize: "Minimise",
+    minimize: "Minimize",
     expand: "Continue full screen",
   },
 
@@ -2353,7 +2401,7 @@ export const en: Dictionary = {
     finish: "Done",
     resume: "Continue — question {n} of {total}",
     adjust: "Adjust",
-    adjustTitle: "What and how you practise",
+    adjustTitle: "What and how you practice",
     moveOn: {
       title: "Move on by itself",
       hint: "After a right answer the next question comes by itself, once there has been time to read. Touching the answer holds it.",
@@ -2383,11 +2431,11 @@ export const en: Dictionary = {
     welcomeLead: "Your progress is in this browser — with an account, on all your devices.",
     keep: "Create account",
     title: "What do you need Swiss German for?",
-    lead: "Pick the situations you really find yourself in. Heidi then practises those first — not just any sentences.",
+    lead: "Pick the situations you really find yourself in. Heidi then practices those first — not just any sentences.",
     picked: "{n} chosen",
     chosenTitle: "Your situations",
     chosenLead: "Every practice draws from these first.",
-    cont: "Practise",
+    cont: "Practice",
     change: "Change",
     done: "Done",
   },
@@ -2446,12 +2494,7 @@ export const en: Dictionary = {
       question: "Where do you work?",
       help: "Heidi then puts more weight on sentences from that work in your rounds.",
       options: {
-        care: "Care and support",
-        hospitality: "Hospitality",
-        office: "Office",
-        construction: "Construction and trades",
-        health: "Health and hospital",
-        school: "School and children",
+        ...industryNames("en"),
         other: "Something else",
       },
       other: "What do you do? (optional)",
@@ -2466,7 +2509,7 @@ export const en: Dictionary = {
     },
     hears: {
       question: "How much {variety} do you follow already?",
-      help: "Nobody marks this. It decides what you practise and read first.",
+      help: "Nobody marks this. It decides what you practice and read first.",
       options: {
         little: { title: "Hardly a word", hint: "It still sounds like one long word" },
         some: { title: "Bits and pieces", hint: "I catch the topic, not the details" },
@@ -2519,13 +2562,13 @@ export const en: Dictionary = {
       options: {
         work: { title: "For work", hint: "Office, breaks, after-work drinks" },
         care: { title: "For work in care or a hospital", hint: "Handover, pain, emergency, discharge" },
-        family: { title: "For family and friends", hint: "School, neighbours, invitations" },
+        family: { title: "For family and friends", hint: "School, neighbors, invitations" },
         everyday: { title: "For everyday life", hint: "Shopping, tram, doctor, restaurant" },
-        moving: { title: "I am new here", hint: "Municipality, laundry room, neighbours" },
+        moving: { title: "I am new here", hint: "Municipality, laundry room, neighbors" },
       },
     },
     rhythm: {
-      question: "On how many days a week would you like to practise?",
+      question: "On how many days a week would you like to practice?",
       help: "A few minutes a day are enough. Three days are a good start.",
     },
     reminders: {
@@ -2546,7 +2589,7 @@ export const en: Dictionary = {
     },
     interests: {
       question: "What are you interested in?",
-      help: "Heidi then shows you programmes and channels you would enjoy listening to anyway, the course's words on these topics and, if you like, short texts about them. Choose as many as you like.",
+      help: "Heidi then shows you programs and channels you would enjoy listening to anyway, the course's words on these topics and, if you like, short texts about them. Choose as many as you like.",
       options: {
         politics: "Politics and news",
         sport: "Sport",
@@ -2579,7 +2622,7 @@ export const en: Dictionary = {
     },
     coach: {
       title: "Heidi's review",
-      offer: "Shall Heidi look at how it is going and tell you what is worth practising now?",
+      offer: "Shall Heidi look at how it is going and tell you what is worth practicing now?",
       sent: "For that, numbers from your practice go to a language model: how often each topic was asked and missed. No sentences, nothing you wrote. Once a week with Heidi Max, otherwise once in 30 days.",
       start: "Do the review",
       working: "Heidi is looking …",
@@ -2589,8 +2632,8 @@ export const en: Dictionary = {
       weakScene: "Missed most often: the situation «{scene}», {missed} of {asked} answers.",
       tooHard: "Many questions went wrong. One step easier helps until more of it holds.",
       tooEasy: "Almost everything holds. One step harder takes you further.",
-      drillTopic: "Practise by itself: {topic}",
-      drillScene: "Practise «{scene}» again",
+      drillTopic: "Practice by itself: {topic}",
+      drillScene: "Practice «{scene}» again",
       easier: "One step easier",
       harder: "One step harder",
       applied: "Set",
@@ -2638,12 +2681,12 @@ export const en: Dictionary = {
       title: "Where am I?",
       empty: "Nothing started yet. After your first round you will see here where you are.",
       situations: "{started} of {total} situations started",
-      words: { one: "{n} word practised", few: "{n} words practised", many: "{n} words practised", other: "{n} words practised" },
-      grammar: { one: "{n} grammar topic practised", few: "{n} grammar topics practised", many: "{n} grammar topics practised", other: "{n} grammar topics practised" },
+      words: { one: "{n} word practiced", few: "{n} words practiced", many: "{n} words practiced", other: "{n} words practiced" },
+      grammar: { one: "{n} grammar topic practiced", few: "{n} grammar topics practiced", many: "{n} grammar topics practiced", other: "{n} grammar topics practiced" },
       listening: { one: "{n} listening lesson done", few: "{n} listening lessons done", many: "{n} listening lessons done", other: "{n} listening lessons done" },
       listeningBegun: { one: "{n} listening lesson started", few: "{n} listening lessons started", many: "{n} listening lessons started", other: "{n} listening lessons started" },
       speaking: { one: "{n} speaking take", few: "{n} speaking takes", many: "{n} speaking takes", other: "{n} speaking takes" },
-      holding: { one: "{n} learnt", few: "{n} learnt", many: "{n} learnt", other: "{n} learnt" },
+      holding: { one: "{n} learned", few: "{n} learned", many: "{n} learned", other: "{n} learned" },
     },
     usage: {
       title: "Am I using Heidi well?",
@@ -2660,15 +2703,15 @@ export const en: Dictionary = {
         piling: "Take these first, then something new.",
         goalHigh: "For three weeks your weekly goal has been higher than your days allowed. A goal you reach helps more.",
         listenFirst: "In this course listening comes first, and you have not tried a listening lesson yet.",
-        wordsOnly: "So far you practise single words. In a situation you hear them in whole sentences.",
-        situationsOnly: "So far you practise situations only. A listening lesson adds real voices.",
+        wordsOnly: "So far you practice single words. In a situation you hear them in whole sentences.",
+        situationsOnly: "So far you practice situations only. A listening lesson adds real voices.",
         speakNever: "You already understand quite a bit. Try a speaking task: nobody listens, and nothing is marked.",
-        goalLow: "For three weeks you have practised more often than you set out to.",
+        goalLow: "For three weeks you have practiced more often than you set out to.",
         fine: "This is going well: you are in your rhythm, and nothing is piling up.",
       },
       actions: {
         review: "Review now",
-        round: "Practise a round",
+        round: "Practice a round",
         scene: "New: “{scene}”",
         situations: "Choose a situation",
         listen: "Find something to listen to",
@@ -2680,7 +2723,7 @@ export const en: Dictionary = {
   },
   practice: {
     builder: {
-      title: "What do you want to practise?",
+      title: "What do you want to practice?",
       lead: "Only the words, one grammar topic, one situation or a whole area: a quick round, or until it sticks.",
       what: "What",
       which: "Which",
@@ -2716,7 +2759,7 @@ export const en: Dictionary = {
       },
       hardFirst: "Hardest first",
       start: "Start",
-      weakNone: "Nothing answered wrong yet. Practise first; what doesn't stick yet shows up here.",
+      weakNone: "Nothing answered wrong yet. Practice first; what doesn't stick yet shows up here.",
       weakCount: "{n} words and lines you answered wrong",
       cardOpen: "Choose",
     },
@@ -2730,12 +2773,12 @@ export const en: Dictionary = {
       answers: "{answers} answers · right from the start: {straight}",
       hardest: "Missed most",
       again: "Next drill",
-      entry: "Practise until it sticks",
+      entry: "Practice until it sticks",
     },
     title: "Exercises",
     lead: "A short set of questions, a few minutes. Built from the rules Heidi applies herself, from the lines people actually say — and from the words you kept.",
     note: "What you keep stays in your browser while you are signed out. With an account it is saved with the account, unless you choose to keep it on this device only in settings. The questions from the vocabulary need no account.",
-    start: "Practise",
+    start: "Practice",
     startFocus: "From the situations you chose.",
     roundWhy: {
       count: {
@@ -2805,12 +2848,7 @@ export const en: Dictionary = {
           moving: "settling in",
         },
         role: {
-          care: "care",
-          hospitality: "hospitality",
-          office: "office work",
-          construction: "construction",
-          health: "health care",
-          school: "school",
+          ...industryShorts("en"),
           other: "your work",
         },
         goal: {
@@ -2864,10 +2902,10 @@ export const en: Dictionary = {
       askTitle: "Carry on with Heidi",
       moreOnTopic: "More on this topic",
       wordPage: "Everything on this word",
-      practiseTopic: "Practise exactly this",
+      practiseTopic: "Practice exactly this",
       openScene: "Whole situation",
-      practiseScene: "Practise this situation",
-      practiseWord: "Practise this word",
+      practiseScene: "Practice this situation",
+      practiseWord: "Practice this word",
       showMeaning: "Show the meaning",
       alwaysMeaning: "Always show meanings right away",
       saveWord: "Save word",
@@ -2905,8 +2943,8 @@ export const en: Dictionary = {
       clock: "Which number is that?",
       meaning: "What does the word mean here?",
       /** The word stands alone: the pack has no sentence for it, so there is no "here". */
-      synonym: "Which word means the same thing when talking about speed?",
-      antonym: "Which word means the opposite when talking about speed?",
+      synonym: "Which word means the same?",
+      antonym: "Which word means the opposite?",
       meaningAlone: "What does this word mean?",
       meaningFromGerman: "Which word says this {varietyIn}?",
       spot: "Which word is not {variety}?",
@@ -2943,7 +2981,7 @@ export const en: Dictionary = {
       "small-word": "One small word decides the whole sentence — it is shown above. These are exactly the words one misses, because in Standard German they sound different or do not exist.",
       "whose": "Zurich German has no genitive: «em Herr Meier sis Zimmer» is Herrn Meiers Zimmer, «de Anna ihri Schwöschter» is Annas Schwester. First whom it belongs to, then the thing. Listen for WHOSE it is.",
       "relative": "Zurich German says «wo» for der, die, das in a relative clause: «De Maa, wo dört staht» is the man who is standing there. Here «wo» does not ask where. Listen for WHO does what.",
-      "thanks-sorry": "The reply reacts to what happened: a favour gets thanks, a complaint an apology, flowers a vase. The participle says what happened: aagnoh, gleert, mitbrocht.",
+      "thanks-sorry": "The reply reacts to what happened: a favor gets thanks, a complaint an apology, flowers a vase. The participle says what happened: aagnoh, gleert, mitbrocht.",
       "comfort": "Somebody who is afraid, in pain or not up to it needs an answer to exactly that first — not information about something else.",
       "wish": "hett, wär, würd, chönnt, sött, wett are hätte, wäre, würde, könnte, sollte, möchte: a wish, a polite request or something that is not so. Hear «hett» as «hät» and a wish becomes a fact.",
       "clitic": "The unstressed pronouns shrink: en = ihn, em = ihm, ere = ihr, s = es, mer = mir, der = dir. They look like articles, but no noun follows. Listen for WHO it is about.",
@@ -3000,9 +3038,9 @@ export const en: Dictionary = {
     quickTitle: "For the quick round above",
     customise: {
       title: "Choose your own round",
-      lead: "What you practise, how hard, how long, and how Heidi corrects.",
+      lead: "What you practice, how hard, how long, and how Heidi corrects.",
     },
-    modeTitle: "What do you want to practise?",
+    modeTitle: "What do you want to practice?",
     modeMixed: "Mixed",
     modeMixedNote: "All of it, shuffled — the ordinary way.",
     modeTap: "Choose only",
@@ -3018,8 +3056,8 @@ export const en: Dictionary = {
     modeCard: "Cards",
     modeCardNote: "Word on the front, meaning on the back. The fastest.",
 
-    flowTitle: "Practise or test?",
-    flowPractice: "Practise",
+    flowTitle: "Practice or test?",
+    flowPractice: "Practice",
     flowPracticeNote: "The answer and the explanation right after each question.",
     flowTest: "Test",
     flowTestNote: "Every question first, then every answer with its explanation.",
@@ -3027,7 +3065,7 @@ export const en: Dictionary = {
     testLead:
       "{total} questions in a row. Heidi says nothing as you go — the answers and the explanations all arrive at the end.",
     testOnlyObjective:
-      "A test only asks questions that can be marked outright. Writing and cards are marked by you, which you can practise but nobody can measure.",
+      "A test only asks questions that can be marked outright. Writing and cards are marked by you, which you can practice but nobody can measure.",
     testStart: "Start the test",
     testProgress: "{n} of {total}",
     testTimerOff: "No clock",
@@ -3044,10 +3082,10 @@ export const en: Dictionary = {
     testUnanswered: "Not answered",
     testAgain: "Another test",
     focusTitle: "What is catching you out",
-    focusLead: "These keep coming back wrong for you. One tap practises only those.",
+    focusLead: "These keep coming back wrong for you. One tap practices only those.",
     drills: { title: "Drill one thing", lead: "Only verb forms, only articles, only the sound rules or only the polite word, one question after another, until the pattern holds." },
     scopedTo: "Just: {what}",
-    scopeAll: "Practise everything",
+    scopeAll: "Practice everything",
     scopeEmpty:
       "There are no questions for this yet. That does not mean the topic is unimportant — only that Heidi has no examples for it so far.",
     origin: "The other one is {origin}.",
@@ -3079,7 +3117,7 @@ export const en: Dictionary = {
     keptHere: "What you answered today is kept on this device only. With a free account it stays yours, and Heidi can email you on the evening questions are due.",
     keepProgress: "Keep my progress",
     remindOffer: "Heidi can email you on the evening questions are due.",
-    goalOffer: "On how many days a week would you like to practise? Heidi asks this once, so that the week fits you. You can change it in your profile at any time.",
+    goalOffer: "On how many days a week would you like to practice? Heidi asks this once, so that the week fits you. You can change it in your profile at any time.",
     notNow: "Not now",
     remindMe: "Remind me",
     againTitle: "Worth another look",
@@ -3094,7 +3132,7 @@ export const en: Dictionary = {
     /** The difficulty chip on every question (`question-card.tsx`, `docs/difficulty.md`). */
     levelBadge: { label: "Difficulty", easy: "Easy", medium: "Medium", hard: "Hard" },
     /** How Heidi picks the way to answer (`ladder.ts`), said once in the sitting"s settings. */
-    ladderHint: "Heidi picks how you answer each question: first you recognise it, then you build it from word tiles, then you write it yourself. A topic is complete only once you answer it at Hard.",
+    ladderHint: "Heidi picks how you answer each question: first you recognize it, then you build it from word tiles, then you write it yourself. A topic is complete only once you answer it at Hard.",
     fresh: {
       difficultyTitle: "How hard?",
       easier: "Easier",
@@ -3144,7 +3182,7 @@ export const en: Dictionary = {
     },
     whyTitle: "Why the exercises are built this way",
     whyLead:
-      "Every decision here can be checked. Where the research gives a direction and not a number, the number is marked as our judgement — not as a finding.",
+      "Every decision here can be checked. Where the research gives a direction and not a number, the number is marked as our judgment — not as a finding.",
     why: [
       {
         claim: "Being asked beats looking again.",
@@ -3185,13 +3223,13 @@ export const en: Dictionary = {
       {
         claim: "No points, no percentage — and a streak without reproach.",
         detail:
-          "Points measure how much Heidi you consumed while looking like a measure of learning. The streak only counts days you practised and never ends with «lost». What is here are counts of what you did.",
+          "Points measure how much Heidi you consumed while looking like a measure of learning. The streak only counts days you practiced and never ends with «lost». What is here are counts of what you did.",
         source: ["yang-2021"],
       },
       {
         claim: "What you already know counts, your other languages included.",
         detail:
-          "That is why the profile lets you say which other languages you know: a word you know from one of them («Velo», French «vélo») then counts as easy, and Heidi names the word you know. In one learning experiment, words that resemble their translation were learned more easily and forgotten less than others. Research on third languages says that languages already learned carry over into a new one, and disagrees about which; that work is about grammar. Applying it to single words is our judgement.",
+          "That is why the profile lets you say which other languages you know: a word you know from one of them («Velo», French «vélo») then counts as easy, and Heidi names the word you know. In one learning experiment, words that resemble their translation were learned more easily and forgotten less than others. Research on third languages says that languages already learned carry over into a new one, and disagrees about which; that work is about grammar. Applying it to single words is our judgment.",
         source: ["de-groot-keijzer-2000", "rothman-2015", "bardel-falk-2007"],
       },
       {
@@ -3209,7 +3247,7 @@ export const en: Dictionary = {
       {
         claim: "Practice that you mostly get right worries less — so we aim for about four in five.",
         detail:
-          "Across 24 studies, practice tests reduced test anxiety (g ≈ −0.52), easy ones more than hard ones. A test learns most about you when you get half right; aiming at 70–80 % right costs about 20 to 60 % more questions for the same certainty. So the next level opens once you miss at most one answer in five. The exact number is our judgement.",
+          "Across 24 studies, practice tests reduced test anxiety (g ≈ −0.52), easy ones more than hard ones. A test learns most about you when you get half right; aiming at 70–80 % right costs about 20 to 60 % more questions for the same certainty. So the next level opens once you miss at most one answer in five. The exact number is our judgment.",
         source: ["yang-2023", "linacre-2006"],
       },
     ],
@@ -3237,9 +3275,9 @@ export const en: Dictionary = {
     areasLead: "Dialect boundaries do not follow cantonal ones — hence points rather than areas. The cantons are listed because you know which one you are in.",
     cantons: "Cantons",
     country: "Country",
-    marksTitle: "How to recognise them",
+    marksTitle: "How to recognize them",
     marksLead: "Forms Heidi's own check actually tells apart. On the left the local form, on the right the Zurich one.",
-    marksNone: "Heidi cannot yet recognise this dialect by specific forms. Nothing here, rather than something plausible.",
+    marksNone: "Heidi cannot yet recognize this dialect by specific forms. Nothing here, rather than something plausible.",
     taught: "This is the one you learn here",
     sourcesTitle: "Sources",
     groupsTitle: "The three branches",
@@ -3268,13 +3306,13 @@ export const en: Dictionary = {
     diagnosticOutside: "Next door",
     diagnosticStandard: "Standard German",
     hearTitle: "What it sounds like",
-    hearLead: "Programmes and films in which this dialect is mostly what you hear. Checked links — we record nothing ourselves.",
+    hearLead: "Programs and films in which this dialect is mostly what you hear. Checked links — we record nothing ourselves.",
     hearNone:
       "Nothing checked in the register for this dialect yet. Better nothing than a link nobody has listened to.",
     hearAll: "Every listening source",
     reader: {
       title: "Where is this message from?",
-      lead: "Paste a message you received — from your boss, a neighbour, the class group chat. Heidi shows which forms come from where, and what the words mean.",
+      lead: "Paste a message you received — from your boss, a neighbor, the class group chat. Heidi shows which forms come from where, and what the words mean.",
       placeholder: "e.g. Dr Giel und ds Meitschi hei Miuch gno.",
       button: "Place it",
       failed: "That didn’t work. Please try again.",
@@ -3338,7 +3376,7 @@ export const en: Dictionary = {
 
   grammar: {
     practiseLabel: "More examples",
-    practiseSay: "Give me two sentences to practise «{word}» — then test me on one.",
+    practiseSay: "Give me two sentences to practice «{word}» — then test me on one.",
     title: "Grammar",
     lead: "What makes {variety} hard to follow — first the things a sentence fails on outright, then the things you will understand but would never say yourself.",
     none: { lead: "This course has no grammar pages yet.", drills: "Until it has, each of these drills asks one pattern, question after question, until it holds:" },
@@ -3355,7 +3393,7 @@ export const en: Dictionary = {
       },
     },
     allTopics: "All topics",
-    practiseTopic: "Practise this topic",
+    practiseTopic: "Practice this topic",
     whereTitle: "Where this actually comes up",
     whereLead: "The same structure, in sentences people actually say.",
     prevLabel: "Previous",
@@ -3363,7 +3401,7 @@ export const en: Dictionary = {
     topics: {
       "question-words": {
         title: "Question words — and the trap among them",
-        rule: "wänn, wo, was, wie, weer. Most are recognisable; one is not.",
+        rule: "wänn, wo, was, wie, weer. Most are recognizable; one is not.",
         watch: "«Wänn» sounds like German «wenn». You hear a condition where a question was asked — and your answer then fits something nobody asked.",
       },
       "indefinite-article": {
@@ -3443,7 +3481,7 @@ export const en: Dictionary = {
       },
       "clock-time": {
         title: "am vieri, halbi drüü — telling the time",
-        rule: "«am» means «at», «ab» means «past»: am viertel ab achti = at quarter past eight. The full hour usually takes an -i: am vieri, am achti, am zwölfi. «Halbi drüü» is half past two, 2:30 — counted towards three, as in German.",
+        rule: "«am» means «at», «ab» means «past»: am viertel ab achti = at quarter past eight. The full hour usually takes an -i: am vieri, am achti, am zwölfi. «Halbi drüü» is half past two, 2:30 — counted toward three, as in German.",
         watch: "All three little words mean something else in German: «am» sounds like «am Montag» (on Monday), «ab» like «ab acht Uhr» (from eight). But «viertel ab achti» is 8:15, not «from 7:45».",
       },
       "verb-order": {
@@ -3459,7 +3497,7 @@ export const en: Dictionary = {
       directions: {
         title: "ine, use, ufe, abe — no hin or her",
         rule: "Direction words end in -e: ine (in), use (out), ufe (up), abe (down), ume (over, around). One word serves both directions.",
-        watch: "German separates «hin» (away from me) from «her» (towards me): hinein and herein. Zurich German does not: «Chömed Sie ine» and «Gönd Sie ine» use the same ine. Do not look for the difference — it is in the verb, not in the direction word.",
+        watch: "German separates «hin» (away from me) from «her» (toward me): hinein and herein. Zurich German does not: «Chömed Sie ine» and «Gönd Sie ine» use the same ine. Do not look for the difference — it is in the verb, not in the direction word.",
       },
       "names-article": {
         title: "de Peter, d Anna — the article before a name",
@@ -3505,7 +3543,7 @@ export const en: Dictionary = {
     patternsEmpty:
       "Nothing to show yet. Once you have kept a few words, this is where the sound correspondences that keep turning up in them appear — that a German k becomes ch, for instance. Read off your own list; nothing is measured about you.",
     masteredTitle: "What you can do now",
-    masteredCount: "{n} things learnt",
+    masteredCount: "{n} things learned",
     masteredLead:
       "Not a count of how often you have been here — a count of what you now get right. Asked at least four times, and almost always answered.",
     masteredTopics: "Grammar",
@@ -3531,7 +3569,7 @@ export const en: Dictionary = {
     after: "Before {before} of {total}, now {after} of {total}.",
     bothDone: "You have taken both checks.",
     notCounted: "You have taken this check before. Your first result is the one that counts.",
-    practise: "Practise these situations now",
+    practise: "Practice these situations now",
     team: "If you share your progress with a team, the lead sees your two results. Nobody sees your answers.",
     failed: "The result could not be saved. Please try again.",
     listen: {
@@ -3554,12 +3592,12 @@ export const en: Dictionary = {
     kicker: "Lesson",
     warmup: "Warm-up",
     read: "Read",
-    practice: "Practise",
+    practice: "Practice",
     test: "Test",
     warmupLead: "A few questions before anything is explained. Guess if you don't know: trying first helps what comes next stick.",
     readLead: "The words that carry this situation, each in the line it is said in.",
     practiceLead: "Now the situation itself: hear the lines, choose what was meant, say your part.",
-    practiceGo: "Practise the situation",
+    practiceGo: "Practice the situation",
     toTest: "To the test",
     testLead: "{n} new questions, none from the warm-up. {pass} right passes.",
     testStart: "Start the test",
@@ -3568,7 +3606,7 @@ export const en: Dictionary = {
     again: "Take the test again",
     next: "Next lesson: {title}",
     pathDone: "That was the last lesson of this path.",
-    noTest: "This lesson has too few fair questions for a test yet. Practising the situation completes it.",
+    noTest: "This lesson has too few fair questions for a test yet. Practicing the situation completes it.",
     complete: "Mark as done",
     testOut: "Already know this? Take the test",
     passedMark: "Passed",
@@ -3576,7 +3614,7 @@ export const en: Dictionary = {
     skipWarmup: "Skip",
     /** A test not passed yet: said as «not yet», with the way back, never as a verdict. */
     notYet: "Not yet: {score} of {total}.",
-    notYetLine: "{pass} right passes. Practise the situation once more, then try again. You can take the test as often as you like.",
+    notYetLine: "{pass} right passes. Practice the situation once more, then try again. You can take the test as often as you like.",
     notYetRead: "{pass} right passes. Read the lesson once more, then try again. You can take the test as often as you like.",
     readAgain: "Read it again",
     reviewTitle: "Your answers, explained",
@@ -3711,7 +3749,7 @@ export const en: Dictionary = {
       reported: "Thank you. The team will look at it. The name is hidden on this device.",
       failed: "That did not work. Please try again.",
     },
-    title: "Practise together",
+    title: "Practice together",
     lead: "Challenge someone with ten questions, or play a live round together, everyone on their own phone. Nobody needs an account.",
     challengeTitle: "Challenge someone",
     challengeLead: "Ten questions, the same for everyone and in the same order. You get a link; whoever opens it plays the same questions and lands on the same board.",
@@ -3788,7 +3826,7 @@ export const en: Dictionary = {
     standing: "Place {rank} · {score} points",
     rightAnswer: "The answer was: {answer}",
     waitNext: "The next question comes when the host moves on.",
-    practiseOn: "Keep practising on your own",
+    practiseOn: "Keep practicing on your own",
     share: "Share…",
     copy: "Copy link",
     copied: "Link copied",
@@ -3806,7 +3844,7 @@ export const en: Dictionary = {
       tooMany: "Too many tries. Wait a moment.",
       tooFew: "There are not enough questions on that yet. Pick something else.",
       network: "No connection. Try again.",
-      unavailable: "Practising together does not work on this installation: there is no database.",
+      unavailable: "Practicing together does not work on this installation: there is no database.",
     },
   },
 
@@ -3901,11 +3939,11 @@ export const en: Dictionary = {
       reportPick: "Choose a reason to send a report.",
       // The words of the messenger that draws the conversations (`@bitbaum/chatkit/messenger`, `exchange/messenger.tsx`).
       activity: {
-        open: "Practise together",
+        open: "Practice together",
         lead: "An activity with two roles: each of you reads only your own card.",
         none: "There is no activity for this course yet.",
         all: "All activities",
-        withPartner: "Practise it with a partner",
+        withPartner: "Practice it with a partner",
         languageFirst: "Which language first?",
         myRole: "My role",
         partnerRole: "Your partner: {role}",
@@ -3919,8 +3957,8 @@ export const en: Dictionary = {
         again: "Start again",
         done: "All rounds done: each of you has played both roles.",
         invite: "Draft an invitation",
-        invitation: "Shall we practise «{title}»? I’ll start as «{mine}», you take «{theirs}». First language: {language}. You’ll find it under «{open}» in this conversation.",
-        invitationAlone: "Shall we practise «{title}»? I’ll start as «{mine}», you take «{theirs}». You’ll find it under «{open}» in this conversation.",
+        invitation: "Shall we practice «{title}»? I’ll start as «{mine}», you take «{theirs}». First language: {language}. You’ll find it under «{open}» in this conversation.",
+        invitationAlone: "Shall we practice «{title}»? I’ll start as «{mine}», you take «{theirs}». You’ll find it under «{open}» in this conversation.",
         partner: "Choose a partner in language exchange",
         solo: "No partner right now? Rehearse alone",
       },
@@ -3970,7 +4008,7 @@ export const en: Dictionary = {
         private: "Audio only, directly between your two devices. Our server only helps them find each other. Nobody records the call, Heidi included.",
         ended: {
           declined: "The call was declined.",
-          cancelled: "The call was cancelled.",
+          cancelled: "The call was canceled.",
           missed: "Nobody answered.",
           hangup: "The call has ended.",
           lost: "The connection was lost, and the call has ended.",
@@ -4313,7 +4351,7 @@ export const en: Dictionary = {
       failed: "That did not work. Please try again.",
     },
     title: "Study groups",
-    lead: "Practise with other people — Heidi is in the group. Write her name in the conversation when you want her to answer.",
+    lead: "Practice with other people — Heidi is in the group. Write her name in the conversation when you want her to answer.",
     empty: "You are not in any group yet.",
     createTitle: "Open a group",
     createHint: "Give it a name. You will get a link to pass on.",
@@ -4337,18 +4375,18 @@ export const en: Dictionary = {
     inviteHint: "Whoever has the link can join. Only pass it on if you mean to.",
     qrAlt: "QR code for the invite link",
     joinTeam: "{team} invites you",
-    joinTeamLead: "Practise the lines that are really said at work: a few minutes a day, on your phone. Only you see what you practise, unless you choose to show it.",
+    joinTeamLead: "Practice the lines that are really said at work: a few minutes a day, on your phone. Only you see what you practice, unless you choose to show it.",
     startKicker: "Start here",
     startLead: "The first of {n} situations: {focus}. About five minutes.",
     startCta: "Start",
     startAll: "All situations",
     poster: "Poster to put up",
-    posterTitle: "Practise {variety} with {team}",
+    posterTitle: "Practice {variety} with {team}",
     posterLead: "The lines that are really said at work. A few minutes a day, on your own phone.",
-    posterSteps: ["Scan the code", "Sign in or create an account", "Practise the first situation"],
+    posterSteps: ["Scan the code", "Sign in or create an account", "Practice the first situation"],
     posterFocus: "Focus: {focus}",
     posterPrint: "Print",
-    posterFoot: "Free. Only you see what you practise, unless you choose to show it.",
+    posterFoot: "Free. Only you see what you practice, unless you choose to show it.",
     copyLink: "Copy link",
     copied: "Copied",
     rotate: "Make a new link",
@@ -4406,7 +4444,7 @@ export const en: Dictionary = {
     formatLabel: "Shape",
     cadenceLabel: "Repeat",
     linkLabel: "Room link",
-    linkHint: "An https link to your meeting room. Heidi carries no video of its own — it schedules the round and practises with you before and after.",
+    linkHint: "An https link to your meeting room. Heidi carries no video of its own — it schedules the round and practices with you before and after.",
     open: "Open it",
     opening: "Opening …",
 
@@ -4426,7 +4464,7 @@ export const en: Dictionary = {
     scheduled: "Scheduled",
     scheduleIt: "Turn it into a round",
 
-    practiceTitle: "Practise out loud",
+    practiceTitle: "Practice out loud",
     practiceLead: "Record yourself talking about something. A minute is enough.",
     record: "Record",
     stop: "Done",
@@ -4471,7 +4509,7 @@ export const en: Dictionary = {
     micDenied: "This needs the microphone. Allow it from your browser address bar.",
     micUnsupported: "This browser cannot record. Try it on your phone, or in another browser.",
     measured: "Measured",
-    varietyLabel: "Which language are you practising?",
+    varietyLabel: "Which language are you practicing?",
     varietyBridge: "Swiss Standard German",
     varietyMeasuresOnly: "Heidi measures the recording on your device. You type the sentence yourself — no system writes {variety} down reliably.",
     varietyTranscribes: "Heidi writes it down and can talk about your words. The recording goes once to a service for that.",
@@ -4537,7 +4575,7 @@ export const en: Dictionary = {
       huntingForWords: "When you were speaking, you were speaking briskly — the time went into the pauses. That is word-hunting rather than slowness: say the same thing again straight away and the hunting drops out.",
       cameStraightThrough: "You came through without hunting for words. Next time take a topic you have never said out loud.",
       filledPauses: "{n} filled pauses (“uh”, “um”). Native speakers do it constantly — counted, not corrected.",
-      spokeTargetInBridge: "There were dialect words in there, although you were practising Standard German. Where {variety} is spoken, that happens all the time and it is not a mistake — just worth knowing if you mean to speak Standard German at a counter.",
+      spokeTargetInBridge: "There were dialect words in there, although you were practicing Standard German. Where {variety} is spoken, that happens all the time and it is not a mistake — just worth knowing if you mean to speak Standard German at a counter.",
     },
 
     historyTitle: "Your recordings",
@@ -4574,8 +4612,8 @@ export const en: Dictionary = {
   },
 
   organisations: {
-    title: "Heidi for organisations",
-    lead: "Give people a way to practise the language they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
+    title: "Heidi for organizations",
+    lead: "Give people a way to practice the language they meet at work and in daily life. Start with situations relevant to your team and tell us what a pilot should help them do.",
     stakeLabel: "What a misunderstanding costs",
     offerLabel: "What Heidi does",
     unknownLabel: "What we would have to ask you",
@@ -4584,14 +4622,14 @@ export const en: Dictionary = {
     readMore: "Read on",
     startTitle: "What happens if you write",
     teamsTitle: "Heidi for Teams",
-    teamsBody: "Create a group for your team and choose its focus — the situations in a care home, for example. Your people practise on their own devices and decide for themselves whether to show you which situations they are secure in. Whoever masters a situation gets a certificate for it, which you can check through its link.",
+    teamsBody: "Create a group for your team and choose its focus — the situations in a care home, for example. Your people practice on their own devices and decide for themselves whether to show you which situations they are secure in. Whoever masters a situation gets a certificate for it, which you can check through its link.",
     teamsCta: "Create a team",
     passesTitle: "Passes for your people",
     passesBody: "With a pass, a person can ask Heidi three times as much in the chat. Write to us for how many people and for how long. We agree the price and the way you pay with you directly, and you get one code per person. Each person redeems their code in their own account.",
     passesCta: "Ask for passes",
     talk: "Write to us",
-    heroTitle: "Your staff practise the language they need at work",
-    heroLead: "On their own phones, about five minutes at a time, in the situations of their work: a handover, a resident in pain, a relative on the phone. You see who takes part, never what anyone got wrong.",
+    heroTitle: "Your staff practice the language they need at work",
+    heroLead: "On their own phones, about five minutes at a time, in the situations of their work: the client meeting, the team call, the shift handover, the phone at eight in the morning. You see who takes part, never what anyone got wrong.",
     pilotTerms: "A pilot: 4 weeks · one team · free · a check before and after",
     pilotLabel: "What a pilot is",
     pilotFacts: [
@@ -4603,9 +4641,9 @@ export const en: Dictionary = {
     pilotCta: "Ask for a pilot",
     briefLink: "One page for your management, to print",
     plansTitle: "Heidi for a team",
-    plansFor: "For care homes, hospitals, schools, language schools, relocation services and employers whose people need a national language or the dialect at work.",
-    plansPilot: "It starts with a pilot: four weeks with one team, free. People join by a link, on their own phone, and take the same short check at the start and at the end. The organisation sees the average, never one person's answers.",
-    plansPasses: "After the pilot, the price per seat is agreed with the organisation directly; a list price is published once someone has paid it. Each person redeems a code in their own account, and whoever leaves frees their seat for someone new.",
+    plansFor: "For banks, industry, retail, public offices, care homes, hospitals, schools and every employer whose people need a national language, English or the dialect at work.",
+    plansPilot: "It starts with a pilot: four weeks with one team, free. People join by a link, on their own phone, and take the same short check at the start and at the end. The organization sees the average, never one person's answers.",
+    plansPasses: "After the pilot, the price per seat is agreed with the organization directly; a list price is published once someone has paid it. Each person redeems a code in their own account, and whoever leaves frees their seat for someone new.",
   },
 
   situations: {
@@ -4619,7 +4657,7 @@ export const en: Dictionary = {
     linesLabel: "lines",
     heardLabel: "to understand",
     grammarLabel: "What keeps coming up here",
-    practiseLabel: "Practise",
+    practiseLabel: "Practice",
     backLabel: "All situations",
     strength: {
       title: "How far you are here",
@@ -4628,12 +4666,12 @@ export const en: Dictionary = {
       steady: "Most of it holds",
       sure: "You can follow this situation",
       claim: "You understand {variety} in this situation — checked against all {total} phrases that come up here.",
-      progress: "{held} of {total} phrases learnt",
+      progress: "{held} of {total} phrases learned",
       stuckNote: "{stuck} of them came back after a gap and still held.",
       remainingTitle: "Still to go",
-      drill: "Practise this situation",
-      drillAgain: "Keep practising",
-      noneYet: "Practise this situation and this will say how far you are.",
+      drill: "Practice this situation",
+      drillAgain: "Keep practicing",
+      noneYet: "Practice this situation and this will say how far you are.",
       localOnly: "Your browser works this out. It does not leave this device.",
       boardTitle: "Where you are strong",
       boardLead: "Situation by situation. You can be sure in a care home and lost in a restaurant — that is not a contradiction, it is the point.",
@@ -4642,7 +4680,7 @@ export const en: Dictionary = {
     domains: {
       "settling-in": {
         title: "Settling in",
-        lead: "The residents’ office, the supermarket, the neighbours, the train, the post office and the bank: the doors of the first weeks, in Standard German as Switzerland speaks and writes it.",
+        lead: "The residents’ office, the supermarket, the neighbors, the train, the post office and the bank: the doors of the first weeks, in Standard German as Switzerland speaks and writes it.",
       },
       "health": {
         title: "Health and insurance",
@@ -4674,7 +4712,7 @@ export const en: Dictionary = {
       },
       relocation: {
         title: "New here: the first weeks",
-        lead: "In the first weeks people meet Switzerland at doors no course practises: the apartment viewing, the handover, the health insurer, the search for a family doctor.",
+        lead: "In the first weeks people meet Switzerland at doors no course practices: the apartment viewing, the handover, the health insurer, the search for a family doctor.",
       },
     },
     scenes: {
@@ -4687,7 +4725,7 @@ export const en: Dictionary = {
         scene: "Where the milk is, what is on offer, the loyalty card, the bag, the price and paying by card.",
       },
       "new-neighbours": {
-        title: "Meeting the neighbours",
+        title: "Meeting the neighbors",
         scene: "Names, where you are from, the laundry room and your day for it, the rubbish and quiet hours. Five minutes in the stairwell.",
       },
       "train-counter": {
@@ -4740,11 +4778,11 @@ export const en: Dictionary = {
       },
       "appointment-email": {
         title: "Answering an appointment e-mail",
-        scene: "The day-care centre proposes a time, you cannot come, you suggest another, and they confirm.",
+        scene: "The day-care center proposes a time, you cannot come, you suggest another, and they confirm.",
       },
       "rm-greetings": {
         title: "Hello and goodbye",
-        scene: "A greeting, your name, where you are from. The first exchange with a neighbour, and the one you will have every day.",
+        scene: "A greeting, your name, where you are from. The first exchange with a neighbor, and the one you will have every day.",
       },
       "rm-shop": {
         title: "At the shop",
@@ -4772,7 +4810,7 @@ export const en: Dictionary = {
       },
       "health-insurance": {
         title: "The health insurer on the phone",
-        scene: "Three months to choose, the deductible, the premium, the dentist, an offer by email. Said fast, from a call centre, with words nobody has explained.",
+        scene: "Three months to choose, the deductible, the premium, the dentist, an offer by email. Said fast, from a call center, with words nobody has explained.",
       },
       "new-doctor": {
         title: "Finding a family doctor",
@@ -4848,11 +4886,11 @@ export const en: Dictionary = {
       },
       neighbours: {
         title: "In the stairwell",
-        scene: "The laundry room, the bike in the hallway, the rubbish. A note on the door is not a request here — somebody who reads it as one becomes the difficult neighbour without ever being told.",
+        scene: "The laundry room, the bike in the hallway, the rubbish. A note on the door is not a request here — somebody who reads it as one becomes the difficult neighbor without ever being told.",
       },
       appointment: {
         title: "On the telephone",
-        scene: "The hardest channel in any second language and the one nobody practises: no face, no context, and a stranger working through a list.",
+        scene: "The hardest channel in any second language and the one nobody practices: no face, no context, and a stranger working through a list.",
       },
       "small-talk": {
         title: "At the lunch table",
@@ -4904,7 +4942,7 @@ export const en: Dictionary = {
       },
       buenzli: {
         title: "Dealing with a Bünzli",
-        scene: "«Bünzli» is Zurich's word for the neighbour who knows the house rules and enforces them — laundry day, quiet hours, the cardboard. It is rarely meant badly. Argue and you lose; thank them and ask where it is written, and you have peace.",
+        scene: "«Bünzli» is Zurich's word for the neighbor who knows the house rules and enforces them — laundry day, quiet hours, the cardboard. It is rarely meant badly. Argue and you lose; thank them and ask where it is written, and you have peace.",
       },
       "relative-phone": {
         title: "A relative on the phone",
@@ -4994,7 +5032,7 @@ export const en: Dictionary = {
     eyebrow: "Language and manners",
     title: "What is usual here",
     lead: "Some lines you understand word for word and still get wrong. This page says what a line means in Zurich, how to put something without giving offence, and which words give away where somebody is from.",
-    conventions: { title: "How it is put here", lead: "Habits that hang on a line. Each stands with its source and with the lines you practise it on.", inScene: "From «{scene}»", sources: "Sources:" },
+    conventions: { title: "How it is put here", lead: "Habits that hang on a line. Each stands with its source and with the lines you practice it on.", inScene: "From «{scene}»", sources: "Sources:" },
     scenes: { title: "When the words are easy and the meaning is not", lead: "Situations where the words are not the hard part; what is meant by them is.", start: "Start" },
     words: { title: "One word, many places", lead: "The same thing is not called the same everywhere. The forms were read in the language atlas at each dialect's own town.", link: "Compare two dialects" },
     more: { title: "Read on" },
@@ -5047,7 +5085,7 @@ export const en: Dictionary = {
     },
     permissions: {
       "own-lines-cited-claim": "Heidi wrote the lines itself; the statement about the habit comes from the sources named.",
-      licensed: "Licence: {licence}",
+      licensed: "License: {licence}",
       "to-clear": "Not cleared yet",
     },
     reviews: {
@@ -5192,7 +5230,7 @@ export const en: Dictionary = {
     less: "Show fewer",
     overall: "Everything together: {n}%",
     /** Before the first answer in this topic: one line instead of a column of zeros. */
-    fresh: "Nothing practised here yet. After your first round you see what holds.",
+    fresh: "Nothing practiced here yet. After your first round you see what holds.",
   },
   situationRun: {
     /** One situation, three ways: go through it, practise it, talk it through (`situations/scene-flow.tsx`). */
@@ -5200,7 +5238,7 @@ export const en: Dictionary = {
     turnLoop: {
       title: "In conversation",
       offer: "If the line works on its own, now in conversation: the other side says their line, you answer, they answer you.",
-      open: "Practise as a conversation",
+      open: "Practice as a conversation",
       speak: "Speak",
       again: "Speak again",
       stop: "Done",
@@ -5284,8 +5322,8 @@ export const en: Dictionary = {
       understoodYes: "That is what you wanted to say.",
       understoodPart: "You wanted to say: “{meaning}”. A machine can mishear. Listen to your recording and compare for yourself.",
       understoodPartLine: "The line in the material: “{line}”. A machine can mishear too. Listen to your recording and compare for yourself.",
-      understoodNone: "The machine recognised no words. With a short line that happens often and says little about you.",
-      understoodNoneFaithful: "The machine recognised no words. On a short line that happens, and says little about you.",
+      understoodNone: "The machine recognized no words. With a short line that happens often and says little about you.",
+      understoodNoneFaithful: "The machine recognized no words. On a short line that happens, and says little about you.",
       understoodFailed: "Writing it down is not available right now.",
       understoodUnsure: "The machine said it was unsure what it heard.",
       understoodStandard: "The machine writes Standard German, not your words as you said them.",
@@ -5305,7 +5343,7 @@ export const en: Dictionary = {
       partLeft: "The situation goes on: part {n} of {of} comes next.",
       nextPart: "On to part {n}",
       built: "Put together: {right} of {of}",
-      transfer: "Words recognised in a new sentence: {right} of {of}",
+      transfer: "Words recognized in a new sentence: {right} of {of}",
       spoken: "Said aloud: {n}",
       revisit: "These lines are worth a second look",
       revisitNone: "Not one line got past you.",
@@ -5343,13 +5381,13 @@ export const en: Dictionary = {
   /** The shell: the menu, the personal page's summary, small shared labels. */
   phone: {
     today: "Today",
-    practise: "Practise",
+    practise: "Practice",
     me: "Me",
     back: "Back",
     team: "Team",
     progress: "Progress",
     invite: "Invite",
-    morePractice: "More to practise",
+    morePractice: "More to practice",
   },
 
   shell: {
@@ -5381,11 +5419,11 @@ export const en: Dictionary = {
       many: "Review {n} words",
       other: "Review {n} words",
     },
-    startRound: "Practise a round",
+    startRound: "Practice a round",
     courseTitle: "Your course",
     courseProgress: "{started} of {total} situations started",
     courseOpen: "All situations",
-    resumeOpen: "Keep practising",
+    resumeOpen: "Keep practicing",
     minutes: "{n} min",
   },
 
@@ -5396,8 +5434,8 @@ export const en: Dictionary = {
   languages: {
     title: "The languages of Switzerland and Liechtenstein",
     tagline: "Heidi. The language you live in.",
-    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Today there are three: Zurich German, Swiss Standard German and Swiss French, with English for work and travel beside them. Italian and Romansh are written and open next; the other dialects are planned. There are no dates here.",
-    homeLead: "Today you learn Zurich German, Swiss Standard German, Swiss French and English here. Italian and Romansh are written and open next.",
+    lead: "Heidi is meant to become the place to learn the languages of Switzerland and Liechtenstein — for people who live here. Open now: {openCourses}. Being written: {nextCourses}. The other dialects are planned. There are no dates here.",
+    homeLead: "Open now: {openCourses}. Being written: {nextCourses}.",
     homeCta: "See all languages",
     builtBy: "Built in Zurich, by someone who moved here too.",
     status: {
@@ -5510,7 +5548,7 @@ export const en: Dictionary = {
         streak: "days in a row",
       },
       recall: "One of them — do you still know what it means?",
-      button: "Practise",
+      button: "Practice",
       reason: "You get this email because you switched reminders on in {site} — at most every two days, and only when at least five questions are due. After three that go unanswered, we stop on our own.",
       unsubscribe: "Stop reminding me",
       preferences: "Settings",
@@ -5578,10 +5616,10 @@ export const en: Dictionary = {
       startBody: "Do you live in German-speaking Switzerland, or are you moving there? Then start with what exists.",
       startAction: "See Zurich German",
     },
-    areasKicker: "Recognise",
+    areasKicker: "Recognize",
     areasTitle: "The dialects you will meet",
-    areasLead: "You live in Zurich, someone at the office speaks Bernese, Basel is on the radio, and on holiday you hear Valais German. For each dialect: where it is spoken, how your ear recognises it, and what that means for following it.",
-    recognise: "How to recognise it",
+    areasLead: "You live in Zurich, someone at the office speaks Bernese, Basel is on the radio, and on holiday you hear Valais German. For each dialect: where it is spoken, how your ear recognizes it, and what that means for following it.",
+    recognise: "How to recognize it",
     zurichSays: "Zurich: {form}",
     referenceMark: "What you learn here",
     understand: "Following it",
@@ -5601,7 +5639,7 @@ export const en: Dictionary = {
         follow: "Words start with k where Zurich says ch, and the long a has become o. Today's Basel German has moved closer to the High Alemannic around it; the k has stayed.",
       },
       innerschwyzertuetsch: {
-        where: "You hear typical Lucerne German around Lucerne, Sempach, Sursee and in the Seetal. The Entlebuch leans towards Bernese; Uri, Unterwalden and most of Schwyz are Highest Alemannic.",
+        where: "You hear typical Lucerne German around Lucerne, Sempach, Sursee and in the Seetal. The Entlebuch leans toward Bernese; Uri, Unterwalden and most of Schwyz are Highest Alemannic.",
         follow: "Listen for an open o where Zurich has a long a, and for an i in the plural endings of the verb.",
       },
       ostschwiizertuetsch: {
@@ -5664,13 +5702,13 @@ export const en: Dictionary = {
     hearReason: "«{form}» is said in: {areas}",
     hearUnknown: "Not attested for {areas} — that does not rule them out.",
     hearReset: "Reset",
-    hearNoAudio: "Heidi makes no recordings of other dialects. For listening there are checked programmes and films.",
+    hearNoAudio: "Heidi makes no recordings of other dialects. For listening there are checked programs and films.",
     hearListen: "To the listening sources",
     courseKicker: "Your course",
     courseTitle: "Heidi teaches one dialect, not all of them",
-    courseBody: "You learn Zurich German because you need one dialect you are sure of. The others you should recognise and follow, not speak.",
+    courseBody: "You learn Zurich German because you need one dialect you are sure of. The others you should recognize and follow, not speak.",
     courseMixed: "That is why Heidi does not mix them: the course teaches Zurich forms, and its check marks a form from Bern, Basel or Valais as one that is not Zurich's.",
-    courseAction: "Practise Zurich German",
+    courseAction: "Practice Zurich German",
     factsTitle: "Three things first",
     allTitle: "All dialect areas",
     inCompare: "Compared with Zurich",
@@ -5723,7 +5761,7 @@ export const en: Dictionary = {
       meaning: "In Standard German",
       words: "Words from the course: {n}",
       thin: "The course has only a few words of its own on this topic so far.",
-      practise: "Practise these words",
+      practise: "Practice these words",
       readIt: { one: "Read it, with {n} question", few: "Read it, with {n} questions", many: "Read it, with {n} questions", other: "Read it, with {n} questions" },
     },
     title: "Read {variety}",
@@ -5748,7 +5786,7 @@ export const en: Dictionary = {
       ownWordsNote: "Not the original text: read the full report at the source.",
       origin: "Retold from {source}",
       retold: "Retold by Heidi in Zurich German from the {source} article “{title}”.",
-      changed: "Changed from the original: shortened and retold in simple sentences, under the same licence.",
+      changed: "Changed from the original: shortened and retold in simple sentences, under the same license.",
     },
     forYou: {
       all: "All",
@@ -5784,7 +5822,7 @@ export const en: Dictionary = {
       situation: "Lines from Heidi's situation “{title}”.",
       source: "From “{page}”, {work}, revision {revision}.",
       authors: "Authors",
-      licence: "Licence {licence}",
+      licence: "License {licence}",
       excerpt: "An excerpt: sentences in between are left out, none is changed.",
       verbatim: "Taken over unchanged.",
       unreviewed: "Nobody who speaks {variety} has read this text for Heidi yet.",
@@ -5848,7 +5886,7 @@ export const en: Dictionary = {
           },
           {
             q: "How deep is the lake?",
-            options: ["About 6.7 metres at most", "About 12 metres", "About 67 metres"],
+            options: ["About 6.7 meters at most", "About 12 meters", "About 67 meters"],
           },
         ],
       },
@@ -5892,7 +5930,7 @@ export const en: Dictionary = {
         questions: [
           {
             q: "What is it about?",
-            options: ["A small cinema in Männedorf on Lake Zurich", "A theatre in Zurich", "A restaurant by the lake"],
+            options: ["A small cinema in Männedorf on Lake Zurich", "A theater in Zurich", "A restaurant by the lake"],
           },
           {
             q: "What is there in late summer?",
@@ -5976,9 +6014,9 @@ export const en: Dictionary = {
     },
     act: {
       start: "Start",
-      practise: "Practise",
-      nail: "Keep practising",
-      area: "Practise the whole area",
+      practise: "Practice",
+      nail: "Keep practicing",
+      area: "Practice the whole area",
       page: "Open its page",
     },
     status: {
@@ -6029,7 +6067,7 @@ export const en: Dictionary = {
   /** The learning record's own words (L01, L03, L05, L07, L08, G01-G04): one object, so other work does not collide with it. */
   learning: {
     /** The progress page's evidence before any answer: one line instead of three empty sections. */
-    evidenceNone: "Here you will see what you manage on your own, how each skill develops and what stays with you. It fills in as you practise.",
+    evidenceNone: "Here you will see what you manage on your own, how each skill develops and what stays with you. It fills in as you practice.",
     alone: {
       title: "On your own",
       lead: "Your answers from the last two weeks. «On your own» counts only what you wrote without a hint or help. A chosen answer or a sentence built from tiles is an answer, but not yet on your own.",
@@ -6046,7 +6084,7 @@ export const en: Dictionary = {
         level: "One kind of question has not yet been answered right at its hardest level.",
       },
       practise: "Review now",
-      practiseAlone: "Practise writing it yourself",
+      practiseAlone: "Practice writing it yourself",
     },
     trend: {
       title: "Change over time, by skill",
@@ -6056,16 +6094,16 @@ export const en: Dictionary = {
       thin: "Too few answers for a trend yet. So far: {right} of {asked} right.",
       sessions: "See the sessions ({n})",
       session: "{date}: {right} of {asked} right",
-      practise: "Practise this skill",
+      practise: "Practice this skill",
       none: "Once you answer new questions, you will see here how each skill develops.",
     },
     retention: {
       title: "What stayed",
-      lead: "Questions on things you first answered at least a week ago and have not practised since. Only the first try without a hint counts. Kept apart from the trend above.",
+      lead: "Questions on things you first answered at least a week ago and have not practiced since. Only the first try without a hint counts. Kept apart from the trend above.",
       rate: "Still known after a week or more: {right} of {asked}",
       thin: "Too few answers for a rate yet. So far: {right} of {asked} right.",
       start: "Check what stayed",
-      none: "Once something you practised has rested for a week, you can check here whether it stayed.",
+      none: "Once something you practiced has rested for a week, you can check here whether it stayed.",
       checkTitle: "What stayed?",
       empty: "Nothing has rested long enough right now. Come back in a few days.",
       of: "Question {n} of {total}",
@@ -6111,7 +6149,7 @@ export const en: Dictionary = {
       doneSolo: "{clean} of {taken} turns without help",
       missedTitle: "Done with help",
       allClean: "Every turn without help.",
-      practise: "Practise this situation on your own",
+      practise: "Practice this situation on your own",
       run: "Go through the situation step by step",
       again: "Play again",
     },
@@ -6121,7 +6159,7 @@ export const en: Dictionary = {
       unaided: "{right} of {total} right, unaided",
       private: "Played for yourself: not on the board.",
       ties: "Equal numbers of right answers share a rank. Within a rank, whoever was quicker is listed first.",
-      practiseMissed: "Practise the missed questions on your own",
+      practiseMissed: "Practice the missed questions on your own",
       afterRun: "The same questions as a round with others: a challenge by link, or a live round.",
     },
     resume: {
@@ -6148,7 +6186,7 @@ export const en: Dictionary = {
       passed: "Test passed",
       done: "Done",
       next: "Next",
-      held: "{held} of {askable} phrases learnt",
+      held: "{held} of {askable} phrases learned",
       noExercises: "No exercises yet",
       start: "Start",
       resume: "Continue",
@@ -6159,13 +6197,13 @@ export const en: Dictionary = {
       rolePlay: "Role-play with Heidi",
       rolePlayTry: "Try a role-play",
       rolePlayAlone: "On your own? Say both parts aloud.",
-      together: "Practise with someone",
+      together: "Practice with someone",
       checkpointTitle: "Try it in conversation",
       checkpointAsk: "Can I do this on my own?",
       checkpointGo: "Try it without hints",
       adjust: "Change your path",
       choosePath: "Path",
-      focus: "Practise first",
+      focus: "Practice first",
       focusUnderstand: "Understanding more",
       focusRespond: "Replying myself",
       editProfile: "Edit your learning profile",
@@ -6202,9 +6240,9 @@ export const en: Dictionary = {
       can: {
         scene: "Afterwards you follow more of «{title}» when it is said around you.",
         topic: "Afterwards you use «{title}» correctly more often.",
-        words: "Afterwards you recognise the words that slipped lately.",
+        words: "Afterwards you recognize the words that slipped lately.",
         review: "Afterwards what you learned and is due now holds again.",
-        round: "You practise across everything you have started.",
+        round: "You practice across everything you have started.",
         course: "You pick up {course} where you left off.",
       },
       why: {
@@ -6214,7 +6252,7 @@ export const en: Dictionary = {
         path: "The next open lesson on your path.",
         review: "Due today: {n}.",
         round: "Nothing is due today. A round keeps what you know fresh.",
-        course: "This is the course you have practised least recently.",
+        course: "This is the course you have practiced least recently.",
       },
       go: {
         resume: "Continue",

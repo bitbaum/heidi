@@ -9,8 +9,19 @@ import { SHIPPED_PACKS } from "../variety/active.ts";
 
 const STANDARD = courseById("de-ch")!;
 
-test("the default course's dictionary is exactly today's", () => {
-  assert.equal(courseDictionary("en", ACTIVE_COURSE, SITUATIONS), getDictionary("en"));
+test("the default course's dictionary is the shared one, with the words of its conversations beside it", () => {
+  const { situations, ...rest } = courseDictionary("en", ACTIVE_COURSE, SITUATIONS);
+  const { situations: shared, ...base } = getDictionary("en");
+  assert.deepEqual(Object.keys(rest), Object.keys(base));
+  assert.deepEqual(rest.practice, base.practice);
+  const { scenes, domains, ...own } = situations;
+  const { scenes: baseScenes, domains: baseDomains, ...baseOwn } = shared;
+  assert.deepEqual(own, baseOwn);
+  // Nothing the dictionary says of a scene is replaced by the shared moments.
+  for (const [id, words] of Object.entries(baseScenes)) assert.deepEqual((scenes as Record<string, unknown>)[id], words, id);
+  // A heading only the shared conversations fill is named by them («health»: the course has no scenes of its own there).
+  const named = new Set(SITUATIONS.filter((pack) => pack.words).map((pack) => pack.id as string));
+  for (const [id, words] of Object.entries(baseDomains).filter(([id]) => !named.has(id))) assert.deepEqual((domains as Record<string, unknown>)[id], words, id);
 });
 
 test("a course's dictionary names that course", () => {

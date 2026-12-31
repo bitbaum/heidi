@@ -74,7 +74,7 @@ export const DIALECT_TEXT: Readonly<Record<Locale, CourseText>> = {
         speakNote: "You then hear yourself and see the line {varietyIn}. There is no mark: no machine can judge how dialect sounds.",
         understoodNote: "Sends this one recording to be written down; it is not kept. Speech recognition writes Standard German even when you speak {variety}.",
         understoodPart: "You wanted to say: “{meaning}”. A machine often mishears dialect. Listen to your recording and compare for yourself.",
-        understoodNone: "The machine recognised no words. With a short line in dialect that happens often and says little about you.",
+        understoodNone: "The machine recognized no words. With a short line in dialect that happens often and says little about you.",
       },
     },
     stammtisch: {

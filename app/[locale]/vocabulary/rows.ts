@@ -20,6 +20,12 @@ export function vocabRows(locale: Locale, dict: Dictionary, data: CourseData): V
    */
   const lines = new Map(DISPLAY.vocabulary.map((word) => [word.target, linesSayingWord(word.target, data.scenes)]));
   const practisable = new Set(data.bank.items.flatMap((item) => (item.source.kind === "word" ? [item.source.word] : [])));
+  // The word's own level is its easiest question's (`practice/levels.ts`).
+  const levels = new Map<string, 1 | 2 | 3>();
+  for (const { source } of data.bank.items) {
+    if (source.kind !== "word" || !source.level) continue;
+    levels.set(source.word, Math.min(levels.get(source.word) ?? 3, source.level) as 1 | 2 | 3);
+  }
   const sceneTitle = (id: string) => dict.situations.scenes[id as keyof typeof dict.situations.scenes]?.title;
 
   const ranked = rankWords(DISPLAY.vocabulary, {
@@ -56,6 +62,7 @@ export function vocabRows(locale: Locale, dict: Dictionary, data: CourseData): V
       scenes,
       guessable,
       practisable: practisable.has(word.target),
+      ...(levels.has(word.target) ? { level: levels.get(word.target)! } : {}),
     };
   });
   return rows;

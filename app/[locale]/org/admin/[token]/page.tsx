@@ -41,7 +41,7 @@ export default async function OrgClaim({ params, searchParams }: { params: Promi
   async function claim() {
     "use server";
     const { requireActor } = await import("@/lib/domain/actor");
-    const who = await requireActor({ name: "Organisations", toDo: "to run an organisation" });
+    const who = await requireActor({ name: "Organizations", toDo: "to run an organization" });
     if (!who.ok) return;
     const { allow, groupWrite } = await import("@/lib/domain/limits");
     if (!(await allow(groupWrite, null, "org-claim", who.actorId)).allowed) return;

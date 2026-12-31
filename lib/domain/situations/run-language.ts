@@ -19,8 +19,10 @@ function hash(text: string): number {
  * The question keeps its id, so the ledger and the scene's progress are the
  * same in every language. A way of asking that cannot be put in the reader's
  * language is left out; a line left with none is asked as a claim, and where
- * even that cannot be put it stays as it was, because progress counts it
- * (`outlineOf`).
+ * even that cannot be put, its meaning is chosen among those of other lines of
+ * the scene, which are all written in the reader's language. It is asked
+ * something, because progress counts it (`outlineOf`), and never in a language
+ * the reader did not choose.
  */
 export function runSceneIn(scene: RunScene, glossary: Glossary | null, tables: NearMissTables | undefined): RunScene {
   if (!glossary) return scene;
@@ -49,9 +51,23 @@ export function runSceneIn(scene: RunScene, glossary: Glossary | null, tables: N
     // Its one way is gone. The claim, which the reader's language can state, is better than a line skipped.
     const { claim: _held, ...asClaim } = next;
     void _held;
-    return fair ? asClaim : entry;
+    if (fair) return asClaim;
+    const among = amongLines(scene, entry.line, glossary);
+    return among ? { ...next, pick: among } : entry;
   });
   return { ...scene, follow };
+}
+
+/** What the line means, among what two other heard lines of the scene mean: the ones nearest to it in length. */
+function amongLines(scene: RunScene, line: number, glossary: Glossary): FollowEntry["pick"] {
+  const said = (text: string) => (Object.hasOwn(glossary, text) ? glossary[text]!.trim() : "");
+  const truth = said(scene.lines[line]!.bridge);
+  if (!truth) return undefined;
+  const others = [...new Set(scene.lines.filter((l) => l.index !== line && l.direction === "hear").map((l) => said(l.bridge)))].filter((text) => text && text !== truth);
+  const wrong = others.sort((a, b) => Math.abs(a.length - truth.length) - Math.abs(b.length - truth.length)).slice(0, 2);
+  if (wrong.length < 2) return undefined;
+  const options = [truth, ...wrong].sort((a, b) => hash(`${a}:${scene.id}:${line}`) - hash(`${b}:${scene.id}:${line}`));
+  return { options, answer: options.indexOf(truth), own: true };
 }
 
 function pickIn(bridge: string, key: string, glossary: Glossary, tables: NearMissTables | undefined): FollowEntry["pick"] {

@@ -1,3 +1,5 @@
+import { INDUSTRY_IDS } from "../../situations/industries/names.ts";
+
 /**
  * A GOAL WITH A DATE, and the work a learner does.
  *
@@ -12,9 +14,9 @@
  *   event  anything else with a date: only the countdown
  *
  * THE WORK (`role`): one tap from a short list, plus «other» with a few
- * words of their own. Each role names reasons and interests from the closed
- * lists (`ROLE_LEAN` in `practice/lean.ts`), and each course answers those
- * with its own situations, so nothing here names a scene or a language.
+ * words of their own. Each course answers a role with the situations it has
+ * for that industry (`LeanTable.roles`) and with the reasons and interests it
+ * stands for (`practice/lean.ts`), so nothing here names a scene or a language.
  *
  * Pure. Stored in the profile record, so it travels wherever the profile
  * does (sync included: `progress/merge.ts` takes the newer record whole).
@@ -24,7 +26,8 @@ export type GoalKind = (typeof GOAL_KINDS)[number];
 
 export type Goal = { kind: GoalKind; label?: string; date: string };
 
-export const ROLES = ["care", "hospitality", "office", "construction", "health", "school", "other"] as const;
+/** The industries the site knows (`situations/industries/names.ts`), and anything else in the learner's own words. */
+export const ROLES = [...INDUSTRY_IDS, "other"] as const;
 export type Role = (typeof ROLES)[number];
 
 export type WorkRole = { kind: Role; label?: string };

@@ -46,6 +46,8 @@ export type LeanTable = {
   reasons: Partial<Record<Reason, readonly string[]>>;
   /** The lessons (scenes) of the guided paths that prepare for each kind of goal. */
   goals: Partial<Record<GoalKind, readonly string[]>>;
+  /** The situations of each industry (`situations/industries`). */
+  roles?: Partial<Record<Role, readonly string[]>>;
 };
 
 export const NO_TABLE: LeanTable = { interests: {}, reasons: {}, goals: {} };
@@ -67,6 +69,12 @@ export const ROLE_LEAN: Record<Role, { reasons: readonly Reason[]; interests: re
   care: { reasons: ["care", "work"], interests: [] },
   hospitality: { reasons: ["work"], interests: ["food"] },
   office: { reasons: ["work"], interests: ["work"] },
+  finance: { reasons: ["work"], interests: [] },
+  tech: { reasons: ["work"], interests: [] },
+  pharma: { reasons: ["work"], interests: [] },
+  retail: { reasons: ["work"], interests: [] },
+  logistics: { reasons: ["work"], interests: [] },
+  public: { reasons: ["work"], interests: [] },
   construction: { reasons: ["work"], interests: [] },
   health: { reasons: ["care", "work"], interests: [] },
   school: { reasons: ["work"], interests: ["kids"] },
@@ -119,7 +127,9 @@ export function leanOf(table: LeanTable, learner: LeanLearner, now: Date): Lean 
   const role = learner.role?.kind;
   if (role) {
     const means = ROLE_LEAN[role];
-    take(`role:${role}`, {
+    // An industry with situations of its own leans toward those, not toward every situation at work.
+    const own = table.roles?.[role] ?? [];
+    take(`role:${role}`, own.length > 0 ? { scenes: own } : {
       scenes: [...means.reasons.flatMap((r) => table.reasons[r] ?? []), ...means.interests.flatMap((i) => table.interests[i]?.scenes ?? [])],
       words: means.interests.flatMap((i) => table.interests[i]?.words ?? []),
     });

@@ -46,7 +46,7 @@ export type OrgViewId = "team" | "progress" | "invite";
 async function allowed(orgId: string) {
   if (!isUuid(orgId) || !dbConfigured() || !authEnabled) return null;
   const { requireActor } = await import("@/lib/domain/actor");
-  const who = await requireActor({ name: "Organisations", toDo: "to open an organisation" });
+  const who = await requireActor({ name: "Organizations", toDo: "to open an organization" });
   if (!who.ok) return null;
   const { orgs } = await import("@/lib/domain/orgs/store");
   const org = await orgs.asAdmin(orgId, who.actorId);

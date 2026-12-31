@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/config/seo";
-import { activeGuided } from "@/lib/variety/guided";
 import { sceneWordsFor } from "@/lib/domain/prepare/scenes";
 import { PageHeader, Shell } from "../_components/shell/page-shell";
 import { PreparePanel } from "../_components/prepare/prepare-panel";
@@ -26,7 +25,7 @@ export default async function PreparePage({ params }: { params: Promise<{ locale
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = await pageDictionary(locale);
-  const guided = activeGuided();
+  const guided = course.guided;
   const scenes = dict.situations.scenes as Readonly<Record<string, { title?: string }>>;
   return (
     <Shell>
@@ -37,7 +36,7 @@ export default async function PreparePage({ params }: { params: Promise<{ locale
           t={dict.prepare}
           kinds={dict.placement.goal.options}
           micT={dict.chat}
-          scenes={sceneWordsFor(locale)}
+          scenes={sceneWordsFor(locale, course)}
           titles={Object.fromEntries(course.scenes.map((s) => [s.id, scenes[s.id]?.title ?? s.id]))}
           paths={guided.paths}
           rolePlays={Object.keys(guided.rolePlays)}

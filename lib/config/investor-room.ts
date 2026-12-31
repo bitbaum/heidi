@@ -17,7 +17,7 @@ import { METRICS, METRICS_READ_ON, SECTIONS } from "./investors.ts";
 import { CONTACT_EMAIL, SITE_URL } from "./site.ts";
 
 export const ROOM_HEADLINE =
-  "Understanding the language spoken around you — situation by situation, for individuals and for organisations. Open source: every claim here has a URL or a command beside it.";
+  "Understanding the language spoken around you — situation by situation, for individuals and for organizations. Open source: every claim here has a URL or a command beside it.";
 
 /** "1 October 2026" → "2026-10-01". */
 export function isoDate(readOn: string): string {

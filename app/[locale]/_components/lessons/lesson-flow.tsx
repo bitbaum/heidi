@@ -1,5 +1,6 @@
 "use client";
 
+import { ownPathOf } from "@/lib/domain/paths/own-path";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
@@ -22,6 +23,9 @@ import { Ending, EndingPart, ENDING_PRIMARY, ENDING_QUIET } from "../shared/endi
 import { PathSteps } from "./path-steps";
 
 export type LessonPath = { id: string; /** The path's name, in the reader's language. */ title?: string; lessons: readonly { id: string; title: string }[]; before: readonly PracticeItem[] };
+
+/** One list, so that a render does not draw the lesson anew. */
+const NOTHING_BEFORE: readonly PracticeItem[] = [];
 
 /** The ways on from a passed lesson that are not the next lesson (`Passed`). */
 export type LessonAfter = { rolePlay?: { href: string; label: string }; challenge?: { href: string; label: string }; finish: string; choosePath: string };
@@ -60,6 +64,7 @@ export function LessonFlow({
   lesson,
   header,
   paths,
+  titles,
   pool,
   reading,
   readLead,
@@ -77,6 +82,8 @@ export function LessonFlow({
   /** The page's title: what a reading or a result stands under. */
   header: { eyebrow: string; title: string; lead?: string };
   paths: readonly LessonPath[];
+  /** Every situation of the course by name, for a path the learner made. */
+  titles?: Readonly<Record<string, string>>;
   pool: readonly PracticeItem[];
   /** The reading, rendered by the page: each kind of lesson says its own things (`SceneReading`, `WritingReading`). */
   reading: React.ReactNode;
@@ -99,7 +106,10 @@ export function LessonFlow({
 }) {
   const ready = useStorageReady();
   const profile = useBrowserStore(profileStore);
-  const path = paths.find((p) => p.id === profile?.guidedPath) ?? paths[0]!;
+  // On a path the learner made, its lessons come before and after this one (`paths/own-path.ts`).
+  const made = titles ? ownPathOf(profile, titles) : undefined;
+  const own: LessonPath | undefined = made?.lessons.some((l) => l.id === lesson) ? { ...made, before: NOTHING_BEFORE } : undefined;
+  const path = own ?? paths.find((p) => p.id === profile?.guidedPath) ?? paths[0]!;
   const [seed] = useState(() => Date.now());
   const [attempt, setAttempt] = useState(0);
   const start = startLevelOf(profile);

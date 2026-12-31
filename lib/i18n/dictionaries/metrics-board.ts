@@ -234,7 +234,7 @@ const SHARING_EN: SharingWords = {
   back: "Metrics",
   makeTitle: "New key",
   who: "Who is it for",
-  whoHint: "Their name, as you will recognise it in the list (e.g. Bank, fund, foundation).",
+  whoHint: "Their name, as you will recognize it in the list (e.g. Bank, fund, foundation).",
   sees: "What they see",
   lasts: "Valid for",
   days: (n) => (n === 365 ? "a year" : `${n} days`),

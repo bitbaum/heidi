@@ -55,18 +55,13 @@ export default async function ModelsPage({ params }: { params: Promise<{ locale:
       <PageHeader title={t.title} lead={t.lead} />
       {chain.length > 0 && (
         <Section>
-          <ol className="flex flex-col gap-3">
+          <p className="mb-0 max-w-measure text-sm leading-relaxed text-fg-secondary">{t.order}</p>
+          <ol className="m-0 mt-4 flex list-none flex-col divide-y divide-border-subtle border-y border-border-subtle p-0">
             {chain.map((model, index) => (
-              <li key={model} data-model-row={model} className="rounded-control border border-border-subtle p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="mb-0 text-base font-semibold text-fg-primary">{modelName(describeModel(model), dict.technology.rating, locale)}</p>
-                    <p className="mb-0 font-mono text-caption text-fg-muted">
-                      {t.order}: {index + 1}
-                    </p>
-                  </div>
-                  <PickModel model={model} use={t.use} inUse={t.inUse} />
-                </div>
+              <li key={model} data-model-row={model} className="flex items-center gap-3 py-3">
+                <span aria-hidden="true" className="w-5 shrink-0 text-sm tabular-nums text-fg-muted">{index + 1}</span>
+                <p className="mb-0 min-w-0 flex-1 text-base font-semibold leading-snug text-fg-primary">{modelName(describeModel(model), dict.technology.rating, locale)}</p>
+                <PickModel model={model} use={t.use} inUse={t.inUse} />
               </li>
             ))}
           </ol>

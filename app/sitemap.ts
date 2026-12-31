@@ -6,6 +6,8 @@ import { essaysFor } from "@/lib/essays/registry";
 import { SCENES } from "@/lib/situations/display";
 import { DISPLAY } from "@/lib/variety/display";
 import { MAPPED_LANGUAGES } from "@/lib/config/languages";
+import { SECTORS } from "@/lib/config/sectors";
+import { EXAMS } from "@/lib/exams/exams";
 import { wordPath } from "@/lib/domain/practice/slug";
 
 /**
@@ -121,6 +123,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   /**
+   * Each exam, the citizenship questions and each kind of employer: "fide B1
+   * Prüfung", "Einbürgerungstest Fragen" and "Deutschkurs Bank Mitarbeitende"
+   * are answered by these pages, not by the list that links them.
+   */
+  const purposes = LOCALES.flatMap((locale) =>
+    ["exams/citizenship", ...EXAMS.map((exam) => `exams/${exam.id}`), ...SECTORS.map((sector) => `organisations/${sector.id}`)].map((path) => ({
+      url: `${SITE_URL}/${locale}/${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: {
+        languages: Object.fromEntries([
+          ...LOCALES.map((l) => [LOCALE_TAGS[l], `${SITE_URL}/${l}/${path}`]),
+          ["x-default", `${SITE_URL}/${DEFAULT_LOCALE}/${path}`],
+        ]),
+      },
+    })),
+  );
+
+  /**
    * Each word of the course, in every language: "was heisst öppis" is asked
    * of a search engine the evening a message arrives, and the answer is the
    * word's own page (`/vocabulary/<word>`), not a list of 262.
@@ -144,6 +165,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...essays,
+    ...purposes,
     ...words,
     ...areas,
     ...scenes,

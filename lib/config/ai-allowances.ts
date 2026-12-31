@@ -36,7 +36,7 @@ import { MICRO_PER_FRANC, spendCapMicro } from "./spend.ts";
 type Env = Record<string, string | undefined>;
 
 /** The features that spend: the franc meter's kinds (`spend/meter.ts`) and the ones outside it. */
-export const AI_FEATURES = ["chat", "speaking", "reading", "dictation", "coach", "voice", "writing", "tone", "table", "video", "retell"] as const;
+export const AI_FEATURES = ["chat", "speaking", "reading", "dictation", "coach", "voice", "writing", "tone", "table", "video", "retell", "path"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type Audience = "guest" | "free" | "plus" | "max";
@@ -53,12 +53,13 @@ export type Audience = "guest" | "free" | "plus" | "max";
  *   dictation  3  three clips through the server transcriber; measuring
  *                 speech on the device costs nothing and is never counted
  *   coach      1  one weekly review
+ *   path       2  two learning paths drafted from what they need
  *
  * Everything else asks for an account already (voice is a paid feature,
  * writing, tone and the Stammtisch table live behind an account, video questions need a
  * followed channel), so a guest's number for them is 0.
  */
-export const GUEST_DEFAULTS: Record<AiFeature, number> = { chat: 2, speaking: 2, reading: 1, dictation: 3, coach: 1, voice: 0, writing: 0, tone: 0, table: 0, video: 0, retell: 0 };
+export const GUEST_DEFAULTS: Record<AiFeature, number> = { chat: 2, speaking: 2, reading: 1, dictation: 3, coach: 1, voice: 0, writing: 0, tone: 0, table: 0, video: 0, retell: 0, path: 2 };
 
 function whole(raw: string | undefined): number | null {
   const value = raw?.trim();

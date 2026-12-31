@@ -68,7 +68,7 @@ export const HELP: readonly HelpEntry[] = [
     q: { de: "Brauche ich ein Konto?", en: "Do I need an account?", fr: "Ai-je besoin d’un compte ?", it: "Mi serve un account?", rm: "Dovr jau in conto?", ru: "Нужен ли аккаунт?" },
     a: {
       de: "Zum Üben nicht. Antworten von {brand} im Chat gibt es ohne Konto {guest}, dazu ein ganzes Rollenspiel; mit einem Gratis-Konto bis zu {daily} am Tag. Mit Konto bleibt dein Fortschritt auf allen Geräten.",
-      en: "Not for practising. Without an account the chat gives {guest} of {brand}’s answers and one whole role play; with a free account, up to {daily} a day. An account also keeps your progress on every device.",
+      en: "Not for practicing. Without an account the chat gives {guest} of {brand}’s answers and one whole role play; with a free account, up to {daily} a day. An account also keeps your progress on every device.",
       fr: "Tu peux t’exercer sans compte. Dans le chat, {brand} te donne {guest} réponses et un jeu de rôle complet. Avec un compte gratuit, tu as jusqu’à {daily} réponses par jour et tu retrouves tes progrès sur tous tes appareils.",
       it: "Puoi esercitarti senza account. Nella chat hai {guest} risposte di {brand} e un gioco di ruolo completo. Con un account gratuito hai fino a {daily} risposte al giorno e ritrovi i progressi su tutti i dispositivi.",
       rm: "Ti pos exercitar senza conto. En il chat dat {brand} {guest} respostas ed in gieu da rollas cumplet. Cun in conto gratuit survegns ti fin a {daily} respostas per di e chattas tes progress sin tut tes apparats.",
@@ -105,7 +105,7 @@ export const HELP: readonly HelpEntry[] = [
     q: { de: "Wo kann ich Zürichdeutsch hören?", en: "Where can I hear Zurich German?", fr: "Comment entendre le zurichois ?", it: "Come posso ascoltare lo zurighese?", rm: "Co poss jau tadlar il tudestg da Turitg?", ru: "Где послушать цюрихский немецкий?" },
     a: {
       de: "Die Computerstimme hat eine Aussprache nahe am Hochdeutschen und hilft dir, die Wörter im Satz zu finden. Auf der Seite Hören findest du Sendungen mit Menschen, die Dialekt sprechen.",
-      en: "The synthetic voice uses pronunciation close to Standard German and can help you follow the sentence. The listening page lists programmes with people speaking the dialect.",
+      en: "The synthetic voice uses pronunciation close to Standard German and can help you follow the sentence. The listening page lists programs with people speaking the dialect.",
       fr: "La voix de synthèse utilise une prononciation proche de l’allemand standard et peut t’aider à suivre la phrase. Sur la page Écouter, tu trouveras des émissions où des personnes parlent le dialecte.",
       it: "La voce sintetica usa una pronuncia vicina al tedesco standard e può aiutarti a seguire la frase. Nella pagina Ascoltare trovi programmi in cui le persone parlano il dialetto.",
       rm: "La vusch sintetica dovra ina pronunzia datiers dal tudestg da standard e po gidar tai a suandar la frasa. Sin la pagina Tadlar chattas ti emissiuns en las qualas persunas discurran il dialect.",

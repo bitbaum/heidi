@@ -63,7 +63,7 @@ export default async function OrgJoin({ params, searchParams }: { params: Promis
   async function join() {
     "use server";
     const { requireActor } = await import("@/lib/domain/actor");
-    const who = await requireActor({ name: "Organisations", toDo: "to join an organisation" });
+    const who = await requireActor({ name: "Organizations", toDo: "to join an organization" });
     if (!who.ok) return;
     const { allow, groupWrite } = await import("@/lib/domain/limits");
     if (!(await allow(groupWrite, null, "org-join", who.actorId)).allowed) return;

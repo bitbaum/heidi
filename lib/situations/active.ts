@@ -11,6 +11,7 @@ import { IT_CH_SITUATIONS } from "./packs/it-ch.ts";
 import { FR_CH_SITUATIONS } from "./packs/fr-ch.ts";
 import { EN_SITUATIONS } from "./packs/en.ts";
 import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
+import { SCRIPT_PACKS } from "./scripts/index.ts";
 
 /**
  * The domain packs this build carries — the situations seam.
@@ -38,7 +39,18 @@ import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
  * somebody else.
  */
 /** Every pack the repo carries, in every variety: what a course catalogue counts. */
-export const ALL_SITUATION_PACKS: readonly SituationPack[] = [EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING, ...DE_CH_SITUATIONS, ...IT_CH_SITUATIONS, ...FR_CH_SITUATIONS, ...RM_SITUATIONS, ...EN_SITUATIONS];
+/** A course that already has a heading («Care») gets the shared moments of that heading under it, not a second one of the same name. */
+function joined(packs: readonly SituationPack[]): SituationPack[] {
+  const out: SituationPack[] = [];
+  for (const pack of packs) {
+    const at = out.findIndex((other) => other.id === pack.id && other.variety === pack.variety);
+    if (at < 0) out.push(pack);
+    else out[at] = { ...out[at]!, situations: [...out[at]!.situations, ...pack.situations] };
+  }
+  return out;
+}
+
+export const ALL_SITUATION_PACKS: readonly SituationPack[] = joined([EVERYDAY, CARE, HOSPITAL, WORK, SCHOOL, MOVING, ...DE_CH_SITUATIONS, ...IT_CH_SITUATIONS, ...FR_CH_SITUATIONS, ...RM_SITUATIONS, ...EN_SITUATIONS, ...SCRIPT_PACKS]);
 const ALL = ALL_SITUATION_PACKS;
 
 /** The situation packs written in a variety (`pack.variety` is its tag). */

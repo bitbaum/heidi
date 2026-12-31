@@ -1,3 +1,4 @@
+import { remembered } from "../../text/memo.ts";
 import type { DisplayCorrespondence } from "../../variety/display.ts";
 import type { SavedWord } from "./types.ts";
 
@@ -38,7 +39,8 @@ export type Substitution = { from: string; to: string };
  * pack which DOES parse actually describes its own example pair, so a rule
  * string that quietly stops matching its example fails the build.
  */
-export function parseRule(rule: string): Substitution | null {
+export const parseRule = remembered(parsedRule);
+function parsedRule(rule: string): Substitution | null {
   const parts = rule.split("→");
   if (parts.length !== 2) return null;
   const from = parts[0].trim().toLocaleLowerCase();

@@ -294,7 +294,7 @@ export const SPEAKING: readonly SpeechSystem[] = [
     dialect: true,
     status: "research",
     verified: false,
-    note: "Standard German text translated to dialect text, then synthesised, across the 8 SwissDial dialects. The dataset was released; we could not confirm that any model or API is publicly available.",
+    note: "Standard German text translated to dialect text, then synthesized, across the 8 SwissDial dialects. The dataset was released; we could not confirm that any model or API is publicly available.",
     source: "swissdial",
   },
   {
@@ -312,7 +312,7 @@ export const SPEAKING: readonly SpeechSystem[] = [
     dialect: true,
     status: "research",
     verified: false,
-    note: "About 5,000 hours of Swiss podcast audio, automatically labelled, used to make Standard German text come out as dialect speech in a cloned voice. A preprint, submitted and not yet accepted.",
+    note: "About 5,000 hours of Swiss podcast audio, automatically labeled, used to make Standard German text come out as dialect speech in a cloned voice. A preprint, submitted and not yet accepted.",
     source: "tts-voice-adaptation",
   },
 ];

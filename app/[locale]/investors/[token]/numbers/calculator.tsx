@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FIELDS, MONTHS, project, START, subscribersNeeded, type ModelInputs } from "@/lib/config/investor-model";
 
-const GROUPS = ["Learners", "Organisations", "Costs"] as const;
+const GROUPS = ["Learners", "Organizations", "Costs"] as const;
 const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 const chf = (n: number) => (Math.round(n) < 0 ? `− CHF ${whole(-n)}` : `CHF ${whole(Math.abs(n))}`);
 

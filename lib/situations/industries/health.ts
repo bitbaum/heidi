@@ -1,0 +1,85 @@
+import { word } from "../moments/moment.ts";
+import type { Industry } from "./industry.ts";
+
+export const HEALTH: Industry = {
+  id: "health",
+  lead: {
+    de: "Das Gespräch für die Stelle, jemanden empfangen, nach Schmerzen fragen und eine Schicht übergeben.",
+    gsw: "S Gspröch für d Stell, öpper empfange, nach Schmerze frööge und e Schicht übergää.",
+    en: "The job interview, welcoming somebody, asking about pain and handing over a shift.",
+    fr: "L’entretien d’embauche, accueillir quelqu’un, l’interroger sur sa douleur et passer le relais.",
+    it: "Il colloquio di lavoro, accogliere qualcuno, chiedere del dolore e passare le consegne.",
+    rm: "Il discurs da preschentaziun, retschaiver insatgi, dumandar davart dolurs e surdar in turnus.",
+    ru: "Собеседование, приём пациентов, вопросы о боли и передача смены.",
+  },
+  moments: [
+    {
+      id: "patient-arrival",
+      focus: "respond",
+      words: {
+        de: word("Eine Patientin kommt an", "Name und Geburtsdatum, seit wann es ihr schlecht geht, welche Medikamente sie nimmt und ob sie Allergien hat."),
+        gsw: word("E Paziäntin chunt aa", "Name und Geburtsdatum, sit wänn s ire schlächt gaat, weli Medikamänt si nimmt und öb si Allergie hät."),
+        en: word("A patient arrives", "Name and date of birth, how long they have been unwell, which medications they take and whether they have allergies."),
+        fr: word("Une patiente arrive", "Nom et date de naissance, depuis quand elle ne va pas bien, quels médicaments elle prend et si elle a des allergies."),
+        it: word("Arriva una paziente", "Nome e data di nascita, da quando sta male, quali medicamenti prende e se ha allergie."),
+        rm: word("Ina pazienta arriva", "Num e data da naschientscha, dapi cura ch’ella na sa senta betg bain, tge medicaments ch’ella prenda e sch’ella ha allergias."),
+        ru: word("Приходит пациентка", "Имя и дата рождения, с каких пор ей плохо, какие лекарства она принимает и есть ли аллергия."),
+      },
+      goal: {
+        de: "Frag der Reihe nach, sag, warum du fragst, und wiederhole Namen, Daten und Medikamente, bevor du sie aufschreibst.",
+        en: "Ask one thing after another, say why you are asking, and repeat names, dates and medications before you write them down.",
+        fr: "Pose les questions dans l’ordre, dis pourquoi tu les poses et répète les noms, les dates et les médicaments avant de les noter.",
+        it: "Chiedi una cosa alla volta, spiega perché lo chiedi e ripeti nomi, date e medicamenti prima di scriverli.",
+        rm: "Dumonda ina chaussa suenter l’autra, di pertge che ti dumondas e repeta nums, datas e medicaments avant che ti als notas.",
+        ru: "Спрашивай по порядку, объясняй, зачем спрашиваешь, и повторяй имена, даты и лекарства, прежде чем записать.",
+      },
+      rolePlay: {
+        de: "Ein älterer Mann kommt in die Praxis. Er hört schlecht, hat Fieber und weiss nicht, wie seine Tabletten heissen. Frag ihn, wie er heisst, seit wann er krank ist und ob er Allergien hat, findet heraus, welche Tabletten es sind, und sag, wie lange er wartet.",
+        en: "An elderly man comes to the doctor’s office. He is hard of hearing, has a fever and does not know what his pills are called. Ask his name, how long he has been sick and whether he has allergies, find out together which pills they are and say how long he will wait.",
+        fr: "Un homme âgé arrive au cabinet médical. Il entend mal, il a de la fièvre et ne sait pas comment s’appellent ses comprimés. Demande son nom, depuis quand il est malade et s’il a des allergies, trouvez ensemble de quels comprimés il s’agit et dis-lui combien de temps il va attendre.",
+        it: "Un uomo anziano arriva allo studio medico. Ci sente poco, ha la febbre e non sa come si chiamano le sue pastiglie. Chiedigli come si chiama, da quando sta male e se ha allergie, scoprite insieme di quali pastiglie si tratta e digli quanto dovrà aspettare.",
+        rm: "In um attempà vegn en la pratica. El auda mal, ha fevra e na sa betg co che sias tablettas han num. Dumonda co ch’el ha num, dapi cura ch’el è malsaun e sch’el ha allergias, chattai ora tge tablettas ch’igl èn e di quant ditg ch’el spetga.",
+        ru: "В приёмную врача приходит пожилой мужчина. Он плохо слышит, у него температура, и он не помнит, как называются его таблетки. Спроси, как его зовут, давно ли он болеет и есть ли аллергия, выясните вместе, что это за таблетки, и скажи, сколько придётся ждать.",
+      },
+    },
+    {
+      id: "patient-pain",
+      focus: "understand",
+      after: "patient-arrival",
+      words: {
+        de: word("Wo tut es weh?", "Wo genau, wie stark, seit wann, was es besser oder schlimmer macht und was jetzt geschieht."),
+        gsw: word("Wo tuet s wee?", "Wo gnau, wie starch, sit wänn, was es besser oder schlimmer macht und was jetzt passiert."),
+        en: word("Where does it hurt?", "Where exactly, how bad, since when, what makes it better or worse and what happens now."),
+        fr: word("Où avez-vous mal ?", "Où exactement, à quel point, depuis quand, ce qui soulage ou aggrave la douleur, et ce qui va se passer maintenant."),
+        it: word("Dove fa male?", "Dove di preciso, quanto, da quando, che cosa allevia o peggiora il dolore e che cosa succede adesso."),
+        rm: word("Nua fa quai mal?", "Nua exactamain, quant ferm, dapi cura, tge che fa meglier u mender e tge che capita ussa."),
+        ru: word("Где болит?", "Где именно, насколько сильно, с каких пор, от чего легче или хуже и что будет сейчас."),
+      },
+      goal: {
+        de: "Frag so nach Schmerzen, dass du die Antworten genau weitergeben kannst, und erklär, was als Nächstes kommt.",
+        en: "Ask about pain in a way that lets you pass the answers on exactly, and explain what comes next.",
+        fr: "Interroge sur la douleur de façon à pouvoir transmettre exactement les réponses, et explique la suite.",
+        it: "Chiedi del dolore in modo da poter riferire le risposte con precisione, e spiega che cosa succede dopo.",
+        rm: "Dumonda uschia davart las dolurs che ti pos dar vinavant exactamain las respostas, ed explitgescha tge che vegn sco proxim.",
+        ru: "Расспроси о боли так, чтобы точно передать ответы дальше, и объясни, что будет потом.",
+      },
+      rolePlay: {
+        de: "Eine Patientin hat seit der Nacht Bauchschmerzen und will niemandem zur Last fallen. Sie sagt nur: «Es geht schon.» Finde heraus, wo und wie stark es weh tut, nimm sie ernst und sag, wen du jetzt holst und wann du zurück bist.",
+        en: "A patient has had stomach pain since last night and does not want to bother anybody. All she says is: “I’m fine.” Find out where it hurts and how badly, take her seriously and say whom you are getting now and when you will be back.",
+        fr: "Une patiente a mal au ventre depuis la nuit et ne veut déranger personne. Elle dit juste : « Ça va aller. » Découvre où elle a mal et à quel point, prends-la au sérieux, puis dis qui tu vas chercher et quand tu reviens.",
+        it: "Una paziente ha mal di pancia da stanotte e non vuole disturbare nessuno. Dice soltanto: «Passerà.» Scopri dove e quanto le fa male, prendila sul serio e di’ chi vai a chiamare adesso e quando torni.",
+        rm: "Ina pazienta ha dapi la notg mal il venter e na vul disturbar nagin. Ella di mo: «I va gia.» Chatta ora nua e quant ferm ch’i fa mal, prenda ella serius e di tgi che ti clomas ussa e cura che ti returnas.",
+        ru: "У пациентки с ночи болит живот, но она никого не хочет беспокоить. Она говорит лишь: «Ничего, пройдёт». Выясни, где и как сильно болит, отнесись к ней серьёзно и скажи, кого ты сейчас позовёшь и когда вернёшься.",
+      },
+    },
+  ],
+  lessons: ["interview-care", "patient-arrival", "patient-pain", "shift-handover"],
+  checkpoint: {
+    de: "Am Empfang warten drei Leute. Ein Mann hat sich in die Hand geschnitten, eine Frau braucht nur ein Rezept, und ein Kind weint. Sag, wer zuerst drankommt und warum, stell dem Mann die wichtigsten Fragen und gib weiter, was du weisst.",
+    en: "Three people are waiting at the front desk. A man has cut his hand, a woman only needs a prescription, and a child is crying. Say who goes first and why, ask the man the most important questions and pass on what you know.",
+    fr: "Trois personnes attendent à la réception. Un homme s’est coupé à la main, une femme a juste besoin d’une ordonnance, et un enfant pleure. Dis qui passe en premier et pourquoi, pose à l’homme les questions les plus importantes et transmets ce que tu sais.",
+    it: "All’accettazione aspettano tre persone. Un uomo si è tagliato una mano, una donna ha bisogno soltanto di una ricetta, e un bambino piange. Di’ chi passa per primo e perché, fai all’uomo le domande più importanti e riferisci quello che sai.",
+    rm: "A la recepziun spetgan trais persunas. In um è sa taglià en il maun, ina dunna dovra mo in recept, ed in uffant bragia. Di tgi che vegn l’emprim e pertge, fa a l’um las dumondas las pli impurtantas e dà vinavant quai che ti sas.",
+    ru: "В регистратуре ждут трое. Мужчина порезал руку, женщине нужен только рецепт, а ребёнок плачет. Скажи, кто пойдёт первым и почему, задай мужчине самые важные вопросы и передай дальше, что тебе известно.",
+  },
+};

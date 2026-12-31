@@ -130,7 +130,7 @@ test("its menu describes no page by the dialect", () => {
 
 test("the front page draws the dialect's sections for a dialect course only, with that course's own examples", () => {
   const page = readFileSync(new URL("../../app/[locale]/home-view.tsx", import.meta.url), "utf8");
-  assert.match(page, /const sibling = course\.course\.entry === "sibling";/);
+  assert.match(page, /const sibling = !front && course\.course\.entry === "sibling";/);
   assert.match(page, /\{sibling && <TrustSection [^>]*variety=\{course\.display\}/);
   assert.match(page, /\{sibling && <ProblemsSection /);
   assert.match(page, /\{course\.display\.correspondences\.length > 0 && \(/);

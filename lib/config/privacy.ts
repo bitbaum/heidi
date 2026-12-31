@@ -995,6 +995,14 @@ export const FLOWS: readonly Flow[] = [
     recipients: ["Google"],
   },
   {
+    // Which questions about Switzerland were answered right, and how often (`exams/citizenship/round.ts`).
+    id: "citizenship",
+    place: "device",
+    where: "localStorage · heidi.citizenship.v1",
+    leavesDevice: false,
+    recipients: [],
+  },
+  {
     // The nickname last used, the secret that keeps this browser the host
     // or a player of a live room through a reload, and the challenges it made
     // with how many had played them when it last looked (`play/device.ts`).
@@ -1056,6 +1064,19 @@ export const FLOWS: readonly Flow[] = [
     id: "pathReview",
     place: "vendor",
     where: "/api/coach",
+    leavesDevice: true,
+    recipients: [...MODEL_VENDORS],
+  },
+  {
+    /**
+     * A learning path drafted from what somebody needs
+     * (`lib/domain/paths/draft.ts`): the sentence they typed and how much
+     * they understand, sent when they press the button. Not stored here; the
+     * path they keep is in their own record.
+     */
+    id: "pathDraft",
+    place: "vendor",
+    where: "/api/paths/draft",
     leavesDevice: true,
     recipients: [...MODEL_VENDORS],
   },

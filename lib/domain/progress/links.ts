@@ -1,5 +1,5 @@
 import { BACK_PARAM } from "../practice/sitting.ts";
-import { MAX_SCOPE_WORDS } from "../practice/scope.ts";
+import { MAX_SCOPE_SCENES, MAX_SCOPE_WORDS } from "../practice/scope.ts";
 
 /**
  * Where «Üben» and «Bis es sitzt» go from the knowledge map and its card.
@@ -20,7 +20,7 @@ export function drillPath(locale: string, drill: Drill, { nail = false, back }: 
   if (drill.key === "scenes") {
     // One situation is the `scene` scope, so its sitting is named and resumed as before.
     if (drill.ids.length === 1) params.set("scene", drill.ids[0]!);
-    else params.set("scenes", drill.ids.slice(0, MAX_SCOPE_WORDS).join(","));
+    else params.set("scenes", drill.ids.slice(0, MAX_SCOPE_SCENES).join(","));
   } else if (drill.key === "words") params.set("words", drill.words.slice(0, MAX_SCOPE_WORDS).join(","));
   else params.set(drill.key, drill.id);
   if (nail) params.set("goal", "nail");

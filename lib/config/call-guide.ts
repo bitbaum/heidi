@@ -2,6 +2,7 @@ import type { CallGuide, CallOutcome, MailDraft } from "@bitbaum/adminkit/growth
 import { DEFAULT_COURSE } from "../course/registry.ts";
 import { sectorCourses } from "../domain/orgs/sector-courses.ts";
 import { SELF_SEATS } from "../domain/orgs/self-start.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 import { SECTORS } from "./sectors.ts";
 import { ASSISTANT_NAME } from "./site.ts";
 
@@ -93,6 +94,17 @@ const SPOKEN: Record<string, Spoken> = {
   },
 };
 
+/** An industry is spoken to with its own record, and with what is true of every one of them. */
+for (const { id, sell } of INDUSTRY_OFFERS)
+  SPOKEN[id] = {
+    who: sell.who,
+    topic: sell.topic,
+    question: sell.question,
+    listen: sell.listen,
+    pitch: `${B} ist genau dafür da: ${PHONE}, mit denen Ihre Leute diese Gespräche vorher üben, in der Sprache, die ihnen fehlt.`,
+    team: sell.team,
+  };
+
 /** A customer type added in the back office: nothing about their day is claimed. */
 const ANY: Spoken = {
   who: "neue Mitarbeitende aus dem Ausland",
@@ -105,6 +117,9 @@ const ANY: Spoken = {
 
 /** The types a phone guide is written for; research partners are written to, not called. */
 export const GUIDE_TYPES = Object.keys(SPOKEN);
+
+/** What a call or a mail to this type is about, after «Es geht um …». */
+export const topicOf = (segment: string): string | undefined => SPOKEN[segment]?.topic;
 
 /** Whether a pilot of this type measures with the check: promised on the phone only where it exists. */
 const measured = (segment: string): boolean => {
@@ -154,7 +169,7 @@ export function heidiCallGuide(segment: string, who: { caller: string; person?: 
         answers: [
           { they: "Ja, das kennen wir", you: "Können Sie mir ein Beispiel aus letzter Zeit erzählen?" },
           { they: "Das ist kein Problem", you: "Das freut mich. Was machen Sie, dass es bei Ihnen gut geht?", then: "today" },
-          { they: "Wir haben Deutschkurse", you: "Gut. Dort lernt man Hochdeutsch. Kommt die Mundart darin auch vor?" },
+          { they: "Wir haben Sprachkurse", you: "Gut. Kommen darin auch die Gespräche aus Ihrem Arbeitstag vor?" },
         ],
       },
       {
@@ -194,7 +209,7 @@ export function heidiCallGuide(segment: string, who: { caller: string; person?: 
     objections: [
       { they: "Dafür haben wir kein Budget.", you: "Für den Pilot brauchen Sie keines. Erst wenn Ihr Team damit weitermachen will, sprechen wir über Geld." },
       { they: "Wir haben keine Zeit.", you: "Verstehe. Für Sie sind es etwa zehn Minuten am Anfang: ein Knopf und eine fertige Nachricht an Ihr Team. Ihre Leute üben, wann es ihnen passt." },
-      { they: "Bei uns sollen alle Hochdeutsch reden.", you: `Einverstanden. Es geht ums Verstehen, nicht ums Sprechen. Hochdeutsch und Französisch kann man mit ${B} auch üben.` },
+      { they: "Bei uns sollen alle Hochdeutsch reden.", you: `Einverstanden. Es geht ums Verstehen, nicht ums Sprechen. Hochdeutsch, Französisch und Italienisch kann man mit ${B} auch üben.` },
       { they: "Handys sind bei der Arbeit verboten.", you: "Das muss so bleiben können. Geübt wird vor oder nach der Arbeit, ein paar Minuten." },
       { they: "Was sehen Sie über unsere Leute?", you: `Sie sehen, wer dabei ist${measured(segment) ? " und wer den Check gemacht hat" : ""}, und Ergebnisse nur als Durchschnitt oder Summe ab drei Personen. Nie, was jemand übt oder falsch macht.` },
       { they: "Wer benutzt das schon?", you: "Noch keine Organisation. Sie wären bei den ersten. Darum ist der Pilot kostenlos, und Sie erreichen mich direkt." },
@@ -211,7 +226,7 @@ export function heidiCallGuide(segment: string, who: { caller: string; person?: 
 export const MAIL_AFTER: readonly CallOutcome[] = ["meeting", "interested", "info", "referral"];
 
 /** The mail promised on the phone, ready to send. What only the caller knows stays in [brackets], and is not sent like that (`openBracket`). */
-export function afterCallMail(outcome: CallOutcome, p: { name?: string; link: string; from: string }): MailDraft {
+export function afterCallMail(outcome: CallOutcome, p: { name?: string; link: string; from: string; topic?: string }): MailDraft {
   const hello = p.name ? `Guten Tag ${p.name}` : "Guten Tag";
   const lines: Partial<Record<CallOutcome, { subject: string; body: string[] }>> = {
     meeting: {
@@ -219,8 +234,8 @@ export function afterCallMail(outcome: CallOutcome, p: { name?: string; link: st
       body: ["Danke für das Gespräch. Wir sehen uns am [Tag und Uhrzeit], zwanzig Minuten genügen.", `Bis dahin können Sie schon eine Situation ausprobieren, auf dem Handy und ohne Konto: ${p.link}`, "Falls etwas dazwischenkommt, antworten Sie einfach auf diese E-Mail."],
     },
     referral: {
-      subject: "Mundart verstehen: ein Versuch",
-      body: ["Ich habe mit Ihrem Team telefoniert und Ihren Namen bekommen. Es geht um neue Mitarbeitende, die Hochdeutsch gelernt haben und bei Ihnen Mundart hören.", `So sieht eine Übung aus, auf dem Handy und ohne Konto: ${p.link}`, "Ist das bei Ihnen ein Thema? Eine Zeile genügt."],
+      subject: "Sprache im Alltag Ihres Teams",
+      body: [`Ich habe mit Ihrem Team telefoniert und Ihren Namen bekommen. Es geht um ${p.topic ?? "die Gespräche, die neue Mitarbeitende bei Ihnen führen"}.`, `So sieht eine Übung aus, auf dem Handy und ohne Konto: ${p.link}`, "Ist das bei Ihnen ein Thema? Eine Zeile genügt."],
     },
   };
   const usual = {

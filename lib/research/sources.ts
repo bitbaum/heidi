@@ -1192,7 +1192,7 @@ export const SOURCES = {
     authors: "Confederazione Svizzera (ch.ch)",
     year: 2026,
     title: "Ottenere la licenza di condurre",
-    venue: "The federal portal for the public: «licenza di condurre» as the official Swiss Italian term for a driving licence",
+    venue: "The federal portal for the public: «licenza di condurre» as the official Swiss Italian term for a driving license",
     url: "https://ch.ch/it/veicoli-e-traffico/licenze-di-condurre/ottenere-la-licenza-di-condurre",
   },
   "lugano-controllo-abitanti": {

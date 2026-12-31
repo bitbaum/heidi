@@ -138,10 +138,16 @@ export function wordsScope(words: readonly string[]): Scope {
   return { kind: "words", id: wordsIn(words.join(",")).join(",") };
 }
 
-/** The words a sitting on this scope must each ask once; none for other scopes. */
+/**
+ * More conversations than somebody could name. A list is cut only against a made-up URL: a learner's own reasons already
+ * cover seventy («work» fifty of them), and cut at thirty, like the words, somebody learning for work AND care was never
+ * asked one question about care (2026-12-31).
+ */
+export const MAX_SCOPE_SCENES = 200;
+
 /** The scene ids of a `scenes` scope, deduplicated. */
 export function scenesIn(id: string): string[] {
-  return [...new Set(id.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX_SCOPE_WORDS);
+  return [...new Set(id.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX_SCOPE_SCENES);
 }
 
 /**

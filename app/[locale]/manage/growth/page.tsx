@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/i18n/dates";
 import { DEFAULT_LOCALE, isLocale, LOCALE_TAGS } from "@/lib/i18n/locales";
 import { BUTTON, Frame, PRIMARY } from "../frame";
 import { CopyText } from "../copy-text";
+import { postPageWords } from "@/lib/config/post-words";
 import { crmWords } from "@/lib/i18n/dictionaries/crm";
 import { QuickAdd } from "./market/quick-add";
 import { ReplyIn } from "./reply-in";
@@ -398,7 +399,10 @@ export default async function Growth({ params, searchParams }: { params: Promise
             </section>
 
             <section className="mt-12" aria-labelledby="posts">
-              <h2 id="posts" className="kicker scroll-mt-anchor">{w.posts}</h2>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                <h2 id="posts" className="kicker scroll-mt-anchor">{w.posts}</h2>
+                <a href={`${here}/posts`} className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4" data-growth-posts>{postPageWords(lang).open}</a>
+              </div>
               <ul className="m-0 mt-3 flex list-none flex-col gap-4 p-0">
                 {toPost.slice(0, 2).map(({ post }) => (
                   <li key={post.id} className="rounded-control bg-surface-card p-4 shadow-card sm:p-5" data-post={post.id}>

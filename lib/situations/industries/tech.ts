@@ -1,0 +1,85 @@
+import { word } from "../moments/moment.ts";
+import type { Industry } from "./industry.ts";
+
+export const TECH: Industry = {
+  id: "tech",
+  lead: {
+    de: "Das Gespräch für die Stelle, ein Ausfall, den alle merken, und herausfinden, was jemand wirklich braucht.",
+    gsw: "S Gspröch für d Stell, en Uusfall, wo ali merked, und usefinde, was öpper würkli bruucht.",
+    en: "The job interview, an outage everybody notices, and finding out what somebody really needs.",
+    fr: "L’entretien d’embauche, une panne que tout le monde remarque, et découvrir ce dont quelqu’un a vraiment besoin.",
+    it: "Il colloquio di lavoro, un guasto di cui tutti si accorgono, e capire di che cosa qualcuno ha davvero bisogno.",
+    rm: "Il discurs da preschentaziun, ina panna che tuts remartgan, e chattar ora tge ch’insatgi dovra propi.",
+    ru: "Собеседование, сбой, который заметили все, и как выяснить, что человеку нужно на самом деле.",
+  },
+  moments: [
+    {
+      id: "user-requirements",
+      focus: "respond",
+      words: {
+        de: word("Was brauchen sie wirklich?", "Zuhören, wie jemand heute arbeitet, den Bedarf hinter dem Wunsch finden und sagen, was erst später kommt."),
+        gsw: word("Was bruuched si würkli?", "Zuelose, wie öpper hüt schafft, finde, was hinder em Wunsch staat, und säge, was erscht spööter chunt."),
+        en: word("What do they really need?", "Listen to how somebody works today, find the need behind the request and say what has to wait."),
+        fr: word("De quoi ont-ils vraiment besoin ?", "Écouter comment quelqu’un travaille aujourd’hui, trouver le besoin derrière la demande et dire ce qui attendra."),
+        it: word("Di che cosa hanno davvero bisogno?", "Ascoltare come qualcuno lavora oggi, trovare il bisogno dietro la richiesta e dire che cosa arriverà più tardi."),
+        rm: word("Tge dovran els propi?", "Tadlar co ch’insatgi lavura oz, chattar il basegn davos il giavisch e dir tge che vegn pir pli tard."),
+        ru: word("Что им нужно на самом деле?", "Выслушать, как человек работает сегодня, найти за просьбой настоящую потребность и сказать, что придётся отложить."),
+      },
+      goal: {
+        de: "Frag nach einem konkreten Arbeitstag statt nach Funktionen, und sag klar, was in diese Version nicht mehr passt.",
+        en: "Ask about a concrete working day instead of features, and say clearly what will not fit in this release.",
+        fr: "Demande comment se passe une journée de travail plutôt que quelles fonctions il faut, et dis clairement ce qui n’entre plus dans cette version.",
+        it: "Chiedi di una giornata di lavoro concreta invece che di funzioni, e di’ con chiarezza che cosa non entra più in questa versione.",
+        rm: "Dumonda davart in di da lavur concret empè da funcziuns, e di cleramain tge che n’ha betg pli plazza en questa versiun.",
+        ru: "Спрашивай о конкретном рабочем дне, а не о функциях, и ясно скажи, что в эту версию уже не войдёт.",
+      },
+      rolePlay: {
+        de: "Der Leiter eines Lagers will in der neuen App zwölf zusätzliche Knöpfe. Die Version erscheint in zwei Wochen. Lass dir erzählen, wo er heute Zeit verliert, wählt zusammen eine Sache aus und erklär, warum der Rest warten muss.",
+        en: "The head of a warehouse wants twelve more buttons in the new app. The release is in two weeks. Have them tell you where they lose time today, pick one thing together and explain why the rest has to wait.",
+        fr: "Le responsable d’un dépôt veut douze boutons de plus dans la nouvelle application. La version sort dans deux semaines. Demande-lui où il perd du temps aujourd’hui, choisissez ensemble une chose et explique pourquoi le reste doit attendre.",
+        it: "Il responsabile di un magazzino vuole dodici pulsanti in più nella nuova app. La versione esce tra due settimane. Fatti raccontare dove perde tempo oggi, scegliete insieme una cosa e spiega perché il resto deve aspettare.",
+        rm: "Il manader d’in magasin vul dudesch buttuns supplementars en la nova app. La versiun cumpara en duas emnas. Dumonda nua ch’el perda oz temp, tscherni ensemen ina chaussa ed explitgescha pertge ch’il rest sto spetgar.",
+        ru: "Заведующий складом хочет в новом приложении ещё двенадцать кнопок. Версия выходит через две недели. Попроси рассказать, где он сегодня теряет время, выберите вместе что-то одно и объясни, почему остальное подождёт.",
+      },
+    },
+    {
+      id: "incident-call",
+      focus: "transfer",
+      after: "status-update",
+      words: {
+        de: word("Ein Ausfall, und alle fragen", "Seit wann nichts mehr geht, wen es trifft, was ihr schon versucht habt und wann du dich wieder meldest."),
+        gsw: word("En Uusfall, und ali frööged", "Sit wänn nüüt mee gaat, wän s trifft, was iir scho probiert händ und wänn du di wider mäldisch."),
+        en: word("An outage, and everybody is asking", "Since when nothing has worked, who is affected, what you have tried and when you will be in touch again."),
+        fr: word("Une panne, et tout le monde appelle", "Depuis quand rien ne marche, qui est touché, ce que vous avez déjà essayé et quand tu redonneras des nouvelles."),
+        it: word("Un guasto, e tutti chiedono", "Da quando non funziona più niente, chi è coinvolto, che cosa avete già provato e quando ti fai risentire."),
+        rm: word("Ina panna, e tuts dumondan", "Dapi cura che nagut na funcziunescha pli, tgi ch’è pertutgà, tge che vus avais gia empruvà e cura che ti t’annunzias puspè."),
+        ru: word("Сбой, и все спрашивают", "С какого времени ничего не работает, кого это затронуло, что вы уже пробовали и когда ты снова выйдешь на связь."),
+      },
+      goal: {
+        de: "Sag ohne Fachwörter, was nicht geht und was ihr tut, und versprich nur, was du halten kannst.",
+        en: "Say without jargon what is not working and what you are doing about it, and promise only what you can keep.",
+        fr: "Dis sans jargon ce qui ne marche pas et ce que vous faites, et ne promets que ce que tu peux tenir.",
+        it: "Di’ senza termini tecnici che cosa non funziona e che cosa state facendo, e non promettere più di quanto puoi mantenere.",
+        rm: "Di senza pleds tecnics tge che na funcziunescha betg e tge che vus faschais, ed empermetta mo quai che ti pos tegnair.",
+        ru: "Скажи без технических слов, что не работает и что вы делаете, и обещай лишь то, что сможешь выполнить.",
+      },
+      rolePlay: {
+        de: "Montag, neun Uhr: Im Onlineshop einer Kundin kann seit vierzig Minuten niemand bezahlen. Sie ruft dich an und will eine Uhrzeit hören. Die Ursache kennt ihr noch nicht. Sag, was ihr wisst, was ihr tut und wann du zurückrufst.",
+        en: "Monday, nine o’clock: for forty minutes nobody has been able to pay in a client’s online store. They call you and want to hear a time. You do not know the cause yet. Say what you know, what you are doing and when you will call back.",
+        fr: "Lundi, neuf heures : depuis quarante minutes, personne ne peut payer dans la boutique en ligne d’une cliente. Elle t’appelle et veut une heure précise. Vous ne connaissez pas encore la cause. Dis ce que vous savez, ce que vous faites et quand tu la rappelleras.",
+        it: "Lunedì, ore nove: da quaranta minuti nessuno riesce a pagare nel negozio online di una cliente. Lei ti telefona e vuole sapere un’ora precisa. La causa non la conoscete ancora. Di’ che cosa sapete, che cosa state facendo e quando la richiami.",
+        rm: "Glindesdi, las nov: dapi quaranta minutas na po nagin pajar en la butia online d’ina clienta. Ella ta telefonescha e vul savair in’ura. La chaschun n’enconuschais vus anc betg. Di tge che vus savais, tge che vus faschais e cura che ti telefoneschas enavos.",
+        ru: "Понедельник, девять утра: уже сорок минут в интернет-магазине клиентки никто не может оплатить покупку. Она звонит тебе и хочет услышать точное время. Причины вы пока не знаете. Скажи, что известно, что вы делаете и когда ты перезвонишь.",
+      },
+    },
+  ],
+  lessons: ["interview-tech", "user-requirements", "status-update", "incident-call", "difficult-feedback"],
+  checkpoint: {
+    de: "Zwei Tage vor der Veröffentlichung findet das Team einen Fehler, und eine wichtige Kundin hat die neue Funktion schon angekündigt. Ruf sie an, erklär einfach, was los ist, und einigt euch, was am Freitag kommt und was nicht.",
+    en: "Two days before the release the team finds a bug, and an important client has already announced the new feature. Call them, explain simply what is going on and agree on what comes on Friday and what does not.",
+    fr: "Deux jours avant la mise en ligne, l’équipe trouve une erreur, et une cliente importante a déjà annoncé la nouvelle fonction. Appelle-la, explique simplement la situation et mettez-vous d’accord sur ce qui sort vendredi et ce qui attend.",
+    it: "Due giorni prima del lancio il team trova un errore, e una cliente importante ha già annunciato la nuova funzione. Chiamala, spiega in modo semplice che cosa succede e accordatevi su che cosa esce venerdì e che cosa no.",
+    rm: "Dus dis avant la publicaziun chatta il team in sbagl, ed ina clienta impurtanta ha gia annunzià la nova funcziun. Telefonescha ad ella, explitgescha simplamain tge che capita ed as cunvegnai tge che vegn venderdi e tge betg.",
+    ru: "За два дня до выпуска команда находит ошибку, а важная клиентка уже объявила о новой функции. Позвони ей, просто объясни, в чём дело, и договоритесь, что выйдет в пятницу, а что нет.",
+  },
+};

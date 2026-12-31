@@ -29,6 +29,7 @@ export type RouteKey =
   | "vocabulary"
   | "languages"
   | "situations"
+  | "exams"
   | "culture"
   | "reading"
   | "grammar"
@@ -180,6 +181,10 @@ export const ROUTES: readonly Route[] = [
   // a real search by a real person with a shift tomorrow, and it currently has
   // no good answer anywhere.
   { key: "situations", segment: "situations", group: "learn", indexed: true, priority: 0.75 },
+  // What a certificate or the passport asks for, which exam counts, and the
+  // conversations that prepare for it. Indexed high: «fide B1», «Einbürgerungstest
+  // üben» are what people type before they know that a course is what they need.
+  { key: "exams", segment: "exams", group: "learn", indexed: true, priority: 0.8 },
   // Right after the situations, because it is made of them: what a line means
   // beyond its words, the scenes where that is the whole difficulty, and the
   // words that give a place away (`/culture`, `lib/config/culture.ts`).

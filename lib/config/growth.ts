@@ -15,6 +15,7 @@
  */
 
 import { segmentDefaults, wordsOf } from "./segments.ts";
+import { draftIn, mailLanguage } from "./mail-sequences.ts";
 import { SITE_URL } from "./site.ts";
 import { fill, type Channel, type MailDraft, type Post, type Prospect } from "@bitbaum/adminkit/growth";
 import { tracked } from "../domain/growth/links.ts";
@@ -299,7 +300,7 @@ const PARTNER_PROSPECTS: readonly Prospect[] = [
  */
 const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals" | "other", string>; body: string; healthOnly?: true }[] = [
   {
-    subject: { care: "Mundart im Pflegealltag", hospitals: "Mundart auf der Station", other: "Mundart verstehen" },
+    subject: { care: "Mundart im Pflegealltag", hospitals: "Mundart auf der Station", other: "Sprache im Alltag Ihres Teams" },
     body: [
       "{greeting}",
       "",
@@ -347,7 +348,7 @@ const SEQUENCE_DE: readonly { subject: Record<"care" | "hospitals" | "other", st
     body: [
       "{greeting}",
       "",
-      "Ich möchte Ihr Postfach nicht weiter füllen und lege das Thema hiermit ab. Sollte Mundart bei {organisation} später wichtig werden, finden Sie alles hier: {link}",
+      "Ich möchte Ihr Postfach nicht weiter füllen und lege das Thema hiermit ab. Sollte das Thema bei {organisation} später wichtig werden, finden Sie alles hier: {link}",
       "",
       "Freundliche Grüsse",
       "{from}",
@@ -383,6 +384,7 @@ const PARTNER_SEQUENCE_DE: readonly { subject?: string; body: string }[] = [
 
 /** The draft for one touch, filled and with its tracked link. Checked by `problemsOf` before it is shown. */
 export function draftFor(prospect: Prospect, step: number, who: { from: string; name?: string }): MailDraft {
+  if ((prospect.language === "fr" || prospect.language === "it") && prospect.segment !== "partners") return draftIn(prospect.language, { ...prospect, name: who.name ?? prospect.contact.name }, step, who.from);
   const p = positioningOf(prospect.segment);
   const name = who.name ?? prospect.contact.name;
   const link = tracked(p.proof, { source: "mail", medium: "email", campaign: `outreach-${prospect.segment}`, content: `${prospect.id}-${step}` });
@@ -471,7 +473,7 @@ function ladderPosts(): Post[] {
                 `With friends, the first ones are fine. To a nurse, a doctor or a stranger, say «${nice.form}».`,
                 "",
                 `Every label is from the dictionary (${source}).`,
-                `Practise saying it politely: ${link}`,
+                `Practice saying it politely: ${link}`,
               ].join("\n");
         posts.push({ id: `ladder:${pack.id}:${ladder.id}:${channel}`, channel, language: "en", audience: "learners", body, link, source });
       }
@@ -581,7 +583,7 @@ export function prospectFromUnit(unit: MarketUnit, contacts: readonly CrmContact
     organisation: unit.name,
     segment: (first ?? unit.group)?.segment ?? "care",
     region: town ?? (zurich ? "ZH" : ""),
-    language: "de",
+    language: mailLanguage(first?.place.postcode),
     contact: {
       role: person?.role || positioningOf(first?.segment ?? "care").audience.split(",")[0]!,
       ...(person?.name ? { name: person.name } : {}),

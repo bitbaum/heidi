@@ -142,7 +142,7 @@ export default async function PracticePage({
         offers again (owner, from a phone, 2026-12-16; the same pattern was
         taken off «Mein Bereich»). What tailors a round is folded under it.
       */}
-      <section className="border-b border-border-subtle pb-10 pt-8 sm:pb-12 sm:pt-12" data-practice-start>
+      <section className="border-b border-border-subtle pb-8 pt-8 sm:pb-12 sm:pt-12" data-practice-start>
         <StreakLine t={dict.streak} locale={locale} />
         <h1 className="headline mt-3 text-title">{t.title}</h1>
         {/* The subject of a scoped sitting, named: a drill that has silently
@@ -152,7 +152,12 @@ export default async function PracticePage({
         <CourseNote locale={locale} course={data.course.id} t={dict.settings.course} className="mt-4" />
         {/* Before anything is taught: where this learner starts. */}
         {showPath && <div className="mt-6"><LevelAsk t={dict.profile.hears} /></div>}
-        <div className="mt-6">
+        {/* The path's next lesson is what the page starts with: somebody who
+            opens it came to go on, and a round across everything is the other
+            way in (owner, 2026-12-31: «the paths, lessons are not really
+            there»). One filled button: the lesson's. */}
+        {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} short />}
+        <div className={showPath ? "" : "mt-6"}>
           {/* The questions are on the session screen, not on this page — see
               `session/frame.tsx`. This is the button the chooser configures. */}
           {empty ? (
@@ -167,15 +172,13 @@ export default async function PracticePage({
               locale={locale}
               ids={scope.kind === "all" && mode === "mixed" ? undefined : items.map((item) => item.id)}
               lean={startLean(courseLean(data))}
+              quiet={showPath}
             />
           )}
         </div>
       </section>
 
       <div className="pb-2">
-        {/* The path, its next lesson first: the one next action (L01) lives
-            there on this page, so it is not a second card above it. */}
-        {showPath && <GuidedPathSection locale={locale} titles={dict.situations.scenes} short />}
         {/* EVERYTHING THAT TAILORS A ROUND, behind one closed row. It was
             the first thing under the path, open: a search, three rows of
             tiles, three of options and nine skill buttons, read on every visit

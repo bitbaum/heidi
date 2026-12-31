@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const LOGISTICS_OFFER: IndustryOffer = {
+  id: "logistics",
+  moment: {
+    de: "Beim Kunden in Genf fehlt ein Palett. Der Fahrer ruft die Disponentin an und erklärt auf Französisch, was der Kunde jetzt braucht. Sie versteht «demain» und notiert, morgen sei gut. Er hat gesagt, morgen sei es zu spät.",
+    en: "A pallet is missing at the customer’s in Geneva. The driver calls the dispatcher and explains in French what the customer needs now. She catches “demain” and writes down that tomorrow is fine. What he said is that tomorrow is too late.",
+    fr: "Il manque une palette chez le client à Genève. Le chauffeur appelle la répartitrice et explique en français ce dont le client a besoin maintenant. Elle comprend « demain » et note que demain convient. Il a dit que demain, ce serait trop tard.",
+    it: "Dal cliente a Ginevra manca un pallet. L’autista chiama la disponente e spiega in francese di che cosa ha bisogno ora il cliente. Lei capisce «demain» e annota che domani va bene. Lui ha detto che domani è troppo tardi.",
+    rm: "Tar il client a Genevra manca ina paletta. Il schofer telefonescha a la disponenta e declera per franzos tge ch’il client dovra ussa. Ella chapescha «demain» e noda che damaun saja bun. El ha ditg che damaun saja memia tard.",
+    ru: "У клиента в Женеве не хватает паллеты. Водитель звонит диспетчеру и объясняет по-французски, что клиенту нужно сейчас. На другом конце слышат «demain» и записывают, что завтра подойдёт. А он сказал, что завтра будет поздно.",
+  },
+  stake: {
+    de: "Ein falsch notierter Satz wird zu einer falschen Fahrt. Der Fahrer wartet, der Kunde wartet, und am Abend muss jemand klären, wer was gesagt hat.",
+    en: "A sentence written down wrong turns into a wrong trip. The driver waits, the customer waits, and in the evening somebody has to work out who said what.",
+    fr: "Une phrase mal notée devient un trajet pour rien. Le chauffeur attend, le client attend, et le soir quelqu’un doit établir qui a dit quoi.",
+    it: "Una frase annotata male diventa un viaggio sbagliato. L’autista aspetta, il cliente aspetta, e la sera qualcuno deve chiarire chi ha detto che cosa.",
+    rm: "Ina frasa notada fallà daventa in viadi fallà. Il schofer spetga, il client spetga, e la saira sto insatgi sclerir tgi che ha ditg tge.",
+    ru: "Неверно записанная фраза превращается в лишний рейс. Водитель ждёт, клиент ждёт, а вечером кому-то приходится выяснять, кто что сказал.",
+  },
+  offer: {
+    de: "Ihre Leute üben die Gespräche zwischen Lager, Strasse und Kundschaft: sagen, wo eine Lieferung bleibt und wann sie wirklich kommt, klären, welches Papier an der Grenze fehlt, und das Gespräch für eine Stelle im Lager. In der Sprache, die ihnen fehlt, und auf ihrem Niveau.",
+    en: "Your people practice the conversations between warehouse, road and customer: saying where a delivery is and when it will really arrive, finding out which paper is missing at the border, and the interview for a warehouse job. In the language they are missing, at their level.",
+    fr: "Vos collaborateurs exercent les conversations entre l’entrepôt, la route et la clientèle : dire où se trouve une livraison et quand elle arrivera vraiment, établir quel papier manque à la frontière, et l’entretien pour un poste à l’entrepôt. Dans la langue qui leur manque, et à leur niveau.",
+    it: "Le vostre persone esercitano le conversazioni tra magazzino, strada e clientela: dire dov’è una consegna e quando arriva davvero, chiarire quale documento manca alla frontiera, e il colloquio per un posto in magazzino. Nella lingua che manca loro, e al loro livello.",
+    rm: "Vossa glieud exercitescha ils discurs tranter il magasin, la via e la clientella: dir nua ch’ina furniziun è e cura ch’ella arriva propi, sclerir tge document che manca al cunfin, ed il discurs per ina plazza en il magasin. En la lingua che la manca, e sin ses nivel.",
+    ru: "Ваши сотрудники тренируют разговоры между складом, дорогой и клиентом: сказать, где груз и когда он действительно придёт, выяснить, какой бумаги не хватает на границе, и собеседование на работу на складе. На языке, которого им не хватает, и на их уровне.",
+  },
+  unknown: {
+    de: "Wie verständigen sich bei Ihnen heute Lager, Fahrpersonal und Disposition, und bei welchen Gesprächen geht am meisten schief?",
+    en: "How do your warehouse, drivers and dispatch make themselves understood today, and in which conversations does the most go wrong?",
+    fr: "Comment l’entrepôt, les chauffeurs et la répartition se comprennent-ils aujourd’hui chez vous, et dans quelles conversations y a-t-il le plus d’erreurs ?",
+    it: "Come si capiscono oggi da voi magazzino, autisti e disposizione, e in quali conversazioni ci sono più errori?",
+    rm: "Co sa chapeschan oz tar Vus il magasin, ils schofers e la disposiziun, e tar tge discurs datti ils pli blers sbagls?",
+    ru: "Как сегодня у вас объясняются между собой склад, водители и диспетчеры и в каких разговорах чаще всего случаются ошибки?",
+  },
+  pilot: {
+    de: "Ein Team aus Lager oder Disposition, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, welche Anrufe sie jetzt selbst erledigen, und Sie, ob abends weniger zu klären ist.",
+    en: "One team from the warehouse or dispatch, four weeks, free. Afterwards we ask your people which calls they now handle themselves, and you whether there is less to sort out in the evening.",
+    fr: "Une équipe de l’entrepôt ou de la répartition, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs quels appels ils règlent désormais eux-mêmes, et à vous s’il reste moins de choses à éclaircir le soir.",
+    it: "Una squadra del magazzino o della disposizione, quattro settimane, gratis. Poi chiediamo alle vostre persone quali telefonate sbrigano ora da sole, e a voi se la sera resta meno da chiarire.",
+    rm: "In team dal magasin u da la disposiziun, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge telefons ch’ella fa ussa sezza, e Vus schebain ch’i dat la saira main da sclerir.",
+    ru: "Одна команда со склада или из диспетчерской, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, с какими звонками они теперь справляются сами, и вас — меньше ли остаётся выяснять вечером.",
+  },
+  sell: {
+    audience: "Personalabteilungen und Betriebsleitungen von Logistik- und Transportfirmen in der Schweiz",
+    roles: ["Leitung HR", "Betriebsleitung", "Leitung Disposition", "Lagerleitung"],
+    who: "die Ausbildung oder die Sprachkurse in Lager und Disposition",
+    topic: "Mitarbeitende in Lager, Fahrdienst und Disposition, die sich am Telefon oder an der Rampe nicht sicher verstehen",
+    question: "Was passiert bei Ihnen, wenn eine Fahrerin oder ein Fahrer anruft und die Disposition die Sprache nicht gut versteht?",
+    listen: "Welche Sprachen im Lager und am Telefon vorkommen, wo nachgefragt wird und wo nicht, und wer am Schluss übersetzt.",
+    team: "ein Team aus Lager oder Disposition",
+    avoid: ["Fahrausweise, Staplerkurse oder die vorgeschriebene Sicherheitsinstruktion ersetzen: geübt wird die Sprache, nicht das Fach"],
+  },
+};

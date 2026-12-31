@@ -32,6 +32,8 @@ import { SITUATIONS } from "../situations/active.ts";
 import { ASSISTANT_NAME } from "./site.ts";
 import type { Locale } from "../i18n/locales.ts";
 import type { StatusFigure } from "../domain/situations/module.ts";
+import { INDUSTRY_NAMES, type IndustryId } from "../situations/industries/names.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 
 /** The care scenes, counted from the pack: the offer names the figure the product has. */
 const CARE = SITUATIONS.find((pack) => pack.id === "care")?.situations ?? [];
@@ -43,7 +45,9 @@ export type SectorId =
   | "schools"
   | "languageSchools"
   | "relocation"
-  | "employers";
+  | "employers"
+  // Every other industry is a record of its own (`industry-offers/`).
+  | IndustryId;
 
 /**
  * The languages the organisation pages are written in: every language of the
@@ -119,6 +123,13 @@ export type Sector = {
    */
   scenes: readonly string[];
   /**
+   * The industries of the content this sector is (`situations/industries`):
+   * their situations are added in EVERY open course that has them, so a
+   * course that opens is offered here without a line in this file
+   * (`domain/orgs/sector-courses.ts`, `sceneIdsOf`).
+   */
+  industries?: readonly IndustryId[];
+  /**
    * The same sector's situations in the OTHER open courses, by course id. A
    * course has its own scenes with their own ids, so they are named, not
    * guessed; `sector-courses.test.ts` holds every id to its course.
@@ -131,7 +142,7 @@ export type Sector = {
   pilot: Copy;
 };
 
-export const SECTORS: readonly Sector[] = [
+const FOUNDING: readonly Sector[] = [
   {
     id: "care",
     name: { de: "Alters- und Pflegeheime", en: "Care and nursing homes", fr: "Soins et établissements médico-sociaux", it: "Cure e case per anziani", rm: "Tgira e chasas d’attempads", ru: "Уход и дома престарелых" },
@@ -166,7 +177,7 @@ export const SECTORS: readonly Sector[] = [
      */
     offer: {
       de: `Ihre Leute üben die Gespräche einer Schicht, bevor sie sie führen: ${CARE.length} Situationen aus dem Heimalltag, von der Übergabe über die Medikamentenrunde bis zum Rundgang in der Nacht, mit ${CARE_LINES} Sätzen, maschinell auf Zürcher Formen geprüft. Ihre eigenen Leute können sie gegenlesen. Lesen Sie sie, bevor Sie mit uns reden.`,
-      en: `Your people practise the conversations of a shift before they have them: ${CARE.length} situations from a care home, from the handover through the medication round to the round at night, with ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
+      en: `Your people practice the conversations of a shift before they have them: ${CARE.length} situations from a care home, from the handover through the medication round to the round at night, with ${CARE_LINES} lines, machine-checked for Zurich forms. Your own people can check them. Read them before you talk to us.`,
       fr: `Vos collaborateurs répètent les conversations d’un service avant de les vivre : ${CARE.length} situations d’un établissement, de la relève à la tournée de nuit en passant par la distribution des médicaments, avec ${CARE_LINES} phrases vérifiées automatiquement sur les formes zurichoises. Vos propres collaborateurs peuvent les vérifier. Lisez-les avant de nous parler.`,
       it: `Le vostre persone esercitano le conversazioni di un turno prima di affrontarle: ${CARE.length} situazioni di una casa per anziani, dal passaggio di consegne al giro delle medicine fino al giro di notte, con ${CARE_LINES} frasi controllate automaticamente sulle forme zurighesi. Le vostre stesse persone possono verificarle. Leggetele prima di parlare con noi.`,
       rm: `Vossa glieud exercitescha ils discurs d’in turnus avant che als manar: ${CARE.length} situaziuns d’ina chasa d’attempads, da la surdada dal servetsch sur la distribuziun da las medischinas fin a la ronda da notg, cun ${CARE_LINES} frasas controlladas automaticamain sin furmas da Turitg. Vossa atgna glieud las po controllar. Legì ellas avant che discurrer cun nus.`,
@@ -185,13 +196,14 @@ export const SECTORS: readonly Sector[] = [
       ru: "Мы не знаем, можно ли вашим сотрудникам держать в этот момент телефон. От этого зависит, как всё это могло бы работать.",
     },
     // Every care scene of the pack, as it grows: a new one appears here by itself.
+    industries: ["care"],
     scenes: CARE.map((scene) => scene.id),
     video: {
       src: "/videos/care-shift.mp4",
       poster: "/videos/care-shift.jpg",
       caption: {
         de: "Aufgenommen am 1. Dezember 2026 in Heidi, auf einem Handy-Bildschirm, 1,5-fach beschleunigt, ohne Ton: die Übergabe üben, dann eine Nachricht einer Kollegin in den Chat einfügen und verstehen.",
-        en: "Recorded on 1 December 2026 in Heidi, on a phone-sized screen, sped up 1.5 times, no sound: practising the handover, then pasting a colleague's message into the chat and understanding it.",
+        en: "Recorded on 1 December 2026 in Heidi, on a phone-sized screen, sped up 1.5 times, no sound: practicing the handover, then pasting a colleague's message into the chat and understanding it.",
         fr: `Enregistré le 1er décembre 2026 dans ${ASSISTANT_NAME}, sur un écran de la taille d’un téléphone, accéléré 1,5 fois, sans son : on s’entraîne à la relève, puis on colle le message d’une collègue dans le chat et on le comprend.`,
         it: `Registrato il 1° dicembre 2026 in ${ASSISTANT_NAME}, su uno schermo grande come un telefono, accelerato 1,5 volte, senza audio: si esercita il passaggio di consegne, poi si incolla nella chat il messaggio di una collega e lo si capisce.`,
         rm: `Registrà ils 1. da december 2026 en ${ASSISTANT_NAME}, sin in visur grond sco in telefonin, 1,5 giadas pli svelt, senza tun: ins exercitescha la surdada dal servetsch, lura tatga ins il messadi d’ina collega en il chat e chapescha el.`,
@@ -244,6 +256,7 @@ export const SECTORS: readonly Sector[] = [
       ru: "Допустимо ли это вообще в вашей обстановке, ещё до того, как окажется полезным. Это ваш вопрос, не наш.",
     },
     // Its own four first (`gsw-zh-hospital.ts`), then what it shares with care and everyday life.
+    industries: ["health"],
     scenes: ["emergency", "admission", "discharge", "shift-colleagues", "pain", "pain-detail", "doctor-rounds", "medication-round", "relative-phone", "pharmacy"],
     courseScenes: { "de-ch": ["emergency", "admission", "discharge", "shift-colleagues", "pain", "handover", "relative-phone"], "fr-ch": ["emergency", "admission", "discharge", "shift-colleagues", "pain", "handover", "relative-phone"] },
     pilot: {
@@ -302,8 +315,9 @@ export const SECTORS: readonly Sector[] = [
       source: "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2011/11/311_unterrichtssprache.html",
     },
     // Its own four first (`gsw-zh-school.ts`), then what it shares with everyday life.
+    industries: ["school"],
     scenes: ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment", "municipality"],
-    courseScenes: { "de-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "parent-teacher-talk", "appointment-email"], "fr-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment"] },
+    courseScenes: { "it-ch": ["sick-call", "school-parents", "appointment", "at-work"], "de-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "parent-teacher-talk", "appointment-email"], "fr-ch": ["kindergarten-pickup", "parents-evening", "sick-call", "playground", "school-parents", "appointment"] },
     pilot: {
       de: "Ein Elternabend als Probe, kostenlos: Die Eltern bekommen eine Woche vorher den Link zur Situation «Elternabend». Danach fragen wir sie und Sie, was sie verstanden haben und was gefehlt hat.",
       en: "One parents' evening as a trial, free: parents get the link to the parents' evening situation a week before. Afterwards we ask them and you what they understood and what was missing.",
@@ -349,7 +363,7 @@ export const SECTORS: readonly Sector[] = [
       ru: "Хотите ли вы это перепродавать или рекомендовать. От этого меняется вся модель.",
     },
     scenes: ["small-talk", "at-work", "indirect-no", "restaurant", "tram", "shopping", "apero"],
-    courseScenes: { "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
+    courseScenes: { "it-ch": ["neighbours", "shopping", "tram", "bakery", "at-work", "doctor"], "de-ch": ["new-neighbours", "supermarket", "train-counter", "registration-office", "first-workday", "job-interview"], "fr-ch": ["neighbours", "shopping", "tram", "restaurant", "bakery", "at-work"], en: ["small-talk", "asking-the-way", "restaurant", "hotel", "airport", "at-work"] },
     pilot: {
       de: "Eine Klasse probiert Heidi vier Wochen neben Ihrem Kurs, kostenlos. Danach entscheiden Sie, ob Sie es empfehlen, anbieten oder lassen, und wir wissen, was Ihren Leuten gefehlt hat.",
       en: "One class tries Heidi for four weeks alongside your course, free. Afterwards you decide whether to recommend it, offer it or leave it, and we learn what your students were missing.",
@@ -392,7 +406,7 @@ export const SECTORS: readonly Sector[] = [
     },
     stake: {
       de: "Ihr Leistungskatalog endet genau dort, wo das eigentliche Problem beginnt — und Sie haben den Menschen im Moment der höchsten Aufmerksamkeit. Wer nach acht Wochen wieder geht, geht selten wegen der Wohnung.",
-      en: "Your service catalogue ends exactly where the real problem starts — and you have the person at the moment of highest attention. Somebody who leaves after eight weeks rarely leaves over the flat.",
+      en: "Your service catalog ends exactly where the real problem starts — and you have the person at the moment of highest attention. Somebody who leaves after eight weeks rarely leaves over the flat.",
       fr: "Votre catalogue de services s’arrête exactement où commence le vrai problème — et vous avez la personne au moment de la plus grande attention. Qui repart après huit semaines repart rarement à cause de l’appartement.",
       it: "Il vostro catalogo di servizi finisce proprio dove comincia il vero problema — e avete la persona nel momento di massima attenzione. Chi riparte dopo otto settimane raramente riparte per l’appartamento.",
       rm: "Voss catalog da servetschs finescha gist là nua che il vair problem cumenza — e Vus avais la persuna en il mument da la pli gronda attenziun. Tgi che parta suenter otg emnas parta darar pervia da l’abitaziun.",
@@ -416,7 +430,7 @@ export const SECTORS: readonly Sector[] = [
     },
     // Its own four first (`gsw-zh-moving.ts`), then what it shares with everyday life.
     scenes: ["apartment-viewing", "apartment-handover", "health-insurance", "new-doctor", "municipality", "neighbours", "laundry-room", "bank", "tram"],
-    courseScenes: { "de-ch": ["registration-office", "flat-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "neighbours", "laundry-room"] },
+    courseScenes: { "it-ch": ["apartment-viewing", "municipality", "health-insurance", "neighbours", "post-office", "doctor"], "de-ch": ["registration-office", "flat-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "landlord-letter", "bank-account", "insurer-letter", "new-neighbours"], "fr-ch": ["municipality", "apartment-viewing", "apartment-handover", "health-insurance", "repair", "new-doctor", "neighbours", "laundry-room"] },
     pilot: {
       de: "Die nächsten fünf Fachkräfte, die Sie begleiten, bekommen Heidi am ersten Tag, kostenlos. Nach drei Wochen fragen wir sie, ob sie es noch benutzen und wofür.",
       en: "The next five professionals you place get Heidi on day one, free. After three weeks we ask them whether they still use it, and for what.",
@@ -446,12 +460,12 @@ export const SECTORS: readonly Sector[] = [
       ru: "Кто не может следить за этой частью, присутствует, но не участвует. Это вопрос повышения и удержания сотрудников, а не самочувствия.",
     },
     offer: {
-      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch und Englisch.",
-      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French and English too.",
-      fr: "Comprendre sans que la salle doive passer à l’allemand standard — la politesse qui, sinon, sort vos collaborateurs de la conversation. Les mêmes situations de bureau existent aussi en allemand standard, en français et en anglais.",
-      it: "Capire senza che la stanza debba passare al tedesco standard — la cortesia che altrimenti toglie le vostre persone dalla conversazione. Le stesse situazioni d’ufficio ci sono anche in tedesco standard, francese e inglese.",
-      rm: "Chapir senza che la stanza stoppia passar al tudestg da standard — la curtaschia che prenda uschiglio Vossa glieud or da la conversaziun. Las medemas situaziuns da biro datti era en tudestg da standard, franzos ed englais.",
-      ru: "Понимать, не заставляя всех переходить на литературный немецкий, — вежливость, из-за которой ваши люди иначе выпадают из разговора. Те же офисные ситуации есть и на литературном немецком, французском и английском.",
+      de: "Verstehen, ohne dass der Raum auf Hochdeutsch wechseln muss. Genau diese Rücksicht nimmt Ihre Leute sonst aus dem Gespräch. Dieselben Büro-Situationen gibt es auch auf Hochdeutsch, Französisch, Italienisch und Englisch.",
+      en: "Understanding without the room having to switch to Standard German — the courtesy that otherwise takes your people out of the conversation. The same office situations are there in Standard German, French, Italian and English too.",
+      fr: "Comprendre sans que la salle doive passer à l’allemand standard — la politesse qui, sinon, sort vos collaborateurs de la conversation. Les mêmes situations de bureau existent aussi en allemand standard, en français, en italien et en anglais.",
+      it: "Capire senza che la stanza debba passare al tedesco standard — la cortesia che altrimenti toglie le vostre persone dalla conversazione. Le stesse situazioni d’ufficio ci sono anche in tedesco standard, francese, italiano e inglese.",
+      rm: "Chapir senza che la stanza stoppia passar al tudestg da standard — la curtaschia che prenda uschiglio Vossa glieud or da la conversaziun. Las medemas situaziuns da biro datti era en tudestg da standard, franzos, talian ed englais.",
+      ru: "Понимать, не заставляя всех переходить на литературный немецкий, — вежливость, из-за которой ваши люди иначе выпадают из разговора. Те же офисные ситуации есть и на литературном немецком, французском, итальянском и английском.",
     },
     unknown: {
       de: "Ob das HR kauft oder ein Team. Wir haben beides noch nie gefragt.",
@@ -462,8 +476,9 @@ export const SECTORS: readonly Sector[] = [
       ru: "Кто это покупает — отдел кадров или команда. Мы и этого ещё не спрашивали.",
     },
     // Its own four first (`gsw-zh-work.ts`), then what it shares with everyday life.
+    industries: ["office"],
     scenes: ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work", "small-talk", "apero", "indirect-no", "restaurant"],
-    courseScenes: { "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
+    courseScenes: { "it-ch": ["team-meeting", "coffee-break", "office-phone", "at-work"], "de-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "first-workday", "email-to-manager", "job-interview"], "fr-ch": ["team-meeting", "coffee-break", "office-phone", "review-talk", "at-work"], en: ["team-meeting", "video-call", "coffee-break", "office-phone", "review-talk", "at-work", "job-interview"] },
     pilot: {
       de: "Ein Team, vier Wochen, kostenlos. Danach fragen wir die Leute, ob sie vom informellen Teil mehr mitbekommen, und Sie, ob es sich im Team bemerkbar macht.",
       en: "One team, four weeks, free. Afterwards we ask your people whether they follow more of the informal part, and you whether the team notices.",
@@ -473,6 +488,18 @@ export const SECTORS: readonly Sector[] = [
       ru: "Одна команда, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, стали ли они лучше понимать неформальную часть, и вас — заметно ли это в команде.",
     },
   },
+];
+
+/** An industry's name in the languages of these pages, which read Standard German where the site reads the dialect. */
+const industryName = (id: IndustryId): Copy => {
+  const n = INDUSTRY_NAMES[id];
+  return { de: n.de.name, en: n.en.name, fr: n.fr.name, it: n.it.name, rm: n.rm.name, ru: n.ru.name };
+};
+
+/** The kinds of organisation this began with, then every industry with an offer of its own. */
+export const SECTORS: readonly Sector[] = [
+  ...FOUNDING,
+  ...INDUSTRY_OFFERS.map(({ id, moment, stake, offer, unknown, pilot }): Sector => ({ id, name: industryName(id), moment, stake, offer, unknown, pilot, scenes: [], industries: [id], courseScenes: {} })),
 ];
 
 /**
@@ -549,7 +576,7 @@ export const HOW_IT_STARTS: readonly { step: Copy; detail: Copy }[] = [
     step: { de: "Wir bauen Ihre Szenen — oder sagen ab", en: "We build your scenes — or say no", fr: "Nous écrivons vos scènes — ou nous disons non", it: "Scriviamo le vostre scene — o diciamo di no", rm: "Nus scrivain Vossas scenas — u schain na", ru: "Мы пишем ваши сцены — или говорим «нет»" },
     detail: {
       de: "Wenn es taugt, schreiben wir die Sätze für Ihren Betrieb, geprüft auf Zürcher Formen wie alle anderen, und Ihr Team übt sie wie jede andere Situation. Sie stehen dann allen Lernenden offen; Namen und Vertrauliches kommen nicht hinein. Wenn nicht, sagen wir das. Preise stehen hier keine, weil wir noch nie einen verlangt haben — eine erfundene Zahl wäre schlechter als gar keine.",
-      en: "If it holds up, we write the lines for your setting, checked for Zurich forms like every other, and your team practises them like any other situation. They are then open to every learner; no names and nothing confidential go into them. If it does not, we say so. There are no prices here because we have never charged one — an invented number would be worse than none.",
+      en: "If it holds up, we write the lines for your setting, checked for Zurich forms like every other, and your team practices them like any other situation. They are then open to every learner; no names and nothing confidential go into them. If it does not, we say so. There are no prices here because we have never charged one — an invented number would be worse than none.",
       fr: "Si cela tient la route, nous écrivons les phrases pour votre cadre, vérifiées sur les formes zurichoises comme toutes les autres, et votre équipe les travaille comme n’importe quelle situation. Elles sont ensuite ouvertes à tous les apprenants ; aucun nom ni rien de confidentiel n’y entre. Sinon, nous le disons. Il n’y a pas de prix ici parce que nous n’en avons jamais facturé — un chiffre inventé serait pire que rien.",
       it: "Se regge, scriviamo le frasi per il vostro contesto, controllate sulle forme zurighesi come tutte le altre, e la vostra squadra le esercita come qualsiasi situazione. Poi sono aperte a tutti quelli che imparano; non vi entrano nomi né nulla di confidenziale. Se non regge, lo diciamo. Qui non ci sono prezzi perché non ne abbiamo mai fatto pagare uno — una cifra inventata sarebbe peggio di nessuna.",
       rm: "Sche quai tegna, scrivain nus las frasas per Voss ambient, controlladas sin furmas da Turitg sco tuttas, e Vossa squadra las exercitescha sco mintga autra situaziun. Lura èn ellas avertas a tuts che emprendan; nagins nums e nagut confidenzial na vegn en. Uschiglio schain nus quai. Qua n’èn nagins pretschs, perquai che nus n’avain mai fatg pajar in — ina cifra inventada fiss pli nauscha che nagina.",
@@ -577,7 +604,7 @@ export const DATA_BOUNDARY: { title: Copy; body: Copy; link: Copy } = {
   title: { de: "Wofür Heidi nicht da ist", en: "What Heidi is not for", fr: `Ce que ${ASSISTANT_NAME} n’est pas`, it: `A cosa ${ASSISTANT_NAME} non serve`, rm: `Per tge che ${ASSISTANT_NAME} n’è betg`, ru: `Для чего ${ASSISTANT_NAME} не предназначен` },
   body: {
     de: "Heidi ist zum Üben da und zum Verstehen, abseits von Bewohnerinnen, Bewohnern, Patientinnen und Patienten. Sie ist kein Werkzeug für die Pflege oder die Behandlung, übersetzt keine Gespräche am Bett und ersetzt keine Dolmetscherin. Geben Sie keine Namen, keine Gesundheitsangaben und nichts ein, womit sich eine Person erkennen lässt: Die Antworten im Chat kommen von Unternehmen in den USA, die sie nach ihren eigenen Nutzungsbedingungen bearbeiten.",
-    en: "Heidi is for practising and for understanding, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States, which process them under their own terms of service.",
+    en: "Heidi is for practicing and for understanding, away from residents and patients. It is not a tool for care or treatment, does not interpret conversations at the bedside and does not replace an interpreter. Do not enter names, health details or anything that identifies a person: chat answers come from companies in the United States, which process them under their own terms of service.",
     fr: `${ASSISTANT_NAME} sert à s’entraîner et à comprendre, à l’écart des résidents et des patients. Ce n’est pas un outil de soins ou de traitement, il n’interprète pas les conversations au chevet et ne remplace pas un interprète. N’y saisissez ni noms, ni données de santé, ni rien qui identifie une personne : les réponses du chat viennent d’entreprises aux États-Unis, qui les traitent selon leurs propres conditions d’utilisation.`,
     it: `${ASSISTANT_NAME} serve a esercitarsi e a capire, lontano da residenti e pazienti. Non è uno strumento di cura o di terapia, non interpreta le conversazioni al letto e non sostituisce un interprete. Non inserite nomi, dati sanitari o qualsiasi cosa identifichi una persona: le risposte della chat vengono da aziende negli Stati Uniti, che le trattano secondo le proprie condizioni d’uso.`,
     rm: `${ASSISTANT_NAME} è per exercitar e per chapir, davent da las persunas ch’abitan en chasa e da las pazientas ed ils pazients. I n’è nagin instrument per la tgira u il tractament, na translatescha betg discurs sper il letg e na substituescha nagin interpret. Na scrivai betg nums, datas da sanadad u insatge che identifitgescha ina persuna: las respostas dal chat vegnan da firmas en ils Stadis Unids che las elavuran tenor lur atgnas cundiziuns.`,
@@ -595,7 +622,8 @@ export const FORBIDDEN_CLAIMS: readonly string[] = [
   "vertrauen auf",
   "proven",
   "bewährt",
-  "clients",
+  // A bank has clients of its own, and its page may say so.
+  "our clients",
   "Referenzen",
 ];
 
@@ -655,7 +683,7 @@ export const DECISION_FAQ: readonly { q: Copy; a: Copy }[] = [
     q: { de: "Was sehe ich als Leitung?", en: "What do I see as a manager?", fr: "Que vois-je en tant que responsable ?", it: "Che cosa vedo come responsabile?", rm: "Tge ves jau sco responsabla u responsabel?", ru: "Что видит руководитель?" },
     a: {
       de: "Wer beigetreten ist und wer die Prüfung vorher und nachher gemacht hat. Ergebnisse nur als Durchschnitt, erst ab drei Personen. Wie weit jemand in den Situationen ist, nur wenn die Person es selbst freigibt, und nie, welche Sätze sie geübt oder was sie falsch gemacht hat. Wer eine Situation beherrscht, bekommt einen Nachweis, den Sie über einen Link prüfen können.",
-      en: "Who has joined and who has taken the check before and after. Results only as an average, and only from three people. How far someone has got in the situations only once they choose to show it, and never which lines they practised or what they got wrong. Whoever masters a situation gets a certificate you can check by its link.",
+      en: "Who has joined and who has taken the check before and after. Results only as an average, and only from three people. How far someone has got in the situations only once they choose to show it, and never which lines they practiced or what they got wrong. Whoever masters a situation gets a certificate you can check by its link.",
       fr: "Qui a rejoint et qui a fait le test avant et après. Les résultats seulement en moyenne, et à partir de trois personnes. L’avancement de quelqu’un dans les situations seulement s’il choisit de le montrer, et jamais les phrases travaillées ni les erreurs. Qui maîtrise une situation reçoit une attestation que vous pouvez vérifier par son lien.",
       it: "Chi ha aderito e chi ha fatto il test prima e dopo. I risultati solo come media, e solo da tre persone in su. A che punto è qualcuno nelle situazioni solo se sceglie di mostrarlo, e mai quali frasi ha esercitato o che cosa ha sbagliato. Chi padroneggia una situazione riceve un attestato che potete verificare con il suo link.",
       rm: "Tgi ch’è entrà e tgi ch’ha fatg il test avant e suenter. Ils resultats mo sco media e pir a partir da trais persunas. Quant lunsch insatgi è en las situaziuns mo sch’el u ella decida da mussar quai, e mai tge frasas ch’el ha exercità u tge ch’el ha fatg sbagl. Tgi che domineschesch ina situaziun survegn in attest che Vus pudais controllar cun ses link.",
@@ -729,15 +757,17 @@ export const SECTOR_PAGE = {
     ru: "У каждой отрасли свой модуль: ситуации ваших сотрудников, фразы, которые они слышат, и слова из них.",
   },
   howTitle: { de: "So arbeiten Sie mit Heidi", en: "How you work with Heidi", fr: `Comment vous travaillez avec ${ASSISTANT_NAME}`, it: `Come lavorate con ${ASSISTANT_NAME}`, rm: `Co che Vus lavurais cun ${ASSISTANT_NAME}`, ru: `Как вы работаете с ${ASSISTANT_NAME}` },
+  /** How many languages a sector's situations are in: `{n}`. */
+  glanceLanguages: { de: "in {n} Sprachen", en: "in {n} languages", fr: "en {n} langues", it: "in {n} lingue", rm: "en {n} linguas", ru: "языков: {n}" },
   glanceOwn: { de: "Eigenes Modul", en: "Own module", fr: "Module propre", it: "Modulo proprio", rm: "Agen modul", ru: "Свой модуль" },
   glanceShared: { de: "Mit Alltagssituationen", en: "With everyday situations", fr: "Avec des situations du quotidien", it: "Con situazioni di tutti i giorni", rm: "Cun situaziuns da mintgadi", ru: "С повседневными ситуациями" },
   moduleLead: {
-    de: "Was Ihre Leute lernen: die Situationen, die Sätze, die sie hören, und die Wörter darin. Jeder Satz geht denselben Weg: geschrieben, von Menschen gelesen, die Zürichdeutsch sprechen, und dann von einer echten Stimme aufgenommen.",
-    en: "What your people learn: the situations, the lines they will hear, and the words in them. Every line goes the same way: written, read by people who speak Zurich German, then recorded by a real voice.",
-    fr: "Ce que vos collaborateurs apprennent : les situations, les phrases qu’ils entendront et les mots qu’elles contiennent. Chaque phrase suit le même chemin : écrite, relue par des personnes qui parlent zurichois, puis enregistrée par une vraie voix.",
-    it: "Che cosa imparano le vostre persone: le situazioni, le frasi che sentiranno e le parole che contengono. Ogni frase fa lo stesso percorso: scritta, riletta da chi parla zurighese, poi registrata con una voce vera.",
-    rm: "Tge che Vossa glieud emprenda: las situaziuns, las frasas ch’ella vegn ad udir ed ils pleds en ellas. Mintga frasa fa il medem viadi: scritta, relegida da persunas che discurran tudestg da Turitg, lura registrada cun ina vusch vera.",
-    ru: "Что учат ваши сотрудники: ситуации, фразы, которые они услышат, и слова из них. Каждая фраза проходит один путь: пишется, проверяется теми, кто говорит на цюрихском, и записывается настоящим голосом.",
+    de: "Was Ihre Leute lernen: die Situationen, die Sätze, die sie hören, und die Wörter darin. Jeder Satz nennt, woher er kommt und ob ihn jemand gelesen hat, der die Sprache von Haus aus spricht.",
+    en: "What your people learn: the situations, the lines they will hear, and the words in them. Every line says where it comes from and whether somebody who grew up with the language has read it.",
+    fr: "Ce que vos collaborateurs apprennent : les situations, les phrases qu’ils entendront et les mots qu’elles contiennent. Chaque phrase dit d’où elle vient et si quelqu’un dont c’est la langue maternelle l’a relue.",
+    it: "Che cosa imparano le vostre persone: le situazioni, le frasi che sentiranno e le parole che contengono. Ogni frase dice da dove viene e se l’ha riletta qualcuno che parla la lingua da sempre.",
+    rm: "Tge che Vossa glieud emprenda: las situaziuns, las frasas ch’ella vegn ad udir ed ils pleds en ellas. Mintga frasa di danunder ch’ella vegn e sch’insatgi che discurra la lingua da chasa ennà l’ha relegida.",
+    ru: "Что учат ваши сотрудники: ситуации, фразы, которые они услышат, и слова из них. У каждой фразы указано, откуда она и прочитал ли её носитель языка.",
   },
   statusSituations: { de: "Situationen", en: "Situations", fr: "Situations", it: "Situazioni", rm: "Situaziuns", ru: "Ситуации" },
   statusOwn: { de: "eigens für diesen Bereich", en: "written for this sector", fr: "écrites pour ce secteur", it: "scritte per questo settore", rm: "scrittas per quest sectur", ru: "написаны для этой отрасли" },
@@ -773,7 +803,7 @@ export const SECTOR_PAGE = {
   /** None of the module is the sector's own yet. */
   ownNone: {
     de: "Die eigenen Situationen für diesen Bereich schreiben wir als Nächstes. Bis dahin üben Ihre Leute mit Situationen aus anderen Bereichen, die bei Ihnen auch vorkommen.",
-    en: "This sector's own situations are what we write next. Until then your people practise with situations from other areas that happen at your place too.",
+    en: "This sector's own situations are what we write next. Until then your people practice with situations from other areas that happen at your place too.",
     fr: "Les situations propres à ce secteur sont les prochaines que nous écrivons. D’ici là, vos collaborateurs s’entraînent avec des situations d’autres domaines qui arrivent chez vous aussi.",
     it: "Le situazioni proprie di questo settore sono le prossime che scriviamo. Fino ad allora le vostre persone si esercitano con situazioni di altri ambiti che capitano anche da voi.",
     rm: "Las situaziuns agenas da quest sectur èn las proximas che nus scrivain. Fin lura exercitescha Vossa glieud cun situaziuns d’auters champs che succedan era tar Vus.",
@@ -792,7 +822,7 @@ export const SECTOR_PAGE = {
   situationsTitle: { de: "Die Situationen, die Ihre Leute treffen", en: "The situations your people meet", fr: "Les situations que vivent vos collaborateurs", it: "Le situazioni che vivono le vostre persone", rm: "Las situaziuns da Vossa glieud", ru: "Ситуации ваших сотрудников" },
   situationsLead: {
     de: "Jede ist ein Gespräch, Satz für Satz, mit dem Deutsch daneben, und jede lässt sich in ein paar Minuten auf dem Handy üben. Öffnen Sie eine und urteilen Sie selbst.",
-    en: "Each is a conversation, line by line, with the German beside it, and each can be practised in a few minutes on a phone. Open one and judge for yourself.",
+    en: "Each is a conversation, line by line, with the German beside it, and each can be practiced in a few minutes on a phone. Open one and judge for yourself.",
     fr: "Chacune est une conversation, phrase par phrase, avec l’allemand à côté, et se travaille en quelques minutes sur un téléphone. Ouvrez-en une et jugez vous-même.",
     it: "Ognuna è una conversazione, frase per frase, con il tedesco accanto, e si esercita in pochi minuti sul telefono. Apritene una e giudicate voi.",
     rm: "Mintgina è in discurs, frasa per frasa, cun il tudestg da sper, ed ins po exercitar mintgina en paucas minutas sin in telefonin. Avrì ina e giuditgai sez.",
@@ -810,7 +840,7 @@ export const SECTOR_PAGE = {
   /** On the hub, where no sector page has chosen it: which room the pilot is for. */
   sector: { de: "Ihr Bereich", en: "Your sector", fr: "Votre secteur", it: "Il vostro settore", rm: "Voss sectur", ru: "Ваша отрасль" },
   name: { de: "Ihr Name", en: "Your name", fr: "Votre nom", it: "Il vostro nome", rm: "Voss num", ru: "Ваше имя" },
-  organisation: { de: "Organisation", en: "Organisation", fr: "Organisation", it: "Organizzazione", rm: "Organisaziun", ru: "Организация" },
+  organisation: { de: "Organisation", en: "Organization", fr: "Organisation", it: "Organizzazione", rm: "Organisaziun", ru: "Организация" },
   role: { de: "Ihre Rolle (freiwillig)", en: "Your role (optional)", fr: "Votre fonction (facultatif)", it: "La vostra funzione (facoltativo)", rm: "Vossa funcziun (facultativ)", ru: "Ваша должность (необязательно)" },
   email: { de: "E-Mail", en: "Email", fr: "E-mail", it: "E-mail", rm: "E-mail", ru: "Эл. почта" },
   people: { de: "Wie viele Leute ungefähr? (freiwillig)", en: "About how many people? (optional)", fr: "Environ combien de personnes ? (facultatif)", it: "Circa quante persone? (facoltativo)", rm: "Circa quantas persunas? (facultativ)", ru: "Примерно сколько человек? (необязательно)" },

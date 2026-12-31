@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const CONSTRUCTION_OFFER: IndustryOffer = {
+  id: "construction",
+  moment: {
+    de: "Am Morgen erklärt der Polier, welcher Teil der Baustelle heute gesperrt ist. Er fragt, ob alle verstanden haben, und alle nicken. Später steht einer genau dort, weil er «gesperrt» für «fertig» gehalten hat.",
+    en: "In the morning the foreman explains, in German, which part of the site is closed off today. He asks whether everybody has understood, and everybody nods. Later one of them is standing exactly there, because he took “gesperrt,” closed off, to mean finished.",
+    fr: "Le matin, le contremaître explique en allemand quelle partie du chantier est fermée aujourd’hui. Il demande si tout le monde a compris, et tout le monde hoche la tête. Plus tard, quelqu’un se trouve exactement là, parce qu’il a cru que « gesperrt », fermé, voulait dire terminé.",
+    it: "Al mattino il capocantiere spiega in tedesco quale parte del cantiere oggi è chiusa. Chiede se tutti hanno capito, e tutti annuiscono. Più tardi uno si trova proprio lì, perché ha creduto che «gesperrt», chiuso, volesse dire finito.",
+    rm: "La damaun declera il polier per tudestg tge part dal plazzal ch’è oz serrada. El dumonda sche tuts hajan chapì, e tuts fan gea cun il chau. Pli tard stat in gist là, perquai ch’el ha cret che «gesperrt», serrà, veglia dir finì.",
+    ru: "Утром прораб объясняет по-немецки, какая часть стройки сегодня закрыта. Он спрашивает, все ли поняли, и все кивают. Позже один рабочий стоит именно там: он решил, что «gesperrt», «закрыто», значит «готово».",
+  },
+  stake: {
+    de: "Auf der Baustelle ist ein Nicken keine Antwort. Wer eine Anweisung nicht versteht und es nicht sagt, gefährdet sich und andere. Und was falsch verstanden wurde, wird zweimal gebaut.",
+    en: "On a construction site a nod is not an answer. Whoever does not understand an instruction and does not say so puts themselves and others in danger. And what was misunderstood gets built twice.",
+    fr: "Sur un chantier, un hochement de tête n’est pas une réponse. Qui ne comprend pas une consigne et ne le dit pas se met en danger, et les autres aussi. Et ce qui a été mal compris est construit deux fois.",
+    it: "In cantiere un cenno del capo non è una risposta. Chi non capisce un’istruzione e non lo dice mette in pericolo sé e gli altri. E ciò che è stato capito male si costruisce due volte.",
+    rm: "Sin il plazzal n’è in gea cun il chau betg ina resposta. Tgi che na chapescha betg in’instrucziun e na di betg quai, metta en privel sasez ed auters. E quai ch’è vegnì chapì fallà, vegn construì duas giadas.",
+    ru: "На стройке кивок — это не ответ. Кто не понял указание и не сказал об этом, подвергает опасности себя и других. А то, что поняли неправильно, приходится строить дважды.",
+  },
+  offer: {
+    de: "Ihre Leute üben, was auf der Baustelle gesagt werden muss: am ersten Tag nachfragen, was gesperrt ist und wem man etwas meldet, sagen, warum es nicht weitergeht, und das Gespräch vor dem Probetag. Auf dem eigenen Handy, in der Sprache der Baustelle und auf ihrem Niveau.",
+    en: "Your people practice what has to be said on site: asking on the first day what is closed off and whom to report things to, saying why work has stopped, and the interview before the trial day. On their own phone, in the language of the site, at their level.",
+    fr: "Vos collaborateurs exercent ce qui doit se dire sur le chantier : demander le premier jour ce qui est fermé et à qui signaler un problème, dire pourquoi le travail n’avance plus, et l’entretien avant la journée d’essai. Sur leur propre téléphone, dans la langue du chantier, et à leur niveau.",
+    it: "Le vostre persone esercitano ciò che va detto in cantiere: chiedere il primo giorno che cosa è chiuso e a chi segnalare un problema, dire perché il lavoro è fermo, e il colloquio prima della giornata di prova. Sul proprio telefono, nella lingua del cantiere, e al loro livello.",
+    rm: "Vossa glieud exercitescha quai ch’ins sto dir sin il plazzal: dumandar l’emprim di tge ch’è serrà ed a tgi ch’ins annunzia insatge, dir pertge ch’i na va betg vinavant, ed il discurs avant il di d’emprova. Sin l’agen telefonin, en la lingua dal plazzal, e sin ses nivel.",
+    ru: "Ваши сотрудники тренируют то, что нужно сказать на стройке: в первый день спросить, что закрыто и кому сообщать о проблеме, объяснить, почему работа стоит, и собеседование перед пробным днём. На своём телефоне, на языке стройки и на их уровне.",
+  },
+  unknown: {
+    de: "Wie merken Ihre Poliere und Vorarbeiter heute, ob jemand eine Anweisung verstanden hat?",
+    en: "How do your foremen and crew leaders notice today whether somebody has understood an instruction?",
+    fr: "Comment vos contremaîtres et chefs d’équipe voient-ils aujourd’hui si quelqu’un a compris une consigne ?",
+    it: "Come si accorgono oggi i vostri capicantiere e capisquadra se qualcuno ha capito un’istruzione?",
+    rm: "Co remartgan oz Voss poliers e Voss manaders da gruppa, schebain ch’insatgi ha chapì in’instrucziun?",
+    ru: "Как ваши прорабы и бригадиры сегодня замечают, понял ли человек указание?",
+  },
+  pilot: {
+    de: "Eine Gruppe von einer Baustelle, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, was sie jetzt selbst sagen und fragen, und den Polier, ob öfter jemand nachfragt, statt zu nicken.",
+    en: "One crew from one site, four weeks, free. Afterwards we ask your people what they now say and ask themselves, and the foreman whether somebody asks back more often instead of nodding.",
+    fr: "Une équipe d’un chantier, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs ce qu’ils disent et demandent désormais eux-mêmes, et au contremaître si l’on pose plus souvent une question au lieu de hocher la tête.",
+    it: "Una squadra di un cantiere, quattro settimane, gratis. Poi chiediamo alle vostre persone che cosa dicono e chiedono ora da sole, e al capocantiere se più spesso qualcuno fa una domanda invece di annuire.",
+    rm: "Ina gruppa d’in plazzal, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge ch’ella di e dumonda ussa sezza, ed il polier schebain ch’insatgi dumonda pli savens suenter, empè da mo far gea cun il chau.",
+    ru: "Одна бригада с одной стройки, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, что они теперь сами говорят и спрашивают, а прораба — чаще ли люди переспрашивают, вместо того чтобы кивать.",
+  },
+  sell: {
+    audience: "Geschäftsleitungen, Personalabteilungen und Bauführungen von Bau- und Handwerksbetrieben in der Schweiz",
+    roles: ["Geschäftsleitung", "Leitung HR", "Bauführung", "Verantwortliche für Arbeitssicherheit"],
+    who: "die Ausbildung oder die Sprachkurse der Leute auf der Baustelle",
+    topic: "Leute auf der Baustelle, die ihr Handwerk können und Anweisungen trotzdem nicht sicher verstehen",
+    question: "Woran merken Ihre Poliere, dass jemand genickt, aber nicht verstanden hat?",
+    listen: "Welche Sprachen auf der Baustelle gesprochen werden, wer übersetzt, und was passiert, wenn diese Person nicht da ist.",
+    team: "eine Gruppe von einer Baustelle",
+    avoid: ["Die vorgeschriebene Sicherheitsinstruktion ersetzen oder weniger Unfälle versprechen: geübt wird die Sprache, nicht die Arbeitssicherheit"],
+  },
+};

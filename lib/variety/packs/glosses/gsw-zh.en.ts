@@ -1439,6 +1439,7 @@ export const GLOSSES: GlossSet = {
     "Bleiben Sie am Telefon, bis die Ambulanz da ist.": "Stay on the phone until the ambulance is there.",
   },
   authored: {
+    "gleich": "the same",
     "Den Rücken nicht mehr selbst waschen können": "No longer able to wash one's own back",
     "Den Rücken noch gut selbst waschen können": "Still well able to wash one's own back",
     "Den Rücken lieber selbst waschen wollen": "Preferring to wash one's back oneself",

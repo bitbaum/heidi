@@ -236,7 +236,7 @@ export const LISTENING_SOURCES: readonly ListeningSource[] = [
     subtitles: "none",
     reach: "open",
     checked: CHECKED,
-    note: "The long-running dialect programme on Radio SRF 1; readings, songs, listener questions.",
+    note: "The long-running dialect program on Radio SRF 1; readings, songs, listener questions.",
   },
   {
     id: "mundartrubrik",
@@ -418,7 +418,7 @@ export const LISTENING_SOURCES: readonly ListeningSource[] = [
     subtitles: "none",
     reach: "open",
     checked: CHECKED,
-    note: "Radio's flagship bulletin, Standard German. Listed so nobody practises dialect on it by mistake.",
+    note: "Radio's flagship bulletin, Standard German. Listed so nobody practices dialect on it by mistake.",
   },
   {
     id: "news-plus",
@@ -756,7 +756,7 @@ export const LISTENING_SOURCES: readonly ListeningSource[] = [
     subtitles: "auto",
     reach: "open",
     checked: CHECKED,
-    note: "Standard German narration over people speaking dialect — the seam, in one programme.",
+    note: "Standard German narration over people speaking dialect — the seam, in one program.",
   },
   {
     id: "reporter",

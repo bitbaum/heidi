@@ -259,11 +259,12 @@ export function PlansView({
             <p className="m-0 flex flex-wrap items-baseline gap-x-2">
               <span className="font-heading text-4xl font-bold tracking-display text-fg-primary">{shown.price}</span>
               <span className="text-base text-fg-secondary">{shown.per}</span>
-              {shown.badge && <span className="rounded-full bg-action px-2.5 py-0.5 text-sm font-semibold text-on-action">{shown.badge}</span>}
             </p>
-            <p className="m-0 mt-1 text-sm leading-snug text-fg-secondary">
-              {shown.highlight && <span className="block font-medium text-fg-primary">{shown.highlight}</span>}
+            {/* The saving stands beside the year's price it is about: beside the big figure it fell onto a line of its own on a phone. */}
+            <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug text-fg-secondary">
+              {shown.highlight && <span className="w-full font-medium text-fg-primary">{shown.highlight}</span>}
               {shown.detail}
+              {shown.badge && <span className="rounded-full bg-action px-2.5 py-0.5 font-semibold text-on-action">{shown.badge}</span>}
             </p>
           </div>
         ) : (

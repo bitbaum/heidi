@@ -75,6 +75,13 @@ export type DomainId = string;
  */
 export type Direction = "hear" | "say";
 
+/**
+ * The source of a line that is ours: written for the course and held to its
+ * written rules by the tests, with no dictionary opened for it. No reader is
+ * shown a reference for such a line. A line that names a reference had it opened.
+ */
+export const OWN_LINES = "own-lines";
+
 export type Phrase = {
   /** What is actually said, in the taught variety, in the house spelling. */
   target: string;

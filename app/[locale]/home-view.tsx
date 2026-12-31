@@ -23,7 +23,11 @@ import { TogetherSection } from "./_components/home/together-section";
 import { HideForChild } from "./_components/social/adult-only";
 import { CountView } from "./_components/shared/count-view";
 import { SECTORS, orgLocale } from "@/lib/config/sectors";
-import { pageCourseData, pageDictionary } from "@/lib/course/request";
+import { courseOptions } from "@/lib/course/choice";
+import { deviceNamesCourse, pageCourseData, pageDictionary, requestAccess } from "@/lib/course/request";
+import { INDUSTRY_IDS, INDUSTRY_NAMES } from "@/lib/situations/industries/names";
+import { SHARED_DOMAINS } from "@/lib/situations/moments/domains";
+import { FrontDoor } from "./_components/home/front-door";
 import { courseOffers } from "@/lib/course/offers";
 import { unwrittenIn } from "@/lib/course/read-in";
 
@@ -97,6 +101,13 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
     });
   const offers = courseOffers(course);
   /**
+   * NOBODY HAS SAID WHICH LANGUAGE YET: the page speaks for all of them and
+   * asks (`FrontDoor`). A crawler is always such a visitor, so what a search
+   * engine reads is the whole product too. The tour keeps the course's page.
+   */
+  const access = await requestAccess();
+  const front = !tour && access.multi && access.courses.length > 1 && !(await deviceNamesCourse());
+  /**
    * A DIALECT COURSE'S OWN SECTIONS. «Dialect you can rely on», the moments
    * when German is not enough, the care home whose residents keep the dialect
    * of their childhood: all of it is the argument for a course taught beside
@@ -106,7 +117,7 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
    * course). A course from zero keeps its own headline, the conversation, the
    * path, learning together and the offer to teams.
    */
-  const sibling = course.course.entry === "sibling";
+  const sibling = !front && course.course.entry === "sibling";
 
   // The care scenes, counted from the VISITOR'S course: the figure on the page is the figure in the product they would open.
   const care = course.domains.find((domain) => domain.id === "care");
@@ -147,9 +158,9 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         // The course alone, by name («Zurich German»): the whole eyebrow ran
         // to two lines on a phone, and the H1 says «Swiss German», which is
         // the family, not what is taught.
-        kicker={t.eyebrow.split(" · ")[0]}
-        title={headline}
-        lead={t.sub}
+        kicker={front ? undefined : t.eyebrow.split(" · ")[0]}
+        title={front ? t.front.title : headline}
+        lead={front ? t.front.lead : t.sub}
         position="35% 50%"
       >
         <WelcomeBack locale={locale} t={dict.mySituations} streakT={dict.streak} kit={situationKit(locale, course)} signUpHref={authEnabled ? href(locale, "sign-up") : null} />
@@ -164,8 +175,13 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
         </p>
         {/* The path, for somebody who has been here before: where they are on it, as ticks (`PathSteps`). */}
         <div className="mt-6 hidden [[data-home]:has([data-welcome-back])_&]:block" data-hero-path>
-          <HomePath paths={homePaths} words={{ title: dict.learning.path.title, progress: dict.learning.path.progress }} />
+          <HomePath paths={homePaths} titles={Object.fromEntries(course.scenes.map((s) => [s.id, sceneTitles[s.id]?.title ?? s.id]))} words={{ title: dict.learning.path.title, progress: dict.learning.path.progress }} />
         </div>
+        {front ? (
+          <div data-first-visit>
+            <FrontDoor courses={courseOptions(locale, true, access.courses)} next={href(locale, "practice")} t={t.front} words={dict.settings.course} />
+          </div>
+        ) : (
         <div data-first-visit>
           {/* SHOW, THEN ASK. The transformation itself, in the first screen: a
               real message somebody gets, and what it means. The line is the
@@ -217,9 +233,22 @@ export async function Home({ params, searchParams, tour = false }: HomeProps & {
             </a>
           </p>
         </div>
+        )}
       </Scene>
 
       <Shell>
+        {/* What the languages are learned FOR, in the headings the situations really stand under. */}
+        {front && (
+          <section className="border-b border-border-subtle py-12 sm:py-20" aria-labelledby="needs" data-home-needs>
+            <SectionHeading id="needs" title={t.front.needs} lead={t.front.needsLead} />
+            <RowList className="mt-6 max-w-2xl">
+              {SHARED_DOMAINS.map((domain) => (
+                <RowLink key={domain.id} href={href(locale, "situations")} title={domain.words[locale].title} body={domain.words[locale].lead} />
+              ))}
+              <RowLink href={href(locale, "organisations")} title={t.front.industries} body={INDUSTRY_IDS.map((id) => INDUSTRY_NAMES[id][locale].name).join(" · ")} />
+            </RowList>
+          </section>
+        )}
         {/* THE SECOND SCREEN IS HEIDI HERSELF: a small chat to try with a tap
             or a sentence, one press from full screen — and beside it (under
             it on a phone) who it is for and the other ways in, as rows.

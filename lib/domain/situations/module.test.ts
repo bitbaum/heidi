@@ -4,8 +4,10 @@ import { moduleOf, statusFigures } from "./module.ts";
 import { SECTORS } from "../../config/sectors.ts";
 import { sceneById } from "../../situations/display.ts";
 import { DISPLAY } from "../../variety/display.ts";
+import { ACTIVE_COURSE } from "../../course/registry.ts";
+import { sceneIdsOf } from "../orgs/sector-courses.ts";
 
-const scenesOf = (id: string) => SECTORS.find((s) => s.id === id)!.scenes.map((s) => sceneById(s)!);
+const scenesOf = (id: string) => sceneIdsOf(SECTORS.find((s) => s.id === id)!, ACTIVE_COURSE.id).map((s) => sceneById(s)!);
 
 test("every kind of organisation has a module read from the packs, and its figures add up", () => {
   for (const sector of SECTORS) {
@@ -24,7 +26,8 @@ test("every kind of organisation has a module read from the packs, and its figur
 
 test("care's situations are its own; the others borrow from everyday life until theirs are written", () => {
   const care = moduleOf("care", scenesOf("care"), DISPLAY.vocabulary);
-  assert.equal(care.status.own, care.status.situations);
+  // All but the three shared conversations it lists: the job interview, receiving a patient, asking about pain.
+  assert.ok(care.status.own >= 16 && care.status.situations - care.status.own <= 3, JSON.stringify(care.status));
   const hospitals = moduleOf("hospitals", scenesOf("hospitals"), DISPLAY.vocabulary);
   assert.ok(hospitals.status.own < hospitals.status.situations);
 });

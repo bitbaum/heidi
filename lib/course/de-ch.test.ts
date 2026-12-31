@@ -1,5 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { courseData } from "./data.ts";
 import { COURSES, DEFAULT_COURSE, courseById, courseFromEnv, offered, parseScopedId } from "./registry.ts";
 import { catalogueCourse, statusOf } from "./catalogue.ts";
 import { scorecard } from "./scorecard.ts";
@@ -12,6 +13,7 @@ import { check } from "../variety/check.ts";
 import { DE_CH_SITUATIONS } from "../situations/packs/de-ch.ts";
 import { ALL_SITUATION_PACKS } from "../situations/active.ts";
 import { SOURCES } from "../research/sources.ts";
+import { OWN_LINES } from "../situations/pack.ts";
 import { getDictionary } from "../i18n/index.ts";
 import { LOCALES } from "../i18n/locales.ts";
 import { buildPracticeBank } from "../domain/practice/published.ts";
@@ -79,7 +81,7 @@ describe("its scenes, written for a learner from zero", () => {
     for (const l of LINES) {
       assert.ok(l.bridge.trim() && l.bridge !== l.target, `${l.scene}:${l.i}`);
       assert.ok(l.level && LEVELS.includes(l.level), `${l.scene}:${l.i} has level ${l.level}`);
-      assert.ok(l.source in SOURCES, `${l.scene}:${l.i} cites «${l.source}»`);
+      assert.ok(l.source === OWN_LINES || l.source in SOURCES, `${l.scene}:${l.i} cites «${l.source}»`);
       assert.equal(l.grammar, undefined, "the course has no grammar topics yet");
       if (l.skill) {
         assert.ok(isSkill(l.skill));
@@ -123,7 +125,7 @@ describe("its scenes, written for a learner from zero", () => {
       for (const s of pack.situations.filter((scene) => scene.words)) for (const locale of LOCALES) assert.ok(s.words?.[locale]?.title.trim() && s.words[locale]?.scene?.trim(), `${s.id}: ${locale}`);
     }
     const mine = new Set(SCENES.filter((s) => !s.words).map((s) => s.id));
-    const others = ALL_SITUATION_PACKS.filter((p) => !DE_CH_SITUATIONS.includes(p));
+    const others = ALL_SITUATION_PACKS.filter((p) => p.variety !== "de-CH");
     assert.deepEqual(others.flatMap((p) => p.situations.filter((s) => !s.words).map((s) => s.id)).filter((id) => mine.has(id)), []);
     const myDomains = new Set(DE_CH_SITUATIONS.filter((p) => !p.words).map((p) => p.id));
     assert.deepEqual(others.filter((p) => !p.words).map((p) => p.id).filter((id) => myDomains.has(id)), []);
@@ -259,7 +261,10 @@ test("the scorecard says served, and counts the written lines as the course's", 
   const row = scorecard().find((r) => r.subject.id === "de-ch")!;
   assert.equal(row.gates.find((g) => g.id === "A-served")?.passed, true);
   assert.equal(row.gates.find((g) => g.id === "L10-path")?.passed, false, "no level bands with exit forms yet");
-  assert.equal(row.parts.find((p) => p.id === "lines")?.have, LINES.length);
-  assert.equal(row.parts.find((p) => p.id === "scenes")?.have, SCENES.length);
+  // Its own scenes and the shared conversations it says.
+  const said = courseData("de-ch").situations.flatMap((pack) => pack.situations);
+  assert.ok(said.length > SCENES.length);
+  assert.equal(row.parts.find((p) => p.id === "lines")?.have, said.flatMap((scene) => scene.phrases).length);
+  assert.equal(row.parts.find((p) => p.id === "scenes")?.have, said.length);
   assert.ok(!row.groundwork.some((g) => g.includes("not offered")));
 });

@@ -1,4 +1,5 @@
 import { distance } from "../saved/patterns.ts";
+import { remembered } from "../../text/memo.ts";
 import type { Spelling } from "../../variety/pack.ts";
 
 /**
@@ -48,6 +49,17 @@ function respelled(w: string, spelling: Spelling): string {
   return spelling.respellings.reduce((out, [from, to]) => out.replaceAll(from, to), w);
 }
 
+const patternOf = remembered((source) => new RegExp(source, "u"), { longest: 1000 });
+
+/**
+ * A lower-case word of the language's other written standard as this course
+ * writes it («organise» → «organize»); any other word unchanged. The pack
+ * lists them (`Orthography.otherStandard`).
+ */
+export function inOwnStandard(word: string, spelling: Spelling): string {
+  return (spelling.otherStandard ?? []).reduce((out, [pattern, ours]) => out.replace(patternOf(pattern), ours), word);
+}
+
 /**
  * The same word written another way collapses to one key.
  *
@@ -57,7 +69,8 @@ function respelled(w: string, spelling: Spelling): string {
  * or a missing ending — «schlof» against «schlaft» — which is a different
  * FORM, and the learner asked to be shown those.
  *
- * WITH ONE (`standardised`) only case is folded. A missing diacritic or a
+ * WITH ONE (`standardised`) only case is folded, and the language's other
+ * standard where the pack lists one (`inOwnStandard`). A missing diacritic or a
  * doubled letter is then a different spelling of a language that has a right
  * one, and hiding it would hide the thing that learner came to fix.
  *
@@ -65,7 +78,7 @@ function respelled(w: string, spelling: Spelling): string {
  * not «a») and again after, for a letter that only appears once they have.
  */
 export function spellingKey(w: string, spelling: Spelling): string {
-  if (spelling.standardised) return lower(w.normalize("NFC"), spelling);
+  if (spelling.standardised) return inOwnStandard(lower(w.normalize("NFC"), spelling), spelling);
   return respelled(fold(respelled(lower(w, spelling), spelling), spelling), spelling).replace(/(.)\1+/g, "$1");
 }
 

@@ -128,12 +128,15 @@ export const NEXT_BATCH = 10;
  * the practice pool can actually ask about.
  */
 export function nextWords(
-  ranked: readonly { word: { target: string }; practisable: boolean }[],
+  ranked: readonly { word: { target: string; level?: 1 | 2 | 3 }; practisable: boolean }[],
   status: (target: string) => WordStatus,
   count = NEXT_BATCH,
+  /** Where the learner starts (`startLevelOf`): words under it are not offered while there are others. Somebody who follows most of a language is not taught «hello». */
+  from: 1 | 2 | 3 = 1,
 ): string[] {
-  return ranked
-    .filter((r) => r.practisable && status(r.word.target) !== "known")
+  const open = ranked.filter((r) => r.practisable && status(r.word.target) !== "known");
+  const atLevel = open.filter((r) => (r.word.level ?? 3) >= from);
+  return [...atLevel, ...open.filter((r) => !atLevel.includes(r))]
     .slice(0, count)
     .map((r) => r.word.target);
 }

@@ -22,7 +22,7 @@ import { ru } from "../../i18n/dictionaries/ru.ts";
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 /** What each offered course is heard in when it is spoken. A new course adds its row here. */
-const HEARD: Partial<Record<CourseId, string>> = { "gsw-zh": "de", "de-ch": "de", "fr-ch": "fr", en: "en" };
+const HEARD: Partial<Record<CourseId, string>> = { "gsw-zh": "de", "de-ch": "de", "fr-ch": "fr", "it-ch": "it", en: "en" };
 
 const spoken = COURSES.filter(offered).map((course) => {
   const display = displayFor(course);

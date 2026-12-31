@@ -93,7 +93,7 @@ export function questionsPrompt(args: { title: string; lines: readonly Transcrip
     `Write every prompt and every option in ${args.askIn}. Plain, neutral wording; no slang, no emoji.`,
     "Questions test what was SAID — facts, reasons, who did what, what happens next. Never spelling, never grammar, never the learner's opinion.",
     ...(args.rendering
-      ? [`The text is a RENDERING into ${args.askIn} of speech in a dialect, made by a recogniser: ask about content only, never about wording, and skip anything the rendering leaves unclear.`]
+      ? [`The text is a RENDERING into ${args.askIn} of speech in a dialect, made by a recognizer: ask about content only, never about wording, and skip anything the rendering leaves unclear.`]
       : []),
     "Each question is answerable from the transcript alone, and exactly one option is right. Wrong options must be plausible and must NOT be stated anywhere in the transcript.",
     "The gist question asks about the piece as a whole and can be answered after one listen.",

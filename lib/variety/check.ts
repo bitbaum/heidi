@@ -14,7 +14,7 @@
 
 import { conjugationLeaks } from "./conjugation-leaks.ts";
 import { SEVERITY_RANK, type Severity, type VarietyPack, type VarietyRule } from "./pack.ts";
-import { holdsLetters, wordPattern } from "../text/words.ts";
+import { indexByWord, wordPattern } from "../text/words.ts";
 
 export type Finding = {
   /** The offending form as it appears in the text. */
@@ -69,8 +69,15 @@ function makePattern(rule: VarietyRule): RegExp {
 }
 
 export function check(text: string, pack: VarietyPack, threshold: Threshold = "foreign"): CheckResult {
-  return checkAgainst(text, [...pack.rules, ...(pack.leaks ?? []), ...conjugationLeaks(pack)], threshold);
+  let rules = RULES.get(pack);
+  if (!rules) RULES.set(pack, (rules = [...pack.rules, ...(pack.leaks ?? []), ...conjugationLeaks(pack)]));
+  return checkAgainst(text, rules, threshold);
 }
+
+/** Every rule of a pack in one list, put together once: a pack does not change while the app runs. */
+const RULES = new WeakMap<VarietyPack, readonly VarietyRule[]>();
+
+const RULING = new WeakMap<readonly VarietyRule[], (text: string) => VarietyRule[]>();
 
 /**
  * The same gate, over any rule set.
@@ -87,10 +94,10 @@ export function checkAgainst(
   threshold: Threshold = "foreign",
 ): CheckResult {
   const findings: Finding[] = [];
-  const lowered = text.toLowerCase();
 
-  for (const rule of rules) {
-    if (typeof rule.match === "string" && !holdsLetters(lowered, rule.match)) continue;
+  let ruling = RULING.get(rules);
+  if (!ruling) RULING.set(rules, (ruling = indexByWord(rules, (rule) => (typeof rule.match === "string" ? rule.match : null))));
+  for (const rule of ruling(text)) {
     for (const m of text.matchAll(patternOf(rule))) {
       findings.push({
         form: m[0],

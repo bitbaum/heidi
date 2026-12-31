@@ -1,5 +1,5 @@
 import { listeningHeld } from "../check/held.ts";
-import { wordPattern } from "../../text/words.ts";
+import { saysWord, wordPattern } from "../../text/words.ts";
 import type { PracticeItem, QuestionItem, VerifyItem } from "../practice/types.ts";
 import { pickOf, type RunScene } from "../situations/scene.ts";
 import type { ReadingText } from "./text.ts";
@@ -82,7 +82,7 @@ function lineQuestions(text: ReadingText, scene: RunScene | undefined): ReadingQ
 /** Whether a line's own translation uses the meaning the vocabulary gives the word. */
 function senseHolds(bridge: string | undefined, means: string | undefined): boolean {
   if (!bridge || !means) return false;
-  return means.split(/[,;/]/).some((gloss) => gloss.trim() && wordPattern(gloss.trim()).test(bridge));
+  return means.split(/[,;/]/).some((gloss) => gloss.trim() && saysWord(bridge, gloss.trim()));
 }
 
 /**
@@ -102,7 +102,7 @@ function wordQuestion(text: ReadingText, meanings: readonly QuestionItem[], avoi
     if (!word || /\s/.test(word)) continue;
     if (text.origin.kind !== "situation" && word !== text.word) continue;
     const at = text.sentences.findIndex(
-      (s) => !avoid.has(s.target) && wordPattern(word).test(s.target) && (text.origin.kind !== "situation" || senseHolds(s.bridge, item.options[item.answer])),
+      (s) => !avoid.has(s.target) && saysWord(s.target, word) && (text.origin.kind !== "situation" || senseHolds(s.bridge, item.options[item.answer])),
     );
     if (at < 0) continue;
     const level = item.source.level ?? 1;

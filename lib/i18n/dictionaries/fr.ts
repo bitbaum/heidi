@@ -1,3 +1,4 @@
+import { industryNames, industryShorts } from "../../situations/industries/names.ts";
 import type { Dictionary } from "./de.ts";
 
 /**
@@ -24,9 +25,9 @@ const teaser = {
 export const fr: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — comprendre le suisse allemand",
+    title: "Heidi — de vraies conversations en allemand, français, italien et anglais",
     description:
-      "Comprendre ce qui se dit vraiment autour de toi. Heidi déchiffre les vrais messages, explique les mots que tu ne connais pas encore et vérifie chaque réponse selon de vraies formes dialectales. Le zurichois, l'allemand standard suisse, le français de Suisse romande et l'anglais sont ouverts ; l'italien et le romanche sont écrits et ouvrent ensuite.",
+      "Exerce l’entretien d’embauche, la séance, la visite chez le médecin et le message de la voisine avant qu’ils n’arrivent. Des conversations entières, comme on les mène en Suisse, à ton niveau. Ouverts aujourd’hui : {openCourses}.",
   },
 
   language: {
@@ -55,6 +56,7 @@ export const fr: Dictionary = {
     roadmap: "Feuille de route",
     changelog: "Journal des changements",
     vocabulary: "Vocabulaire",
+    exams: "Examens",
     situations: "Situations",
     reading: "Lire",
     method: "Méthode",
@@ -104,6 +106,7 @@ export const fr: Dictionary = {
       welcome: "La page que voit un visiteur",
       home: "La page d’accueil",
       chat: "Coller un message, le faire expliquer, répondre",
+      exams: "fide, Goethe, DELF, naturalisation",
       situations: "De vraies phrases du quotidien",
       reading: "De courts textes, avec des questions",
       grammar: "Les règles qu’on entend sans les connaître",
@@ -120,7 +123,7 @@ export const fr: Dictionary = {
       technology: "Modèles, vérification et confidentialité",
       contribute: "Construire et donner son avis",
       about: "Qui est derrière Heidi",
-      organisations: "Heidi pour les équipes, EMS et hôpitaux",
+      organisations: "Heidi pour les entreprises et les institutions",
     },
     closeMenu: "Fermer le menu",
     quickPractice: "S’exercer",
@@ -140,6 +143,16 @@ export const fr: Dictionary = {
   },
 
   home: {
+    /** The front page of somebody who has not chosen a language yet (`home/front-door.tsx`). */
+    front: {
+      title: "À l’aise dans la vraie conversation.",
+      lead: "Pour l’entretien d’embauche, la séance, le médecin et la vie dans l’immeuble. À pratiquer ce soir, à dire demain.",
+      pick: "De quelle langue as-tu besoin ?",
+      free: "Commencer est gratuit, sans compte.",
+      needs: "Pour des conversations qui arrivent vraiment",
+      needsLead: "Chaque situation est une conversation entière, comme on la mène ici : tu l’entends, tu la comprends et tu réponds.",
+      industries: "Pour ton travail",
+    },
     together: {
       title: "Apprendre ensemble",
       lead: "Un dialecte se parle avec des gens. Heidi n’est donc pas faite pour une seule personne.",
@@ -161,7 +174,7 @@ export const fr: Dictionary = {
     ctaWarmup: "Découvre combien tu comprends déjà — 2 minutes, gratuit",
     trustLine: "Gratuit pour commencer, test sans compte.",
     dialectLead: "Un dialecte par cours, jamais mélangé — et Heidi reconnaît déjà d’où vient un message.",
-    orgTitle: "Pour les EMS, les hôpitaux et les employeurs",
+    orgTitle: "Pour les employeurs, de la banque à l’hôpital",
     orgCta: "Pour les organisations",
     then: "Heidi t'explique chaque message et écrit ta réponse comme on l'écrit ici. Ensuite tu t'exerces jusqu'à comprendre sans aide.",
     demo: {
@@ -607,7 +620,7 @@ export const fr: Dictionary = {
       none: "Rien de mesuré pour l'instant.",
       use: "Utiliser",
       inUse: "Choisi",
-      order: "Sans choix, interrogés dans cet ordre (dans une conversation, les plus rapides d'abord)",
+      order: "Si tu n'en choisis aucun, ils sont interrogés dans cet ordre, les plus rapides d'abord dans une conversation.",
       cleanHow: "« Dialecte propre » : la vérification n'a trouvé aucune forme d'un autre dialecte au premier essai. « Corrigées » : Heidi a dû redemander.",
       own: "Avec ta propre clé, tu choisis n'importe quel modèle de ton fournisseur.",
       ownLink: "Connecter ta clé",
@@ -945,6 +958,7 @@ export const fr: Dictionary = {
       speakingSuggestion: "seulement la phrase que tu as confirmée",
       writtenText: "le thème choisi et ses mots du cours, ou le titre de SRF ; le texte n’est pas conservé, on compte seulement s’il a passé le contrôle",
       pathReview: "des chiffres seulement, et seulement quand tu demandes un bilan, une fois par semaine au maximum : combien de fois chaque thème de grammaire et chaque situation a été demandé et manqué, ce qui est à revoir et la difficulté ; avec un compte, nous gardons seulement le compte qu’un bilan a été fait cette semaine",
+      pathDraft: "la phrase que tu écris et ton niveau de compréhension partent au modèle de langage quand tu appuies sur le bouton ; nous ne les enregistrons pas, et le parcours que tu gardes est dans tes propres données",
       chatProfile: "seulement si tu l’actives dans ton profil : avec un message du chat, pourquoi tu apprends, les situations choisies et ton niveau d’allemand vont au modèle de langage ; nous n’en enregistrons rien",
       account: "seulement l\u2019identifiant — ni nom ni adresse",
       language: "seulement la langue, rien d\u2019autre",
@@ -968,6 +982,7 @@ export const fr: Dictionary = {
     flows: {
       playTogether: "S’exercer ensemble : ton nom dans le jeu, juste ou faux par question, points et temps",
       stammtisch: "Stammtisch : ce que tu écris à une table, ton nom à cette table, tes points",
+      citizenship: "Les questions sur la Suisse auxquelles tu as bien répondu, et combien de fois",
       playDevice: "Ton nom dans le jeu et la clé des parties en direct que tu animes ou auxquelles tu joues, ainsi que les noms que tu as masqués dans les classements, et les défis que tu as créés avec le nombre de personnes qui les avaient joués",
       languageInterest: "« Préviens-moi » : ton adresse et la langue que tu attends",
       passInterest: "« Bientôt » : ton adresse, pour être prévenu de la mise en vente des pass",
@@ -1025,6 +1040,7 @@ export const fr: Dictionary = {
       speakingSuggestion: "Phrase envoyée pour vérification",
       writtenText: "Texte que Heidi écrit sur demande",
       pathReview: "Le bilan de Heidi",
+      pathDraft: "Un parcours selon tes besoins",
       chatProfile: "Ton profil dans le chat",
       account: "Compte",
       groups: "Groupes d'apprentissage",
@@ -1312,7 +1328,7 @@ export const fr: Dictionary = {
       },
     ],
     closing:
-      "Concrètement : d'abord les langues de ce pays. Les cours d'allemand standard suisse et de français de Suisse romande sont ouverts, écrits sur la même machine ; l'italien de Suisse et le romanche sont écrits et ouvrent ensuite. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
+      "Concrètement : d'abord les langues de ce pays, toutes écrites sur la même machine, et l'anglais, que beaucoup d'équipes ont en commun ici. Ouverts aujourd’hui : {openCourses}. En préparation : {nextCourses}. La moitié parlée voyage avec : chacune de ces langues s'entend bien plus qu'elle ne s'écrit, et pour chacune il existe des médias que personne n'a triés entre dialecte et langue standard. Ce que nous apprenons en chemin, nous l'écrivons.",
   },
 
   meaning: {
@@ -1694,7 +1710,7 @@ export const fr: Dictionary = {
     notifyFailed: "Ça n'a pas marché. Vérifie l'adresse et réessaie.",
     soonFine: "Nous ne gardons que ton adresse et l'utilisons une fois. Elle est supprimée avec ton compte.",
     orgName: "Organisations",
-    orgTagline: "Pour les EMS, cliniques, écoles et employeurs",
+    orgTagline: "Pour les employeurs, EMS, cliniques et écoles",
     orgPrice: "Parlons-en",
     orgPasses: "Des pass pour toute ton équipe",
     orgPilot: "Un pilote pour ton secteur",
@@ -2299,6 +2315,38 @@ export const fr: Dictionary = {
     },
     sameSkill: "{skill} : la même compétence que dans {scenes}.",
     prepareLink: "Se préparer à quelque chose qui approche",
+    /** Choosing a path, and making one (`profile/path-chooser.tsx`, `path-maker.tsx`). */
+    own: {
+      choose: "Choisis ton parcours",
+      lead: "Prends-en un, ou dis ce dont tu as besoin et reçois le tien.",
+      lessons: "{n} leçons",
+      yours: "Ton propre parcours",
+      make: "Créer mon parcours",
+      edit: "Modifier",
+      ask: "Que veux-tu savoir faire ?",
+      example: "Par exemple : un entretien à l’hôpital en mars",
+      hint: "Une IA choisit parmi les situations de ce cours. Tu changes ce qui ne convient pas.",
+      suggest: "Proposer un parcours",
+      working: "Choix des situations …",
+      myself: "Choisir moi-même les situations",
+      nothing: "Ce cours n’a encore rien pour cela. Dis-le autrement ou choisis des situations ci-dessous.",
+      byAi: "Choisies par une IA d’après ce que tu as écrit. Vérifie qu’elles conviennent.",
+      byRules: "Choisies d’après tes mots. Vérifie qu’elles conviennent.",
+      name: "Nom du parcours",
+      order: "Tes leçons, dans cet ordre",
+      up: "Monter « {title} »",
+      down: "Descendre « {title} »",
+      remove: "Retirer « {title} »",
+      add: "Ajouter des situations",
+      search: "Chercher une situation",
+      noMatch: "Aucune situation avec ces mots.",
+      save: "Enregistrer et commencer",
+      cancel: "Annuler",
+      delete: "Supprimer ce parcours",
+      level: "Difficulté",
+      understand: "Comprendre d’abord",
+      reply: "Répondre d’abord",
+    },
   },
 
   prepare: {
@@ -2441,12 +2489,7 @@ export const fr: Dictionary = {
       question: "Où travailles-tu ?",
       help: "Heidi met alors plus de poids sur les phrases de ce travail dans tes séries.",
       options: {
-        care: "Soins et accompagnement",
-        hospitality: "Restauration et hôtellerie",
-        office: "Bureau",
-        construction: "Construction et artisanat",
-        health: "Santé et hôpital",
-        school: "École et enfants",
+        ...industryNames("fr"),
         other: "Autre chose",
       },
       other: "Que fais-tu ? (facultatif)",
@@ -2800,12 +2843,7 @@ export const fr: Dictionary = {
           moving: "l’installation",
         },
         role: {
-          care: "les soins",
-          hospitality: "la restauration",
-          office: "le bureau",
-          construction: "le chantier",
-          health: "la santé",
-          school: "l’école",
+          ...industryShorts("fr"),
           other: "ton travail",
         },
         goal: {
@@ -2898,8 +2936,8 @@ export const fr: Dictionary = {
       transform: "Quelle phrase dit exactement cela ?",
       clock: "Quel nombre est-ce ?",
       meaning: "Que veut dire ce mot ici ?",
-      synonym: "Quel mot a le même sens quand on parle de vitesse ?",
-      antonym: "Quel mot a le sens contraire quand on parle de vitesse ?",
+      synonym: "Quel mot a le même sens ?",
+      antonym: "Quel mot a le sens contraire ?",
       meaningAlone: "Que veut dire ce mot ?",
       meaningFromGerman: "Quel mot dit cela {varietyIn} ?",
       spot: "Quel mot n’est pas du {variety} ?",
@@ -4583,7 +4621,7 @@ export const fr: Dictionary = {
     passesCta: "Demande des pass",
     talk: "Écris-nous",
     heroTitle: "Tes équipes s’exercent à la langue dont elles ont besoin au travail",
-    heroLead: "Sur leur propre téléphone, environ cinq minutes à la fois, dans les situations de leur travail : la transmission, une résidente qui a mal, un proche au téléphone. Tu vois qui participe, jamais ce que quelqu’un a raté.",
+    heroLead: "Sur leur propre téléphone, environ cinq minutes à la fois, dans les situations de leur travail : l’entretien avec un client, la séance, la transmission, l’appel du matin. Tu vois qui participe, jamais ce que quelqu’un a raté.",
     pilotTerms: "Un pilote : 4 semaines · une équipe · gratuit · un test avant et après",
     pilotLabel: "Ce qu’est un pilote",
     pilotFacts: [
@@ -4595,7 +4633,7 @@ export const fr: Dictionary = {
     pilotCta: "Demander un pilote",
     briefLink: "Une page pour ta direction, à imprimer",
     plansTitle: "Heidi pour une équipe",
-    plansFor: "Pour les EMS, les hôpitaux, les écoles, les écoles de langues, les services de relocation et les employeurs dont les équipes ont besoin d’une langue nationale ou du dialecte au travail.",
+    plansFor: "Pour les banques, l’industrie, le commerce, l’administration, les EMS, les hôpitaux, les écoles et tous les employeurs dont les équipes ont besoin d’une langue nationale, de l’anglais ou du dialecte au travail.",
     plansPilot: "Tout commence par un pilote : quatre semaines avec une équipe, gratuit. Chacun rejoint par un lien, sur son propre téléphone, et passe le même test court au début et à la fin. L’organisation voit la moyenne, jamais les réponses d’une seule personne.",
     plansPasses: "Après le pilote, le prix par place est convenu directement avec l’organisation ; un prix catalogue sera publié quand quelqu’un l’aura payé. Chaque personne active un code dans son propre compte, et qui part libère sa place pour quelqu’un d’autre.",
   },
@@ -5388,8 +5426,8 @@ export const fr: Dictionary = {
   languages: {
     title: "Les langues de la Suisse et du Liechtenstein",
     tagline: "Heidi. La langue dans laquelle tu vis.",
-    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Aujourd’hui, il y en a trois : le zurichois, l’allemand standard suisse et le français de Suisse romande, avec en plus l’anglais pour le travail et les voyages. L’italien et le romanche sont écrits et ouvrent ensuite ; les autres dialectes sont prévus. Il n’y a pas de date ici.",
-    homeLead: "Aujourd’hui, tu apprends ici le zurichois, l’allemand standard suisse, le français de Suisse romande et l’anglais. L’italien et le romanche sont écrits et ouvrent ensuite.",
+    lead: "Heidi veut devenir l’endroit où l’on apprend les langues de la Suisse et du Liechtenstein — pour les personnes qui vivent ici. Ouverts aujourd’hui : {openCourses}. En préparation : {nextCourses}. Les autres dialectes sont prévus. Il n’y a pas de date ici.",
+    homeLead: "Ouverts aujourd’hui : {openCourses}. En préparation : {nextCourses}.",
     homeCta: "Découvre toutes les langues",
     builtBy: "Construit à Zurich, par quelqu’un qui est aussi venu s’installer ici.",
     status: {

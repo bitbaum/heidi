@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { courseData } from "../../course/data.ts";
 import { COURSES, offered } from "../../course/registry.ts";
 import { SECTORS } from "../../config/sectors.ts";
+import { industryScenes } from "../../situations/industries/index.ts";
 import { organisationCourses, sceneIdsOf, sectorCourses } from "./sector-courses.ts";
 
 const OPEN = COURSES.filter(offered).map((course) => course.id);
@@ -25,10 +26,20 @@ test("every sector can train in every open language of the country, in English w
   for (const sector of SECTORS) {
     const rows = sectorCourses(sector);
     assert.deepEqual(rows.map((row) => row.course).filter((id) => id !== "en"), EVERY_SECTOR, sector.id);
-    assert.equal(rows.some((row) => row.course === "en"), (sector.courseScenes.en ?? []).length > 0, sector.id);
+    assert.equal(rows.some((row) => row.course === "en"), sceneIdsOf(sector, "en").length > 0, sector.id);
     for (const row of rows) {
       assert.ok(row.situations > 0 && row.lines > row.situations, `${sector.id} ${row.course}`);
       assert.equal(row.check, courseData(row.course).bank.checks.has(sector.id), `${sector.id} ${row.course}`);
+    }
+  }
+});
+
+test("an industry's situations reach its employers in every course that has them, without a list", () => {
+  for (const sector of SECTORS) {
+    for (const course of OPEN) {
+      const has = new Set(courseData(course).situations.flatMap((pack) => pack.situations).map((scene) => scene.id));
+      const offered = new Set(sceneIdsOf(sector, course));
+      for (const id of (sector.industries ?? []).flatMap(industryScenes)) if (has.has(id)) assert.ok(offered.has(id), `${sector.id} in ${course} hides ${id}`);
     }
   }
 });

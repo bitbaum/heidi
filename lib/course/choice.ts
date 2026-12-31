@@ -1,5 +1,6 @@
 import { fill } from "../i18n/fill.ts";
 import { LOCALE_TAGS, READ_IN, isLocale } from "../i18n/locales.ts";
+import { COURSE_COOKIE } from "./link.ts";
 import { readIn, writtenIn } from "./read-in.ts";
 import { ACTIVE_COURSE, COURSE_PAIRS, COURSES, courseById, offered, type Course, type CourseId } from "./registry.ts";
 
@@ -49,7 +50,7 @@ export function multiCourse(env: Readonly<Record<string, string | undefined>> = 
 export const CHOICE_KEY = "heidi.course.choice.v1";
 
 /** The cookie that carries the choice to the server, so a page renders the right course on the first request. */
-export const COURSE_COOKIE = "heidi-course";
+export { COURSE_COOKIE };
 
 export type CourseChoice = {
   /** The course a lesson view is in unless the paired one is suggested. */

@@ -19,20 +19,20 @@ import { conventionQuestions } from "../domain/practice/kinds/convention.ts";
 /**
  * The Swiss Italian course (`it-ch`): Standard Italian as used in Ticino and
  * Italian-speaking Graubünden, the Swiss words marked, no dialect lines.
- * Buildable with NEXT_PUBLIC_HEIDI_COURSE=it-ch, and not offered.
+ * Open since 2026-12-31.
  */
 const COURSE = courseById("it-ch")!;
 const LINES = IT_CH_SITUATIONS.flatMap((p) => p.situations.flatMap((s) => s.phrases));
 
 describe("the course", () => {
-  test("is registered, building, never the default and never offered", () => {
+  test("is registered, open, and never the default", () => {
     assert.ok(COURSE);
-    assert.equal(COURSE.status, "building");
-    assert.equal(offered(COURSE), false);
+    assert.equal(COURSE.status, undefined);
+    assert.equal(offered(COURSE), true);
     assert.notEqual(DEFAULT_COURSE, COURSE);
     assert.equal(courseFromEnv("it-ch"), COURSE, "an it-ch deployment can be built");
     assert.equal(packOf(COURSE), SWISS_ITALIAN);
-    assert.equal(statusOf(catalogueCourse("it-ch")!), "building");
+    assert.notEqual(statusOf(catalogueCourse("it-ch")!), "building");
     for (const locale of ["en", "de", "gsw", "fr", "it", "rm", "ru"]) assert.ok(COURSE.names[locale]?.name, `no name in ${locale}`);
   });
 
@@ -128,8 +128,8 @@ test("four guided paths, every lesson a scene the course has, with a goal, a rol
 
 test("Swiss Italian preview has localized grammar topics with practice questions", () => {
   const topics = SWISS_ITALIAN.grammar ?? [];
-  assert.equal(topics.length, 7);
-  for (const locale of ["en", "it", "de"] as const) {
+  assert.equal(topics.length, 8);
+  for (const locale of ["en", "it", "de", "fr", "ru"] as const) {
     const words: Partial<Record<string, { rule: string }>> = getDictionary(locale, COURSE).grammar.topics;
     for (const topic of topics) {
       assert.ok(words[topic.id]?.rule, `${locale}: ${topic.id}`);

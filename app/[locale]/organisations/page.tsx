@@ -20,7 +20,8 @@ import { pageMetadata } from "@/lib/config/seo";
 import { auth, authEnabled } from "@/lib/auth";
 import { CountView } from "../_components/shared/count-view";
 import { CTA } from "../_components/shared/cta";
-import { organisationCourses } from "@/lib/domain/orgs/sector-courses";
+import { organisationCourses, sceneIdsOf, sectorCourses } from "@/lib/domain/orgs/sector-courses";
+import { ACTIVE_COURSE } from "@/lib/course/registry";
 import { SELF_SEATS } from "@/lib/domain/orgs/self-start";
 import { courseName } from "@/lib/course/choice";
 
@@ -168,8 +169,11 @@ export default async function OrganisationsPage({
         >
           {SECTORS.map((sector) => {
             // The module at a glance (`domain/situations/module.ts`): what exists, never what is planned.
-            const scenes = sector.scenes.map((id) => sceneById(id)).filter((scene) => scene !== undefined);
+            const scenes = sceneIdsOf(sector, ACTIVE_COURSE.id).map((id) => sceneById(id)).filter((scene) => scene !== undefined);
             const m = moduleOf(sector.id, scenes, []).status;
+            // The richest language's count: a bank whose dialect module is small has the whole one in English.
+            const courses = sectorCourses(sector);
+            const situations = Math.max(...courses.map((c) => c.situations));
             return (
               <li key={sector.id} className="relative flex min-w-0 flex-col bg-surface-page p-4 sm:p-6">
                 <h3 className="m-0 font-heading text-lg font-semibold leading-tight tracking-display text-fg-primary sm:text-section sm:font-normal">
@@ -183,11 +187,11 @@ export default async function OrganisationsPage({
                     alone read «Own module14 Situations» to a screen reader
                     and to a copy-paste (walk, 2026-12-17). */}
                 <p className="mb-0 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-primary sm:mb-4 sm:mt-4" data-module-glance>
-                  <span className={`inline-block rounded-control border px-2 py-0.5 text-caption font-medium ${m.own > 0 ? "border-border-strong" : "border-border-subtle text-fg-secondary"}`}>
-                    {m.own > 0 ? SECTOR_PAGE.glanceOwn[lang] : SECTOR_PAGE.glanceShared[lang]}
+                  <span className={`inline-block rounded-control border px-2 py-0.5 text-caption font-medium ${m.own > 0 || sector.industries ? "border-border-strong" : "border-border-subtle text-fg-secondary"}`}>
+                    {m.own > 0 || sector.industries ? SECTOR_PAGE.glanceOwn[lang] : SECTOR_PAGE.glanceShared[lang]}
                   </span>{" "}
                   <span className="text-fg-secondary">
-                    {m.situations} {SECTOR_PAGE.statusSituations[lang]} · {m.lines} {SECTOR_PAGE.statusLines[lang]}
+                    {situations} {SECTOR_PAGE.statusSituations[lang]}{courses.length > 1 && ` · ${fill(SECTOR_PAGE.glanceLanguages[lang], { n: String(courses.length) })}`}
                   </span>
                 </p>
                 <Link

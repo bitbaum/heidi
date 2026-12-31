@@ -14,6 +14,7 @@
  */
 
 import type { Figure, LeadSource, Profile } from "../kits/crm/segments.ts";
+import { INDUSTRY_OFFERS } from "./industry-offers/index.ts";
 import { SECTORS, type SectorId } from "./sectors.ts";
 import { SITE_URL } from "./site.ts";
 
@@ -111,7 +112,7 @@ const WORDS: Record<string, Words> = {
     audience: "Bildungsverantwortliche, Pflegedienstleitungen und Heimleitungen von Alters- und Pflegeheimen im Kanton Zürich",
     roles: ["Leitung Bildung", "Pflegedienstleitung", "Leitung Pflege und Betreuung", "Heimleitung", "Personal"],
     pain: "Neue Mitarbeitende sprechen Hochdeutsch, aber Bewohnerinnen, Bewohner und das Team sprechen Mundart: im Rapport, bei Schmerzen, am Telefon mit Angehörigen.",
-    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende genau diese Situationen auf Zürichdeutsch verstehen lernen. Dazu die wichtigsten Pflege-Situationen auf Hochdeutsch und Französisch, von Anfang an, Hochdeutsch erklärt auf Englisch, Französisch, Italienisch oder Russisch.",
+    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende genau diese Situationen auf Zürichdeutsch verstehen lernen. Dazu die wichtigsten Pflege-Situationen auf Hochdeutsch, Französisch und Italienisch, von Anfang an, Hochdeutsch erklärt auf Englisch, Französisch, Italienisch oder Russisch.",
     offer: sector("care").pilot.de,
     avoid: [...NO_CLAIMS, "Dialekt als Einstellungsbedingung darstellen"],
     proof: page("care"),
@@ -120,7 +121,7 @@ const WORDS: Record<string, Words> = {
     audience: "Geschäftsleitungen, Pflegedienstleitungen und Bildungsverantwortliche von Spitex-Organisationen im Kanton Zürich",
     roles: ["Geschäftsleitung", "Leitung Pflege", "Bildungsverantwortliche", "Personal"],
     pain: "Spitex-Mitarbeitende sind allein bei Klientinnen und Klienten zu Hause. Wer dort die Mundart nicht versteht, hat niemanden, der übersetzt.",
-    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende Situationen aus der Pflege auf Zürichdeutsch verstehen lernen. Dazu die wichtigsten Pflege-Situationen auf Hochdeutsch und Französisch, von Anfang an, Hochdeutsch erklärt auf Englisch, Französisch, Italienisch oder Russisch.",
+    promise: "Kurze Übungen auf dem Handy, mit denen Mitarbeitende Situationen aus der Pflege auf Zürichdeutsch verstehen lernen. Dazu die wichtigsten Pflege-Situationen auf Hochdeutsch, Französisch und Italienisch, von Anfang an, Hochdeutsch erklärt auf Englisch, Französisch, Italienisch oder Russisch.",
     offer: sector("care").pilot.de,
     avoid: [...NO_CLAIMS, "Spitex-Szenen versprechen (es gibt noch keine; die Pflege-Szenen spielen im Heim)"],
     proof: page("care"),
@@ -129,7 +130,7 @@ const WORDS: Record<string, Words> = {
     audience: "Bildung Pflege, Pflegedirektionen und Personalentwicklung von Spitälern und Kliniken im Kanton Zürich",
     roles: ["Bildung Pflege", "Pflegedirektion", "Personalentwicklung", "Personal"],
     pain: "Ausländische Fachpersonen verstehen Hochdeutsch, aber Übergabe, Patientengespräch und Notfall laufen oft in Mundart.",
-    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall. Notfall, Eintritt, Austritt und das Gespräch im Team gibt es auch auf Hochdeutsch und Französisch, von Anfang an, Hochdeutsch erklärt auf Englisch, Französisch, Italienisch oder Russisch.",
+    promise: "Kurze Übungen auf dem Handy für die Situationen der Station: Aufnahme, Schmerzen, Übergabe, Notfall. Notfall, Eintritt, Austritt und das Gespräch im Team gibt es auch auf Hochdeutsch, Französisch und Italienisch, von Anfang an, Hochdeutsch erklärt auf Englisch, Französisch, Italienisch oder Russisch.",
     offer: sector("hospitals").pilot.de,
     avoid: [...NO_CLAIMS, "Heidi als Ersatz für professionelles Dolmetschen darstellen"],
     proof: page("hospitals"),
@@ -187,8 +188,23 @@ const NAMES: Record<string, { de: string; en: string }> = {
   partners: { de: "Forschung und Partner", en: "Research and partners" },
 };
 
-/** In the order the market shows them: where Heidi starts first. */
-const ORDER = ["care", "spitex", "hospitals", "schools", "languageSchools", "relocation", "employers", "partners"] as const;
+/** An industry's type is its offer's record (`industry-offers/`): what its public page says, and whom to write to. */
+for (const o of INDUSTRY_OFFERS) {
+  WORDS[o.id] = {
+    audience: o.sell.audience,
+    roles: [...o.sell.roles],
+    pain: `${o.moment.de} ${o.stake.de}`,
+    promise: o.offer.de,
+    offer: o.pilot.de,
+    avoid: [...NO_CLAIMS, ...(o.sell.avoid ?? [])],
+    proof: page(o.id),
+  };
+  if (o.figures?.length) FIGURES[o.id] = [...o.figures];
+  if (o.sources?.length) SOURCES[o.id] = [...o.sources];
+}
+
+/** In the order the market shows them: where Heidi starts first, partners last. */
+const ORDER = ["care", "spitex", "hospitals", "schools", "languageSchools", "relocation", "employers", ...INDUSTRY_OFFERS.map((o) => o.id), "partners"];
 
 export function segmentDefaults(lang: "de" | "en"): Profile[] {
   return ORDER.map((id) => ({
@@ -201,7 +217,7 @@ export function segmentDefaults(lang: "de" | "en"): Profile[] {
 }
 
 /** What Heidi is, in one sentence: what the writer is told when it drafts a new customer type. */
-export const PRODUCT_LINE = "Heidi ist eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, die Sprache ihres Alltags und ihrer Arbeit lernen: Zürichdeutsch verstehen, Schweizer Hochdeutsch, Französisch und Englisch von Anfang an. Kurze Übungen auf dem Handy, und jede Mundartform nennt ihre Quelle.";
+export const PRODUCT_LINE = "Heidi ist eine Web-App, mit der Menschen, die neu in der Schweiz oder in Liechtenstein sind, die Sprache ihres Alltags und ihrer Arbeit lernen: Zürichdeutsch verstehen, Schweizer Hochdeutsch, Französisch, Italienisch und Englisch von Anfang an. Ganze Gespräche für den Beruf und den Alltag, Vorbereitung auf Sprachprüfungen und auf die Einbürgerung, kurze Übungen auf dem Handy, und jede Mundartform nennt ihre Quelle.";
 
 /** The type's words for a draft, whatever the workspace stored. */
 export const wordsOf = (id: string): Words | undefined => WORDS[id];

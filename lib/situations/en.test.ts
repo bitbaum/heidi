@@ -9,7 +9,7 @@ import { EMPLOYERS_GIST_EN } from "../variety/packs/authored/en/employers-gist.t
 import { ENGLISH } from "../variety/packs/en.ts";
 import { SOURCES } from "../research/sources.ts";
 import { EN_SITUATIONS } from "./packs/en.ts";
-import { phrasesOf, REASONS } from "./pack.ts";
+import { OWN_LINES, phrasesOf, REASONS } from "./pack.ts";
 import { isSkill } from "./skills.ts";
 import { laddersFor } from "../domain/practice/kinds/register.ts";
 import { registerMarks } from "../variety/pack.ts";
@@ -51,7 +51,7 @@ describe("English situations", () => {
 
   test("every line names a source that exists, a level, and differs from its meaning", () => {
     for (const p of lines) {
-      assert.ok(p.source in SOURCES, `«${p.target}» cites ${p.source}`);
+      assert.ok(p.source === OWN_LINES || p.source in SOURCES, `«${p.target}» cites ${p.source}`);
       assert.ok(p.level, `«${p.target}» has no level`);
       assert.ok(p.bridge.trim(), `«${p.target}» has no German meaning`);
       assert.notEqual(p.target.toLowerCase(), p.bridge.toLowerCase());

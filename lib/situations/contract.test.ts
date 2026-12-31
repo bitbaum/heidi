@@ -15,7 +15,9 @@ import { EVERYDAY } from "./packs/gsw-zh-everyday.ts";
 import { ALL_SITUATION_PACKS, SITUATIONS } from "./active.ts";
 import { RM_SITUATIONS } from "./packs/rm-first-steps.ts";
 import { DOMAINS, SCENES } from "./display.ts";
+import { MOMENT_DOMAINS, MOMENTS } from "./moments/index.ts";
 import { phrasesOf, resolvesTo, type SituationPack } from "./pack.ts";
+import { OWN_LINES } from "./pack.ts";
 import { CONVENTIONS, CONVENTION_IDS, conventionOf, isConvention } from "./conventions.ts";
 import { purityProblems, spellingClashes } from "../variety/purity.ts";
 import { SKILLS, isSkill, placesOf } from "./skills.ts";
@@ -138,7 +140,7 @@ describe("every situation pack", () => {
 
       test("every line names a source that exists", () => {
         for (const phrase of phrasesOf(pack)) {
-          assert.ok(phrase.source in SOURCES, `"${phrase.target}" cites "${phrase.source}", which is not a source`);
+          assert.ok(phrase.source === OWN_LINES || phrase.source in SOURCES, `"${phrase.target}" cites "${phrase.source}", which is not a source`);
           for (const citation of phrase.citations ?? []) {
             assert.ok(citation.source in SOURCES, `"${phrase.target}" cites "${citation.source}", which is not a source`);
             assert.ok(citation.locator.trim(), `"${phrase.target}" cites ${citation.source} without saying where`);
@@ -259,16 +261,21 @@ describe("every situation pack", () => {
  * whoever added it checked German.
  */
 describe("situations and their words", () => {
+  // The shared moments carry their own words (`lib/situations/moments/`), held by «every course names its own scenes» above.
+  const OWN_WORDS = new Set([...MOMENTS.map((m) => m.id), ...MOMENT_DOMAINS.map((d) => d.id)]);
+
   test("every scene has its words in every language", () => {
     for (const locale of LOCALES) {
       const t = getDictionary(locale).situations;
       for (const scene of SCENES) {
+        if (OWN_WORDS.has(scene.id)) continue;
         const words = t.scenes[scene.id as keyof typeof t.scenes];
         assert.ok(words, `${locale} has no words for the "${scene.id}" scene`);
         assert.ok(words.title.trim(), `${locale}.${scene.id} has no title`);
         assert.ok(words.scene.trim(), `${locale}.${scene.id} does not say what the moment is`);
       }
       for (const domain of DOMAINS) {
+        if (OWN_WORDS.has(domain.id)) continue;
         const words = t.domains[domain.id as keyof typeof t.domains];
         assert.ok(words, `${locale} has no words for the "${domain.id}" domain`);
         assert.ok(words.title.trim() && words.lead.trim(), `${locale}.${domain.id} is missing its heading`);

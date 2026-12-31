@@ -1,0 +1,55 @@
+import type { IndustryOffer } from "./offer.ts";
+
+export const PHARMA_OFFER: IndustryOffer = {
+  id: "pharma",
+  moment: {
+    de: "In einem Labor in Basel zeigt eine Messung einen Wert, der nicht stimmen kann. Der Laborant weiss, dass es am Gerät liegt, und hat es auf Deutsch notiert. In der Sitzung auf Englisch sagt er nur «There is a problem», und das Team sucht den ganzen Nachmittag am falschen Ort.",
+    en: "In a lab in Basel, a measurement shows a value that cannot be right. The technician knows it is the instrument and has written it down in German. In the meeting, held in English, all he says is “There is a problem,” and the team spends the whole afternoon looking in the wrong place.",
+    fr: "Dans un laboratoire à Bâle, une mesure donne une valeur qui ne peut pas être juste. Le laborantin sait que cela vient de l’appareil et l’a noté en allemand. À la séance, en anglais, il dit seulement « There is a problem », et l’équipe cherche tout l’après-midi au mauvais endroit.",
+    it: "In un laboratorio di Basilea una misurazione dà un valore che non può essere giusto. Il laboratorista sa che dipende dall’apparecchio e l’ha annotato in tedesco. Alla riunione, in inglese, dice solo «There is a problem», e la squadra cerca tutto il pomeriggio nel posto sbagliato.",
+    rm: "En in labor a Basilea mussa ina mesiraziun ina valur che na po betg esser gista. Il laborant sa ch’i è l’apparat, ed ha notà quai per tudestg. En la sesida per englais di el mo «There is a problem», ed il team tschertga tut il suentermezdi al lieu fallà.",
+    ru: "В лаборатории в Базеле измерение даёт значение, которого быть не может. Лаборант знает, что дело в приборе, и записал это по-немецки. На совещании, которое идёт на английском, он говорит только «There is a problem», и команда полдня ищет не там.",
+  },
+  stake: {
+    de: "Was ungenau gemeldet wird, muss ein zweites Mal geklärt werden, und so lange wartet die Arbeit. Und wer in der Sitzung schweigt, behält für sich, was sonst niemand gesehen hat.",
+    en: "What is reported vaguely has to be cleared up a second time, and until then the work waits. And whoever stays silent in the meeting keeps to themselves what nobody else has seen.",
+    fr: "Ce qui est signalé de façon imprécise doit être éclairci une deuxième fois, et pendant ce temps le travail attend. Et qui se tait en séance garde pour soi ce que personne d’autre n’a vu.",
+    it: "Ciò che viene segnalato in modo impreciso va chiarito una seconda volta, e intanto il lavoro aspetta. E chi tace in riunione tiene per sé ciò che nessun altro ha visto.",
+    rm: "Quai che vegn annunzià betg precis sto vegnir sclerì ina segunda giada, e fin lura spetga la lavur. E tgi che tascha en la sesida, tegna per sai quai che nagin auter n’ha vis.",
+    ru: "То, о чём сообщили неточно, приходится выяснять второй раз, а работа тем временем стоит. И кто молчит на совещании, оставляет при себе то, чего больше никто не видел.",
+  },
+  offer: {
+    de: "Ihre Leute üben, was im Labor und in der Produktion gesagt werden muss: einen Wert melden, der ausserhalb liegt, den Stand einer Arbeit erklären, bei der Sicherheitseinweisung nachfragen. Auf Englisch, wo das Team Englisch spricht, und auf Deutsch oder in der Mundart, wo es das braucht.",
+    en: "Your people practice what has to be said in the lab and in production: reporting a value that is out of range, explaining where a piece of work stands, asking back during the safety briefing. In English where the team speaks English, and in German or dialect where that is what it takes.",
+    fr: "Vos collaborateurs exercent ce qui doit se dire au laboratoire et en production : signaler une valeur hors limites, expliquer où en est un travail, poser une question pendant l’instruction de sécurité. En anglais là où l’équipe parle anglais, et en allemand, en dialecte ou en français là où il le faut.",
+    it: "Le vostre persone esercitano ciò che va detto in laboratorio e in produzione: segnalare un valore fuori dai limiti, spiegare a che punto è un lavoro, fare domande durante l’istruzione di sicurezza. In inglese dove la squadra parla inglese, e in tedesco, in dialetto o in italiano dove serve.",
+    rm: "Vossa glieud exercitescha quai ch’ins sto dir en il labor ed en la producziun: annunziar ina valur ordaifer ils limits, declerar quant lunsch ch’ina lavur è, dumandar suenter tar l’instrucziun da segirezza. Per englais, nua ch’il team discurra englais, e per tudestg u en dialect, nua ch’i dovra quai.",
+    ru: "Ваши сотрудники тренируют то, что нужно сказать в лаборатории и на производстве: сообщить о значении вне нормы, объяснить, на каком этапе работа, переспросить на инструктаже по безопасности. На английском там, где команда говорит по-английски, и на немецком или диалекте там, где нужны они.",
+  },
+  unknown: {
+    de: "Wie viel läuft bei Ihnen auf Englisch, und wo braucht es trotzdem Deutsch: in der Produktion, bei der Übergabe oder bei der Sicherheitsinstruktion?",
+    en: "How much of your work runs in English, and where does it still take German: in production, at the handover or in the safety briefing?",
+    fr: "Quelle part du travail se fait chez vous en anglais, et où faut-il quand même la langue du lieu : en production, à la relève ou pendant l’instruction de sécurité ?",
+    it: "Quanta parte del lavoro si svolge da voi in inglese, e dove serve comunque la lingua del posto: in produzione, al cambio di turno o nell’istruzione di sicurezza?",
+    rm: "Quant va tar Vus per englais, e nua dovri tuttina tudestg: en la producziun, tar la surdada u tar l’instrucziun da segirezza?",
+    ru: "Какая часть работы идёт у вас на английском и где всё-таки нужен немецкий: на производстве, при передаче смены или на инструктаже по безопасности?",
+  },
+  pilot: {
+    de: "Ein Team aus dem Labor oder der Produktion, vier Wochen, kostenlos. Danach fragen wir Ihre Leute, was sie in der Sitzung jetzt selbst sagen, und Sie, ob weniger ein zweites Mal geklärt werden muss.",
+    en: "One team from the lab or production, four weeks, free. Afterwards we ask your people what they now say themselves in the meeting, and you whether less has to be cleared up a second time.",
+    fr: "Une équipe du laboratoire ou de la production, quatre semaines, gratuit. Ensuite, nous demandons à vos collaborateurs ce qu’ils disent désormais eux-mêmes en séance, et à vous s’il y a moins de choses à éclaircir une deuxième fois.",
+    it: "Una squadra del laboratorio o della produzione, quattro settimane, gratis. Poi chiediamo alle vostre persone che cosa dicono ora da sole in riunione, e a voi se ci sono meno cose da chiarire una seconda volta.",
+    rm: "In team dal labor u da la producziun, quatter emnas, gratuit. Suenter dumandain nus Vossa glieud tge ch’ella di ussa sezza en la sesida, e Vus schebain che main sto vegnir sclerì ina segunda giada.",
+    ru: "Одна команда из лаборатории или с производства, четыре недели, бесплатно. Потом мы спрашиваем сотрудников, что они теперь сами говорят на совещании, и вас — реже ли приходится выяснять что-то второй раз.",
+  },
+  sell: {
+    audience: "Personalentwicklung, Laborleitungen und Produktionsleitungen von Pharma- und Chemiefirmen in der Schweiz",
+    roles: ["Personalentwicklung", "Laborleitung", "Produktionsleitung", "HR Business Partner"],
+    who: "die Sprachkurse oder die Weiterbildung in Labor und Produktion",
+    topic: "Mitarbeitende, die im Labor oder in der Produktion genau sehen, was nicht stimmt, es in der Sitzung aber nicht sagen, weil die Sprache fehlt",
+    question: "Was passiert bei Ihnen, wenn jemand etwas bemerkt hat und die Sitzung in einer Sprache läuft, die diese Person nicht sicher spricht?",
+    listen: "Welche Sprache in welcher Runde gilt, wer dort schweigt, und was deshalb später noch einmal geklärt wird.",
+    team: "ein Team aus dem Labor oder der Produktion",
+    avoid: ["Vorgeschriebene Schulungen (GMP, Arbeitssicherheit) abdecken oder ersetzen: geübt wird die Sprache, nicht das Fach"],
+  },
+};
