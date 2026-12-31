@@ -143,8 +143,8 @@ describe("the translation guard", () => {
   });
   test("every locale has the not-available sentence, gsw in the house form", () => {
     for (const locale of LOCALES) assert.ok(getDictionary(locale).chat.untranslated.length > 10, locale);
-    assert.match(getDictionary("gsw").chat.untranslated, /^Übersetzig grad nöd verfüegbar/);
-    assert.match(getDictionary("de").chat.untranslated, /^Übersetzung gerade nicht verfügbar/);
+    assert.match(getDictionary("gsw").chat.untranslated, /^D Übersetzig isch i de falsche Sprach/);
+    assert.match(getDictionary("de").chat.untranslated, /^Die Übersetzung kam in der falschen Sprache/);
   });
 });
 

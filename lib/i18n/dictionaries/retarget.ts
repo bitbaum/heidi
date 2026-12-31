@@ -59,6 +59,8 @@ export const LANGUAGES: Record<string, string> = {
 
 /** Words for the rephrase axes (`domain/chat/moves.ts`), by axis. */
 export const AXES: Record<string, string> = {
+  länger: "longer", laenger: "longer", longer: "longer", ausführlicher: "longer", usführlicher: "longer", lenger: "longer",
+  persönlicher: "personal", persoenlicher: "personal", personal: "personal", personlicher: "personal",
   kürzer: "shorter", kuerzer: "shorter", shorter: "shorter", short: "shorter", kurz: "shorter", chürzer: "shorter",
   formeller: "formal", förmlicher: "formal", formell: "formal", formal: "formal", förmlich: "formal", höflicher: "formal", polite: "formal", politer: "formal", offiziell: "formal",
   wärmer: "warmer", herzlicher: "warmer", freundlicher: "warmer", warmer: "warmer", friendlier: "warmer", friendly: "warmer",
