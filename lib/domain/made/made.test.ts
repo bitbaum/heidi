@@ -17,7 +17,8 @@ import { lessonPage, withMadeLessons } from "./path.ts";
 import { planPrompt, readPlan } from "./plan.ts";
 import { madeRun } from "./run.ts";
 import { cleanSource, gather, linksIn, readable } from "./source.ts";
-import { writePrompt, writeScene } from "./write.ts";
+import { siblingOf } from "../../variety/pack.ts";
+import { carriedOver, writePrompt, writeScene } from "./write.ts";
 
 const NOW = new Date("2026-12-31T10:00:00Z");
 const line = (by: "hear" | "say", target: string, bridge: string, meaning?: string, level = "A2") => ({ by, level, target, bridge, ...(meaning ? { meaning } : {}) });
@@ -131,6 +132,28 @@ describe("a written conversation", () => {
     assert.ok(again.ok && again.tries === 2);
     assert.deepEqual(second.asked, [1, 3]);
     assert.deepEqual(await writeScene({ ...ask, model: says({ no: 1 }).model }), { ok: false, reason: "unreadable" });
+  });
+
+  test("words carried over from another language are sent back, names and shared words are not", async () => {
+    const others = ["Hallo, wir machen jetzt die Wundversorgung zu Hause.", "Angehörige beraten", "Rapport im Team"];
+    assert.deepEqual(carriedOver("Bonjour, on va faire la Wundversorgung zu Hause maintenant.", others), ["Wundversorgung zu Hause"]);
+    assert.deepEqual(carriedOver("Je vais Angehörige beraten pour expliquer les consignes.", others), ["Angehörige beraten"]);
+    assert.deepEqual(carriedOver("Je fais le rapport à l’équipe avec Anna Keller.", [...others, "Ich mache den Rapport mit Anna Keller."]), []);
+    const leaky = { ...ANSWER, lines: LINES.map((l, i) => (i === 1 || i === 3 ? { ...l, target: `OK, ${l.bridge}` } : l)) };
+    const model = says(leaky, ANSWER);
+    const out = await writeScene({ scene: planned, start: 1, pack, published, model: model.model });
+    assert.ok(out.ok && out.tries === 2);
+    assert.deepEqual(await writeScene({ scene: planned, start: 1, pack, published, model: says(leaky).model }), { ok: false, reason: "gate" });
+  });
+
+  test("no conversation a course ships would be sent back for it", () => {
+    for (const { id } of COURSES) {
+      const data = courseData(id);
+      const lines = data.situations.flatMap((p) => p.situations.flatMap((s) => s.phrases));
+      if (siblingOf(data.pack)) continue; // A dialect shares whole phrases with its written language, and has its own gate.
+      const caught = lines.filter((l) => carriedOver(l.target, [l.bridge]).length > 0);
+      assert.ok(caught.length <= lines.length / 100, `${id}: ${caught.length} of ${lines.length}, e.g. ${caught.slice(0, 4).map((l) => l.target).join(" / ")}`);
+    }
   });
 
   test("in the dialect, lines in Standard German are refused", async () => {
