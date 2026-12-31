@@ -57,7 +57,7 @@ test("what a person sends is a short link, and it knows where it was shared", ()
   const post = new URL(goTarget("us", "talk-doctor")!);
   assert.equal(post.pathname, "/ru/situations/doctor");
   assert.equal(linkedCourse(post.searchParams), "en");
-  for (const wrong of [["us", "nothing"], ["mars", "friend"], ["us", "talk-../../x"], ["us", "counter"]] as const) assert.equal(goTarget(...wrong), null);
+  for (const [place, id] of [["us", "nothing"], ["mars", "friend"], ["us", "talk-../../x"], ["us", "counter"]] as const) assert.equal(goTarget(place, id), null);
   // The walkthrough shows this step to somebody who has not chosen a place.
   for (const lang of ADMIN_LANGS) assert.ok(firstPlace(lang).steps.some((s) => s.id === "friends"));
 });
