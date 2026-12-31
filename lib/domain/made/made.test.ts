@@ -130,7 +130,7 @@ describe("a written conversation", () => {
     const second = says({ lines: [] }, ANSWER);
     const again = await writeScene({ ...ask, model: second.model });
     assert.ok(again.ok && again.tries === 2);
-    assert.deepEqual(second.asked, [1, 3]);
+    assert.deepEqual(second.asked, [1, 1], "asked afresh: the first answer is not sent back");
     assert.deepEqual(await writeScene({ ...ask, model: says({ no: 1 }).model }), { ok: false, reason: "unreadable" });
   });
 
@@ -140,10 +140,23 @@ describe("a written conversation", () => {
     assert.deepEqual(carriedOver("Je vais Angehörige beraten pour expliquer les consignes.", others), ["Angehörige beraten"]);
     assert.deepEqual(carriedOver("Je fais le rapport à l’équipe avec Anna Keller.", [...others, "Ich mache den Rapport mit Anna Keller."]), []);
     const leaky = { ...ANSWER, lines: LINES.map((l, i) => (i === 1 || i === 3 ? { ...l, target: `OK, ${l.bridge}` } : l)) };
-    const model = says(leaky, ANSWER);
+    const fixed = { lines: [1, 3, 5].map((index) => ({ index, ...LINES[index]!, target: `Right. ${LINES[index]!.target}` })) };
+    const model = says(leaky, fixed);
     const out = await writeScene({ scene: planned, start: 1, pack, published, model: model.model });
     assert.ok(out.ok && out.tries === 2);
+    assert.ok(out.written.lines[1]!.target.startsWith("Right.") && out.written.lines[5]!.target === LINES[5]!.target, "only the lines that were caught are replaced");
     assert.deepEqual(await writeScene({ scene: planned, start: 1, pack, published, model: says(leaky).model }), { ok: false, reason: "gate" });
+  });
+
+  test("two requests fit into the strong model's minute, and a word nobody says is not taught", async () => {
+    const rooms: number[] = [];
+    const answers = [{ ...ANSWER, words: [...ANSWER.words, { word: "private bank", means: "banque privée" }], lines: LINES.map((l, i) => (i === 1 ? { ...l, target: `OK, ${l.bridge}` } : l)) }, { lines: [{ index: 1, ...LINES[1] }] }];
+    const out = await writeScene({ scene: planned, start: 1, pack, published, model: async (messages, room) => {
+      rooms.push(room + Math.ceil(messages.map((m) => m.content).join("").length / 3));
+      return { text: JSON.stringify(answers[rooms.length - 1]), model: "vendor/strong" };
+    } });
+    assert.ok(out.ok && !out.written.words.some((w) => w.word === "private bank") && out.written.words.length === 2);
+    assert.ok(rooms.length === 2 && rooms[0]! + rooms[1]! < 8000, rooms.join(" + "));
   });
 
   test("no conversation a course ships would be sent back for it", () => {

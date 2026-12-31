@@ -68,8 +68,8 @@ export async function POST(request: Request) {
       const { result } = await metered({ actorId, tier, ownKey: own, byok: body?.byok, guestId: teaser.guestId }, "scene", (served, key) => {
         const now = modelChain(key, process.env, served);
         const ask = patientAsk(PATIENCE_MS);
-        const model: Ask = async (messages) => {
-          const { text, link } = await ask({ feature: "scene", priority: "waiting", chain: now.chain, env: now.env, health: llmHealth, temperature: 0.6, maxTokens: 4500, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
+        const model: Ask = async (messages, maxTokens) => {
+          const { text, link } = await ask({ feature: "scene", priority: "waiting", chain: now.chain, env: now.env, health: llmHealth, temperature: 0.6, maxTokens, timeoutMs: TIMEOUT_MS, signal: request.signal, messages });
           return { text, model: link.model };
         };
         return writeScene({ scene, start, pack: data.pack, published: data.reading.published, model });
