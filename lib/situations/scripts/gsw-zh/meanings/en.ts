@@ -206,7 +206,7 @@ export const MEANINGS: ScriptMeanings = {
     "Das ist zu viel für jemanden allein. Weiss das die Chefin?": "That’s too much for one person. Does the boss know?",
     "Nein. Ich möchte nicht, dass sie meint, ich schaffe es nicht.": "No. I don’t want her to think I can’t cope.",
     "Gehen wir zusammen zu ihr. Und was kannst du mir bis Freitag sicher schicken?": "Let’s go and see her together. And what can you definitely send me by Friday?",
-    "Die Tabelle sicher, den Text erst am Montag. Reicht dir das?": "The table for sure, the text not until Monday. Is that enough for you?",
+    "Die Tabelle sicher, den Bericht erst am Montag. Reicht dir das?": "The table for sure, the report not until Monday. Is that enough for you?",
     "Ja, mit der Tabelle kann ich arbeiten. Und wenn es klemmt, schreibst du mir am Donnerstag.": "Yes, I can work with the table. And if you get stuck, write to me on Thursday.",
     "Abgemacht. Gut, dass du es gesagt hast.": "It’s a deal. I’m glad you said something.",
     // disagree-meeting

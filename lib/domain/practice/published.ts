@@ -118,7 +118,10 @@ export function courseBank(course: Course, variety: VarietyPack, situations: rea
      */
     const listening: ReadonlyMap<string, ListeningForms> = new Map(
       domains.flatMap((domain) => {
-        const forms = listeningForms(listeningCandidates(domain.scenes));
+        // The sector's own scenes, or with the related ones the reading check draws on too.
+        const also = new Set(CHECK_ALSO[domain.id] ?? []);
+        const forms = listeningForms(listeningCandidates(domain.scenes))
+          ?? listeningForms(listeningCandidates([...domain.scenes, ...domains.flatMap((d) => (d === domain ? [] : d.scenes.filter((s) => also.has(s.id))))]));
         return forms ? [[domain.id, forms] as const] : [];
       }),
     );

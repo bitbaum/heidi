@@ -20,9 +20,9 @@ test("listening items can be met on purpose: «Understand» is offered and holds
   assert.ok(understand.length >= 20, `${understand.length} listening items`);
   // «Stimmt das?» is a heard line and its meaning: understanding, so it is here too (back since 2026-12-14).
   for (const item of understand) assert.ok(LISTENING.has(item.kind) || item.kind === "verify", `${item.id} in «Understand»`);
-  // In a mixed sitting they are about 1 in 250 questions, which is why a walk never met one.
+  // In a mixed sitting they are a few in a hundred: every conversation brings its own «which reply fits?» (2026-12-31; one in 250 before).
   const mixed = POOL.filter((item) => inMode(item, "mixed"));
-  assert.ok(mixed.filter((item) => LISTENING.has(item.kind)).length / mixed.length < 0.02);
+  assert.ok(mixed.filter((item) => LISTENING.has(item.kind)).length / mixed.length < 0.06);
 });
 
 test("true/false is asked in a sitting again, only as the fair claims (2026-12-14), and has no switcher", () => {

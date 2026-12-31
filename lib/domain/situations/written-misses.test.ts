@@ -32,7 +32,7 @@ test("each entry's truth is the meaning of a line some course has, or its gloss:
 });
 
 test("every sector with a reading check has a listening check where a machine may say its lines", () => {
-  for (const id of ["de-ch", "fr-ch", "en"] as const) {
+  for (const id of ["de-ch", "fr-ch", "it-ch", "en"] as const) {
     const { bank } = courseData(id);
     for (const sector of bank.checks.keys()) assert.ok(bank.listening.has(sector), `${id}: ${sector} has no listening check`);
   }
