@@ -93,7 +93,18 @@ export function threadLabels(t: T, voiceT: Dictionary["voice"]): Partial<ThreadL
  * A dialect line carries its language (`tag`), so a screen reader and the
  * font read it as the taught variety, not as the page's language.
  */
-export function chatStarters(examples: T["examples"], showcase: string | undefined, tag: string): Starter[] {
+export function chatStarters(
+  examples: T["examples"],
+  showcase: string | undefined,
+  tag: string,
+  /** Near a holiday, writing to someone is offered first (`domain/chat/occasions.ts`): shown as the title, sent as the prompt. */
+  occasion?: { title: string; prompt: string },
+): Starter[] {
+  const first: Starter[] = occasion ? [{ label: occasion.title, text: occasion.prompt }] : [];
+  return [...first, ...chatExamples(examples, showcase, tag)];
+}
+
+function chatExamples(examples: T["examples"], showcase: string | undefined, tag: string): Starter[] {
   return [...(showcase ? [{ kind: "dialect" as const, text: showcase }] : []), ...examples]
     .sort((a, b) => Number(a.kind === "compose") - Number(b.kind === "compose"))
     .map((ex) => (ex.kind === "dialect" ? { text: ex.text, label: `«${ex.text}»`, lang: tag } : ex.text));
