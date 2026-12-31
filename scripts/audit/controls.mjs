@@ -28,6 +28,8 @@ export function findUnmatched() {
   const seen = (el) => {
     const box = el.getBoundingClientRect();
     const style = getComputedStyle(el);
+    // Not what a closed fold holds: it has a box and nobody sees it.
+    if (!el.checkVisibility()) return false;
     return box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.opacity !== "0";
   };
   const clear = (color) => color === "transparent" || /[,/]\s*0\)$/.test(color);
@@ -42,6 +44,8 @@ export function findUnmatched() {
     const inside = own ? [own] : [...child.querySelectorAll(CONTROL)].filter(seen);
     if (inside.length !== 1) return null;
     const el = inside[0];
+    // A line of a conversation is as long as what was said.
+    if (el.hasAttribute("data-bubble")) return null;
     if (NO_BOX.includes((el.getAttribute("type") ?? "").toLowerCase()) || !seen(el) || !drawn(el)) return null;
     // A wrapper that says more than its control (a card with a button in it) is no control.
     if (!own && (child.innerText ?? "").trim() !== (el.innerText ?? "").trim() && el.tagName !== "SELECT") return null;

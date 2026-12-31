@@ -31,7 +31,7 @@ export function AskButton({
       onClick={() => askHeidi(say)}
       className={
         className ??
-        "inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:border-accent hover:text-accent"
+        "inline-flex min-h-11 grow items-center justify-center gap-2 rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:border-accent hover:text-accent sm:grow-0"
       }
     >
       {label}

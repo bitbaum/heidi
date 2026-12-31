@@ -315,11 +315,11 @@ export function ExchangeMessenger({
     <div className="flex min-w-0 flex-col gap-2 px-[var(--ck-gutter)] pb-2" data-exchange-list-header>
       <div className="flex min-w-0 flex-wrap gap-2">
         {p.visible && (
-          <button type="button" className={`${QUIET} min-w-0`} onClick={() => { setNotice(null); setSheet("partners"); }} data-exchange-partners-open>
+          <button type="button" className={`${QUIET} min-w-0 grow justify-center sm:grow-0`} onClick={() => { setNotice(null); setSheet("partners"); }} data-exchange-partners-open>
             {x.partnersTitle}
           </button>
         )}
-        <button type="button" className={`${QUIET} min-w-0 gap-2`} onClick={() => { setOffFailed(false); setSheet("profile"); }} data-exchange-profile-open>
+        <button type="button" className={`${QUIET} min-w-0 grow justify-center gap-2 sm:grow-0`} onClick={() => { setOffFailed(false); setSheet("profile"); }} data-exchange-profile-open>
           <span aria-hidden="true">{p.avatar}</span>
           <span className="min-w-0 truncate">{m.profile}</span>
         </button>
