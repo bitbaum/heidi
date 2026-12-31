@@ -244,7 +244,7 @@ const FOUNDING: readonly Sector[] = [
       en: "Understanding first: what was said, immediately and re-readable. Not a substitute for professional interpreting: the moment before it.",
       fr: "Comprendre d’abord : ce qui a été dit, tout de suite et relisible. Cela ne remplace pas l’interprétariat professionnel : c’est pour le moment d’avant.",
       it: "Prima capire: che cosa è stato detto, subito e rileggibile. Non sostituisce l’interpretariato professionale: serve per il momento prima.",
-      rm: "L’emprim chapir: tge ch’è vegnì ditg, immediat e da relegier. Quai na substituescha betg in interpret professiunal: quai è per il mument avant.",
+      rm: "L’emprim chapir: tge ch’è vegnì ditg, immediat e da releger. Quai na substituescha betg in interpret professiunal: quai è per il mument avant.",
       ru: "Сначала понять: что было сказано — сразу и так, чтобы можно было перечитать. Это не замена профессиональному переводу: это для момента до него.",
     },
     unknown: {
