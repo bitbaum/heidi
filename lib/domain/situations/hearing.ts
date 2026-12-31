@@ -52,7 +52,7 @@ export function voicesOfLine(voices: readonly HeardVoice[], line: number): Heard
 export function hearingOf(step: HeardStep, voices: readonly HeardVoice[] | null, machine = false): Hearing {
   if (voices === null) return { mode: "pending" };
   const mine = voicesOfLine(voices, step.line);
-  const listenFirst = step.question != null && !step.which;
+  const listenFirst = !step.which;
   if (mine.length > 0) return { mode: "audio", voices: mine, listenFirst };
   return machine ? { mode: "machine", listenFirst } : { mode: "text" };
 }

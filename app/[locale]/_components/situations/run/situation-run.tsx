@@ -26,6 +26,7 @@ import type { SituationKit } from "../situation-kit";
 import { useSituations } from "../use-situations";
 import { conventionText } from "./convention";
 import { FollowStep } from "./follow-step";
+import { LeadLines } from "./lead-lines";
 import { ReplayStep } from "./replay-step";
 import { RunEnding, type LessonHandover, type PlayHandover, type ReadingHandover } from "./run-ending";
 import { SpeakStep } from "./speak-step";
@@ -157,6 +158,7 @@ function Run({ scene, kit, words, sessionT, speakingT, closeHref, reading, play,
           {freshT[fresh]}
         </p>
       )}
+      {step.kind !== "replay" && <LeadLines lines={step.lead} t={t} />}
       {/* Keyed by step, so no step's state outlives it. */}
       {step.kind === "follow" && <FollowStep key={step.id} step={step} t={t} onDone={done} />}
       {step.kind === "build" && (

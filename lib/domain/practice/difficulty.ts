@@ -48,9 +48,36 @@ export function decodeDifficulty(raw: string): Difficulty | null {
   }
 }
 
-/** The level band a sitting aims at: the model's own, moved by the setting, kept inside 1–3. */
-export function targetLevel(model: LearnerModel, difficulty: Difficulty = DEFAULT_DIFFICULTY): Level {
-  return Math.min(3, Math.max(1, frontierOf(model) + SHIFT[difficulty])) as Level;
+/**
+ * The level band a sitting aims at: the learner's own (`frontierOf`, from where
+ * they said they start), moved by the setting, kept inside 1–3.
+ */
+export function targetLevel(model: LearnerModel, difficulty: Difficulty = DEFAULT_DIFFICULTY, start: Level = 1): Level {
+  return Math.min(3, Math.max(1, frontierOf(model, start) + SHIFT[difficulty])) as Level;
+}
+
+/** Whether a question is about something the learner told us they have already: a level under where they start. */
+export function belowStart(item: PracticeItem, start: Level): boolean {
+  return item.source.level !== undefined && item.source.level < start;
+}
+
+/**
+ * WHAT SOMEBODY KNOWS ALREADY IS NOT TAUGHT TO THEM. The questions without
+ * those below where the learner starts, as long as `enough` are left; else
+ * without the lowest level only; else all of them, since a round with nothing
+ * in it helps nobody. Level was only ever a sort key before, and a kind whose
+ * questions were all easy still took its seat: that is how a learner who
+ * follows English was asked what «be» means.
+ *
+ * Only what they SAID counts here, never the level their answers reached: a
+ * beginner who got twelve easy ones right has not met the other sixty words.
+ */
+export function withoutBasics<T extends PracticeItem>(items: readonly T[], start: Level, enough: number): readonly T[] {
+  for (let cut = start; cut > 1; cut -= 1) {
+    const left = items.filter((item) => !belowStart(item, cut as Level));
+    if (left.length >= enough) return left;
+  }
+  return items;
 }
 
 /**
@@ -58,9 +85,9 @@ export function targetLevel(model: LearnerModel, difficulty: Difficulty = DEFAUL
  * nothing easier, at level 3 nothing harder; offering a button that does
  * nothing would be a control that lies. `fit` is always there.
  */
-export function difficultiesFor(model: LearnerModel): Difficulty[] {
-  const fit = targetLevel(model, "fit");
-  return DIFFICULTIES.filter((d) => d === "fit" || targetLevel(model, d) !== fit);
+export function difficultiesFor(model: LearnerModel, start: Level = 1): Difficulty[] {
+  const fit = targetLevel(model, "fit", start);
+  return DIFFICULTIES.filter((d) => d === "fit" || targetLevel(model, d, start) !== fit);
 }
 
 /**
@@ -79,8 +106,8 @@ export function difficultiesFor(model: LearnerModel): Difficulty[] {
  */
 export type ClosedWhy = "highest" | "lowest";
 
-export function closedDifficulties(model: LearnerModel): { setting: Difficulty; why: ClosedWhy }[] {
-  const open = difficultiesFor(model);
+export function closedDifficulties(model: LearnerModel, start: Level = 1): { setting: Difficulty; why: ClosedWhy }[] {
+  const open = difficultiesFor(model, start);
   return DIFFICULTIES.filter((d) => !open.includes(d)).map((setting) => ({ setting, why: setting === "harder" ? "highest" : "lowest" }));
 }
 
@@ -89,8 +116,8 @@ export function closedDifficulties(model: LearnerModel): { setting: Difficulty; 
  * far against the `LEVEL_HOLDS.asked` it takes, and whether the misses are
  * within `LEVEL_HOLDS.missRate`. Null at level 3: there is no level above.
  */
-export function levelProgress(model: LearnerModel): { level: 1 | 2; next: 2 | 3; asked: number; need: number; missed: number; accurate: boolean } | null {
-  const level = frontierOf(model);
+export function levelProgress(model: LearnerModel, start: Level = 1): { level: 1 | 2; next: 2 | 3; asked: number; need: number; missed: number; accurate: boolean } | null {
+  const level = frontierOf(model, start);
   if (level === 3) return null;
   const trace = model.levels[String(level)];
   const asked = trace?.asked ?? 0;

@@ -4,7 +4,7 @@ Every practice question has a level for each way it can be answered: **Easy**, *
 
 Two other things in the code are also called «difficulty». They are unrelated to these levels:
 
-- `lib/domain/practice/difficulty.ts`: the **learner's** setting (easier / fit / harder).
+- `lib/domain/practice/difficulty.ts`: the **learner's** setting (easier / fit / harder), on top of where they start. They say how much of the language they follow (`startLevelOf`, the profile), their answers move it from there (`frontierOf`), and what is under where they start is not asked as new (`withoutBasics`).
 - `lib/domain/vocabulary/distance.ts`: how far a **word** is from its German (levels 1, 2, 3). Level 3 («different») is the *dialect-only* feature below.
 
 ## The features

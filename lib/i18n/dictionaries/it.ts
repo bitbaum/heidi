@@ -2447,7 +2447,7 @@ export const it: Dictionary = {
     },
     hears: {
       question: "Quanto {variety} capisci già?",
-      help: "Nessuno lo valuta. I tuoi testi di lettura vengono scelti di conseguenza.",
+      help: "Nessuno lo valuta. Da questo dipende che cosa eserciti e leggi per prima cosa.",
       options: {
         little: { title: "Quasi niente", hint: "Suona ancora come un’unica parola lunga" },
         some: { title: "Qualche frammento", hint: "Capisco l’argomento, non i dettagli" },
@@ -5203,7 +5203,6 @@ export const it: Dictionary = {
     },
     heard: {
       play: "Ascolta",
-      listenFirst: "Ascolta e rispondi alla domanda. La frase la vedi dopo.",
       showText: "Mostra la frase",
     },
     safety: "Nessuna persona di madrelingua {variety} ha ancora letto queste frasi. Qui ogni parola conta: in una vera emergenza chiama e parla nella lingua che conosci meglio.",
@@ -5233,8 +5232,8 @@ export const it: Dictionary = {
       claim: "Affermazione",
       yes: "Giusto",
       no: "Non è così",
-      readOnly: "Su questa frase non c’è una domanda. Leggila e basta.",
-      knownToday: "Oggi hai già risposto bene a questa frase. Rileggila e vai avanti.",
+      /** Over the lines said on the way to the next task (`LeadLines`). */
+      before: "La conversazione fin qui",
       meaning: "Significa",
       german: "In tedesco",
       english: "In inglese",

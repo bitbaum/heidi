@@ -41,6 +41,18 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2026-12-31",
+      tag: "feature",
+      title: "Übungen auf deinem Niveau, und kein Bildschirm ohne Aufgabe",
+      summary: "Sag mit einem Tipp, wie viel du schon verstehst. Danach richten sich Runden, Lektionen, Lernweg und Vorschläge, in jedem Kurs.",
+      items: [
+        "Was du schon kannst, wird nicht mehr gefragt: Wer eine Sprache weitgehend versteht, beginnt nicht mehr bei «sein» und «haben».",
+        "In Situationen gibt es keine Seiten ohne Aufgabe mehr. Was gesagt wird, steht als Gespräch über der nächsten Frage, mit Bedeutung und Ton.",
+        "Neu in Situationen: «Was passt als Antwort?»",
+        "Die Frage steht jetzt gross über jeder Übung.",
+      ],
+    },
+    {
       date: "2026-12-29",
       tag: "feature",
       title: "Informationen für Organisationen in sechs Sprachen",
@@ -1552,6 +1564,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2026-12-31",
+      tag: "feature",
+      title: "Practice at your level, and no screen without a task",
+      summary: "Say with one tap how much you understand already. Rounds, lessons, your path and what is suggested follow it, in every course.",
+      items: [
+        "What you know already is not asked any more: somebody who follows most of a language no longer starts at «to be» and «to have».",
+        "Situations have no screens without a task any more. What is said stands above the next question as a conversation, with its meaning and its sound.",
+        "New in situations: «Which reply fits?»",
+        "What a question asks is now the heading of every exercise.",
+      ],
+    },
     {
       date: "2026-12-29",
       tag: "feature",

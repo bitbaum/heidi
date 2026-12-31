@@ -2583,7 +2583,7 @@ export const de = {
     },
     hears: {
       question: "Wie viel {variety} verstehst du schon?",
-      help: "Niemand bewertet das. Deine Lesetexte werden danach ausgesucht.",
+      help: "Niemand bewertet das. Danach richtet sich, was du zuerst übst und liest.",
       options: {
         little: { title: "Kaum ein Wort", hint: "Es klingt noch wie ein einziges langes Wort" },
         some: { title: "Bruchstücke", hint: "Ich verstehe das Thema, nicht die Einzelheiten" },
@@ -5449,7 +5449,6 @@ export const de = {
     },
     heard: {
       play: "Anhören",
-      listenFirst: "Hör zu und beantworte die Frage. Den Satz siehst du danach.",
       showText: "Satz zeigen",
     },
     safety: "Diese Sätze hat noch keine Person gelesen, die {variety} als Muttersprache spricht. Hier zählt jedes Wort: Im Ernstfall ruf an und sprich in der Sprache, die du am besten kannst.",
@@ -5485,8 +5484,8 @@ export const de = {
       claim: "Behauptung",
       yes: "Stimmt",
       no: "Stimmt nicht",
-      readOnly: "Zu diesem Satz gibt es keine Frage. Lies ihn einfach.",
-      knownToday: "Diesen Satz hast du heute schon richtig beantwortet. Lies ihn noch einmal und mach weiter.",
+      /** Over the lines said on the way to the next task (`LeadLines`). */
+      before: "Das Gespräch bis hierher",
       /** Over a meaning shown in the reader's own language, where a language has nothing to be named for. */
       meaning: "Das heisst",
       german: "Auf Deutsch",

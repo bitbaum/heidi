@@ -1,3 +1,5 @@
+import { belowStart } from "../practice/difficulty.ts";
+import type { Level } from "../vocabulary/distance.ts";
 import { subjectOf } from "../practice/subject.ts";
 import { permutation, type Random } from "../practice/random.ts";
 import type { PracticeItem } from "../practice/types.ts";
@@ -56,10 +58,13 @@ export type LessonDraw = { warmup: PracticeItem[]; test: PracticeItem[]; rest: P
  * no subject (no word or line asked in both), from the lesson's pool, mixed
  * by `random`, and up to `LESSON.review` questions from `before` (the last
  * lesson's pool) at the start of the warm-up. Each sitting draws anew, so a
- * retake is not the same test.
+ * retake is not the same test. Questions under the level the learner starts
+ * at (`startLevelOf`) are drawn last: a lesson is one situation, so they stay
+ * where the situation has nothing else.
  */
-export function drawLesson(pool: readonly PracticeItem[], random: Random, before: readonly PracticeItem[] = []): LessonDraw {
-  const mixed = permutation(pool.length, random).map((i) => pool[i]!);
+export function drawLesson(pool: readonly PracticeItem[], random: Random, before: readonly PracticeItem[] = [], start: Level = 1): LessonDraw {
+  const drawn = permutation(pool.length, random).map((i) => pool[i]!);
+  const mixed = [...drawn.filter((item) => !belowStart(item, start)), ...drawn.filter((item) => belowStart(item, start))];
   const seen = new Set<string>();
   const take = (from: readonly PracticeItem[], n: number, fits: (item: PracticeItem, out: readonly PracticeItem[]) => boolean = () => true) => {
     const out: PracticeItem[] = [];

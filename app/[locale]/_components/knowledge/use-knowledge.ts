@@ -1,5 +1,6 @@
 "use client";
 
+import { startLevelOf } from "@/lib/domain/profile/profile";
 import { useMemo, useState } from "react";
 import { focusStore } from "@/lib/browser/focus-store";
 import { useBrowserStore, useStorageReady } from "@/lib/browser/store";
@@ -37,7 +38,7 @@ export function useKnowledge(kit: Pick<KnowledgeKit, "course">, situations: Pick
       course: kit.course,
       outlines: situations.outlines,
       ledger: { model, memory },
-      profile: { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [] },
+      profile: { reasons: record?.reasons ?? [], situations: focus?.scenes ?? [], start: startLevelOf(record) },
       warmup: warmup ? portrait(warmup.answers, (id) => situations.warmupScenes[id], situations.warmupLadder) : null,
       now,
     });

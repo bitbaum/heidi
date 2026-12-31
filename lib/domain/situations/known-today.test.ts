@@ -11,16 +11,15 @@ const apero = runScene("apero")!;
 const learner = { model: EMPTY_MODEL, memory: NO_MEMORY as Memory, now: NOW, part: 0 };
 
 const asked = (plan: ReturnType<typeof planRun>) =>
-  plan.steps.filter((s): s is FollowStep => s.kind === "follow" && s.question !== null);
+  plan.steps.filter((s): s is FollowStep => s.kind === "follow");
 
-test("a line answered right today is read in a run, not asked again", () => {
+test("a line answered right today is not asked again: it is said on the way to the next task", () => {
   const before = planRun(apero, learner);
   const first = asked(before)[0]!;
   const known = new Set([subjectOf(first.question!)]);
   const after = planRun(apero, { ...learner, knownToday: known });
-  const step = after.steps.find((s) => s.kind === "follow" && s.line === first.line) as FollowStep;
-  assert.equal(step.question, null);
-  assert.equal(step.readOnly, "known");
+  assert.ok(!asked(after).some((s) => s.line === first.line));
+  assert.ok(after.steps.some((s) => s.kind !== "replay" && s.lead.some((l) => l.line === first.line)));
   assert.equal(asked(after).length, asked(before).length - 1);
   // It is no shortfall: the line could be asked, it just is not today.
   assert.deepEqual(after.shortfall, before.shortfall);
@@ -46,12 +45,11 @@ test("a line to build that is known today gives its turn to one that is not", ()
   assert.deepEqual(lines, [...lines].sort((a, b) => a - b), "in the order they are said");
 });
 
-test("a run with read lines is stored and picked up again as it was", () => {
+test("a run without the lines known today is stored and picked up again as it was", () => {
   const first = asked(planRun(apero, learner))[0]!;
   const plan = planRun(apero, { ...learner, knownToday: new Set([subjectOf(first.question!)]) });
   const stored = decodeRun(JSON.stringify(beginRun(plan, NOW)))!;
   const back = planOfRun(apero, stored)!;
   assert.deepEqual(back.steps.map((s) => s.id), plan.steps.map((s) => s.id));
-  const step = back.steps.find((s) => s.kind === "follow" && s.line === first.line) as FollowStep;
-  assert.equal(step.readOnly, "known");
+  assert.deepEqual(back.steps, plan.steps);
 });

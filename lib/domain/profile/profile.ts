@@ -350,7 +350,7 @@ export function withChat(record: ProfileRecord | null, on: boolean, now: Date = 
  * How much Zurich German a learner says they follow, in three steps a person
  * can answer about themselves. It is what they said, not a mark (HEIDI.md §8),
  * and it is read as the level a reading text is chosen and written at
- * (`readingLevel`).
+ * (`readingLevel`) and as where practice starts (`startLevelOf`).
  */
 export const HEARS = ["little", "some", "most"] as const;
 export type Hears = (typeof HEARS)[number];
@@ -362,6 +362,15 @@ export function isHears(value: unknown): value is Hears {
 /** The reading level (1 easiest, 3 ordinary speech) a self-description stands for; unanswered reads as the easiest. */
 export function readingLevel(hears: Hears | null | undefined): 1 | 2 | 3 {
   return hears === "most" ? 3 : hears === "some" ? 2 : 1;
+}
+
+/**
+ * WHERE A LEARNER STARTS, for everything that chooses what to ask: practice,
+ * lessons, the word list, the path. One rule, so no screen asks somebody who
+ * follows most of a language what «be» means. Unanswered, the beginning.
+ */
+export function startLevelOf(record: Pick<ProfileRecord, "hears"> | null | undefined): 1 | 2 | 3 {
+  return readingLevel(record?.hears);
 }
 
 export function withHears(record: ProfileRecord | null, hears: Hears, now: Date = new Date()): ProfileRecord {

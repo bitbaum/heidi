@@ -45,6 +45,7 @@ function pathSkills(guided: Guided, titles: Readonly<Record<string, { title: str
 
 export function pathScenes(guided: Guided, titles: Readonly<Record<string, { title: string }>>, data: CourseData) {
   const lines = askableLines(data.bank.asked);
+  const levels = new Map(data.outlines.map((outline) => [outline.id, outline.level]));
   return Object.fromEntries(guided.paths.flatMap((path) => path.lessons).map((id) => [
     id,
     {
@@ -52,6 +53,7 @@ export function pathScenes(guided: Guided, titles: Readonly<Record<string, { tit
       rolePlay: guided.rolePlays[id],
       lesson: guided.lessons[id],
       lines: [...(lines.get(id) ?? [])],
+      ...(levels.get(id) ? { level: levels.get(id) } : {}),
       playable: playablePool({ kind: "scene", id }, data).length >= CHALLENGE_SIZE,
       canTest: testable(data.pool.sittingPool({ kind: "scene", id })),
     },

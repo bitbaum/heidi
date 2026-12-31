@@ -14,6 +14,8 @@ import {
   type Difficulty,
 } from "@/lib/domain/practice/difficulty";
 import { difficultyStore } from "@/lib/browser/practice-stores";
+import { startLevelOf } from "@/lib/domain/profile/profile";
+import { profileStore } from "../profile/profile-store";
 import { useModelView } from "../sync/sync-stores";
 
 /** The setting as this browser holds it; `fit` until the learner has chosen. */
@@ -57,14 +59,15 @@ export function DifficultyControl({
 }) {
   const ready = useStorageReady();
   const model = useModelView();
+  const start = startLevelOf(useBrowserStore(profileStore));
   const chosen = useDifficulty();
-  const open = difficultiesFor(model);
+  const open = difficultiesFor(model, start);
   // A stored setting that no longer changes anything reads as "just right".
   const current = open.includes(chosen) ? chosen : DEFAULT_DIFFICULTY;
   const label: Record<Difficulty, string> = { easier: t.easier, fit: t.fit, harder: t.harder };
   const id = useId();
-  const closed = closedDifficulties(model);
-  const moving = levelProgress(model);
+  const closed = closedDifficulties(model, start);
+  const moving = levelProgress(model, start);
   const name = (level: number) => levels[String(level) as keyof typeof levels];
 
   return (
@@ -90,13 +93,13 @@ export function DifficultyControl({
       </div>
       {/* Room kept while storage is read, so the page does not move. */}
       <p className="mb-0 mt-2 min-h-5 text-sm text-fg-secondary">
-        {ready ? fill(t.levelNow, { level: levels[String(targetLevel(model, current)) as keyof typeof levels] }) : ""}
+        {ready ? fill(t.levelNow, { level: levels[String(targetLevel(model, current, start)) as keyof typeof levels] }) : ""}
       </p>
       {ready && (
         <div className="mt-2 flex flex-col gap-1 text-sm leading-relaxed text-fg-muted" data-difficulty-why>
           {closed.map(({ setting, why }) => (
             <p key={setting} id={`${id}-${setting}`} className="m-0">
-              {fill(why === "highest" ? t.whyHighest : t.whyLowest, { setting: label[setting], level: name(targetLevel(model, "fit")) })}
+              {fill(why === "highest" ? t.whyHighest : t.whyLowest, { setting: label[setting], level: name(targetLevel(model, "fit", start)) })}
             </p>
           ))}
           {moving && (

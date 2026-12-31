@@ -342,15 +342,26 @@ export function ladderOf(model: LearnerModel, item: PracticeItem): 0 | 1 {
  * German) until it holds, then 2 (by a sound rule), then 3 (different, and
  * the false friends). "Holds": at least twelve answers there, at most one in
  * five missed. Twelve because fewer cannot tell a level from a lucky sitting.
+ *
+ * `start` is where they told us they are (`startLevelOf`, the profile): a
+ * learner who follows most of the language begins at 3, not at «to be» (owner,
+ * 2026-12-31: the answer was asked for and never read here). What they said is
+ * a starting point, not a verdict: a level that clearly does not hold (as many
+ * answers, more than `LEVEL_SLIPS` of them missed) steps down one, and it is
+ * found again from the answers like any other.
  */
 export const LEVEL_HOLDS = { asked: 12, missRate: 0.2 } as const;
+export const LEVEL_SLIPS = 0.4;
 
-export function frontierOf(model: LearnerModel): 1 | 2 | 3 {
-  for (const level of [1, 2] as const) {
+export function frontierOf(model: LearnerModel, start: 1 | 2 | 3 = 1): 1 | 2 | 3 {
+  const missed = (level: number) => {
     const trace = model.levels[String(level)];
-    const holds = trace && trace.asked >= LEVEL_HOLDS.asked && trace.missed / trace.asked <= LEVEL_HOLDS.missRate;
-    if (!holds) return level;
-  }
-  return 3;
+    return trace && trace.asked >= LEVEL_HOLDS.asked ? trace.missed / trace.asked : null;
+  };
+  const slips = (level: number) => (missed(level) ?? 0) > LEVEL_SLIPS;
+  let level: number = start;
+  while (level > 1 && slips(level)) level -= 1;
+  while (level < 3 && (missed(level) ?? 1) <= LEVEL_HOLDS.missRate && !slips(level + 1)) level += 1;
+  return level as 1 | 2 | 3;
 }
 

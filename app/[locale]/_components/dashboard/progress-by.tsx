@@ -3,6 +3,9 @@
 import type { Dictionary } from "@/lib/i18n";
 import { fill } from "@/lib/i18n/fill";
 import { SKILLS } from "@/lib/domain/practice/kinds/meta";
+import { useBrowserStore } from "@/lib/browser/store";
+import { startLevelOf } from "@/lib/domain/profile/profile";
+import { profileStore } from "../profile/profile-store";
 import { LEVEL_HOLDS, frontierOf, type Trace } from "@/lib/domain/practice/model";
 import { levelNames } from "@/lib/domain/practice/levels";
 import { useCourse } from "../course/course-provider";
@@ -20,6 +23,7 @@ import { useModelView } from "../sync/sync-stores";
  * disagree. Renders nothing until something has been answered.
  */
 export function ProgressBy({ t }: { t: Dictionary["progressBy"] }) {
+  const profile = useBrowserStore(profileStore);
   const model = useModelView();
   const names = levelNames(t, useCourse().entry);
   const skills = SKILLS.map((id) => ({ id, label: t.skills[id], trace: model.skills[id] })).filter((row) => row.trace?.asked);
@@ -27,7 +31,7 @@ export function ProgressBy({ t }: { t: Dictionary["progressBy"] }) {
     .map((id) => ({ id, label: names[id], trace: model.levels[id] }))
     .filter((row) => row.trace?.asked);
   if (skills.length === 0 && levels.length === 0) return null;
-  const frontier = String(frontierOf(model)) as "1" | "2" | "3";
+  const frontier = String(frontierOf(model, startLevelOf(profile))) as "1" | "2" | "3";
 
   return (
     <section aria-labelledby="progress-by">

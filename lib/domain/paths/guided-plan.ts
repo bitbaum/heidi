@@ -1,6 +1,7 @@
 import type { LearnerModel } from "../practice/model.ts";
 import { strengthOf, type SituationStrength } from "../practice/situation-strength.ts";
 import type { ProfileRecord } from "../profile/profile.ts";
+import { startLevelOf } from "../profile/profile.ts";
 import type { CourseId } from "../../course/registry.ts";
 import type { Placement } from "./placement.ts";
 import { goalAhead } from "../profile/goal.ts";
@@ -36,7 +37,7 @@ export function guidedPlan(input: {
   course: CourseId;
   profile: ProfileRecord | null;
   model: Pick<LearnerModel, "lines" | "skills">;
-  scenes: Readonly<Record<string, { lesson: GuidedLesson; lines: readonly number[] }>>;
+  scenes: Readonly<Record<string, { lesson: GuidedLesson; lines: readonly number[]; level?: 1 | 2 | 3 }>>;
   sitting?: { of: (id: string) => boolean; savedAt: number } | null;
   run?: { scene: string; savedAt: number } | null;
   placement?: Placement;
@@ -48,6 +49,7 @@ export function guidedPlan(input: {
   const recommended = recommendPath(paths, course, profile?.reasons ?? [], profile?.interests, placement?.immediate, goal);
   const path = paths.find((entry) => entry.course === course && entry.id === profile?.guidedPath) ?? recommended;
   if (!path) return null;
+  const start = startLevelOf(profile);
   const focus = startingFocus(profile?.guidedFocus, profile?.hears, model.skills, placement);
   const skipped = new Set(profile?.guidedSkipped ?? []);
   // A lesson whose test was passed is done, like one the record already holds (`lessons/lesson.ts`).
@@ -77,7 +79,8 @@ export function guidedPlan(input: {
     })),
     focus,
     resumeId,
-    placement?.warmup,
+    // Lessons under where they said they start wait at the back, like the ones the warm-up found easy.
+    { ...placement?.warmup, followed: [...(placement?.warmup?.followed ?? []), ...lessons.filter(({ id }) => (scenes[id]!.level ?? start) < start).map(({ id }) => id)] },
   );
   return {
     path,

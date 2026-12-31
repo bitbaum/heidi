@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/config/seo";
 import { pageDictionary } from "@/lib/course/request";
 import { GuidedPathSection } from "../../_components/profile/guided-path-section";
+import { LevelAsk } from "../../_components/profile/level-ask";
 import { Shell } from "../../_components/shell/page-shell";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,6 +20,7 @@ export default async function PathPage({ params }: { params: Promise<{ locale: s
   return (
     <Shell>
       <h1 className="sr-only">{dict.learning.path.title}</h1>
+      <div className="pt-6"><LevelAsk t={dict.profile.hears} /></div>
       <GuidedPathSection locale={locale} titles={dict.situations.scenes} />
     </Shell>
   );

@@ -2,6 +2,8 @@
 
 import type { PlayItem } from "@/lib/domain/play/questions";
 import { chosenIndex } from "@/lib/domain/play/questions";
+import { askOf } from "../exercises/ask";
+import { ASK_TEXT } from "../exercises/chrome";
 import { VIEWS } from "../exercises/registry";
 import { useExerciseWords } from "../exercises/words";
 
@@ -25,18 +27,10 @@ import { useExerciseWords } from "../exercises/words";
 export function PlayQuestion({ item, onChoose, inert = false }: { item: PlayItem; onChoose?: (index: number) => void; inert?: boolean }) {
   const { t } = useExerciseWords();
   const View = VIEWS[item.kind];
-  const ask =
-    item.kind === "pair"
-      ? item.variety === "target"
-        ? t.ask.pairTarget
-        : t.ask.pairBridge
-      : item.kind === "meaning" && item.said === item.focus
-        ? t.ask.meaningAlone
-        : t.ask[item.kind];
 
   return (
     <div data-question inert={inert || undefined}>
-      <p className="mb-0 text-sm font-medium leading-snug text-fg-secondary">{ask}</p>
+      <p className={ASK_TEXT}>{askOf(item, t.ask)}</p>
       <View
         key={item.id}
         item={item}

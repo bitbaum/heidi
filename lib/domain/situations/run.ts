@@ -8,14 +8,15 @@ import type { TranslateItem, BuildItem, PracticeItem } from "../practice/types.t
 import type { SpeakingTask } from "../speaking/tasks.ts";
 import type { NextSituation } from "./next.ts";
 import { partToRun, type SituationProgress } from "./progress.ts";
-import { outlineOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunScene, type Which, type WordAsk } from "./scene.ts";
+import { outlineOf, type FollowItem, type Pick3, type RunScene, type Which, type WordAsk } from "./scene.ts";
 
 /**
  * The guided run of ONE PART of a situation: about five minutes, in the order
  * the moment unfolds, recognition first.
  *
  *   brief     what this is, how many lines this time, how long, which part
- *   follow    each heard line of the part alone, one question, then the German
+ *   follow    each heard line that has a question worth asking, then the German;
+ *             the lines between stand above it as the conversation so far
  *   your turn up to two lines to build from their words, one to say aloud
  *   replay    this part of the exchange once more, without the German
  *   ending    how much you followed, what to look at again, what is next
@@ -58,6 +59,13 @@ import { outlineOf, type FollowItem, type Pick3, type ReadOnlyReason, type RunSc
  * `resumeRun` rebuilds the same plan from them — not by planning again, since
  * the learner's state has moved on with every answer since.
  *
+ * EVERY SCREEN ASKS SOMETHING. A heard line without a question worth asking
+ * used to get a screen of its own that said so («Zu diesem Satz gibt es keine
+ * Frage»): two in five heard lines of the Zurich course, four in five of the
+ * Italian one, and the owner could not tell what those screens were for
+ * (2026-12-31). Such a line is part of the conversation that leads to the next
+ * task (`lead`), with its meaning, and never a step.
+ *
  * NO AUDIO IS ASSUMED. There is no voice for this variety; a step is text.
  */
 
@@ -75,8 +83,8 @@ export type LearnerState = {
   glossary?: Glossary | null;
   /**
    * Subjects answered right today and not wrong today, on any screen
-   * (`today.ts`). Such a line is shown to be read instead of asked
-   * (`withKnownRead`), unless its review is due.
+   * (`today.ts`). Such a line is not asked again: it stands in the
+   * conversation before the next task (`lead`), unless its review is due.
    */
   knownToday?: ReadonlySet<string>;
 };
@@ -98,17 +106,22 @@ export type Reveal = {
   convention?: string;
 };
 
+/** A heard line that is not asked about: said on the way to the next task, with what it means. */
+export type LeadLine = { line: number; said: string; speaker: Role; german: string };
+
 export type FollowStep = {
   kind: "follow";
   id: string;
   line: number;
   beat: number;
+  /** What was said since the last task, in order: the conversation this question stands in. */
+  lead: LeadLine[];
   /** The Zurich line, alone. */
   said: string;
   speaker: Role;
   register?: Register;
-  /** The one question about it — the item the ledger keeps; null when the line is only read. */
-  question: FollowItem | null;
+  /** The one question about it — the item the ledger keeps. */
+  question: FollowItem;
   /**
    * Set when a «Stimmt das?» is asked the other way round: three meanings to
    * choose from (`pickOf`). The answer is still recorded against `question`.
@@ -130,8 +143,6 @@ export type FollowStep = {
    * `said` is the ANSWER and is not shown until one is chosen.
    */
   which?: Which;
-  /** Why there is no question, when there is none. */
-  readOnly?: ReadOnlyReason;
   reveal: Reveal;
 };
 
@@ -140,6 +151,8 @@ export type BuildStep = {
   id: string;
   line: number;
   beat: number;
+  /** What was said since the last question (`FollowStep.lead`): the turn it is the answer to. */
+  lead: LeadLine[];
   item: BuildItem;
   /**
    * The same line as something to write, when the pack has it. HOW MUCH
@@ -163,6 +176,8 @@ export type SpeakStep = {
   kind: "speak";
   id: string;
   line: number;
+  /** Set when nothing is built first: the conversation this is said into. */
+  lead: LeadLine[];
   /** The speaking screen's own task for this line. */
   task: SpeakingTask;
   /** The scene the speaking rotation is held to: `tasksFrom(scenes, scene)`. */
@@ -226,6 +241,15 @@ export type RunPlan = {
 /** How many lines the learner builds, at most. Two: the run is about following. */
 export const TURN_BUILD = 2;
 
+/**
+ * How many the learner builds where the part has little to ask: with fewer
+ * than `FEW_ASKED` questions about what was heard, the sitting is the
+ * learner's own lines instead. A course whose content is young has a real
+ * sitting this way, not two taps between things to read.
+ */
+export const TURN_BUILD_MORE = 4;
+export const FEW_ASKED = 3;
+
 /** How many lines the learner says aloud, at most. One: it is the last thing before the replay. */
 export const TURN_SPEAK = 1;
 
@@ -250,8 +274,6 @@ export function runSeed(scene: Pick<RunScene, "id">, model: LearnerModel): strin
   return `${scene.id}:${model.scenes[scene.id]?.asked ?? 0}`;
 }
 
-const READ = "-";
-
 /** Marks a «Stimmt das?» asked as three meanings to choose from. No item id holds a `~`. */
 const AS_PICK = "~pick";
 
@@ -259,10 +281,8 @@ const AS_WORD = "~word";
 const AS_WHICH = "~which";
 /** The German first, the line as the answer among other lines of the scene (`backOf`). */
 const AS_BACK = "~back";
-/** Marks a heard line shown to be read because it was answered right today (`withKnownRead`). */
-const AS_KNOWN = "~known";
-const followId = (line: number, item: FollowItem | null, pick = false, word?: string, which = false, back = false) =>
-  `follow:${line}:${item ? item.id : READ}${pick ? AS_PICK : which ? AS_WHICH : back ? AS_BACK : word ? `${AS_WORD}~${word}` : ""}`;
+const followId = (line: number, item: FollowItem, pick = false, word?: string, which = false, back = false) =>
+  `follow:${line}:${item.id}${pick ? AS_PICK : which ? AS_WHICH : back ? AS_BACK : word ? `${AS_WORD}~${word}` : ""}`;
 const buildId = (line: number) => `build:${line}`;
 const speakId = (line: number) => `speak:${line}`;
 const REPLAY = "replay";
@@ -301,10 +321,8 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
   for (const line of scene.lines) {
     if (line.direction !== "hear" || !here(line.index)) continue;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
-    if (items.length === 0) {
-      ids.push(followId(line.index, null));
-      continue;
-    }
+    // Nothing worth asking: the line leads to the next task (`leadOf`).
+    if (items.length === 0) continue;
     const draw = hash(`${seed}:${line.index}`);
     const authored = items.filter((item) => item.kind !== "verify");
     const check = items.find((item) => item.kind === "verify");
@@ -364,10 +382,7 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
       shapes.push("choice");
       continue;
     }
-    if (choices.length === 0 && !claim) {
-      ids.push(followId(line.index, null));
-      continue;
-    }
+    if (choices.length === 0 && !claim) continue;
     const shape: Shape = choices.length > 0 ? "choice" : "claim";
     if (shape === "claim") {
       ids.push(claim!);
@@ -383,7 +398,7 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
   // Your turn: the lines of this part least asked so far, in the order they come.
   const least = (lines: readonly number[], most: number) =>
     [...lines].sort((a, b) => asked(a) - asked(b) || a - b).slice(0, most).sort((a, b) => a - b);
-  const built = least(scene.build.map(lineOfItem).filter(here), TURN_BUILD);
+  const built = least(scene.build.map(lineOfItem).filter(here), shapes.length < FEW_ASKED ? TURN_BUILD_MORE : TURN_BUILD);
   const sayable = scene.speak.map((task) => Number(task.id.slice(task.id.lastIndexOf(":") + 1))).filter(here);
   // Said aloud: a line just built, where one can be said — the words are fresh.
   const builtSayable = built.filter((line) => sayable.includes(line));
@@ -395,10 +410,31 @@ function chooseSteps(scene: RunScene, learner: LearnerState, seed: string, part:
   return ids;
 }
 
-function revealOf(scene: RunScene, line: number, question: FollowItem | null, learner: Pick<LearnerState, "bridge" | "glossary">): Reveal {
+/**
+ * What is heard on the way to a step: the heard lines of the part that this
+ * run does not ask about, after the task before it. Those after the last
+ * question lead to the learner's own turn. Worked out from the step ids, so a
+ * stored run rebuilds the same conversation.
+ */
+function leadOf(scene: RunScene, id: string, all: readonly string[]): LeadLine[] {
+  const range = scene.parts[partOfIds(all)] ?? { from: 0, to: scene.lines.length - 1 };
+  const lineAt = (other: string) => Number(other.split(":")[1]);
+  const asked = all.filter((other) => other.startsWith("follow:"));
+  const at = asked.indexOf(id);
+  const turn = all.find((other) => !other.startsWith("follow:") && !isReplay(other));
+  if (at === -1 && id !== turn) return [];
+  const from = at === -1 ? (asked.length > 0 ? lineAt(asked.at(-1)!) + 1 : range.from) : at === 0 ? range.from : lineAt(asked[at - 1]!) + 1;
+  const to = at === -1 ? range.to : lineAt(id) - 1;
+  return scene.lines
+    .slice(from, to + 1)
+    .filter((line) => line.direction === "hear")
+    .map((line) => ({ line: line.index, said: line.target, speaker: line.speaker, german: line.bridge }));
+}
+
+function revealOf(scene: RunScene, line: number, question: FollowItem, learner: Pick<LearnerState, "bridge" | "glossary">): Reveal {
   const german = scene.lines[line]!.bridge;
   const meaning = meaningOf(german, learner.glossary);
-  const listen = question && question.kind !== "verify" ? question.listen : undefined;
+  const listen = question.kind !== "verify" ? question.listen : undefined;
   return {
     german,
     ...(meaning.gloss ? { gloss: meaning.gloss } : {}),
@@ -419,7 +455,7 @@ function stepOf(
     const part = Number(id.slice(REPLAY.length + 1));
     const range = scene.parts[part];
     if (!range || id !== replayId(part)) return undefined;
-    const met = new Set(all.filter((other) => !isReplay(other)).map((other) => Number(other.split(":")[1])));
+    const met = new Set(all.filter((other) => !isReplay(other)).flatMap((other) => [Number(other.split(":")[1]), ...leadOf(scene, other, all).map((lead) => lead.line)]));
     return {
       kind: "replay",
       id,
@@ -440,20 +476,6 @@ function stepOf(
   if (kind === "follow") {
     if (line.direction !== "hear") return undefined;
     const named = rest.join(":");
-    if (named === `${READ}${AS_KNOWN}`) {
-      return {
-        kind: "follow",
-        id,
-        line: line.index,
-        beat: line.beat,
-        said: line.target,
-        speaker: line.speaker,
-        ...(line.register ? { register: line.register } : {}),
-        question: null,
-        readOnly: "known",
-        reveal: revealOf(scene, line.index, null, learner),
-      };
-    }
     const asPick = named.endsWith(AS_PICK);
     const wordAt = named.lastIndexOf(`${AS_WORD}~`);
     const asWord = wordAt !== -1;
@@ -462,12 +484,12 @@ function stepOf(
     const asBack = named.endsWith(AS_BACK);
     const itemId = asPick ? named.slice(0, -AS_PICK.length) : asWhich ? named.slice(0, -AS_WHICH.length) : asBack ? named.slice(0, -AS_BACK.length) : asWord ? named.slice(0, wordAt) : named;
     const items = scene.follow.find((f) => f.line === line.index)?.items ?? [];
-    const question = itemId === READ ? null : items.find((item) => item.id === itemId);
+    const question = items.find((item) => item.id === itemId);
     if (question === undefined) return undefined;
-    const pick = asPick && question?.kind === "verify" ? (scene.follow.find((f) => f.line === line.index)?.pick ?? null) : null;
+    const pick = asPick && question.kind === "verify" ? (scene.follow.find((f) => f.line === line.index)?.pick ?? null) : null;
     if (asPick && !pick) return undefined;
     const word =
-      asWord && question?.kind === "verify"
+      asWord && question.kind === "verify"
         ? scene.follow.find((f) => f.line === line.index)?.words?.find((w) => w.word === wordNamed)
         : undefined;
     if (asWord && !word) return undefined;
@@ -475,14 +497,14 @@ function stepOf(
     const before = all.slice(0, Math.max(0, all.indexOf(id)));
     const transfer = asWord && before.some((other) => other.endsWith(`${AS_WORD}~${wordNamed}`));
     const which =
-      (asWhich || asBack) && question?.kind === "verify" ? scene.follow.find((f) => f.line === line.index)?.[asBack ? "back" : "which"] : undefined;
+      (asWhich || asBack) && question.kind === "verify" ? scene.follow.find((f) => f.line === line.index)?.[asBack ? "back" : "which"] : undefined;
     if ((asWhich || asBack) && !which) return undefined;
-    const readOnly = question === null ? scene.readOnly.find((r) => r.line === line.index)?.why : undefined;
     return {
       kind: "follow",
       id,
       line: line.index,
       beat: line.beat,
+      lead: leadOf(scene, id, all),
       said: line.target,
       speaker: line.speaker,
       ...(line.register ? { register: line.register } : {}),
@@ -491,7 +513,6 @@ function stepOf(
       ...(word ? { word } : {}),
       ...(transfer ? { transfer: true as const } : {}),
       ...(which ? { which } : {}),
-      ...(readOnly ? { readOnly } : {}),
       // After a word question the reveal names the word and its meaning.
       reveal: { ...revealOf(scene, line.index, question, learner), ...(word ? { listen: { word: word.word, means: word.means } } : {}) },
     };
@@ -506,6 +527,7 @@ function stepOf(
       id,
       line: line.index,
       beat: line.beat,
+      lead: leadOf(scene, id, all),
       item,
       ...(write ? { write } : {}),
       ...(heard ? { after: { line: heard.index, said: heard.target } } : {}),
@@ -514,7 +536,7 @@ function stepOf(
   }
   if (kind === "speak" && rest.length === 0) {
     const task = scene.speak.find((t) => t.id === `${scene.id}:${line.index}`);
-    return task ? { kind: "speak", id, line: line.index, task, scene: scene.id } : undefined;
+    return task ? { kind: "speak", id, line: line.index, lead: leadOf(scene, id, all), task, scene: scene.id } : undefined;
   }
   return undefined;
 }
@@ -522,7 +544,8 @@ function stepOf(
 function secondsOf(steps: readonly RunStep[]): number {
   let total = 0;
   for (const step of steps) {
-    if (step.kind === "follow") total += step.question ? STEP_SECONDS.follow : STEP_SECONDS.read;
+    if (step.kind !== "replay") total += step.lead.length * STEP_SECONDS.read;
+    if (step.kind === "follow") total += STEP_SECONDS.follow;
     else if (step.kind === "build") total += STEP_SECONDS.build;
     else if (step.kind === "speak") total += STEP_SECONDS.speak;
     else total += step.lines.length * STEP_SECONDS.replayLine;
@@ -532,11 +555,11 @@ function secondsOf(steps: readonly RunStep[]): number {
 
 function planOf(scene: RunScene, seed: string, steps: RunStep[]): RunPlan {
   const follow = steps.filter((s): s is FollowStep => s.kind === "follow");
-  // A line shown to be read because it is known today could be asked: it is no shortfall.
-  const unasked = follow.filter((s) => s.question === null && s.readOnly !== "known");
-  // Nor is a line a German reader reads off its German (`plain`, the
-  // standard's first rule): it is read on purpose, not for want of a question.
-  const readOnly = unasked.filter((s) => s.readOnly !== "plain").map((s) => s.line);
+  const lead = steps.flatMap((s) => (s.kind === "replay" ? [] : s.lead.map((l) => l.line)));
+  // A line left out because it is known today could be asked: it is no
+  // shortfall. Nor is one a German reader reads off its German (`plain`, the
+  // standard's first rule): it is not asked on purpose.
+  const readOnly = lead.filter((line) => scene.readOnly.some((r) => r.line === line && r.why === "weak"));
   const builds = steps.filter((s) => s.kind === "build").length;
   const speaks = steps.filter((s) => s.kind === "speak").length;
   const hear = scene.lines.filter((line) => line.direction === "hear").length;
@@ -549,11 +572,11 @@ function planOf(scene: RunScene, seed: string, steps: RunStep[]): RunPlan {
       scene: scene.id,
       part,
       parts: scene.parts.length,
-      follow: follow.length,
+      follow: follow.length + lead.length,
       lines: scene.lines.length,
       hear,
       say: scene.lines.length - hear,
-      askable: follow.length - unasked.length,
+      askable: follow.length + lead.filter((line) => !scene.readOnly.some((r) => r.line === line)).length,
       minutes: Math.max(1, Math.round(secondsOf(steps) / 60)),
       review: scene.review,
     },
@@ -582,7 +605,7 @@ export function planRun(scene: RunScene, learner: LearnerState): RunPlan {
   const ids = chooseSteps(scene, learner, seed, part);
   const steps = ids.map((id) => stepOf(scene, id, learner, ids)!);
   const plan = planOf(scene, seed, steps);
-  return learner.knownToday ? withKnownRead(plan, scene, learner) : plan;
+  return learner.knownToday ? withoutKnown(plan, scene, learner) : plan;
 }
 
 /**
@@ -590,17 +613,17 @@ export function planRun(scene: RunScene, learner: LearnerState): RunPlan {
  * again today (`today.ts`). The owner, 2026-12-03, practised and then opened
  * the Apéro, and met «Chumm guet hei!» and «Nehmen Sie sich ein Glas.» again.
  *
- * - A heard line answered right today, and not wrong, is shown to be READ:
- *   the line, its German, and one tap on. It is still part of the scene the
- *   learner walks through; it is just not a question again. A review whose
- *   day has come (`urgency`) is asked as planned.
+ * - A heard line answered right today, and not wrong, is no question again:
+ *   it stands in the conversation before the next task (`leadOf`), so the
+ *   scene the learner walks through is whole. A review whose day has come
+ *   (`urgency`) is asked as planned.
  * - A line to build that is known today gives its turn to another line of the
  *   same part that is not, where there is one.
  *
  * Kept apart from `chooseSteps`, which decides the questions' FORMS: this
  * only decides which steps ask.
  */
-export function withKnownRead(plan: RunPlan, scene: RunScene, learner: LearnerState): RunPlan {
+export function withoutKnown(plan: RunPlan, scene: RunScene, learner: LearnerState): RunPlan {
   const known = learner.knownToday;
   if (!known || known.size === 0) return plan;
   const due = (item: PracticeItem) => urgency(learner.memory, item.id, learner.now) === 0;
@@ -613,15 +636,15 @@ export function withKnownRead(plan: RunPlan, scene: RunScene, learner: LearnerSt
       return line >= range.from && line <= range.to && !built.has(line) && !isKnown(item);
     })
     .map(lineOfItem);
-  const ids = plan.steps.map((step) => {
-    if (step.kind === "follow" && step.question && isKnown(step.question)) return `${followId(step.line, null)}${AS_KNOWN}`;
+  const ids = plan.steps.flatMap((step) => {
+    if (step.kind === "follow" && isKnown(step.question)) return [];
     if (step.kind === "build" && isKnown(step.item)) {
       const other = spare.shift();
-      return other === undefined ? step.id : buildId(other);
+      return [other === undefined ? step.id : buildId(other)];
     }
-    return step.id;
+    return [step.id];
   });
-  if (ids.every((id, i) => id === plan.steps[i]!.id)) return plan;
+  if (ids.length === plan.steps.length && ids.every((id, i) => id === plan.steps[i]!.id)) return plan;
   // Built lines stay in the order they are said.
   const builds = ids.filter((id) => id.startsWith("build:")).sort((a, b) => Number(a.slice(6)) - Number(b.slice(6)));
   const ordered = ids.map((id) => (id.startsWith("build:") ? builds.shift()! : id));
@@ -636,7 +659,7 @@ export function fullRun(plan: RunPlan): boolean {
 
 /**
  * The practice item a step asks, for `recordAnswer` — or null for a step that
- * asks nothing the ledger keeps: a line only read, a line said aloud (the
+ * asks nothing the ledger keeps: a line said aloud (the
  * speaking screen keeps its own takes) and the replay.
  */
 export function ledgerItem(step: RunStep): PracticeItem | null {
@@ -647,7 +670,7 @@ export function ledgerItem(step: RunStep): PracticeItem | null {
 
 /**
  * How a step ended. `done` is for the steps with nothing to get right — a line
- * read, a line said, the replay watched. Nothing here marks pronunciation.
+ * said, the replay watched. Nothing here marks pronunciation.
  */
 export type RunOutcome = "right" | "wrong" | "skipped" | "done";
 
@@ -835,7 +858,7 @@ export function endRun(
   after: { progress: SituationProgress; next: NextSituation | null; nextPart: number | null; memory: Memory; now: Date },
 ): RunEnding {
   const outcome = new Map(run.answers.map((a) => [a.step, a.outcome]));
-  const asked = plan.steps.filter((s): s is FollowStep => s.kind === "follow" && s.question !== null);
+  const asked = plan.steps.filter((s): s is FollowStep => s.kind === "follow");
   const builds = plan.steps.filter((s): s is BuildStep => s.kind === "build");
   const at = after.now.getTime();
 

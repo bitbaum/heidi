@@ -2467,7 +2467,7 @@ export const gsw: Dictionary = {
     },
     hears: {
       question: "Wie vil {variety} verstaasch du scho?",
-      help: "Niemer bewertet das. Dini Läsetext werded dänn dezue usgsuecht.",
+      help: "Niemer bewertet das. Es entscheidet, was du zerscht üebsch und lisisch.",
       options: {
         little: { title: "Chuum es Wort", hint: "Es tönt na wie eis langs Wort" },
         some: { title: "Es paar Stuck", hint: "Ich verstaa s Thema, nöd d Einzelheite" },
@@ -5223,7 +5223,6 @@ export const gsw: Dictionary = {
     },
     heard: {
       play: "Lose",
-      listenFirst: "Los zue und beantwort d Frag. De Satz gsehsch nachher.",
       showText: "Satz zeige",
     },
     safety: "Die Sätz hät no kei Person gläse, wo {variety} als Muetersprach redt. Da zellt jedes Wort: Im Ernschtfall lüt aa und red i de Sprach, wo du am beschte chasch.",
@@ -5253,8 +5252,8 @@ export const gsw: Dictionary = {
       claim: "Behauptig",
       yes: "Stimmt",
       no: "Stimmt nöd",
-      readOnly: "Zu dem Satz gits kei Frag. Lis en eifach.",
-      knownToday: "De Satz häsch hüt scho richtig beantwortet. Lis en nomal und mach wiiter.",
+      /** Over the lines said on the way to the next task (`LeadLines`). */
+      before: "S Gspräch bis da ane",
       meaning: "Das heisst",
       german: "Uf Dütsch",
       english: "Uf Änglisch",

@@ -54,6 +54,8 @@ export type CourseNode = {
   ids?: readonly string[];
   /** The words of a group. */
   words?: readonly string[];
+  /** How hard it is as a whole (`levelOfItems`), where its questions say. */
+  level?: 1 | 2 | 3;
 };
 
 export type Course = { areas: readonly CourseArea[]; nodes: readonly CourseNode[] };

@@ -40,7 +40,8 @@ export const NEXT_REASONS: readonly NextReason[] = ["started", "due", "warmup", 
 
 export type NextSituation = { scene: string; why: NextReason; state: SituationState };
 
-export type NextProfile = Pick<Profile, "reasons" | "situations">;
+/** `start`: where they said they start (`startLevelOf`); a new situation under it is offered after the others. */
+export type NextProfile = Pick<Profile, "reasons" | "situations"> & { start?: 1 | 2 | 3 };
 
 /** What the warm-up found: the whole portrait, or the two fields of it this reads. */
 export type WarmupResult = Pick<Portrait, "followed" | "startAt">;
@@ -85,11 +86,13 @@ export function nextSituation(
     const found = from.find((p) => p.state === state);
     return found ? { scene: found.scene, why, state } : null;
   };
-  // Among new situations, one the warm-up has not already shown to be easy.
+  // Among new situations, one that neither the warm-up nor what they said has shown to be easy.
   const fresh = (from: readonly SituationProgress[]) => {
-    const easy = new Set(warmup?.followed ?? []);
+    const shown = new Set(warmup?.followed ?? []);
+    const start = profile?.start ?? 1;
+    const easy = (p: SituationProgress) => shown.has(p.scene) || (p.level !== undefined && p.level < start);
     const novel = from.filter((p) => p.state === "new");
-    return novel.find((p) => !easy.has(p.scene)) ?? novel[0];
+    return novel.find((p) => !easy(p)) ?? novel[0];
   };
 
   const startAt = warmup?.startAt;

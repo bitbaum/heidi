@@ -13,6 +13,7 @@ import { QuestionCard } from "../exercises/question-card";
 import { AnswerReview, type Given } from "../exercises/answer-review";
 import { ExerciseWordsProvider, type ExerciseWords } from "../exercises/words";
 import { PRIMARY, QUIET, SECONDARY } from "../exercises/actions";
+import { startLevelOf } from "@/lib/domain/profile/profile";
 import { profileStore } from "../profile/profile-store";
 import { SessionFrame } from "../session/frame";
 import { PageHeader, Shell } from "../shell/page-shell";
@@ -101,7 +102,8 @@ export function LessonFlow({
   const path = paths.find((p) => p.id === profile?.guidedPath) ?? paths[0]!;
   const [seed] = useState(() => Date.now());
   const [attempt, setAttempt] = useState(0);
-  const draw = useMemo(() => drawLesson(pool, seeded(seed + attempt), path.before), [pool, seed, attempt, path.before]);
+  const start = startLevelOf(profile);
+  const draw = useMemo(() => drawLesson(pool, seeded(seed + attempt), path.before, start), [pool, seed, attempt, path.before, start]);
   const hasTest = draw.test.length >= LESSON.minTest;
   const [step, setStep] = useState<Step>(entry === "test" && hasTest ? "test" : "start");
   const [at, setAt] = useState(0);

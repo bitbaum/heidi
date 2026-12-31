@@ -1,3 +1,5 @@
+import { levelOfItems } from "../practice/levels.ts";
+import type { Level } from "../vocabulary/distance.ts";
 import type { DisplayScene } from "../../situations/display.ts";
 import type { Beat, SceneReviewState } from "../../situations/lines.ts";
 import type { Direction, Reason, Register, Role } from "../../situations/pack.ts";
@@ -56,14 +58,15 @@ export type RunLine = {
 };
 
 /**
- * Why a heard line is shown without a question.
+ * Why a heard line has no question. It is then said on the way to the next
+ * task (`LeadLine`, `run.ts`), never a screen of its own.
  *
  * `weak` — its only question is a «Stimmt das?» whose wrong meaning gives
  * itself away (`weakVerify`). Asking it would be a tap, not a check, so the
  * line is read and nothing is claimed about it.
  */
-/** `weak`: the pack has no question worth asking. `known`: answered right today (`withKnownRead`). */
-export type ReadOnlyReason = "weak" | "known" | "plain";
+/** `weak`: the pack has no question worth asking. `plain`: read off the reader's own language, so asking tests nothing. */
+export type ReadOnlyReason = "weak" | "plain";
 
 /**
  * One PART of a situation: a run of its lines, both ends included, and what
@@ -461,7 +464,7 @@ export type RunScene = {
   speak: readonly SpeakingTask[];
 };
 
-const AUTHORED_FOLLOW = new Set<PracticeItem["kind"]>(["gist", "clock"]);
+const AUTHORED_FOLLOW = new Set<PracticeItem["kind"]>(["gist", "clock", "reply"]);
 
 export function lineOf(item: PracticeItem, scene: string): number | undefined {
   const source = item.source;
@@ -558,10 +561,13 @@ export type SceneOutline = {
   askable: readonly { line: number; ids: readonly string[] }[];
   /** The parts a run goes through one at a time (`partsOf`). */
   parts: readonly Part[];
+  /** How hard it is as a whole (`levelOfItems`), where its lines say. */
+  level?: Level;
 };
 
 export function outlineOf(scene: RunScene): SceneOutline {
   const hear = scene.lines.filter((line) => line.direction === "hear").length;
+  const level = levelOfItems([...scene.follow.flatMap((entry) => entry.items.slice(0, 1)), ...scene.build]);
   return {
     id: scene.id,
     domain: scene.domain,
@@ -571,6 +577,7 @@ export function outlineOf(scene: RunScene): SceneOutline {
     say: scene.lines.length - hear,
     askable: scene.follow.map(({ line, items }) => ({ line, ids: items.map((item) => item.id) })),
     parts: scene.parts,
+    ...(level ? { level } : {}),
   };
 }
 

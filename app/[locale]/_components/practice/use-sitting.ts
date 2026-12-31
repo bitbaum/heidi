@@ -34,6 +34,7 @@ import type { DisplayScene } from "@/lib/situations/display";
 import type { DisplayVariety } from "@/lib/variety/display";
 import { useCourse } from "../course/course-provider";
 import { useDisplay, useScenes } from "../course/use-display";
+import { startLevelOf } from "@/lib/domain/profile/profile";
 import { profileStore } from "../profile/profile-store";
 import { whyOfPlan, type RoundFrom, type RoundWhy } from "@/lib/domain/practice/why";
 
@@ -109,6 +110,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
    * than subscribed to, for the same reason the history is: writing to a
    * store mid-session would rebuild the session under the learner's hands.
    */
+  /** Where the learner said they start; read at the call like the stores beside it. */
+  const startNow = () => startLevelOf(profileStore.read());
   /**
    * The pool as THIS learner meets it: a word they have from another language
    * they said they know is level 1 for them (`tailorToKnown`). Read at the
@@ -155,6 +158,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
         // Right today on any screen, and not wrong today: not new again today (`today.ts`).
         knownToday: knownToday(readStatsView(), new Date()),
         order,
+        start: startNow(),
         ...options,
       }),
     };
@@ -298,8 +302,8 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   function stepLevel(by: -1 | 1, auto = false, run = 0, answered?: number) {
     const model = readModelView();
     const next = stepDifficulty(difficulty, by);
-    const level = targetLevel(model, next);
-    if (level === targetLevel(model, difficulty)) return;
+    const level = targetLevel(model, next, startNow());
+    if (level === targetLevel(model, difficulty, startNow())) return;
     const name = levels[String(level) as keyof typeof levels];
     const text = auto
       ? fill(by > 0 ? t.autoHarder : t.autoEasier, { n: String(run), level: name })
@@ -341,7 +345,7 @@ export function useSitting({ saved, packItems, beyondItems, ladderItems = [], se
   /** Whether this learner has a step in that direction at all (nothing is easier than level 1). */
   const canStep = (by: -1 | 1) => {
     const model = readModelView();
-    return targetLevel(model, stepDifficulty(difficulty, by)) !== targetLevel(model, difficulty);
+    return targetLevel(model, stepDifficulty(difficulty, by), startNow()) !== targetLevel(model, difficulty, startNow());
   };
 
   /** Take the last change of level back; the sitting then stops suggesting. */

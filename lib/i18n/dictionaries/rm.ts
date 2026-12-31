@@ -2463,7 +2463,7 @@ export const rm: Dictionary = {
     },
     hears: {
       question: "Quant {variety} chapeschas ti gia?",
-      help: "Nagin na valitescha quai. Tes texts da leger vegnan tschernids tenor quai.",
+      help: "Nagin na valitescha quai. Tenor quai sa drizza quai che ti exerciteschas e legias sco emprim.",
       options: {
         little: { title: "Strusch in pled", hint: "Igl tuna anc sco in sulet pled lung" },
         some: { title: "Tocs", hint: "Jau chapesch il tema, betg ils detagls" },
@@ -5219,7 +5219,6 @@ export const rm: Dictionary = {
     },
     heard: {
       play: "Tadlar",
-      listenFirst: "Tadla e respunda a la dumonda. La frasa vesas suenter.",
       showText: "Mussar la frasa",
     },
     safety: "Nagina persuna da lingua materna turitgaisa ha anc legì questas frasas. Qua quinta mintga pled: en in vair cas d’urgenza telefona e discurra en la lingua che ti sas il meglier.",
@@ -5249,8 +5248,8 @@ export const rm: Dictionary = {
       claim: "Pretensiun",
       yes: "Gist",
       no: "Betg gist",
-      readOnly: "Tar questa frasa na datti nagina dumonda. Legia ella simplamain.",
-      knownToday: "Questa frasa has ti gia respundì endretg oz. Legia ella anc ina giada e va vinavant.",
+      /** Over the lines said on the way to the next task (`LeadLines`). */
+      before: "La conversaziun fin qua",
       meaning: "Quai vul dir",
       german: "Per tudestg",
       english: "Per englais",

@@ -2452,7 +2452,7 @@ export const en: Dictionary = {
     },
     hears: {
       question: "How much {variety} do you follow already?",
-      help: "Nobody marks this. Your reading texts are chosen to match it.",
+      help: "Nobody marks this. It decides what you practise and read first.",
       options: {
         little: { title: "Hardly a word", hint: "It still sounds like one long word" },
         some: { title: "Bits and pieces", hint: "I catch the topic, not the details" },
@@ -5211,7 +5211,6 @@ export const en: Dictionary = {
     },
     heard: {
       play: "Listen",
-      listenFirst: "Listen and answer the question. You will see the sentence afterwards.",
       showText: "Show the sentence",
     },
     safety: "No native speaker of {variety} has read these sentences yet. Every word counts here: in a real emergency, call and speak in the language you know best.",
@@ -5241,8 +5240,8 @@ export const en: Dictionary = {
       claim: "Claim",
       yes: "Right",
       no: "Not right",
-      readOnly: "There is no question about this line. Just read it.",
-      knownToday: "You already answered this line right today. Read it once more and carry on.",
+      /** Over the lines said on the way to the next task (`LeadLines`). */
+      before: "The conversation so far",
       meaning: "It means",
       german: "In German",
       english: "In English",
