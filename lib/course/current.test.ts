@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ACTIVE_COURSE } from "./registry.ts";
+import { closedCourse } from "./closed-course.fixture.ts";
 import { COURSE_ATTRIBUTE, currentCourse } from "./current.ts";
 import { CHOICE_KEY, courseName, courseOptions, hasChosen, readChoice, switchCourse, type ChoiceStorage } from "./choice.ts";
 import { COURSES } from "./registry.ts";
@@ -15,11 +16,12 @@ test("the browser's course is the one the server wrote on the page, else the dep
 });
 
 test("a course menu exists only with the switch on and more than one course to offer", () => {
+  const closed = closedCourse("rm");
   assert.deepEqual(courseOptions("en", false), []);
   assert.deepEqual(courseOptions("en", true, [ACTIVE_COURSE]), []);
   const options = courseOptions("fr", true, COURSES);
   assert.deepEqual(options.map((o) => o.id), COURSES.map((c) => c.id));
-  assert.equal(options.find((o) => o.id === "rm")?.preview, true, "a building course is marked a preview");
+  assert.equal(options.find((o) => o.id === closed.id)?.preview, true, "a building course is marked a preview");
   assert.equal(options.find((o) => o.id === "de-ch")?.preview, undefined, "an offered course is not");
   assert.equal(options.find((o) => o.id === ACTIVE_COURSE.id)?.preview, undefined);
   for (const o of options) assert.equal(o.name.charAt(0), o.name.charAt(0).toLocaleUpperCase("fr"), "capitalised for a menu");

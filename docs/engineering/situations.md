@@ -16,6 +16,7 @@ The older scenes (`lib/situations/packs/`) keep their form; new ones are scripts
 
 - **situation**: a moment, then a script in each course. A course without a script simply does not have it.
 - **course**: `scripts/<course>/index.ts`, and one entry in `lib/situations/scripts/index.ts`.
+- **course written on another one's**: `translated()` in `lib/situations/scripts/translated.ts`. The course gives its lines; who speaks, levels, reply questions and meanings are the source's, and the source's own lines are the meanings for readers of its language. A line that names something of the source's country is written anew with its meaning. Romansh is written on Swiss Italian this way. For a language nobody here speaks, add its dictionary to `scripts/audit/spelling.ts`'s job.
 - **interface language**: the type `Moment` asks for its text in every moment; the meanings are one file per course.
 - **country**: its own moments. A moment says nothing only true in one language; names, sums and offices belong to the lines.
 

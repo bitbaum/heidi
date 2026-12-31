@@ -5,7 +5,7 @@ import { withDrills } from "../drill-kit.ts";
 import { RM_DRILLS, RM_GRAMMAR } from "./rm-grammar.ts";
 
 /**
- * Romansh — Rumantsch Grischun, from zero. A SCAFFOLD, status `building`.
+ * Romansh — Rumantsch Grischun, from zero. Offered since 2026-12-31.
  *
  * WHICH ROMANSH. Romansh is written in five regional idioms (Sursilvan,
  * Sutsilvan, Surmiran, Puter, Vallader) and in Rumantsch Grischun (RG), the
@@ -31,7 +31,7 @@ import { RM_DRILLS, RM_GRAMMAR } from "./rm-grammar.ts";
  * hear that valley's idiom; an idiom course is a second course on this
  * engine, not a change to this one. The catalogue keeps that open.
  *
- * NOTHING HERE IS REMEMBERED. Every word was opened in the Pledari Grond on
+ * NO WORD IN THIS FILE IS REMEMBERED. Every word was opened in the Pledari Grond on
  * 2026-12-16 and each row names the entry (`locator`); the generator that
  * wrote the rows refused any row whose German headword and Romansh form were
  * not one entry. Genders (and so the article) are the dictionary's; the
@@ -40,8 +40,11 @@ import { RM_DRILLS, RM_GRAMMAR } from "./rm-grammar.ts";
  * dictionary that could not be matched to one entry were left out.
  *
  * NOBODY WHO SPEAKS ROMANSH HAS READ IT. Shown as unreviewed until somebody
- * does (`Provenance.nativeReviewed: false` on the situations). Before the
- * course is offered, a speaker of RG checks, in this order:
+ * does (`Provenance.nativeReviewed: false` on the situations). The shared
+ * conversations (`situations/scripts/rm/`) were drafted by a model; their
+ * spelling is checked against the official RG dictionary
+ * (`scripts/audit/spelling.ts`), their wording by nobody yet. What a
+ * speaker of RG is asked to check, in this order:
  *
  *   1. the lines we composed from sourced parts (most of the shop, the way,
  *      the commune): «Vulais Vus anc insatge?», «Gea, trais mails ed in

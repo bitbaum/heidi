@@ -49,7 +49,7 @@ const teaser = {
 export const gsw: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — ächti Gspröch uf Hochdütsch, Französisch, Italiänisch und Änglisch",
+    title: "Heidi — ächti Gspröch uf Hochdütsch, Französisch, Italiänisch, Rätoromanisch und Änglisch",
     description:
       "Üeb s Vorstelligsgspröch, d Sitzig, de Bsuech bim Tokter und d Nachricht vo de Nachberin, bevor si chömed. Ganzi Gspröch, wie mer s i de Schwiiz füert, uf dim Niveau. Offe sind {openCourses}.",
   },

@@ -1,6 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { ACTIVE_COURSE, COURSES, DEFAULT_COURSE, courseById } from "./registry.ts";
+import { closedCourse } from "./closed-course.fixture.ts";
 import {
   CHOICE_KEY,
   activeCourses,
@@ -57,6 +58,7 @@ describe("the switch", () => {
   });
 
   test("on: the stored choice, when it names a shipped course, else the deployment's own", () => {
+    closedCourse("rm");
     assert.deepEqual(selectableCourses(true, COURSES, new Set(COURSES.map((c) => c.id))), COURSES);
     assert.deepEqual(selectableCourses(true, COURSES, new Set(["de-ch"])).map((c) => c.id).sort(), COURSES.filter((c) => !c.status || c.id === "de-ch").map((c) => c.id).sort());
     assert.deepEqual(selectableCourses(true, COURSES, new Set()).map((c) => c.id), COURSES.filter((c) => !c.status).map((c) => c.id), "a building course is offered only when previewed");

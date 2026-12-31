@@ -42,7 +42,7 @@ const teaser = {
 export const rm: Dictionary = {
   teaser,
   meta: {
-    title: "Heidi — discurs vairs en tudestg, franzos, talian ed englais",
+    title: "Heidi — discurs vairs en tudestg, franzos, talian, rumantsch ed englais",
     description:
       "Exercitescha il discurs da preschentaziun, la sesida, la visita tar il medi ed il messadi da la vischina avant ch’els vegnan. Discurs entirs, sco ch’ins als maina en Svizra, sin tes nivel. Averts oz: {openCourses}.",
   },

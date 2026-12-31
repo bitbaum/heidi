@@ -7,7 +7,7 @@
  * (`exercises/actions.tsx`), and so does the end of a session
  * (`shared/ending.tsx`).
  */
-export const CTA = "inline-flex min-h-12 items-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90";
+export const CTA = "inline-flex min-h-12 items-center justify-center rounded-control bg-action px-6 font-semibold text-on-action hover:opacity-90";
 
 /** The smaller primary action, inside a card, a prompt or a sheet. */
-export const CTA_SMALL = "inline-flex min-h-11 items-center rounded-control bg-action px-4 text-sm font-medium text-on-action hover:opacity-90 disabled:opacity-60";
+export const CTA_SMALL = "inline-flex min-h-11 items-center justify-center rounded-control bg-action px-4 text-sm font-medium text-on-action hover:opacity-90 disabled:opacity-60";

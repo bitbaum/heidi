@@ -79,7 +79,7 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     status: "building",
     open: [
       "Decided 2026-12-16: the first course teaches Rumantsch Grischun, the written standard the canton answers in (OLing art. 7) and the Pledari Grond records (`lib/variety/packs/rm.ts`). Open: a course per regional idiom (Sursilvan, Sutsilvan, Surmiran, Puter, Vallader), since neighbors speak one and schools teach in one",
-      "A Romansh speaker reads every line before the course is offered (none has yet)",
+      "A Romansh speaker to read the lines (none has yet; open since 2026-12-31)",
     ],
   },
   // Added 2026-12-24 (owner): the language most teams here share when they share no other.
