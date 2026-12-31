@@ -2372,7 +2372,7 @@ export const en: Dictionary = {
       write: "Write this conversation",
       writeHint: "An AI writes it for your work and your level. After that it is yours.",
       writing: "Writing …",
-      wait: "About half a minute. Stay on this page.",
+      wait: "Up to a minute. Stay on this page.",
       start: "Start",
       opening: "Opening …",
       words: "Words of your work",

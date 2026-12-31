@@ -1,7 +1,7 @@
 "use client";
 
 import type { SiteNavLinkGroup } from "@bitbaum/sitekit/react";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { ABOUT_HUB, href, navGroups, OWN_MENU, WELCOME, type NavGroup } from "@/lib/i18n/routes";
 import { useBrowserStore } from "@/lib/browser/store";
@@ -37,7 +37,7 @@ export function useSheetGroups({
   groupLabel,
 }: {
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   groups: ReturnType<typeof navGroups>;
   groupLabel: (group: NavGroup) => string;
 }): { primary: SiteNavLinkGroup; tail: SiteNavLinkGroup[] } {

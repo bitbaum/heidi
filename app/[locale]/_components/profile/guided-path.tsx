@@ -124,7 +124,7 @@ export function GuidedPath({ locale, course, paths, scenes: ofCourse, checkpoint
       catalog={catalog}
       onChoose={(id) => write({ guidedPath: id })}
       onFocus={(value) => write({ guidedFocus: value })}
-      onSaved={(path, made) => { profileStore.write(withMade(withOwnPath(profileStore.read(), path), made)); document.getElementById("guided-path")?.scrollIntoView(); }}
+      onSaved={(path, made) => { profileStore.write(withMade(withOwnPath(profileStore.read(), path), made)); requestAnimationFrame(() => document.getElementById("guided-path")?.scrollIntoView()); }}
       onDeleted={(id) => profileStore.write(withoutOwnPath(profileStore.read(), id))}
     />
   );
@@ -175,6 +175,7 @@ export function GuidedPath({ locale, course, paths, scenes: ofCourse, checkpoint
 
   return (
     <section aria-labelledby="guided-path" className={short ? "pb-6 pt-8" : "py-8"} data-guided-path>
+      <div className="group-has-[[data-path-maker]]/path:hidden">
       <h2 id="guided-path" className="scroll-mt-anchor font-heading text-xl font-semibold leading-snug tracking-display text-fg-primary" {...(short ? {} : { lang: say(path.title).lang })}>{short ? lt.title : say(path.title).text}</h2>
       {/* On the path's own page the page title already says what this is, so the heading is the path. */}
       <p className="mb-0 mt-1 text-sm text-fg-secondary">
@@ -302,8 +303,10 @@ export function GuidedPath({ locale, course, paths, scenes: ofCourse, checkpoint
         </div>
       )}
 
+      </div>
+
       {pathT && (catalog ? (
-        <div className="mt-10">
+        <div className="mt-10 group-has-[[data-path-maker]]/path:mt-0">
           {chooser(path.id, focus)}
         </div>
       ) : (

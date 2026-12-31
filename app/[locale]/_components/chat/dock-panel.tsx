@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
 import { LEARNER_ID } from "@/lib/domain/chat/types";
@@ -42,7 +42,7 @@ export function DockPanel({
 }: {
   id: string;
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   /** A question handed in by a page, waiting to be sent. Identified by id. */
   asked: { id: number; text: string } | null;
   onAskHandled: () => void;

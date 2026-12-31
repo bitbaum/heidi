@@ -12,6 +12,7 @@ import type { Answer } from "@/lib/domain/chat/types";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { useDisplay } from "../course/use-display";
 import type { Dictionary } from "@/lib/i18n";
+import type { Titles } from "@/lib/i18n/chrome-words";
 import { Copy } from "./copy-button";
 import { Speak } from "./speak-button";
 import { ChatMarkdown } from "./chat-markdown";
@@ -67,7 +68,7 @@ export function AnswerView({
    */
   navT?: Dictionary["nav"];
   /** Scene titles, for the «add this situation» line under an answer. Absent: the line is not offered. */
-  scenesT?: Dictionary["situations"]["scenes"];
+  scenesT?: Titles;
   /**
    * This is the newest answer. «Nur übersetzen» is offered there only: under
    * every earlier answer it was the same button again and again, each one
@@ -280,7 +281,7 @@ export function AnswerView({
       {/* A situation this message belongs to and the learner has not chosen:
           asked, and added only on their tap (`SituationOffer`). */}
       {onMove && a.situation && scenesT && (
-        <SituationOffer scene={a.situation} title={(scenesT as Readonly<Record<string, { title: string } | undefined>>)[a.situation]?.title} t={t.addSituation} locale={locale} />
+        <SituationOffer scene={a.situation} title={scenesT[a.situation]?.title} t={t.addSituation} locale={locale} />
       )}
 
       {/* What the gate found — and NOT which model wrote the line. The model

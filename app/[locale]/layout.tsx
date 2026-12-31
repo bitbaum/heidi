@@ -1,3 +1,4 @@
+import { chromeWords } from "@/lib/i18n/chrome-words";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
@@ -188,7 +189,7 @@ export default async function LocaleLayout({
         <CourseProvider course={course.course.id}>
           <SiteHeader
             locale={locale}
-            dict={dict}
+            dict={chromeWords(dict)}
             account={<AccountControl locale={locale} dict={dict} />}
             courses={multi ? { current: course.course.id, options } : undefined}
             hidden={hidden}
@@ -217,7 +218,7 @@ export default async function LocaleLayout({
           <PhoneTabs locale={locale} label={dict.nav.menu} words={{ today: dict.phone.today, practise: dict.phone.practise, heidi: ASSISTANT_NAME, together: dict.nav.groupTogether, me: dict.phone.me }} />
 
           {/* Heidi, reachable from every page — see the dock rule in globals.css. */}
-          <ChatDock locale={locale} dict={dict} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />
+          <ChatDock locale={locale} dict={chromeWords(dict)} practisable={course.pool.practisable} lean={startLean(courseLean(course))} />
           {/* Where a closed session returns the page to — see `session/origin.ts`. */}
           <ReturnScroll />
 

@@ -2383,7 +2383,7 @@ export const rm: Dictionary = {
       write: "Scriver quest discurs",
       writeHint: "Ina IA al scriva per tia lavur e tes nivel. Suenter è el tes.",
       writing: "Vegn scrit …",
-      wait: "Var ina mesa minuta. Resta sin questa pagina.",
+      wait: "Fin ina minuta. Resta sin questa pagina.",
       start: "Cumenzar",
       opening: "Vegn avert …",
       words: "Pleds da tia lavur",

@@ -1,7 +1,7 @@
 "use client";
 
 import type { SiteNavGroupItem, SiteNavLinkGroup, SiteNavOrderedLink } from "@bitbaum/sitekit/react";
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { ABOUT_HUB, href, MENU_GROUPS, navGroups, type MenuGroup, type NavGroup, type Route, type RouteKey } from "@/lib/i18n/routes";
 import { ADULT_NAV_GROUP, menuFor } from "@/lib/domain/social/child";
@@ -43,7 +43,7 @@ export function useHeaderNav({
   groupLabel,
 }: {
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   /** The menu's pages the request's course has nothing on (`course/offers.ts`). */
   hidden: readonly RouteKey[];
   groupLabel: (group: NavGroup) => string;

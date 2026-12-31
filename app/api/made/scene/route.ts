@@ -18,8 +18,8 @@ import { tierOf, type Tier } from "../../../../lib/pay/tier.ts";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-/** Fourteen lines in two or three languages; one try of at most two. */
-const TIMEOUT_MS = 55_000;
+/** Fourteen lines in two or three languages take ten to twenty seconds; a model that needs longer is passed over for the next. */
+const TIMEOUT_MS = 30_000;
 const DAY_MS = 24 * 60 * 60_000;
 
 /** The conversations a free account had written in the last thirty days are used up. A count that cannot be read lets it through, as the teaser gate does. */

@@ -2367,7 +2367,7 @@ export const it: Dictionary = {
       write: "Scrivi questa conversazione",
       writeHint: "Un’IA la scrive per il tuo lavoro e il tuo livello. Poi è tua.",
       writing: "Scrittura in corso …",
-      wait: "Circa mezzo minuto. Resta su questa pagina.",
+      wait: "Fino a un minuto. Resta su questa pagina.",
       start: "Inizia",
       opening: "Apertura …",
       words: "Le parole del tuo lavoro",

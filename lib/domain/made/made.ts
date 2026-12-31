@@ -58,6 +58,9 @@ export type MadeScene = {
   };
 };
 
+/** Switzerland writes no ß, and no language a line is explained in has another use for it. A model writes it anyway («Größe», seen live). */
+export const swissSpelled = (text: string): string => text.replace(/ß/g, "ss");
+
 export const MADE_MAX = 24;
 export const MADE_LINES = { min: 8, max: 16 } as const;
 export const MADE_REPLIES_MAX = 4;

@@ -6,6 +6,7 @@ import { AnswerActions } from "@bitbaum/chatkit/react";
 import type { Answer, ChatMessage } from "@/lib/domain/chat/types";
 import { HEIDI_ID } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
+import type { Titles } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { AnswerView } from "./answer-view";
 import { Failed, FromHeidi, Mine, Said } from "./bubble";
@@ -60,7 +61,7 @@ export function Transcript({
   /** Page names, for a link to the page a question asks for. */
   navT?: Dictionary["nav"];
   /** Scene titles, for the «add this situation» line under an answer. Absent: the line is not offered. */
-  scenesT?: Dictionary["situations"]["scenes"];
+  scenesT?: Titles;
   busy?: boolean;
   /**
    * The explanation arriving, before the answer has been checked.
@@ -309,7 +310,7 @@ export function AnswerFooter({
   /** Page names, for a link to the page a question asks for. */
   navT?: Dictionary["nav"];
   /** Scene titles, for the «add this situation» line under an answer. Absent: the line is not offered. */
-  scenesT?: Dictionary["situations"]["scenes"];
+  scenesT?: Titles;
   /** A move or learn chip: sends its sentence (ChatApp's `renderFooter` send). */
   onMove?: (say: string) => void;
   locale: Locale;

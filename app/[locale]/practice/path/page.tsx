@@ -19,9 +19,12 @@ export default async function PathPage({ params }: { params: Promise<{ locale: s
   const dict = await pageDictionary(locale);
   return (
     <Shell>
+      {/* `group/path`: with the maker open, only the maker shows, not the old path and the level question above it. */}
+      <div className="group/path">
       <h1 className="headline pt-8 text-title">{dict.learning.path.title}</h1>
-      <div className="mt-6"><LevelAsk t={dict.profile.hears} /></div>
+      <div className="mt-6 group-has-[[data-path-maker]]/path:hidden"><LevelAsk t={dict.profile.hears} /></div>
       <GuidedPathSection locale={locale} titles={dict.situations.scenes} />
+      </div>
     </Shell>
   );
 }

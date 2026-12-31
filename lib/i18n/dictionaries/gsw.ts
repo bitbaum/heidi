@@ -2387,7 +2387,7 @@ export const gsw: Dictionary = {
       write: "Das Gsprööch schriibe",
       writeHint: "E KI schriibt s für dini Arbet und dis Niveau. Nachhär ghöört s diir.",
       writing: "Wird gschribe …",
-      wait: "Öppe e halbi Minute. Bliib uf dere Siite.",
+      wait: "Bis zu ere Minute. Bliib uf dere Siite.",
       start: "Starte",
       opening: "Wird uufgmacht …",
       words: "Wörter us dinere Arbet",

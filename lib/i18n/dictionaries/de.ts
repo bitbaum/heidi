@@ -2496,7 +2496,7 @@ export const de = {
       write: "Dieses Gespräch schreiben",
       writeHint: "Eine KI schreibt es für deine Arbeit und dein Niveau. Danach gehört es dir.",
       writing: "Wird geschrieben …",
-      wait: "Etwa eine halbe Minute. Bleib auf dieser Seite.",
+      wait: "Bis zu einer Minute. Bleib auf dieser Seite.",
       start: "Starten",
       opening: "Wird geöffnet …",
       words: "Wörter aus deiner Arbeit",

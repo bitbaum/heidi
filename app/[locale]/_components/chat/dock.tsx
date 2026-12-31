@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { href } from "@/lib/i18n/routes";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { ASK_EVENT, askedText } from "@/lib/browser/ask";
 import { useBrowserStore } from "@/lib/browser/store";
@@ -67,7 +67,7 @@ export function ChatDock({
   lean: leanTable,
 }: {
   locale: Locale;
-  dict: Dictionary;
+  dict: ChromeWords;
   /** Scenes and topics with questions, from `pool.ts` — so "Üben" never opens an empty sitting. */
   practisable: { scene: readonly string[]; topic: readonly string[] };
   /** What a free round leans toward in this course (`course/lean.ts`), for the why-line. */
