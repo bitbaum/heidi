@@ -186,6 +186,15 @@ describe("a written conversation", () => {
     assert.deepEqual(await writeScene({ scene: planned, start: 1, pack, published, model: says(leaky).model }), { ok: false, reason: "gate" });
   });
 
+  test("an answer that was cut off is asked for again, and used if the second is no better", async () => {
+    const cut = { lines: LINES.slice(0, 9) };
+    const model = says(cut, ANSWER);
+    const out = await writeScene({ scene: planned, start: 1, pack, published, model: model.model });
+    assert.ok(out.ok && out.tries === 2 && out.written.lines.length === 10 && out.written.words.length === 2);
+    const still = await writeScene({ scene: planned, start: 1, pack, published, model: says(cut, { no: 1 }).model });
+    assert.ok(still.ok && still.written.lines.length === 9);
+  });
+
   test("two requests fit into the strong model's minute, and a word nobody says is not taught", async () => {
     const rooms: number[] = [];
     const answers = [{ ...ANSWER, words: [...ANSWER.words, { word: "private bank", means: "banque privée" }], lines: LINES.map((l, i) => (i === 1 ? { ...l, target: `OK, ${l.bridge}` } : l)) }, { lines: [{ index: 1, ...LINES[1] }] }];
