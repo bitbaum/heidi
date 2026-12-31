@@ -1,4 +1,5 @@
 import { distance, parseRule } from "../saved/patterns.ts";
+import { remembered } from "../../text/memo.ts";
 
 /**
  * HOW FAR A ZURICH WORD IS FROM ITS GERMAN — the one classification.
@@ -37,12 +38,19 @@ type Rules = readonly { rule: string }[];
  */
 export type Yardstick = { rules: Rules; locale: string };
 
+/** One yardstick per pack, so what is measured with it can be remembered with it. */
+const YARDSTICKS = new WeakMap<Rules, Yardstick>();
+
 export function yardstickOf(pack: {
   correspondences: Rules;
   orthography: { locale: string };
 }): Yardstick {
+  const known = YARDSTICKS.get(pack.correspondences);
+  if (known && known.locale === pack.orthography.locale) return known;
   // Only the rule itself: a correspondence also carries prose for the model.
-  return { rules: pack.correspondences.map(({ rule }) => ({ rule })), locale: pack.orthography.locale };
+  const made = { rules: pack.correspondences.map(({ rule }) => ({ rule })), locale: pack.orthography.locale };
+  YARDSTICKS.set(pack.correspondences, made);
+  return made;
 }
 
 function fold(text: string, locale: string): string {
@@ -50,11 +58,21 @@ function fold(text: string, locale: string): string {
 }
 
 function ratio(a: string, b: string): number {
+  // Two words this different in length are at least that far apart: no need to count the rest.
+  const longest = Math.max(a.length, b.length, 1);
+  const apart = Math.abs(a.length - b.length) / longest;
+  if (apart > GUESSABLE_AT) return apart;
   return distance(a, b) / Math.max(a.length, b.length, 1);
 }
 
 /** Every spelling the German can take once the pack's sound rules are applied. */
+const RULED = new WeakMap<Rules, (gloss: string) => string[]>();
 function ruled(gloss: string, rules: Rules): string[] {
+  let of = RULED.get(rules);
+  if (!of) RULED.set(rules, (of = remembered((word) => ruledBy(word, rules))));
+  return of(gloss);
+}
+function ruledBy(gloss: string, rules: Rules): string[] {
   let spellings = [gloss];
   for (const sub of rules.map((c) => parseRule(c.rule)).filter((s) => s !== null)) {
     spellings = spellings.flatMap((s) => (s.includes(sub.from) ? [s, s.replaceAll(sub.from, sub.to)] : [s]));
@@ -101,6 +119,20 @@ const WORD = /[\p{L}\p{M}'’-]+/gu;
  * the German sentence gives away. All of them guessable is level 1; up to a
  * third far is level 2; more is level 3. A rule-only word counts half.
  */
+const NEARNESS: readonly Closeness[] = ["same", "close", "rule", "far"];
+/** How close two single words are, kept per pack's rules: a course's lines repeat the same few thousand words. */
+const CLOSE = new WeakMap<Rules, (pair: string) => Closeness>();
+function wordCloseness(word: string, german: string, by: Yardstick): Closeness {
+  let of = CLOSE.get(by.rules);
+  if (!of) {
+    CLOSE.set(by.rules, (of = remembered((pair) => {
+      const [target, bridge] = pair.split("\n") as [string, string];
+      return closenessOf({ target, bridge }, by);
+    }, { most: 200_000 })));
+  }
+  return of(`${word}\n${german}`);
+}
+
 export function sentenceLevel(target: string, bridge: string, by: Yardstick): Level {
   const words = (target.match(WORD) ?? []).map((w) => fold(w, by.locale));
   const german = (bridge.match(WORD) ?? []).map((w) => fold(w, by.locale));
@@ -108,9 +140,9 @@ export function sentenceLevel(target: string, bridge: string, by: Yardstick): Le
   let cost = 0;
   for (const word of words) {
     const c = german.reduce<Closeness>((best, g) => {
-      const here = closenessOf({ target: word, bridge: g }, by);
-      const order: Closeness[] = ["same", "close", "rule", "far"];
-      return order.indexOf(here) < order.indexOf(best) ? here : best;
+      if (best === "same") return best;
+      const here = wordCloseness(word, g, by);
+      return NEARNESS.indexOf(here) < NEARNESS.indexOf(best) ? here : best;
     }, "far");
     cost += c === "far" ? 1 : c === "rule" ? 0.5 : 0;
   }

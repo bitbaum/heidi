@@ -30,12 +30,15 @@
  */
 import type { NearMissTables } from "../../variety/pack.ts";
 import { lookAlike } from "../../text/look-alike.ts";
+import { remembered } from "../../text/memo.ts";
 
 type Swap = (text: string, pick: number) => string | null;
 
 const keepCase = (from: string, to: string) => (from[0] === from[0]!.toUpperCase() && from[0] !== from[0]!.toLowerCase() ? to[0]!.toUpperCase() + to.slice(1) : to);
 const tidy = (text: string) => text.replace(/\s{2,}/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
-const word = (w: string) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u");
+const word = remembered((w) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u"));
+/** The same whatever the case. Kept: a table is asked about every line of a course. */
+const anyCase = remembered((w) => new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "iu"));
 
 const SWAPS = new WeakMap<NearMissTables, readonly Swap[]>();
 
@@ -49,7 +52,7 @@ function swapsOf(tables: NearMissTables): readonly Swap[] {
   ...GUARDED.map(
     ([pattern, to, cased]): Swap =>
       (text) => {
-        const m = new RegExp(`(?<![\\p{L}])${pattern}(?![\\p{L}])`, cased ? "u" : "iu").exec(text);
+        const m = (cased ? word : anyCase)(pattern).exec(text);
         if (!m) return null;
         const made = to.replace("$e", m[1] ?? "");
         const rest = text.slice(m.index + m[0].length);
@@ -72,22 +75,22 @@ function swapsOf(tables: NearMissTables): readonly Swap[] {
   // A number word, when the sentence has exactly one.
   (text) => {
     const all = NUMBERS.flat();
-    const found = all.filter((n) => new RegExp(`(?<![\\p{L}])${n}(?![\\p{L}])`, "iu").test(text));
+    const found = all.filter((n) => anyCase(n).test(text));
     if (found.length !== 1) return null;
     const from = found[0]!;
     const pair = NUMBERS.find((p) => p.includes(from))!;
     const to = pair[0] === from ? pair[1] : pair[0];
-    const m = new RegExp(`(?<![\\p{L}])${from}(?![\\p{L}])`, "iu").exec(text)!;
+    const m = anyCase(from).exec(text)!;
     return text.slice(0, m.index) + keepCase(m[0], to) + text.slice(m.index + m[0].length);
   },
   // One of the pairs, either way round.
   ...PAIRS.flatMap(([a, b]): Swap[] => [
     (text) => {
-      const m = new RegExp(`(?<![\\p{L}])${a}(?![\\p{L}])`, "iu").exec(text);
+      const m = anyCase(a).exec(text);
       return m ? text.slice(0, m.index) + keepCase(m[0], b) + text.slice(m.index + m[0].length) : null;
     },
     (text) => {
-      const m = new RegExp(`(?<![\\p{L}])${b}(?![\\p{L}])`, "iu").exec(text);
+      const m = anyCase(b).exec(text);
       return m ? text.slice(0, m.index) + keepCase(m[0], a) + text.slice(m.index + m[0].length) : null;
     },
   ]),

@@ -65,18 +65,52 @@ export function wordPattern(word: string, flags = ""): RegExp {
  */
 export const holdsLetters = (lowered: string, word: string): boolean => lowered.includes(word.toLowerCase());
 
+/** The runs of letters a text is made of, in lower case. Kept for the lines of a course, not for a long text. */
+const runsOf = remembered((text): ReadonlySet<string> => new Set(text.toLowerCase().match(/\p{L}+/gu) ?? []), { most: 10_000, longest: 400 });
+const firstRun = remembered((word) => word.toLowerCase().match(/\p{L}+/u)?.[0] ?? null);
+
+/**
+ * The same look for a WHOLE word, and a sharper one: where the word stands
+ * whole, its first run of letters is a whole run of the text. So a list with
+ * a word each (a pack's thousands of rules) is asked through an index: only
+ * what may stand in the text comes back, in the list's order, and whatever
+ * has no word to look for always (2026-12-31: a course took ten seconds longer to build after it grew by
+ * half, and the server answers nobody meanwhile).
+ */
+export function indexByWord<T>(items: readonly T[], wordOf: (item: T) => string | null): (text: string) => T[] {
+  const byRun = new Map<string, number[]>();
+  const always: number[] = [];
+  items.forEach((item, at) => {
+    const word = wordOf(item);
+    const run = word === null ? null : firstRun(word);
+    if (run === null) always.push(at);
+    else byRun.set(run, [...(byRun.get(run) ?? []), at]);
+  });
+  return (text) => {
+    const at = [...always];
+    for (const run of runsOf(text)) for (const n of byRun.get(run) ?? []) at.push(n);
+    return at.sort((a, b) => a - b).map((n) => items[n]!);
+  };
+}
+
+/** One word of that look, for a caller with a single word to ask about. */
+export function mayStandIn(text: string, word: string): boolean {
+  const run = firstRun(word);
+  return run === null ? holdsLetters(text.toLowerCase(), word) : runsOf(text).has(run);
+}
+
 // Kept per word: without `g` a pattern holds no state, and `replace` starts a `g` pattern at 0 every time.
 const sayPattern = remembered((word) => wordPattern(word));
 const everyPattern = remembered((word) => wordPattern(word, "g"));
 
 /** Whether `sentence` actually says `word` — not merely contains its letters. */
 export function saysWord(sentence: string, word: string): boolean {
-  return holdsLetters(sentence.toLowerCase(), word) && sayPattern(word).test(sentence);
+  return mayStandIn(sentence, word) && sayPattern(word).test(sentence);
 }
 
 /** Replace every whole-word occurrence of `word`, for gapped exercises. */
 export function replaceWord(sentence: string, word: string, with_: string): string {
-  return holdsLetters(sentence.toLowerCase(), word) ? sentence.replace(everyPattern(word), with_) : sentence;
+  return mayStandIn(sentence, word) ? sentence.replace(everyPattern(word), with_) : sentence;
 }
 
 /** A word without the punctuation its tile carries: «bstelle?» is the word «bstelle». */
