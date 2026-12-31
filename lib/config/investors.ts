@@ -154,12 +154,12 @@ export const SECTIONS: readonly Section[] = [
       { title: "Exams and the Swiss passport", text: `${EXAMS.length} language certificates with what each asks and whether it counts for a permit, conversations for the speaking part, and ${QUESTIONS.length} questions for the citizenship test, each with its official source.` },
       { title: "In the learner's own language", text: `${OPEN.map((course) => `${course.names.en.name} is explained in ${explainedIn(course.id, "en").replace(/ or /, " and ")}`).join(". ")}.` },
       { title: "Practice", text: "Twenty-one kinds of question that come back before you forget, speaking practice, reading, and a game against a friend." },
-      { title: "For teams", text: `Places, teams and join links for an organisation, with a check before and after that shows what a team can follow at work. There are pages and situations for care homes, hospitals, schools and relocation, and for ${INDUSTRY_OFFERS.length} industries from banks to building firms.` },
+      { title: "For teams", text: `Places, teams and join links for an organization, with a check before and after that shows what a team can follow at work. There are pages and situations for care homes, hospitals, schools and relocation, and for ${INDUSTRY_OFFERS.length} industries from banks to building firms.` },
     ],
     links: [
       { label: "Try the chat", href: "/en/chat" },
       { label: "Situations", href: "/en/situations" },
-      { label: "For organisations", href: "/en/organisations" },
+      { label: "For organizations", href: "/en/organisations" },
     ],
   },
   {
@@ -199,14 +199,14 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "business",
     title: "How it earns",
-    headline: "Free to start. Plus and Max for more. Places for organisations.",
+    headline: "Free to start. Plus and Max for more. Places for organizations.",
     body: [
       "Models are paid for only out of what a subscriber paid: at most 12% of each payment, so 88% stays before payment fees, hosting and tax. People who do not pay get free models. The owner can allow a loss up to a set amount; today that amount is zero.",
     ],
     points: [
       { title: "Plus", text: `${priceLine(PRICES.plus)}.` },
       { title: "Max", text: `${priceLine(PRICES.max)}: about three times the allowance of Plus.` },
-      { title: "Organisations", text: "Banks, pharma, retail, logistics, public offices, hospitality, construction, care and every employer of international staff: places for their people, and situations written for their own workplace. The price is agreed with the first ones." },
+      { title: "Organizations", text: "Banks, pharma, retail, logistics, public offices, hospitality, construction, care and every employer of international staff: places for their people, and situations written for their own workplace. The price is agreed with the first ones." },
     ],
     links: [{ label: "The plans, side by side", href: "/en/plans" }],
   },
@@ -270,7 +270,7 @@ export const OFFERS: Record<"invest" | "buy", { title: string; text: string; poi
     title: "Investing",
     text: "What money would speed up, in this order:",
     points: [
-      "The first organisations: pilots, and situations written for their workplace",
+      "The first organizations: pilots, and situations written for their workplace",
       "Speakers reading and recording the lines, starting with the care scenes",
       "Romansh opened, then the next dialects",
     ],

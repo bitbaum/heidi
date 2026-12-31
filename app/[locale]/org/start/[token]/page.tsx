@@ -46,7 +46,7 @@ export default async function StartPilot({ params, searchParams }: Params) {
     "use server";
     const { orgs: store } = await import("@/lib/domain/orgs/store");
     const { requireActor } = await import("@/lib/domain/actor");
-    const signedIn = await requireActor({ name: "Organisations", toDo: "to open the pilot" });
+    const signedIn = await requireActor({ name: "Organizations", toDo: "to open the pilot" });
     const proven = signedIn.ok ? null : await store.provenBy(token);
     const who = signedIn.ok ? signedIn : proven && (await signInProven(proven));
     if (!who) redirect(`${href(locale, "sign-in")}?next=${encodeURIComponent(here)}`);

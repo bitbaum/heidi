@@ -60,12 +60,12 @@ export const SHARED_PATHS: readonly MomentPath[] = [
   },
   {
     id: "belong-here",
-    title: { de: "Dazugehören: Verein, Gäste, Nachbarn", en: "Belong here: club, guests, neighbours", fr: "Faire partie du lieu : société, invités, voisins", it: "Sentirsi di casa: associazione, ospiti, vicini", rm: "Far part: uniun, giasts, vischins", ru: "Стать своим: клуб, гости, соседи" },
+    title: { de: "Dazugehören: Verein, Gäste, Nachbarn", en: "Belong here: club, guests, neighbors", fr: "Faire partie du lieu : société, invités, voisins", it: "Sentirsi di casa: associazione, ospiti, vicini", rm: "Far part: uniun, giasts, vischins", ru: "Стать своим: клуб, гости, соседи" },
     reasons: ["everyday", "family", "moving"],
     lessons: ["join-club", "dinner-guests", "noise-neighbour", "cancel-contract"],
     checkpoint: {
       de: "Im Haus wird ein Fest geplant, und nicht alle sind dafür. Rede mit einer Nachbarin, die Ruhe will, find heraus, was sie stört, und lad sie trotzdem ein.",
-      en: "A party is being planned in your building and not everybody is in favour. Talk to a neighbour who wants quiet, find out what bothers them and invite them all the same.",
+      en: "A party is being planned in your building and not everybody is in favor. Talk to a neighbor who wants quiet, find out what bothers them and invite them all the same.",
       fr: "Une fête se prépare dans l’immeuble, et tout le monde n’est pas d’accord. Parle à une voisine qui veut du calme, découvre ce qui la dérange et invite-la quand même.",
       it: "Nel palazzo si prepara una festa e non tutti sono d’accordo. Parla con una vicina che vuole la quiete, scopri che cosa la disturba e invitala lo stesso.",
       rm: "En chasa vegn planisada ina festa, e betg tuts èn persuenter. Discurra cun ina vischina che vul ruaus, chatta ora tge che la disturba ed envida ella tuttina.",

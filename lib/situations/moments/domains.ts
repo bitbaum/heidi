@@ -31,7 +31,7 @@ export const SHARED_DOMAINS: readonly MomentDomain[] = [
     words: {
       de: { title: "Unter Leuten", lead: "Einem Verein beitreten, Gäste haben, mit Nachbarn über Lärm reden und einen Vertrag kündigen." },
       gsw: { title: "Under Lüüt", lead: "Eme Verein biiträtte, Gescht haa, mit Nachbere über Lärm rede und en Vertraag chünde." },
-      en: { title: "Among people", lead: "Join a club, have guests, talk to neighbours about noise and get out of a contract." },
+      en: { title: "Among people", lead: "Join a club, have guests, talk to neighbors about noise and get out of a contract." },
       fr: { title: "Avec les gens", lead: "Entrer dans une société, recevoir des invités, parler du bruit avec les voisins et résilier un contrat." },
       it: { title: "Tra la gente", lead: "Entrare in un’associazione, avere ospiti, parlare di rumore con i vicini e disdire un contratto." },
       rm: { title: "Tranter la glieud", lead: "Entrar en ina uniun, avair giasts, discurrer cun vischins davart canera e disdir in contract." },

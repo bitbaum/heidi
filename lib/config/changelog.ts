@@ -1614,7 +1614,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Your own paths: change the order, take situations out or put others in, at any time.",
         "New situations: interviews in an office, in care, in a hotel, in tech and in the trades, pay, negotiations, presenting figures, difficult feedback.",
-        "And beside work: joining a club, guests for dinner, noise in the house, cancelling a contract.",
+        "And beside work: joining a club, guests for dinner, noise in the house, canceling a contract.",
         "“Prepare a moment” shows only situations from the course you are learning.",
       ],
     },
@@ -1633,9 +1633,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-29",
       tag: "feature",
-      title: "Information for organisations in six languages",
+      title: "Information for organizations in six languages",
       summary:
-        "The organisation pages, printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.",
+        "The organization pages, printable brief and pilot emails are available in German, English, French, Italian, Romansh and Russian.",
       items: ["The plans page has a shorter notification button, the dialect map describes its purpose, and the models page shows available models and completed evaluations.", "The language menu groups interface and course choices. Help is available in all six written languages."],
     },
     {
@@ -1659,10 +1659,10 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "On the «Languages» page, «Hochdeutsch» and «Français» now start their course directly.",
         "Grammar in both new courses: ten topics each, from «to be and to have» to the past, every one with its rule, examples and twelve practice sentences to choose, build and write.",
         "Working in care, now in Standard German and French too: the morning, pain, the handover and relatives on the phone, as a learning path of its own with role plays.",
-        "For organisations: an organisation can hold one course or several, and whoever joins starts in the right one. The check before and after is counted for each course on its own.",
+        "For organizations: an organization can hold one course or several, and whoever joins starts in the right one. The check before and after is counted for each course on its own.",
         "«Which reply fits?», now in Standard German and French too: hear a sentence and choose what to say back.",
         "For care homes: the check before and after is now there in Standard German and French too.",
-        "For organisations: every page now shows which languages your team can practise and what each one holds.",
+        "For organizations: every page now shows which languages your team can practice and what each one holds.",
         "After a role play you get your own lines back, corrected, without grammar rules that are not right.",
         "Four hospital situations in Standard German and French, with a learning path of their own and a check before and after.",
         "School for parents, in Standard German and French: the pickup, the parents’ evening, the playground and calling in a sick child. With a check before and after.",
@@ -1680,15 +1680,15 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Zurich German in English, French, Italian and Russian: 133 practice texts were still in German or missing. And in «Is that right?» the language gave the wrong answer away; that is fixed.",
         "You choose two things and no third: what you learn, and the language you read the site in. Explanations come in that language too. The profile row «Meanings in» is gone: it promised a third language and moved the exercises to another site language instead.",
         "On a phone the top of the screen says which course you are learning, with the way to another one. Before, a phone showed it in Settings only.",
-        "A course that is not written in your language yet says so where you choose it, where you practise, on the grammar page and where a lesson starts: with the one language it is explained in, and the languages it is written in. Before, the English course on the Russian site showed English rules beside German translations.",
+        "A course that is not written in your language yet says so where you choose it, where you practice, on the grammar page and where a lesson starts: with the one language it is explained in, and the languages it is written in. Before, the English course on the Russian site showed English rules beside German translations.",
         "The front page of English, French and Standard German no longer speaks of Zurich German, and the browser tab names your course.",
         "Grammar rules: Standard German now also in Italian and Russian, English in French and Italian.",
         "In the chat, no line under an answer is in a language you did not choose: only the one you are learning and your own.",
         "In conversation practice the microphone listens for the language you are learning, and says which one.",
-        "On a phone, the bar above the page has the page's colour, light or dark, and no field makes the whole page zoom in when you tap it.",
+        "On a phone, the bar above the page has the page's color, light or dark, and no field makes the whole page zoom in when you tap it.",
         "On a phone, the bar at the bottom shows at once which button you pressed, even when the page takes a moment to come.",
         "The list of courses says why a course is explained in another language: «From the start», when you read the site in the language the course teaches.",
-        "The page for organisations gives a pilot the same number as every other page: up to 12 staff.",
+        "The page for organizations gives a pilot the same number as every other page: up to 12 staff.",
         "If you learn French, English or Standard German, no screen you learn on speaks of Swiss German any more: not your progress, not conversation practice, and the reading list no longer shows news in Zurich German that would not open.",
       ],
     },
@@ -1699,8 +1699,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "What the plans list is there today. Anybody who grew up with Zurich German now lands directly on the sentences that need checking.",
       items: [
-        "On a phone the site now works like an app: five buttons at the foot (Today, Practise, the chat, Together, Me) and a way back at the top. «Today» shows one next step. Settings, plans and the legal pages are under «Me». On a computer nothing changes.",
-        "Situations, exercises and the chat now belong together: every ending shows your next step, and you can practise the same situation or play it through in the chat. There, a link at the top leads back to the situation.",
+        "On a phone the site now works like an app: five buttons at the foot (Today, Practice, the chat, Together, Me) and a way back at the top. «Today» shows one next step. Settings, plans and the legal pages are under «Me». On a computer nothing changes.",
+        "Situations, exercises and the chat now belong together: every ending shows your next step, and you can practice the same situation or play it through in the chat. There, a link at the top leads back to the situation.",
         "Your learning path is now visible: one mark per lesson, ticked once its test is passed. A passed lesson ends in a moment of its own, with the next lesson as the button and the role play that goes with it. A test not passed yet says «Not yet» and shows the way back, instead of only the score.",
         "New: /help answers the questions that come up most, and gives the address for the rest. It is linked at the foot of every page, on a phone under «Me».",
         "On /contribute, «Read our lines» led to the list of situations, where nothing could be checked. It now leads to the checking page: one tap per sentence, no account.",
@@ -1719,11 +1719,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Courses in Swiss Standard German, Swiss French, Swiss Italian and Romansh are written on the same engine as Zurich German. They stay closed until people who speak them have checked the lines. Zurich German plays exactly as before.",
       items: [
         "Swiss Standard German: 16 situations and 7 guided paths, one of them for the fide test. Swiss French: 21 situations and 5 paths. Swiss Italian: 17 situations and 4 paths. Romansh (Rumantsch Grischun): 5 situations and 160 words from the Pledari Grond. No line has been read by a native speaker yet, and each course says so.",
-        "Home shows one next step instead of three, and a bar with Practise, Play and Ask Heidi sits at the foot of every page.",
+        "Home shows one next step instead of three, and a bar with Practice, Play and Ask Heidi sits at the foot of every page.",
         "Practice rounds lean toward your interests, your work and a goal with a date, and each round says why it was chosen. Reviews are never pushed out. New profile questions: a goal with a date, and where you work.",
         "Play opens on «Play now»: one tap, no typing. Challenges by topic, debate cards that never take a side, and Stammtisch tables by topic.",
         "Without an account the chat gives two answers, then offers a free account that keeps the conversation.",
-        "Organisations: /organisations says what a pilot is on its first screen and has one form to ask for one; /plans has a section for teams; /organisations/brief is a printable one-page brief.",
+        "Organizations: /organisations says what a pilot is on its first screen and has one form to ask for one; /plans has a section for teams; /organisations/brief is a printable one-page brief.",
         "Guided paths are written in French, Italian, Romansh and Russian too.",
       ],
     },
@@ -1760,7 +1760,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Write to Heidi in any language and she answers in Zurich German, in short sentences at your level, as a conversation. Your own language is there when you ask for it: «Translate».",
       items: [
-        "This replaces the rule of 4 December («Heidi explains in the language you write in»): it was wrong, because the chat is for practising Zurich German.",
+        "This replaces the rule of 4 December («Heidi explains in the language you write in»): it was wrong, because the chat is for practicing Zurich German.",
         "How long and hard the sentences are follows the practice «difficulty» setting; with none set, beginner.",
         "Questions about Switzerland (votes, the majority of cantons, cantons) get a short, checked answer; when Heidi is not sure, she says so. On 5 December she had invented a cantonal veto on leaving Switzerland that does not exist.",
         "No more model self-description under an answer («neutral — Provides factual information without bias.»).",
@@ -1800,9 +1800,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "The Stammtisch: talk with other learners",
       summary:
-        "Until now you practised with Heidi alone. At the Stammtisch you talk with other people learning Zurich German, in a pair or a group. The more situations you have learned, the more you can do there.",
+        "Until now you practiced with Heidi alone. At the Stammtisch you talk with other people learning Zurich German, in a pair or a group. The more situations you have learned, the more you can do there.",
       items: [
-        "Under «Practise together», «Sit down at the Stammtisch» leads to a table: about a situation you have learned, or a topic of your own.",
+        "Under «Practice together», «Sit down at the Stammtisch» leads to a table: about a situation you have learned, or a topic of your own.",
         "If you do not write Zurich German yet, Heidi shows you your line in dialect before you send it. Lines of your own earn the most points, and the table fills one goal together.",
         "Heidi reads along and filters insults, sexual advances, threats and hate. What she filters is marked as filtered for the others.",
         "You can switch Heidi's help and the filter off. You only read unfiltered what somebody else also chose to send that way.",
@@ -1827,7 +1827,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "improvement",
       title: "The remaining pages show what they say, too",
       summary:
-        "After the white paper, the method and the home page, the pages for organisations, the blog, the about page, privacy, the legal notice and the models page now have pictures and numbers where there was only text.",
+        "After the white paper, the method and the home page, the pages for organizations, the blog, the about page, privacy, the legal notice and the models page now have pictures and numbers where there was only text.",
       items: [
         "Every sector page (care homes, hospitals, schools and the others) opens with a photograph, and the way to a pilot is drawn as a path in three steps.",
         "The about page shows the course in four counted numbers, each leading to what it counts.",
@@ -1856,8 +1856,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "What a line means, how to put something without giving offence, and which words give away where somebody is from: that was scattered. Now it has a page in the menu, right after the situations.",
       items: [
         "«Customs» in the menu, under the material, opens the page «What is usual here».",
-        "Each habit stands with its source and with the lines you practise it on.",
-        "Six situations where the words are not the hard part: the polite no, the Bünzli, the laundry room, the neighbours, the apéro, small talk.",
+        "Each habit stands with its source and with the lines you practice it on.",
+        "Six situations where the words are not the hard part: the polite no, the Bünzli, the laundry room, the neighbors, the apéro, small talk.",
         "Three words that are not called the same everywhere, read in the language atlas for seven dialects.",
         "The page is small on purpose: about habits it says only what can be sourced.",
       ],
@@ -1896,8 +1896,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "White paper corrected: with an account your progress is saved with it, and a Zurich German recording is sent when you tap to ask whether a machine understood you. It used to say none of that leaves the device.",
         "Home page: the loop as a path in five steps, and the recording of the real app beside the care situations.",
         "Method: the rule list in columns instead of one long strip, and the page ends in the chat.",
-        "Technology: the error rates as bars too. Roadmap: Heidi Plus and practising together exist now and are no longer listed as the future.",
-        "A photograph of Zurich above the white paper, the method, the roadmap, the changelog, the contribute page and the page for organisations.",
+        "Technology: the error rates as bars too. Roadmap: Heidi Plus and practicing together exist now and are no longer listed as the future.",
+        "A photograph of Zurich above the white paper, the method, the roadmap, the changelog, the contribute page and the page for organizations.",
       ],
     },
     {
@@ -1917,13 +1917,13 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
-      title: "Plans: Free, Heidi Plus, your own AI key, Organisations",
+      title: "Plans: Free, Heidi Plus, your own AI key, Organizations",
       summary:
         "The plans page did not look like a subscription, and anybody with their own AI key could not find where to enter it. Now four plans stand side by side.",
       items: [
         "Heidi Plus monthly or yearly, cancel any time; before paying, one step sums up what you are taking out and asks you to confirm the renewal.",
         "«Your own AI key»: Heidi runs on your own key from a provider, with no daily limit; the link goes straight to where you enter it in Settings.",
-        "Organisations: contact instead of a price.",
+        "Organizations: contact instead of a price.",
         "Settings shows «Subscription», when it renews or ends, with «Manage subscription».",
         "The Heidi Pass stays, as a one-time payment that never renews.",
         "No price is written in code: until one is set, Plus says «Coming soon».",
@@ -1932,18 +1932,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-03",
       tag: "feature",
-      title: "Practice, rethought: harder questions, time to read, tap the words, choose what to practise, play together",
+      title: "Practice, rethought: harder questions, time to read, tap the words, choose what to practice, play together",
       summary:
-        "The exercises were too easy, repeated themselves and moved on before you could read. Now the wrong options test something, you choose what to practise, and you can challenge other people.",
+        "The exercises were too easy, repeated themselves and moved on before you could read. Now the wrong options test something, you choose what to practice, and you can challenge other people.",
       items: [
         "Wrong options look like the right one: the same line with one Standard German word, a form from another region, or an article the noun never takes. Each says why it is wrong. Forms Zurich speakers really use («hesch», «Wann») are never marked wrong.",
         "New exercise «Which word is not Zurich German?»: tap the word that does not belong in the Zurich line.",
         "After a right answer a bar drains inside «Next», as long as the text; a touch or «Hold» stops it. After a wrong answer nothing moves on by itself. Settings: «Move on by itself» on or off.",
         "Tap the words instead of typing: every typed question also comes as word tiles. Your habit: Choose, Tap or Type.",
-        "«What do you want to practise?» on /practice and your own page: only words, forms, a grammar topic, a situation, a whole area such as care, or your gaps.",
-        "«Nail it»: practise a topic until every question was right twice, spaced and in a harder form; a miss comes back after two to four questions.",
+        "«What do you want to practice?» on /practice and your own page: only words, forms, a grammar topic, a situation, a whole area such as care, or your gaps.",
+        "«Nail it»: practice a topic until every question was right twice, spaced and in a harder form; a miss comes back after two to four questions.",
         "«Hardest first», shuffled order, and what you got right today is not asked again today, in situations either.",
-        "«What you know» (/progress): a map of your topics, what sticks, what is missing and what you have not started, with «Practise» and «Nail it» beside each.",
+        "«What you know» (/progress): a map of your topics, what sticks, what is missing and what you have not started, with «Practice» and «Nail it» beside each.",
         "Play together: challenge a friend with a link, or run a live round with a code, a timer and a leaderboard.",
         "Situations now ask in the same shape as practice.",
       ],
@@ -1959,7 +1959,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "The emergency department from the patient's side is the same conversation as the hospital situation with the roles reversed: no sentence is new.",
         "In the other two, six words are new to the course. Five were looked up in the Schweizerisches Idiotikon (Polizī, Nōtfall, Antwort, ātmeⁿ, Telefōn); «Ambulanz» is not in it and is written as in Swiss Standard German.",
         "Six rude words («Tubel», «huere» …) are hidden from the word list and the exercises until you show them with the row «Rude words». Slang now says where it fits.",
-        "Not built: packs for professions (police, paramedics, fire service). Those need a partner organisation.",
+        "Not built: packs for professions (police, paramedics, fire service). Those need a partner organization.",
       ],
     },
     {
@@ -2027,7 +2027,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "The practice page lists three such sittings with their number of questions: only verb forms, only articles, only the sound rules.",
         "When one of these kinds keeps going wrong, it comes first under «What is catching you out».",
         "Heidi's review proposes the sitting once you answered at least eight such questions and missed three in ten, ahead of single topics.",
-        "All forms of one verb are practised from its word page, as before: «Practise just this word».",
+        "All forms of one verb are practiced from its word page, as before: «Practice just this word».",
         "Heidi's review no longer writes an ß.",
       ],
     },
@@ -2051,7 +2051,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "If you gave several reasons, new questions come from all of them: a reason with many situations no longer crowds out one with few. And after a round, Heidi asks once about your weekly goal and once about a reminder.",
       items: [
         "Measured over twelve rounds with «work» and «new here»: before, 33 new questions from work and 73 from «new here»; now 54 and 53.",
-        "At the end of a round there is, once, the question of how many days a week you want to practise. «Not now» closes it; it stays a row in your profile.",
+        "At the end of a round there is, once, the question of how many days a week you want to practice. «Not now» closes it; it stays a row in your profile.",
         "The email reminder is offered once instead of after every round, and only with an account that can receive mail.",
         "These are fixed rules. No language model analyses anything for them.",
       ],
@@ -2100,9 +2100,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "On your page you can ask Heidi to look at how it is going. She says what goes wrong most often and proposes up to three things you start with one tap.",
       items: [
-        "The review runs only when you start it, and not again for seven days. Nothing is analysed by itself.",
+        "The review runs only when you start it, and not again for seven days. Nothing is analyzed by itself.",
         "A language model gets numbers only: how often each grammar topic and situation was asked and missed. No sentences, nothing you wrote.",
-        "Heidi can propose only what is on a fixed list: practise one topic by itself, practise a situation again, the reviews first, one step easier or harder.",
+        "Heidi can propose only what is on a fixed list: practice one topic by itself, practice a situation again, the reviews first, one step easier or harder.",
         "When no model answers, you get the same proposals with a sentence of ours.",
         "There is something to read from about thirty answers. Before that the page says so.",
       ],
@@ -2168,7 +2168,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "When a lot is open, fewer new questions are added until you have caught up.",
         "The difficulty adjusts so you get about four in five right.",
-        "What you have already practised keeps its day.",
+        "What you have already practiced keeps its day.",
       ],
     },
     {
@@ -2176,7 +2176,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Your interests lead to practice and to texts",
       summary:
-        "The profile now also offers food and cooking, family, work, nature and weather, games and anime. On the reading page, «Zu deinen Themen» shows the course's words for each topic, practises them, and at a press writes a short text on it or retells the news of the day from SRF.",
+        "The profile now also offers food and cooking, family, work, nature and weather, games and anime. On the reading page, «Zu deinen Themen» shows the course's words for each topic, practices them, and at a press writes a short text on it or retells the news of the day from SRF.",
       items: [
         "Every text goes through the same check as the chat's lines; if it fails the second try too, it is not shown.",
         "Every text says «Written by Heidi, not read by a person». A retelling shows the report's headline and link; the article is not copied.",
@@ -2197,8 +2197,8 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "improvement",
-      title: "The organisation pages answer what a manager asks",
-      summary: "The organisation pages now address managers formally in German. Each answers six questions: what it costs, how much time it takes, what a manager sees, where the data is, who is behind it, and what happens if it does not help. The care page shows a minute of the real app.",
+      title: "The organization pages answer what a manager asks",
+      summary: "The organization pages now address managers formally in German. Each answers six questions: what it costs, how much time it takes, what a manager sees, where the data is, who is behind it, and what happens if it does not help. The care page shows a minute of the real app.",
       items: [
         "Instead of «0 read by native speakers» as a big number, the page says in words that reading the lines is the first step of a pilot.",
         "Sign-up says what an account gives you: saved conversations, progress on every device, reminders if you want them, and certificates.",
@@ -2217,11 +2217,11 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-12-01",
       tag: "improvement",
-      title: "Heidi for organisations has its own path",
+      title: "Heidi for organizations has its own path",
       summary:
-        "“For organisations” is now in the top bar and in the menu, with each sector listed. Each sector shows its module: the situations, the lines people will hear, the words in them, and how far it has come.",
+        "“For organizations” is now in the top bar and in the menu, with each sector listed. Each sector shows its module: the situations, the lines people will hear, the words in them, and how far it has come.",
       items: [
-        "Care homes have 14 situations of their own; the other sectors practise with everyday situations for now, and the page says so.",
+        "Care homes have 14 situations of their own; the other sectors practice with everyday situations for now, and the page says so.",
         "Recordings by real voices come once the lines have been read by native speakers.",
       ],
     },
@@ -2291,7 +2291,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Three answers per line: that is how we say it, not like this, not sure. Whoever likes can type or say the better wording.",
         "What is stored is the answer with a random id from the browser, no name. The privacy page says so.",
-        "Organisations can have their own people check the lines; the link is on the organisations page.",
+        "Organizations can have their own people check the lines; the link is on the organizations page.",
       ],
     },
     {
@@ -2309,7 +2309,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-11-28",
       tag: "feature",
-      title: "Exercises that ask something — and your own sentence to practise",
+      title: "Exercises that ask something — and your own sentence to practice",
       summary:
         "Exercises no longer repeat the same question; a word comes back in a different form. In the situations Heidi asks about the word you cannot guess from German. And in the chat you can rebuild the sentence Heidi wrote for you, on the spot.",
       items: [
@@ -2317,7 +2317,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         'Situations: «What does "nöd" mean here?» instead of whole sentences read off their German. Wrong answers are near misses, not another sentence.',
         "Situations: after a right answer it moves on by itself, as the exercises do.",
         "Chat: «Build it yourself» under your sentence. The sentence is hidden and you tap its words into order.",
-        "Chat: ask how to practise or what Heidi costs, and a button leads straight to the page.",
+        "Chat: ask how to practice or what Heidi costs, and a button leads straight to the page.",
       ],
     },
     {
@@ -2325,7 +2325,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "Cleaner dialect in translations",
       summary:
-        "The dialect check now recognises more Standard German words in a Zurich line, such as «welche» for «weli». Heidi then asks a second time instead of showing the line as clean.",
+        "The dialect check now recognizes more Standard German words in a Zurich line, such as «welche» for «weli». Heidi then asks a second time instead of showing the line as clean.",
       items: [
         "Translations keep the meaning exact: no dialect word that only sounds similar.",
         "A suggestion that merely repeats the translation is no longer shown.",
@@ -2362,12 +2362,12 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       date: "2026-11-26",
       tag: "feature",
       title:
-        "Pass codes: a pass without Bitcoin, for teams and organisations too",
+        "Pass codes: a pass without Bitcoin, for teams and organizations too",
       summary:
-        "A pass can now start from a code. Whoever runs Heidi issues one code per person, for example to an organisation that paid for its people, and each person redeems theirs on the pass page. The page takes a code whether or not passes are sold for Bitcoin.",
+        "A pass can now start from a code. Whoever runs Heidi issues one code per person, for example to an organization that paid for its people, and each person redeems theirs on the pass page. The page takes a code whether or not passes are sold for Bitcoin.",
       items: [
         "Pass page: a field for a pass code. A code is redeemed once and adds its days to the end of a running pass.",
-        "For organisations: a card that says how a team gets passes, with a button that writes to us. No price is printed; none is set for organisations.",
+        "For organizations: a card that says how a team gets passes, with a button that writes to us. No price is printed; none is set for organizations.",
         "Fixed: a pass tripled how much you can ask only in the chat without saved conversations. In saved conversations, where a pass holder writes, the open limit applied. It is now three times as much in both places.",
         "Heidi can answer pass holders with a stronger language model. None is switched on yet; the pass page says so only once one is.",
       ],
@@ -2385,7 +2385,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Listening: a lesson is one clip, asked in one fixed order, with questions that cannot be answered by matching words. Where the text of a dialect recording was written by a machine, there is one question only, about the whole.",
         "Speaking: tasks from the lines of the situations you would say yourself. You can hear your own take again, with your pauses drawn on the bar. Heidi says whether the meaning got across (yes, partly, no) and names one next step; \u201cAgain, shorter\u201d gives less time for the same thing. A take stops by itself after two minutes. There is still no mark for pronunciation.",
         "Fixed in speaking: a Standard German sentence in the Standard German mode was corrected as dialect (\u201cnicht\u201d was to become \u201cnöd\u201d).",
-        "Practice: half of every round is new while the chosen scope has anything new. A question answered and not yet due is not asked again. You set the difficulty of new questions yourself (easier, just right, harder); it also moves by itself after a run of right answers or repeated misses, and says so in one line. Five named ways to practise. The end of a round names what was new, one thing to take away and what comes back tomorrow.",
+        "Practice: half of every round is new while the chosen scope has anything new. A question answered and not yet due is not asked again. You set the difficulty of new questions yourself (easier, just right, harder); it also moves by itself after a run of right answers or repeated misses, and says so in one line. Five named ways to practice. The end of a round names what was new, one thing to take away and what comes back tomorrow.",
         "Meanings: under \u201cHow good is your German?\u201d you choose whether a meaning is shown in German, in German and your language, or in your language only. In English, Russian, French and Italian they exist for all 253 words, all 411 lines of the situations and the 459 texts of the questions. They are machine drafts no person has checked yet, and the data says so. There are none in Romansh: nobody here can vouch for them.",
         "New: the page \u201cLanguages of Switzerland\u201d. One language is available, the others are planned, without a date. Whoever wants to be told leaves an address, a language and, if they like, a region; no confirmation mail is sent.",
         "Address: Heidi says the informal you in every interface language, now also in French, Italian, Romansh and Russian. Whatever teaches the polite form (\u201cHänd Sie …?\u201d) stays as it is.",
@@ -2448,7 +2448,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "An episode in Zurich German with no publisher transcript used to play without questions. Now the opening minutes come in Standard German, automatic and by meaning — explicitly not the dialect as it sounds — with comprehension questions about the content.",
       items: [
-        "A show followed through its feed or a podcast app is recognised by its name at the same publisher.",
+        "A show followed through its feed or a podcast app is recognized by its name at the same publisher.",
       ],
     },
     {
@@ -2466,24 +2466,24 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Practice, rebuilt: see at once whether you were right",
       summary:
-        "The answer you tap fills with ink and a tick, or takes a red outline and a cross, and the right one is then outlined — in Heidi's own two colours. Right moves on by itself after a beat; wrong stays with its explanation.",
+        "The answer you tap fills with ink and a tick, or takes a red outline and a cross, and the right one is then outlined — in Heidi's own two colors. Right moves on by itself after a beat; wrong stays with its explanation.",
       items: [
         "Never the same sitting twice: questions equally due come in a random order, and options, word banks and matching boards are laid out afresh each time. What is due and what is weak still come first.",
         "New: «Build the sentence» — the words of a sentence you say, shuffled with one that does not belong — and «True or not?», a heard line with a meaning beside it, answered in one tap.",
-        "Recognise first, then produce: a line comes to be recognised; once it is, it comes back to be built or translated.",
+        "Recognize first, then produce: a line comes to be recognized; once it is, it comes back to be built or translated.",
       ],
     },
     {
       date: "2026-11-09",
       tag: "feature",
       title:
-        "Heidi asks what you need Swiss German for — and practises exactly that",
+        "Heidi asks what you need Swiss German for — and practices exactly that",
       summary:
-        "A new learner picks the situations they really face: the doctor's surgery, the Kindsgi, the lunch table at work. Every «Practise» button then draws from those first.",
+        "A new learner picks the situations they really face: the doctor's surgery, the Kindsgi, the lunch table at work. Every «Practice» button then draws from those first.",
       items: [
         "The end of a sitting is a moment: the check draws itself and the day just earned lands in the week's goal. Still no score.",
-        "The home page is a third shorter on a phone. Somebody who has practised before is welcomed back with their next step.",
-        "Read-aloud works on devices with no German voice: the server reads the line with a German voice, labelled as one.",
+        "The home page is a third shorter on a phone. Somebody who has practiced before is welcomed back with their next step.",
+        "Read-aloud works on devices with no German voice: the server reads the line with a German voice, labeled as one.",
         "«Sign in to keep it» keeps the conversation without asking twice. And the typeface is the same on every device.",
       ],
     },
@@ -2497,7 +2497,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Choose a display name under «Account».",
         "Account emails (confirm your address, sign-in link, reset your password) arrive in the language of the page you were on, instead of always in English.",
-        "Sign-in is in every header now, including pages that could previously be served without it; on a phone the floating «Practise | Ask Heidi» no longer sits on the sign-in form's buttons.",
+        "Sign-in is in every header now, including pages that could previously be served without it; on a phone the floating «Practice | Ask Heidi» no longer sits on the sign-in form's buttons.",
         "Channels and podcasts: a feed can only make the server fetch public addresses, one broken feed no longer stops the hourly refresh for everyone else, and a pasted transcript never replaces the publisher's.",
       ],
     },
@@ -2527,7 +2527,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "The heading of an empty conversation now asks what you want to understand or say, instead of repeating «Ask Heidi» under a button that already said it. The icons at the top of the floating window (new conversation, full screen, close) are now 44 pixels.",
         "Talking to Heidi now has one name: the header, the home page and the floating button all say «Ask Heidi» (the header and home page said «Quick chat» for the same thing). On a phone the floating button slides away as you scroll down and comes back when you scroll up, at the top and at the end of the page — it no longer covers the lines you are reading.",
         "An empty box has a «Paste» button: most first messages are a line someone else wrote and you just copied. One tap fills the box (nothing is sent); the clipboard is read only when you tap, and where the browser does not allow that the button is not drawn at all.",
-        "The first screens for someone who comes back: on «My area» a learner who has already practised no longer gets the warm-up as a second dark button above «Practise now» (it is a quiet line; newcomers still see the card), and the empty «Continue» heading over «No conversations yet» is gone. On «Exercises» the note about where your answers are kept now sits under the start button — «Let's go» is on a phone's first screen instead of below it.",
+        "The first screens for someone who comes back: on «My area» a learner who has already practiced no longer gets the warm-up as a second dark button above «Practice now» (it is a quiet line; newcomers still see the card), and the empty «Continue» heading over «No conversations yet» is gone. On «Exercises» the note about where your answers are kept now sits under the start button — «Let's go» is on a phone's first screen instead of below it.",
         "Uneven choice buttons are now equal cells: in Settings, language and appearance were buttons as wide as their words, three to a row with one left over; now an even grid. The footer's language list got half a column on a phone and broke «Schwiizerdütsch» and «Rumantsch» in the middle of the word; it now has the full width.",
         "On «The most important words» the button that starts learning the next ten words is on a phone's first screen — above the ten words instead of ten rows below them (on a wide screen it stays under the list).",
       ],
@@ -2541,9 +2541,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "The transcript is the platform's captions — and it always says whether they are the publisher's, automatic («often wrong on dialect») or pasted by hand. When YouTube refuses a server the transcript, the screen shows the three steps to copy it from YouTube's own transcript panel.",
         "The model writes the questions once per video from the transcript; each is checked against the transcript before anyone sees it, and everyone following the channel gets the same ones. No grade: a count with its denominator, and the parts to replay.",
-        "Podcasts belong: a podcast's feed is read like a channel's, the publisher's page or an Apple Podcasts link leads to it, and every podcast and YouTube channel under «Listen» has a «Follow» button. An episode plays in the browser's own player, with back five seconds and 0.75×. Where the publisher gives no transcript, Heidi listens to the first minutes herself — labelled as automatic, and never on dialect, where recognition would translate rather than transcribe.",
+        "Podcasts belong: a podcast's feed is read like a channel's, the publisher's page or an Apple Podcasts link leads to it, and every podcast and YouTube channel under «Listen» has a «Follow» button. An episode plays in the browser's own player, with back five seconds and 0.75×. Where the publisher gives no transcript, Heidi listens to the first minutes herself — labeled as automatic, and never on dialect, where recognition would translate rather than transcribe.",
         "Fixed, found on the signed-in walkthrough: every signed-in page drew the signed-out state — the accounts package gave pages the user without the id they key on, and API routes the user with it. So the dashboard and «Your channels» asked you to sign in while following itself worked. One reader for both (accountkit 0.5.2).",
-        "Following rings for the next video, never the last fifteen, and nothing here nags you to practise. What you answered stays in your browser; the server holds only which channels you follow — readable under «Privacy».",
+        "Following rings for the next video, never the last fifteen, and nothing here nags you to practice. What you answered stays in your browser; the server holds only which channels you follow — readable under «Privacy».",
       ],
     },
     {
@@ -2645,7 +2645,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "The home page now has Heidi in its second column: tap an example or type, and one press takes it full screen — the same conversation.",
       items: [
-        "The microphone sends the recording straight to transcription instead of trying the browser's recogniser first. The silent seconds in which a press did nothing are gone.",
+        "The microphone sends the recording straight to transcription instead of trying the browser's recognizer first. The silent seconds in which a press did nothing are gone.",
         "Fixed: a screenshot went unanswered whenever the one free model for pictures was busy. A second free model now reads them too.",
         "Screenshots are shrunk to 1024 pixels in the browser before they are uploaded — the full phone screenshot never leaves the device.",
         "“Again” after a failure sends the picture again, not just the text.",
@@ -2684,7 +2684,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "Investors: recounted on 1 October (156 merged pull requests, not 119; 1047 tests in 130 files, not 842 in 103; 2482 practice questions, not 1876; 261 words, not 226). Streaks, the weekly goal, Teams, certificates and sync now sit under built, not next.",
         "White paper: 2,482 practice questions in both languages (the English said 1,761, the German 1876), 261 words, 20 grammar topics. The register of claims we do not make lives in the tests, not on the roadmap.",
-        "For organisations: the care scenes hold 120 lines, not \u201caround sixty\u201d. Contribute: all 390 lines, not \u201ca hundred and forty\u201d.",
+        "For organizations: the care scenes hold 120 lines, not \u201caround sixty\u201d. Contribute: all 390 lines, not \u201ca hundred and forty\u201d.",
         "Settings, My space and About say what an account does today, and that saved words follow you to other devices once sync is on. \u201cOn this device only\u201d showed even when that was not true.",
         "The own-key sheet said reading pictures was not included. It is free.",
       ],
@@ -2694,7 +2694,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "The dialect check now catches Standard German",
       summary:
-        "The check only knew other dialects' forms and let plain Standard German through: \u201cIch habe heute keine Zeit\u201d passed. It now recognises about 100 Standard German words that never occur in Zurich German, plus the \u201c-ung\u201d ending.",
+        "The check only knew other dialects' forms and let plain Standard German through: \u201cIch habe heute keine Zeit\u201d passed. It now recognizes about 100 Standard German words that never occur in Zurich German, plus the \u201c-ung\u201d ending.",
       items: [
         "For example \u201ch\u00f6ren\u201d for \u201cgh\u00f6re\u201d, \u201cnicht\u201d for \u201cn\u00f6d\u201d, \u201c\u00dcbung\u201d for \u201c\u00dcebig\u201d, \u201cwenn\u201d for \u201cw\u00e4nn\u201d. Each finding names the Zurich form.",
         "It found mistakes on the site itself, now fixed: \u201cSit w\u00e4nn h\u00e4nd Sie das?\u201d, \u201cBis morn d\u00e4nn\u201d, \u201cdr\u00fc\u00fc\u201d, \u201cvill\u201d, \u201cn\u00f6i\u201d.",
@@ -2725,7 +2725,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "improvement",
       title: "The vocabulary page says what to learn next",
       summary:
-        "The page used to print all 226 words, each with up to seventeen scene links, and never said which word mattered or whether you knew it. It now opens with the ten words that pay off most and one button to practise exactly those.",
+        "The page used to print all 226 words, each with up to seventeen scene links, and never said which word mattered or whether you knew it. It now opens with the ten words that pay off most and one button to practice exactly those.",
       items: [
         "The order is measured: words you hear most in the scenes and cannot work out from German come first; words that sound almost like German go last; false friends lead among equals.",
         "Every word shows whether it is new, being learned or known, read from your practice answers and your kept words.",
@@ -2762,7 +2762,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "Menus visible over the chat, \u201cMein Bereich\u201d tidied",
       summary:
-        "On the chat page the header's menus (Learn, Practise, About Heidi) opened out of sight: below the bottom of the screen and behind the conversation list, on a computer, in light and dark. They are always on top now. The language switcher sits left of the account.",
+        "On the chat page the header's menus (Learn, Practice, About Heidi) opened out of sight: below the bottom of the screen and behind the conversation list, on a computer, in light and dark. They are always on top now. The language switcher sits left of the account.",
       items: [
         "Every expandable element on the site is now opened automatically on every change and checked for being visible and on top, on a computer and a phone, in light and dark.",
         "\u201cMein Bereich\u201d starts with \u201cToday\u201d: your streak, how many questions and words are due, \u201cPractise now\u201d and \u201cChat with Heidi\u201d, with the weekly goal underneath.",
@@ -2775,7 +2775,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "No two-question tests, no questions that need no Zurich German",
       summary:
-        "A test on \u201cBsitz andersume\u201d had two questions, whatever time you chose: the topic has only two questions that can be marked. A test is now offered only with at least ten; below that you practise.",
+        "A test on \u201cBsitz andersume\u201d had two questions, whatever time you chose: the topic has only two questions that can be marked. A test is now offered only with at least ten; below that you practice.",
       items: [
         "For \u201cAnnas Schwester kommt auch noch\u201d the wrong answers named another person, dropped the sister or said \u201cn\u00f6d\u201d, so comparing the German found the right one. Now every answer has Anna and her sister, and only \u201cde Anna ihri\u201d says who comes.",
         "The same for \u201cHerrn Meiers Zimmer\u201d and the two \u201cwo\u201d questions, whose wrong answers now read \u201cwo\u201d as \u201cwhere\u201d.",
@@ -2800,7 +2800,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "fix",
       title: "No two-question tests, no questions that need no Zurich German",
       summary:
-        "A test on \u201cBsitz andersume\u201d had two questions, whatever time you chose: the topic has only two questions that can be marked. A test is now offered only with at least ten; below that you practise.",
+        "A test on \u201cBsitz andersume\u201d had two questions, whatever time you chose: the topic has only two questions that can be marked. A test is now offered only with at least ten; below that you practice.",
       items: [
         "For \u201cAnnas Schwester kommt auch noch\u201d the wrong answers named another person, dropped the sister or said \u201cn\u00f6d\u201d, so comparing the German found the right one. Now every answer has Anna and her sister, and only \u201cde Anna ihri\u201d says who comes.",
         "The same for \u201cHerrn Meiers Zimmer\u201d and the two \u201cwo\u201d questions, whose wrong answers now read \u201cwo\u201d as \u201cwhere\u201d.",
@@ -2810,12 +2810,12 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
     {
       date: "2026-09-30",
       tag: "feature",
-      title: "Practise in one tap, from any page",
+      title: "Practice in one tap, from any page",
       summary:
         "Bottom right, next to \u201cHeidi fragen\u201d, there is now \u201c\u00dcben\u201d. One tap opens practice for the page you are on: on \u201cAt the doctor\u201d the sentences and words of that situation, on a grammar topic that topic, anywhere else everything mixed. Closing takes you back to the same page, at the same place.",
       items: [
         "It used to take four steps: scroll to the button under the situation, tap, scroll again on the practice page and tap \u201cLosgehen\u201d.",
-        "What and how you practise is changed inside the exercise: tap its name at the top. Cards, writing, the test or everything mixed, without leaving it.",
+        "What and how you practice is changed inside the exercise: tap its name at the top. Cards, writing, the test or everything mixed, without leaving it.",
         "A situation now also asks the words said in it, not only its sentences.",
         "Every \u201cpractise\u201d link (grammar, situations, vocabulary, review, home page) opens the exercise directly instead of the practice page first.",
       ],
@@ -2828,7 +2828,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Practice, the test and the warm-up no longer run as a box in the middle of a page. \u201cLosgehen\u201d opens a screen with only the exercise: a close button and a progress bar on top, the question in the middle, and the answer buttons in a bar at the bottom where your thumb is. No header, no footer, and nothing above the question that could push it around.",
       items: [
         "Close it half way and your place is kept: opening the same sitting within 12 hours carries on where you stopped, and the button on the practice page says so. Stored only in the browser.",
-        "The practice page is now where you choose what to practise; the warm-up page explains the warm-up and starts it. Links from grammar topics, situations and word groups open the same sittings as before.",
+        "The practice page is now where you choose what to practice; the warm-up page explains the warm-up and starts it. Links from grammar topics, situations and word groups open the same sittings as before.",
         "The test\u2019s clock sits in the top bar. On a computer the screen is the same, centred, with the buttons along the bottom.",
         "Fixed: \u201cGewusst\u201d on a card skipped the next question. The card reported its answer twice, so it was counted twice and the sitting jumped two places. One tap is one answer now.",
       ],
@@ -2950,7 +2950,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Every dialect page now shows forms that identify the region — each with its source — and links the region’s grammars and dictionaries.",
       items: [
-        "Newly recognised: Wallis (appas, wier, wilt, Häärpfel, Aichu), Central Switzerland (Gumel, Eiker), Glarus (schüü), Sense (gùgge), Graubünden (eswas), and more for Bern (geisch, geit, Hung).",
+        "Newly recognized: Wallis (appas, wier, wilt, Häärpfel, Aichu), Central Switzerland (Gumel, Eiker), Glarus (schüü), Sense (gùgge), Graubünden (eswas), and more for Bern (geisch, geit, Hung).",
         "Sourced from the Linguistic Atlas of German-speaking Switzerland — volume and map given for every form —, the 2025 Dialäktatlas, and the volumes of the series «Grammatiken und Wörterbücher des Schweizerdeutschen».",
         "Corrected: «het», «nid», «goht» and «stoht» are not markers of other regions; the atlas records them inside the canton of Zurich too. Heidi still writes hät, nöd, gaht, staht, but no longer calls the others foreign.",
         "The «Which one is Zurich?» exercise now only asks about forms that are certainly not Zurich German.",
@@ -2961,7 +2961,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "improvement",
       title: "A say belongs to Solon",
       summary:
-        "The open votes and comments on the roadmap and changelog are gone again. A voice is a right someone holds — it comes through Solon, with an account and a seat in Heidi’s organisation.",
+        "The open votes and comments on the roadmap and changelog are gone again. A voice is a right someone holds — it comes through Solon, with an account and a seat in Heidi’s organization.",
       items: [
         "The roadmap and the changelog are for reading again.",
         "Pointing at anything on any page still goes through the feedback widget.",
@@ -2978,7 +2978,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Every member decides for themselves whether to show their progress, and can take it back at any time. Until they do, the lead sees only their name.",
         "What is shown is the standing per situation and the number of certificates — never which lines, or what anyone got wrong.",
         "A member who shares but has not switched on sync between devices shows as «nothing to see yet», not as «not started».",
-        "The page for organisations explains how to create a team.",
+        "The page for organizations explains how to create a team.",
       ],
     },
     {
@@ -2989,7 +2989,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Signed in, you can switch on «Progress on every device» in settings: practice, streak and saved words are then the same on phone and laptop. Whoever understands a situation securely can have a certificate issued for it.",
       items: [
         "Switched off — as it is until you change it — everything stays in your browser.",
-        "Each device counts only what was practised on it; what you see is the sum. Nothing is ever counted twice.",
+        "Each device counts only what was practiced on it; what you see is the sum. Nothing is ever counted twice.",
         "A saved word you delete stays deleted, on your other devices too.",
         "The certificate is issued on the server from your synced progress, by the same rules as the situation page. It has its own page anyone with the link can check — without your name.",
         "Switching off removes this device’s copy from the server; «Delete everything synced» removes all of it.",
@@ -3004,7 +3004,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       items: [
         "19 situations with 390 lines in all, up from 14 with 140.",
         "«When no doesn’t mean no»: «Mer chönnt sich das überlegge», «Das isch ächli schwierig» — and what to say back.",
-        "New lines are added at the end; what you have already practised stays where it was.",
+        "New lines are added at the end; what you have already practiced stays where it was.",
         "Every translation is now also checked for Swiss Standard German: «das Velo», not «das Fahrrad».",
       ],
     },
@@ -3028,9 +3028,9 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "On the dialect page you can paste a message you received. Heidi shows which forms come from where, what Zurich says instead, and what the words mean.",
       items: [
         "«Giel», «Meitschi», «Miuch» point to Bern, «Drämmli» and «Kuchi» to Basel; «Fahrrad» and «Sahne» read as Germany.",
-        "Every Zurich word it recognises is shown with its meaning: «nöd = nicht», «isch = ist».",
+        "Every Zurich word it recognizes is shown with its meaning: «nöd = nicht», «isch = ist».",
         "Too little text says so — Heidi does not guess.",
-        "«nid» was labelled an eastern Swiss form. It is Bernese and central Swiss; the east says «nöd» like Zurich. Corrected.",
+        "«nid» was labeled an eastern Swiss form. It is Bernese and central Swiss; the east says «nöd» like Zurich. Corrected.",
       ],
     },
     {
@@ -3038,7 +3038,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       tag: "feature",
       title: "Streaks and a weekly goal",
       summary:
-        "Your area now shows how many days in a row you have practised, your best run, and a weekly goal you choose.",
+        "Your area now shows how many days in a row you have practiced, your best run, and a weekly goal you choose.",
       items: [
         "One missed day is bridged automatically; you earn a bridge every seven days.",
         "When a run ends it says «start today» beside your best — never «lost».",
@@ -3053,7 +3053,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
       summary:
         "Typing was everywhere and cards did not exist. Both are their own mode now, and there is a test that says nothing until the end.",
       items: [
-        "Four ways to practise: mixed, tapping, writing, cards. The choice lives in the URL, so it is shareable.",
+        "Four ways to practice: mixed, tapping, writing, cards. The choice lives in the URL, so it is shareable.",
         "Two new question types: write whole sentences in Zurich German, and real flashcards over the whole vocabulary.",
         "The question pool grew from 221 to 553.",
         "A test: twenty questions in a row, silence as you go, every answer with its explanation at the end — the wrong ones first. The clock is optional and can be extended.",
@@ -3068,7 +3068,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "In Russian the prompt read «мы ___» above a question about which Zurich verb form fits. Answering it correctly left you having never seen `mir chömed` — the only string it was ever about.",
       items: [
         "The pronoun now comes from Heidi's own Zurich forms and is printed in dialect; the reader's own word moves to the line underneath.",
-        "In English a menu was called «Practise» and its first entry was also «Practise». The same in five of seven languages. A test ends that class of bug.",
+        "In English a menu was called «Practice» and its first entry was also «Practice». The same in five of seven languages. A test ends that class of bug.",
       ],
     },
     {
@@ -3124,7 +3124,7 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
         "Corpora, word error rates, speech synthesis and language models, each with its source, so you can check our claims against the field.",
       items: [
         "The best verifiable word error rate is 12.1 % — and those weights are not published.",
-        "Almost every Zurich corpus is research-licensed or has a contested licence.",
+        "Almost every Zurich corpus is research-licensed or has a contested license.",
       ],
     },
     {

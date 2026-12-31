@@ -29,14 +29,14 @@ export type ModelInputs = {
   marketing: number;
 };
 
-export const FIELDS: readonly { id: keyof ModelInputs; group: "Learners" | "Organisations" | "Costs"; label: string; unit: string; start: number; decided?: boolean; why: string }[] = [
+export const FIELDS: readonly { id: keyof ModelInputs; group: "Learners" | "Organizations" | "Costs"; label: string; unit: string; start: number; decided?: boolean; why: string }[] = [
   { id: "newLearners", group: "Learners", label: "New learners a month", unit: "people", start: 500, why: "People who start for free." },
   { id: "conversion", group: "Learners", label: "Share who subscribe", unit: "%", start: 2, why: "Unknown until sales are switched on." },
   { id: "price", group: "Learners", label: "Price of Plus", unit: "CHF a month", start: PLUS_PRICE, decided: true, why: "Shown on the plans page. Nobody has been asked to pay it yet." },
   { id: "churn", group: "Learners", label: "Subscribers who stop", unit: "% a month", start: 8, why: "The number everything turns on." },
-  { id: "orgsPerQuarter", group: "Organisations", label: "New organisations", unit: "a quarter", start: 1, why: "Care homes, schools, employers." },
-  { id: "seats", group: "Organisations", label: "People in each", unit: "people", start: 20, why: "One place each." },
-  { id: "seatPrice", group: "Organisations", label: "Price per person", unit: "CHF a month", start: 6, why: "Not priced yet; below Plus, for buying many." },
+  { id: "orgsPerQuarter", group: "Organizations", label: "New organizations", unit: "a quarter", start: 1, why: "Care homes, schools, employers." },
+  { id: "seats", group: "Organizations", label: "People in each", unit: "people", start: 20, why: "One place each." },
+  { id: "seatPrice", group: "Organizations", label: "Price per person", unit: "CHF a month", start: 6, why: "Not priced yet; below Plus, for buying many." },
   { id: "fixed", group: "Costs", label: "Fixed costs", unit: "CHF a month", start: 60, why: "Server, address and monitoring, estimated." },
   { id: "salaries", group: "Costs", label: "Salaries", unit: "CHF a month", start: 0, why: "None today. Enter one to see what a hire needs." },
   { id: "marketing", group: "Costs", label: "Marketing", unit: "CHF a month", start: 0, why: "Nothing is spent today." },

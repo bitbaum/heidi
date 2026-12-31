@@ -72,7 +72,7 @@ export const SOCIAL_MOMENTS: readonly Moment[] = [
     words: {
       de: word("Lärm im Haus", "Bei den Nachbarn klingeln, freundlich bleiben, von der Ruhezeit reden und etwas abmachen."),
       gsw: word("Lärm im Huus", "Bi de Nachbere lüüte, fründlich bliibe, vo de Ruezit rede und öppis abmache."),
-      en: word("Noise in the building", "Ring the neighbours’ bell, stay friendly, bring up quiet hours and agree on something."),
+      en: word("Noise in the building", "Ring the neighbors’ bell, stay friendly, bring up quiet hours and agree on something."),
       fr: word("Du bruit dans l’immeuble", "Sonner chez les voisins, rester aimable, parler des heures de repos et trouver un accord."),
       it: word("Rumore nel palazzo", "Suonare dai vicini, restare gentili, parlare delle ore di quiete e mettersi d’accordo."),
       rm: word("Canera en chasa", "Scalinar tar ils vischins, restar curtaschaivel, discurrer da las uras da ruaus e fixar insatge."),
@@ -80,7 +80,7 @@ export const SOCIAL_MOMENTS: readonly Moment[] = [
     },
     goal: {
       de: "Sprich Nachbarn auf den Lärm an, so dass ihr euch danach noch grüsst.",
-      en: "Talk to neighbours about the noise in a way that you still say hello afterwards.",
+      en: "Talk to neighbors about the noise in a way that you still say hello afterwards.",
       fr: "Parle du bruit aux voisins de façon à continuer à vous saluer ensuite.",
       it: "Parla del rumore con i vicini in modo da salutarvi ancora dopo.",
       rm: "Discurra cun ils vischins davart la canera, uschia che vus as salidais anc suenter.",

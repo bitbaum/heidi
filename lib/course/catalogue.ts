@@ -78,7 +78,7 @@ export const CATALOGUE: readonly CatalogueCourse[] = [
     region: "Romansh-speaking Graubünden",
     status: "building",
     open: [
-      "Decided 2026-12-16: the first course teaches Rumantsch Grischun, the written standard the canton answers in (OLing art. 7) and the Pledari Grond records (`lib/variety/packs/rm.ts`). Open: a course per regional idiom (Sursilvan, Sutsilvan, Surmiran, Puter, Vallader), since neighbours speak one and schools teach in one",
+      "Decided 2026-12-16: the first course teaches Rumantsch Grischun, the written standard the canton answers in (OLing art. 7) and the Pledari Grond records (`lib/variety/packs/rm.ts`). Open: a course per regional idiom (Sursilvan, Sutsilvan, Surmiran, Puter, Vallader), since neighbors speak one and schools teach in one",
       "A Romansh speaker reads every line before the course is offered (none has yet)",
     ],
   },

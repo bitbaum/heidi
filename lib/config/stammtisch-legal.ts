@@ -122,7 +122,7 @@ export const TUTOR_TERMS: Record<LegalLang, LegalDoc> = {
       {
         heading: "What you post.",
         body: [
-          "You keep the rights to what you write or add, including an avatar or emoji. You give Heidi a limited licence to show it in the service, including to the people you match or sit with, for as long as it is needed to run Stammtisch. Do not post material you have no right to use.",
+          "You keep the rights to what you write or add, including an avatar or emoji. You give Heidi a limited license to show it in the service, including to the people you match or sit with, for as long as it is needed to run Stammtisch. Do not post material you have no right to use.",
         ],
       },
       {
@@ -262,7 +262,7 @@ export const LEARNER_TERMS: Record<LegalLang, LegalDoc> = {
       {
         heading: "What you post.",
         body: [
-          "You keep the rights to what you write or add, including an avatar or emoji. You give Heidi a limited licence to show it in the service, including to the people you match or sit with, for as long as it is needed to run Stammtisch. Do not post material you have no right to use.",
+          "You keep the rights to what you write or add, including an avatar or emoji. You give Heidi a limited license to show it in the service, including to the people you match or sit with, for as long as it is needed to run Stammtisch. Do not post material you have no right to use.",
         ],
       },
       {

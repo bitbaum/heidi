@@ -28,8 +28,8 @@ const SHARED: Readonly<Record<Exclude<Locale, "fr">, CourseText>> = {
   en: {
     meta: { title: `${brand.name} — understand {variety}` },
     mySituations: { title: "What do you need {variety} for?" },
-    settings: { accountBody: "For progress on every device, certificates, saved conversations and study groups. Practising needs no account." },
-    auth: { notSignedInBody: "Sign in to save conversations, take your progress to every device and get certificates. Practising works without an account." },
+    settings: { accountBody: "For progress on every device, certificates, saved conversations and study groups. Practicing needs no account." },
+    auth: { notSignedInBody: "Sign in to save conversations, take your progress to every device and get certificates. Practicing works without an account." },
     home: { headline: "Understand {variety}. Then write like someone from here.", eyebrow: "{Variety} · from your first word", sub: "For people who live here and are starting from scratch.", together: { lead: `A language is something you speak with people. So ${brand.name} is not only for one.` } },
     grammar: { lead: "The patterns {variety} is built from: first the ones a sentence needs to work at all, then the ones that make it sound right.", bands: { blocks: { title: "A sentence needs these", lead: "Without them a sentence does not hold together: who does what, when, and in which order." }, marks: { title: "These make it sound right", lead: "People understand you without them. With them you sound like someone who lives here." } } },
     practice: { lessons: { "small-word": "One word decides the whole sentence, and it is shown above. Listen for it the next time.", "either-or": "A question that offers two things wants one of them back, not a yes or a no.", "yes-no": "A question without a question word wants a yes or a no first, or exactly the thing that was asked for.", "question-word": "The question word decides what the reply has to give: a place, a time, a reason, an amount. Listen for it first." } },

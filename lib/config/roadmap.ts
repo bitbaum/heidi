@@ -221,13 +221,13 @@ export const ROADMAP: Record<SectorLocale, RoadmapDoc> = {
           },
           {
             id: "audiences",
-            title: "Organisations and younger learners",
-            line: "Organisations already have join links and seats for their team. Next: clear course permissions and usage limits per organisation, and a separate, age-appropriate experience for children."
+            title: "Organizations and younger learners",
+            line: "Organizations already have join links and seats for their team. Next: clear course permissions and usage limits per organization, and a separate, age-appropriate experience for children."
           },
           {
             id: "solon-voice",
             title: "Have a say through Solon",
-            line: "Explore how learners can propose and discuss roadmap items through Heidi’s organisation. The feedback widget already takes feedback from any page."
+            line: "Explore how learners can propose and discuss roadmap items through Heidi’s organization. The feedback widget already takes feedback from any page."
           }
         ]
       }

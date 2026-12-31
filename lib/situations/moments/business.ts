@@ -201,7 +201,7 @@ export const BUSINESS_MOMENTS: readonly Moment[] = [
     words: {
       de: word("Ein Kunde ist verärgert", "Ausreden lassen, sich entschuldigen, ohne alles zuzugeben, und eine Lösung mit Datum anbieten."),
       gsw: word("En Chund isch verruckt", "Usrede laa, sich entschuldige, ohni alles zuezgää, und e Lösig mit Datum aabüüte."),
-      en: word("An unhappy client", "Let them finish, apologise without admitting everything, and offer a solution with a date."),
+      en: word("An unhappy client", "Let them finish, apologize without admitting everything, and offer a solution with a date."),
       fr: word("Un client mécontent", "Le laisser finir, s’excuser sans tout reconnaître et proposer une solution avec une date."),
       it: word("Un cliente arrabbiato", "Lasciarlo finire, scusarsi senza ammettere tutto e offrire una soluzione con una data."),
       rm: word("In client è vilà", "Al laschar finir, sa perstgisar senza admetter tut ed offrir ina schliaziun cun ina data."),
@@ -217,7 +217,7 @@ export const BUSINESS_MOMENTS: readonly Moment[] = [
     },
     rolePlay: {
       de: "Ein Kunde ruft an: Die Lieferung kam zu spät, und ein Teil fehlt. Er droht, zu einer anderen Firma zu gehen. Hör zu, entschuldige dich und finde eine Lösung mit einem Datum.",
-      en: "A client calls: the delivery was late and a part is missing. They threaten to go to another company. Listen, apologise and find a solution with a date.",
+      en: "A client calls: the delivery was late and a part is missing. They threaten to go to another company. Listen, apologize and find a solution with a date.",
       fr: "Un client appelle : la livraison est arrivée en retard et il manque une pièce. Il menace de changer de fournisseur. Écoute, excuse-toi et trouve une solution avec une date.",
       it: "Un cliente telefona: la consegna è arrivata in ritardo e manca un pezzo. Minaccia di passare a un’altra ditta. Ascolta, scusati e trova una soluzione con una data.",
       rm: "In client telefonescha: la furniziun è arrivada memia tard ed ina part manca. El smanatscha dad ir tar in’autra interpresa. Taidla, ta perstgisescha e chatta ina schliaziun cun ina data.",

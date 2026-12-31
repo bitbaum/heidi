@@ -159,7 +159,7 @@ function counts(subject: Subject) {
 type Counts = ReturnType<typeof counts>;
 
 const PARTS: readonly { id: keyof Counts; label: string }[] = [
-  { id: "served", label: "a learner can enrol" },
+  { id: "served", label: "a learner can enroll" },
   { id: "scenes", label: "real-life scenes (care, work, everyday …)" },
   { id: "lines", label: "lines written in the taught language" },
   { id: "words", label: "vocabulary entries" },
@@ -191,14 +191,14 @@ export function scorecard(measured: Measured = MEASURED): Score[] {
       },
       // Passed only by a run of `pnpm run speech:eval` on enough reviewed clips (`asrGate`), never by a published figure.
       asr(subject, c.recognition, measured),
-      { id: "S02-voice", label: "A reviewed voice (recorded or labelled synthetic) for teaching examples", passed: c.voice === 1 || reviewedSyntheticFor(subject.pack) },
+      { id: "S02-voice", label: "A reviewed voice (recorded or labeled synthetic) for teaching examples", passed: c.voice === 1 || reviewedSyntheticFor(subject.pack) },
       { id: "models", label: "Text models measured on this language", passed: c.measured === 1 },
       { id: "A07-review", label: "Lines reviewed by a native speaker", passed: null, note: "lives in the database, not the repository" },
       { id: "pilot", label: "Learner pilot: independent use observed (PRD first milestone)", passed: null, note: "an observation, not in the repository" },
     ];
     const groundwork: string[] = [];
     const listed = CATALOGUE.find((x) => x.pack === subject.pack);
-    if (listed && !c.served) groundwork.push(`in the course catalogue (${listed.status})`);
+    if (listed && !c.served) groundwork.push(`in the course catalog (${listed.status})`);
     if (subject.locale && (LOCALES as readonly string[]).includes(subject.locale)) groundwork.push("the interface is translated into it");
     if (c.atlas) groundwork.push(`${c.atlas} dialect atlas maps for its area`);
     if (c.facts) groundwork.push(`${c.facts} sourced fact${c.facts === 1 ? "" : "s"} on its dialect page`);

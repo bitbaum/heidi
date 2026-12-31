@@ -74,7 +74,7 @@ export const INTERVIEW_MOMENTS: readonly Moment[] = [
     words: {
       de: word("Gespräch im Pflegeheim", "Deine Erfahrung mit Bewohnerinnen, die Anerkennung deines Diploms, Schichten und ein Schnuppertag."),
       gsw: word("Gspröch im Pfleegheim", "Dini Erfaarig mit Bewonerine, d Anerkännig vo dim Diplom, Schichte und en Schnuppertag."),
-      en: word("Interview at a care home", "Your experience with residents, whether your diploma is recognised, shifts and a trial day."),
+      en: word("Interview at a care home", "Your experience with residents, whether your diploma is recognized, shifts and a trial day."),
       fr: word("Entretien dans un EMS", "Ton expérience avec les résidents, la reconnaissance de ton diplôme, les horaires et une journée d’essai."),
       it: word("Colloquio in una casa per anziani", "La tua esperienza con i residenti, il riconoscimento del diploma, i turni e una giornata di prova."),
       rm: word("Discurs en ina chasa da tgira", "Tia experientscha cun las abitantas, la renconuschientscha da tes diplom, ils turnus ed in di da prova."),
@@ -170,7 +170,7 @@ export const INTERVIEW_MOMENTS: readonly Moment[] = [
     words: {
       de: word("Gespräch auf dem Bau oder im Lager", "Was du schon gemacht hast, welche Ausweise du hast, Arbeitsbeginn, Sicherheit und ein Probetag."),
       gsw: word("Gspröch uf em Bau oder im Lager", "Was du scho gmacht häsch, weli Uuswiis du häsch, Arbetsbegiin, Sicherheit und en Probetag."),
-      en: word("Interview on a building site or in a warehouse", "What you have done, which licences you hold, the start of the day, safety and a trial day."),
+      en: word("Interview on a building site or in a warehouse", "What you have done, which licenses you hold, the start of the day, safety and a trial day."),
       fr: word("Entretien sur un chantier ou au dépôt", "Ce que tu as déjà fait, tes permis, l’heure de début, la sécurité et une journée d’essai."),
       it: word("Colloquio in cantiere o in magazzino", "Che cosa hai già fatto, che patenti hai, l’orario d’inizio, la sicurezza e una giornata di prova."),
       rm: word("Discurs sin il plazzal u en il magasin", "Tge che ti has gia fatg, tge permiss che ti has, il cumenzament da la lavur, la segirezza ed in di da prova."),
@@ -178,7 +178,7 @@ export const INTERVIEW_MOMENTS: readonly Moment[] = [
     },
     goal: {
       de: "Sag, welche Arbeiten du kannst und welche Ausweise du hast, und kläre Beginn, Kleidung und Probetag.",
-      en: "Say what work you can do and which licences you hold, and settle the start, the clothing and a trial day.",
+      en: "Say what work you can do and which licenses you hold, and settle the start, the clothing and a trial day.",
       fr: "Dis quels travaux tu sais faire et quels permis tu as, et règle l’heure de début, la tenue et la journée d’essai.",
       it: "Di’ che lavori sai fare e che patenti hai, e chiarisci inizio, abbigliamento e giornata di prova.",
       rm: "Di tge lavurs che ti sas far e tge permiss che ti has, e sclerescha cumenzament, vestgadira e di da prova.",
@@ -186,7 +186,7 @@ export const INTERVIEW_MOMENTS: readonly Moment[] = [
     },
     rolePlay: {
       de: "Du redest mit dem Polier über eine Stelle. Er fragt nach Erfahrung, Staplerausweis und Sicherheit. Frag, wann die Arbeit beginnt, was du mitbringst und wie der Probetag aussieht.",
-      en: "You are talking to a site foreman about a job. They ask about experience, a forklift licence and safety. Ask when work starts, what to bring and how the trial day goes.",
+      en: "You are talking to a site foreman about a job. They ask about experience, a forklift license and safety. Ask when work starts, what to bring and how the trial day goes.",
       fr: "Tu parles d’un poste avec le contremaître. Il t’interroge sur ton expérience, le permis de cariste et la sécurité. Demande à quelle heure le travail commence, ce qu’il faut apporter et comment se passe l’essai.",
       it: "Parli di un posto con il capocantiere. Chiede dell’esperienza, della patente per il muletto e della sicurezza. Chiedi quando comincia il lavoro, che cosa portare e come si svolge la prova.",
       rm: "Ti discurras cun il polier davart ina plazza. El dumonda davart experientscha, il permiss per il carrel elevatur e la segirezza. Dumonda cur che la lavur cumenza, tge purtar e co ch’il di da prova va.",

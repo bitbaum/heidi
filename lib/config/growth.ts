@@ -473,7 +473,7 @@ function ladderPosts(): Post[] {
                 `With friends, the first ones are fine. To a nurse, a doctor or a stranger, say «${nice.form}».`,
                 "",
                 `Every label is from the dictionary (${source}).`,
-                `Practise saying it politely: ${link}`,
+                `Practice saying it politely: ${link}`,
               ].join("\n");
         posts.push({ id: `ladder:${pack.id}:${ladder.id}:${channel}`, channel, language: "en", audience: "learners", body, link, source });
       }
