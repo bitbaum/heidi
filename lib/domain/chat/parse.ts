@@ -296,7 +296,7 @@ export function parseAnswer(
   raw: string,
   pack: VarietyPack,
   model: string,
-  opts: { explainInVariety?: boolean; /** How many fixes may be kept: the feedback of a role play goes through every line. */ fixes?: number } = {},
+  opts: { /** The task this answers, where the harness knows it: a draft keeps its `note` (`meta.ts`). */ task?: Answer["task"]; explainInVariety?: boolean; /** How many fixes may be kept: the feedback of a role play goes through every line. */ fixes?: number } = {},
 ): Answer {
   // The suggested replies ride AFTER the JSON, in chatkit's `quick_replies`
   // block (see `REPLIES_INSTRUCTION` in respond.ts). Taken out here, before
@@ -365,6 +365,7 @@ export function parseAnswer(
     : split.replies;
 
   return withoutMeta({
+    ...(opts.task ? { task: opts.task } : {}),
     mode,
     text: explanation ?? (proseText || dialect),
     ...(dialect ? { dialect } : {}),

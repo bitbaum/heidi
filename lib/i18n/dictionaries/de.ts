@@ -330,6 +330,9 @@ export const de = {
       choose: "Die Nachricht lässt dir die Wahl: {options}. Wofür entscheidest du dich – oder sagst du ab?",
       chooseOpen: "Die Nachricht verlangt eine Entscheidung von dir. Sagst du zu, sagst du ab, oder schlägst du etwas anderes vor?",
       draftIn: "Hier ist der Entwurf auf {language}.",
+      bareAsk: "Das ist dein Text, bereit zum Schicken. Soll ich ihn auf {language} schreiben?",
+      draftAsk: "Soll ich etwas ändern, zum Beispiel den Ton oder die Länge?",
+      areaDraft: "Das ist ein Entwurf auf Walliserdeutsch nach Formen aus dem Sprachatlas. Ich bin darin nicht sicher: Lass ihn vor dem Schicken jemanden aus dem Wallis lesen.",
       practise: { label: "Das üben", say: "Mach mir aus dieser Situation eine Übung." },
       practiseLead: "Übung «{scene}»: Jemand sagt dir den Satz unten. Frag nach, damit du sicher verstehst, was gemeint ist.",
       practisePrivate: "Nur aus der Fähigkeit gemacht: Nichts aus deiner Nachricht steht darin, und die Übung bleibt in deinem Chat.",
@@ -415,6 +418,7 @@ export const de = {
     occasion: {
       title: "{name}: Wem möchtest du schreiben?",
       prompt: "Hilf mir, einem lieben Menschen eine Nachricht zu schreiben. Anlass: {name}. Frag mich, für wen sie ist und was ich sagen will, und mach sie persönlich.",
+      ask: "Gern. Für wen ist die Nachricht, und was möchtest du sagen?",
       names: { newYear: "Neujahr", christmas: "Weihnachten", valentine: "Valentinstag", easter: "Ostern", mothersDay: "Muttertag", nationalDay: "1. August" },
     },
     glossTitle: "Wörter, die bleiben sollten",
@@ -446,6 +450,7 @@ export const de = {
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Ab hier: {mode}",
     translateInstead: "Nur übersetzen",
+    writeInstead: "Schreib es für mich",
     buildOwn: "Selber bauen",
     buildHint: "Dein Satz, in Einzelteilen. Tippe die Wörter in der richtigen Reihenfolge an.",
     buildCheck: "Prüfen",

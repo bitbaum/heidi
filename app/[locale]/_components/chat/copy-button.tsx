@@ -2,6 +2,7 @@
 
 import { useClipboard } from "@bitbaum/chatkit/react";
 import type { Dictionary } from "@/lib/i18n";
+import { CTA_SMALL } from "../shared/cta";
 
 /**
  * Copy a line Heidi produced.
@@ -16,7 +17,16 @@ import type { Dictionary } from "@/lib/i18n";
  * claiming success, because a button that says "Copied" over an empty
  * clipboard is worse than one that says nothing happened.
  */
-export function Copy({ text, t }: { text: string; t: Dictionary["chat"] }) {
+export function Copy({
+  text,
+  t,
+  primary = false,
+}: {
+  text: string;
+  t: Dictionary["chat"];
+  /** The one button under a whole message Heidi wrote (`ReadyDraft`): taking it away is the point of the turn. */
+  primary?: boolean;
+}) {
   const { copied: done, copy } = useClipboard(1600);
   return (
     <button
@@ -41,7 +51,7 @@ export function Copy({ text, t }: { text: string; t: Dictionary["chat"] }) {
        * because the alignment IS the two numbers being equal; `items-start` on
        * the row cannot fix a disagreement about how tall a control is.
        */
-      className="inline-flex min-h-11 shrink-0 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
+      className={primary ? CTA_SMALL : "inline-flex min-h-11 shrink-0 items-center text-sm text-link underline underline-offset-4 hover:text-accent"}
     >
       {done ? t.copied : t.copy}
     </button>

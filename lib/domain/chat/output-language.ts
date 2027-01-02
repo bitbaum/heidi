@@ -16,10 +16,11 @@
 import { readLanguage } from "./reply-language.ts";
 import { packInScope } from "../../variety/scope.ts";
 import { LOCALE_TAGS, READ_IN, type Locale } from "../../i18n/locales.ts";
-import { ENGLISH_NAMES as ENGLISH, REQUEST_NAMES as NAMES } from "../../i18n/dictionaries/language-names.ts";
+import { AREA_REQUESTS, ENGLISH_NAMES as ENGLISH, REQUEST_NAMES as NAMES } from "../../i18n/dictionaries/language-names.ts";
 import type { Answer } from "./types.ts";
+import { canWriteArea } from "./area-forms.ts";
 
-export type OutputLanguage = { code: string; name: string };
+export type OutputLanguage = { code: string; name: string; /** A dialect area that is no course (`area-forms.ts`). */ area?: string };
 
 /** «auf/uf/in/en/in/на/по-» + a language: the phrase that makes it a target. */
 const PREPOSITION = "(?:auf|uf|in|into|en|на|по-)";
@@ -40,6 +41,11 @@ export function requestedOutput(body: string): OutputLanguage | null {
     for (const m of body.matchAll(global)) {
       const at = m.index ?? 0;
       if (!best || at > best.at) best = { at, code };
+    }
+  }
+  for (const area of AREA_REQUESTS) {
+    for (const m of body.matchAll(new RegExp(`(?<!\\p{L})(?:${PREPOSITION}\\s*(?:${area.names})|(?:${area.people}))(?!\\p{L})`, "giu"))) {
+      if ((!best || (m.index ?? 0) >= best.at) && canWriteArea(area.id)) return { code: `${area.family}-${area.id}`, name: area.english, area: area.id };
     }
   }
   return best ? { code: best.code, name: ENGLISH[best.code]! } : null;
@@ -69,6 +75,8 @@ const BRIDGE = () => (packInScope().bridges.find((b) => b.relation === "sibling"
  */
 export function drift(text: string, expected: string): string | null {
   const read = readLanguage(text).code;
+  // A dialect area («gsw-…») is held to its family: nothing tells one area's text from another's.
+  expected = expected.split("-")[0]!;
   if (!read || read === expected) return null;
   const family = new Set([TAUGHT(), BRIDGE()]);
   if (family.has(read) && family.has(expected)) return null;

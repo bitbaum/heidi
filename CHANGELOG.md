@@ -21,6 +21,15 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ---
 
+## 2027-01-02
+
+- **Heidi writes the message and keeps talking about it.** What she writes for you to send stands in a frame with one Copy button; what she says about it, and her one question, stand under it. A rule against a model's commentary on itself had removed that line from every draft.
+- **Your answer changes the draft.** «His name is Tom» after an email to the boss used to start something new, in another language. It now goes into the same email.
+- **A request is not translated by mistake.** The holiday card on Translate came back translated instead of asking who the message is for. Any other request translated on that switch has a button under it, «Write it for me».
+- **A text pasted without a word about it, in Auto,** is made ready to send in the language it is in, and you are asked whether you want it in dialect.
+- **A message in Valais German**, on request («auf Walliserdeutsch»): written with the forms recorded in the dialect atlas, and always with the line that nobody from Valais has checked it. Measured from memory alone, a model knew 18 of 50 atlas words (`docs/product/dialect-writing-test-2026-12-14.md`).
+- A draft no longer contains gaps such as «[Your name]», and it knows today's date: one had wished a happy 2024.
+
 ## 2026-12-31
 
 - **The back office is in Russian too**, every screen of `/manage` and the owner's pages, beside German and English (`lib/i18n/admin-lang.ts`; the tables are held against each other by `admin-words.test.ts`). Funnel names in the weekly mail were German in every language and now follow the reader.

@@ -328,6 +328,20 @@
   display: none;
 }
 
+/* A finished message for the reader to send (`ready-draft.tsx`), framed so it
+   is plain where it begins and ends. The full chat's text is chatkit's own
+   element, so the frame is found through the button under it. */
+.ready-draft,
+.ck-turn:has([data-ready-draft]) > .ck-md {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  padding: 1rem;
+}
+[data-ready-draft] {
+  margin-top: 0.75rem;
+}
+
 /* The chat is @bitbaum/chatkit; it takes its look from these. Each points at
    a token above, so dark mode flips it with nothing else to keep in sync.
    The send button is the action colour (black), like every button here. */

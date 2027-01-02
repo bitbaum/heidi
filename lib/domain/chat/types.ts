@@ -88,6 +88,10 @@ export type Answer = {
   mode: Mode;
   /** The completed task, so a follow-up can revise the sendable text rather than its instructions. */
   task?: AnswerTask;
+  /** Translated on the reader's switch, but the text reads as a request to write something (`everyday.ts`). */
+  asksToWrite?: true;
+  /** A draft nobody asked for in words: the text came bare, so «Just translate» stays on offer (`isBareText`). */
+  unasked?: true;
   /** The main body: the meaning, the sentence to send, or the answer. */
   text: string;
   /**

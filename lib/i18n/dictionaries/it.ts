@@ -299,6 +299,9 @@ export const it: Dictionary = {
       choose: "Il messaggio ti lascia una scelta: {options}. Che cosa scegli – oppure rifiuti?",
       chooseOpen: "Il messaggio chiede una tua decisione. Accetti, rifiuti o proponi qualcos'altro?",
       draftIn: "Ecco la bozza in {language}.",
+      bareAsk: "Ecco il tuo testo, pronto da mandare. Vuoi che lo scriva in {language}?",
+      draftAsk: "Vuoi che cambi qualcosa, per esempio il tono o la lunghezza?",
+      areaDraft: "È una bozza in tedesco vallesano, basata sulle forme dell’atlante linguistico. Non sono affidabile in questo dialetto: falla leggere a qualcuno del Vallese prima di mandarla.",
       practise: { label: "Esercitati", say: "Fammi un esercizio da questa situazione." },
       practiseLead: "Esercizio «{scene}»: qualcuno ti dice la frase qui sotto. Fai una domanda per essere sicuro di aver capito.",
       practisePrivate: "Creato solo dall'abilità: niente del tuo messaggio è incluso, e l'esercizio resta nella tua chat.",
@@ -376,6 +379,7 @@ export const it: Dictionary = {
     occasion: {
       title: "{name}: a chi vuoi scrivere?",
       prompt: "Aiutami a scrivere un messaggio a una persona cara. Occasione: {name}. Chiedimi per chi è e cosa voglio dire, poi rendilo personale.",
+      ask: "Volentieri. Per chi è il messaggio, e cosa vuoi dire?",
       names: { newYear: "Capodanno", christmas: "Natale", valentine: "San Valentino", easter: "Pasqua", mothersDay: "Festa della mamma", nationalDay: "1° agosto" },
     },
     glossTitle: "Parole da tenere",
@@ -406,6 +410,7 @@ export const it: Dictionary = {
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Da qui: {mode}",
     translateInstead: "Solo tradurre",
+    writeInstead: "Scrivilo per me",
     buildOwn: "Costruiscila tu",
     buildHint: "La tua frase, a pezzi. Tocca le parole nell'ordine giusto.",
     buildCheck: "Controlla",
