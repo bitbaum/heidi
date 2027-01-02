@@ -4,23 +4,24 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useRouter } from "next/navigation";
 import { ChatApp, ThreadDivider, type ChatAppHandle } from "@bitbaum/chatkit/react";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
+import type { Answer } from "@/lib/domain/chat/types";
 import { type Occasion, occasionToday } from "@/lib/domain/chat/occasions";
 import type { ChromeWords } from "@/lib/i18n/chrome-words";
 import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { href } from "@/lib/i18n/routes";
-import { explainedInLabel, type ExplanationsInLabels } from "@/lib/i18n/explained-in";
 import { useDisplay } from "../course/use-display";
 import { useByok } from "../byok/use-byok";
-import { noteServed, useChatPrefs, useLastServed } from "./chat-prefs";
+import { noteServed, shortModel, useChatPrefs, useLastServed } from "./chat-prefs";
 import type { Intent } from "@/lib/domain/chat/intent";
-import { ModelChip } from "../byok/model-chip";
 import { PathOffer } from "../made/path-offer";
 import { ModelSheet } from "../byok/model-sheet";
 import { useKeyboardViewport } from "../shared/use-keyboard-viewport";
 import { composerOptions } from "./composer";
 import { practiceTag } from "@/lib/domain/speaking/chat-mic";
 import { SceneTalkBar, SceneTalkStart, type SceneTalk } from "./scene-talk";
-import { PasteButton } from "./paste-button";
+import { usePasteRow } from "./paste-button";
+import { answerActions } from "./ready-draft";
+import { useCourseMenu } from "../course/course-menu";
 import { AnswerFooter } from "./transcript";
 import { WordPick } from "./word-pick";
 import { EarlierRow } from "./earlier-row";
@@ -84,19 +85,12 @@ function ReportServed({ model }: { model: string }) {
   return null;
 }
 
-/** Tells the workspace which language the last answer was explained in, from inside the thread. Draws nothing. */
-function ReportLanguage({ code, onChange }: { code: string | null; onChange: (code: string | null) => void }) {
-  useEffect(() => onChange(code), [code, onChange]);
-  return null;
-}
-
 /** The occasion is read from the clock, which never notifies. */
 const noSubscribe = () => () => undefined;
 
 export function ChatWorkspace({
   locale,
   dict,
-  explanationsIn,
   signedIn,
   signInSlot,
   conversationId: opened = null,
@@ -114,8 +108,6 @@ export function ChatWorkspace({
   scene?: SceneTalk | null;
   locale: Locale;
   dict: ChromeWords;
-  /** Each site language's «Explanations in …», from the server (`explanationsInLabels`). */
-  explanationsIn: ExplanationsInLabels;
   signedIn: boolean;
   /**
    * The sign-in control, rendered by the server page — a server action, so it
@@ -140,13 +132,13 @@ export function ChatWorkspace({
   // (a thread carried over from the home card), so it lists it and opens it.
   const [generation, setGeneration] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
-  // The language the last answer was explained in, for the footer line.
-  const [explainedIn, setExplainedIn] = useState<string | null>(null);
   // Translate or talk, and the picked model (`chat-prefs.ts`).
   const prefs = useChatPrefs();
   /** The model that wrote the last answer, "" before any. */
   const served = useLastServed();
   const [draft, setDraft] = useState(initialDraft);
+  const pasteRow = usePasteRow(t.paste, draft, setDraft);
+  const courseMenu = useCourseMenu();
   const chatRef = useRef<ChatAppHandle>(null);
   const appRef = useRef<HTMLDivElement>(null);
 
@@ -222,6 +214,22 @@ export function ChatWorkspace({
     [],
   );
 
+  /** An answer's own part, above Copy, or what comes after it. */
+  const footer = (part: "answer" | "next", m: HeidiMessage, answer: Answer, send?: (say: string) => void) => (
+    <AnswerFooter
+      part={part}
+      answer={answer}
+      asked={typeof m.asked === "string" ? m.asked : undefined}
+      t={t}
+      voiceT={dict.voice}
+      navT={dict.nav}
+      scenesT={dict.situations.scenes}
+      onMove={send ? (say) => send(say) : undefined}
+      locale={locale}
+      sharePages={sharePages}
+    />
+  );
+
   return (
     // `data-chrome="chat"` is the hook globals.css keys on to drop the footer
     // and stop the page itself scrolling; ChatApp fills what is left.
@@ -285,11 +293,12 @@ export function ChatWorkspace({
           ...composerOptions({ t, modelT: dict.model, locale, images: true, intent: prefs.intent, practiceIn }),
           value: draft,
           onValueChange: setDraft,
-          // The commonest first move there is: paste the line you were sent.
           above: <PathOffer text={draft} t={dict.learningPath.made} locale={locale} />,
-          tools: <PasteButton label={t.paste} value={draft} onPaste={setDraft} />,
+          attachExtras: pasteRow,
         }}
         thread={{
+          // An answer is read from its first line: a long one stays at its beginning, and the arrow leads to its end.
+          readFromQuestion: true,
           // Where the reader switched between Translate and Talk (the dock
           // and the home card draw the same in `Transcript`).
           renderBefore: (m, { index, messages }) => {
@@ -307,10 +316,8 @@ export function ChatWorkspace({
             let lastAnswer = messages.length - 1;
             while (lastAnswer >= 0 && messages[lastAnswer]?.role !== "assistant") lastAnswer--;
             const decoded = lastAnswer >= 0 ? decodeAnswer((messages[lastAnswer] as HeidiMessage).answer) : null;
-            const language = decoded?.explainedIn ?? null;
             return (
               <>
-                <ReportLanguage code={language} onChange={setExplainedIn} />
                 {/* Sent already: the offer stands under the answer instead of above the box. */}
                 {!draft.trim() && last >= 0 && <PathOffer text={messages[last]?.content ?? ""} t={dict.learningPath.made} locale={locale} />}
                 <ReportServed model={decoded?.model ?? ""} />
@@ -322,7 +329,7 @@ export function ChatWorkspace({
           // received letter's explanation included. Share sits on the dialect
           // line, and only where the answer is a phrase (`SharePhrase`).
           share: false,
-          renderFooter: (message, { send }) => {
+          renderFooter: (message) => {
             // ChatApp keeps what the transport and the store put on a message
             // (`HeidiMessage`); decoded, because a stored shape can be old.
             const m = message as HeidiMessage & { failed?: boolean; failure?: { kind?: string; message?: string; action?: unknown } };
@@ -347,52 +354,37 @@ export function ChatWorkspace({
             }
             const answer = m.role === "assistant" ? decodeAnswer(m.answer) : null;
             if (!answer) return null;
+            return footer("answer", m, answer);
+          },
+          // Under Copy: the notes, the words worth keeping, the next steps.
+          renderNext: (message, { send }) => {
+            const m = message as HeidiMessage & { failed?: boolean };
+            const answer = m.role === "assistant" && !m.failed ? decodeAnswer(m.answer) : null;
+            if (!answer) return null;
             return (
               <>
-                <AnswerFooter
-                  answer={answer}
-                  asked={typeof m.asked === "string" ? m.asked : undefined}
-                  t={t}
-                  voiceT={dict.voice}
-                  navT={dict.nav}
-                  scenesT={dict.situations.scenes}
-                  onMove={(say) => send(say)}
-                  locale={locale}
-                  sharePages={sharePages}
-                />
+                {footer("next", m, answer, send)}
                 {/* A visitor's last answer without an account: one card, one button (`chat/guest.ts`). */}
                 {m.guestDone && !signedIn && <GuestPrompt t={t.guest} locale={locale} />}
               </>
             );
+          },
+          actionsFor: (message) => {
+            const answer = decodeAnswer((message as HeidiMessage).answer);
+            return answer ? answerActions(answer) : null;
           },
           // A thumb goes to the conversation it was given in — or to `draft`
           // while it lives only in this browser or is temporary.
           onFeedback: ({ conversationId, ...feedback }) => postFeedback(signedIn ? conversationId : null, feedback),
           labels: threadLabels(t, dict.voice),
         }}
-        headerEnd={
-          // For everybody, not only once a key is connected: with no key this
-          // was nowhere in the chat, and the only way to the sheet was
-          // through Settings. It names the model that answers (`ModelChip`).
-          //
-          // Not for a visitor without an account who has chosen nothing: a
-          // chip reading «AUTOMATIC», then a model's code name, was the first
-          // word in their header and meant nothing to them (chat audit,
-          // 2026-12-16). Their model is the free one either way; the sheet is
-          // still in Settings, and the chip comes back with a key or a pick.
-          // The same for a signed-in newcomer who never chose a model: the
-          // chip read a model's product code on their first screen (content audit,
-          // 2026-12-17).
-          //
-          // But once Heidi HAS answered, the chip names the model that did, and
-          // that means something: George, 2026-12-31 — "it's an AI tool; why
-          // don't I see what model is used, or get to change it?". Hidden only
-          // on the empty first screen, where it named nothing.
-          byok.ready && (byok.config || prefs.model || served) ? (
-            <ModelChip t={dict.model} byok={byok.config} onOpen={() => setSheetOpen(true)} className="ck-glass" />
-          ) : null
-        }
-        footnote={explainedInLabel(explainedIn, t.explanationsIn, explanationsIn, { code: display.tag.split("-")[0]!, label: t.explanationsInVariety })}
+        // What is being learned, said once: under the title, and the title opens the sheet that changes it.
+        titleNote={courseMenu?.course.short}
+        onTitlePress={courseMenu?.open}
+        // Which model answers, and the way to another one (George, 2026-12-31: «it's an AI tool; why don't I see
+        // what model is used, or get to change it?»). A row in the menu, always there and named once it is known:
+        // as a button in the header it left the title three letters on a phone.
+        menu={[{ label: dict.model.chip, detail: shortModel(byok.config?.model || prefs.model || served) || undefined, onSelect: () => setSheetOpen(true) }]}
       />
 
       {/* Select a word Heidi did not gloss and ask about it. Outside the

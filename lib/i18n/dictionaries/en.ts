@@ -462,7 +462,6 @@ export const en: Dictionary = {
     },
     newChat: "New conversation",
     explanationsIn: "Explanations in English",
-    explanationsInVariety: "Explanations {varietyIn}",
     notConfigured: "Heidi's AI is switched off on this site at the moment, so nothing you change will help. Please come back later; your message is saved.",
     unreachable: "Could not reach Heidi. Check your connection and try again.",
     stop: "Stop",

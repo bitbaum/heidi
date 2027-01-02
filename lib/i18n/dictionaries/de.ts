@@ -503,7 +503,6 @@ export const de = {
     },
     newChat: "Neues Gespräch",
     explanationsIn: "Erklärungen auf Deutsch",
-    explanationsInVariety: "Erklärungen {varietyIn}",
     notConfigured: "Heidis KI ist auf dieser Seite gerade ausgeschaltet, du kannst also nichts daran ändern. Komm später wieder; deine Nachricht ist gespeichert.",
     unreachable: "Heidi ist nicht erreichbar. Bitte Verbindung prüfen und nochmals versuchen.",
     stop: "Anhalten",

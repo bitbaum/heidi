@@ -6,7 +6,7 @@ const send = (label: string, say = label): RowItem => ({ kind: "send", label, sa
 const grammar: RowItem = { kind: "link", label: "Grammatik", href: "/de/grammatik/ch" };
 
 test("replies come first, then the app's own items in their order", () => {
-  const row = answerRow(["Ja", "Nein"], [send("Antwort schreiben", "Wie antworte ich?"), send("Wort für Wort")]);
+  const row = answerRow(["Ja", "Nein"], [send("Antwort schreiben", "Wie antworte ich?"), send("Wort für Wort")], 5);
   assert.deepEqual(
     row.map((i) => i.label),
     ["Ja", "Nein", "Antwort schreiben", "Wort für Wort"],
@@ -29,12 +29,12 @@ test(`never more than ${MAX_ROW}`, () => {
   assert.equal(row.length, MAX_ROW);
   assert.deepEqual(
     row.map((i) => i.label),
-    ["a", "b", "c", "d", "e"],
+    ["a", "b", "c"],
   );
 });
 
 test("an action keeps its place when replies fill the row; a sentence gives way", () => {
-  const row = answerRow(["a", "b", "c", "d"], [send("e"), grammar, send("f")]);
+  const row = answerRow(["a", "b", "c", "d"], [send("e"), grammar, send("f")], 5);
   assert.deepEqual(
     row.map((i) => i.label),
     ["a", "b", "c", "d", "Grammatik"],
@@ -44,7 +44,7 @@ test("an action keeps its place when replies fill the row; a sentence gives way"
 
 test("no replies: the app's own items alone, still capped", () => {
   assert.deepEqual(answerRow([], []), []);
-  const row = answerRow([], [send("1"), send("2"), grammar, send("3"), send("4"), send("5"), send("6")]);
+  const row = answerRow([], [send("1"), send("2"), grammar, send("3"), send("4"), send("5"), send("6")], 5);
   assert.deepEqual(
     row.map((i) => i.label),
     ["1", "2", "Grammatik", "3", "4"],

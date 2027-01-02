@@ -9,6 +9,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Titles } from "@/lib/i18n/chrome-words";
 import type { Locale } from "@/lib/i18n/locales";
 import { AnswerView } from "./answer-view";
+import { answerActions } from "./ready-draft";
 import { Failed, FromHeidi, Mine, Said } from "./bubble";
 import { GuestPrompt } from "./guest-prompt";
 import { ChatCap } from "./chat-cap";
@@ -191,6 +192,7 @@ export function Transcript({
                 // with whatever was asked most recently.
                 <>
                   <AnswerView
+                    part="answer"
                     answer={m.answer}
                     t={t}
                     voiceT={voiceT}
@@ -212,6 +214,8 @@ export function Transcript({
                       from the person's own phone (`shareTarget`). */}
                   <AnswerActions
                     text={m.answer.text}
+                    copyText={answerActions(m.answer).copy}
+                    listen={answerActions(m.answer).listen}
                     messageId={m.id}
                     onFeedback={onFeedback}
                     // No Share here: it shared ANY answer, a received letter's
@@ -232,7 +236,21 @@ export function Transcript({
                       feedbackMore: t.feedback.more,
                       feedbackSend: t.feedback.send,
                       feedbackThanks: t.feedback.thanks,
+                      feedbackClose: t.attachMenu.close,
                     }}
+                  />
+                  <AnswerView
+                    part="next"
+                    answer={m.answer}
+                    t={t}
+                    voiceT={voiceT}
+                    navT={navT}
+                    scenesT={scenesT}
+                    context={askedBefore(messages, i, me)}
+                    onMove={onMove}
+                    onReply={i === last ? replyable : undefined}
+                    latest={i === last}
+                    locale={locale}
                   />
                   {m.guestDone && locale && <GuestPrompt t={t.guest} locale={locale} />}
                 </>
@@ -290,6 +308,7 @@ function askedBefore(messages: ChatMessage[], at: number, me: string): string | 
  * pasted link in a suggestion cannot push the full chat sideways either.
  */
 export function AnswerFooter({
+  part,
   answer,
   asked,
   t,
@@ -302,6 +321,8 @@ export function AnswerFooter({
 }: {
   /** Share makes a public page after a preview (`HEIDI_SHARE_PAGES`); off, it goes to the share sheet only. */
   sharePages?: boolean;
+  /** Above chatkit's row of actions, or under it (`AnswerView`). */
+  part: "answer" | "next";
   answer: Answer;
   /** The learner's line this answers, for a kept word's sentence. */
   asked?: string;
@@ -318,6 +339,7 @@ export function AnswerFooter({
   return (
     <div className="wrap-anywhere">
       <AnswerView
+        part={part}
         answer={answer}
         t={t}
         voiceT={voiceT}

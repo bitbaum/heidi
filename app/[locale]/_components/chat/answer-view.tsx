@@ -13,8 +13,7 @@ import { LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 import { useDisplay } from "../course/use-display";
 import type { Dictionary } from "@/lib/i18n";
 import type { Titles } from "@/lib/i18n/chrome-words";
-import { Copy } from "./copy-button";
-import { ReadyDraft, isReadyDraft } from "./ready-draft";
+import { isForTaking, isReadyDraft } from "./ready-draft";
 import { Speak } from "./speak-button";
 import { ChatMarkdown } from "./chat-markdown";
 import { AnswerGlosses } from "./answer-glosses";
@@ -52,6 +51,7 @@ export function AnswerView({
   onReply,
   locale,
   explanation = true,
+  part,
   latest = true,
   navT,
   scenesT,
@@ -77,6 +77,12 @@ export function AnswerView({
    */
   latest?: boolean;
   answer: Answer;
+  /**
+   * `answer`: what was asked for (the explanation, the line to send).
+   * `next`: what can be learnt from it and done next. The row with Copy stands
+   * between them, right under what it copies.
+   */
+  part: "answer" | "next";
   t: Dictionary["chat"];
   /**
    * The voice copy, passed rather than looked up: this is a client component
@@ -126,12 +132,15 @@ export function AnswerView({
   /** The footer exists only to name a form that is not Zurich German; it never says "found none". */
   const foreign = checkedForms(a);
 
-  return (
+  if (part === "answer") return (
     <>
       {explanation && (
         <ChatMarkdown onReply={onReply} text={a.text} className={`text-base leading-relaxed text-fg-primary ${ready ? "ready-draft" : ""}`} />
       )}
-      {ready && <ReadyDraft answer={a} t={t} />}
+      {/* Hooks for globals.css: in the full chat the message and the row
+          under it are chatkit's to draw. */}
+      {ready && <span data-ready-draft hidden />}
+      {isForTaking(a) && <span data-take hidden />}
       {a.textClean === false && (
         <p className="mt-1 font-mono text-caption text-danger">
           {t.flagged} {a.textFlags?.join(", ")}
@@ -170,8 +179,17 @@ export function AnswerView({
             </span>
             <span className="flex min-w-0 items-start gap-3">
               <Speak text={a.dialect} t={voiceT} dialect />
-              {a.dialectClean !== false && <Copy text={a.dialect} t={t} primary={a.mode === "produce"} />}
               {a.dialectClean !== false && share}
+              {!building && buildable(a.dialect, a.dialectClean !== false) && (
+                <button
+                  type="button"
+                  data-build-own-open
+                  onClick={() => setBuilding(true)}
+                  className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
+                >
+                  {t.buildOwn}
+                </button>
+              )}
             </span>
           </div>
           {/* `lang` on the dialect line. This is the most-read surface in
@@ -189,16 +207,6 @@ export function AnswerView({
               <p lang={display.tag} className="mt-1 text-lg leading-relaxed text-dialect">
                 {a.dialect}
               </p>
-              {buildable(a.dialect, a.dialectClean !== false) && (
-                <button
-                  type="button"
-                  data-build-own-open
-                  onClick={() => setBuilding(true)}
-                  className="mt-2 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
-                >
-                  {t.buildOwn}
-                </button>
-              )}
             </>
           )}
           {/* A flagged line is MARKED, never dropped. The learner cannot audit
@@ -228,6 +236,13 @@ export function AnswerView({
           {a.toneNote}
         </p>
       )}
+
+    </>
+  );
+  return (
+    <>
+      {/* What is said about a finished message: under it, never in it. */}
+      {ready && a.note && <p className="mb-0 mt-3 text-base leading-relaxed text-fg-primary">{a.note}</p>}
 
       <AnswerCorrections answer={a} t={t} />
 

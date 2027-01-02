@@ -478,7 +478,6 @@ export const rm: Dictionary = {
     },
     newChat: "Nova conversaziun",
     explanationsIn: "Decleraziuns per tudestg",
-    explanationsInVariety: "Decleraziuns {varietyIn}",
     notConfigured: "L'IA da Heidi è deactivada sin questa pagina per il mument, ti na pos far nagut. Turna pli tard; tes messadi è memorisà.",
     unreachable: "Heidi n'è betg cuntanschibla. Controllescha la connexiun ed emprova danovamain.",
     stop: "Fermar",

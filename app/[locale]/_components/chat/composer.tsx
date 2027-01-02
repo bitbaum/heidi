@@ -11,7 +11,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_TAGS } from "@/lib/i18n/locales";
 import type { Dictionary } from "@/lib/i18n";
 import { MAX_BYTES, MAX_EDGE, MAX_IMAGES } from "@/lib/domain/chat/image";
-import { PasteButton } from "./paste-button";
+import { PasteButton, usePasteRow } from "./paste-button";
 import { setChatPrefs, useChatPrefs } from "./chat-prefs";
 import { readIntent, type Intent } from "@/lib/domain/chat/intent";
 
@@ -87,7 +87,7 @@ export function Composer({
   inputRef?: RefObject<HTMLTextAreaElement | null>;
   autoFocus?: boolean;
   /**
-   * Show the Translate / Talk pills (`intentModes`). Only where the message
+   * Offer Translate beside the ordinary Auto (`intentModes`). Only where the message
    * goes to Heidi alone: in a group the switch would mean nothing.
    */
   intents?: boolean;
@@ -95,6 +95,7 @@ export function Composer({
   above?: React.ReactNode;
 }) {
   const prefs = useChatPrefs();
+  const pasteRow = usePasteRow(t.paste, value, onChange);
   return (
     <div
       // Sticky only where there IS something to scroll past. In an empty
@@ -111,7 +112,7 @@ export function Composer({
         onStop={onStop}
         {...composerOptions({ t, modelT, locale, images, dictation, intent: intents ? prefs.intent : undefined })}
         // The commonest first move there is: paste the line you were sent.
-        tools={<PasteButton label={t.paste} value={value} onPaste={onChange} />}
+        {...(intents ? { attachExtras: pasteRow } : { tools: <PasteButton label={t.paste} value={value} onPaste={onChange} /> })}
         above={above}
         footer={footer}
         inputRef={inputRef}
@@ -141,14 +142,16 @@ export function composerOptions({
   locale: Locale;
   images: boolean;
   dictation?: boolean;
-  /** The current Translate / Talk choice; given, the pills are shown. */
+  /** The current Translate / Talk choice; given, both are rows under the plus. */
   intent?: Intent;
   /** A conversation in the language being learned: the tag its microphone listens in (`chatMicTag`). Absent, the reader's own. */
   practiceIn?: string;
-}): Pick<ComposerProps, "ariaLabel" | "attach" | "attachmentOnlyText" | "voice" | "labels" | "modes" | "mode" | "onModeChange"> {
+}): Pick<ComposerProps, "ariaLabel" | "attach" | "attachmentOnlyText" | "voice" | "labels" | "layout" | "modes" | "mode" | "onModeChange" | "restingMode"> {
   const labels = composerLabels(t, modelT, Boolean(practiceIn));
 
   return {
+    // One row: plus, words, microphone, send. It grows with what is written.
+    layout: "inline",
     ariaLabel: t.placeholder,
     attach: images ? { maxFiles: MAX_IMAGES, maxImageEdge: MAX_EDGE, maxImageBytes: MAX_BYTES } : false,
     // A screenshot alone is the commonest question there is.
@@ -160,9 +163,14 @@ export function composerOptions({
 }
 
 /**
- * Translate or talk: two pills in the box, one tap apart (chatkit's
- * `modes`). The reason it exists is in `lib/domain/chat/intent.ts`. The
- * choice is remembered (`chat-prefs.ts`) and rides with every message.
+ * Translate or talk (chatkit's `modes`). The reason it exists is in
+ * `lib/domain/chat/intent.ts`. The choice is remembered (`chat-prefs.ts`) and
+ * rides with every message.
+ *
+ * Auto is where a person rests: it works out what a message wants, so it needs
+ * no button. Translate is a row under the plus, and while it is on the box
+ * says so with a chip that one tap puts away. As two pills they stood in the
+ * box all day and cost it a row.
  */
 export function intentModes(t: Dictionary["chat"], intent: Intent) {
   return {
@@ -171,6 +179,7 @@ export function intentModes(t: Dictionary["chat"], intent: Intent) {
       { id: "talk", label: t.intentTalk, hint: t.intentTalkHint },
     ],
     mode: intent,
+    restingMode: "talk",
     onModeChange: (id: string) => setChatPrefs({ intent: readIntent(id) }),
   };
 }

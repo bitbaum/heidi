@@ -1,8 +1,6 @@
 "use client";
 
 import type { Answer } from "@/lib/domain/chat/types";
-import type { Dictionary } from "@/lib/i18n";
-import { Copy } from "./copy-button";
 
 /** A finished message for somebody to send: the whole of `text`, and nothing else in it (`everydayPrompt`). */
 export function isReadyDraft(answer: Answer): boolean {
@@ -10,18 +8,24 @@ export function isReadyDraft(answer: Answer): boolean {
 }
 
 /**
- * The button under a finished message, then what is said about it.
+ * What the row under an answer does (chatkit's `actionsFor`): ONE Copy, and it
+ * takes what the person came for.
  *
- * A draft used to look like any other answer, with its Copy among the small
- * icons at the end, and was taken away by selecting it by hand (2027-01-02).
- * The frame around the message is drawn by globals.css (`data-ready-draft`),
- * because in the full chat the message itself is chatkit's to draw.
+ * There were two, a black one on the message and a small one in the row, and
+ * they did not copy the same thing (the owner, 2027-01-02: «I don't understand
+ * why there are two»). Where there is a line to send, Copy takes the line and
+ * not the sentence that introduces it. A line the gate refused is never
+ * offered as the thing to send, so there Copy takes the explanation.
+ *
+ * Listen: the line has its own, in the voice of its language (`Speak`), so a
+ * translation offers no second one that would read the introduction.
  */
-export function ReadyDraft({ answer, t }: { answer: Answer; t: Dictionary["chat"] }) {
-  return (
-    <div data-ready-draft>
-      <Copy text={answer.text} t={t} primary />
-      {answer.note && <p className="mb-0 mt-4 text-base leading-relaxed text-fg-primary">{answer.note}</p>}
-    </div>
-  );
+export function answerActions(answer: Answer): { copy: string; listen: boolean } {
+  const line = answer.dialect && answer.dialectClean !== false ? answer.dialect : null;
+  return { copy: line ?? answer.text, listen: !(answer.dialect && answer.mode === "produce") };
+}
+
+/** The answer is something to take away: its Copy is drawn as the button it is (`data-take` in globals.css). */
+export function isForTaking(answer: Answer): boolean {
+  return isReadyDraft(answer) || (answer.mode === "produce" && Boolean(answer.dialect) && answer.dialectClean !== false);
 }

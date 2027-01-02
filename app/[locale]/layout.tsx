@@ -38,6 +38,7 @@ import { offered, type CourseId } from "@/lib/course/registry";
 import { CourseProvider } from "./_components/course/course-provider";
 import { CourseAsk } from "./_components/course/course-ask";
 import { CourseChip } from "./_components/course/course-chip";
+import { CourseMenuProvider } from "./_components/course/course-menu";
 import { SyncRunner } from "./_components/sync/sync-runner";
 import { SessionMonitor } from "./_components/shell/session-monitor";
 import { ShellWordsProvider } from "./_components/shell/shell-words";
@@ -187,6 +188,7 @@ export default async function LocaleLayout({
         </a>
 
         <CourseProvider course={course.course.id}>
+        <CourseMenuProvider current={course.course.id} courses={options} locale={locale} languageLabel={dict.settings.languageTitle} t={dict.settings.course}>
           <SiteHeader
             locale={locale}
             dict={chromeWords(dict)}
@@ -200,7 +202,7 @@ export default async function LocaleLayout({
             locale={locale}
             back={dict.phone.back}
             // What the learner is learning, on the five main screens of a phone, which have no header to say it.
-            course={options.length > 1 ? <CourseChip current={course.course.id} courses={options} locale={locale} languageLabel={dict.settings.languageTitle} asked={!signedIn && !(await deviceNamesCourse())} t={dict.settings.course} /> : undefined}
+            course={options.length > 1 ? <CourseChip languageLabel={dict.settings.languageTitle} asked={!signedIn && !(await deviceNamesCourse())} t={dict.settings.course} /> : undefined}
             names={{ ...Object.fromEntries(ROUTES.filter((r) => r.segment).map((r) => [r.segment, dict.nav[r.key]])), practice: dict.phone.practise, together: dict.nav.groupTogether, me: dict.phone.me, "manage/more": dict.shell.more }}
           />
 
@@ -229,6 +231,7 @@ export default async function LocaleLayout({
 
           {/* «Which language do you want to learn?», once per device, when the site teaches more than one. */}
           {multi && <Suspense fallback={null}><CourseAsk current={course.course.id} courses={options} signedIn={signedIn} seat={seat} language={LOCALE_NAMES[locale]} t={dict.settings.course} /></Suspense>}
+        </CourseMenuProvider>
         </CourseProvider>
 
         {/* The Loki feedback widget. The owner looks at their own site,
