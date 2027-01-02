@@ -2,15 +2,14 @@
 
 import { useClipboard } from "@bitbaum/chatkit/react";
 import type { Dictionary } from "@/lib/i18n";
-import { CTA_SMALL } from "../shared/cta";
 
 /**
  * Copy a line Heidi produced.
  *
  * The point of the whole product on the produce side: a learner who cannot yet
  * write the dialect gets a sentence they can paste into the chat they are
- * actually having. So the copy button sits on the dialect block and on every
- * suggestion, not in a menu.
+ * actually having. So every suggestion has its own. The answer itself is
+ * copied by the one button in the row under it (`answerActions`).
  *
  * The write and the label that resets are the fleet's (`useClipboard` in
  * `@bitbaum/chatkit`); a refused write leaves the label alone rather than
@@ -20,12 +19,9 @@ import { CTA_SMALL } from "../shared/cta";
 export function Copy({
   text,
   t,
-  primary = false,
 }: {
   text: string;
   t: Dictionary["chat"];
-  /** The one button under a whole message Heidi wrote (`ReadyDraft`): taking it away is the point of the turn. */
-  primary?: boolean;
 }) {
   const { copied: done, copy } = useClipboard(1600);
   return (
@@ -51,7 +47,7 @@ export function Copy({
        * because the alignment IS the two numbers being equal; `items-start` on
        * the row cannot fix a disagreement about how tall a control is.
        */
-      className={primary ? CTA_SMALL : "inline-flex min-h-11 shrink-0 items-center text-sm text-link underline underline-offset-4 hover:text-accent"}
+      className="inline-flex min-h-11 shrink-0 items-center text-sm text-link underline underline-offset-4 hover:text-accent"
     >
       {done ? t.copied : t.copy}
     </button>

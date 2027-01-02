@@ -470,7 +470,6 @@ export const ru: Dictionary = {
     },
     newChat: "Новый разговор",
     explanationsIn: "Объяснения на русском",
-    explanationsInVariety: "Объяснения {varietyIn}",
     notConfigured: "ИИ Heidi на этом сайте сейчас отключён, ты ничего не можешь с этим сделать. Загляни позже; твоё сообщение сохранено.",
     unreachable: "Heidi недоступна. Проверь соединение и попробуй ещё раз.",
     stop: "Остановить",

@@ -485,7 +485,6 @@ export const gsw: Dictionary = {
     },
     newChat: "Neus Gspröch",
     explanationsIn: "Erklärige {varietyIn}",
-    explanationsInVariety: "Erklärige {varietyIn}",
     notConfigured: "D KI vo de Heidi isch uf dere Siite grad abgschaltet, du chasch also nüt dra ändere. Chum spöter wieder; dini Nachricht isch gspeicheret.",
     unreachable: "Heidi isch nöd erreichbar. Bitte d Verbindig prüefe und nomal probiere.",
     stop: "Aahalte",

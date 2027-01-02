@@ -1,12 +1,52 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { AttachExtra } from "@bitbaum/chatkit/react";
 import { PasteIcon } from "./icons";
 
 const noop = () => () => {};
 
+/** False on the server and during hydration, so markup matches; true after, where the clipboard can be read at all. */
+function useCanPaste(): boolean {
+  return useSyncExternalStore(
+    noop,
+    () => typeof navigator !== "undefined" && typeof navigator.clipboard?.readText === "function",
+    () => false,
+  );
+}
+
+/** What was just copied, or "": refused or empty leaves the box as it is, and the ordinary long-press still works. */
+async function readClipboard(): Promise<string> {
+  try {
+    return (await navigator.clipboard.readText()).trim();
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Paste what was just copied — one tap, in the box.
+ * Paste, as a row in the sheet the plus opens: nothing in the box is a control
+ * the person did not ask for (the owner, 2027-01-02: the box took half the
+ * screen). What is already written stays; the pasted line goes under it.
+ */
+export function usePasteRow(label: string, value: string, onPaste: (text: string) => void): readonly AttachExtra[] {
+  if (!useCanPaste()) return [];
+  return [
+    {
+      id: "paste",
+      label,
+      icon: <PasteIcon />,
+      onPick: () =>
+        void readClipboard().then((text) => {
+          if (text) onPaste(value.trim() ? `${value.trimEnd()}\n${text}` : text);
+        }),
+    },
+  ];
+}
+
+/**
+ * Paste what was just copied — one tap, in the box. Only in a box that has no
+ * plus (a group, a table): everywhere else it is a row there (`usePasteRow`).
  *
  * Nearly every first message in Heidi is a line somebody else wrote: a
  * WhatsApp from the neighbour, a sentence off a poster. The person has just
@@ -31,13 +71,8 @@ export function PasteButton({
   value: string;
   onPaste: (text: string) => void;
 }) {
-  // False on the server and during hydration, so markup matches; true after.
-  const canRead = useSyncExternalStore(
-    noop,
-    () => typeof navigator !== "undefined" && typeof navigator.clipboard?.readText === "function",
-    () => false,
-  );
-  if (!canRead || value.trim()) return null;
+  const canPaste = useCanPaste();
+  if (!canPaste || value.trim()) return null;
 
   return (
     <button
@@ -46,13 +81,8 @@ export function PasteButton({
       aria-label={label}
       title={label}
       onClick={async () => {
-        try {
-          const text = (await navigator.clipboard.readText()).trim();
-          if (text) onPaste(text);
-        } catch {
-          // Refused or empty: leave the box as it is. The ordinary long-press
-          // paste still works, so there is nothing to explain.
-        }
+        const text = await readClipboard();
+        if (text) onPaste(text);
       }}
     >
       <PasteIcon />

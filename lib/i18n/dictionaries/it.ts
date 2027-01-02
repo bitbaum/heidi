@@ -462,7 +462,6 @@ export const it: Dictionary = {
     },
     newChat: "Nuova conversazione",
     explanationsIn: "Spiegazioni in italiano",
-    explanationsInVariety: "Spiegazioni {varietyIn}",
     notConfigured: "L'IA di Heidi è spenta su questo sito al momento, quindi non puoi farci nulla. Torna più tardi; il tuo messaggio è salvato.",
     unreachable: "Heidi non è raggiungibile. Controlla la connessione e riprova.",
     stop: "Ferma",

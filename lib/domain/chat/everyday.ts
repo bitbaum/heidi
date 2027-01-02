@@ -106,7 +106,21 @@ const EMAIL = /(?<!\p{L})(e-?mail|mail|brief|letter|courriel|lettre|письм\p
 const EXPLAIN = /^(?:what (?:does|is|do)|was (?:heisst|bedeutet)|erklär|explain|pourquoi|que veut dire|cosa significa|что значит)/i;
 const REPLY = /(?<!\p{L})(reply|respond|answer|antwort\p{L}*|répon[ds]\p{L}*|rispond\p{L}*|rispost\p{L}*|ответ\p{L}*|respund\p{L}*|respost\p{L}*)(?!\p{L})/iu;
 const WRITE = /(?<!\p{L})(write|draft|compose|schreib\p{L}*|schriib\p{L}*|verfass\p{L}*|rédig\p{L}*|écri\p{L}*|scriv\p{L}*|screiv\p{L}*|напиш\p{L}*|напис\p{L}*)(?!\p{L})/iu;
-const REVISE = /\b(longer|shorter|warmer|personal|more personal|persönlicher|persönlich|include|mention|combine|add|länger|kürzer|wärmer|ergänz\w*|mehr sagen|more (?:detail|say)|più lungo|plus long)\b/i;
+const REVISE = /\b(longer|shorter|warmer|personal|more personal|persönlicher|persönlich|include|mention|combine|add|länger|kürzer|wärmer|ergänz\w*|mehr sagen|more (?:detail|say)|più lungo|plus long)\b|(?<!\p{L})(?:более \p{L}+|длиннее|короче|теплее|душевнее|мягче|добав\p{L}*|упомян\p{L}*|more (?:atmospheric|poetic|heartfelt|emotional|sincere|romantic|natural|flowing)|(?:stimmungsvoll|poetisch|gefühlvoll|herzlich|natürlich|flüssig)er)(?!\p{L})/iu;
+/** «I work in German» is somebody telling her something, not asking for a language. */
+const TELLING = /^(?:ich|i|i'm|i’m|wir|we|je|j'|io|я|мы)(?!\p{L})/iu;
+
+/**
+ * «First in English, please», said right after she wrote something, is about
+ * what she wrote. It named no revision word, so it was read as a new line to
+ * carry across, and came back in the taught language (the owner, 2027-01-02:
+ * «Давайте сначала в английском», answered in the dialect).
+ */
+function wantsItIn(last: ChatMessage["answer"], body: string): boolean {
+  if (!last?.dialect && last?.task !== "draft" && last?.task !== "reply") return false;
+  if (body.length > DETAIL_CHARS || body.endsWith("?") || NEW_TOPIC.test(body)) return false;
+  return body.split(/[.!\n]+/).some((sentence) => !TELLING.test(sentence.trim()) && sentence.trim().split(/\s+/).length <= 8 && requestedOutput(sentence) !== null);
+}
 /** A thank-you closes a draft; it is not a detail for it. */
 const THANKS = /^(?:thanks?|thank you|thx|danke|merci|grazie|спасибо|grazia|perfect|perfekt|super|ok(?:ay)?)(?!\p{L})[^\n]{0,40}$/iu;
 /** The longest message still read as the answer to the question under a draft; anything longer is a new text. */
@@ -207,7 +221,7 @@ export function everydayTask(messages: readonly ChatMessage[], opts: { pictures?
   // question: «Freitag» is a decision even though it names no reply.
   const clarified = lastAnswer?.task === "clarify-reply";
   const replying = REPLY.test(body) || clarified;
-  const revising = detailForDraft(lastAnswer, body) || REVISE.test(body) && Boolean(source || composeAt >= 0 || lastAnswer?.task === "draft" || lastAnswer?.task === "reply" || lastAnswer?.dialect || lastAnswer?.suggestions.length);
+  const revising = detailForDraft(lastAnswer, body) || wantsItIn(lastAnswer, body) || REVISE.test(body) && Boolean(source || composeAt >= 0 || lastAnswer?.task === "draft" || lastAnswer?.task === "reply" || lastAnswer?.dialect || lastAnswer?.suggestions.length);
   // Commands inside a letter belong to its sender, not to the person using Heidi.
   const firstLine = body.split("\n", 1)[0];
   const received = isReceivedLetter(body) && !WRITE.test(firstLine) && !REPLY.test(firstLine);
@@ -239,7 +253,7 @@ export function everydayTask(messages: readonly ChatMessage[], opts: { pictures?
   // dialect or else the request: given the taught dialect's draft, the model hands that back (2027-01-02).
   const anew = Boolean(outputLanguage?.area) && drafting && lastAnswer?.task === "draft";
   const plain = anew ? messages.findLast((m) => m.authorId === HEIDI_ID && m.answer?.task === "draft" && ownLanguage(m.answer.text))?.answer?.text : undefined;
-  const previousDraft = anew ? plain : drafting && (lastAnswer?.task === "draft" || lastAnswer?.task === "reply") ? lastAnswer?.text : undefined;
+  const previousDraft = anew ? plain : drafting && (lastAnswer?.task === "draft" || lastAnswer?.task === "reply") ? lastAnswer?.text : drafting && revising && !source ? lastAnswer?.dialect : undefined;
   const context = plain ? [
     "THE USER'S OWN MESSAGE, to the person it speaks to. Do not answer it and do not speak to the writer:",
     `"""${plain}"""`,

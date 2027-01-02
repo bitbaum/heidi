@@ -23,6 +23,10 @@ PR. Prose under a heading is for the human reader; only the bullets travel.
 
 ## 2027-01-02
 
+- **The chat is mostly conversation now.** On a phone of 360×640 the messages have 474 of the 640 pixels. The course stands under the chat's title instead of in a bar of its own, the model is a row in the menu, and the box is one row: plus, words, microphone, send. Translate, pictures and Paste are behind the plus.
+- **One Copy under an answer.** There were two, and they did not copy the same thing. It now takes the sentence to send, or the whole message.
+- **An answer stays at its beginning,** instead of scrolling to the buttons under it. Under a translated line the words to keep and the other ways to say it are folded to one line each, and there are at most three buttons.
+- **«Сначала в английском» is English.** A language named after Russian «в», and «first in English» right after a message Heidi wrote, came back in dialect.
 - **Heidi writes the message and keeps talking about it.** What she writes for you to send stands in a frame with one Copy button; what she says about it, and her one question, stand under it. A rule against a model's commentary on itself had removed that line from every draft.
 - **Your answer changes the draft.** «His name is Tom» after an email to the boss used to start something new, in another language. It now goes into the same email.
 - **A request is not translated by mistake.** The holiday card on Translate came back translated instead of asking who the message is for. Any other request translated on that switch has a button under it, «Write it for me».

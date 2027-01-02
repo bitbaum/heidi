@@ -10,7 +10,6 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { dbConfigured } from "@/lib/db";
 import { mayRead } from "@/lib/domain/conversations/rules";
 import { conversationById } from "@/lib/domain/conversations/store";
-import { explanationsInLabels } from "@/lib/i18n/explained-in-labels";
 import { sharePagesOn } from "@/lib/domain/share/phrase";
 import { ChatWorkspace } from "../../_components/chat/workspace";
 import { SignInToKeep } from "../sign-in-to-keep";
@@ -72,7 +71,6 @@ export default async function ConversationPage({
       key={id}
       locale={locale}
       dict={chromeWords(dict)}
-      explanationsIn={explanationsInLabels()}
       signedIn
       signInSlot={authEnabled ? <SignInToKeep locale={locale} label={dict.chat.full.signInToKeep} /> : null}
       conversationId={id}

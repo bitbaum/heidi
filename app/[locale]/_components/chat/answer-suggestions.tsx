@@ -1,5 +1,6 @@
 "use client";
 
+import { Fold } from "./fold";
 import type { Answer } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import { suggestionLabel } from "@/lib/domain/chat/moves";
@@ -30,9 +31,8 @@ export function AnswerSuggestions({
   const display = useDisplay();
   if (a.suggestions.length === 0) return null;
   return (
-    <div className="mt-3 border-t border-border-subtle pt-3" data-fc-avoid>
-      <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.suggestionsTitle}</h3>
-      <ul className="mt-2 flex flex-col gap-2">
+    <Fold title={t.suggestionsTitle} count={a.suggestions.length} open={a.mode !== "produce"}>
+      <ul className="mt-1 flex flex-col gap-2">
         {a.suggestions.map((s) => (
           <li key={`${s.label}-${s.text}`} className="rounded-control border border-border-subtle p-2">
             {/* The same row as the dialect block's, for the same reasons. */}
@@ -92,7 +92,7 @@ export function AnswerSuggestions({
           </li>
         ))}
       </ul>
-    </div>
+    </Fold>
   );
 }
 

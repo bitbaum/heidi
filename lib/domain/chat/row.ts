@@ -38,8 +38,8 @@ export type RowItem =
   /** Navigates instead of sending. */
   | { kind: "link"; label: string; href: string };
 
-/** Five: two short lines on a 320px phone, one on anything wider. */
-export const MAX_ROW = 5;
+/** Three. It was five, two or three lines of buttons on a phone under every answer, more than the answer (2027-01-02). */
+export const MAX_ROW = 3;
 
 function fold(s: string): string {
   return s.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLocaleLowerCase();

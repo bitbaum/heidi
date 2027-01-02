@@ -42,6 +42,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
       date: "2027-01-02",
+      tag: "improvement",
+      title: "Mehr Platz für das Gespräch im Chat",
+      summary: "Oben eine schmale Zeile, unten eine. Dazwischen stehen deine Nachrichten.",
+      items: [
+        "Übersetzen, Bilder und Einfügen sind hinter dem Plus. Das Modell steht im Menü oben rechts, der Kurs unter dem Titel.",
+        "Unter einer Antwort steht nur noch ein Knopf «Kopieren». Er nimmt genau das mit, was du schicken willst.",
+        "Eine Antwort bleibt an ihrem Anfang stehen. Wörter und andere Varianten öffnest du mit einem Tipp.",
+        "«Zuerst auf Englisch», direkt nach einer Nachricht gesagt, ergibt jetzt Englisch.",
+      ],
+    },
+    {
+      date: "2027-01-02",
       tag: "feature",
       title: "Deine Nachricht ist fertig zum Kopieren, und das Gespräch geht weiter",
       summary: "Die fertige Nachricht steht in einem Rahmen, mit einem Knopf zum Kopieren. Eine kurze Frage dazu steht darunter.",
@@ -1629,6 +1641,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2027-01-02",
+      tag: "improvement",
+      title: "More room for the conversation in the chat",
+      summary: "One slim row at the top, one at the bottom. Your messages have the space between.",
+      items: [
+        "Translate, pictures and Paste are behind the plus. The model is in the menu at the top right, the course under the title.",
+        "There is one Copy button under an answer. It takes exactly what you want to send.",
+        "An answer stays at its beginning. Words and other ways to say it open with one tap.",
+        "«First in English», said right after a message, now gives you English.",
+      ],
+    },
     {
       date: "2027-01-02",
       tag: "feature",

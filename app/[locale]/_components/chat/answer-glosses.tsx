@@ -1,5 +1,6 @@
 "use client";
 
+import { Fold } from "./fold";
 import type { Answer } from "@/lib/domain/chat/types";
 import type { Dictionary } from "@/lib/i18n";
 import { sentenceWith } from "@/lib/domain/saved/context";
@@ -30,9 +31,8 @@ export function AnswerGlosses({
   const { level } = useBridgeLevel();
   if (a.glosses.length === 0) return null;
   return (
-    <div className="mt-3 border-t border-border-subtle pt-3">
-      <h3 className="font-mono text-caption uppercase tracking-caps text-fg-muted">{t.glossTitle}</h3>
-      <ul className="mt-2 flex flex-col gap-1.5">
+    <Fold title={t.glossTitle} count={a.glosses.length} open={a.mode !== "produce"}>
+      <ul className="mt-1 flex flex-col gap-1.5">
         {a.glosses.map((g) => {
           const shown = glossColumns(g, level, display.bridgeTag);
           return (
@@ -60,6 +60,6 @@ export function AnswerGlosses({
           );
         })}
       </ul>
-    </div>
+    </Fold>
   );
 }

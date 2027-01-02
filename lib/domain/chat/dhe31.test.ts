@@ -282,11 +282,11 @@ describe("DHE-31: the language chips are the closed vocabulary and the existing 
     const send = (label: string): RowItem => ({ kind: "send", label, say: label });
     const words = { moves: getDictionary("en").chat.moves as Record<string, unknown>, learn: {} };
     const own = ownRowItems([{ id: "rephrase", axis: "shorter" }, { id: "rephrase", axis: "warmer" }], [], words, () => null, (t) => t, ["swiss", "french"]);
-    const row = answerRow(["a", "b", "c", "d"], own);
+    const row = answerRow(["a", "b", "c", "d"], own, 5);
     assert.deepEqual(
       row.map((i) => i.label),
       ["a", "b", "c", "d", "In written German"],
     );
-    assert.deepEqual(answerRow([], [send("x"), ...own]).map((i) => i.label), ["x", "Shorter", "Warmer", "In written German", "In French"]);
+    assert.deepEqual(answerRow([], [send("x"), ...own], 5).map((i) => i.label), ["x", "Shorter", "Warmer", "In written German", "In French"]);
   });
 });

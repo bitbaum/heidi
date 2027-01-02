@@ -34,7 +34,8 @@ export function PhoneTop({ locale, names, back, course }: { locale: Locale; /** 
   const place = placeOf(useRest());
   if (place.frame === "site") return null;
   if (place.back === null) {
-    if (!course || place.area !== "learner") return <div data-app-frame="root" hidden />;
+    // The chat names the course under its own title: a second bar above its header took a line of the conversation.
+    if (!course || place.area !== "learner" || place.tab === "heidi") return <div data-app-frame="root" hidden />;
     return (
       <div data-app-frame="root" data-app-course className="pt-[env(safe-area-inset-top)] md:hidden lg:block 2xl:hidden print:hidden">
         {/* On a wide window, in line with the page under it (`Shell`). */}

@@ -70,6 +70,7 @@ export function threadLabels(t: T, voiceT: Dictionary["voice"]): Partial<ThreadL
     feedbackMore: t.feedback.more,
     feedbackSend: t.feedback.send,
     feedbackThanks: t.feedback.thanks,
+    feedbackClose: t.attachMenu.close,
     thinking: t.thinking,
     working: t.thinking,
     // After eight quiet seconds (`@bitbaum/chatkit` 0.64, `waitingLabel`).

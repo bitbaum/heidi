@@ -43,7 +43,7 @@
     "@bitbaum/adminkit": "file:vendor/bitbaum-adminkit-0.11.0.tgz",
     "@bitbaum/ai-kit": "^1.50.0",
     "@bitbaum/bip-kit": "^0.20.0",
-    "@bitbaum/chatkit": "^0.71.2",
+    "@bitbaum/chatkit": "^0.72.0",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/langkit": "^0.4.0",
     "@bitbaum/limitkit": "^0.2.2",

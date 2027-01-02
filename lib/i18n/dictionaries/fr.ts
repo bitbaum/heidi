@@ -462,7 +462,6 @@ export const fr: Dictionary = {
     },
     newChat: "Nouvelle conversation",
     explanationsIn: "Explications en français",
-    explanationsInVariety: "Explications {varietyIn}",
     notConfigured: "L'IA de Heidi est désactivée sur ce site pour le moment : tu ne peux rien y changer. Reviens plus tard ; ton message est enregistré.",
     unreachable: "Heidi est injoignable. Vérifie ta connexion et réessaie.",
     stop: "Arrêter",

@@ -22,8 +22,8 @@ import { canWriteArea } from "./area-forms.ts";
 
 export type OutputLanguage = { code: string; name: string; /** A dialect area that is no course (`area-forms.ts`). */ area?: string };
 
-/** «auf/uf/in/en/in/на/по-» + a language: the phrase that makes it a target. */
-const PREPOSITION = "(?:auf|uf|in|into|en|на|по-)";
+/** «auf/uf/in/en/in/на/в/по-» + a language: the phrase that makes it a target. «в английском» is how people say it, whatever the grammar book prefers (2027-01-02). */
+const PREPOSITION = "(?:auf|uf|in|into|en|на|в|по-)";
 
 const PATTERNS: [string, RegExp][] = Object.entries(NAMES).map(([code, names]) => [
   code,

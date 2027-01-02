@@ -114,3 +114,20 @@ test("into another area's dialect it is written anew, not copied from the taught
   assert.equal(next?.previousDraft, plain);
   assert.ok(next?.messages.every((m) => m.authorId !== HEIDI_ID));
 });
+
+test("«first in English», right after she wrote something, is that text in English", () => {
+  const line = heidi({ mode: "produce", text: "Так это говорят.", dialect: "Ich han di gern." });
+  for (const body of ["Можем это более атмосферный. Давайте сначала в английском.", "Давайте сначала в английском", "First in English please", "Zuerst auf Englisch bitte.", "D'abord en anglais"]) {
+    for (const before of [line, drafted[1]!]) {
+      const next = everydayTask([drafted[0]!, before, said(body)]);
+      assert.equal(next?.task, "draft", body);
+      assert.equal(next?.outputLanguage?.code, "en", body);
+      assert.ok(next?.previousDraft, body);
+    }
+  }
+});
+
+test("a sentence that only mentions a language is no request for one", () => {
+  const line = heidi({ mode: "produce", text: "So.", dialect: "Hoi zäme" });
+  for (const body of ["I work in English all day", "Ich arbeite auf Englisch"]) assert.equal(everydayTask([said("Hallo zusammen"), line, said(body)]), null, body);
+});
