@@ -47,7 +47,8 @@ export function cutTalkMeta(text: string, starts: readonly RegExp[]): string {
 
 /**
  * The answer as a learner may see it. `tone`, `toneNote` and `note` survive only
- * on mode "understand", and even there only what is not classifier output.
+ * on mode "understand", and even there only what is not classifier output;
+ * `note` also under a draft or a reply.
  */
 export function withoutMeta(answer: Answer): Answer {
   const { tone, toneNote, note, ...rest } = answer;
@@ -61,6 +62,10 @@ export function withoutMeta(answer: Answer): Answer {
   } else {
     const cut = cutMeta(answer.text, META_TEXT_STARTS);
     if (cut && cut !== answer.text.trim()) out.text = cut;
+    // Under a message Heidi wrote, `note` is not commentary: it is what she says
+    // to the learner, and the question that keeps the talk going (`everydayPrompt`).
+    const said = note && (answer.task === "draft" || answer.task === "reply") ? cutMeta(note) : "";
+    if (said) out.note = said;
   }
   return out;
 }

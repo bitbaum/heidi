@@ -113,6 +113,14 @@ export function noteServed(model: string): void {
   for (const l of servedListeners) l();
 }
 
+/**
+ * Heidi asked the reader something although the switch stood on Translate (the
+ * holiday card): their answer is for her, so the switch follows to Auto.
+ */
+export function followQuestion(answer: { task?: string } | null | undefined): void {
+  if (answer?.task === "clarify-reply" && readChatPrefs().intent === "translate") setChatPrefs({ intent: "talk" });
+}
+
 export function useLastServed(): string {
   return useSyncExternalStore(
     (l) => {

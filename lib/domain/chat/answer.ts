@@ -98,6 +98,8 @@ function decodeStored(value: unknown): Answer | null {
   return {
     text,
     ...(readAnswerTask(a.task) ? { task: readAnswerTask(a.task) } : {}),
+    ...(a.asksToWrite === true ? { asksToWrite: true as const } : {}),
+    ...(a.unasked === true ? { unasked: true as const } : {}),
     // Checked against the list: collapsing to two values turned every stored
     // "answer" into "understand" on reload.
     mode: MODES.includes(a.mode as Mode) ? (a.mode as Mode) : "understand",

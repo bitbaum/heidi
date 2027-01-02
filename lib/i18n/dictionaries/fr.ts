@@ -299,6 +299,9 @@ export const fr: Dictionary = {
       choose: "Le message te laisse le choix : {options}. Que choisis-tu – ou déclines-tu ?",
       chooseOpen: "Le message attend une décision de ta part. Acceptes-tu, refuses-tu ou proposes-tu autre chose ?",
       draftIn: "Voici le brouillon en {language}.",
+      bareAsk: "Voici ton texte, prêt à envoyer. Veux-tu que je l’écrive en {language} ?",
+      draftAsk: "Veux-tu que je change quelque chose, par exemple le ton ou la longueur ?",
+      areaDraft: "C’est un brouillon en haut-valaisan, d’après des formes de l’atlas linguistique. Je n’y suis pas fiable : fais-le lire à quelqu’un du Valais avant de l’envoyer.",
       practise: { label: "M'exercer", say: "Fais-moi un exercice à partir de cette situation." },
       practiseLead: "Exercice «{scene}» : quelqu'un te dit la phrase ci-dessous. Pose une question pour être sûr de bien comprendre.",
       practisePrivate: "Fait uniquement à partir de la compétence : rien de ton message n'y figure, et l'exercice reste dans ton chat.",
@@ -376,6 +379,7 @@ export const fr: Dictionary = {
     occasion: {
       title: "{name} : à qui veux-tu écrire ?",
       prompt: "Aide-moi à écrire un message à un proche. Occasion : {name}. Demande-moi pour qui il est et ce que je veux dire, puis rends-le personnel.",
+      ask: "Avec plaisir. Pour qui est le message, et que veux-tu dire ?",
       names: { newYear: "Nouvel An", christmas: "Noël", valentine: "Saint-Valentin", easter: "Pâques", mothersDay: "Fête des mères", nationalDay: "1er août" },
     },
     glossTitle: "Mots à retenir",
@@ -406,6 +410,7 @@ export const fr: Dictionary = {
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "À partir d’ici : {mode}",
     translateInstead: "Juste traduire",
+    writeInstead: "Écris-le pour moi",
     buildOwn: "Construis-la toi-même",
     buildHint: "Ta phrase, en morceaux. Touche les mots dans le bon ordre.",
     buildCheck: "Vérifier",

@@ -14,6 +14,7 @@ import { useDisplay } from "../course/use-display";
 import type { Dictionary } from "@/lib/i18n";
 import type { Titles } from "@/lib/i18n/chrome-words";
 import { Copy } from "./copy-button";
+import { ReadyDraft, isReadyDraft } from "./ready-draft";
 import { Speak } from "./speak-button";
 import { ChatMarkdown } from "./chat-markdown";
 import { AnswerGlosses } from "./answer-glosses";
@@ -109,6 +110,7 @@ export function AnswerView({
 }) {
   const display = useDisplay();
   const a = answer;
+  const ready = isReadyDraft(a);
   const [building, setBuilding] = useState(false);
   // The explanations are written in the reader's language, whatever the
   // field is called.
@@ -127,8 +129,9 @@ export function AnswerView({
   return (
     <>
       {explanation && (
-        <ChatMarkdown onReply={onReply} text={a.text} className="text-base leading-relaxed text-fg-primary" />
+        <ChatMarkdown onReply={onReply} text={a.text} className={`text-base leading-relaxed text-fg-primary ${ready ? "ready-draft" : ""}`} />
       )}
+      {ready && <ReadyDraft answer={a} t={t} />}
       {a.textClean === false && (
         <p className="mt-1 font-mono text-caption text-danger">
           {t.flagged} {a.textFlags?.join(", ")}
@@ -167,7 +170,7 @@ export function AnswerView({
             </span>
             <span className="flex min-w-0 items-start gap-3">
               <Speak text={a.dialect} t={voiceT} dialect />
-              {a.dialectClean !== false && <Copy text={a.dialect} t={t} />}
+              {a.dialectClean !== false && <Copy text={a.dialect} t={t} primary={a.mode === "produce"} />}
               {a.dialectClean !== false && share}
             </span>
           </div>
@@ -235,12 +238,28 @@ export function AnswerView({
 
       <AnswerSuggestions answer={a} t={t} voiceT={voiceT} readerLang={readerLang} readsVariety={readsVariety} />
 
-      {a.note && <p className="mt-3 text-sm text-fg-muted">{a.note}</p>}
+      {a.note && !ready && <p className="mt-3 text-sm text-fg-muted">{a.note}</p>}
 
       {/* Heidi ANSWERED (or declined) — and the reader may only have wanted
           their words carried across. One tap sends the same line again as a
           translation and leaves the composer on Translate. */}
-      {onMove && context && a.mode === "answer" && latest && (
+      {/* The other way round: carried across on the Translate switch, but it
+          asks for something to be written. One tap has it written. */}
+      {onMove && context && a.asksToWrite && latest && (
+        <button
+          type="button"
+          data-write-instead
+          onClick={() => {
+            setChatPrefs({ intent: "talk" });
+            onMove(context);
+          }}
+          className="mt-3 inline-flex min-h-11 items-center rounded-control border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors hover:bg-fg-primary hover:text-surface-page"
+        >
+          {t.writeInstead}
+        </button>
+      )}
+
+      {onMove && context && a.mode === "answer" && a.task !== "clarify-reply" && (!ready || a.unasked) && latest && (
         <button
           type="button"
           data-translate-instead

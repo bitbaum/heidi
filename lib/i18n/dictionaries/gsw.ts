@@ -322,6 +322,9 @@ export const gsw: Dictionary = {
       choose: "D Nachricht laat dir d Wahl: {options}. Für was entscheidisch du dich – oder sägsch ab?",
       chooseOpen: "D Nachricht wott en Entscheid vo dir. Sägsch zue, sägsch ab, oder schlaasch öppis anders vor?",
       draftIn: "Da isch de Entwurf uf {language}.",
+      bareAsk: "Das isch din Text, parat zum Schicke. Söll ich en uf {language} schriibe?",
+      draftAsk: "Söll ich öppis ändere, zum Biispil de Ton oder d Längi?",
+      areaDraft: "Das isch en Entwurf uf Wallisertitsch, nach Forme us em Sprachatlas. Ich bi da nöd sicher: Laa ne vor em Schicke öpper us em Wallis läse.",
       practise: { label: "Das üebe", say: "Mach mer us dere Situation en Üebig." },
       practiseLead: "Üebig «{scene}»: Öpper seit dir de Satz unedra. Frög nache, dass d sicher verstaasch, was gmeint isch.",
       practisePrivate: "Nur us de Fähigkeit gmacht: Nüüt us dinere Nachricht staht drin, und d Üebig bliibt i dim Chat.",
@@ -399,6 +402,7 @@ export const gsw: Dictionary = {
     occasion: {
       title: "{name}: Wem wotsch schriibe?",
       prompt: "Hilf mer, öpperem, wo mir nöch staht, e Nachricht z schriibe. Aalass: {name}. Frög mi, für wen sie isch und was ich wott säge, und machs persönlich.",
+      ask: "Gern. Für wer isch d Nachricht, und was wotsch säge?",
       names: { newYear: "Neujahr", christmas: "Wiehnacht", valentine: "Valentinstag", easter: "Oschtere", mothersDay: "Muettertag", nationalDay: "1. Auguscht" },
     },
     glossTitle: "Wörter wo sölled bliibe",
@@ -429,6 +433,7 @@ export const gsw: Dictionary = {
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Ab da: {mode}",
     translateInstead: "Nur übersetze",
+    writeInstead: "Schriibs für mich",
     buildOwn: "Selber boue",
     buildHint: "Din Satz, i Einzelteil. Tipp d Wörter i de richtige Reihefolg aa.",
     buildCheck: "Prüefe",

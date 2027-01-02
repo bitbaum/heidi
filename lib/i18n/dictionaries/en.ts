@@ -299,6 +299,9 @@ export const en: Dictionary = {
       choose: "The message leaves you a choice: {options}. Which do you choose – or do you decline?",
       chooseOpen: "The message needs a decision from you. Do you accept, decline, or suggest something else?",
       draftIn: "Here is the draft in {language}.",
+      bareAsk: "This is your text, ready to send. Shall I write it in {language}?",
+      draftAsk: "Shall I change anything, for example the tone or the length?",
+      areaDraft: "This is a draft in Valais German, built on forms from the dialect atlas. I am not reliable in it: have somebody from Valais read it before you send it.",
       practise: { label: "Practice this", say: "Make me an exercise from this situation." },
       practiseLead: "Exercise «{scene}»: someone says the line below to you. Ask back so you are sure what is meant.",
       practisePrivate: "Made from the skill only: nothing from your message is in it, and the exercise stays in your chat.",
@@ -376,6 +379,7 @@ export const en: Dictionary = {
     occasion: {
       title: "{name}: someone to write to?",
       prompt: "Help me write a message to someone close. Occasion: {name}. Ask me who it is for and what I want to say, then make it personal.",
+      ask: "Gladly. Who is it for, and what would you like to say?",
       names: { newYear: "New Year", christmas: "Christmas", valentine: "Valentine's Day", easter: "Easter", mothersDay: "Mother's Day", nationalDay: "the 1st of August" },
     },
     glossTitle: "Words worth keeping",
@@ -406,6 +410,7 @@ export const en: Dictionary = {
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "From here: {mode}",
     translateInstead: "Just translate",
+    writeInstead: "Write it for me",
     buildOwn: "Build it yourself",
     buildHint: "Your sentence, in pieces. Tap the words in the right order.",
     buildCheck: "Check",

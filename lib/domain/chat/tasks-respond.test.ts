@@ -98,7 +98,7 @@ describe("C03 a German question asking for a French email", () => {
     assert.match(calls[1]!.system, /wrong language/);
     assert.equal(drift(a.text, "fr"), null);
     assert.match(a.text, /chauffage/);
-    assert.equal(a.note, "Hier ist der Entwurf auf Französisch.", "the explanation is the learner's language, not the draft's");
+    assert.match(a.note ?? "", /^Hier ist der Entwurf auf Französisch\. .*\?$/, "the explanation is the learner's language, not the draft's");
   });
 });
 

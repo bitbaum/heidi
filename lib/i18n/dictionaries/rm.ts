@@ -315,6 +315,9 @@ export const rm: Dictionary = {
       choose: "Il messadi ta lascha la tscherna: {options}. Tge tschernas ti – u refusas ti?",
       chooseOpen: "Il messadi dumonda ina decisiun da tai. Acceptas ti, refusas ti u proponas ti insatge auter?",
       draftIn: "Qua è il sboz en {language}.",
+      bareAsk: "Quai è tes text, pront per trametter. Duai jau scriver el en {language}?",
+      draftAsk: "Duai jau midar insatge, per exempel il tun u la lunghezza?",
+      areaDraft: "Quai è in sboz en tudestg vallesan, tenor furmas da l’atlas linguistic. En quel dialect na sun jau betg segira: lascha leger el ad insatgi dal Vallais avant che trametter.",
       practise: { label: "Exercitar quai", say: "Fa ord questa situaziun in exercizi per mai." },
       practiseLead: "Exercizi «{scene}»: insatgi ta di la frasa qua sut. Dumonda suenter, per che ti chapeschias segir tge ch'è manegià.",
       practisePrivate: "Fatg mo ord l'abilitad: nagut da tes messadi n'è lien, e l'exercizi resta en tes chat.",
@@ -392,6 +395,7 @@ export const rm: Dictionary = {
     occasion: {
       title: "{name}: a tgi vuls ti scriver?",
       prompt: "Gida mai a scriver in messadi ad ina persuna chara. Occasiun: {name}. Dumonda mai per tgi ch'el è e tge che jau vi dir, e fa el persunal.",
+      ask: "Gugent. Per tgi è il messadi, e tge vuls ti dir?",
       names: { newYear: "Bumaun", christmas: "Nadal", valentine: "Son Valentin", easter: "Pasca", mothersDay: "Di da las mammas", nationalDay: "1. avust" },
     },
     glossTitle: "Pleds da tegnair",
@@ -422,6 +426,7 @@ export const rm: Dictionary = {
     /** Between two messages sent in different modes, and under the last one when the switch was flipped. */
     modeFrom: "Da qua davent: {mode}",
     translateInstead: "Mo translatar",
+    writeInstead: "Scriva quai per mai",
     buildOwn: "Construir sez",
     buildHint: "Tia frasa, en tocs. Tutga ils pleds en il dretg urden.",
     buildCheck: "Controllar",

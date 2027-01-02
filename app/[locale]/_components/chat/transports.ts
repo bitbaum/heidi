@@ -5,7 +5,7 @@ import { HEIDI_ID } from "@/lib/domain/chat/types";
 import { decodeAnswer } from "@/lib/domain/chat/answer";
 import type { Locale } from "@/lib/i18n/locales";
 import { wasUnanswered } from "./turn";
-import { explainPayload, learnerPayload, levelPayload, noteServed, prefsPayload } from "./chat-prefs";
+import { explainPayload, followQuestion, learnerPayload, levelPayload, noteServed, prefsPayload } from "./chat-prefs";
 
 /**
  * Where a message goes, and what comes back.
@@ -228,6 +228,7 @@ export function streamingDraftTransport(): Transport {
         // somebody's browser.
         const answer = decodeAnswer(event.answer);
         if (answer?.model) noteServed(answer.model);
+        followQuestion(answer);
         outcome = answer
           ? {
               status: "ok",
@@ -291,7 +292,9 @@ export function savedConversationTransport(conversationId: string): Transport {
       // private conversation has no "silence": the reader asked her, so the
       // turn ends in the failure bubble with Retry.
       if (wasUnanswered(data)) return { status: "error", kind: "failed" };
-      return { status: "ok", messages: fromApi(data?.messages) };
+      const messages = fromApi(data?.messages);
+      followQuestion(messages.findLast((m) => m.authorId === HEIDI_ID)?.answer);
+      return { status: "ok", messages };
     } catch {
       return { status: "error", kind: "unreachable" };
     }

@@ -41,6 +41,18 @@ import type { SectorLocale } from "./sectors.ts";
 export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   de: [
     {
+      date: "2027-01-02",
+      tag: "feature",
+      title: "Deine Nachricht ist fertig zum Kopieren, und das Gespräch geht weiter",
+      summary: "Die fertige Nachricht steht in einem Rahmen, mit einem Knopf zum Kopieren. Eine kurze Frage dazu steht darunter.",
+      items: [
+        "Antworte einfach: «Er heisst Tom» kommt in dieselbe E-Mail. Bisher fing danach etwas Neues an.",
+        "Die Karte zum Feiertag fragt jetzt auch im Modus «Übersetzen», für wen die Nachricht ist. Bisher wurde die Bitte selbst übersetzt.",
+        "Ein Text ohne Anweisung wird im Modus «Auto» in seiner Sprache zum Schicken fertig gemacht, mit der Frage, ob du ihn im Dialekt möchtest.",
+        "Auf Wunsch auch auf Walliserdeutsch, nach Formen aus dem Sprachatlas. Dabei steht, dass es niemand aus dem Wallis geprüft hat.",
+      ],
+    },
+    {
       date: "2026-12-31",
       tag: "feature",
       title: "Rätoromanisch ist offen",
@@ -1617,6 +1629,18 @@ export const CHANGELOG: Record<SectorLocale, readonly ChangelogEntry[]> = {
   ],
 
   en: [
+    {
+      date: "2027-01-02",
+      tag: "feature",
+      title: "Your message is ready to copy, and the conversation goes on",
+      summary: "The finished message stands in a frame, with one button to copy it. One short question about it stands underneath.",
+      items: [
+        "Just answer: «His name is Tom» goes into the same email. Until now something new began.",
+        "The holiday card now asks who the message is for on Translate too. Until now the request itself was translated.",
+        "On Auto, a text with no instruction is made ready to send in its own language, and you are asked whether you want it in dialect.",
+        "On request in Valais German too, with forms from the dialect atlas. It says that nobody from Valais has checked it.",
+      ],
+    },
     {
       date: "2026-12-31",
       tag: "feature",
